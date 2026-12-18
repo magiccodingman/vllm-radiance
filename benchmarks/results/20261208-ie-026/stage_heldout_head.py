@@ -4911,6 +4911,23 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-first-decode-block22"] and len(sys.argv) == 5:
+    shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    edit("gate/radiance_grouped_observer.py", '"layer19.", "qsa19.")):',
+         '"layer19.", "qsa19.", "layer22.", "gdn22.")):')
+    model = "target/qwen4-model.py"
+    edit(model, "            if layer_idx <= 19:\n", "            if layer_idx <= 22:\n")
+    for boundary in (
+        '        if self.layer_idx == 19:\n            observe_target_layer("layer19.after_ple", hidden_states)\n',
+        '        if self.layer_idx == 19:\n            observe_target_layer("layer19.attention_residual", hidden_states)\n'
+        '            if injection is not None:\n                observe_target_layer("layer19.attention_injection", injection)\n',
+        '        if self.layer_idx == 19:\n            observe_target_layer("layer19.attention_input", block_input)\n',
+    ):
+        edit(model, boundary, boundary + boundary.replace("19", "22"))
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    marker = new / "observer/forced-mode/first-decode-block22-enabled"
+    marker.touch(exist_ok=False)
+    records.append(marker)
 elif sys.argv[3:4] == ["--apply-first-decode-block19"] and len(sys.argv) == 7:
     worker, certificate_file, payload = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
