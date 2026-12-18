@@ -4911,6 +4911,47 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-window-moe5-gdn18"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    report = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or len(report["packed_causal_receipts"]) != 12
+            or not report["stock_bracket_exact"] or report["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("MoE and GDN trace requires the graded prior combined panel")
+    marker = new / "observer/forced-mode/first-decode-panel-moe5-gdn18.json"
+    with marker.open("x") as stream:
+        json.dump({key: report[key] for key in ("focal_logit_sha256", "score_window")}, stream)
+    records.append(marker)
+    anchor = '        trace_successor_moe = self.layer_name.endswith(".layers.3.mlp.experts")\n'
+    edit("target/moe_runner.py", anchor, """        trace_moe5 = self.layer_name.endswith(".layers.5.mlp.experts")
+        if trace_moe5:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("mlp5.routed_input", hidden_states)
+            observe_target_layer("mlp5.router_logits", router_logits)
+""" + anchor)
+    anchor = '            if trace_successor_moe:\n                observe_target_layer("successor.layer3.moe.topk_ids", topk_ids)'
+    edit("target/moe_runner.py", anchor, """            if trace_moe5:
+                observe_target_layer("mlp5.topk_ids", topk_ids)
+                observe_target_layer("mlp5.topk_weights", topk_weights)
+
+""" + anchor)
+    anchor = '        if self.layer_name.endswith(".layers.15.mlp.experts"):\n            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer\n\n            observe_target_layer("mlp15.routed_before_combine", fused_output)'
+    edit("target/moe_runner.py", anchor, """        if self.layer_name.endswith(".layers.5.mlp.experts"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("mlp5.routed_output", fused_output)
+            if shared_output is not None:
+                observe_target_layer("mlp5.shared_output", shared_output)
+
+""" + anchor)
+    anchor = "            capture_panel_gdn_projection(self, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz)\n"
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """            if self.prefix.endswith(".layers.18.linear_attn"):
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+                observe_target_layer("gdn18.qkvz_stock", projected_states_qkvz)
+""")
 elif sys.argv[3:4] == ["--trace-grouped-window-combined-frontiers"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

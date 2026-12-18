@@ -356,6 +356,10 @@ COMBINED_FRONTIER_SITES = (
                                      "normalized", "out_local", "out_reduced")),
     "layer18.mlp_result",
 )
+MOE5_FRONTIER_SITES = tuple(
+    f"mlp5.{name}" for name in ("routed_input", "router_logits", "topk_ids", "topk_weights",
+                                "routed_output", "shared_output")
+)
 LAYER2_CARRY_PANEL_SITES = ("layer2.input", "layer2.prior_block", "layer2.prior_injection")
 GDN_FAMILY_STATE_SITE = "gdn14.entry_state"
 QSA7_LOCAL_PANEL_SITES = ("qsa7.out_local", "qsa7.out_effective")
@@ -438,6 +442,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += RESIDUAL_FRONTIER_SITES
         if (root / "first-decode-panel-combined-frontiers.json").is_file():
             sites += COMBINED_FRONTIER_SITES
+        if (root / "first-decode-panel-moe5-gdn18.json").is_file():
+            sites += MOE5_FRONTIER_SITES + ("gdn18.qkvz_stock",)
     frames = {}
     state_entries = {}
     state_scope = None
@@ -1031,7 +1037,11 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
     if root is None or not (root / "first-decode-panel-gdn-packed-operands").is_file():
         return
     width, indices, _, _, scope, _ = _decode_panel
-    layers = (2, 14, 17) if (root / "first-decode-panel-residual-frontiers.json").is_file() else (2, 14)
+    layers = (2, 14)
+    if (root / "first-decode-panel-residual-frontiers.json").is_file():
+        layers += (17,)
+    if (root / "first-decode-panel-moe5-gdn18.json").is_file():
+        layers += (18,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     if scope is None or scope[2] != 49 or name is None:
         return
