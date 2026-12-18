@@ -1188,6 +1188,8 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "gdn25-rank1": ("gdn25-packed-rank1-causal", 1, 50),
         "gdn25-successor-z": ("gdn25-successor-z-causal", 1, 51),
         "qsa27-packed": ("qsa27-packed-next-causal", 1, 50),
+        "qsa27-packed52-r0": ("qsa27-packed-pos52-rank0", 0, 52),
+        "qsa27-packed52-r1": ("qsa27-packed-pos52-rank1", 1, 52),
         "qsa31-packed-r0": ("qsa31-packed-r0-causal", 0, 50),
         "qsa31-packed-r1": ("qsa31-packed-r1-causal", 1, 50),
         "qsa31-successor-r0": ("qsa31-successor-r0-causal", 0, 51),
@@ -1243,7 +1245,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
     if rank != target_rank:
         return output
     input_width = 8192 if layer in ("hc19-packed-r0", "hc19-packed-r1", "hc35-packed-r0", "hc35-packed-r1") else 2048
-    output_width = {"qsa15": 4608, "qsa23-packed": 4608, "qsa19-packed": 4608, "qsa27-packed": 4608, "shared5": 512, "shared14": 512, "shared28": 512, "shared30": 512, "shared21": 512, "shared21-pos52": 512, "shared36-r0": 512, "shared36-r1": 512,
+    output_width = {"qsa15": 4608, "qsa23-packed": 4608, "qsa19-packed": 4608, "qsa27-packed": 4608, "qsa27-packed52-r0": 4608, "qsa27-packed52-r1": 4608, "shared5": 512, "shared14": 512, "shared28": 512, "shared30": 512, "shared21": 512, "shared21-pos52": 512, "shared36-r0": 512, "shared36-r1": 512,
                     "gdn25-rank0": 6144, "gdn25-rank1": 6144, "gdn25-successor-z": 6144, "gdn21-packed": 6144, "gdn28-successor": 6144, "gdn30-packed": 6144,
                     "qsa31-packed-r0": 4608, "qsa31-packed-r1": 4608,
                     "qsa31-successor-r0": 4608, "qsa31-successor-r1": 4608,
@@ -1945,11 +1947,15 @@ def capture_panel_hc0_projection(part, inputs, weight, output):
                                  output=output[index].detach().cpu().contiguous(), weight_sha256=weight_hash)
 
 
-def intervene_panel_hc0_down(inputs, weight, output):
+def intervene_panel_hc0_down(inputs, weight, output, *, branch="attn"):
     if _hc0_panel_operands is None:
         return output
     width, frames, root = _hc0_panel_operands
-    if 53 not in frames or not (root / "first-decode-panel-hc0-causal").is_file():
+    marker, stem, part, coordinate = {
+        "attn": ("first-decode-panel-hc0-causal", "hc0", "down", 85),
+        "mlp": ("first-decode-panel-mlp-hc0-causal", "mlp-hc0", "mlp-down", 54),
+    }[branch]
+    if 53 not in frames or not (root / marker).is_file():
         return output
     import hashlib
     import json
@@ -1961,36 +1967,36 @@ def intervene_panel_hc0_down(inputs, weight, output):
     rank = dist.get_rank()
     index, projections = frames[53]
     arm = {4: "solo", 8: "grouped"}.get(width)
-    if rank not in (0, 1) or arm is None or index != 0 or "down" not in projections:
+    if rank not in (0, 1) or arm is None or index != 0 or part not in projections:
         raise DiagnosticError("Block 0 intervention lost its captured physical row")
-    certificate = json.loads((root / "hc0-window-causal-certificate.json").read_text())
+    certificate = json.loads((root / f"{stem}-window-causal-certificate.json").read_text())
     cell = certificate["positions"]["53"][str(rank)]["down"]
 
     def digest(value):
         return hashlib.sha256(value.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
 
-    if (not cell["same_input"] or cell["stock_placement_indices"] != [85]
-            or cell["stock_vs_reference_indices"] != {"solo": [], "grouped": [85]}
-            or projections["down"]["weight_sha256"] != certificate["weight_sha256"]["down"]
+    if (not cell["same_input"] or cell["stock_placement_indices"] != [coordinate]
+            or cell["stock_vs_reference_indices"] != {"solo": [], "grouped": [coordinate]}
+            or projections[part]["weight_sha256"] != certificate["weight_sha256"]["down"]
             or digest(inputs[index]) != cell["input_sha256"][arm]
             or digest(output[index]) != cell["stock_sha256"][arm]):
         raise DiagnosticError("Block 0 intervention does not match the certified packed operands")
-    raw = (root / f"hc0-down-exact-position-53-rank-{rank}.bf16").read_bytes()
+    raw = (root / f"{stem}-down-exact-position-53-rank-{rank}.bf16").read_bytes()
     if len(raw) != 544 or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"][arm]:
         raise DiagnosticError("Block 0 exact packed reference failed authentication")
     reference = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).to(output.device)
     selected, = torch.nonzero(output[index].view(torch.int16) != reference.view(torch.int16), as_tuple=True)
-    expected = [85] if arm == "grouped" else []
+    expected = [coordinate] if arm == "grouped" else []
     if selected.tolist() != expected:
         raise DiagnosticError("Block 0 intervention escaped its low-rank coordinate")
     effective = output
     if expected:
         effective = output.clone()
-        effective[index, 85] = reference[85]
+        effective[index, coordinate] = reference[coordinate]
     if (digest(effective[index]) != cell["reference_sha256"][arm]
             or not torch.equal(effective[1:].view(torch.int16), output[1:].view(torch.int16))):
         raise DiagnosticError("Block 0 intervention changed an unselected row")
-    write_private(root / f"first-decode-panel-hc0-causal-rank-{rank}.json", dict(
+    write_private(root / f"{marker}-rank-{rank}.json", dict(
         position=53, rank=rank, index=index, rows=width, coordinates=expected,
         effective_sha256=cell["reference_sha256"][arm], peer_rows_exact=True,
     ))

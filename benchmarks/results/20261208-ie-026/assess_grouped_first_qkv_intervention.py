@@ -435,6 +435,67 @@ def assess_gdn25_output(run, passive, capture, original, block10_before, mlp14_p
     return trace
 
 
+
+def assess_qsa27_mlp0_outputs(run, trace):
+    """Authenticate both independent interventions in the same resident score window."""
+    root = run / "observer/forced-mode"
+    if (trace["run"] != run.name or trace["peer_full_logit_rows_exact"] != 16
+            or not trace["stock_bracket_exact"] or not trace["restored_stream"]["done"]
+            or len(trace["block25_projection_receipts"]) != 2):
+        raise ValueError("Combined replay lost the authenticated score-window controls")
+    receipts, observed = {}, {}
+    for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+        receipts[arm], observed[arm] = {}, {}
+        for rank in (0, 1):
+            marker = f"qsa27-packed-pos52-rank{rank}"
+            qsa = read(root / f"{prefix}first-decode-panel-{marker}-position-52-rank-{rank}.json")
+            cell = read(root / f"{marker}-certificate.json")
+            qsa_digest = cell["payload"]["reference_sha256"]
+            if qsa != dict(position=52, rank=rank, rows=width, index=3, unchanged_rows=True,
+                           coordinates=cell["stock_vs_reference_indices"][arm], effective_sha256=qsa_digest):
+                raise ValueError("Block 27 QSA replay escaped the certified rank, row or coordinates")
+            mlp = read(root / f"{prefix}first-decode-panel-mlp-hc0-causal-rank-{rank}.json")
+            cell = read(root / "mlp-hc0-window-causal-certificate.json")["positions"]["53"][str(rank)]["down"]
+            if mlp != dict(position=53, rank=rank, rows=width, index=0, peer_rows_exact=True,
+                           coordinates=cell["stock_vs_reference_indices"][arm],
+                           effective_sha256=cell["reference_sha256"][arm]):
+                raise ValueError("Block 0 MLP replay escaped the certified rank, row or coordinates")
+            receipts[arm][rank] = {"qsa27": qsa, "mlp_hc0": mlp}
+            qsa_trace, mlp_trace = (
+                read(root / f"{prefix}first-decode-panel-decoder-position-{pos}-rank-{rank}.json")["boundaries"]
+                for pos in (52, 53)
+            )
+            if qsa_trace["qsa27.effective_qkv_causal"]["sha256"] != qsa_digest:
+                raise ValueError("Block 27 effective packed QKV does not match its reference")
+            observed[arm][rank] = {
+                "52": {site: qsa_trace[site] for site in
+                       ("qsa27.effective_qkv_causal", "qsa27.projection-input", "qsa27.out_local",
+                        "qsa27.out_reduced", "exit.27")},
+                "53": {site: mlp_trace[site] for site in
+                       ("successor.layer0.mlp.down", "successor.layer0.mlp.silu",
+                        "successor.layer0.mlp.up", "successor.layer0.mlp.input", "exit.00")},
+            }
+    first_exits = {}
+    for position in range(52, 64):
+        first_exits[position] = {}
+        for rank in (0, 1):
+            name = f"first-decode-panel-decoder-position-{position}-rank-{rank}.json"
+            solo, grouped = [read(root / f"{prefix}{name}")["boundaries"] for prefix in ("solo-", "")]
+            first_exits[position][rank] = next(
+                (layer for layer in range(40) if solo[f"exit.{layer:02d}"] != grouped[f"exit.{layer:02d}"]),
+                None,
+            )
+    trace["first_mismatched_block_exits"] = first_exits
+    trace["combined_projection_receipts"] = receipts
+    trace["combined_projection_effective_exact"] = {
+        rank: {
+            pos: {site: value == observed["solo"][rank][pos][site] for site, value in sites.items()}
+            for pos, sites in observed["grouped"][rank].items()
+        } for rank in (0, 1)
+    }
+    return trace
+
+
 def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None, gdn_state_baseline=None, hc0_window_baseline=None, hc0_operand_baseline=None, hc0_causal_certificate=None, hc0_causal_baseline=None, early_carry_ple_baseline=None, ple_causal_certificate=None, ple_causal_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
