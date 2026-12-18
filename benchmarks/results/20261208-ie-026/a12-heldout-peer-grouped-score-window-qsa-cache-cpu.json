@@ -1,0 +1,47 @@
+{
+  "run": "ie026-a12-head-peer-qsa-cache.OUCiQ2WE",
+  "position": 52,
+  "layer": 3,
+  "ranks": {
+    "0": {
+      "same_selector_order": true,
+      "solo_only_tokens": [],
+      "grouped_only_tokens": [],
+      "query_different_words": 0,
+      "shared_tokens_with_different_bytes": {
+        "key": {
+          "51": 14
+        },
+        "value": {
+          "51": 20
+        }
+      },
+      "native_output_different_words": 298,
+      "cpu_reference_different_words": 291,
+      "native_vs_cpu_words": {
+        "solo": 49,
+        "grouped": 52
+      }
+    },
+    "1": {
+      "same_selector_order": true,
+      "solo_only_tokens": [],
+      "grouped_only_tokens": [],
+      "query_different_words": 0,
+      "shared_tokens_with_different_bytes": {
+        "key": {
+          "51": 12
+        },
+        "value": {
+          "51": 14
+        }
+      },
+      "native_output_different_words": 155,
+      "cpu_reference_different_words": 164,
+      "native_vs_cpu_words": {
+        "solo": 35,
+        "grouped": 38
+      }
+    }
+  }
+}

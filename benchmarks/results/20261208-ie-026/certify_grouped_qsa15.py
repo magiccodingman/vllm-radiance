@@ -185,7 +185,7 @@ def certify_qsa7_window(run, trace, checkpoint, *, payload_dir=None):
     return dict(run=run.name, position=50, ranks=ranks, native_reduction_matches_rounded_sum=reduced_exact)
 
 
-def certify_post_packed(run, trace, checkpoint):
+def certify_post_packed(run, trace, checkpoint, *, payload_dir=None):
     """Certify the three rank-local output projections captured after joint QKV correction."""
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
@@ -235,6 +235,20 @@ def certify_post_packed(run, trace, checkpoint):
                     for arm, frame in frames.items()
                 },
             )
+            if (payload_dir is not None and ranks[str(rank)]["input_exact"]
+                    and ranks[str(rank)]["stock_different_words"]):
+                exact = refs["solo"].contiguous()
+                if differing(refs["solo"], refs["grouped"]) or differing(a["output"], exact):
+                    raise ValueError("Expected one exact stock-solo reference at a matched output frontier")
+                name = f"post-packed-out-layer-{layer}-position-{pos}-rank-{rank}.bf16"
+                path = payload_dir / name
+                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(exact.view(torch.uint8).numpy().tobytes())
+                ranks[str(rank)]["payload"] = dict(
+                    name=name, reference_sha256=digest(exact), input_sha256=digest(a["input"]),
+                    stock_sha256={arm: digest(frame["output"]) for arm, frame in frames.items()},
+                )
         result.append(dict(
             layer=layer, position=pos, ranks=ranks,
             reduced_equals_rounded_stock_sum={
@@ -317,7 +331,7 @@ if __name__ == "__main__":
     if args.qsa_read:
         result = compare_qsa_read(args.run, trace)
     elif args.post_packed:
-        result = certify_post_packed(args.run, trace, args.checkpoint)
+        result = certify_post_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     elif args.qsa7_window:
         result = certify_qsa7_window(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     else:

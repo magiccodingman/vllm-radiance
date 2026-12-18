@@ -932,3 +932,15 @@ checkpoint reference for their own inputs. All native reductions
 matched the rounded sums of their captured rank outputs. The passive
 trace reproduced every focal and peer score. Endpoint streaming and
 lease release passed.
+
+At Block 3, position 52, both ranks read the same ordered selector
+and exact query. The only selected logical position with differing
+FP8 K/V bytes was 51. Rank 0 differed in 14 key bytes and 20 value
+bytes, and rank 1 differed in 12 key bytes and 14 value bytes. This
+is the immediately preceding position with an independently
+certified Block 2 rank-local output difference. A direct producer
+intervention can now test whether restoring Block 2 at position 51
+restores those cache bytes and the subsequent attention result.
+The selected-cache evidence by itself does not prove writer causality.
+The passive cache capture held all focal and peer scores. Endpoint
+streaming and lease release were verified.
