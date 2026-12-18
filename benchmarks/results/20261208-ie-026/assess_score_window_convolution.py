@@ -193,7 +193,7 @@ def certify_packed(run, trace, checkpoint, *, payload_dir=None):
 
 
 
-def native_factorial(run, trace, checkpoint, rank):
+def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None):
     """Reproduce both native arms, then change one focal operand factor at a time."""
     from vllm.model_executor.layers.mamba.ops.causal_conv1d import causal_conv1d_update
 
@@ -232,6 +232,50 @@ def native_factorial(run, trace, checkpoint, rank):
         return result.cpu(), state[1:owners + 1].cpu().contiguous()
 
     root = run / "observer/forced-mode"
+    if block6_reference is not None:
+        if (not trace["successor_operands_frozen"] or len(trace["gdn6_entry_state"]) != 2
+                or not all(trace["gdn6_entry_state"][str(rank)]["comparisons"].values())):
+            raise ValueError("Block 6 requires the graded capture and equivalent entry state")
+        certificate = json.loads((block6_reference / "certificate.json").read_text())
+        cell = certificate["ranks"][str(rank)]
+        weight = convolution_weight(checkpoint, rank, 6)
+        frames = {arm: capture(root, 6, rank, arm, weight, with_frame=True) for arm in ("solo", "grouped")}
+        results = {}
+        stock = {}
+        corrected_inputs = {}
+        for arm, frame in frames.items():
+            tokens = frame["input"][:4].clone()
+            output, written = replay(frame, tokens, frame["state"][0])
+            if mismatch(output, frame["output"]) or mismatch(written, frame["written_state"]):
+                raise ValueError("Block 6 uninjected native replay differs from capture")
+            stock[arm] = output[:4]
+            for row in cell["causal_rows"]:
+                index = row["position"] - 49
+                if not 0 <= index < 4:
+                    raise ValueError("Certified Block 6 row falls outside the authenticated wave")
+                raw = private_bytes(block6_reference / row["payload"], 8192)
+                target = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16)
+                if target.shape != (4096,) or digest(target) != row["reference_sha256"]:
+                    raise ValueError("Block 6 reference payload changed")
+                changed = (tokens[index].view(torch.int16) != target.view(torch.int16)).nonzero().flatten().tolist()
+                expected = [] if index == 3 else row["arms"][arm]["coordinates"]
+                if changed != expected:
+                    raise ValueError("Block 6 injection escaped its certified coordinates")
+                tokens[index].copy_(target)
+            corrected_inputs[arm] = tokens
+            output, written = replay(frame, tokens, frame["state"][0])
+            if mismatch(output[4:], frame["output"][4:]) or mismatch(written[1:], frame["written_state"][1:]):
+                raise ValueError("Block 6 replay modified peer outputs or state")
+            results[arm] = (output[:4], written[0])
+        if mismatch(corrected_inputs["solo"], corrected_inputs["grouped"]):
+            raise ValueError("Exact Block 6 QKV references did not converge")
+        return dict(run=run.name, layer=6, rank=rank, native_stock_reproduced=True, peers_exact=True,
+                    stock_output_differences_by_position={49+i: mismatch(a, b)
+                        for i, (a, b) in enumerate(zip(stock["solo"], stock["grouped"], strict=True))},
+                    canonical_output_differences_by_position={49+i: mismatch(a, b)
+                        for i, (a, b) in enumerate(zip(results["solo"][0], results["grouped"][0], strict=True))},
+                    canonical_written_state_differences=mismatch(results["solo"][1], results["grouped"][1]))
+
     results = []
     for layer, target_offset in ((2, 3), (14, 1)):
         weight = convolution_weight(checkpoint, rank, layer)
@@ -281,11 +325,13 @@ if __name__ == "__main__":
     mode.add_argument("--native-rank", type=int, choices=(0, 1))
     mode.add_argument("--packed", action="store_true")
     parser.add_argument("--payload-dir", type=Path)
+    parser.add_argument("--block6-reference", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(2)
     trace = json.loads(args.trace.read_text())
     if args.native_rank is not None:
-        result = native_factorial(args.run, trace, args.checkpoint, args.native_rank)
+        result = native_factorial(args.run, trace, args.checkpoint, args.native_rank,
+                                  block6_reference=args.block6_reference)
     elif args.packed:
         result = certify_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     else:
