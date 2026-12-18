@@ -475,3 +475,21 @@ on each arm. The BF16 result excludes FP8 draft activation scaling as
 a necessary cause here. It does not certify the FP8 draft independently.
 C2 aggregate medians were 133.41 TPS FP8 and 100.83 BF16, separate
 launches. Retain FP8 for the campaign. This is a failed parity gate.
+
+### Same-image direct control for paired requests
+
+[Strict order gate](../../benchmarks/results/20261218-ie027/direct-order.json)
+failed on the width-three FP8 candidate. Use check_order.py TARGET_ROOT
+CANDIDATE_ROOT in benchmarks/results/20261218-ie027 with the ordered
+capture layout above. Exit 1 retains all differences. Run test_order.py
+for synthetic repeated-but-wrong peer and swapped-prompt controls.
+
+Target ie027-directpair-cdzjAm8N removed only speculative configuration
+from ie027-orderpair-dZ4zVj6p. Cache LCM changed from 2176 to 2112.
+Solo peer matched across modes 9/9. With the peer second in the same
+API request, target matched its solo 9/9, DFlash2 candidate 0/9. The two
+paired arms each repeated exactly but differed at zero-based index 16
+in all nine cross-pairs. With peer first, target itself matched its
+solo only 3/9. Both arms exhibited a change at index 12. Focal C#
+matched throughout. The issue is order-sensitive at the API boundary.
+No physical row assignment or first faulty kernel is inferred from it.
