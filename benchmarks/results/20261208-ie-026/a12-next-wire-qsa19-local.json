@@ -1,0 +1,81 @@
+{
+  "solo": [
+    {
+      "rank": 0,
+      "step": 6,
+      "stages": {
+        "input": "7cfeb933487c5bf9ff10f7ee21027c313ca0f2024261bf8d358ac7ee1bd314fe",
+        "raw-qkv": "c43a340057c7d4861a23b210b0250fb3268d7182186e95289c2622772d8c5c5c",
+        "effective-qkv": "c43a340057c7d4861a23b210b0250fb3268d7182186e95289c2622772d8c5c5c",
+        "selected": "7a4ab9b2896a0c17aa67c028ed5a67f1ca9bf4bcc18a161d632232b3f8de96be",
+        "main-query": "1b3f5a9fb2cbc67f3cf45e1691d9f0780371c3211c477a52c539fb0ee7f69fb8",
+        "attention-result": "df6ef5df8ca40cf83b961894ed1e3f81c53027ecb174a6e42c6baa9d84fc1630",
+        "projection-input": "28c18687d11753f27730680c5c85ef60a851498f5c2ce8910dd93c851d94e66c",
+        "local-input": "28c18687d11753f27730680c5c85ef60a851498f5c2ce8910dd93c851d94e66c",
+        "local-output": "afc24018a917ae3af627fb4409044b4c4b66be59e9f596544fb1ad4f0b243dde",
+        "projection-output": "16b3b9b12d72865fa3b150dd406ebe20b422e69555f8800d38688f8fe987b3f9"
+      }
+    },
+    {
+      "rank": 1,
+      "step": 6,
+      "stages": {
+        "input": "7cfeb933487c5bf9ff10f7ee21027c313ca0f2024261bf8d358ac7ee1bd314fe",
+        "raw-qkv": "333510339033a3a3ee53d9e85086211092ff58f3b4cbba86d5c262a1090b5961",
+        "effective-qkv": "333510339033a3a3ee53d9e85086211092ff58f3b4cbba86d5c262a1090b5961",
+        "selected": "7a4ab9b2896a0c17aa67c028ed5a67f1ca9bf4bcc18a161d632232b3f8de96be",
+        "main-query": "9b83adaa65c8b989b619d61f363381590fc00aa939a079b6abd9bb9e00cfbd39",
+        "attention-result": "6c98ec91ad40f45e5403dcdf1d01b4c589b971eb69558f666907d9adf45f1eaf",
+        "projection-input": "a9b1a623e916c059e4c8e4db60e99aac5c253495ce345f9d316fbb162bafed13",
+        "local-input": "a9b1a623e916c059e4c8e4db60e99aac5c253495ce345f9d316fbb162bafed13",
+        "local-output": "972c303411bb2c9913d83d97a323301b1372eaea359c10b1835a2f2e0a6ccf71",
+        "projection-output": "16b3b9b12d72865fa3b150dd406ebe20b422e69555f8800d38688f8fe987b3f9"
+      }
+    }
+  ],
+  "mixed": [
+    {
+      "rank": 0,
+      "step": 9,
+      "stages": {
+        "input": "7cfeb933487c5bf9ff10f7ee21027c313ca0f2024261bf8d358ac7ee1bd314fe",
+        "raw-qkv": "6555f3555d92661e4c5da002aded375db696a448179b9b5b293bde38a106f242",
+        "effective-qkv": "6555f3555d92661e4c5da002aded375db696a448179b9b5b293bde38a106f242",
+        "selected": "7a4ab9b2896a0c17aa67c028ed5a67f1ca9bf4bcc18a161d632232b3f8de96be",
+        "main-query": "1b3f5a9fb2cbc67f3cf45e1691d9f0780371c3211c477a52c539fb0ee7f69fb8",
+        "attention-result": "df6ef5df8ca40cf83b961894ed1e3f81c53027ecb174a6e42c6baa9d84fc1630",
+        "projection-input": "28c18687d11753f27730680c5c85ef60a851498f5c2ce8910dd93c851d94e66c",
+        "local-input": "28c18687d11753f27730680c5c85ef60a851498f5c2ce8910dd93c851d94e66c",
+        "local-output": "5e9d5f1861994ea0a2ad5117adc4592ff00538180f4be93ee76771baf277f4cb",
+        "projection-output": "32eebb4a3edf2f3026314a1d6111c9440da683d63f5d524fadc84382c841762e"
+      }
+    },
+    {
+      "rank": 1,
+      "step": 9,
+      "stages": {
+        "input": "7cfeb933487c5bf9ff10f7ee21027c313ca0f2024261bf8d358ac7ee1bd314fe",
+        "raw-qkv": "333510339033a3a3ee53d9e85086211092ff58f3b4cbba86d5c262a1090b5961",
+        "effective-qkv": "333510339033a3a3ee53d9e85086211092ff58f3b4cbba86d5c262a1090b5961",
+        "selected": "7a4ab9b2896a0c17aa67c028ed5a67f1ca9bf4bcc18a161d632232b3f8de96be",
+        "main-query": "9b83adaa65c8b989b619d61f363381590fc00aa939a079b6abd9bb9e00cfbd39",
+        "attention-result": "6c98ec91ad40f45e5403dcdf1d01b4c589b971eb69558f666907d9adf45f1eaf",
+        "projection-input": "a9b1a623e916c059e4c8e4db60e99aac5c253495ce345f9d316fbb162bafed13",
+        "local-input": "a9b1a623e916c059e4c8e4db60e99aac5c253495ce345f9d316fbb162bafed13",
+        "local-output": "972c303411bb2c9913d83d97a323301b1372eaea359c10b1835a2f2e0a6ccf71",
+        "projection-output": "32eebb4a3edf2f3026314a1d6111c9440da683d63f5d524fadc84382c841762e"
+      }
+    }
+  ],
+  "differences": [
+    [
+      "raw-qkv",
+      "effective-qkv",
+      "local-output",
+      "projection-output"
+    ],
+    [
+      "projection-output"
+    ]
+  ]
+}

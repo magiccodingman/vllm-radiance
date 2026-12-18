@@ -5756,3 +5756,10 @@ projection from the collective. Both arms restored streaming and
 released the lease.
 
 [Paired Block 19 QSA trace](../../benchmarks/results/20261208-ie-026/a12-next-wire-qsa19-paired.json)
+
+The Block 19 pre-reduction trace reproduced all recorded QSA stages.
+Both projection inputs match across the pair. Rank 0's local output
+differs before reduction, and rank 1's local output matches. Both
+runs restored streaming and released the lease.
+
+[Paired Block 19 rank-local QSA receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-qsa19-local.json)
