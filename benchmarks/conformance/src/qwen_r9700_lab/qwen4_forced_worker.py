@@ -266,6 +266,15 @@ BLOCK22_DECODE_SITES = (
     "gdn22.normalized", "gdn22.out_local", "gdn22.out_reduced",
     "layer22.attention_result", "layer22.mlp_result", "carry.22.residual", "carry.22.injection",
 )
+BLOCK23_24_DECODE_SITES = (
+    "layer23.input", "layer23.attention_input", "qsa23.raw-qkv", "qsa23.effective-qkv",
+    "qsa23.main-query", "qsa23.selected", "qsa23.attention-result", "qsa23.projection-input",
+    "qsa23.out_local", "qsa23.out_reduced", "layer23.attention_result", "layer23.mlp_result",
+    "carry.23.residual", "carry.23.injection", "layer24.input", "layer24.attention_input",
+    "gdn24.qkv", "gdn24.a", "gdn24.b", "gdn24.conv", "gdn24.recurrent", "gdn24.z",
+    "gdn24.normalized", "gdn24.out_local", "gdn24.out_reduced", "layer24.attention_result",
+    "layer24.mlp_result", "carry.24.residual", "carry.24.injection",
+)
 BLOCK17_CARRY_SITES = ("carry.16.residual", "carry.16.injection", "carry.17.residual", "carry.17.injection")
 
 _first_decode = None
@@ -372,6 +381,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
                 additional += ("gdn22.qkvz_stock_solo",)
                 if (root / "first-decode-gdn22-out-causal").is_file():
                     additional += ("gdn22.out_canonical",)
+                    if (root / "first-decode-block23-24-enabled").is_file():
+                        additional += BLOCK23_24_DECODE_SITES
         if (root / "first-decode-carry20-21-enabled").is_file():
             additional += BLOCK20_21_CARRY_SITES
             if (root / "first-decode-gdn20-21-operands").is_file():

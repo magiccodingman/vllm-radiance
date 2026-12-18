@@ -570,3 +570,12 @@ An equal downstream hash in the earlier run did not prove local correctness.
 Frozen peer controls and restored streaming passed. See
 [a12-heldout-peer-grouped-gdn22-causal.json](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-gdn22-causal.json)
 and the [matched output certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block22-post-qkvz-out-certificate.json).
+
+With the Block 22 QKVZ-only intervention still active, changing only the
+three independently certified grouped output words restored exact reduced
+attention, returned output, and residual/injection carry. The stock, solo,
+and sixteen peer logit controls reproduced. The first unequal returned
+block output is again Block 24, but this time the Block 22 outgoing residual
+also matches. Focal raw-logit parity is still open. Restored streaming and
+lease release passed. See
+[a12-heldout-peer-grouped-gdn22-out-causal.json](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-gdn22-out-causal.json).
