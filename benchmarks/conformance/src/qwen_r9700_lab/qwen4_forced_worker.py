@@ -266,6 +266,8 @@ BLOCK22_DECODE_SITES = (
     "gdn22.normalized", "gdn22.out_local", "gdn22.out_reduced",
     "layer22.attention_result", "layer22.mlp_result", "carry.22.residual", "carry.22.injection",
 )
+BLOCK23_24_PROJECTIONS = ("qsa23-out", "gdn24-qkvz", "gdn24-out")
+BLOCK24_RAW_SITE = "gdn24.qkvz_raw"
 BLOCK23_24_DECODE_SITES = (
     "layer23.input", "layer23.attention_input", "qsa23.raw-qkv", "qsa23.effective-qkv",
     "qsa23.main-query", "qsa23.selected", "qsa23.attention-result", "qsa23.projection-input",
@@ -383,6 +385,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
                     additional += ("gdn22.out_canonical",)
                     if (root / "first-decode-block23-24-enabled").is_file():
                         additional += BLOCK23_24_DECODE_SITES
+                        if (root / "first-decode-gdn24-operands").is_file():
+                            additional += (BLOCK24_RAW_SITE,)
         if (root / "first-decode-carry20-21-enabled").is_file():
             additional += BLOCK20_21_CARRY_SITES
             if (root / "first-decode-gdn20-21-operands").is_file():
@@ -435,6 +439,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
                 expected_capture.update(BLOCK20_21_PROJECTIONS)
             if BLOCK22_RAW_SITE in additional:
                 expected_capture.update(BLOCK22_PROJECTIONS)
+            if BLOCK24_RAW_SITE in additional:
+                expected_capture.update(BLOCK23_24_PROJECTIONS)
         if projection.keys() != expected_capture:
             raise DiagnosticError("first-decode projection capture is incomplete")
         fd = os.open(root / f"first-decode-{capture_kind}-rank-{rank}.pt",
@@ -520,10 +526,13 @@ def capture_first_decode_qkv(inputs, weight, output, *, output_width=4608, input
         elif part in BLOCK22_PROJECTIONS:
             if BLOCK22_RAW_SITE not in _first_decode[7]:
                 return
+        elif part in BLOCK23_24_PROJECTIONS:
+            if BLOCK24_RAW_SITE not in _first_decode[7]:
+                return
         elif HC10_DECODE_SITES[0] not in _first_decode[7] or capture.get("route") != "decomposed":
             return
         if part in capture or part not in ("down", "up", "qsa15", "qsa15-out", "gdn17-qkvz", "gdn17-out",
-                                                   "gdn16-qkvz", "gdn16-out", "qsa19", "qsa19-out", *BLOCK20_21_PROJECTIONS, *BLOCK22_PROJECTIONS):
+                                                   "gdn16-qkvz", "gdn16-out", "qsa19", "qsa19-out", *BLOCK20_21_PROJECTIONS, *BLOCK22_PROJECTIONS, *BLOCK23_24_PROJECTIONS):
             raise DiagnosticError("invalid or duplicate scoped HC projection")
         capture[part] = {}
         capture = capture[part]

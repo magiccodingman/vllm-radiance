@@ -5014,11 +5014,15 @@ elif sys.argv[3:4] == ["--apply-first-decode-gdn21"] and len(sys.argv) == 7:
             stream.write(content)
         records.append(item)
 elif len(sys.argv) == 5 and sys.argv[3] in (
-    "--capture-first-decode-gdn20-21", "--capture-first-decode-gdn22",
+    "--capture-first-decode-gdn20-21", "--capture-first-decode-gdn22", "--capture-first-decode-gdn24",
 ):
-    block22 = sys.argv[3] == "--capture-first-decode-gdn22"
+    layers, marker_name = {
+        "--capture-first-decode-gdn20-21": ((20, 21), "first-decode-gdn20-21-operands"),
+        "--capture-first-decode-gdn22": ((22,), "first-decode-gdn22-operands"),
+        "--capture-first-decode-gdn24": ((24,), "first-decode-gdn24-operands"),
+    }[sys.argv[3]]
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
-    for layer in ((22,) if block22 else (20, 21)):
+    for layer in layers:
         anchor = ('            if self.prefix.endswith(".layers.21.linear_attn"):\n'
                   '                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands\n'
                   '\n                capture_gdn_operands(21,')
@@ -5039,10 +5043,16 @@ elif len(sys.argv) == 5 and sys.argv[3] in (
                 input_parallel, self.weight, output_parallel, output_width=2048, part="gdn{layer}-out",
             )
 """)
+    if layers == (24,):
+        anchor = '            observe_target_layer("qsa23.out_local", output_parallel)\n'
+        edit("target/linear.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import capture_first_decode_qkv
+
+            capture_first_decode_qkv(
+                input_parallel, self.weight, output_parallel, output_width=2048, part="qsa23-out",
+            )
+""")
     (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
-    marker = new / "observer/forced-mode" / (
-        "first-decode-gdn22-operands" if block22 else "first-decode-gdn20-21-operands"
-    )
+    marker = new / "observer/forced-mode" / marker_name
     marker.touch(exist_ok=False)
     records.append(marker)
 elif sys.argv[3:4] == ["--trace-first-decode-carry20-21"] and len(sys.argv) == 5:

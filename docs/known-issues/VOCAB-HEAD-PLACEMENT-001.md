@@ -579,3 +579,14 @@ block output is again Block 24, but this time the Block 22 outgoing residual
 also matches. Focal raw-logit parity is still open. Restored streaming and
 lease release passed. See
 [a12-heldout-peer-grouped-gdn22-out-causal.json](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-gdn22-out-causal.json).
+
+The paired Blocks 23/24 trace shows both Block 23 local QSA output
+projections differ, while its reduced attention, returned output, and
+outgoing carry match. Block 24 receives matching attention input. Its
+rank-0 GDN Z is the first measured local difference that can feed the
+unequal normalized operand, and both rank-local output projections differ.
+The next capture tests these three projection sites in one session against
+the pinned checkpoint, preserving the distinction between a masked local
+difference and one that propagates to the residual. Frozen peer and stock
+controls, restored streaming and lease release passed. See
+[a12-heldout-peer-grouped-block23-24-trace.json](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block23-24-trace.json).
