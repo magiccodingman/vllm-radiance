@@ -1,0 +1,91 @@
+"""Grade live prepared-head coverage, transport and exact score agreement."""
+
+import argparse
+import json
+from pathlib import Path
+from statistics import median
+
+from assess_first_decode_boundaries import read as read_json
+
+
+def assess(roots, frozen):
+    lifecycle = {}
+    logits = {}
+    for mode, run in roots.items():
+        control = frozen[mode]
+        report = read_json(run / "mode-results.json")
+        if any(report[key] != control[key] for key in ("mode", "history_sha256", "committed")):
+            raise ValueError(f"{mode} did not reproduce its authenticated forced history")
+        stock = {row["position"]: row for row in control["rows"]}
+        positions = [row["position"] for row in report["rows"]]
+        if list(stock) != positions or len(positions) != control["committed"]:
+            raise ValueError(f"{mode} did not cover every committed score")
+        if any(any(row[key] != stock[row["position"]][key] for key in ("native_rows_for_request", "dtype"))
+               for row in report["rows"]):
+            raise ValueError(f"{mode} changed native row geometry or score dtype")
+        logits[mode] = report["rows"]
+
+        if (run / "exit-status.txt").read_text().strip() != "0":
+            raise ValueError(f"{mode} did not complete normally")
+        stream = read_json(run / "restored-stream.json")
+        if not stream["done"] or stream["content_chunks"] < 1 or stream["finish_events"] != 1:
+            raise ValueError(f"{mode} did not restore the experimental stream")
+        receipt = {"run": run.name, "restored_stream": stream, "ranks": {}}
+        first = positions[0]
+        focal = positions[1]
+        rank_geometry = None
+        for rank in (0, 1):
+            paths = (run / "observer/forced-mode").glob(f"prepared-head-*-rank-{rank}.json")
+            waves = sorted((read_json(p) for p in paths), key=lambda row: row["positions"][0])
+            if not waves:
+                raise ValueError(f"{mode} did not execute the prepared head on rank {rank}")
+            covering = [p for wave in waves for p in wave["positions"]]
+            if covering != list(range(first, covering[-1] + 1)) or covering[:len(positions)] != positions:
+                raise ValueError(f"{mode} rank {rank} did not cover an uninterrupted native history")
+            geometry = [wave["positions"] for wave in waves]
+            if rank_geometry is not None and geometry != rank_geometry:
+                raise ValueError(f"{mode} TP ranks disagree on executed geometry")
+            rank_geometry = geometry
+            if not waves[0]["first_use"] or sum(wave["first_use"] for wave in waves) != 1:
+                raise ValueError(f"{mode} rank {rank} did not reuse one immutable plan")
+            for wave in waves:
+                if (wave["rank"] != rank or not 1 <= len(wave["positions"]) <= 4
+                        or wave["resident_bytes"] > 768 * 1024**2
+                        or wave["focal_reference_checked"] != (focal in wave["positions"])
+                        or any(stock[p]["native_rows_for_request"] != len(wave["positions"])
+                               for p in wave["positions"] if p in stock)):
+                    raise ValueError(f"{mode} rank {rank} violated the sealed prepared-head contract")
+            receipt["ranks"][rank] = dict(
+                waves=waves, cold_gpu_ms=waves[0]["gpu_ms"],
+                warm_gpu_ms_median=median(wave["gpu_ms"] for wave in waves[1:]),
+            )
+        lifecycle[mode] = receipt
+
+    left, right = logits["mtp0"], logits["mtp"]
+    if [row["position"] for row in left] != [row["position"] for row in right]:
+        raise ValueError("Prepared comparisons do not share the same logical positions")
+    mismatches = [a["position"] for a, b in zip(left, right, strict=True) if a["sha256"] != b["sha256"]]
+    stock_differences = {
+        mode: [a["position"] for a, b in zip(logits[mode], frozen[mode]["rows"], strict=True)
+               if a["sha256"] != b["sha256"]]
+        for mode in roots
+    }
+    return dict(history_sha256=frozen["mtp"]["history_sha256"], compared=len(left),
+                exact=len(left) - len(mismatches), differing_positions=mismatches,
+                different_from_native_stock=stock_differences,
+                prepared=lifecycle, raw_logits=logits)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("zero_draft", type=Path)
+    parser.add_argument("three_drafts", type=Path)
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parent
+    frozen = {
+        mode: read_json(root / f"a12-forced-stock-{suffix}-capture.json")["arms"][mode]["capture"]
+        for mode, suffix in (("mtp0", "mtp0"), ("mtp", "mode"))
+    }
+    if frozen["mtp0"]["history_sha256"] != frozen["mtp"]["history_sha256"]:
+        raise ValueError("Frozen controls do not share a forced history")
+    print(json.dumps(assess({"mtp0": args.zero_draft, "mtp": args.three_drafts}, frozen), indent=2))
