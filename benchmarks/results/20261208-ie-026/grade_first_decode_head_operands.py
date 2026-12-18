@@ -69,13 +69,78 @@ def capture(arms, checkpoint, expected, frozen, locator, out):
                 rank_assembly_matches_raw_logits=True)
 
 
+def capture_grouped(run, baseline_run, current, baseline, checkpoint, out):
+    if (current["run"] != run.name or baseline["run"] != baseline_run.name
+            or not current["stock_bracket_exact"]
+            or current["focal_logit_sha256"] != baseline["focal_logit_sha256"]
+            or current["remaining_boundaries"] != baseline["remaining_boundaries"]
+            or current["qsa31_receipts"] != baseline["qsa31_receipts"]
+            or current["position"] != baseline["position"]):
+        raise ValueError("Vocabulary capture changed the frozen Block 31 result")
+    position = str(current["position"])
+    name = "lm_head.weight"
+    index = read(checkpoint / "model.safetensors.index.json")
+    config = read(checkpoint / "config.json")
+    vocab = config.get("text_config", config)["vocab_size"]
+    root = run / "observer/forced-mode"
+    previous = baseline_run / "observer/forced-mode"
+    local = {"solo": [], "grouped": []}
+    canonical = []
+    ranks = {}
+    with safe_open(checkpoint / index["weight_map"][name], framework="pt", device="cpu") as source:
+        for rank in (0, 1):
+            frames = []
+            for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+                receipt_name = f"{prefix}first-decode-head-rank-{rank}.json"
+                receipt = read(root / receipt_name)
+                if (receipt != read(previous / receipt_name)
+                        or (receipt["rank"], receipt["native_rows"], receipt["index"], str(receipt["position"]))
+                        != (rank, rows, 0, position)):
+                    raise ValueError("Vocabulary capture changed the frozen rank and physical row")
+                blob = private_bytes(root / f"{prefix}first-decode-operands-rank-{rank}.pt", 512 * 1024)
+                frame = torch.load(BytesIO(blob), weights_only=True, map_location="cpu")
+                if set(frame) != {"hidden", "local", "weight_sha256"}:
+                    raise ValueError("Unexpected serialized vocabulary frame fields")
+                for site, key in (("head.input", "hidden"), ("head.local", "local")):
+                    fingerprint = receipt["boundaries"][site]
+                    if (sha(frame[key]) != fingerprint["sha256"]
+                            or list(frame[key].shape) != [1, *fingerprint["shape"]]
+                            or str(frame[key].dtype) != fingerprint["dtype"]):
+                        raise ValueError(f"{arm} rank {rank} vocabulary operand disagrees with receipt")
+                frames.append(frame)
+                local[arm].append(frame["local"].flatten())
+            exact, ranks[rank] = certify_head_pair(source.get_slice(name), rank, *frames)
+            canonical.append(exact.flatten())
+    full = {arm: torch.cat(shards)[:vocab] for arm, shards in local.items()}
+    for arm, logits in full.items():
+        if sha(logits) != current["focal_logit_sha256"][arm][position]:
+            raise ValueError(f"{arm} TP shards do not match frozen raw logits")
+    effects = vocabulary_score_effects(torch.cat(canonical)[:vocab], full)
+    out.mkdir(mode=0o700, exist_ok=False)
+    for rank, tensor in enumerate(canonical):
+        fd = os.open(out / f"rank-{rank}.raw", os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(tensor.view(torch.uint8).numpy().tobytes())
+    return dict(run=run.name, baseline=baseline_run.name, position=int(position), vocab_size=vocab,
+                ranks=ranks, stock_vs_reference=effects, rank_assembly_matches_raw_logits=True,
+                stock_placement_delta=vocabulary_score_effects(full["solo"], {"grouped": full["grouped"]})["grouped"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("zero_draft", type=Path)
     parser.add_argument("three_drafts", type=Path)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--grouped-control", nargs=2, type=Path, metavar=("CURRENT_GRADE", "BASELINE_GRADE"))
     args = parser.parse_args()
+    if args.grouped_control:
+        torch.set_num_threads(2)
+        print(json.dumps(capture_grouped(
+            args.zero_draft, args.three_drafts, *(read(path) for path in args.grouped_control),
+            args.checkpoint, args.out,
+        ), indent=2))
+        raise SystemExit(0)
     root = Path(__file__).resolve().parent
     frozen = {m: read(root / f"a12-forced-stock-{suffix}-capture.json")["arms"][m]["capture"]
               for m, suffix in (("mtp0", "mtp0"), ("mtp", "mode"))}

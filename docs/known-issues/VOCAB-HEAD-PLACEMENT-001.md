@@ -647,3 +647,15 @@ coordinates and re-certifies the resulting output inputs while retaining
 the exact-rounding reference separately. This is a diagnosis, with no
 change to canonical acceptance. Streaming restoration and lease release
 passed.
+
+The two-coordinate stock-solo Q substitution closed the Block 31 reduced
+projection and carry. All 40 returned decoder block hashes, final
+multistream output, final sampled hidden row, and both vocabulary inputs
+now match at the traced position 49. The first observed propagating
+difference is the rank-local vocabulary output on both ranks. The remaining
+Block 31 stock output deviations cancel in the reduction on this witness.
+The raw focal logit differences at positions 48–63 remain, so this
+establishes decoder parity at the traced position only. The next replay
+captures the frozen local vocabulary operands for independent exact
+rounding and rank assembly. It does not extend the claim to untraced rows.
+Restored streaming and lease release passed.
