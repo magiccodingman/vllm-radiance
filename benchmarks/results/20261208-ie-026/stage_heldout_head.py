@@ -4138,6 +4138,19 @@ def observe_next_wire_gdn2_state(layer, metadata, conv, recurrent):
     edit(path, anchor, '        observe_next_wire_gdn2(self, "post_conv", qkv=mixed_qkv_spec)\n' + anchor)
     anchor = '        elif not prefill_in_place:\n            core_attn_out[:num_actual_tokens] = core_attn_out_non_spec.squeeze(0)'
     edit(path, anchor, anchor + '\n        observe_next_wire_gdn2(self, "core_output", recurrent=core_attn_out[:num_actual_tokens])')
+elif sys.argv[3:] == ["--trace-next-wire-gdn14-sections"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "    _NEXT_WIRE_GDN14[site] = {key: value[first].detach().clone() for key, value in tensors.items()}"
+    edit(path, anchor, anchor + """
+    if site == "projection":
+        packed = _NEXT_WIRE_GDN14[site]["qkvz"]
+        qkv_width = (2 * layer.num_k_heads * layer.head_k_dim
+                     + layer.num_v_heads * layer.head_v_dim) // layer.tp_size
+        if packed.shape != (6144,) or qkv_width != 4096:
+            raise ValueError("unexpected Block 14 packed section geometry")
+        _NEXT_WIRE_GDN14[site]["packed_qkv"] = packed[:qkv_width]
+        _NEXT_WIRE_GDN14[site]["packed_z"] = packed[qkv_width:]
+""")
 elif sys.argv[3:] == ["--trace-next-wire-gdn14"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "_NEXT_WIRE_GDN2 = {}\n", "_NEXT_WIRE_GDN2 = {}\n_NEXT_WIRE_GDN14 = {}\n")
