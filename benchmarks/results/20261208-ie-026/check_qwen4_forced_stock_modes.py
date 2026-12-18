@@ -1,0 +1,63 @@
+"""Compare native raw logits over a shared sealed token trajectory."""
+
+import argparse
+import json
+from pathlib import Path
+
+from check_qwen4_packaged_natural import MODEL, TASKS, request
+from qwen_r9700_lab.diagnostic_contract import authenticate, private_json, seal, write_private
+from qwen_r9700_lab.forced_history import ForcedHistory
+from qwen_r9700_lab.qwen4_forced_worker import native_logit_observations
+
+REQUEST_ID = "ie004-5f83058d17d141d1"
+LENGTH = 16
+
+
+def complete(prefix, **options):
+    payload = dict(model=MODEL, prompt=prefix, temperature=0, max_tokens=LENGTH, ignore_eos=True,
+                   return_token_ids=True, **options)
+    with request("/v1/completions", payload) as reply:
+        response = json.load(reply)
+    choice, = response["choices"]
+    if len(choice["token_ids"]) != LENGTH or choice["finish_reason"] != "length":
+        raise ValueError("Incomplete fixed-history completion")
+    return choice["token_ids"]
+
+
+def run(mode, shared, evidence):
+    plan_path = shared / "5f83058d17d141d1.json"
+    if mode == "target-only":
+        prompt = TASKS["csharp-first-duplicate"][0]
+        with request("/tokenize", dict(model=MODEL, prompt=prompt, add_special_tokens=False)) as reply:
+            prefix = json.load(reply)["tokens"]
+        suffix = complete(prefix)
+        write_private(plan_path, seal(dict(prefix=prefix, suffix=suffix + [suffix[-1]] * 8)))
+    stored = private_json(plan_path)
+    authenticate(stored)
+    history = ForcedHistory(tuple(stored["prefix"]), tuple(stored["suffix"]))
+    (evidence / "raw-enabled").touch(exist_ok=False)
+    if complete(list(history.prefix), request_id=REQUEST_ID) != list(history.suffix[:LENGTH]):
+        raise ValueError("Native commit diverged from the fixed token history")
+    records = [json.loads(line) for line in (evidence / "raw-logits.jsonl").read_text().splitlines()]
+    if any(not row["request"].startswith(REQUEST_ID) for row in records):
+        raise ValueError("Foreign request entered raw capture")
+    if mode == "target-only" and any(row["native_rows_for_request"] != 1 for row in records):
+        raise ValueError("Target-only run was not the serial control")
+    if mode != "target-only" and not any(row["native_rows_for_request"] > 1 for row in records):
+        raise ValueError("Speculative arm did not execute multi-row verification")
+    observations = native_logit_observations(records, history, LENGTH)
+    by_position = {row["position"]: row for row in records}
+    return dict(mode=mode, history_sha256=history.sha256, committed=LENGTH,
+                rows=[{key: by_position[row.position][key] for key in
+                       ("position", "native_rows_for_request", "dtype", "sha256")} for row in observations])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("target-only", "dflash", "mtp"))
+    for name in ("shared", "evidence", "output"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    report = run(args.mode, args.shared, args.evidence)
+    with args.output.open("x") as stream:
+        json.dump(report, stream, indent=2)

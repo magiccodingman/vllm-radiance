@@ -9,8 +9,11 @@ from .diagnostic_contract import DiagnosticError
 SOURCE = "24ef72d543ba26ed3ff52c9583e1da4cf2905e04542810bcef9be4906022f180"
 
 
+STOCK_A12_SOURCE = "e685c67666f2fd5b90f7264173fbabe6be42129730b15e45b8e6a224a5c41401"
+
+
 def build(source):
-    if hashlib.sha256(source).hexdigest() != SOURCE:
+    if hashlib.sha256(source).hexdigest() not in (SOURCE, STOCK_A12_SOURCE):
         raise DiagnosticError("worker source differs from the qualified diagnostic anchor")
     text = source.decode()
     sample_anchor = "        sampler_output: SamplerOutput | None\n"
