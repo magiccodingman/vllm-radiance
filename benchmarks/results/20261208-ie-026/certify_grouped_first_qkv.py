@@ -17,7 +17,7 @@ from replay_qsa3_qkv import checkpoint_qkv, differing, digest
 from replay_qkvz_family import checkpoint_weight
 
 
-def certify(run, solo, mixed, decoder, block3, checkpoint, payload=None, *, causal=None, block4=None, qkv=None, payload_dir=None):
+def certify(run, solo, mixed, decoder, block3, checkpoint, payload=None, *, causal=None, block4=None, qkv=None, payload_dir=None, frontier=None, gdn4=None):
     if block4 is None:
         replay = grade(run, solo, mixed, decoder)
         weight_reader = checkpoint_qkv
@@ -25,13 +25,17 @@ def certify(run, solo, mixed, decoder, block3, checkpoint, payload=None, *, caus
         sections = (("q", 0, 4096), ("k", 4096, 4352), ("v", 4352, 4608))
     else:
         if causal is None or qkv is None or payload is not None:
-            raise ValueError("Block 4 certification requires frozen Block 3 receipts")
-        replay = assess_intervention(run, mixed, decoder, block3, qkv, previous=causal)
+            raise ValueError("GDN certification requires frozen predecessor receipts")
+        layer = 10 if frontier is not None else 4
+        replay = assess_intervention(run, mixed, decoder, block3, qkv, previous=causal,
+                                     gdn4=gdn4, frontier=frontier)
 
         def weight_reader(source, rank):
-            return checkpoint_weight(source, rank, layer=4)
+            return checkpoint_weight(source, rank, layer=layer)
 
         kind, input_site, output_site = "qkvz", "layer4.attention_input", "gdn4.qkvz_raw"
+        if layer == 10:
+            kind, input_site, output_site = "qkvz10", "successor.layer10.qkvz_input", "successor.layer10.qkvz_raw"
         sections = (("q", 0, 1024), ("k", 1024, 2048), ("v", 2048, 4096), ("z", 4096, 6144))
     root = run / "observer/forced-mode"
     results = {}
@@ -47,9 +51,12 @@ def certify(run, solo, mixed, decoder, block3, checkpoint, payload=None, *, caus
                 if any(capture[site] != record for site, record in frozen.items()):
                     raise ValueError(f"Rank {rank} {placement} changed a frozen Block 3 boundary")
             else:
-                capture = replay["block4_boundaries"][placement][key]
-                if capture != block4["block4_boundaries"][placement][key]:
+                frozen = block4["block4_boundaries"][placement][key]
+                if frontier is not None:
+                    frozen = frontier["block4_boundaries"][placement][key]
+                if replay["block4_boundaries"][placement][key] != frozen:
                     raise ValueError(f"Rank {rank} {placement} changed a frozen Block 4 boundary")
+                capture = replay[f"block{layer}_boundaries"][placement][key]
             path = root / f"{prefix}first-decode-{kind}-rank-{rank}.pt"
             frame = torch.load(BytesIO(private_bytes(path, 64 * 1024)), weights_only=True)
             if (frame["input"].shape != (2048,) or frame["output"].shape != (weight.shape[0],)
@@ -69,7 +76,7 @@ def certify(run, solo, mixed, decoder, block3, checkpoint, payload=None, *, caus
             raise ValueError(f"Rank {rank} certificate did not cover its full output shard")
         output = payload if rank == 0 and block4 is None else None
         if block4 is not None and payload_dir is not None:
-            output = payload_dir / f"qkvz-rank-{rank}.bf16"
+            output = payload_dir / f"{kind}-rank-{rank}.bf16"
         if output is not None:
             fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
             with os.fdopen(fd, "wb") as out:
@@ -100,11 +107,11 @@ if __name__ == "__main__":
     for arg in ("run", "solo", "mixed", "decoder", "block3", "checkpoint"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--payload", type=Path)
-    for arg in ("causal", "block4", "qkv"):
+    for arg in ("causal", "block4", "qkv", "frontier", "gdn4"):
         parser.add_argument(f"--{arg}", type=Path)
     parser.add_argument("--payload-dir", type=Path)
     args = parser.parse_args()
-    receipts = {arg: read(getattr(args, arg)) for arg in ("causal", "block4", "qkv") if getattr(args, arg)}
+    receipts = {arg: read(getattr(args, arg)) for arg in ("causal", "block4", "qkv", "frontier", "gdn4") if getattr(args, arg)}
     torch.set_num_threads(2)
     print(json.dumps(certify(args.run, read(args.solo), read(args.mixed), read(args.decoder),
                             read(args.block3), args.checkpoint, args.payload, payload_dir=args.payload_dir, **receipts), indent=2))

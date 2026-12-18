@@ -5,10 +5,10 @@ import json
 from pathlib import Path
 
 from assess_first_decode_boundaries import read
-from qwen_r9700_lab.qwen4_forced_worker import BLOCK3_DECODE_SITES, BLOCK4_DECODE_SITES
+from qwen_r9700_lab.qwen4_forced_worker import BLOCK3_DECODE_SITES, BLOCK4_DECODE_SITES, BLOCK10_DECODE_SITES
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -43,6 +43,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None):
     applying_gdn4 = (root / "first-decode-qkvz-causal").is_file()
     if applying_gdn4 != (gdn4 is not None):
         raise ValueError("Block 4 substitution requires the independent QKVZ certificate")
+    block10 = (root / "first-decode-block10-enabled").is_file()
+    if block10 != (frontier is not None) or (block10 and not applying_gdn4):
+        raise ValueError("Block 10 tracing requires the frozen Block 4 intervention")
     traces = {}
     receipts = {}
     gdn4_receipts = {}
@@ -52,6 +55,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None):
     if block4:
         offset = sites.index("exit.04")
         sites[offset:offset] = BLOCK4_DECODE_SITES
+    if block10:
+        offset = sites.index("exit.10")
+        sites[offset:offset] = BLOCK10_DECODE_SITES
     for placement, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
         observed = read(root / f"qkv-causal-{placement}.json")
         reference = certificate["ranks"]["0"]["reference_sha256"]
@@ -118,6 +124,15 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None):
                 or any([site for site in unequal[rank] if site not in BLOCK4_DECODE_SITES]
                        != previous["remaining_boundaries"][rank] for rank in unequal)):
             raise ValueError("Block 4 observer changed the prior causal result")
+    if block10:
+        if (frontier["focal_logit_sha256"] != focal_hashes or frontier["receipts"] != receipts
+                or frontier["gdn4_receipts"] != gdn4_receipts
+                or any([site for site in unequal[rank] if site not in BLOCK10_DECODE_SITES]
+                       != frontier["remaining_boundaries"][rank] for rank in unequal)
+                or any({site: cells[site] for site in BLOCK4_DECODE_SITES}
+                       != frontier["block4_boundaries"][placement][rank]
+                       for placement, ranks in traces.items() for rank, cells in ranks.items())):
+            raise ValueError("Block 10 observer changed the prior causal result")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 stock_bracket_exact=True, peer_full_logit_rows_exact=16,
                 gdn4_receipts=gdn4_receipts if applying_gdn4 else None,
@@ -129,7 +144,12 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None):
                     placement: {rank: {site: cells[site] for site in BLOCK4_DECODE_SITES}
                                 for rank, cells in ranks.items()}
                     for placement, ranks in traces.items()
-                } if block4 else None)
+                } if block4 else None,
+                block10_boundaries={
+                    placement: {rank: {site: cells[site] for site in BLOCK10_DECODE_SITES}
+                                for rank, cells in ranks.items()}
+                    for placement, ranks in traces.items()
+                } if block10 else None)
 
 
 if __name__ == "__main__":
@@ -138,7 +158,9 @@ if __name__ == "__main__":
         parser.add_argument(arg, type=Path)
     parser.add_argument("--previous", type=Path)
     parser.add_argument("--gdn4", type=Path)
+    parser.add_argument("--frontier", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
-                            read(args.certificate), previous, read(args.gdn4) if args.gdn4 else None), indent=2))
+                            read(args.certificate), previous, read(args.gdn4) if args.gdn4 else None,
+                            read(args.frontier) if args.frontier else None), indent=2))

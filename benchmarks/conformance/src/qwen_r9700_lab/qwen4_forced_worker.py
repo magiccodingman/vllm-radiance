@@ -185,6 +185,13 @@ BLOCK4_DECODE_SITES = (
     "gdn4.normalized", "layer4.attention_result", "layer4.mlp_input", "layer4.mlp_result",
 )
 
+BLOCK10_DECODE_SITES = (
+    "layer10.attention_input", "successor.layer10.qkvz_input", "successor.layer10.qkvz_raw",
+    "successor.layer10.qkvz_effective", "gdn10.qkv", "gdn10.a", "gdn10.b",
+    "gdn10.conv", "gdn10.recurrent", "gdn10.z", "gdn10.normalized",
+    "layer10.attention_result", "layer10.mlp_input", "layer10.mlp_result",
+)
+
 _first_decode = None
 
 
@@ -248,9 +255,14 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
         capture_kind = "qkv"
     if block4 and (root / "first-decode-qkvz-enabled").is_file():
         capture_kind = "qkvz"
+    additional = BLOCK4_DECODE_SITES if block4 else ()
+    if block4 and (root / "first-decode-block10-enabled").is_file():
+        additional += BLOCK10_DECODE_SITES
+        if (root / "first-decode-qkvz10-enabled").is_file():
+            capture_kind = "qkvz10"
     projection = {} if capture_kind else None
     _first_decode = (index, physical_rows, frames, weights, block3, projection,
-                     root if causal else None, block4)
+                     root if causal else None, additional)
     try:
         yield
     finally:
@@ -263,8 +275,7 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
             expected.update(("final.multistream", "final.sample"))
         if block3:
             expected.update(BLOCK3_DECODE_SITES)
-        if block4:
-            expected.update(BLOCK4_DECODE_SITES)
+        expected.update(additional)
     filename = "first-decode-head" if phase == "head" else "first-decode"
     if frames.keys() != expected:
         raise DiagnosticError("first-decode trace did not cover the authenticated decoder")
@@ -314,8 +325,8 @@ def observe_first_decode_block3(site, tensor):
         observe_first_decode(site, tensor)
 
 
-def observe_first_decode_block4(site, tensor):
-    if _first_decode is not None and _first_decode[7] and site in BLOCK4_DECODE_SITES:
+def observe_first_decode_gdn(site, tensor):
+    if _first_decode is not None and site in _first_decode[7]:
         observe_first_decode(site, tensor, allow_nonmatrix=True)
 
 
