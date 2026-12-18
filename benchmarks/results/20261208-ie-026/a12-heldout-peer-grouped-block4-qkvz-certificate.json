@@ -1,0 +1,73 @@
+{
+  "run": "ie026-a12-head-peer-block4-qkvz.1L6r5XFn",
+  "position": 49,
+  "frozen_stock_exact": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": {
+    "0": {
+      "weight_sha256": "f124a36d85cb69199322f0adbae20ac36c10ba7b2b3e87a6d30af9f8566c7f6a",
+      "input_sha256": "656943d8cac4c705658422743b13cd96596fcb144a7d3296ff0e2d9ab998fb82",
+      "reference_sha256": "3710a2469dafb478e1e4acfbede7d0e93e5ad74cf6ecf96efcd14dfef4b90507",
+      "certified_words": 6144,
+      "stock_sha256": {
+        "solo": "0196f792cca66aeb6fcc9c9dff4c2049307ba980927c69b3064a709343eb5f93",
+        "grouped": "1a1c2f764ca5eab85a86e3f4399a8d480e082b1baf2ef2596aedf00ce56ebdbb"
+      },
+      "stock_to_reference": {
+        "solo": 1,
+        "grouped": 3
+      },
+      "stock_solo_to_grouped": 2,
+      "stock_changes_by_section": {
+        "q": 0,
+        "k": 0,
+        "v": 1,
+        "z": 1
+      },
+      "reference_changed_indices": {
+        "solo": [
+          226
+        ],
+        "grouped": [
+          226,
+          2101,
+          4167
+        ]
+      }
+    },
+    "1": {
+      "weight_sha256": "619b42833fb35ecf0d82fe31017a76763c8c2adeff06a2bcb54483d8f869df06",
+      "input_sha256": "656943d8cac4c705658422743b13cd96596fcb144a7d3296ff0e2d9ab998fb82",
+      "reference_sha256": "bb43637bc4b3fedc3ccf0ea04e3d4f92dbef9aaba048b4deb55c6288624e7337",
+      "certified_words": 6144,
+      "stock_sha256": {
+        "solo": "6223328dd14704dc8c0c98eed3e5add7e09a5f53bf00a129e9fa1279a878f448",
+        "grouped": "666632981aaa8be35aa952c710a7b30a70db61d7517f112692eaef65060bc036"
+      },
+      "stock_to_reference": {
+        "solo": 1,
+        "grouped": 1
+      },
+      "stock_solo_to_grouped": 2,
+      "stock_changes_by_section": {
+        "q": 0,
+        "k": 0,
+        "v": 1,
+        "z": 1
+      },
+      "reference_changed_indices": {
+        "solo": [
+          5885
+        ],
+        "grouped": [
+          4001
+        ]
+      }
+    }
+  }
+}

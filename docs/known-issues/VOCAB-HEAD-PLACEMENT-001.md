@@ -281,3 +281,17 @@ capture can reuse the existing packed checkpoint reader. The restored
 stream and lease release passed.
 
 [Matched Block 4 operation trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block4.json)
+
+Independent replay certified all 6,144 packed GDN projection words per
+rank against the same pinned AMD checkpoint. Both ranks changed one V
+word and one Z word between stock placements, with Q and K invariant.
+Rank 0 also missed the reference at the same Q coordinate in both
+placements. This placement-invariant error is distinct from the V/Z
+difference. A causal placement test can preserve the common Q value
+and substitute only independently certified values at the V/Z difference
+coordinates. A full canonical reference remains available separately.
+The probe retained the exact Block 3 intervention, matched the earlier
+Block 4 operands and outputs, passed the restored stream, and released
+the lease.
+
+[Block 4 QKVZ checkpoint certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block4-qkvz-certificate.json)
