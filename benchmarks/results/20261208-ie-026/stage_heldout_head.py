@@ -4138,6 +4138,22 @@ def observe_next_wire_gdn2_state(layer, metadata, conv, recurrent):
     edit(path, anchor, '        observe_next_wire_gdn2(self, "post_conv", qkv=mixed_qkv_spec)\n' + anchor)
     anchor = '        elif not prefill_in_place:\n            core_attn_out[:num_actual_tokens] = core_attn_out_non_spec.squeeze(0)'
     edit(path, anchor, anchor + '\n        observe_next_wire_gdn2(self, "core_output", recurrent=core_attn_out[:num_actual_tokens])')
+elif sys.argv[3:] == ["--trace-next-wire-block14"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "next-wire-block2-rank-", "next-wire-block14-rank-")
+    edit(path, "next-wire Block 2 trace lost", "next-wire Block 14 trace lost")
+    edit(path, "next-wire Block 2 tap exceeded", "next-wire Block 14 tap exceeded")
+    # Move only the passive taps. Keep the native Block 2 intervention and
+    # its independent stage receipts armed on the same position-56 packet.
+    path = "target/qwen4-model.py"
+    for first in (
+        "from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_block2",
+        "observe_next_wire_block2('attention_residual', hidden_states)",
+        "observe_next_wire_block2('attention_result', attn_out)",
+        "observe_next_wire_block2('mlp_residual', hidden_states)",
+    ):
+        anchor = "        if self.layer_idx == 2:\n            " + first
+        edit(path, anchor, anchor.replace("== 2:", "== 14:"))
 elif sys.argv[3:] == ["--trace-next-wire-block2"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "_NEXT_WIRE_EXITS = {}\n", "_NEXT_WIRE_EXITS = {}\n_NEXT_WIRE_BLOCK2 = {}\n")

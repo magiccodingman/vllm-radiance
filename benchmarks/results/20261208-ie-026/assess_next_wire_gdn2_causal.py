@@ -109,10 +109,45 @@ def assess(solo, mixed, frozen_solo, frozen_mixed, checkpoint, frozen_receipt):
                 historical_first_wire_difference=read(frozen_receipt)["first_divergent_wire"]["position"])
 
 
+def assess_block14(solo, mixed, causal, baseline):
+    # Ignore only the run directory identities when comparing the causal
+    # receipt. The intervention, full raw-score hashes and wire are frozen.
+    causal_fields = {k: v for k, v in causal.items() if k not in {"solo", "mixed"}}
+    baseline_fields = {k: v for k, v in baseline.items() if k not in {"solo", "mixed"}}
+    if causal_fields != baseline_fields or causal["first_unequal_exit"] != {0: 14, 1: 14}:
+        raise ValueError("Block 14 trace changed the frozen causal witness")
+    sites = ("post_ple", "attention_residual", "attention_input", "attention_injection",
+             "attention_result", "mlp_residual", "mlp_input", "mlp_injection")
+    ranks = {}
+    for rank in (0, 1):
+        rows = []
+        for panel in (solo, mixed):
+            observer = panel / "observer"
+            row = read(observer / f"next-wire-block14-rank-{rank}.json")
+            native = read(observer / f"next-wire-gdn2-rank-{rank}.json")
+            if (row["rank"] != rank or row["step"] != native["step"]
+                    or set(row["boundaries"]) != set(sites)
+                    or any(not isinstance(digest, str) or len(digest) != 64
+                           for digest in row["boundaries"].values())):
+                raise ValueError("incomplete or misattributed Block 14 boundary receipt")
+            rows.append(row["boundaries"])
+        differing_sites = [site for site in sites if rows[0][site] != rows[1][site]]
+        ranks[rank] = dict(first_unequal_boundary=differing_sites[0] if differing_sites else None,
+                           differing_boundaries=differing_sites, solo=rows[0], mixed=rows[1])
+    return dict(causal=causal, frozen_causal_exact=True, block14=ranks)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("solo", "mixed", "frozen_solo", "frozen_mixed", "checkpoint", "frozen_receipt"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--block14-baseline", type=Path)
     args = parser.parse_args()
+    baseline = vars(args).pop("block14_baseline")
     torch.set_num_threads(2)
-    print(json.dumps(assess(**vars(args)), indent=2))
+    report = assess(**vars(args))
+    if baseline is not None:
+        previous = read(baseline)
+        previous["first_unequal_exit"] = {int(k): v for k, v in previous["first_unequal_exit"].items()}
+        report = assess_block14(args.solo, args.mixed, report, previous)
+    print(json.dumps(report, indent=2))
