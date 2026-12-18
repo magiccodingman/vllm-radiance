@@ -404,6 +404,100 @@ def assess_block29_output(solo, mixed, frozen_solo, frozen_mixed, checkpoint, ba
     return report
 
 
+def assess_shared37_output(solo, mixed, frozen_solo, frozen_mixed, checkpoint):
+    from assess_verifier_successor_shared3_reference import checkpoint_weight as shared_weight
+
+    weight = shared_weight(checkpoint, 0, "gate-up", layer=37)
+    stem = "next-wire-gdn37-causal-shared-rank-0"
+    report = {}
+    geometry = (
+        "computed_tokens_host", "graph_mode", "logit_offsets", "padded_rows",
+        "input_hmac", "proposal_hmac", "seed_hmac", "positions", "proposed_drafts",
+        "query_starts", "real_rows", "next_wire_slot",
+    )
+    for arm, panel, control in (("solo", solo, frozen_solo), ("mixed", mixed, frozen_mixed)):
+        observer, old_observer = panel / "observer", control / "observer"
+        guard, receipt = (read(observer / f"{stem}.{ext}") for ext in ("config", "json"))
+        frame = torch.load(BytesIO(private_bytes(observer / f"{stem}.pt", 64 * 1024)),
+                           map_location="cpu", weights_only=True)
+        if set(frame) != {"inputs", "stock", "exact"} or any(
+            frame[name].shape != (1, width) or frame[name].dtype != torch.bfloat16
+            for name, width in (("inputs", 2048), ("stock", 512), ("exact", 512))
+        ):
+            raise ValueError("Unexpected Block 37 shared projection frame")
+        old = read(old_observer / "next-wire-block37-rank-0.json")["boundaries"]
+        actual = read(observer / "next-wire-block37-rank-0.json")["boundaries"]
+        stable = ("shared_gate_up_input", "shared_gate_up_output", "shared_gate_input",
+                  "shared_gate_output", "moe_input", "router_logits", "routed")
+        if (any(actual[key] != old[key] for key in stable)
+                or sha(frame["inputs"]) != old["shared_gate_up_input"]
+                or sha(frame["stock"]) != old["shared_gate_up_output"]
+                or sha(frame["inputs"]) != guard["input_sha256"]
+                or sha(frame["stock"]) != guard["stock_sha256"]
+                or sha(weight) != guard["weight_sha256"] or sha(weight) != receipt["weight_sha256"]
+                or (receipt["position"], receipt["rank"], receipt["section"]) != (56, 0, "shared")
+                or any(receipt[key] != guard[key] for key in ("step", "slot"))
+                or not receipt["preserved_other_rows_and_section"]
+                or not 0 < receipt["workspace_bytes"] <= 64 * 1024**2):
+            raise ValueError(f"Block 37 {arm} shared projection guard failed")
+        reference, _ = certify_tiled_fp64_bf16_projection(frame["inputs"], weight)
+        if differing(reference, frame["exact"]) or sha(reference) != receipt["effective_sha256"]:
+            raise ValueError(f"Block 37 {arm} replay failed independent certification")
+        exits = []
+        for rank in (0, 1):
+            packet = f"packet-rank-{rank}-step-{receipt['step']:03}.json"
+            now, before = (read(path / packet) for path in (observer, old_observer))
+            if any(now[key] != before[key] for key in geometry):
+                raise ValueError(f"Block 37 {arm} rank {rank} geometry changed")
+            for path in old_observer.glob(f"next-wire-*-causal*-rank-{rank}.json"):
+                if path.read_bytes() != (observer / path.name).read_bytes():
+                    raise ValueError(f"Earlier substitution changed: {path.name}")
+            name = f"next-wire-decoder-rank-{rank}.json"
+            new_layers, old_layers = (read(path / name)["layers"] for path in (observer, old_observer))
+            if set(new_layers) != {str(layer) for layer in range(40)} or any(
+                new_layers[str(layer)] != old_layers[str(layer)] for layer in range(37)
+            ):
+                raise ValueError(f"Block 37 {arm} changed an earlier exit or exit coverage")
+            exits.append(new_layers)
+        for wave in ("off-before", "off-after"):
+            for suffix in (".json", "-positions.json"):
+                name = wave + suffix
+                if (panel / name).read_bytes() != (control / name).read_bytes():
+                    raise ValueError(f"Block 37 {arm} observer-off control changed")
+        current, prior = (
+            read_emissions(path, prefix_arm=arm, successor=True, next_wire=True)["frames"]
+            for path in (panel, control)
+        )
+        if [row for row in current if row["query_positions"][0] != 56] != [
+            row for row in prior if row["query_positions"][0] != 56
+        ]:
+            raise ValueError(f"Block 37 {arm} changed prior verifier packets")
+        focal = [row for row in current if row["query_positions"][0] == 56]
+        if len(focal) != 2 or focal[0]["score_hashes"] != focal[1]["score_hashes"]:
+            raise ValueError(f"Block 37 {arm} verifier evidence differs across ranks")
+        wave = "solo_before" if arm == "solo" else "paired_first"
+        wire, original = (read(path / "on-positions.json")[wave] for path in (panel, control))
+        if (wire["csharp-first-duplicate"] != original["csharp-first-duplicate"]
+                or [row for row in wire["transaction-retry"] if row["query_position"] < 56]
+                != [row for row in original["transaction-retry"] if row["query_position"] < 56]):
+            raise ValueError(f"Block 37 {arm} changed the frozen peer or focal prefix")
+        stream = read(panel.parent / "restored-stream.json")
+        if not all(stream[key] for key in ("done", "content_chunks", "finish_events")):
+            raise ValueError(f"Block 37 {arm} streaming restoration failed")
+        report[arm] = dict(input_sha256=sha(frame["inputs"]), reference_sha256=sha(reference),
+                           stock_differences=differing(frame["stock"], reference),
+                           boundaries=actual, exits=exits, first_query_hashes=focal[0]["first_query_hashes"],
+                           focal_wire=next(row for row in wire["transaction-retry"] if row["query_position"] == 56))
+    left, right = report["solo"], report["mixed"]
+    if any(left[key] != right[key] for key in ("input_sha256", "reference_sha256")):
+        raise ValueError("Block 37 shared canonical outputs differ across batch geometry")
+    result = {"first_unequal_exit": [
+        next((layer for layer in range(40) if a[str(layer)] != b[str(layer)]), None)
+        for a, b in zip(left.pop("exits"), right.pop("exits"), strict=True)
+    ]}
+    return {**result, "arms": report}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("solo", "mixed", "frozen_solo", "frozen_mixed", "checkpoint", "frozen_receipt"):
