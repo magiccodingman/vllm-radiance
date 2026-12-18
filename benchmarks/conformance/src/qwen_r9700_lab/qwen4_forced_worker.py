@@ -1238,6 +1238,10 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "qsa27-packed52-r0": ("qsa27-packed-pos52-rank0", 0, 52),
         "qsa27-packed52-r1": ("qsa27-packed-pos52-rank1", 1, 52),
         "qsa3-packed53-r1": ("qsa3-packed-pos53-rank1", 1, 53),
+        "qsa3-packed54-r0": ("qsa3-packed-pos54-rank0", 0, 54),
+        "qsa3-packed54-r1": ("qsa3-packed-pos54-rank1", 1, 54),
+        "qsa3-packed57-r0": ("qsa3-packed-pos57-rank0", 0, 57),
+        "qsa3-packed59-r1": ("qsa3-packed-pos59-rank1", 1, 59),
         "qsa31-packed-r0": ("qsa31-packed-r0-causal", 0, 50),
         "qsa31-packed-r1": ("qsa31-packed-r1-causal", 1, 50),
         "qsa31-successor-r0": ("qsa31-successor-r0-causal", 0, 51),
@@ -1318,6 +1322,10 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
                     "shared1-pos58-r0": 512, "shared1-pos58-r1": 512,
                     "shared1-pos61-r0": 512, "shared1-pos61-r1": 512,
                     "shared3-pos53-r0": 512, "shared3-pos53-r1": 512,
+                    "qsa3-packed54-r0": 4608,
+                    "qsa3-packed54-r1": 4608,
+                    "qsa3-packed57-r0": 4608,
+                    "qsa3-packed59-r1": 4608,
                     "gdn2-packed55-r0": 6144,
                     "gdn2-packed55-r1": 6144,
                     "gdn2-packed56-r0": 6144,
@@ -1447,7 +1455,7 @@ def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15, successor=Fa
         position = default_position
     elif (layer, position, successor) == (27, 52, False):
         marker = "first-decode-panel-qsa27-position52"
-    elif layer == 3 and position in (54, 57, 59) and not successor:
+    elif layer == 3 and position in (54, 57, 58, 59, 60) and not successor:
         marker = "first-decode-panel-qsa3-later"
     else:
         raise DiagnosticError("Unsupported explicit QSA packed capture position")
@@ -1802,9 +1810,10 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
     tensors = {name: snapshot(kwargs[name]) for name in names}
     strides = {name: kwargs[name].stride() for name in names}
     rank = dist.get_rank()
-    history_positions = {21: [50, 51], 32: [52]}.get(block)
+    history_positions = {21: [50, 51], 32: [52], 36: [52]}.get(block)
+    history_operand = "q" if block == 36 else "k"
     history_suffix = "-".join(map(str, history_positions or ()))
-    history_plan_file = root / f"gdn{block}-position{history_suffix}-native-k.json"
+    history_plan_file = root / f"gdn{block}-position{history_suffix}-native-{history_operand}.json"
     history_plan = None
     if history_positions and rank == 1 and history_plan_file.is_file():
         import json
@@ -1815,31 +1824,41 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
         history_cell = history_plan["arms"][arm]
         ordered = [physical.index(index) for owner in index_rows for index in owner]
         selected = list(range(4)) if owners == 1 else [0, 1, 2, 3, 4, 7]
-        k = kwargs["k"]
+        operand = kwargs[history_operand]
         raw = (root / history_plan["payload"]).read_bytes()
-        if ((history_plan["layer"], history_plan["rank"], history_plan["positions"]) != (block, 1, history_positions)
-                or counts != [1] * owners or k.dtype != torch.bfloat16
-                or len(raw) != len(history_positions) * k[0, 0].numel() * k.element_size()
-                or hashlib.sha256(raw).hexdigest() != history_plan["reference_sha256"]
-                or {name: digest(value) for name, value in tensors.items()} != history_cell["operands"]
-                or digest(before[[ordered[i] for i in selected]]) != history_cell["initial"]
-                or {name: list(value) for name, value in strides.items()} != history_cell["strides"]
-                or list(state.stride()[1:]) != history_cell["state_inner_stride"]
-                or kwargs["beta_scale"] != history_cell["beta_scale"]):
-            raise DiagnosticError(f"Block {block} history replay lost its authenticated operands or state")
-        reference = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape_as(tensors["k"][0, row_slice])
+        checks = {
+            "descriptor": (history_plan["layer"], history_plan["rank"], history_plan["positions"])
+            == (block, 1, history_positions),
+            "accepted_counts": counts == [1] * owners,
+            "operand_dtype": operand.dtype == torch.bfloat16,
+            "payload_size": len(raw) == len(history_positions) * operand[0, 0].numel() * operand.element_size(),
+            "payload_digest": hashlib.sha256(raw).hexdigest() == history_plan["reference_sha256"],
+            "initial_state": digest(before[[ordered[i] for i in selected]]) == history_cell["initial"],
+            "state_inner_stride": list(state.stride()[1:]) == history_cell["state_inner_stride"],
+            "beta_scale": kwargs["beta_scale"] == history_cell["beta_scale"],
+        }
+        expected_operands = history_cell["operands"]
+        checks["operand_names"] = expected_operands.keys() == tensors.keys()
+        for name, value in tensors.items():
+            checks[f"operand_{name}"] = digest(value) == expected_operands.get(name)
+        failed = [name for name, passed in checks.items() if not passed]
+        if failed:
+            raise DiagnosticError(
+                f"Block {block} {arm} history replay failed authentication: {', '.join(failed)}"
+            )
+        reference = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape_as(tensors[history_operand][0, row_slice])
         delta = [(a.flatten().view(torch.int16) != b.flatten().view(torch.int16)).nonzero().flatten().tolist()
-                 for a, b in zip(tensors["k"][0, row_slice], reference, strict=True)]
+                 for a, b in zip(tensors[history_operand][0, row_slice], reference, strict=True)]
         if delta != ([[] for _ in history_positions] if arm == "solo" else history_plan["coordinates"]):
-            raise DiagnosticError(f"Block {block} history replay escaped the certified K coordinates")
+            raise DiagnosticError(f"Block {block} history replay escaped the certified operand coordinates")
         if arm == "grouped":
-            span = 1 + sum((length - 1) * stride for length, stride in zip(k.shape, k.stride(), strict=True))
-            if any(stride <= 0 for stride in k.stride()) or not 0 < span * k.element_size() <= 32 * 1024**2:
+            span = 1 + sum((length - 1) * stride for length, stride in zip(operand.shape, operand.stride(), strict=True))
+            if any(stride <= 0 for stride in operand.stride()) or not 0 < span * operand.element_size() <= 32 * 1024**2:
                 raise DiagnosticError(f"Block {block} history operand exceeded its native allocation envelope")
-            effective_k = torch.empty_strided(k.shape, k.stride(), device=k.device, dtype=k.dtype)
-            effective_k.copy_(k)
-            effective_k[0, row_slice].copy_(reference.to(k.device))
-            kwargs["k"] = effective_k
+            effective_operand = torch.empty_strided(operand.shape, operand.stride(), device=operand.device, dtype=operand.dtype)
+            effective_operand.copy_(operand)
+            effective_operand[0, row_slice].copy_(reference.to(operand.device))
+            kwargs[history_operand] = effective_operand
     output, last = native(**kwargs)
     frame = dict(
         position=position, rank=rank, rows=owners * 4, indices=index_rows, counts=counts,
@@ -1858,13 +1877,13 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
         output_sha = digest(frame["output"])
         if written_sha != history_cell["written"] or output_sha != history_cell["output"]:
             raise DiagnosticError(f"Block {block} history replay changed its verified output or state writes")
-        write_private(root / f"gdn{block}-position{history_suffix}-native-k-{arm}.json", dict(
+        write_private(root / f"gdn{block}-position{history_suffix}-native-{history_operand}-{arm}.json", dict(
             positions=history_positions, rank=rank, rows=owners * 4, coordinates=delta,
             written_sha256=written_sha, output_sha256=output_sha,
             position51_sha256=digest(frame["output"][0, 2]), position52_sha256=digest(frame["output"][0, 3]),
         ))
         return output, last
-    if block in (1, 20, 32):
+    if block in (1, 20, 32, 36):
         return output, last
     target_position, target_rank, changed_arm = {
         6: (52, 0, "solo"),

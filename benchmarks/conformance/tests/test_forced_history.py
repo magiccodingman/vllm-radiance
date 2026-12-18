@@ -270,6 +270,7 @@ def test_explicit_pair_keeps_two_prompt_indices_in_separate_sealed_plans():
     [
         (2, "gdn2-producer", 51, 49, 2048, (0, 1, 2, 3)),
         ("shared1-pos61-r1", "shared1-gate-up-pos61-rank1", 61, 61, 512, (0, 1, 2)),
+        ("qsa3-packed59-r1", "qsa3-packed-pos59-rank1", 59, 57, 4608, (0, 1, 2, 3)),
     ],
 )
 def test_projection_replay_preserves_numeric_and_named_descriptors(
@@ -295,19 +296,19 @@ def test_projection_replay_preserves_numeric_and_named_descriptors(
     stock = torch.zeros((8, width), dtype=torch.bfloat16)
     reference = torch.zeros(width, dtype=torch.bfloat16)
     reference[1] = 1
+    index = position - wave
     raw = tmp_path / "reference.bf16"
     raw.write_bytes(payload(reference))
     (tmp_path / f"first-decode-panel-{marker}").touch()
     (tmp_path / f"{marker}-certificate.json").write_text(json.dumps({
         "weight_sha256": sha(weights),
-        "payload": {"name": raw.name, "input_sha256": sha(inputs[0]), "reference_sha256": sha(reference),
-                    "stock_sha256": {"grouped": sha(stock[0])}},
+        "payload": {"name": raw.name, "input_sha256": sha(inputs[index]), "reference_sha256": sha(reference),
+                    "stock_sha256": {"grouped": sha(stock[index])}},
         "stock_vs_reference_indices": {"grouped": [1]},
     }))
 
     corrected = worker.intervene_panel_gdn2_producer(inputs, weights, stock, layer=layer)
 
-    index = position - wave
     assert torch.equal(corrected[index], reference)
     assert torch.equal(corrected[:index], stock[:index])
     assert torch.equal(corrected[index + 1:], stock[index + 1:])
