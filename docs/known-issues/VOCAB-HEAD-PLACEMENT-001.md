@@ -70,3 +70,14 @@ the measured distribution change is very small. Other positions,
 temperature transforms and RNG consumption need separate evidence.
 
 [Independent position-58 arithmetic and score effects](../../benchmarks/results/20261208-ie-026/a12-first-decode-head-reference.json)
+
+The complete 16-position score window reproduced the previous raw
+hashes and verified both streaming restorations. The top-1 token and
+top-20 ordering agreed at every position. Maximum total variation was
+1.44e-7 for the unwarped distribution and 9.87e-11 at temperature 0.6
+with top-p 1. These are conditional distances along one committed
+history. They set no bound on a different continuation or prompt.
+Review the pinned ordinary and rejection sampling paths separately
+when interpreting different top-level outputs under an equal seed.
+
+[Full score window](../../benchmarks/results/20261208-ie-026/a12-first-decode-score-window.json)
