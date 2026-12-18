@@ -465,6 +465,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += GDN20_FRONTIER_SITES
         if (root / "first-decode-panel-successor-outputs.json").is_file():
             sites += SUCCESSOR_OUTPUT_TRACE_SITES
+        if (root / "first-decode-panel-qsa23-gdn6-operands.json").is_file():
+            sites += ("gdn6.qkvz_raw",)
         if (root / "gdn17-out-pos51-baseline.json").is_file():
             sites += ("gdn17.out_pos51_effective",)
     frames = {}
@@ -1132,6 +1134,8 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
             or weight.shape != (6144, 2048)
             or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, packed))):
         raise DiagnosticError("GDN packed projection capture lost its first-wave descriptor")
+    if name == 6:
+        observe_decode_panel("gdn6.qkvz_raw", packed)
     rank = dist.get_rank()
     rows = list(indices)
     frame = dict(

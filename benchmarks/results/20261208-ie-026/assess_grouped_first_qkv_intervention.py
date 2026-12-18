@@ -816,6 +816,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += ("shared5.gate_up_effective",)
                         if successor_outputs.is_file():
                             expected_sites += SUCCESSOR_OUTPUT_TRACE_SITES
+                        if (root / "first-decode-panel-qsa23-gdn6-operands.json").is_file():
+                            expected_sites += ("gdn6.qkvz_raw",)
                         if gdn17_out_baseline.is_file():
                             expected_sites += ("gdn17.out_pos51_effective",)
                     for rank in (0, 1):

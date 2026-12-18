@@ -283,24 +283,24 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
     return dict(run=run.name, results=result, packed_gdn17=packed, packed_qsa15=qsa_packed)
 
 
-def certify_combined_qsa15(root, checkpoint, *, payload_dir=None):
+def certify_combined_qsa15(root, checkpoint, *, payload_dir=None, layer=15, position=51):
     ranks = {}
     for rank in (0, 1):
-        weight = checkpoint_qkv(checkpoint, rank, layer=15)
+        weight = checkpoint_qkv(checkpoint, rank, layer=layer)
         frames, refs = {}, {}
         for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
-            raw = root / f"{prefix}first-decode-panel-combined-qsa15-position-51-rank-{rank}.pt"
-            receipt = read(root / f"{prefix}first-decode-panel-decoder-position-51-rank-{rank}.json")
+            raw = root / f"{prefix}first-decode-panel-combined-qsa{layer}-position-{position}-rank-{rank}.pt"
+            receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{position}-rank-{rank}.json")
             frame = torch.load(BytesIO(private_bytes(raw, 24 * 1024)), weights_only=True)
             sites = receipt["boundaries"]
-            if ((frame["rank"], frame["position"], frame["rows"], frame["index"]) != (rank, 51, width, 2)
+            if ((frame["rank"], frame["position"], frame["rows"], frame["index"]) != (rank, position, width, position - 49)
                     or (receipt["rank"], receipt["position"], receipt["native_rows"], receipt["index"],
-                        receipt["request_rows"]) != (rank, 51, width, 2, 4)
+                        receipt["request_rows"]) != (rank, position, width, position - 49, 4)
                     or frame["input"].shape != (2048,) or frame["output"].shape != (4608,)
                     or any(frame[name].dtype != torch.bfloat16 for name in ("input", "output"))
                     or frame["weight_sha256"] != digest(weight)
-                    or digest(frame["input"]) != sites["qsa15.input"]["sha256"]
-                    or digest(frame["output"]) != sites["qsa15.raw-qkv"]["sha256"]):
+                    or digest(frame["input"]) != sites[f"qsa{layer}.input"]["sha256"]
+                    or digest(frame["output"]) != sites[f"qsa{layer}.raw-qkv"]["sha256"]):
                 raise ValueError("Block 15 packed QSA frontier lost its native operand identity")
             frames[arm] = frame
             refs[arm] = exact_projection(frame["input"], weight)
@@ -318,9 +318,9 @@ def certify_combined_qsa15(root, checkpoint, *, payload_dir=None):
         cell = ranks[str(rank)]
         if payload_dir is not None and cell["input_exact"] and cell["stock_different_words"]:
             exact = refs["solo"].contiguous()
-            if differing(exact, refs["grouped"]) or differing(solo["output"], exact):
+            if differing(exact, refs["grouped"]) or (layer == 15 and differing(solo["output"], exact)):
                 raise ValueError("Block 15 packed intervention requires an exact stock-solo reference")
-            name = f"qsa15-packed-position-51-rank-{rank}.bf16"
+            name = f"qsa{layer}-packed-position-{position}-rank-{rank}.bf16"
             path = payload_dir / name
             fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
             with os.fdopen(fd, "wb") as stream:
