@@ -169,6 +169,16 @@
             "sha256": "64c65a80685e0951eb996ee468de641e19c5ea92dcf010f4b6ac5829fee1eedc"
           }
         ]
+      },
+      "lifecycle": {
+        "status": 1,
+        "restored_stream": {
+          "done": true,
+          "chunks": 4,
+          "content_chunks": 2,
+          "finish_events": 1
+        },
+        "assessment": "Original request-ID assessor rejected the decorated ID after capture and completion. The corrected assessor validated the retained raw rows offline."
       }
     },
     "dflash": {
@@ -275,6 +285,15 @@
             "sha256": "c36004bbaa0d97e82cbaed43af4256841aa8603b12fbb31e56dbf2d49f861709"
           }
         ]
+      },
+      "lifecycle": {
+        "status": 0,
+        "restored_stream": {
+          "done": true,
+          "chunks": 4,
+          "content_chunks": 2,
+          "finish_events": 1
+        }
       }
     },
     "mtp": {
@@ -381,6 +400,15 @@
             "sha256": "c36004bbaa0d97e82cbaed43af4256841aa8603b12fbb31e56dbf2d49f861709"
           }
         ]
+      },
+      "lifecycle": {
+        "status": 0,
+        "restored_stream": {
+          "done": true,
+          "chunks": 4,
+          "content_chunks": 2,
+          "finish_events": 1
+        }
       }
     }
   }
