@@ -599,7 +599,7 @@ def bind_block6_position52(run, trace, native_run, proof, payload_dir):
                 stock_sha256=export["stock_sha256"], reference_sha256=export["reference_sha256"])
 
 
-def seal_block21_after_block6(before, after):
+def seal_block21_after_block6(before, after, grouped_run=None):
     """Seal only a witnessed solo packet whose earlier recurrence rows remain exact."""
     prior, current = [run / "observer/forced-mode" for run in (before, after)]
     name = "first-decode-panel-gdn21-recurrence-position-49-rank-1.pt"
@@ -630,11 +630,30 @@ def seal_block21_after_block6(before, after):
             original, observed = original.reshape(4, -1)[:3], observed.reshape(4, -1)[:3]
         if digest(original) != digest(observed):
             raise ValueError(f"Block 21 corrected packet changed earlier {key} operands")
-    return dict(position=52, rank=1, predecessor_reference_sha256=plan["reference_sha256"],
+    seal = dict(position=52, rank=1, predecessor_reference_sha256=plan["reference_sha256"],
                 packet_sha256=dict(operands={k: digest(v) for k, v in corrected["operands"].items()},
                                    initial=digest(state(corrected, "initial")),
                                    written=digest(state(corrected, "written")),
                                    output=digest(corrected["output"])))
+    if grouped_run is not None:
+        original, observed = [
+            torch.load(BytesIO(private_bytes(root / name, 18 * 1024**2)), weights_only=True)
+            for root in (prior, grouped_run / "observer/forced-mode")
+        ]
+        selected = [0, 1, 2, 3, 4, 7]
+        initial = state(original, "initial")
+        if ((original["rows"], original["counts"]) != (8, [1, 1])
+                or any(original[k] != observed[k] for k in ("position", "rank", "rows", "counts", "strides", "beta_scale"))
+                or original["operands"].keys() != observed["operands"].keys()
+                or any(digest(value) != digest(observed["operands"][key])
+                       for key, value in original["operands"].items())
+                or digest(initial[selected]) != digest(state(observed, "initial")[selected])
+                or digest(state(original, "written")) != digest(state(observed, "written"))
+                or digest(original["output"]) != digest(observed["output"])):
+            raise ValueError("Grouped replay changed more than the two overwritten incoming peer slots")
+        seal["grouped_initial"] = dict(stock_sha256=digest(initial), positions=selected,
+                                       selected_sha256=digest(initial[selected]))
+    return seal
 
 
 if __name__ == "__main__":

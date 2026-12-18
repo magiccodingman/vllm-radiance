@@ -1653,6 +1653,16 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
                     ) != (52, 1, scope["reference_sha256"]):
                 raise DiagnosticError("Block 21 corrected solo packet lost its Block 6 witness")
             expected_packet = seal["packet_sha256"]
+        if block == 21 and arm == "grouped" and predecessor.is_file() and checks != expected_packet:
+            seal = json.loads((root / "gdn21-after-gdn6-pos52.json").read_bytes())
+            grouped = seal["grouped_initial"]
+            if ((owners, counts) != (2, [1, 1]) or grouped["stock_sha256"] != expected_packet["initial"]
+                    or grouped["positions"] != [0, 1, 2, 3, 4, 7]
+                    or digest(frame["initial"][[ordered[i] for i in grouped["positions"]]]) != grouped["selected_sha256"]):
+                raise DiagnosticError("Block 21 grouped replay changed a read slot or frozen state")
+            # The native call reads logical slots 0 and 4 with accepted counts [1, 1].
+            # Slots 5 and 6 are overwritten and checked by the complete written-state digest.
+            expected_packet = dict(expected_packet, initial=checks["initial"])
         raw = (root / plan["payload"]).read_bytes()
         if ((plan["position"], plan["rank"], plan["layer"]) != (target_position, target_rank, block)
                 or checks != expected_packet or len(raw) != 4096
