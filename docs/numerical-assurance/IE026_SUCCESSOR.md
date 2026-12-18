@@ -5687,3 +5687,12 @@ result is the first unequal boundary. Both runs restored streaming on
 the experimental endpoint and released the guarded lease.
 
 [Paired Block 18 boundary receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-block18-paired.json)
+
+The native Block 18 trace reproduced the combined causal and boundary
+receipts. Packed QKV differs on both ranks, with exact packed Z, BA,
+consumed convolution history, and recurrent input. The QKV difference
+reaches the core input on both ranks. Only rank 1 retains a difference
+through convolution and recurrence. Both arms restored streaming and
+released the lease.
+
+[Native Block 18 paired receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn18-paired.json)
