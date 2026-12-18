@@ -336,6 +336,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
     block19 = block16 and (root / "first-decode-block19-enabled").is_file()
     if block19:
         additional += BLOCK19_DECODE_SITES
+        if (root / "first-decode-qsa19-out-causal").is_file():
+            additional += ("qsa19.out_effective",)
     projection = {} if capture_kind else None
     _first_decode = (index, physical_rows, frames, weights, block3, projection,
                      root if causal else None, additional)
@@ -640,6 +642,7 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15):
     site, family = {
         15: ("qsa15.out_effective", "qsa15"),
         16: ("gdn16.out_canonical", "gdn16"),
+        19: ("qsa19.out_effective", "qsa19"),
     }[layer]
     if _first_decode is None or site not in _first_decode[7]:
         return stock
@@ -667,8 +670,12 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15):
     plan = cell["stock_vs_reference_indices"]
     if layer == 15:
         expected_stock = {"solo": [], "grouped": [166, 622] if rank == 0 else [88]}
-    else:
+    elif layer == 16:
         expected_stock = {"solo": [1687], "grouped": [762, 1291, 1687]} if rank == 0 else {
+            "solo": [], "grouped": [],
+        }
+    else:
+        expected_stock = {"solo": [469], "grouped": [469, 793]} if rank == 1 else {
             "solo": [], "grouped": [],
         }
     if (certificate["position"] != 49 or plan != expected_stock
@@ -700,9 +707,11 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15):
 
     receipt = dict(position=49, rank=rank, rows=total, index=index, applied=selected,
                    effective_sha256=digest(effective[index]), peer_rows_exact=True)
-    if layer == 16:
+    if layer in (16, 19):
         receipt["retained"] = shared
     write_private(root / f"{family}-out-causal-{placement}-rank-{rank}.json", receipt)
+    if layer == 19:
+        observe_first_decode(site, effective)
     return effective
 
 

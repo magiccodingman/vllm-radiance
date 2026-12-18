@@ -12,7 +12,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
 )
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -80,6 +80,10 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     block19 = (root / "first-decode-block19-enabled").is_file()
     if block19 != (block19_frontier is not None) or (block19 and not applying_gdn16):
         raise ValueError("Block 19 tracing requires the validated Block 16 intervention")
+    applying_qsa19 = (root / "first-decode-qsa19-out-causal").is_file()
+    if applying_qsa19 != (qsa19_certificate is not None and qsa19_baseline is not None):
+        raise ValueError("Block 19 intervention requires its frozen trace and certificate")
+    qsa19_receipts = {"solo": {}, "grouped": {}}
     traces = {}
     gdn16_receipts = {}
     qsa15_receipts = {}
@@ -137,6 +141,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         sites[offset:offset] = BLOCK19_DECODE_SITES[:-2]
         offset = sites.index("exit.19") + 1
         sites[offset:offset] = BLOCK19_DECODE_SITES[-2:]
+        if applying_qsa19:
+            sites.insert(sites.index("qsa19.out_local") + 1, "qsa19.out_effective")
     for placement, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
         observed = read(root / f"qkv-causal-{placement}.json")
         reference = certificate["ranks"]["0"]["reference_sha256"]
@@ -243,6 +249,22 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or any(boundaries[site] != prior[site] for site in through_local)):
                     raise ValueError("The GDN16 correction escaped the certified coordinates")
                 gdn16_receipts[placement][key] = receipt
+            if applying_qsa19:
+                receipt = read(root / f"qsa19-out-causal-{placement}-rank-{rank}.json")
+                cell = qsa19_certificate["ranks"][key]
+                prior = qsa19_baseline["block19_boundaries"][placement][key]
+                upstream = BLOCK19_DECODE_SITES[:BLOCK19_DECODE_SITES.index("qsa19.out_reduced")]
+                if (qsa19_certificate["position"] != position
+                        or (receipt["position"], receipt["rank"], receipt["rows"], receipt["index"])
+                        != (position, rank, rows, 0)
+                        or receipt["applied"] != ([793] if placement == "grouped" and rank == 1 else [])
+                        or receipt["retained"] != ([469] if rank == 1 else [])
+                        or not receipt["peer_rows_exact"]
+                        or receipt["effective_sha256"] != cell["stock_output_sha256"]["solo"]
+                        or receipt["effective_sha256"] != boundaries["qsa19.out_effective"]["sha256"]
+                        or any(boundaries[site] != prior[site] for site in upstream)):
+                    raise ValueError("Block 19 intervention escaped the frozen projection")
+                qsa19_receipts[placement][key] = receipt
             traces[placement][key] = boundaries
     unequal = {
         rank: [site for site in sites if site in traces["solo"][rank] and site in traces["grouped"][rank]
@@ -359,16 +381,22 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 or any("gdn16.out_canonical" in values for values in unequal.values())):
             raise ValueError("The GDN16 correction changed an earlier frontier or the solo control")
     if block19:
-        if (block19_frontier["focal_logit_sha256"] != focal_hashes
+        if ((not applying_qsa19 and block19_frontier["focal_logit_sha256"] != focal_hashes)
+                or (applying_qsa19 and qsa19_baseline["focal_logit_sha256"]["solo"] != focal_hashes["solo"])
                 or block19_frontier["gdn16_receipts"] != gdn16_receipts
-                or any([site for site in unequal[rank] if site not in BLOCK19_DECODE_SITES]
-                       != block19_frontier["remaining_boundaries"][rank] for rank in unequal)
+                or (not applying_qsa19 and any([site for site in unequal[rank] if site not in BLOCK19_DECODE_SITES]
+                       != block19_frontier["remaining_boundaries"][rank] for rank in unequal))
+                or (applying_qsa19 and any(
+                    traces[placement][rank][f"exit.{layer:02d}"]["sha256"] !=
+                    traces["solo" if placement == "grouped" else "grouped"][rank][f"exit.{layer:02d}"]["sha256"]
+                    for placement in traces for rank in traces[placement] for layer in range(19)))
                 or any(any(cells[site] != frozen for site, frozen in
                            block19_frontier["block17_boundaries"][placement][rank].items())
                        or cells["qsa19.out_reduced"] != cells["qsa19.projection-output"]
                        for placement, ranks in traces.items() for rank, cells in ranks.items())):
             raise ValueError("Block 19 observer changed the preceding causal control")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
+                qsa19_receipts=qsa19_receipts if applying_qsa19 else None,
                 stock_bracket_exact=True, peer_full_logit_rows_exact=16,
                 gdn4_receipts=gdn4_receipts if applying_gdn4 else None,
                 hc10_receipts=hc_receipts if applying_hc10 else None,
@@ -444,6 +472,8 @@ if __name__ == "__main__":
     parser.add_argument("--gdn16-frontier", type=Path)
     parser.add_argument("--gdn16-certificate", type=Path)
     parser.add_argument("--block19-frontier", type=Path)
+    parser.add_argument("--qsa19-certificate", type=Path)
+    parser.add_argument("--qsa19-baseline", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
@@ -460,4 +490,6 @@ if __name__ == "__main__":
                             read(args.block16_frontier) if args.block16_frontier else None,
                             read(args.gdn16_frontier) if args.gdn16_frontier else None,
                             read(args.gdn16_certificate) if args.gdn16_certificate else None,
-                            read(args.block19_frontier) if args.block19_frontier else None), indent=2))
+                            read(args.block19_frontier) if args.block19_frontier else None,
+                            qsa19_certificate=read(args.qsa19_certificate) if args.qsa19_certificate else None,
+                            qsa19_baseline=read(args.qsa19_baseline) if args.qsa19_baseline else None), indent=2))
