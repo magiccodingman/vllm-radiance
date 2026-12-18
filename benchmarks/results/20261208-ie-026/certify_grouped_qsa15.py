@@ -502,6 +502,8 @@ def certify_shared_projection(root, checkpoint, *, layer, position, kind, payloa
         (5, "gate-up"): ("layer5.mlp_input", "shared5.gate_up", "shared5-projection"),
         (28, "gate-up"): ("mlp28.input", "mlp28.shared_gate_up", "shared28-gate-up-projection"),
         (28, "down"): ("mlp28.shared_down_input", "mlp28.shared_down", "shared28-down-projection"),
+        (30, "gate-up"): ("mlp30.input", "mlp30.shared_gate_up", "shared30-gate-up-projection"),
+        (30, "down"): ("mlp30.shared_down_input", "mlp30.shared_down", "shared30-down-projection"),
     }[layer, kind]
     results = {}
     for rank in (0, 1):
@@ -565,15 +567,15 @@ def certify_shared5_gdn20(run, trace, checkpoint, *, payload_dir=None):
                 packed_gdn20=certify_residual_packed(root, checkpoint, payload_dir=payload_dir,
                                                      layer=20, selected_positions=(50,)))
 
-def certify_moe28(run, trace, checkpoint, *, payload_dir=None):
+def certify_moe(run, trace, checkpoint, *, layer, payload_dir=None):
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16
-            or not (trace["moe28_operators_frozen"] or set(trace["shared28_receipts"]) == {"solo", "grouped"})):
-        raise ValueError("Block 28 shared certificate requires the graded operator probe or gate-up replay")
+            or not (trace[f"moe{layer}_operators_frozen"] or set(trace.get(f"shared{layer}_receipts", {})) == {"solo", "grouped"})):
+        raise ValueError(f"Block {layer} shared certificate requires the graded operator probe or gate-up replay")
     root = run / "observer/forced-mode"
-    after_gate_up = set(trace["shared28_receipts"]) == {"solo", "grouped"}
+    after_gate_up = set(trace.get(f"shared{layer}_receipts", {})) == {"solo", "grouped"}
     return dict(run=run.name, position=50, after_gate_up=after_gate_up, shared={
-        kind: certify_shared_projection(root, checkpoint, layer=28, position=50, kind=kind,
+        kind: certify_shared_projection(root, checkpoint, layer=layer, position=50, kind=kind,
                                         payload_dir=payload_dir)
         for kind in (("down",) if after_gate_up else ("gate-up", "down"))
     })
@@ -648,7 +650,8 @@ if __name__ == "__main__":
     fixture.add_argument("--later-projections", action="store_true")
     for layer in (28, 30):
         fixture.add_argument(f"--gdn{layer}-projections", dest="late_gdn", action="store_const", const=layer)
-    fixture.add_argument("--moe28", action="store_true")
+    for layer in (28, 30):
+        fixture.add_argument(f"--moe{layer}", dest="moe", action="store_const", const=layer)
     fixture.add_argument("--gdn30-output-after-packed", action="store_true")
     parser.add_argument("--payload-dir", type=Path)
     parser.add_argument("--stock-solo-dir", type=Path)
@@ -663,8 +666,8 @@ if __name__ == "__main__":
     trace = read(args.trace)
     if args.qsa_read:
         result = compare_qsa_read(args.run, trace)
-    elif args.moe28:
-        result = certify_moe28(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
+    elif args.moe:
+        result = certify_moe(args.run, trace, args.checkpoint, layer=args.moe, payload_dir=args.payload_dir)
     elif args.shared5_gdn20:
         result = certify_shared5_gdn20(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     elif args.moe5_gdn18:
