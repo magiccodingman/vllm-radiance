@@ -7,7 +7,7 @@ from pathlib import Path
 from assess_first_decode_boundaries import read
 
 
-def assess(run, solo):
+def assess(run, solo, reference):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("The paired trial did not close its endpoint lease normally")
     stream = read(run / "restored-stream.json")
@@ -24,6 +24,9 @@ def assess(run, solo):
         raise ValueError("Prepared projection changed the peer's live scores")
 
     stock = bracket["before"][focal]
+    if (stock != reference["stock_focal"] or bracket["before"][peer] != reference["stock_peer"]
+            or reference["rank_assembly_matches_raw_logits"] is not True):
+        raise ValueError("Live stock arms did not reproduce the independently certified controls")
     if official["history_sha256"] != stock["history_sha256"] or official["committed"] != stock["committed"]:
         raise ValueError("Prepared focal history changed")
     positions = [r["position"] for r in official["rows"]]
@@ -66,7 +69,7 @@ def assess(run, solo):
     ]
     return dict(run=run.name, restored_stream=stream, focal_positions=len(positions),
                 peer_positions=bracket["prepared"][peer]["committed"], mixed=mixed,
-                peer_full_raw_logits_exact=True, stock_before_after_exact=True,
+                peer_full_raw_logits_exact=True, stock_before_after_exact=True, frozen_stock_exact=True,
                 focal_differences_from_standalone=different)
 
 
@@ -74,5 +77,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("standalone_receipt", type=Path)
+    parser.add_argument("mixed_reference", type=Path)
     args = parser.parse_args()
-    print(json.dumps(assess(args.run, read(args.standalone_receipt)), indent=2))
+    print(json.dumps(assess(args.run, read(args.standalone_receipt), read(args.mixed_reference)), indent=2))

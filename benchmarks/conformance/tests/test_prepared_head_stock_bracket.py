@@ -92,11 +92,16 @@ def test_peer_assessor_distinguishes_native_overlap_and_peer_fidelity(
                 peer_unchanged=native_rows == 2, first_use=position == 48, focal_reference_checked=position == 49,
             ))
     solo = dict(history_sha256="focal", raw_logits={"dflash": focal["rows"]})
+    reference = dict(stock_focal=stock["focal"], stock_peer=peer, rank_assembly_matches_raw_logits=True)
     if failure:
         with pytest.raises(ValueError, match=failure):
-            assess(tmp_path, solo)
+            assess(tmp_path, solo, reference)
     else:
-        result = assess(tmp_path, solo)
+        result = assess(tmp_path, solo, reference)
         assert result["peer_full_raw_logits_exact"]
         assert result["focal_differences_from_standalone"] == []
         assert len(result["mixed"][0]) == 16
+
+        reference["stock_peer"] = report("peer", 57, "different-frozen-stock")
+        with pytest.raises(ValueError, match="independently certified controls"):
+            assess(tmp_path, solo, reference)
