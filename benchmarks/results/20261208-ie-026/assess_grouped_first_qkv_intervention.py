@@ -153,6 +153,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
 
     ple_operands = (root / "first-decode-panel-ple-operands").is_file()
     qsa7_panel = (root / "first-decode-panel-qsa7").is_file()
+    qsa7_causal = (root / "first-decode-panel-qsa7-causal").is_file()
     if (root / "first-decode-panel-qsa7-local").is_file() and not qsa7_panel:
         raise ValueError("QSA7 local trace requires the parent observation panel")
     qsa7_sites = QSA7_PANEL_SITES
@@ -920,7 +921,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         raise ValueError("PLE causal receipt changed the certified row or stock-solo value")
                     ple_causal_receipts[pos][arm][rank] = report
     if qsa7_panel:
-        if not applying_ple or focal_hashes != ple_causal_baseline["focal_logit_sha256"]:
+        if (not applying_ple
+                or (not qsa7_causal and focal_hashes != ple_causal_baseline["focal_logit_sha256"])):
             raise ValueError("QSA7 observation changed frozen PLE causal logits")
         for pos in score_positions:
             if pos < position:
@@ -939,8 +941,29 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                           for rank in ("0", "1")}
                     for arm in ("solo", "grouped")
                 }
+    qsa7_causal_receipts = None
+    if qsa7_causal:
+        if QSA7_LOCAL_PANEL_SITES[0] not in qsa7_sites:
+            raise ValueError("QSA7 causal replay requires pre-reduction observation")
+        cert = read(root / "qsa7-causal-certificate.json")
+        qsa7_causal_receipts = {}
+        for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+            qsa7_causal_receipts[arm] = {}
+            for rank in ("0", "1"):
+                cell = cert["ranks"][rank]
+                report = read(root / f"{prefix}first-decode-panel-qsa7-causal-position-50-rank-{rank}.json")
+                observed = panel[arm][50][rank]
+                if (report != dict(position=50, rank=int(rank), rows=rows, index=1,
+                                   coordinates=cell["stock_vs_reference_indices"][arm],
+                                   effective_sha256=cell["reference_sha256"], peer_rows_exact=True)
+                        or observed["qsa7.projection-input"]["sha256"] != cell["input_sha256"]
+                        or observed["qsa7.out_local"]["sha256"] != cell["stock_output_sha256"][arm]
+                        or observed["qsa7.out_effective"]["sha256"] != cell["reference_sha256"]):
+                    raise ValueError("QSA7 causal receipt escaped the certified three-word intervention")
+                qsa7_causal_receipts[arm][rank] = report
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
+                qsa7_causal_receipts=qsa7_causal_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

@@ -4911,6 +4911,37 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-window-qsa7-local"] and len(sys.argv) == 6:
+    worker, reference = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    certificate = (reference / "certificate.json").read_bytes()
+    report = json.loads(certificate)
+    if (report["run"] != old.name or report["position"] != 50
+            or not all(report["native_reduction_matches_rounded_sum"].values())):
+        raise ValueError("QSA7 certificate does not identify the guarded operand run")
+    staged = {"qsa7-causal-certificate.json": certificate, "first-decode-panel-qsa7-causal": b""}
+    for rank in (0, 1):
+        name = f"qsa7-position-50-rank-{rank}.bf16"
+        raw = (reference / name).read_bytes()
+        cell = report["ranks"][str(rank)]
+        if (len(raw) != 4096 or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"]
+                or cell["stock_vs_reference_indices"] != {"solo": [], "grouped": [[1485], [810, 860]][rank]}):
+            raise ValueError("Unexpected QSA7 witness coordinates or reference")
+        staged[name] = raw
+    for name, data in staged.items():
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = '            observe_target_layer("qsa7.out_effective", output_parallel)'
+    edit("target/linear.py", anchor, """            from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_qsa7_output
+
+            if self.bias is None:
+                output_parallel = intervene_panel_qsa7_output(input_parallel, self.weight, output_parallel)
+""" + anchor)
 elif sys.argv[3:4] == ["--capture-grouped-window-qsa7-local"] and len(sys.argv) == 5:
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
     (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
