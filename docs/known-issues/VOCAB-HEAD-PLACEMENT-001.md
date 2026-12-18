@@ -1010,3 +1010,10 @@ references. The 17 differing rank-0 outputs already follow from
 unequal normalized operands, and the trace first differs at GDN
 QKV on that rank. All captured focal hashes and peer scores
 matched the prior corrected panel. Streaming and lease checks passed.
+
+The first Block 5 MoE trace stopped because the selected route did not
+execute the modular top-k observation points. Both workers reported
+missing ID and weight taps. The original endpoint was restored. The
+repeat measures the router inputs and routed/shared outputs common to
+both paths. It leaves internal expert selection unobserved until the
+active kernel exposes it through a verified diagnostic.

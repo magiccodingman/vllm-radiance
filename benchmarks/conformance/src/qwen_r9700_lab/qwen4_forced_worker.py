@@ -357,8 +357,7 @@ COMBINED_FRONTIER_SITES = (
     "layer18.mlp_result",
 )
 MOE5_FRONTIER_SITES = tuple(
-    f"mlp5.{name}" for name in ("routed_input", "router_logits", "topk_ids", "topk_weights",
-                                "routed_output", "shared_output")
+    f"mlp5.{name}" for name in ("routed_input", "router_logits", "routed_output", "shared_output")
 )
 LAYER2_CARRY_PANEL_SITES = ("layer2.input", "layer2.prior_block", "layer2.prior_injection")
 GDN_FAMILY_STATE_SITE = "gdn14.entry_state"

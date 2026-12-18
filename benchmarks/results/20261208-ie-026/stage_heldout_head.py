@@ -4931,12 +4931,6 @@ elif sys.argv[3:4] == ["--trace-grouped-window-moe5-gdn18"] and len(sys.argv) ==
             observe_target_layer("mlp5.routed_input", hidden_states)
             observe_target_layer("mlp5.router_logits", router_logits)
 """ + anchor)
-    anchor = '            if trace_successor_moe:\n                observe_target_layer("successor.layer3.moe.topk_ids", topk_ids)'
-    edit("target/moe_runner.py", anchor, """            if trace_moe5:
-                observe_target_layer("mlp5.topk_ids", topk_ids)
-                observe_target_layer("mlp5.topk_weights", topk_weights)
-
-""" + anchor)
     anchor = '        if self.layer_name.endswith(".layers.15.mlp.experts"):\n            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer\n\n            observe_target_layer("mlp15.routed_before_combine", fused_output)'
     edit("target/moe_runner.py", anchor, """        if self.layer_name.endswith(".layers.5.mlp.experts"):
             from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
