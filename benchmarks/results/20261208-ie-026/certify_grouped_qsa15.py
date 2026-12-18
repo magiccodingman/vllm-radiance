@@ -184,12 +184,74 @@ def certify_qsa7_window(run, trace, checkpoint, *, payload_dir=None):
     return dict(run=run.name, position=50, ranks=ranks, native_reduction_matches_rounded_sum=reduced_exact)
 
 
+def certify_post_packed(run, trace, checkpoint):
+    """Certify the three rank-local output projections captured after joint QKV correction."""
+    if (trace["run"] != run.name or not trace["restored_stream"]["done"]
+            or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
+            or len(trace["packed_causal_receipts"]) != 8):
+        raise ValueError("Output frontiers require the graded joint QKV panel")
+    root = run / "observer/forced-mode"
+    frontiers = (
+        (2, 51, "linear_attn.out_proj", "gdn.normalized", "gdn.out_local", "gdn.out_reduced"),
+        (3, 52, "self_attn.o_proj", "qsa.projection-input", "qsa.out_local", "qsa.out_reduced"),
+        (17, 50, "linear_attn.out_proj", "gdn17.normalized", "gdn17.out_local", "gdn17.out_reduced"),
+    )
+    result = []
+    for layer, pos, projection, input_site, stock_site, reduced_site in frontiers:
+        ranks = {}
+        outputs = {"solo": [], "grouped": []}
+        reduced = {"solo": set(), "grouped": set()}
+        for rank in (0, 1):
+            weight = out_weight(checkpoint, rank, layer=layer, projection=projection)
+            frames, refs = {}, {}
+            for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+                base = f"{prefix}first-decode-panel-post-packed-layer-{layer}-position-{pos}-rank-{rank}.pt"
+                receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{pos}-rank-{rank}.json")
+                frame = torch.load(BytesIO(private_bytes(root / base, 24 * 1024)), weights_only=True)
+                sites = receipt["boundaries"]
+                index = pos - 49
+                if ((frame["layer"], frame["rank"], frame["position"], frame["rows"], frame["index"])
+                        != (layer, rank, pos, width, index)
+                        or (receipt["rank"], receipt["position"], receipt["native_rows"], receipt["index"],
+                            receipt["request_rows"]) != (rank, pos, width, index, 4)
+                        or frame["weight_sha256"] != digest(weight)
+                        or any(frame[key].shape != (2048,) or frame[key].dtype != torch.bfloat16
+                               or digest(frame[key]) != sites[tap]["sha256"]
+                               for key, tap in (("input", input_site), ("output", stock_site)))):
+                    raise ValueError(f"Live output frontier changed descriptor or checkpoint: {layer}, {arm}, {rank}")
+                frames[arm] = frame
+                refs[arm] = exact_projection(frame["input"], weight)
+                outputs[arm].append(frame["output"])
+                reduced[arm].add(sites[reduced_site]["sha256"])
+            a, b = frames["solo"], frames["grouped"]
+            ranks[str(rank)] = dict(
+                input_exact=not differing(a["input"], b["input"]), weight_sha256=digest(weight),
+                stock_different_words=differing(a["output"], b["output"]),
+                reference_different_words=differing(refs["solo"], refs["grouped"]),
+                certified_words_per_arm=2048,
+                stock_vs_reference_indices={
+                    arm: (frame["output"].view(torch.int16) != refs[arm].view(torch.int16)).nonzero().flatten().tolist()
+                    for arm, frame in frames.items()
+                },
+            )
+        result.append(dict(
+            layer=layer, position=pos, ranks=ranks,
+            reduced_equals_rounded_stock_sum={
+                arm: hashes == {digest((outputs[arm][0].float() + outputs[arm][1].float()).to(torch.bfloat16))}
+                for arm, hashes in reduced.items()
+            },
+        ))
+    return dict(run=run.name, results=result)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("run", "trace", "checkpoint"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--out", action="store_true")
-    parser.add_argument("--qsa7-window", action="store_true")
+    fixture = parser.add_mutually_exclusive_group()
+    fixture.add_argument("--qsa7-window", action="store_true")
+    fixture.add_argument("--post-packed", action="store_true")
     parser.add_argument("--payload-dir", type=Path)
     parser.add_argument("--stock-solo-dir", type=Path)
     group = parser.add_mutually_exclusive_group()
@@ -201,7 +263,11 @@ if __name__ == "__main__":
     args = parser.parse_args()
     torch.set_num_threads(2)
     trace = read(args.trace)
-    result = (certify_qsa7_window(args.run, trace, args.checkpoint, payload_dir=args.payload_dir) if args.qsa7_window else
-              certify(args.run, trace, args.checkpoint, output=args.out, payload_dir=args.payload_dir,
-                      layer=args.layer, stock_solo_dir=args.stock_solo_dir))
+    if args.post_packed:
+        result = certify_post_packed(args.run, trace, args.checkpoint)
+    elif args.qsa7_window:
+        result = certify_qsa7_window(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
+    else:
+        result = certify(args.run, trace, args.checkpoint, output=args.out, payload_dir=args.payload_dir,
+                         layer=args.layer, stock_solo_dir=args.stock_solo_dir)
     print(json.dumps(result, indent=2))
