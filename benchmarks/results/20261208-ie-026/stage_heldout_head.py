@@ -4914,6 +4914,31 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-first-decode-block19"] and len(sys.argv) == 7:
+    worker, certificate_file, payload = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    hook = '            observe_target_layer("qsa19.out_local", output_parallel)\n'
+    edit("target/linear.py", hook, hook + """            from qwen_r9700_lab.qwen4_forced_worker import intervene_first_decode_output
+
+            output_parallel = intervene_first_decode_output(input_parallel, self.weight, output_parallel, layer=19)
+""")
+    evidence = new / "observer/forced-mode"
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    report = json.loads(certificate_file.read_text())
+    reference = payload.read_bytes()
+    if (report["run"] != old.name or report["position"] != 49 or len(reference) != 4096
+            or hashlib.sha256(reference).hexdigest() != report["ranks"]["1"]["reference_sha256"]):
+        raise ValueError("Block 19 reference failed staging authentication")
+    for name, content in (
+        ("qsa19-out-causal-certificate.json", certificate_file.read_bytes()),
+        ("qsa19-out-rank-1.bf16", reference),
+        ("first-decode-qsa19-out-causal", b""),
+    ):
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(content)
+        records.append(item)
 elif sys.argv[3:] == ["--trace-next-wire-vocabulary"]:
     path = "gate/radiance_grouped_observer.py"
     scope = '    if marker.is_file() and _SUCCESSOR_PACKET is not None and ('
