@@ -1,0 +1,91 @@
+"""Grade the single-row canonical Q intervention in both native placements."""
+
+import argparse
+import json
+from pathlib import Path
+
+from assess_first_decode_boundaries import read
+from qwen_r9700_lab.qwen4_forced_worker import BLOCK3_DECODE_SITES
+
+
+def assess(run, mixed, decoder, block3, certificate):
+    if (run / "exit-status.txt").read_text().strip() != "0":
+        raise ValueError("Experiment did not close cleanly")
+    stream = read(run / "restored-stream.json")
+    if not stream["done"] or not stream["content_chunks"] or stream["finish_events"] != 1:
+        raise ValueError("Restored experimental endpoint did not complete streaming")
+
+    root = run / "observer/forced-mode"
+    bracket = read(root / "peer-bracket.json")
+    focal, = [owner for owner, record in bracket["before"].items()
+              if record["history_sha256"] == mixed["history_sha256"]]
+    peer, = set(bracket["before"]) - {focal}
+    if (bracket["before"] != bracket["after"]
+            or bracket["before"][peer] != mixed["stock_peer"]
+            or bracket["before"][focal] != mixed["stock_focal"]
+            or bracket["prepared"][peer] != mixed["stock_peer"]):
+        raise ValueError("Peer logits or the frozen stock controls changed")
+    solo = read(root / "solo-trace-score.json")
+    grouped = bracket["prepared"][focal]
+    position = certificate["position"]
+    score_positions = [row["position"] for row in mixed["stock_focal"]["rows"]]
+    for phase in (solo, grouped):
+        if (phase["history_sha256"] != mixed["history_sha256"] or phase["committed"] != 16
+                or [row["position"] for row in phase["rows"]] != score_positions):
+            raise ValueError("Canonical intervention changed the forced history")
+    for a, b in zip(grouped["rows"], mixed["stock_focal"]["rows"], strict=True):
+        if {k: v for k, v in a.items() if k != "sha256"} != {k: v for k, v in b.items() if k != "sha256"}:
+            raise ValueError("Canonical intervention changed grouped sampler row geometry")
+
+    traces = {}
+    receipts = {}
+    sites = ["embedding", *(f"exit.{i:02d}" for i in range(3)), *BLOCK3_DECODE_SITES,
+             *(f"exit.{i:02d}" for i in range(3, 40)), "final.multistream", "final.sample",
+             "head.input", "head.local"]
+    for placement, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+        observed = read(root / f"qkv-causal-{placement}.json")
+        reference = certificate["ranks"]["0"]["reference_sha256"]
+        if (observed["position"], observed["rank"], observed["rows"], observed["index"],
+            observed["effective_sha256"], observed["peer_rows_exact"]) != (position, 0, rows, 0, reference, True):
+            raise ValueError("Canonical per-placement receipt differs from the scoped certificate")
+        receipts[placement] = observed
+        traces[placement] = {}
+        for rank in (0, 1):
+            key = str(rank)
+            boundaries = {}
+            for kind in ("first-decode", "first-decode-head"):
+                capture = read(root / f"{prefix}{kind}-rank-{rank}.json")
+                if (capture["rank"], capture["history_sha256"], capture["position"],
+                    capture["native_rows"], capture["index"]) != (rank, mixed["history_sha256"], position, rows, 0):
+                    raise ValueError("Trace lost sealed focal row identity")
+                boundaries.update(capture["boundaries"])
+            if set(boundaries) != set(sites):
+                raise ValueError("Incomplete canonical decoder trace")
+            frozen = decoder["rank_results"][key]["captures"][placement]
+            block = block3["rank_results"][key]["captures"][placement]
+            if (any(boundaries[site] != frozen[site] for site in sites[:4])
+                    or boundaries["layer3.attention_input"] != block["layer3.attention_input"]
+                    or boundaries["qsa.raw-qkv"] != block["qsa.raw-qkv"]
+                    or boundaries["qsa.effective-qkv"]["sha256"] != certificate["ranks"][key]["reference_sha256"]):
+                raise ValueError("Canonical trace changed an upstream boundary or missed the QKV reference")
+            traces[placement][key] = boundaries
+    unequal = {
+        rank: [site for site in sites if traces["solo"][rank][site] != traces["grouped"][rank][site]]
+        for rank in traces["solo"]
+    }
+    return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
+                stock_bracket_exact=True, peer_full_logit_rows_exact=16,
+                first_remaining={rank: next((site for site in values if site != "qsa.raw-qkv"), None)
+                                 for rank, values in unequal.items()},
+                remaining_boundaries=unequal,
+                focal_logit_differences=[a["position"] for a, b in zip(solo["rows"], grouped["rows"], strict=True)
+                                         if a["sha256"] != b["sha256"]])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for arg in ("run", "mixed", "decoder", "block3", "certificate"):
+        parser.add_argument(arg, type=Path)
+    args = parser.parse_args()
+    print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
+                            read(args.certificate)), indent=2))

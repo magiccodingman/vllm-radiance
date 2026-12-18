@@ -123,7 +123,10 @@ def capture_peer_bracket(mode, history, focal_plan, peer_plan, evidence, *, capt
         raw.rename(evidence / "raw-traced.jsonl")
         after = pair()
         raw.rename(evidence / "raw-stock-after.jsonl")
-        if not before == traced == after:
+        if (evidence / "first-decode-qkv-causal").is_file():
+            if before != after or traced[peer_id] != before[peer_id]:
+                raise ValueError("QKV intervention failed the stock bracket or peer preservation")
+        elif not before == traced == after:
             raise ValueError("Passive paired trace changed measured stock logits or geometry")
         write_private(evidence / "peer-bracket.json", dict(before=before, prepared=traced, after=after))
         write_private(evidence / "solo-trace-score.json", solo)

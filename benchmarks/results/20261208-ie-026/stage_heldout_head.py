@@ -4549,7 +4549,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
     runner = '  timeout -k 10 720 python3 "$r/gate/run_resident_panels.py" "$r" --stock-holdout'
     if sys.argv[3] == "--forced-stock-mode-bracket":
         package, shared = map(Path, sys.argv[6:8])
-        trace_pair = len(sys.argv) == 10 and sys.argv[8] in ("--trace-pair", "--trace-pair-block3", "--capture-pair-qkv")
+        trace_pair = len(sys.argv) == 10 and sys.argv[8] in ("--trace-pair", "--trace-pair-block3", "--capture-pair-qkv", "--causal-pair-qkv")
         head_trace = trace_pair or sys.argv[8:] in (
             ["--trace-first-decode-head"], ["--trace-first-decode-operands"],
         )
@@ -4613,6 +4613,13 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
 
         capture_first_decode_qkv(inputs, weight, output)
 """)
+        if trace_pair and sys.argv[8] == "--causal-pair-qkv":
+            path_qsa = "target/qsa.py"
+            anchor = '            qkv = substitute_successor_qsa3_qkv(hidden_states, self.qkv_proj.weight, qkv)\n'
+            edit(path_qsa, anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import intervene_first_decode_qkv
+
+            qkv = intervene_first_decode_qkv(hidden_states, self.qkv_proj.weight, qkv)
+""")
         if head_trace:
             anchor = "        if captures_final_mixer_boundary():\n            observe_target_layer(\"final.multistream\", multi_hidden)"
             edit(model, anchor, """        observe_first_decode("final.multistream", multi_hidden)
@@ -4647,7 +4654,8 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
              f'  PYTHONPATH="$r/gate/forced-tools" timeout -k 10 720 python3 "$r/gate/check_qwen4_stock_modes.py" '
              f'{mode} {quote(str(shared))} "$r/observer/forced-mode" "$r/mode-results.json"'
              + (" --peer-plan " + quote(sys.argv[10]) if peer_trial else
-                " " + sys.argv[8] + " --peer-plan " + quote(sys.argv[9]) if trace_pair else " " + sys.argv[8] if sys.argv[8:] else "")
+                " " + ("--trace-pair-block3" if sys.argv[8] == "--causal-pair-qkv" else sys.argv[8])
+                + " --peer-plan " + quote(sys.argv[9]) if trace_pair else " " + sys.argv[8] if sys.argv[8:] else "")
              + (" --seed-task " + quote(heldout_task) if heldout_task else "")
              + (" --capture-mixed-operands" if peer_capture else ""))
     else:

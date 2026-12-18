@@ -237,7 +237,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
     block3 = phase == "decoder" and (root / "first-decode-block3-enabled").is_file()
     capture_qkv = block3 and (root / "first-decode-qkv-enabled").is_file()
     qkv = {} if capture_qkv else None
-    _first_decode = (index, physical_rows, frames, weights, block3, qkv)
+    causal = block3 and (root / "first-decode-qkv-causal").is_file()
+    _first_decode = (index, physical_rows, frames, weights, block3, qkv, root if causal else None)
     try:
         yield
     finally:
@@ -287,7 +288,7 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
 def observe_first_decode(site, tensor):
     if _first_decode is None:
         return
-    index, total, frames, _, _, _ = _first_decode
+    index, total, frames, _, _, _, _ = _first_decode
     if site in frames or tensor is None or tensor.ndim != 2 or tensor.shape[0] != total:
         raise DiagnosticError("first-decode trace boundary lost physical row identity")
     frames[site] = tensor[index].detach().contiguous().clone()
@@ -304,7 +305,7 @@ def capture_first_decode_qkv(inputs, weight, output):
     import hashlib
     import torch
 
-    index, total, _, _, _, capture = _first_decode
+    index, total, _, _, _, capture, _ = _first_decode
     if (capture or inputs.shape != (total, 2048) or output.shape != (total, 4608)
             or weight.shape != (4608, 2048)
             or any(t.dtype != torch.bfloat16 or t.device != inputs.device
@@ -316,6 +317,57 @@ def capture_first_decode_qkv(inputs, weight, output):
     for tile in weight.detach().split(1024):
         digest.update(tile.cpu().contiguous().view(torch.uint8).numpy())
     capture["weight_sha256"] = digest.hexdigest()
+
+
+def intervene_first_decode_qkv(inputs, weight, stock):
+    if _first_decode is None or _first_decode[6] is None:
+        return stock
+    import hashlib
+    import json
+    import torch
+    import torch.distributed as dist
+
+    from .diagnostic_contract import write_private
+
+    rank = dist.get_rank()
+    if rank != 0:
+        return stock
+    index, total, _, _, _, _, root = _first_decode
+    placement = {4: "solo", 8: "grouped"}.get(total)
+    if (placement is None or index != 0 or inputs.shape != (total, 2048)
+            or stock.shape != (total, 4608) or weight.shape != (4608, 2048)
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, stock))):
+        raise DiagnosticError("QKV intervention shape or placement differs from certificate")
+
+    def digest(tensor):
+        return hashlib.sha256(tensor.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+
+    receipt = json.loads((root / "qkv-causal-certificate.json").read_text())
+    cell = receipt["ranks"]["0"]
+    if (receipt["position"] != 49 or digest(inputs[index]) != cell["input_sha256"]
+            or digest(stock[index]) != cell["stock_sha256"][placement]
+            or digest(weight) != cell["weight_sha256"]):
+        raise DiagnosticError("QKV intervention operands differ from checkpoint certificate")
+    raw = (root / "qkv-causal-reference.bf16").read_bytes()
+    if len(raw) != 9216 or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"]:
+        raise DiagnosticError("QKV intervention payload differs from checkpoint certificate")
+    reference = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).to(stock.device)
+    changed, = torch.nonzero(
+        reference.view(torch.int16) != stock[index].view(torch.int16), as_tuple=True
+    )
+    if changed.numel() != 1 or not 0 <= int(changed[0]) < 4096:
+        raise DiagnosticError("QKV intervention must change exactly one certified query word")
+    candidate = stock.clone()
+    candidate[index, changed] = reference[changed]
+    if digest(candidate[index]) != cell["reference_sha256"] or not torch.equal(
+        candidate[1:].view(torch.int16), stock[1:].view(torch.int16)
+    ):
+        raise DiagnosticError("QKV intervention changed rows outside its certificate")
+    write_private(root / f"qkv-causal-{placement}.json", dict(
+        position=49, rank=rank, rows=total, index=index, changed_query_index=int(changed[0]),
+        effective_sha256=cell["reference_sha256"], peer_rows_exact=True,
+    ))
+    return candidate
 
 
 def authenticate_first_decode_head_weight(weight):

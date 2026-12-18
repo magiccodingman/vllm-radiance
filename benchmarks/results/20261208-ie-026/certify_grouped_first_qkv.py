@@ -3,6 +3,7 @@
 import argparse
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 
 import torch
@@ -14,7 +15,7 @@ from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projec
 from replay_qsa3_qkv import checkpoint_qkv, differing, digest
 
 
-def certify(run, solo, mixed, decoder, block3, checkpoint):
+def certify(run, solo, mixed, decoder, block3, checkpoint, payload=None):
     replay = grade(run, solo, mixed, decoder)
     root = run / "observer/forced-mode"
     results = {}
@@ -45,6 +46,10 @@ def certify(run, solo, mixed, decoder, block3, checkpoint):
         certified = sum(tile["fp64_interval_certified"] + tile["exact_rational_checks"] for tile in proof)
         if certified != oracle.numel():
             raise ValueError(f"Rank {rank} certificate did not cover its full output shard")
+        if rank == 0 and payload is not None:
+            fd = os.open(payload, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "wb") as out:
+                out.write(oracle.contiguous().view(torch.uint8).numpy().tobytes())
         results[key] = dict(
             weight_sha256=weight_hash, input_sha256=digest(a["input"]),
             reference_sha256=digest(oracle), certified_words=certified,
@@ -65,7 +70,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("run", "solo", "mixed", "decoder", "block3", "checkpoint"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--payload", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(2)
     print(json.dumps(certify(args.run, read(args.solo), read(args.mixed), read(args.decoder),
-                            read(args.block3), args.checkpoint), indent=2))
+                            read(args.block3), args.checkpoint, args.payload), indent=2))
