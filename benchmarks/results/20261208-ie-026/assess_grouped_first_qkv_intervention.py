@@ -10,7 +10,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
     BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE, BLOCK23_24_DECODE_SITES, BLOCK24_RAW_SITE, TAIL_CARRY_DECODE_SITES, BLOCK31_DECODE_SITES, EARLY_GDN_PANEL_SITES, ATTN_HC0_PANEL_SITES, HC0_OPERAND_POSITIONS, EARLY_CARRY_PLE_PANEL_SITES,
     QSA7_PANEL_SITES, QSA7_LOCAL_PANEL_SITES, GDN_FAMILY_PANEL_SITES, LAYER2_CARRY_PANEL_SITES,
-    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES, MOE5_FRONTIER_SITES, SHARED5_INTERNAL_SITES, GDN20_FRONTIER_SITES, SUCCESSOR_OUTPUT_TRACE_SITES, SUCCESSOR_STATE_TRACE_SITES, QSA27_GDN21_TRACE_SITES, GDN28_TRACE_SITES, MOE28_TRACE_SITES, MOE28_OPERATOR_SITES, GDN30_TRACE_SITES, MOE30_OPERATOR_SITES, QSA31_GROUPED_SITES,
+    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES, MOE5_FRONTIER_SITES, SHARED5_INTERNAL_SITES, GDN20_FRONTIER_SITES, SUCCESSOR_OUTPUT_TRACE_SITES, SUCCESSOR_STATE_TRACE_SITES, QSA27_GDN21_TRACE_SITES, GDN28_TRACE_SITES, MOE28_TRACE_SITES, MOE28_OPERATOR_SITES, GDN30_TRACE_SITES, MOE30_OPERATOR_SITES, grouped_qsa_sites,
 )
 
 
@@ -843,8 +843,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += ("gdn30.effective_qkvz_causal", "gdn30.effective_out_causal")
                         if (root / "first-decode-panel-moe30-operators.json").is_file():
                             expected_sites += MOE30_OPERATOR_SITES
-                        if (root / "first-decode-panel-qsa31-operators.json").is_file():
-                            expected_sites += QSA31_GROUPED_SITES
+                        for layer in (31, 35):
+                            if (root / f"first-decode-panel-qsa{layer}-operators.json").is_file():
+                                expected_sites += grouped_qsa_sites(layer)
                         if (root / "qsa31-packed-causal-baseline.json").is_file():
                             expected_sites += ("qsa31.effective_qkv_causal",)
                         if (root / "shared30-gate-up-causal-baseline.json").is_file():
@@ -1611,7 +1612,16 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         if len(shared30_receipts) != 2 or (not qsa31_causal.is_file() and focal_hashes != read(qsa31_grouped)):
             raise ValueError("Block 31 QSA capture changed the verified Block 30 replay")
         window[50]["different_qsa31_operator_boundaries"] = {
-            rank: [site for site in QSA31_GROUPED_SITES
+            rank: [site for site in grouped_qsa_sites(31)
+                   if panel["solo"][50][rank][site] != panel["grouped"][50][rank][site]]
+            for rank in ("0", "1")
+        }
+    qsa35_grouped = root / "first-decode-panel-qsa35-operators.json"
+    if qsa35_grouped.is_file():
+        if len(qsa31_grouped_receipts) != 4 or focal_hashes != read(qsa35_grouped):
+            raise ValueError("Block 35 QSA capture changed the verified Block 31 replay")
+        window[50]["different_qsa35_operator_boundaries"] = {
+            rank: [site for site in grouped_qsa_sites(35)
                    if panel["solo"][50][rank][site] != panel["grouped"][50][rank][site]]
             for rank in ("0", "1")
         }

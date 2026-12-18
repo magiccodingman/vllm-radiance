@@ -371,10 +371,13 @@ MOE30_OPERATOR_SITES = tuple(
     f"mlp30.{site}" for site in ("input", "router_logits", "routed_output", "shared_output",
                                 "shared_gate_up", "shared_down_input", "shared_down", "shared_gate")
 )
-QSA31_GROUPED_SITES = tuple(
-    f"qsa31.{site}" for site in ("input", "raw-qkv", "effective-qkv", "attention-result",
-                               "projection-input", "out_local", "projection-output")
-)
+def grouped_qsa_sites(layer):
+    return tuple(f"qsa{layer}.{site}" for site in (
+        "input", "raw-qkv", "effective-qkv", "attention-result",
+        "projection-input", "out_local", "projection-output",
+    ))
+
+
 GDN30_TRACE_SITES = (
     "layer30.attention_input", "gdn30.qkvz_raw", "gdn30.qkv", "gdn30.a", "gdn30.b",
     "gdn30.conv", "gdn30.recurrent", "gdn30.z", "gdn30.normalized", "gdn30.out_local",
@@ -528,8 +531,9 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += ("gdn30.effective_qkvz_causal", "gdn30.effective_out_causal")
         if (root / "first-decode-panel-moe30-operators.json").is_file():
             sites += MOE30_OPERATOR_SITES
-        if (root / "first-decode-panel-qsa31-operators.json").is_file():
-            sites += QSA31_GROUPED_SITES
+        for layer in (31, 35):
+            if (root / f"first-decode-panel-qsa{layer}-operators.json").is_file():
+                sites += grouped_qsa_sites(layer)
         if (root / "qsa31-packed-causal-baseline.json").is_file():
             sites += ("qsa31.effective_qkv_causal",)
         if (root / "shared30-gate-up-causal-baseline.json").is_file():
@@ -1154,6 +1158,7 @@ def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15):
         19: (51, "first-decode-panel-successor-operands.json"),
         27: (50, "first-decode-panel-qsa27-gdn21.json"),
         31: (50, "first-decode-panel-qsa31-operators.json"),
+        35: (50, "first-decode-panel-qsa35-operators.json"),
     }[layer]
     root = _qsa7_panel_root
     if root is None or not (root / marker).is_file():
@@ -1211,6 +1216,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
             (28, 50): "first-decode-panel-gdn21-gdn28.json",
             (30, 50): "first-decode-panel-gdn30-operators.json",
             (31, 50): "first-decode-panel-qsa31-operators.json",
+            (35, 50): "first-decode-panel-qsa35-operators.json",
         }[layer, position]
         if not (root / marker).is_file():
             return
