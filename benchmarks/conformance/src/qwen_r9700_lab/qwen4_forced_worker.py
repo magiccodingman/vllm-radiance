@@ -1361,6 +1361,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
         position = {2: 51, 3: 52, 5: 52, 15: 51, 17: 50, 18: 50}[layer]
     else:
         marker = {
+            (10, 52): "first-decode-panel-gdn10-recurrence.json",
             (17, 51): "first-decode-panel-successor-outputs.json",
             (23, 50): "first-decode-panel-qsa23-gdn6-operands.json",
             (19, 51): "first-decode-panel-successor-operands.json",
