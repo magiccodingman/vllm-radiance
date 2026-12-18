@@ -814,6 +814,59 @@ def intervene_panel_qsa7_output(inputs, weight, output):
     return effective
 
 
+def capture_panel_convolution(run, native, layer, inputs, state, weight, bias, activation, **kwargs):
+    """Retain a bounded authenticated first-wave packet around the resident convolution."""
+    root = _qsa7_panel_root
+    if root is None or not (root / "first-decode-panel-gdn-conv-operands").is_file():
+        return run(native, layer, inputs, state, weight, bias, activation, **kwargs)
+    scope = _decode_panel[4]
+    name = next((i for i in (2, 14) if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
+    if scope is None or scope[2] != 49 or name is None:
+        return run(native, layer, inputs, state, weight, bias, activation, **kwargs)
+
+    import os
+
+    import torch
+    import torch.distributed as dist
+
+    owners, slot, position, start, end = scope
+    slots = kwargs["conv_state_indices"]
+    counts = kwargs["num_accepted_tokens"][:owners].tolist()
+    starts = kwargs["query_start_loc"][:owners + 1].tolist()
+    if ((owners, slot, start, end) not in ((1, 0, 0, 4), (2, 0, 0, 4))
+            or starts != list(range(0, 4 * (owners + 1), 4))
+            or inputs.shape != (owners * 4, 4096) or inputs.stride() not in ((4096, 1), (6144, 1))
+            or state.ndim != 3 or state.shape[1:] != (4096, 6)
+            or state.stride()[1:] not in ((6, 1), (1, 4096))
+            or weight.shape != (4096, 4) or bias is not None or activation != "silu"
+            or kwargs["max_query_len"] != 4 or slots.numel() != owners or len(counts) != owners
+            or any(not 1 <= x <= 4 for x in counts)
+            or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, state, weight))):
+        raise DiagnosticError("GDN first-wave convolution packet changed its native descriptor")
+    physical = slots.tolist()
+    if len(set(physical)) != owners or any(not 0 < index < state.shape[0] for index in physical):
+        raise DiagnosticError("GDN first-wave convolution packet has invalid state slots")
+
+    def snapshot(value):
+        return value.detach().cpu().contiguous()
+
+    frame = dict(
+        position=position, layer=name, rank=dist.get_rank(), activation=activation, focal_slot=slot,
+        accepted=counts, starts=starts, physical_slots=physical, input_stride=inputs.stride(),
+        state_stride=state.stride(), weight_stride=weight.stride(),
+        input=snapshot(inputs), state=snapshot(state[physical]), weight=snapshot(weight),
+    )
+    output = run(native, layer, inputs, state, weight, bias, activation, **kwargs)
+    if output.shape != inputs.shape or output.dtype != inputs.dtype:
+        raise DiagnosticError("GDN first-wave convolution returned an unexpected descriptor")
+    frame.update(output=snapshot(output), written_state=snapshot(state[physical]))
+    path = root / f"first-decode-panel-gdn-conv-operands-layer-{name}-position-{position}-rank-{frame['rank']}.pt"
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        torch.save(frame, stream)
+    return output
+
+
 def observe_panel_gdn_state(layer, metadata, convolution, recurrent):
     """Fingerprint the existing Triton entry reads for the authenticated focal owner."""
     if _decode_panel is None or _decode_panel[4] is None:
