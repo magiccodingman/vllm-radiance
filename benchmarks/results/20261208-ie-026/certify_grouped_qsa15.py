@@ -15,6 +15,7 @@ from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projec
 from replay_qsa3_qkv import checkpoint_qkv, differing, digest
 from replay_qkvz_family import checkpoint_weight
 from assess_verifier_successor_qsa3_reference import out_weight
+from assess_verifier_successor_shared3_reference import checkpoint_weight as shared_checkpoint_weight
 
 
 def exact_projection(inputs, weight):
@@ -339,7 +340,7 @@ def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17, sel
             for pos in selected_positions:
                 receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{pos}-rank-{rank}.json")
                 sites = receipt["boundaries"]
-                packed_site = "gdn17.qkvz_raw" if layer == 17 else "gdn18.qkvz_stock"
+                packed_site = "gdn18.qkvz_stock" if layer == 18 else f"gdn{layer}.qkvz_raw"
                 if (digest(frame["input"][pos - 49]) != sites[f"layer{layer}.attention_input"]["sha256"]
                         or digest(frame["output"][pos - 49]) != sites[packed_site]["sha256"]
                         or digest(frame["output"][pos - 49, :4096]) != sites[f"gdn{layer}.qkv"]["sha256"]):
@@ -395,6 +396,47 @@ def certify_moe5_gdn18(run, trace, checkpoint, *, payload_dir=None):
         packed_gdn18=certify_residual_packed(run / "observer/forced-mode", checkpoint,
                                              payload_dir=payload_dir, layer=18),
     )
+
+
+def certify_shared5_gdn20(run, trace, checkpoint):
+    if (trace["run"] != run.name or not trace["restored_stream"]["done"]
+            or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16
+            or set(trace["qsa15_packed_causal_receipts"]) != {"solo", "grouped"}):
+        raise ValueError("Shared and Block 20 certificates require the graded packed follow-up")
+    root = run / "observer/forced-mode"
+    results = {}
+    for rank in (0, 1):
+        weight = shared_checkpoint_weight(checkpoint, rank, "gate-up", layer=5)
+        frames, refs = {}, {}
+        for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+            raw = root / f"{prefix}first-decode-panel-shared5-projection-position-52-rank-{rank}.pt"
+            frame = torch.load(BytesIO(private_bytes(raw, 16 * 1024)), weights_only=True)
+            receipt = read(root / f"{prefix}first-decode-panel-decoder-position-52-rank-{rank}.json")
+            sites = receipt["boundaries"]
+            if ((frame["rank"], frame["position"], frame["rows"], frame["index"]) != (rank, 52, width, 3)
+                    or (receipt["rank"], receipt["position"], receipt["native_rows"], receipt["index"])
+                    != (rank, 52, width, 3)
+                    or frame["input"].shape != (2048,) or frame["output"].shape != (512,)
+                    or frame["input"].dtype != torch.bfloat16 or frame["output"].dtype != torch.bfloat16
+                    or frame["weight_sha256"] != digest(weight)
+                    or digest(frame["input"]) != sites["layer5.mlp_input"]["sha256"]
+                    or digest(frame["output"]) != sites["shared5.gate_up"]["sha256"]):
+                raise ValueError("Block 5 shared gate-up capture changed its actual operands")
+            frames[arm] = frame
+            refs[arm] = exact_projection(frame["input"], weight)
+        solo, grouped = frames.values()
+        results[str(rank)] = dict(
+            input_exact=not differing(solo["input"], grouped["input"]),
+            stock_different_words=differing(solo["output"], grouped["output"]),
+            reference_different_words=differing(refs["solo"], refs["grouped"]),
+            weight_sha256=digest(weight),
+            stock_vs_reference_indices={
+                arm: (frame["output"].view(torch.int16) != refs[arm].view(torch.int16)).nonzero().flatten().tolist()
+                for arm, frame in frames.items()
+            },
+        )
+    return dict(run=run.name, shared5_position=52, shared5=results,
+                packed_gdn20=certify_residual_packed(root, checkpoint, layer=20))
 
 
 def compare_qsa_read(run, trace):
@@ -458,6 +500,7 @@ if __name__ == "__main__":
     fixture.add_argument("--residual", action="store_true")
     fixture.add_argument("--combined", action="store_true")
     fixture.add_argument("--moe5-gdn18", action="store_true")
+    fixture.add_argument("--shared5-gdn20", action="store_true")
     parser.add_argument("--payload-dir", type=Path)
     parser.add_argument("--stock-solo-dir", type=Path)
     group = parser.add_mutually_exclusive_group()
@@ -471,6 +514,8 @@ if __name__ == "__main__":
     trace = read(args.trace)
     if args.qsa_read:
         result = compare_qsa_read(args.run, trace)
+    elif args.shared5_gdn20:
+        result = certify_shared5_gdn20(args.run, trace, args.checkpoint)
     elif args.moe5_gdn18:
         result = certify_moe5_gdn18(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     elif args.post_packed or args.residual or args.combined:
