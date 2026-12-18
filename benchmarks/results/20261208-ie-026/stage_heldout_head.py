@@ -4335,6 +4335,17 @@ elif sys.argv[3:] == ["--trace-next-wire-gdn20"]:
 
             observe_next_wire_gdn20(self, "local_output", inputs=input_parallel, values=output_parallel)
 """ + anchor)
+    import ast
+
+    linear = ast.parse((new / path).read_text())
+    for layer, callback in ((18, "replay_next_wire_gdn18_output"), (20, "observe_next_wire_gdn20")):
+        branches = [node for node in ast.walk(linear) if isinstance(node, ast.If)
+                    and f".layers.{layer}.linear_attn.out_proj" in ast.unparse(node.test)]
+        calls = [node for branch in branches for node in ast.walk(branch)
+                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                 and node.func.id == callback]
+        if len(calls) != 1:
+            raise ValueError(f"Block {layer} projection callback escaped its layer guard")
     path = "target/qwen_gdn_linear_attn.py"
     source = (new / path).read_text()
     for line in source.splitlines():
