@@ -267,3 +267,17 @@ focal parity open. The original experimental endpoint passed streaming
 after restoration and the lease was free.
 
 [Canonical query intervention](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-qkv-causal.json)
+
+The Block 4 trace reproduced the prior intervention's focal scores, every
+unchanged decoder equality verdict, and all frozen peer and stock scores.
+The rank-local attention inputs matched. The first unequal output on both
+ranks was the raw GDN QKVZ projection. Z differed on both ranks. Convolution
+output differed on rank 0, while recurrent output matched on both ranks
+and the normalized result differed on rank 1. Those downstream differences
+do not independently attribute a second operation. This is a second
+fixture for the packed GDN projection family, with a different signature
+from the earlier dictionary fixture where Z matched. The next reference
+capture can reuse the existing packed checkpoint reader. The restored
+stream and lease release passed.
+
+[Matched Block 4 operation trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block4.json)
