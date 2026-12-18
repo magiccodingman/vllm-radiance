@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from io import BytesIO
 from pathlib import Path
 from statistics import median
 from time import perf_counter
@@ -10,6 +11,7 @@ import numpy as np
 import torch
 from torch.nn.functional import linear
 
+from assess_grouped_hc_down_exact import private_bytes
 from assess_verifier_successor_qsa3_reference import out_weight, read
 from bf16_experimental_backend import PreparedProjection
 from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
@@ -80,7 +82,13 @@ def load_case(case, checkpoint):
     fingerprint = digest(weight)
     if fingerprint != case["weight_sha256"]:
         raise ValueError("checkpoint weight differs from the independent reference")
-    if "observer" in case:
+    if "next_wire_frames" in case:
+        frames = [
+            torch.load(BytesIO(private_bytes(Path(path), 64 * 1024)), weights_only=True, map_location="cpu")
+            for path in case["next_wire_frames"]
+        ]
+        solo, mixed = (frame["inputs"].view(torch.uint16).numpy() for frame in frames)
+    elif "observer" in case:
         from assess_heldout_qsa7 import capture
 
         frames = [
@@ -102,6 +110,14 @@ def screen(case, checkpoint, *, dispatch_only=False, compare_certified=False, ch
     layer, rank, kind = (case[key] for key in ("layer", "rank", "kind"))
     weight, focal_cpu = load_case(case, checkpoint)
     width, inner = weight.shape
+    if "next_wire_frames" in case:
+        try:
+            load_case({**case, "rank": 1 - rank}, checkpoint)
+        except ValueError as exc:
+            if str(exc) != "checkpoint weight differs from the independent reference":
+                raise
+        else:
+            raise ValueError("Wrong rank weight passed the checkpoint guard")
     with torch.cuda.device(rank):
         weight = weight.to(f"cuda:{rank}")
         focal = focal_cpu.to(weight.device)
@@ -112,10 +128,16 @@ def screen(case, checkpoint, *, dispatch_only=False, compare_certified=False, ch
         geometry = ((4, 0), (8, 4), (8, 0))
         if challenge:
             geometry += ((6, 2), (6, 0))
+        count = len(focal)
+        if count == 1:
+            geometry = ((1, 0), (4, 3), (8, 4), (8, 0))
+            if challenge:
+                geometry += ((6, 2), (6, 0))
         for rows, start in geometry:
             # Synthetic peers differ in value and placement from the owned rows.
-            peers = (focal.flip((0, 1)) if challenge else focal.flip(0))[:rows - 4]
-            pack = focal if rows == 4 else torch.cat((peers, focal) if start else (focal, -peers))
+            peers = (focal.flip((0, 1)) if challenge else focal.flip(0)).repeat(rows, 1)[:rows - count]
+            pack = (torch.cat((peers[:start], focal, -peers[start:])) if count == 1
+                    else focal if rows == count else torch.cat((peers, focal) if start else (focal, -peers)))
             policies = tuple(CertifiedArithmetic) if compare_certified else (CertifiedArithmetic.STAGED,)
             plans = {}
             for policy in policies:
@@ -126,7 +148,7 @@ def screen(case, checkpoint, *, dispatch_only=False, compare_certified=False, ch
                 result = plan.run(pack)
                 if not torch.isfinite(result).all().item():
                     raise ValueError(f"{policy.value} rejected at least one output")
-                exact_hash = digest(result[start:start + 4].cpu())
+                exact_hash = digest(result[start:start + count].cpu())
                 if exact_hash != case["exact_sha256"]:
                     raise ValueError(
                         f"{policy.value} differs from reference: {layer}/{kind}/{rank}, M={rows}, start={start}")
@@ -158,10 +180,10 @@ def screen(case, checkpoint, *, dispatch_only=False, compare_certified=False, ch
                 plan = plans[CertifiedArithmetic.STAGED]
                 changed = pack.clone()
                 changed[start].zero_()
-                control = plan.run(changed)[start:start + 4].cpu()
+                control = plan.run(changed)[start:start + count].cpu()
                 if not torch.equal(control[0], torch.zeros_like(control[0])) or digest(control) == exact_hash:
                     raise ValueError("changed-focal negative control did not change the output")
-                original = plan.run(pack)[start:start + 4].cpu()
+                original = plan.run(pack)[start:start + count].cpu()
                 canonical = original.view(torch.int16)
                 if not torch.equal(control[1:].view(torch.int16), canonical[1:]) or digest(original) != exact_hash:
                     raise ValueError("changed-focal negative control affected other rows or replay")
@@ -169,7 +191,7 @@ def screen(case, checkpoint, *, dispatch_only=False, compare_certified=False, ch
             results.append(row)
             del plans, plan, result
     return {**{key: case[key] for key in ("layer", "rank", "kind", "words", "exact_sha256")},
-            "geometries": results}
+            "wrong_rank_weight_rejected": "next_wire_frames" in case, "geometries": results}
 
 
 
@@ -321,6 +343,7 @@ if __name__ == "__main__":
     mode.add_argument("--shared37", action="store_true")
     mode.add_argument("--late-qkvz", action="store_true")
     mode.add_argument("--late-qsa", action="store_true")
+    mode.add_argument("--next-wire", action="store_true")
     comparison = parser.add_mutually_exclusive_group()
     comparison.add_argument("--dispatch-only", action="store_true")
     comparison.add_argument("--compare-certified", action="store_true")
@@ -330,13 +353,18 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.dispatch_only and not (args.late_qkvz or args.late_qsa):
         parser.error("--dispatch-only requires a late held-out panel")
-    if (args.challenge or args.compare_repacked or args.compare_repacked_graph) and not args.late_qkvz:
+    if ((args.challenge and not (args.late_qkvz or args.next_wire))
+            or ((args.compare_repacked or args.compare_repacked_graph) and not args.late_qkvz)):
         parser.error("the selected comparison requires the late GDN QKVZ panel")
     torch.set_num_threads(1)
     ref = json.loads(args.reference.read_text())
     if torch.cuda.device_count() != 2:
         raise ValueError("expected both physical GPUs")
-    if args.shared37:
+    if args.next_wire:
+        cells = {(c["layer"], c["rank"], c["kind"]) for c in ref["cells"]}
+        if len(ref["cells"]) != 3 or cells != {(29, 0, "out"), (29, 1, "out"), (38, 0, "qkvz")}:
+            raise ValueError("Unexpected position-56 GDN descriptor set")
+    elif args.shared37:
         cells = {(c["layer"], c["rank"], c["kind"]) for c in ref["cells"]}
         if len(ref["cells"]) != 2 or cells != {(37, 0, "gate-up"), (37, 1, "gate-up")}:
             raise ValueError("expected both sealed block-37 checkpoint shards")
