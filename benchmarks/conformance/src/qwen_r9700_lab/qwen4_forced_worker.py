@@ -295,6 +295,21 @@ _decode_panel = None
 _DECODER_PANEL_SITES = ("embedding", *(f"exit.{layer:02d}" for layer in range(40)),
                         "final.multistream", "final.sample")
 _HEAD_PANEL_SITES = ("head.input", "head.local")
+EARLY_GDN_PANEL_SITES = (
+    "successor.layer0.attention_input", "gdn0.qkvz_raw", "gdn0.ba_raw",
+    *(f"gdn0.{stage}" for stage in ("qkv", "a", "b", "conv", "recurrent", "z", "normalized",
+                                    "out_local", "out_reduced")),
+    "successor.layer0.attention_result", "successor.layer0.mlp.input",
+    "layer2.attention_input",
+    *(f"gdn.{stage}" for stage in ("qkv", "a", "b", "conv", "recurrent", "z", "normalized",
+                                   "out_local", "out_reduced")),
+    "layer2.attention_result", "layer2.mlp_input", "layer2.mlp_result",
+    "layer8.attention_input",
+    *(f"gdn8.{stage}" for stage in ("qkv", "a", "b", "conv", "recurrent", "z", "normalized",
+                                    "out_local", "out_reduced")),
+    "layer8.attention_result", "layer8.mlp_input", "layer8.mlp_result",
+)
+
 
 
 @contextmanager
@@ -340,6 +355,9 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
     for slot in selected:
         history.decision(rows.positions[slot], rows.consumed[slot], max(history.suffix) + 1)
     sites = _HEAD_PANEL_SITES if phase == "head" else _DECODER_PANEL_SITES
+    if (phase == "decoder" and all(rows.positions[slot] >= len(history.prefix) for slot in selected)
+            and (root / "first-decode-panel-early-gdn").is_file()):
+        sites += EARLY_GDN_PANEL_SITES
     frames = {}
     _decode_panel = (width, indices, sites, frames)
     try:
@@ -573,13 +591,22 @@ def first_decode_row_trace(batch, graph_mode, history_directory, evidence_direct
     ))
 
 
-def observe_first_decode(site, tensor, *, allow_nonmatrix=False):
+def observe_decode_panel(site, tensor):
     if _decode_panel is not None:
         width, indices, sites, frames = _decode_panel
         if site in sites:
             if site in frames or tensor is None or tensor.ndim < 2 or tensor.shape[0] != width:
                 raise DiagnosticError(f"Score-window boundary {site} lost physical row identity")
             frames[site] = tensor.detach()[list(indices)].contiguous()
+
+
+def captures_panel_early_gdn():
+    return _decode_panel is not None and EARLY_GDN_PANEL_SITES[0] in _decode_panel[2]
+
+
+def observe_first_decode(site, tensor, *, allow_nonmatrix=False):
+    if site in _DECODER_PANEL_SITES or site in _HEAD_PANEL_SITES:
+        observe_decode_panel(site, tensor)
     if _first_decode is None:
         return
     index, total, frames, *_ = _first_decode

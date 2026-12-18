@@ -4911,6 +4911,24 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-score-window-early-gdn"] and len(sys.argv) == 5:
+    shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    observer = "gate/radiance_grouped_observer.py"
+    tail = '    """Fingerprint focal target decoder rows after the measured waves."""\n'
+    edit(observer, tail, tail + """    from qwen_r9700_lab.qwen4_forced_worker import observe_decode_panel
+
+    observe_decode_panel(site, tensor)
+""")
+    edit(observer, "def captures_layer2_boundary():\n", """def captures_layer2_boundary():
+    from qwen_r9700_lab.qwen4_forced_worker import captures_panel_early_gdn
+
+    if captures_panel_early_gdn():
+        return True
+""")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    marker = new / "observer/forced-mode/first-decode-panel-early-gdn"
+    marker.touch(exist_ok=False)
+    records.append(marker)
 elif sys.argv[3:4] == ["--trace-grouped-score-window"] and len(sys.argv) == 5:
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
     (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)

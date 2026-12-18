@@ -680,3 +680,16 @@ position only. The next trace records both decoder and vocabulary
 boundaries for every scored position in one replay, including final
 prefill at 48 and the later native verification waves, to distinguish
 upstream decoder drift from isolated head drift across the full window.
+
+The full-window sweep authenticated all 16 focal score positions in both
+native placements. Positions 48 and 49 have exact decoder and vocabulary
+inputs. Position 48 still differs at the head, and the fitted head replay
+closes 49. For the other rows the first measured unequal returned block
+is Block 8 at position 50, Block 2 at 51–52, and Block 0 at 53–63 on both
+ranks. Thus vocabulary-only replay is insufficient for the remaining
+verification rows. The next panel reuses detailed GDN boundaries in
+Blocks 0, 2 and 8 during the same guarded run to distinguish projection,
+recurrent and output drift. The GPU run completed cleanly and restored
+streaming. Offline grading had to read the native geometry from the
+authenticated score JSONL, because the summarized solo result omits it.
+No GPU retry was needed to grade the original sweep.
