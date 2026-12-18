@@ -353,3 +353,17 @@ the certified value at coordinate 255 alone and test downstream parity.
 
 - [HyperConnection operation and route trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-hc10.json)
 - [HyperConnection packed down certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-hc10-certificate.json)
+
+Changing only packed down coordinate 255 in the grouped run made the
+effective down projection, SiLU, up projection, gate mix and Block 10
+output agree on both ranks at position 49. With identical restored up
+inputs, independent checkpoint replay certified all 8,192 up-projection
+words per rank. Both placements matched the reference. The first
+remaining unequal block output moved to Block 15. The separately
+measured Block 10 GDN rounding discrepancy still exists upstream, while
+all 16 peer full-logit rows reproduced and all 16 focal logit rows still
+differed. The experimental endpoint passed restored streaming and the
+lease was free.
+
+- [Block 10 HyperConnection causal receipt](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-hc10-causal.json)
+- [Independent matched up-projection certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-hc10-causal-certificate.json)
