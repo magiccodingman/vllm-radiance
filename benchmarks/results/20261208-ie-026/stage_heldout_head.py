@@ -4849,9 +4849,6 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
 
             capture_first_decode_qkv(input_parallel, self.weight, output_parallel,
                                      output_width=2048, part="qsa19-out")
-            from qwen_r9700_lab.qwen4_forced_worker import intervene_first_decode_output
-
-            output_parallel = intervene_first_decode_output(input_parallel, self.weight, output_parallel, layer=19)
 """)
             admission = package.parents[1] / "native/stock_order/paired_admission.py"
             shutil.copyfile(admission, new / "target/paired_admission.py")
