@@ -11,7 +11,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
 )
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -64,7 +64,11 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     qsa15_out = (root / "first-decode-qsa15-out-enabled").is_file()
     if qsa15_out != (qsa15_out_frontier is not None) or (qsa15_out and not block15):
         raise ValueError("The local projection requires the verified Block 15 trace")
+    applying_qsa15 = (root / "first-decode-qsa15-out-causal").is_file()
+    if applying_qsa15 != (qsa15_out_certificate is not None) or (applying_qsa15 and not qsa15_out):
+        raise ValueError("QSA15 output correction requires its independent local certificate")
     traces = {}
+    qsa15_receipts = {}
     hc_receipts = {}
     hc_routes = {}
     receipts = {}
@@ -102,6 +106,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     if qsa15_out:
         offset = sites.index("qsa15.projection-output")
         sites[offset:offset] = QSA15_OUT_DECODE_SITES
+        if applying_qsa15:
+            sites.insert(sites.index("qsa15.out_local") + 1, "qsa15.out_effective")
     for placement, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
         observed = read(root / f"qkv-causal-{placement}.json")
         reference = certificate["ranks"]["0"]["reference_sha256"]
@@ -110,6 +116,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
             raise ValueError("Canonical per-placement receipt differs from the scoped certificate")
         receipts[placement] = observed
         traces[placement] = {}
+        qsa15_receipts[placement] = {}
         hc_routes[placement] = {}
         hc_receipts[placement] = {}
         gdn4_receipts[placement] = {}
@@ -173,6 +180,20 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                                ("layer10.hc_mix.norm", "layer10.hc_mix.down_packed"))):
                     raise ValueError("HC10 correction lost its authenticated coordinate or route")
                 hc_receipts[placement][key] = receipt
+            if applying_qsa15:
+                receipt = read(root / f"qsa15-out-causal-{placement}-rank-{rank}.json")
+                cell = qsa15_out_certificate["ranks"][key]
+                if (qsa15_out_certificate["position"] != position
+                        or (receipt["position"], receipt["rank"], receipt["rows"], receipt["index"]) != (
+                            position, rank, rows, 0)
+                        or receipt["applied"] != cell["stock_vs_reference_indices"][placement]
+                        or not receipt["peer_rows_exact"]
+                        or receipt["effective_sha256"] != cell["reference_sha256"]
+                        or boundaries["qsa15.out_effective"]["sha256"] != cell["reference_sha256"]
+                        or boundaries["qsa15.out_local"]["sha256"] != cell["stock_output_sha256"][placement]
+                        or boundaries["qsa15.projection-input"]["sha256"] != cell["input_sha256"]):
+                    raise ValueError("QSA15 correction escaped its authenticated local projection")
+                qsa15_receipts[placement][key] = receipt
             traces[placement][key] = boundaries
     unequal = {
         rank: [site for site in sites if site in traces["solo"][rank] and site in traces["grouped"][rank]
@@ -234,16 +255,26 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
             raise ValueError("HC observer changed the carry control")
     if block15:
         added = {*BLOCK15_DECODE_SITES, *LATE_CARRY_DECODE_SITES, *QSA15_OUT_DECODE_SITES}
-        if (block15_frontier["focal_logit_sha256"] != focal_hashes
+        if ((not applying_qsa15 and block15_frontier["focal_logit_sha256"] != focal_hashes)
                 or block15_frontier["hc10_receipts"] != hc_receipts
-                or any([site for site in unequal[rank] if site not in added]
-                       != block15_frontier["remaining_boundaries"][rank] for rank in unequal)
+                or (not applying_qsa15 and any([site for site in unequal[rank] if site not in added]
+                      != block15_frontier["remaining_boundaries"][rank] for rank in unequal))
                 or any({site: cells[site] for site in HC10_DECODE_SITES}
                        != {site: block15_frontier["hc10_boundaries"][placement][rank][site]
                            for site in HC10_DECODE_SITES}
                        for placement, ranks in traces.items() for rank, cells in ranks.items())):
             raise ValueError("Block 15 observer changed the three-intervention control")
-    if qsa15_out:
+    if applying_qsa15:
+        prior_sites = (*LATE_CARRY_DECODE_SITES[:8], *BLOCK15_DECODE_SITES[:7], "qsa15.out_local")
+        if (qsa15_out_frontier["focal_logit_sha256"]["solo"] != focal_hashes["solo"]
+                or any(cells[site] != qsa15_out_frontier["block15_boundaries"][placement][rank][site]
+                       for placement, ranks in traces.items() for rank, cells in ranks.items()
+                       for site in prior_sites)
+                or any(cells["qsa15.out_reduced"] != cells["qsa15.projection-output"]
+                       for ranks in traces.values() for cells in ranks.values())
+                or any("qsa15.out_effective" in values for values in unequal.values())):
+            raise ValueError("The QSA15 correction did not preserve its upstream and solo controls")
+    elif qsa15_out:
         if (qsa15_out_frontier["focal_logit_sha256"] != focal_hashes
                 or any([site for site in unequal[rank] if site not in QSA15_OUT_DECODE_SITES]
                        != qsa15_out_frontier["remaining_boundaries"][rank] for rank in unequal)
@@ -256,9 +287,11 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 stock_bracket_exact=True, peer_full_logit_rows_exact=16,
                 gdn4_receipts=gdn4_receipts if applying_gdn4 else None,
                 hc10_receipts=hc_receipts if applying_hc10 else None,
+                qsa15_receipts=qsa15_receipts if applying_qsa15 else None,
                 first_remaining={rank: next((site for site in values if site != "qsa.raw-qkv"
                                              and (not applying_gdn4 or site != "gdn4.qkvz_raw")
-                                             and (not applying_hc10 or site != "layer10.hc_mix.down_packed")), None)
+                                             and (not applying_hc10 or site != "layer10.hc_mix.down_packed")
+                                             and (not applying_qsa15 or site != "qsa15.out_local")), None)
                                  for rank, values in unequal.items()},
                 remaining_boundaries=unequal,
                 focal_logit_differences=differences, focal_logit_sha256=focal_hashes,
@@ -284,8 +317,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     for placement, ranks in traces.items()
                 } if hc10 else None,
                 block15_boundaries={
-                    placement: {rank: {site: cells[site] for site in (*LATE_CARRY_DECODE_SITES, *BLOCK15_DECODE_SITES, *QSA15_OUT_DECODE_SITES)
-                                       if site in cells}
+                    placement: {rank: {site: cells[site] for site in (*LATE_CARRY_DECODE_SITES, *BLOCK15_DECODE_SITES, *QSA15_OUT_DECODE_SITES,
+                                                                    "qsa15.out_effective") if site in cells}
                                 for rank, cells in ranks.items()}
                     for placement, ranks in traces.items()
                 } if block15 else None)
@@ -304,6 +337,7 @@ if __name__ == "__main__":
     parser.add_argument("--hc-certificate", type=Path)
     parser.add_argument("--block15-frontier", type=Path)
     parser.add_argument("--qsa15-out-frontier", type=Path)
+    parser.add_argument("--qsa15-out-certificate", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
@@ -314,4 +348,5 @@ if __name__ == "__main__":
                             read(args.hc_causal_frontier) if args.hc_causal_frontier else None,
                             read(args.hc_certificate) if args.hc_certificate else None,
                             read(args.block15_frontier) if args.block15_frontier else None,
-                            read(args.qsa15_out_frontier) if args.qsa15_out_frontier else None), indent=2))
+                            read(args.qsa15_out_frontier) if args.qsa15_out_frontier else None,
+                            read(args.qsa15_out_certificate) if args.qsa15_out_certificate else None), indent=2))
