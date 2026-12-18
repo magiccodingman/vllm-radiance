@@ -326,7 +326,8 @@ def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None):
 
     root = run / "observer/forced-mode"
     if block6_reference is not None:
-        if (not trace["successor_operands_frozen"] or len(trace["gdn6_entry_state"]) != 2
+        if (not (trace["successor_operands_frozen"] or trace.get("gdn6_recurrence_frozen"))
+                or len(trace["gdn6_entry_state"]) != 2
                 or not all(trace["gdn6_entry_state"][str(rank)]["comparisons"].values())):
             raise ValueError("Block 6 requires the graded capture and equivalent entry state")
         certificate = json.loads((block6_reference / "certificate.json").read_text())
