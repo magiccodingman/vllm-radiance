@@ -788,3 +788,13 @@ K/V result, uses stock solo on grouped positions 50–63, and retains
 position 49 and both placements at the final-prefill row as controls.
 This preserves the distinction between fitted stock behavior and direct
 checkpoint rounding.
+
+The guarded PLE replay restored the measured effective K/V at all 12
+affected intervention positions on both ranks. Six positions also
+recovered the measured gated and convolution inputs. All focal logit
+fingerprints and measured GDN entry states were identical to the prior
+operand-capture run. Position 49 remained the only exact raw-logit
+row, and every first unequal returned block stayed at the same position.
+The stock bracket, all 16 peer rows and restored inference streaming
+passed. This local PLE difference is insufficient to explain the
+remaining score-window failure.
