@@ -1746,9 +1746,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
             raise ValueError("Vocabulary replay failed exact full-vocabulary or frozen-window checks")
         for rank in (0, 1):
             cell = plan["ranks"][str(rank)]
-            for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
-                result = read(root / f"{prefix}successor-head-canonical-rank-{rank}.json")
-                stock = cell["solo" if arm == "solo" else "mixed"]
+            for arm, native_arm, rows in (("solo", "solo", 4), ("grouped", "mixed", 8)):
+                result = read(root / f"successor-head-canonical-{native_arm}-rank-{rank}.json")
+                stock = cell[native_arm]
                 if (result != dict(position=50, rank=rank, rows=rows, index=1,
                                    changed=stock["differences_vs_reference"], peer_rows_exact=True,
                                    effective_sha256=cell["reference_sha256"])

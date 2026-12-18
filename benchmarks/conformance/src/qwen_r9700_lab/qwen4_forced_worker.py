@@ -2208,7 +2208,7 @@ def intervene_successor_head(weight, hidden, logits):
             or not torch.equal(effective[:index].view(torch.int16), logits[:index].view(torch.int16))
             or not torch.equal(effective[index + 1:].view(torch.int16), logits[index + 1:].view(torch.int16))):
         raise DiagnosticError("Successor vocabulary replay altered an unselected row")
-    write_private(root / f"successor-head-canonical-rank-{rank}.json", dict(
+    write_private(root / f"successor-head-canonical-{arm}-rank-{rank}.json", dict(
         position=50, rank=rank, rows=rows, index=index, changed=changed,
         effective_sha256=cell["reference_sha256"], peer_rows_exact=True,
     ))
