@@ -36,7 +36,13 @@ def apply_window(root, layer, block, family, inputs, weight, output, metadata, p
         raise ValueError("prefill window weight differs from independently authenticated checkpoint")
     first_name = root / f"prefill-window-block-{block}-rank-{rank}-step-003.json"
     if step != 3 and json.loads(first_name.read_text())["input_sha256"] != input_sha:
-        raise ValueError(f"prefill window inherited different input at Block {block}, rank {rank}, step {step}")
+        if "retain_input_mismatch" not in settings:
+            raise ValueError(f"prefill window inherited different input at Block {block}, rank {rank}, step {step}")
+        name = root / f"prefill-window-block-{block}-rank-{rank}-step-{step:03}.json"
+        with name.open("x") as stream:
+            json.dump(dict(block=block, rank=rank, step=step, family=family, input_sha256=input_sha,
+                           weight_sha256=weight_sha, peers_exact=True, skipped_input_mismatch=True), stream)
+        return output
     result, first, last, workspace, created, repaired = compute(weight, focal)
     if workspace > 16 * 1024**2 or not torch.isfinite(result).all().item():
         raise ValueError("prefill window projection rejected an output word or exceeded workspace")

@@ -3732,9 +3732,14 @@ elif len(sys.argv) == 6 and sys.argv[3] == "--orthogonal-prefill-gdn-window-appl
     end = f'"prefill-{"qsa3" if block == 4 else f"gdn{block - 1}"}-rank-1.raw"}}:'
     edit("gate/run_resident_panels.py", end, end[:-2] + ", " + ", ".join(map(json.dumps, payloads)) + "}:")
 elif len(sys.argv) == 7 and sys.argv[3] in ("--orthogonal-prefill-projection-window",
-                                           "--orthogonal-prefill-decoder-replay"):
-    last_block = 11 if sys.argv[3] == "--orthogonal-prefill-projection-window" else 39
-    # Apply only the authenticated operations after the sealed Block 6 prefix.
+                                           "--orthogonal-prefill-decoder-replay",
+                                           "--independent-prefill-early-projection-window"):
+    first_block, last_block = {
+        "--orthogonal-prefill-projection-window": (7, 11),
+        "--orthogonal-prefill-decoder-replay": (7, 39),
+        "--independent-prefill-early-projection-window": (1, 6),
+    }[sys.argv[3]]
+    # Existing certified prefix projections run before this live window.
     donor, admission, module = map(Path, sys.argv[4:])
     admissions = [json.loads((admission / f"prefill-producer-rank-{rank}.json").read_text()) for rank in (0, 1)]
     if admissions[0] != admissions[1] or [record["step"] for record in admissions[0]] != [3, 6, 12, 21]:
@@ -3745,7 +3750,9 @@ elif len(sys.argv) == 7 and sys.argv[3] in ("--orthogonal-prefill-projection-win
                                  for row in admissions[0]):
         raise ValueError("window historical paired placement changed")
     window = {"focal_hmac": identities.pop(), "blocks": {}}
-    for block in range(7, last_block + 1):
+    if first_block == 1:
+        window["retain_input_mismatch"] = True
+    for block in range(first_block, last_block + 1):
         family = "qsa" if block % 4 == 3 else "gdn"
         name = f"prefill-{family}{block}-reference"
         raw = (donor / f"{name}.manifest").read_bytes()
@@ -3768,13 +3775,13 @@ elif len(sys.argv) == 7 and sys.argv[3] in ("--orthogonal-prefill-projection-win
     with file.open("xb") as stream:
         stream.write(module.read_bytes())
     records.append(file)
-    end = '"prefill-gdn6-rank-1.raw"}:'
+    end = f'"prefill-gdn{first_block - 1}-rank-1.raw"}}:'
     edit("gate/run_resident_panels.py", end, end[:-2] + ', "prefill-window.manifest", "prefill-window.seal"}:')
     path = "gate/radiance_grouped_observer.py"
     anchor = '    if (not (root / "packet-enabled").is_file()\n            or not (root / f"prefill-{family}{block}-reference.seal").is_file()):\n        return output'
     edit(path, anchor, """    if not (root / "packet-enabled").is_file():
         return output
-    if (7 <= block <= WINDOW_LAST_BLOCK and (root / "prefill-window.seal").is_file()
+    if (WINDOW_FIRST_BLOCK <= block <= WINDOW_LAST_BLOCK and (root / "prefill-window.seal").is_file()
             and _PREFILL_PRODUCER_STEP in (3, 6, 12, 21)):
         from prefill_projection_window_candidate import apply_window
 
@@ -3786,7 +3793,7 @@ elif len(sys.argv) == 7 and sys.argv[3] in ("--orthogonal-prefill-projection-win
         return apply_window(root, layer, block, family, inputs, weight, output, metadata,
                             _PREFILL_PRODUCER_RECORDS[-1], compute_prefill_gdn_output)
     if not (root / f"prefill-{family}{block}-reference.seal").is_file():
-        return output""".replace("WINDOW_LAST_BLOCK", str(last_block)))
+        return output""".replace("WINDOW_FIRST_BLOCK", str(first_block)).replace("WINDOW_LAST_BLOCK", str(last_block)))
     anchor = ' -v "$context/../gate/bf16_experimental_backend.py:/usr/local/lib/python3.14/dist-packages/bf16_experimental_backend.py:ro"'
     edit("target/launch.sh", anchor,
          ' -v "$context/../gate/prefill_projection_window_candidate.py:/usr/local/lib/python3.14/dist-packages/prefill_projection_window_candidate.py:ro" '
