@@ -186,9 +186,9 @@ def certify_qsa7_window(run, trace, checkpoint, *, payload_dir=None):
     return dict(run=run.name, position=50, ranks=ranks, native_reduction_matches_rounded_sum=reduced_exact)
 
 
-def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, gdn28=False):
+def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None):
     """Certify the three rank-local output projections captured after joint QKV correction."""
-    expected_receipts = 24 if successor_operands or later or gdn28 else 20 if successor or qsa23_gdn6 else 12 if combined else 8
+    expected_receipts = 24 if successor_operands or later or late_gdn else 20 if successor or qsa23_gdn6 else 12 if combined else 8
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
             or len(trace["packed_causal_receipts"]) != expected_receipts):
@@ -238,11 +238,14 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             (21, 51, "linear_attn.out_proj", "gdn21.normalized", "gdn21.out_local", "gdn21.out_reduced"),
             (27, 50, "self_attn.o_proj", "qsa27.projection-input", "qsa27.out_local", "qsa27.out_reduced"),
         )
-    if gdn28:
-        if len(trace["later_projection_receipts"]) != 6 or len(trace["gdn21_entry_state"]) != 2:
-            raise ValueError("Block 28 certificate requires the graded state and projection trace")
+    if late_gdn:
+        prior_exact = (len(trace["gdn21_entry_state"]) == 2 if late_gdn == 28
+                       else trace["gdn30_operators_frozen"] and len(trace["shared28_receipts"]) == 2)
+        if len(trace["later_projection_receipts"]) != 6 or not prior_exact:
+            raise ValueError(f"Block {late_gdn} certificate requires the graded state and projection trace")
+        site = f"gdn{late_gdn}"
         frontiers = (
-            (28, 50, "linear_attn.out_proj", "gdn28.normalized", "gdn28.out_local", "gdn28.out_reduced"),
+            (late_gdn, 50, "linear_attn.out_proj", f"{site}.normalized", f"{site}.out_local", f"{site}.out_reduced"),
         )
     result = []
     for layer, pos, projection, input_site, stock_site, reduced_site in frontiers:
@@ -285,7 +288,7 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             if (payload_dir is not None and ranks[str(rank)]["input_exact"]
                     and ranks[str(rank)]["stock_different_words"]):
                 exact = refs["solo"].contiguous()
-                if differing(refs["solo"], refs["grouped"]) or (not (residual or combined or successor or qsa23_gdn6 or successor_operands or later or gdn28) and differing(a["output"], exact)):
+                if differing(refs["solo"], refs["grouped"]) or (not (residual or combined or successor or qsa23_gdn6 or successor_operands or later or late_gdn) and differing(a["output"], exact)):
                     raise ValueError("Output repair requires one exact reference for matched inputs")
                 name = f"post-packed-out-layer-{layer}-position-{pos}-rank-{rank}.bf16"
                 path = payload_dir / name
@@ -329,12 +332,14 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             packed_qsa27=certify_combined_qsa15(root, checkpoint, payload_dir=payload_dir,
                                                  layer=27, position=50),
         )
-    if gdn28:
-        return dict(
-            run=run.name, results=result,
-            packed_gdn28=certify_residual_packed(root, checkpoint, payload_dir=payload_dir,
-                                                layer=28, selected_positions=(50,), full_packed=True),
-        )
+    if late_gdn:
+        return {
+            "run": run.name, "results": result,
+            f"packed_gdn{late_gdn}": certify_residual_packed(
+                root, checkpoint, payload_dir=payload_dir, layer=late_gdn,
+                selected_positions=(50,), full_packed=True,
+            ),
+        }
     return dict(run=run.name, results=result, packed_gdn17=packed, packed_qsa15=qsa_packed)
 
 
@@ -627,7 +632,8 @@ if __name__ == "__main__":
     fixture.add_argument("--qsa23-gdn6-operands", action="store_true")
     fixture.add_argument("--successor-operands", action="store_true")
     fixture.add_argument("--later-projections", action="store_true")
-    fixture.add_argument("--gdn28-projections", action="store_true")
+    for layer in (28, 30):
+        fixture.add_argument(f"--gdn{layer}-projections", dest="late_gdn", action="store_const", const=layer)
     fixture.add_argument("--moe28", action="store_true")
     parser.add_argument("--payload-dir", type=Path)
     parser.add_argument("--stock-solo-dir", type=Path)
@@ -648,11 +654,11 @@ if __name__ == "__main__":
         result = certify_shared5_gdn20(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     elif args.moe5_gdn18:
         result = certify_moe5_gdn18(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
-    elif args.post_packed or args.residual or args.combined or args.successor_output or args.qsa23_gdn6_operands or args.successor_operands or args.later_projections or args.gdn28_projections:
+    elif args.post_packed or args.residual or args.combined or args.successor_output or args.qsa23_gdn6_operands or args.successor_operands or args.later_projections or args.late_gdn:
         result = certify_post_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir,
                                      residual=args.residual, combined=args.combined, successor=args.successor_output,
                                      qsa23_gdn6=args.qsa23_gdn6_operands, successor_operands=args.successor_operands,
-                                     later=args.later_projections, gdn28=args.gdn28_projections)
+                                     later=args.later_projections, late_gdn=args.late_gdn)
     elif args.qsa7_window:
         result = certify_qsa7_window(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     else:
