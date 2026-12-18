@@ -821,6 +821,37 @@ def seal_block21_outside_position52(run, trace):
     return dict(run=run.name, position=52, layer=21, rank=1, arms=arms)
 
 
+def replay_block21_history_factors(run, trace, checkpoint):
+    """Test position 50 and 51 convolution history contributions independently."""
+    if (trace["run"] != run.name or not trace["restored_stream"]["done"]
+            or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
+            or len(trace["block20_receipts"]) != 2
+            or trace["position52_decoder_differences"]["1"][:1] != ["exit.21"]
+            or torch.cuda.device_count() != 1):
+        raise ValueError("Block 21 history replay requires the graded position 52 witness and one pinned GPU")
+    root = run / "observer/forced-mode"
+    rank = 1
+    weight = convolution_weight(checkpoint, rank, 21)
+    frames = {arm: capture(root, 21, rank, arm, weight, with_frame=True) for arm in ("solo", "grouped")}
+    solo, grouped = (frames[arm]["output"][:4] for arm in ("solo", "grouped"))
+    changed = [(a.view(torch.int16) != b.view(torch.int16)).nonzero().flatten().tolist()
+               for a, b in zip(solo, grouped, strict=True)]
+    if [len(row) for row in changed] != [0, 1, 1, 0]:
+        raise ValueError("Block 21 history replay changed the authenticated discrepancy")
+    controls = {}
+    for label, offsets in (("unchanged", ()), ("position50", (1,)), ("position51", (2,)), ("both", (1, 2))):
+        replacement = grouped.clone()
+        for offset in offsets:
+            replacement[offset].copy_(solo[offset])
+        controls[label] = replay_panel_recurrence(
+            root, rank, frames, {"solo": solo, "grouped": replacement}, layer=21,
+        )
+    if controls["unchanged"]["stock_different_words"] != controls["unchanged"]["corrected_different_words"]:
+        raise ValueError("No-op Block 21 recurrence control failed")
+    return dict(run=run.name, layer=21, rank=rank, changed_convolution_words=changed,
+                reference="observed stock solo convolution operands", controls=controls)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("run", "trace", "checkpoint"):
@@ -828,6 +859,7 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--native-rank", type=int, choices=(0, 1))
     mode.add_argument("--packed", action="store_true")
+    mode.add_argument("--block21-history-factors", action="store_true")
     mode.add_argument("--bind-block21-successor", nargs=2, type=Path, metavar=("NATIVE_RUN", "NATIVE_PROOF"))
     mode.add_argument("--bind-block6-position52", nargs=2, type=Path, metavar=("NATIVE_RUN", "NATIVE_PROOF"))
     parser.add_argument("--payload-dir", type=Path)
@@ -838,7 +870,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     torch.set_num_threads(2)
     trace = json.loads(args.trace.read_text())
-    if args.bind_block6_position52:
+    if args.block21_history_factors:
+        result = replay_block21_history_factors(args.run, trace, args.checkpoint)
+    elif args.bind_block6_position52:
         native_run, proof = args.bind_block6_position52
         result = bind_block6_position52(args.run, trace, native_run, read(proof), args.payload_dir)
     elif args.bind_block21_successor:
