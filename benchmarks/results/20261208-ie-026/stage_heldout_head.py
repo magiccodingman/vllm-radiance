@@ -4966,6 +4966,29 @@ elif sys.argv[3:4] == ["--trace-grouped-window-moe30-operators"] and len(sys.arg
                 ),
             )
 """+anchor)
+elif sys.argv[3:4] == ["--trace-grouped-window-hc35-operators"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or not baseline["moe35_operators_frozen"]
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16
+            or any("mlp35.input" not in sites
+                   for sites in baseline["score_window"]["50"]["different_moe35_operator_boundaries"].values())):
+        raise ValueError("Block 35 HyperConnection capture requires the graded expert-input difference")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    marker = new / "observer/forced-mode/first-decode-panel-hc35-operators.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    anchor = '            for layer in (22, 23, 24, 25, 26, 27, 28, 31, 37) for branch in ("attn", "mlp")\n'
+    edit("target/hyperconnection.py", anchor, anchor.replace("31, 37", "31, 35, 37")
+         + '            if layer != 35 or branch == "mlp"\n')
+    anchor = '        block_input = hc_gate_mix(xn, gate, self.hc_count)\n        if trace_hc10:\n'
+    edit("target/hyperconnection.py", anchor, """        block_input = hc_gate_mix(xn, gate, self.hc_count)
+        if hc22_site == "layer35.mlp_hc_":
+            observe_target_layer(hc22_site + "mixed", block_input)
+        if trace_hc10:
+""")
+
 elif sys.argv[3:4] == ["--trace-grouped-window-moe35-operators"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

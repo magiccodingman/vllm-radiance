@@ -367,6 +367,14 @@ MOE28_TRACE_SITES = (
     "mlp28.input", "mlp28.router_logits", "mlp28.shared_output",
     "mlp28.experts_input", "mlp28.experts_output",
 )
+HC35_GROUPED_SITES = tuple(
+    f"layer35.mlp_hc_{site}" for site in (
+        "residual_in", "block_in", "injection_in", "residual_out", "norm",
+        "down", "injection_out", "silu", "up", "mixed",
+    )
+)
+
+
 def grouped_moe_sites(layer):
     return tuple(f"mlp{layer}.{site}" for site in (
         "input", "router_logits", "routed_output", "shared_output",
@@ -538,6 +546,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
         for layer in (31, 35):
             if (root / f"first-decode-panel-qsa{layer}-operators.json").is_file():
                 sites += grouped_qsa_sites(layer)
+        if (root / "first-decode-panel-hc35-operators.json").is_file():
+            sites += HC35_GROUPED_SITES
         if (root / "qsa31-packed-causal-baseline.json").is_file():
             sites += ("qsa31.effective_qkv_causal",)
         if (root / "shared30-gate-up-causal-baseline.json").is_file():
