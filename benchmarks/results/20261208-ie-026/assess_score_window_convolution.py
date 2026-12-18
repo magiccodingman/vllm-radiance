@@ -461,6 +461,66 @@ def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None, blo
     return dict(run=run.name, rank=rank, results=results)
 
 
+def bind_block21_successor(run, trace, native_run, native_proof, payload_dir):
+    """Transfer the already reproduced native recurrence witness to the live checkpoint."""
+    proof = native_proof["rank1"]
+    if (trace["run"] != run.name or proof["run"] != native_run.name or proof["layer"] != 21
+            or proof["rank"] != 1 or proof["changed_position"] != 50 or proof["coordinates"] != [1910]
+            or not proof["recurrence"]["stock_reproduced"] or not proof["recurrence"]["peers_exact"]
+            or proof["recurrence"]["corrected_different_words"][:3] != [0, 0, 0]
+            or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16
+            or not trace["restored_stream"]["done"] or len(trace["head50_receipts"]) != 4):
+        raise ValueError("Block 21 successor bind requires the graded native and current checkpoints")
+    roots = [source / "observer/forced-mode" for source in (native_run, run)]
+    stock = {}
+    packet_hashes = {}
+    for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+        name = f"{prefix}first-decode-panel-gdn21-recurrence-position-49-rank-1.pt"
+        native, current = [torch.load(BytesIO(private_bytes(root / name, 18 * 1024**2)), weights_only=True)
+                           for root in roots]
+
+        def ordered_slots(packet):
+            return [packet["slots"].index(index) for owner in packet["indices"] for index in owner]
+
+        if any(current[key] != native[key] for key in
+               ("position", "rank", "rows", "counts", "strides", "beta_scale")):
+            raise ValueError(f"Block 21 {arm} native scheduling descriptor changed")
+        if ((current["position"], current["rank"], current["rows"]) != (49, 1, rows)
+                or current["state_stride"][1:] != native["state_stride"][1:]
+                or current["operands"].keys() != native["operands"].keys()
+                or any(digest(value) != digest(native["operands"][name])
+                       for name, value in current["operands"].items())
+                or any(digest(current[key][ordered_slots(current)]) != digest(native[key][ordered_slots(native)])
+                       for key in ("initial", "written"))
+                or digest(current["output"]) != digest(native["output"])):
+            raise ValueError(f"Block 21 {arm} native operands, logical state slots or outputs changed")
+        receipt = read(roots[1] / f"{prefix}first-decode-panel-decoder-position-51-rank-1.json")
+        stock[arm] = current["output"][0, 2].contiguous()
+        if (receipt["position"], receipt["index"], receipt["native_rows"], receipt["rank"]) != (51, 2, rows, 1):
+            raise ValueError("Block 21 successor receipt lost the authenticated physical row")
+        if digest(stock[arm]) != receipt["boundaries"]["gdn21.recurrent"]["sha256"]:
+            raise ValueError("Block 21 successor row differs from the native output receipt")
+        packet_hashes[arm] = dict(
+            operands={name: digest(value) for name, value in current["operands"].items()},
+            initial=digest(current["initial"][ordered_slots(current)]),
+            written=digest(current["written"][ordered_slots(current)]),
+            output=digest(current["output"]),
+        )
+    indices = (stock["solo"].view(torch.int16).flatten() != stock["grouped"].view(torch.int16).flatten()).nonzero().flatten().tolist()
+    if len(indices) != proof["recurrence"]["stock_different_words"][2]:
+        raise ValueError("Block 21 successor no longer has the independently reproduced discrepancy")
+    name = "gdn21-recurrent-position-51-rank-1.bf16"
+    if stock["solo"].dtype != torch.bfloat16 or stock["solo"].numel() != 2048:
+        raise ValueError("Block 21 successor payload changed descriptor")
+    fd = os.open(payload_dir / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(stock["solo"].view(torch.uint8).numpy().tobytes())
+    return dict(run=run.name, native_run=native_run.name, position=51, layer=21, rank=1,
+                coordinate=indices, packet_sha256=packet_hashes,
+                stock_sha256={arm: digest(value) for arm, value in stock.items()},
+                payload=name, reference_sha256=digest(stock["solo"]))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("run", "trace", "checkpoint"):
@@ -468,6 +528,7 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--native-rank", type=int, choices=(0, 1))
     mode.add_argument("--packed", action="store_true")
+    mode.add_argument("--bind-block21-successor", nargs=2, type=Path, metavar=("NATIVE_RUN", "NATIVE_PROOF"))
     parser.add_argument("--payload-dir", type=Path)
     block_reference = parser.add_mutually_exclusive_group()
     block_reference.add_argument("--block6-reference", type=Path)
@@ -475,7 +536,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     torch.set_num_threads(2)
     trace = json.loads(args.trace.read_text())
-    if args.native_rank is not None:
+    if args.bind_block21_successor:
+        native_run, proof = args.bind_block21_successor
+        result = bind_block21_successor(args.run, trace, native_run, read(proof), args.payload_dir)
+    elif args.native_rank is not None:
         result = native_factorial(args.run, trace, args.checkpoint, args.native_rank,
                                   block6_reference=args.block6_reference,
                                   block21_reference=args.block21_reference)

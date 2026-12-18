@@ -1,0 +1,46 @@
+{
+  "run": "ie026-a12-head50-causal.6h8QoOGF",
+  "native_run": "ie026-a12-gdn21-recurrence.bCcskVHj",
+  "position": 51,
+  "layer": 21,
+  "rank": 1,
+  "coordinate": [
+    1607
+  ],
+  "packet_sha256": {
+    "solo": {
+      "operands": {
+        "q": "7f095b04c95262e45ea49f62fb6b67b0928186c84a06abccb6cbe83b045ef52b",
+        "k": "5e496e77e1be6b06fa26ccec6ac77e20a9cabfb4ecf0b293e268d9f32ef7bcea",
+        "v": "7c67764532831bde8d35c5eb98244e95ecab1b791d1dce16091997ac96ada226",
+        "a": "6ab989113e5967693b36cdf7fb9cdf134961d5671b36e55651ace01a9c7da14e",
+        "b": "ebfc0eaebc33c75b6973b5b0c9dba796cb8367a41da4f43e7fd33da9b5b25e06",
+        "A_log": "c7065bb80463baae3af031a3ddb051845de4d960a9210ec21e22c217463d9571",
+        "dt_bias": "3c32b59b80e860fee430c86abb13c11c132c401bce1319af7f67f22632a1d7ad"
+      },
+      "initial": "f918c247ec4383fa23f3d7e4c05044ed68256bfa18ca0d5652e2bd37e9a3bb88",
+      "written": "07b049f35265d41e44edacd1313e5e7f87dd8e8263a09ee99d6437f7f3ed8281",
+      "output": "0b6378170e5f87a44054f365f0d67c9a0aa55a7076acd0b884b2262a78af896a"
+    },
+    "grouped": {
+      "operands": {
+        "q": "8be84d00476797efec1241d5f08de4762bbe562f356493618dc87826b663462b",
+        "k": "084d0420dd36732adda2137f0eb1178b1f066c4c086893547299fa2ae5b81790",
+        "v": "938af4edc8b29750960960ed8b5161ab765b1662f78bdc74c699ae085ea96a74",
+        "a": "9a8245d9345c535388c55a9b9bf049cf021bdb0b0314eda5ab34f3d9f305cdb3",
+        "b": "38210a5c7a0a2e19032534330b16f8d0b607d251cc664c76296fe1d71786c29c",
+        "A_log": "c7065bb80463baae3af031a3ddb051845de4d960a9210ec21e22c217463d9571",
+        "dt_bias": "3c32b59b80e860fee430c86abb13c11c132c401bce1319af7f67f22632a1d7ad"
+      },
+      "initial": "c598e6205cde2539879047e9f30341b5ba116867a4603a8939a7c96fb1e162c9",
+      "written": "1ef54936a92b45e64998e4b353c2ac58014bcb3d808e9c2950d6675cb1ddecf5",
+      "output": "f43ea04ee7800f1a17acc7e7e235cadb60069c82bd1d89532d2ec30daa7a46a1"
+    }
+  },
+  "stock_sha256": {
+    "solo": "44769110e2d561be5e7552ebfa7db116768cfa9933de3e8f6cb78e930f8dc5b8",
+    "grouped": "9732de5c1552bc32fec4d44143bbb5973fa1aa62251c56827920c3573da98b23"
+  },
+  "payload": "gdn21-recurrent-position-51-rank-1.bf16",
+  "reference_sha256": "44769110e2d561be5e7552ebfa7db116768cfa9933de3e8f6cb78e930f8dc5b8"
+}
