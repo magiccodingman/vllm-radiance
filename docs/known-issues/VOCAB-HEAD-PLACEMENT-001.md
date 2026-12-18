@@ -759,3 +759,18 @@ reconciled the certificate with its operand-capture run and retained
 the preceding passive sweep as a distinct control. Stock, solo and all
 16 peers passed, and the experimental endpoint streamed after restoration.
 The next grouped panel traces early carry and Block 1 PLE jointly.
+
+The early carry and PLE panel reproduced the verified post-HC0 score
+window. Position 50 first differs in outgoing carry at Block 7, before
+its first unequal returned output at Block 8. Positions 51 and 52 first
+diverge in returned output and carry at Block 2. At Block 1, PLE embeddings
+match across all scored decode rows. Packed K/V differs on multiple rows
+despite matching incoming residual, including position 54 where gating
+and convolution inputs also diverge. Position 53 already has unequal
+pre-PLE input despite matching returned Block 0 residual/injection, and
+positions 58/60 carry unequal Block 0 residual. Packed K/V drift is
+therefore an additional local mechanism, with inherited drift still
+present on other rows. The next replay captures native packed K/V
+operands for all 15 decode rows and the independent final-prefill
+vocabulary row in one lease. Restored streaming and frozen peer scores
+passed.

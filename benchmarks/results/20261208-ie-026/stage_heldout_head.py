@@ -4911,6 +4911,18 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--capture-grouped-window-ple-head"] and len(sys.argv) == 5:
+    shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    anchor = '            observe_target_layer("ple1.packed_kv", kv)\n'
+    edit("target/ple_layer.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_ple_projection
+
+            capture_panel_ple_projection(embeddings, self.kv_proj.weight, kv)
+""")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    for name in ("first-decode-panel-prefill-head", "first-decode-panel-ple-operands"):
+        marker = new / "observer/forced-mode" / name
+        marker.touch(exist_ok=False)
+        records.append(marker)
 elif sys.argv[3:4] == ["--trace-grouped-score-window-early-carry-ple"] and len(sys.argv) == 5:
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
     observer = "gate/radiance_grouped_observer.py"

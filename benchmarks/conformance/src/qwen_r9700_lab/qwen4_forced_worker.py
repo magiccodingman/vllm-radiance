@@ -293,6 +293,7 @@ _first_decode = None
 
 _decode_panel = None
 _hc0_panel_operands = None
+_ple_panel_operands = None
 HC0_OPERAND_POSITIONS = (52, 53, 54)
 _DECODER_PANEL_SITES = ("embedding", *(f"exit.{layer:02d}" for layer in range(40)),
                         "final.multistream", "final.sample")
@@ -333,7 +334,7 @@ EARLY_GDN_PANEL_SITES = (
 @contextmanager
 def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
     """Capture every scored focal row with the existing decoder and vocabulary taps."""
-    global _decode_panel, _hc0_panel_operands
+    global _decode_panel, _hc0_panel_operands, _ple_panel_operands
     if not ((root / "first-decode-enabled").is_file() and (root / "first-decode-panel-enabled").is_file()):
         yield
         return
@@ -395,12 +396,18 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
         if rows.positions[slot] in HC0_OPERAND_POSITIONS
     } if phase == "decoder" and (root / "first-decode-panel-hc0-operands").is_file() else {}
     _hc0_panel_operands = (width, operand_frames, root) if operand_frames else None
+    ple_operands = {} if (
+        phase == "decoder" and all(rows.positions[slot] >= len(history.prefix) for slot in selected)
+        and (root / "first-decode-panel-ple-operands").is_file()
+    ) else None
+    _ple_panel_operands = (width, indices, ple_operands) if ple_operands is not None else None
     _decode_panel = (width, indices, sites, frames, state_scope, state_entries)
     try:
         yield
     finally:
         _decode_panel = None
         _hc0_panel_operands = None
+        _ple_panel_operands = None
     if frames.keys() != set(sites):
         raise DiagnosticError(f"Score-window trace missing sites: {sorted(set(sites) - frames.keys())}")
     rank = dist.get_rank()
@@ -421,8 +428,19 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
         write_private(root / f"first-decode-panel-gdn-state-position-{position}-rank-{rank}.json", dict(
             rank=rank, position=position, history_sha256=history.sha256, layers=state_entries,
         ))
+    if ple_operands is not None and ple_operands.keys() != {"input", "output", "weight_sha256"}:
+        raise DiagnosticError("Score-window PLE operands were not captured")
     for ordinal, slot in enumerate(selected):
         position = rows.positions[slot]
+        if ple_operands is not None:
+            import os
+
+            path = root / f"first-decode-panel-ple-operands-position-{position}-rank-{rank}.pt"
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "wb") as stream:
+                torch.save(dict(input=ple_operands["input"][ordinal].clone(),
+                                output=ple_operands["output"][ordinal].clone(),
+                                weight_sha256=ple_operands["weight_sha256"]), stream)
         fingerprints = {}
         for site, values in frames.items():
             value = values[ordinal].cpu()
@@ -430,6 +448,20 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
                 dtype=str(value.dtype), shape=list(value.shape),
                 sha256=hashlib.sha256(value.view(torch.uint8).numpy()).hexdigest(),
             )
+        if phase == "head" and position == len(history.prefix) - 1 and (
+                root / "first-decode-panel-prefill-head"
+        ).is_file():
+            import os
+
+            hidden = frames["head.input"][ordinal:ordinal + 1].cpu().contiguous()
+            local = frames["head.local"][ordinal:ordinal + 1].cpu().contiguous()
+            if (hidden.shape != (1, 2048) or local.shape != (1, 124160)
+                    or hidden.dtype != torch.bfloat16 or local.dtype != torch.bfloat16):
+                raise DiagnosticError("Final-prefill vocabulary operands changed shape or dtype")
+            path = root / f"first-decode-panel-head-operands-position-{position}-rank-{rank}.pt"
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "wb") as stream:
+                torch.save(dict(hidden=hidden, local=local), stream)
         write_private(root / f"first-decode-panel-{phase}-position-{position}-rank-{rank}.json", dict(
             rank=rank, history_sha256=history.sha256, position=position, request_rows=end - start,
             native_rows=width, index=indices[ordinal], boundaries=fingerprints,
@@ -774,6 +806,25 @@ def intervene_panel_hc0_down(inputs, weight, output):
 
 def captures_panel_early_carry_ple():
     return _decode_panel is not None and EARLY_CARRY_PLE_PANEL_SITES[0] in _decode_panel[2]
+
+
+def capture_panel_ple_projection(embeddings, weight, packed):
+    if _ple_panel_operands is None:
+        return
+    import hashlib
+    import torch
+
+    rows, indices, capture = _ple_panel_operands
+    if (capture or embeddings.shape != (rows, 2048) or packed.shape != (rows, 10240)
+            or weight.shape != (10240, 2048)
+            or any(t.dtype != torch.bfloat16 or t.device != embeddings.device for t in (embeddings, packed, weight))):
+        raise DiagnosticError("PLE score-window operand descriptor changed")
+    slots = list(indices)
+    capture.update(
+        input=embeddings[slots].detach().cpu().contiguous(),
+        output=packed[slots].detach().cpu().contiguous(),
+        weight_sha256=hashlib.sha256(weight.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest(),
+    )
 
 
 def captures_panel_early_gdn():

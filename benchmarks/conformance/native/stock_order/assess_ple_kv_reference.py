@@ -155,13 +155,86 @@ def assess_verifier(panel, frozen, model, *, fixture=None):
     return {"checkpoint": 53, "weight_sha256": weight_digest, "ranks": result}
 
 
+def assess_score_window(run, trace, checkpoint):
+    """Verify both placements for every decode-row PLE operand in the sealed score window."""
+    from io import BytesIO
+    import stat
+
+    from qwen_r9700_lab.dense_bf16_certificate import certified_tiles
+
+    if trace["run"] != run.name or not trace["stock_bracket_exact"] or not trace["restored_stream"]["done"]:
+        raise ValueError("PLE operands require a verified restored run")
+    fingers = trace["ple_operand_fingerprints"]
+    positions = tuple(sorted(map(int, fingers)))
+    if positions != tuple(range(49, 64)):
+        raise ValueError("Incomplete decode position set for the PLE certificate")
+    weight = torch.cat([checkpoint_weight(checkpoint, piece, width) for piece, width in (("key", 8192), ("value", 2048))])
+    weight_digest = tensor_digest(weight)
+    result = {}
+    root = run / "observer/forced-mode"
+    for rank in ("0", "1"):
+        operands = {"solo": [], "grouped": []}
+        outputs = {"solo": [], "grouped": []}
+        for pos in positions:
+            for arm, prefix in (("solo", "solo-"), ("grouped", "")):
+                path = root / f"{prefix}first-decode-panel-ple-operands-position-{pos}-rank-{rank}.pt"
+                meta = path.lstat()
+                if not stat.S_ISREG(meta.st_mode) or meta.st_mode & 0o077 or not 0 < meta.st_size <= 32 * 1024:
+                    raise ValueError("Invalid private PLE operand frame")
+                frame = torch.load(BytesIO(path.read_bytes()), weights_only=True, map_location="cpu")
+                verified = fingers[str(pos)][arm][rank]
+                if (set(frame) != {"input", "output", "weight_sha256"}
+                        or frame["weight_sha256"] != weight_digest
+                        or any(frame[key].shape != (n,) or frame[key].dtype != torch.bfloat16
+                               or tensor_digest(frame[key]) != verified[site]["sha256"]
+                               for key, n, site in (("input", 2048, "ple1.embedding"),
+                                                    ("output", 10240, "ple1.packed_kv")))):
+                    raise ValueError("PLE operands do not match the authenticated capture")
+                operands[arm].append(frame["input"])
+                outputs[arm].append(frame["output"])
+        left, right = (torch.stack(operands[arm]) for arm in ("solo", "grouped"))
+        if not torch.equal(left.view(torch.uint16), right.view(torch.uint16)):
+            raise ValueError("PLE placements do not use identical captured embeddings")
+        exact = torch.empty((len(positions), 10240), dtype=torch.bfloat16)
+        rational_checks = 0
+        for start, words, fallback in certified_tiles(left.view(torch.uint16).numpy(), weight.view(torch.uint16).numpy()):
+            exact[start:start + len(words)].copy_(torch.from_numpy(words).view(torch.bfloat16))
+            rational_checks += fallback
+        result[rank] = {
+            "certified_words": exact.numel(), "exact_integer_fallback_words": rational_checks,
+            "positions": {
+                pos: {
+                    "exact_sha256": tensor_digest(exact[row]),
+                    "stock_vs_reference": {arm: [int((outputs[arm][row][band].view(torch.int16)
+                                                      != exact[row][band].view(torch.int16)).sum())
+                                                 for band in (slice(0, 8192), slice(8192, None))]
+                                           for arm in outputs},
+                    "stock_placement_difference": [
+                        int((outputs["solo"][row][band].view(torch.int16)
+                             != outputs["grouped"][row][band].view(torch.int16)).sum())
+                        for band in (slice(0, 8192), slice(8192, None))
+                    ],
+                }
+                for row, pos in enumerate(positions)
+            },
+        }
+    return {"run": run.name, "weight_sha256": weight_digest, "bands": ["key", "value"],
+            "identical_focal_operands": True, "ranks": result, "restored_stream": trace["restored_stream"]}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture_dir", type=Path)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--frozen-verifier-panel", type=Path)
     parser.add_argument("--write-verifier-fixture", type=Path)
+    parser.add_argument("--score-window-trace", type=Path)
     args = parser.parse_args()
+    if args.score_window_trace:
+        torch.set_num_threads(2)
+        print(json.dumps(assess_score_window(args.capture_dir, json.loads(args.score_window_trace.read_text()),
+                                             args.checkpoint), indent=2))
+        raise SystemExit(0)
     if args.write_verifier_fixture and not args.frozen_verifier_panel:
         parser.error("the fixture requires a frozen verifier panel")
     fixture = {} if args.write_verifier_fixture else None

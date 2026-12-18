@@ -69,7 +69,7 @@ def capture(arms, checkpoint, expected, frozen, locator, out):
                 rank_assembly_matches_raw_logits=True)
 
 
-def capture_grouped(run, baseline_run, current, baseline, checkpoint, out):
+def capture_grouped(run, baseline_run, current, baseline, checkpoint, out, *, target_position=None):
     if (current["run"] != run.name or baseline["run"] != baseline_run.name
             or not current["stock_bracket_exact"]
             or current["focal_logit_sha256"] != baseline["focal_logit_sha256"]
@@ -77,7 +77,14 @@ def capture_grouped(run, baseline_run, current, baseline, checkpoint, out):
             or current["qsa31_receipts"] != baseline["qsa31_receipts"]
             or current["position"] != baseline["position"]):
         raise ValueError("Vocabulary capture changed the frozen Block 31 result")
-    position = str(current["position"])
+    focal_position = current["position"]
+    position = str(focal_position if target_position is None else target_position)
+    final_prefill = int(position) == focal_position - 1
+    if int(position) != focal_position and not final_prefill:
+        raise ValueError("Vocabulary capture is scoped to the focal or final-prefill score")
+    if final_prefill and (current["score_window"] != baseline["score_window"]
+                          or current["hc0_causal_receipts"] != baseline["hc0_causal_receipts"]):
+        raise ValueError("Final-prefill vocabulary capture changed the complete frozen score window")
     name = "lm_head.weight"
     index = read(checkpoint / "model.safetensors.index.json")
     config = read(checkpoint / "config.json")
@@ -91,7 +98,10 @@ def capture_grouped(run, baseline_run, current, baseline, checkpoint, out):
         for rank in (0, 1):
             frames = []
             for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
-                receipt_name = f"{prefix}first-decode-head-rank-{rank}.json"
+                receipt_name = (f"{prefix}first-decode-panel-head-position-{position}-rank-{rank}.json"
+                                if final_prefill else f"{prefix}first-decode-head-rank-{rank}.json")
+                if final_prefill:
+                    rows = 1 if arm == "solo" else 2
                 receipt = read(root / receipt_name)
                 if (receipt != read(previous / receipt_name)
                         or (receipt["rank"], receipt["native_rows"], receipt["index"], str(receipt["position"]))
@@ -101,6 +111,13 @@ def capture_grouped(run, baseline_run, current, baseline, checkpoint, out):
                 frame = torch.load(BytesIO(blob), weights_only=True, map_location="cpu")
                 if set(frame) != {"hidden", "local", "weight_sha256"}:
                     raise ValueError("Unexpected serialized vocabulary frame fields")
+                if final_prefill:
+                    path = root / f"{prefix}first-decode-panel-head-operands-position-{position}-rank-{rank}.pt"
+                    captured = torch.load(BytesIO(private_bytes(path, 512 * 1024)),
+                                          weights_only=True, map_location="cpu")
+                    if set(captured) != {"hidden", "local"}:
+                        raise ValueError("Unexpected final-prefill vocabulary frame fields")
+                    frame = dict(captured, weight_sha256=frame["weight_sha256"])
                 for site, key in (("head.input", "hidden"), ("head.local", "local")):
                     fingerprint = receipt["boundaries"][site]
                     if (sha(frame[key]) != fingerprint["sha256"]
@@ -127,6 +144,7 @@ def capture_grouped(run, baseline_run, current, baseline, checkpoint, out):
             stream.write(tensor.contiguous().view(torch.uint8).numpy().tobytes())
     return dict(run=run.name, baseline=baseline_run.name, position=int(position), vocab_size=vocab,
                 ranks=ranks, stock_vs_reference=effects, rank_assembly_matches_raw_logits=True,
+                weight_fingerprint_position=focal_position,
                 stock_placement_delta=vocabulary_score_effects(full["solo"], {"grouped": full["grouped"]})["grouped"])
 
 
@@ -137,12 +155,13 @@ if __name__ == "__main__":
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--grouped-control", nargs=2, type=Path, metavar=("CURRENT_GRADE", "BASELINE_GRADE"))
+    parser.add_argument("--grouped-position", type=int)
     args = parser.parse_args()
     if args.grouped_control:
         torch.set_num_threads(2)
         print(json.dumps(capture_grouped(
             args.zero_draft, args.three_drafts, *(read(path) for path in args.grouped_control),
-            args.checkpoint, args.out,
+            args.checkpoint, args.out, target_position=args.grouped_position,
         ), indent=2))
         raise SystemExit(0)
     root = Path(__file__).resolve().parent

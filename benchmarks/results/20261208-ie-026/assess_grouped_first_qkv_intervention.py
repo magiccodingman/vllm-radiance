@@ -150,6 +150,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     if applying_hc0 != (hc0_causal_certificate is not None and hc0_causal_baseline is not None) or (applying_hc0 and not hc0_operands):
         raise ValueError("Block 0 causal replay requires its verified native operand panel")
 
+    ple_operands = (root / "first-decode-panel-ple-operands").is_file()
     early_carry_ple = (root / "first-decode-panel-early-carry-ple").is_file()
     if early_carry_ple != (early_carry_ple_baseline is not None) or (early_carry_ple and not applying_hc0):
         raise ValueError("Early carry and PLE trace requires the verified Block 0 correction")
@@ -868,7 +869,18 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
                 for rank in ("0", "1")
             }
+    ple_operand_fingerprints = None
+    if ple_operands:
+        if not early_carry_ple:
+            raise ValueError("PLE operand capture requires the verified early carry trace")
+        ple_operand_fingerprints = {
+            pos: {arm: {rank: {site: sites[site] for site in ("ple1.embedding", "ple1.packed_kv")}
+                        for rank, sites in placements[pos].items()}
+                  for arm, placements in panel.items()}
+            for pos in score_positions if pos >= position
+        }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
+                ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
                 gdn_state_entries=state_entries,
