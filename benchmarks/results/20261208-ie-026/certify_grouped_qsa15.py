@@ -16,6 +16,14 @@ from replay_qkvz_family import checkpoint_weight
 from assess_verifier_successor_qsa3_reference import out_weight
 
 
+def exact_projection(inputs, weight):
+    value, proof = certify_tiled_fp64_bf16_projection(inputs.unsqueeze(0), weight)
+    words = sum(tile["fp64_interval_certified"] + tile["exact_rational_checks"] for tile in proof)
+    if words != weight.shape[0]:
+        raise ValueError("Reference did not cover the complete rank-local shard")
+    return value[0]
+
+
 def certify(run, trace, checkpoint, *, output=False, payload_dir=None, layer=15):
     if trace["run"] != run.name or not trace["stock_bracket_exact"]:
         raise ValueError("QSA capture does not match the frozen live trace")
@@ -60,13 +68,9 @@ def certify(run, trace, checkpoint, *, output=False, payload_dir=None, layer=15)
         result = dict(same_input=same_input, weight_sha256=digest(weight),
                       stock_different_words=differing(solo["output"], grouped["output"]))
         if same_input:
-            value, proof = certify_tiled_fp64_bf16_projection(solo["input"].unsqueeze(0), weight)
-            exact = value[0]
-            cert = sum(t["fp64_interval_certified"] + t["exact_rational_checks"] for t in proof)
-            if cert != weight.shape[0]:
-                raise ValueError("QSA15 reference did not cover the complete rank-local shard")
+            exact = exact_projection(solo["input"], weight)
             result.update(
-                certified_words=cert, input_sha256=digest(solo["input"]), reference_sha256=digest(exact),
+                certified_words=exact.numel(), input_sha256=digest(solo["input"]), reference_sha256=digest(exact),
                 stock_output_sha256={arm: digest(frame["output"]) for arm, frame in packed.items()},
                 stock_vs_reference_indices={
                     arm: (frame["output"].view(torch.int16) != exact.view(torch.int16)).nonzero().flatten().tolist()
@@ -86,6 +90,23 @@ def certify(run, trace, checkpoint, *, output=False, payload_dir=None, layer=15)
                 fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
                 with os.fdopen(fd, "wb") as stream:
                     stream.write(exact.contiguous().view(torch.uint8).numpy().tobytes())
+        elif layer in (20, 21):
+            references = {arm: exact_projection(frame["input"], weight) for arm, frame in packed.items()}
+            result.update(
+                reference_different_words=differing(references["solo"], references["grouped"]),
+                matched_input_references={
+                    arm: dict(
+                        certified_words=reference.numel(),
+                        input_sha256=digest(packed[arm]["input"]),
+                        reference_sha256=digest(reference),
+                        stock_output_sha256=digest(packed[arm]["output"]),
+                        stock_vs_reference_indices=(
+                            packed[arm]["output"].view(torch.int16) != reference.view(torch.int16)
+                        ).nonzero().flatten().tolist(),
+                    )
+                    for arm, reference in references.items()
+                },
+            )
         ranks[str(rank)] = result
     return dict(run=run.name, position=trace["position"], restored_stream=trace["restored_stream"], ranks=ranks)
 

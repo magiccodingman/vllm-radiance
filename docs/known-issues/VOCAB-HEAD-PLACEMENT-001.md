@@ -519,3 +519,16 @@ unequal MLP HyperConnection inputs and outgoing residual on both ranks.
 The next replay captures both blocks' raw QKVZ and local output projections
 in the same session so direct checkpoint references can separate upstream
 propagation from independent output-rounding drift.
+
+Independent checkpoint projection references classify these as two instances
+of batch-dependent rank-0 QKVZ drift. Block 20 differs by one V word (4009),
+with the shared off-reference coordinate 985 unchanged. Its normalized input
+to the output projection and both stock outputs match across placements.
+Block 21 differs at five grouped-only Q/K/V/Z words (18, 1048, 2252, 3617,
+5952), with shared off-reference coordinate 1226 unchanged. Both Block 21
+rank-0 output projections match the exact reference for their respective
+normalized inputs, and the references differ by the same six words as
+stock. This explains the output delta through operand propagation and makes
+the five grouped-only QKVZ words the isolated causal test. Rank 1 is exact
+for both checkpoint QKVZ projections. Frozen raw-logit controls, restored
+streaming and lease release all passed.
