@@ -955,3 +955,15 @@ rounding difference at coordinate 958. The independent checkpoint
 and rank-sum comparison verified this new projection result. The
 frozen solo arm, grouped prefix, all 16 peer scores, streaming
 restoration and lease release passed.
+
+The two-output causal replay preserved the recovered cache and QSA
+attention at position 52. Correcting the certified Block 3 local output
+word moved the first unequal returned block from 3 to 5. Block 5
+rank 0 already has a rank-local output difference at equal measured
+normalized input. At position 50, correcting the certified Block 17
+rank-0 output word left the Block 17 exit unequal because rank 1's
+QKV and convolution path remain divergent. Position 51 stayed exact
+through Block 14 and first diverged at Block 15. Only position 49 has
+exact full logits in the 16-score window. Both correction receipts,
+the stock bracket, the full solo arm, the grouped prefix, all 16 peer
+scores, original streaming and lease release passed.
