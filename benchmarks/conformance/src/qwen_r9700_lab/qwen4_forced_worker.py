@@ -1254,7 +1254,7 @@ def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="g
         torch.save(frame, stream)
 
 
-def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15):
+def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15, successor=False):
     """Capture a declared QSA packed projection witness."""
     position, marker = {
         15: (51, "first-decode-panel-combined-frontiers.json"),
@@ -1265,6 +1265,10 @@ def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15):
         35: (50, "first-decode-panel-qsa35-operators.json"),
         39: (50, "first-decode-panel-block39-operators.json"),
     }[layer]
+    if successor:
+        if layer != 31:
+            raise DiagnosticError("Successor QSA capture is scoped to Block 31")
+        position, marker = 51, "first-decode-panel-qsa31-successor.json"
     root = _qsa7_panel_root
     if root is None or not (root / marker).is_file():
         return
@@ -1321,6 +1325,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
             (28, 50): "first-decode-panel-gdn21-gdn28.json",
             (30, 50): "first-decode-panel-gdn30-operators.json",
             (31, 50): "first-decode-panel-qsa31-operators.json",
+            (31, 51): "first-decode-panel-qsa31-successor.json",
             (35, 50): "first-decode-panel-qsa35-operators.json",
             (39, 50): "first-decode-panel-block39-operators.json",
             (38, 50): "first-decode-panel-block38-residual.json",

@@ -1845,6 +1845,15 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     or sites["gdn28.successor_packed_effective"]["sha256"] != reference):
                 raise ValueError("Block 28 successor replay escaped the certified coordinate")
             gdn28_successor_receipts[arm] = receipt
+    qsa31_successor = root / "first-decode-panel-qsa31-successor.json"
+    if qsa31_successor.is_file():
+        if len(gdn28_successor_receipts) != 2 or focal_hashes != read(qsa31_successor):
+            raise ValueError("Block 31 successor capture changed the verified score window")
+        window[51]["different_qsa31_successor_boundaries"] = {
+            rank: [site for site in grouped_qsa_sites(31)
+                   if panel["solo"][51][rank][site] != panel["grouped"][51][rank][site]]
+            for rank in ("0", "1")
+        }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1870,6 +1879,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 gdn38_receipts=gdn38_receipts, head50_receipts=head50_receipts, gdn21_successor_receipts=gdn21_successor_receipts,
                 block21_successor_frozen=block21_successor.is_file() and not shared21_causal.is_file(),
                 shared21_receipts=shared21_receipts, gdn25_z_receipts=gdn25_z_receipts, gdn28_successor_receipts=gdn28_successor_receipts,
+                qsa31_successor_frozen=qsa31_successor.is_file(),
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

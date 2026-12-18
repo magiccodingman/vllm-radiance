@@ -657,6 +657,7 @@ if __name__ == "__main__":
     for layer in (31, 35, 39):
         fixture.add_argument(f"--qsa{layer}-window", dest="qsa_window", action="store_const", const=layer)
     fixture.add_argument("--qsa31-output-after-packed", action="store_true")
+    fixture.add_argument("--qsa31-successor", action="store_true")
     fixture.add_argument("--qsa7-window", action="store_true")
     fixture.add_argument("--post-packed", action="store_true")
     fixture.add_argument("--qsa-read", action="store_true")
@@ -685,7 +686,16 @@ if __name__ == "__main__":
     args = parser.parse_args()
     torch.set_num_threads(2)
     trace = read(args.trace)
-    if args.gdn38_output:
+    if args.qsa31_successor:
+        if (trace["run"] != args.run.name or not trace["qsa31_successor_frozen"]
+                or not trace["restored_stream"]["done"] or not trace["stock_bracket_exact"]
+                or trace["peer_full_logit_rows_exact"] != 16 or len(trace["gdn28_successor_receipts"]) != 2):
+            raise ValueError("Block 31 successor certificate requires the graded passive capture")
+        result = dict(run=args.run.name, position=51, packed=certify_combined_qsa15(
+            args.run / "observer/forced-mode", args.checkpoint,
+            payload_dir=args.payload_dir, layer=31, position=51,
+        ))
+    elif args.gdn38_output:
         result = certify_post_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir,
                                      gdn38_output=True)
     elif args.qsa31_output_after_packed:
