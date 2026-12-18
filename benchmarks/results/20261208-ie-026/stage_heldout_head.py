@@ -4911,6 +4911,42 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-window-gdn17-pos51"] and len(sys.argv) == 7:
+    worker, reference, grade = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    report = json.loads((reference / "certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or not baseline["stock_bracket_exact"]
+            or baseline["peer_full_logit_rows_exact"] != 16
+            or set(baseline["shared5_causal_receipts"]) != {"solo", "grouped"}
+            or report["position"] != 51):
+        raise ValueError("Block 17 replay requires the certified position and graded predecessor")
+    packed = evidence / "gdn-packed-causal-certificate.json"
+    combined = json.loads(packed.read_bytes())
+    staged = {"gdn17-pos51-causal-baseline.json": json.dumps(baseline["focal_logit_sha256"]).encode()}
+    for rank, expected in ((0, ([747], [])), (1, ([], [23]))):
+        cell = report["ranks"][str(rank)]
+        target, = (row for row in combined["results"] if (row["layer"], row["rank"]) == (17, rank))
+        row, = cell["causal_rows"]
+        name = f"gdn-qkv-layer-17-position-51-rank-{rank}.bf16"
+        if (target["weight_sha256"] != cell["weight_sha256"] or row["position"] != 51
+                or row["payload"] != name or any(prior["position"] >= 51 for prior in target["causal_rows"])
+                or tuple(row["arms"][arm]["coordinates"] for arm in ("solo", "grouped")) != expected):
+            raise ValueError("Block 17 replay changes the certified row, rank or coordinates")
+        raw = (reference / name).read_bytes()
+        if len(raw) != 8192 or hashlib.sha256(raw).hexdigest() != row["reference_sha256"]:
+            raise ValueError("Block 17 payload is corrupt")
+        staged[name] = raw
+        target["causal_rows"].append(row)
+    packed.write_text(json.dumps(combined))
+    for name, data in staged.items():
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
 elif sys.argv[3:4] == ["--apply-grouped-window-shared5-gdn20"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

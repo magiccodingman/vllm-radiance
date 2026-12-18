@@ -164,6 +164,13 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     moe5_gdn18_baseline = root / "first-decode-panel-moe5-gdn18.json"
     packed_followup_baseline = root / "packed-followup-baseline.json"
     shared5_gdn20_baseline = root / "first-decode-panel-shared5-gdn20.json"
+    gdn17_pos51_baseline = root / "gdn17-pos51-causal-baseline.json"
+    solo_change_position = 51 if gdn17_pos51_baseline.is_file() else 52
+
+    def frozen_solo_before_gdn17(observed, frozen):
+        if not gdn17_pos51_baseline.is_file():
+            return observed == frozen
+        return all(value == frozen[pos] for pos, value in observed.items() if int(pos) < solo_change_position)
     gdn2_producer = (root / "first-decode-panel-gdn2-producer").is_file()
     frontier_outputs = (root / "first-decode-panel-frontier-output-3").is_file()
     if frontier_outputs != (root / "first-decode-panel-frontier-output-17").is_file():
@@ -1074,7 +1081,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         if gdn2_producer:
             frontier_start = 50 if frontier_outputs else 51
             solo_exact = (all(value == frozen["solo"][pos] for pos, value in focal_hashes["solo"].items()
-                              if int(pos) < 52) if residual_causal else focal_hashes["solo"] == frozen["solo"])
+                              if int(pos) < solo_change_position) if residual_causal else focal_hashes["solo"] == frozen["solo"])
             unchanged = (solo_exact and all(value == frozen["grouped"][pos] for pos, value in focal_hashes["grouped"].items()
                                  if int(pos) < frontier_start)
                          and all(window[pos] == expected_window[pos] for pos in expected_window if pos < frontier_start))
@@ -1133,7 +1140,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
             baseline = read(root / "residual-causal-baseline.json")
             unchanged = all(
                 observed == baseline[arm][pos]
-                for arm, limit in (("solo", 52), ("grouped", 50))
+                for arm, limit in (("solo", solo_change_position), ("grouped", 50))
                 for pos, observed in focal_hashes[arm].items() if int(pos) < limit
             )
             verified_49 = dict(reference_window[49])
@@ -1158,7 +1165,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         expected_window = {int(pos): cell for pos, cell in expected["score_window"].items()}
         if packed_followup_baseline.is_file():
             baseline = read(packed_followup_baseline)
-            return (focal_hashes["solo"] == baseline["solo"]
+            return (frozen_solo_before_gdn17(focal_hashes["solo"], baseline["solo"])
                     and frozen_prefix(focal_hashes["grouped"], baseline["grouped"])
                     and frozen_prefix(window, expected["score_window"]))
         return focal_hashes == expected["focal_logit_sha256"] and window == expected_window
@@ -1214,7 +1221,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         cell = read(root / "shared5-gate-up-causal-certificate.json")
         source = root / "shared5-gdn20-causal-baseline.json"
         baseline = read(source) if source.is_file() else read(shared5_gdn20_baseline)["focal_logit_sha256"]
-        if (focal_hashes["solo"] != baseline["solo"]
+        if (not frozen_solo_before_gdn17(focal_hashes["solo"], baseline["solo"])
                 or any(value != baseline["grouped"][pos] for pos, value in focal_hashes["grouped"].items()
                        if int(pos) < 50)):
             raise ValueError("Shared and Block 20 interventions changed frozen focal controls")
@@ -1241,6 +1248,13 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                            if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
                     for rank in ("0", "1")
                 }
+    if gdn17_pos51_baseline.is_file():
+        baseline = read(gdn17_pos51_baseline)
+        if not shared5_causal_receipts or any(
+            value != baseline[arm][pos] for arm, rows in focal_hashes.items()
+            for pos, value in rows.items() if int(pos) < 51
+        ):
+            raise ValueError("Block 17 replay changed a position before its certified causal scope")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
