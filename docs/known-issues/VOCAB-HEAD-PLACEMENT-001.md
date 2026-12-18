@@ -400,3 +400,16 @@ preserving all other rows and verifying the unchanged solo result.
 
 - [Block 15 rank-local output trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block15-out.json)
 - [Block 15 local output checkpoint certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block15-out-certificate.json)
+
+The live output replay changed only the three certified grouped values
+before reduction. Both solo shards remained byte-identical. Effective
+local outputs, reduced QSA outputs, and the Block 15 output and carried
+state matched across placements. Block 16's measured output also
+matched. Block 17 was the first remaining unequal block output at
+position 49. The earlier rank-1 raw Q difference remained observable
+with matching selected indices and local output-projection inputs.
+All 16 peer logit rows and both stock brackets reproduced. The 16
+focal raw-logit rows still differed. Restored streaming and lease release
+passed.
+
+[Block 15 local output intervention](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block15-causal.json)
