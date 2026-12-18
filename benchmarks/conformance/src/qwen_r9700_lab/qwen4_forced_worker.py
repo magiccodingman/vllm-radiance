@@ -1025,10 +1025,14 @@ def capture_panel_shared5_projection(inputs, weight, output):
         torch.save(frame, stream)
 
 
-def capture_panel_qsa15_packed(inputs, weight, output):
-    """Capture the Block 15 packed projection operand at position 51."""
+def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15):
+    """Capture a declared QSA packed projection witness."""
+    position, marker = {
+        15: (51, "first-decode-panel-combined-frontiers.json"),
+        23: (50, "first-decode-panel-qsa23-gdn6-operands.json"),
+    }[layer]
     root = _qsa7_panel_root
-    if root is None or not (root / "first-decode-panel-combined-frontiers.json").is_file():
+    if root is None or not (root / marker).is_file():
         return
     width, indices, _, _, scope, _ = _decode_panel
     if scope is None or scope[2] != 49:
@@ -1044,13 +1048,13 @@ def capture_panel_qsa15_packed(inputs, weight, output):
             or inputs.shape != (width, 2048) or output.shape != (width, 4608)
             or weight.shape != (4608, 2048)
             or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, output))):
-        raise DiagnosticError("Block 15 QSA packed frontier changed its descriptor")
+        raise DiagnosticError("QSA packed frontier changed its descriptor")
     rank = dist.get_rank()
-    index = indices[2]
-    frame = dict(rank=rank, position=51, rows=width, index=index,
+    index = indices[position - 49]
+    frame = dict(rank=rank, position=position, rows=width, index=index,
                  input=inputs[index].detach().cpu().contiguous(), output=output[index].detach().cpu().contiguous(),
                  weight_sha256=hashlib.sha256(weight.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest())
-    path = root / f"first-decode-panel-combined-qsa15-position-51-rank-{rank}.pt"
+    path = root / f"first-decode-panel-combined-qsa{layer}-position-{position}-rank-{rank}.pt"
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "wb") as stream:
         torch.save(frame, stream)
@@ -1073,8 +1077,13 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
 
     if position is None:
         position = {2: 51, 3: 52, 5: 52, 15: 51, 17: 50, 18: 50}[layer]
-    elif (layer, position) != (17, 51) or not (root / "first-decode-panel-successor-outputs.json").is_file():
-        return
+    else:
+        marker = {
+            (17, 51): "first-decode-panel-successor-outputs.json",
+            (23, 50): "first-decode-panel-qsa23-gdn6-operands.json",
+        }[layer, position]
+        if not (root / marker).is_file():
+            return
     if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
             or inputs.shape != (width, 2048) or output.shape != (width, 2048)
             or weight.shape != (2048, 2048)
@@ -1106,6 +1115,8 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
         layers += (18,)
     if (root / "first-decode-panel-shared5-gdn20.json").is_file():
         layers += (20,)
+    if (root / "first-decode-panel-qsa23-gdn6-operands.json").is_file():
+        layers += (6,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     if scope is None or scope[2] != 49 or name is None:
         return

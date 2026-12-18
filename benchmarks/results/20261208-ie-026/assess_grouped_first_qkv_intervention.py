@@ -1291,6 +1291,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or sites["gdn17.out_pos51_effective"]["sha256"] != cell["payload"]["reference_sha256"]):
                     raise ValueError("Block 17 output replay escaped its certified coordinates")
                 gdn17_out_receipts[f"{arm}:{rank}"] = report
+    qsa23_gdn6 = root / "first-decode-panel-qsa23-gdn6-operands.json"
+    if qsa23_gdn6.is_file() and (len(gdn17_out_receipts) != 4 or focal_hashes != read(qsa23_gdn6)):
+        raise ValueError("QSA23 and GDN6 operand capture changed the verified full logits")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,

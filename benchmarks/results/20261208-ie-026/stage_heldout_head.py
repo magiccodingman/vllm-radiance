@@ -4911,6 +4911,31 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-window-qsa23-gdn6-operands"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or not baseline["stock_bracket_exact"]
+            or baseline["peer_full_logit_rows_exact"] != 16
+            or len(baseline["gdn17_out_receipts"]) != 4):
+        raise ValueError("QSA23 and GDN6 trace requires the graded Block 17 output replay")
+    marker = new / "observer/forced-mode/first-decode-panel-qsa23-gdn6-operands.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    anchor = "        observe_qsa(\"raw-qkv\", qkv)\n"
+    edit("target/qsa.py", anchor, anchor + """        if ".layers.23." in self.layer_name:
+            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_qsa15_packed
+
+            capture_panel_qsa15_packed(hidden_states, self.qkv_proj.weight, qkv, layer=23)
+""")
+    anchor = '            observe_target_layer("qsa23.out_local", output_parallel)\n'
+    edit("target/linear.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_frontier_output
+
+            if self.bias is None:
+                capture_panel_frontier_output(23, input_parallel, self.weight, output_parallel, position=50)
+""")
 elif sys.argv[3:4] == ["--apply-grouped-window-gdn17-output"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
