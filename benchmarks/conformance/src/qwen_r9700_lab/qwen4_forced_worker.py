@@ -1214,6 +1214,12 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "gdn21-out52-r0": ("gdn21-out-pos52-rank0", 0, 52),
         "gdn21-out52-r1": ("gdn21-out-pos52-rank1", 1, 52),
         "gdn25-out52-r1": ("gdn25-out-pos52-rank1", 1, 52),
+        "gdn28-out52-r0": ("gdn28-out-pos52-rank0", 0, 52),
+        "gdn28-out52-r1": ("gdn28-out-pos52-rank1", 1, 52),
+        "gdn0-out58-r0": ("gdn0-out-pos58-rank0", 0, 58),
+        "gdn0-out58-r1": ("gdn0-out-pos58-rank1", 1, 58),
+        "gdn0-out60-r0": ("gdn0-out-pos60-rank0", 0, 60),
+        "gdn0-out60-r1": ("gdn0-out-pos60-rank1", 1, 60),
         "shared21-pos52": ("shared21-gate-up-pos52-rank1", 1, 52),
         "gdn28-out": ("gdn28-out-causal", 1, 50),
         "gdn28-successor": ("gdn28-successor-packed-causal", 1, 51),
@@ -1241,7 +1247,8 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
     if root is None or not (root / f"first-decode-panel-{marker}").is_file():
         return output
     width, indices, _, _, scope, _ = _decode_panel
-    if scope is None or scope[2] != 49:
+    wave = position - (position - 49) % 4
+    if scope is None or scope[2] != wave:
         return output
 
     import hashlib
@@ -1274,7 +1281,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         return hashlib.sha256(value.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
 
     arm = "solo" if width == 4 else "grouped"
-    index = indices[position - 49]
+    index = indices[position - wave]
     cell = json.loads((root / f"{marker}-certificate.json").read_text())
     payload = cell["arm_payloads"][arm] if layer == "gdn25-successor-z" else cell["payload"]
     raw = (root / payload["name"]).read_bytes()
@@ -1355,6 +1362,7 @@ def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="g
 def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15, successor=False, position=None):
     """Capture a declared QSA packed projection witness."""
     default_position, marker = {
+        3: (53, "first-decode-panel-qsa3-position53"),
         15: (51, "first-decode-panel-combined-frontiers.json"),
         23: (50, "first-decode-panel-qsa23-gdn6-operands.json"),
         19: (51, "first-decode-panel-successor-operands.json"),
@@ -1377,7 +1385,8 @@ def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15, successor=Fa
     if root is None or not (root / marker).is_file():
         return
     width, indices, _, _, scope, _ = _decode_panel
-    if scope is None or scope[2] != 49:
+    wave = 53 if layer == 3 else 49
+    if scope is None or scope[2] != wave:
         return
 
     import hashlib
@@ -1392,7 +1401,7 @@ def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15, successor=Fa
             or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, output))):
         raise DiagnosticError("QSA packed frontier changed its descriptor")
     rank = dist.get_rank()
-    index = indices[position - 49]
+    index = indices[position - wave]
     frame = dict(rank=rank, position=position, rows=width, index=index,
                  input=inputs[index].detach().cpu().contiguous(), output=output[index].detach().cpu().contiguous(),
                  weight_sha256=hashlib.sha256(weight.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest())
@@ -1408,7 +1417,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
     if root is None or not (root / "first-decode-panel-post-packed.json").is_file():
         return
     width, indices, _, _, scope, _ = _decode_panel
-    wave = {(0, 58): 57, (0, 60): 57}.get((layer, position), 49)
+    wave = {(0, 58): 57, (0, 60): 57, (3, 53): 53}.get((layer, position), 49)
     if scope is None or scope[2] != wave:
         return
 

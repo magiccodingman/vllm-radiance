@@ -472,7 +472,8 @@ def certify_gdn21_position52_outputs(run, trace, checkpoint, payload_dir):
 
 def certify_combined_qsa15(root, checkpoint, *, payload_dir=None, layer=15, position=51):
     ranks = {}
-    input_site = f"layer{layer}.attention_input" if layer in (19, 27) else f"qsa{layer}.input"
+    qsa_site = "qsa" if layer == 3 else f"qsa{layer}"
+    input_site = f"layer{layer}.attention_input" if layer in (19, 27) else f"{qsa_site}.input"
     for rank in (0, 1):
         weight = checkpoint_qkv(checkpoint, rank, layer=layer)
         frames, refs = {}, {}
@@ -481,14 +482,14 @@ def certify_combined_qsa15(root, checkpoint, *, payload_dir=None, layer=15, posi
             receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{position}-rank-{rank}.json")
             frame = torch.load(BytesIO(private_bytes(raw, 24 * 1024)), weights_only=True)
             sites = receipt["boundaries"]
-            if ((frame["rank"], frame["position"], frame["rows"], frame["index"]) != (rank, position, width, position - 49)
+            if ((frame["rank"], frame["position"], frame["rows"], frame["index"]) != (rank, position, width, (position - 49) % 4)
                     or (receipt["rank"], receipt["position"], receipt["native_rows"], receipt["index"],
-                        receipt["request_rows"]) != (rank, position, width, position - 49, 4)
+                        receipt["request_rows"]) != (rank, position, width, (position - 49) % 4, 4)
                     or frame["input"].shape != (2048,) or frame["output"].shape != (4608,)
                     or any(frame[name].dtype != torch.bfloat16 for name in ("input", "output"))
                     or frame["weight_sha256"] != digest(weight)
                     or digest(frame["input"]) != sites[input_site]["sha256"]
-                    or digest(frame["output"]) != sites[f"qsa{layer}.raw-qkv"]["sha256"]):
+                    or digest(frame["output"]) != sites[f"{qsa_site}.raw-qkv"]["sha256"]):
                 raise ValueError("Block 15 packed QSA frontier lost its native operand identity")
             frames[arm] = frame
             refs[arm] = exact_projection(frame["input"], weight)
