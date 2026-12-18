@@ -1,0 +1,108 @@
+{
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "run": "ie026-a12-gdn6-recurrence.RoqCQlSd",
+      "layer": 6,
+      "rank": 0,
+      "native_stock_reproduced": true,
+      "peers_exact": true,
+      "recurrence": {
+        "stock_reproduced": true,
+        "peers_exact": true,
+        "stock_different_words": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "corrected_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "corrected_state_different_words": 0,
+        "position52": {
+          "payload": "gdn6-recurrent-position-52-rank-0.bf16",
+          "reference_sha256": "d210db02f7c442eef7471dc27db91c800477c6b951f4ce8a8bf429f6b049ecd5",
+          "stock_sha256": {
+            "solo": "42da6bbf027a8d7478f37552c4c0b5c139687f2efe4f29836fa182bf56385e42",
+            "grouped": "d210db02f7c442eef7471dc27db91c800477c6b951f4ce8a8bf429f6b049ecd5"
+          },
+          "different_stock_words": {
+            "solo": 1,
+            "grouped": 0
+          }
+        }
+      },
+      "stock_output_differences_by_position": {
+        "49": 0,
+        "50": 0,
+        "51": 1,
+        "52": 0
+      },
+      "canonical_output_differences_by_position": {
+        "49": 0,
+        "50": 0,
+        "51": 0,
+        "52": 0
+      },
+      "canonical_written_state_differences": 0
+    },
+    {
+      "run": "ie026-a12-gdn6-recurrence.RoqCQlSd",
+      "layer": 6,
+      "rank": 1,
+      "native_stock_reproduced": true,
+      "peers_exact": true,
+      "recurrence": {
+        "stock_reproduced": true,
+        "peers_exact": true,
+        "stock_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "corrected_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "corrected_state_different_words": 0,
+        "position52": {
+          "payload": "gdn6-recurrent-position-52-rank-1.bf16",
+          "reference_sha256": "73fa7a45e7e325414470d3eb0892bfc160e9120957622952c28a7858c822d3d9",
+          "stock_sha256": {
+            "solo": "73fa7a45e7e325414470d3eb0892bfc160e9120957622952c28a7858c822d3d9",
+            "grouped": "73fa7a45e7e325414470d3eb0892bfc160e9120957622952c28a7858c822d3d9"
+          },
+          "different_stock_words": {
+            "solo": 0,
+            "grouped": 0
+          }
+        }
+      },
+      "stock_output_differences_by_position": {
+        "49": 0,
+        "50": 0,
+        "51": 0,
+        "52": 0
+      },
+      "canonical_output_differences_by_position": {
+        "49": 0,
+        "50": 0,
+        "51": 0,
+        "52": 0
+      },
+      "canonical_written_state_differences": 0
+    }
+  ]
+}
