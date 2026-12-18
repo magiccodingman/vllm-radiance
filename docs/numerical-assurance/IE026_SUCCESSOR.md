@@ -5917,3 +5917,14 @@ the cumulative causal chain for the position-56 witness. Held-out
 and broader integrated qualification remain open.
 
 [Live vocabulary replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-vocabulary-causal.json)
+
+The isolated GDN follow-up replayed the authenticated Block 29 output
+rows on both ranks and the rank 0 Block 38 packed projection row at
+M1, M4, M6 and M8, including alternate offsets. All 61,440 BF16 words
+matched the independent reference across 18 placements. Each changed-row
+control produced a zero output, and restoring the original row
+recovered the exact result. The checkpoint guard rejected the opposite
+rank weights for all three descriptors. Peers were synthetic.
+Streaming restoration and lease release passed.
+
+[Isolated GDN geometry and negative controls](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn-geometry-screen.json)
