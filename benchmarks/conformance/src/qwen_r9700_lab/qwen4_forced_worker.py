@@ -620,6 +620,11 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += ("gdn36.successor_out_effective",)
         if (root / "shared36-gate-up-causal-baseline.json").is_file():
             sites += ("mlp36.shared_gate_up_effective",)
+        if (root / "first-decode-panel-mlp14-position52.json").is_file():
+            sites += tuple(f"mlp14.{site}" for site in (
+                "experts_input", "router_logits", "routed_output", "shared_output",
+                "shared_gate_up", "shared_down_input", "shared_down", "shared_gate",
+            ))
         if (root / "first-decode-panel-block21-successor-operators.json").is_file():
             sites += block21_successor_sites()
         if (root / "shared21-gate-up-causal-baseline.json").is_file():
@@ -1262,6 +1267,7 @@ def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="g
     root = _qsa7_panel_root
     position, marker = {
         5: (52, "first-decode-panel-shared5-gdn20.json"),
+        14: (52, "first-decode-panel-mlp14-position52.json"),
         28: (50, "first-decode-panel-moe28-operators.json"),
         30: (50, "first-decode-panel-moe30-operators.json"),
         35: (50, "first-decode-panel-moe35-operators.json"),

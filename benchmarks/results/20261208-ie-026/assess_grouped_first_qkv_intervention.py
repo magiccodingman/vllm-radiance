@@ -96,7 +96,7 @@ def assess_block6_position52(run, before, *, block10_before=None):
         receipts[arm] = receipt
         if block10_before is not None:
             recurrent = read(root / f"gdn10-successor-recurrent-{arm}.json")
-            projection = read(root / f"first-decode-panel-gdn10-out-pos52-rank1-position-52-rank-1.json")
+            projection = read(root / f"{prefix}first-decode-panel-gdn10-out-pos52-rank1-position-52-rank-1.json")
             if (recurrent != dict(position=52, index=3, rank=0, rows=rows,
                                  coordinates=block10_plan["coordinate"] if arm == "solo" else [],
                                  output_sha256=block10_plan["reference_sha256"],
