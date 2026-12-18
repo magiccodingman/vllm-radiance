@@ -7,10 +7,11 @@ from pathlib import Path
 
 
 def compare(reports):
-    order = ("target-only", "dflash", "mtp")
+    required = ("target-only", "dflash", "mtp")
     modes = {report["mode"]: report for report in reports}
+    order = required + (("mtp1",) if "mtp1" in modes else ())
     if len(reports) != len(order) or set(modes) != set(order):
-        raise ValueError("Expected exactly one report for each decoding mode")
+        raise ValueError("Expected each stock mode and at most one width-one MTP report")
     control = modes["target-only"]
     if control["committed"] < 2 or not control["rows"]:
         raise ValueError("Expected a multi-token matched history")
@@ -25,7 +26,8 @@ def compare(reports):
         ):
             raise ValueError(f"{mode} has a different history or incomplete coverage")
         widths = [row["native_rows_for_request"] for row in rows]
-        if any(width < 1 for width in widths) or (max(widths) == 1) != (mode == "target-only"):
+        expected_width = {"target-only": 1, "mtp1": 2, "dflash": 4, "mtp": 4}[mode]
+        if any(width < 1 for width in widths) or max(widths) != expected_width:
             raise ValueError(f"{mode} did not exercise the required native verification geometry")
 
     comparisons = []
@@ -47,6 +49,6 @@ def compare(reports):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("reports", type=Path, nargs=3)
+    parser.add_argument("reports", type=Path, nargs="+")
     args = parser.parse_args()
     print(json.dumps(compare([json.loads(path.read_text()) for path in args.reports]), indent=2))
