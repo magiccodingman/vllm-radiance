@@ -28,3 +28,15 @@ class RawCompletionStreamTest(unittest.TestCase):
         for options in ({"done": False}, {"total": 4}, {"finish": None}):
             with self.subTest(options=options), self.assertRaises(ValueError):
                 collect_stream(self.stream(**options))
+
+    def test_chat_uses_visible_content_only(self):
+        events = [
+            {"choices": [{"delta": {"reasoning": "wrong"}, "token_ids": [1]}]},
+            {"choices": [{"delta": {"content": "right"}, "token_ids": [2],
+                          "finish_reason": "stop"}]},
+            {"choices": [], "usage": {"completion_tokens": 2, "prompt_tokens": 8200}},
+        ]
+        wire = b"".join(b"data: " + json.dumps(row).encode() + b"\n\n" for row in events)
+        response = collect_stream(io.BytesIO(wire + b"data: [DONE]\n\n"), chat=True)
+        self.assertEqual(response["choices"][0]["text"], "right")
+        self.assertEqual(response["choices"][0]["token_ids"], [1, 2])
