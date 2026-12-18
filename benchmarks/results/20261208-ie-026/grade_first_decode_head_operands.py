@@ -121,6 +121,10 @@ def capture_grouped(run, baseline_run, current, baseline, checkpoint, out):
         fd = os.open(out / f"rank-{rank}.raw", os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, "wb") as stream:
             stream.write(tensor.view(torch.uint8).numpy().tobytes())
+    for rank, tensor in enumerate(local["solo"]):
+        fd = os.open(out / f"stock-solo-rank-{rank}.raw", os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(tensor.contiguous().view(torch.uint8).numpy().tobytes())
     return dict(run=run.name, baseline=baseline_run.name, position=int(position), vocab_size=vocab,
                 ranks=ranks, stock_vs_reference=effects, rank_assembly_matches_raw_logits=True,
                 stock_placement_delta=vocabulary_score_effects(full["solo"], {"grouped": full["grouped"]})["grouped"])

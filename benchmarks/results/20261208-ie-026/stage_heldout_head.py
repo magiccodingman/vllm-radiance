@@ -4911,6 +4911,33 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-first-decode-head-stock-solo"] and len(sys.argv) == 7:
+    worker, certificate, payload_dir = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    anchor = '        observe_first_decode("head.local", logits)\n'
+    edit("target/logits_processor.py", anchor, anchor + """        from qwen_r9700_lab.qwen4_forced_worker import intervene_first_decode_vocabulary
+
+        logits = intervene_first_decode_vocabulary(hidden_states, logits)
+""")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    report = json.loads(certificate.read_text())
+    if report["run"] != old.name or report["position"] != 49 or not report["rank_assembly_matches_raw_logits"]:
+        raise ValueError("Vocabulary stock solo certificate belongs to another replay")
+    staged = {"head-stock-solo-certificate.json": certificate.read_bytes(),
+              "first-decode-head-stock-solo-causal": b""}
+    for rank in (0, 1):
+        name = f"stock-solo-rank-{rank}.raw"
+        raw = (payload_dir / name).read_bytes()
+        if len(raw) != 248320 or hashlib.sha256(raw).hexdigest() != report["ranks"][str(rank)]["solo"]["stock_sha256"]:
+            raise ValueError("Vocabulary stock-solo payload failed staging authentication")
+        staged[name] = raw
+    for name, content in staged.items():
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(content)
+        records.append(item)
 elif sys.argv[3:] == ["--capture-grouped-first-decode-head"]:
     (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
     marker = new / "observer/forced-mode/first-decode-operands-enabled"

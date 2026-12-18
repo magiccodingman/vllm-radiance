@@ -12,7 +12,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
 )
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -127,6 +127,11 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     if applying_qsa31 != (qsa31_certificate is not None and qsa31_baseline is not None) or (
             applying_qsa31 and not capture31):
         raise ValueError("Block 31 stock-solo replay requires its verified operands")
+    applying_head = (root / "first-decode-head-stock-solo-causal").is_file()
+    if applying_head != (head_certificate is not None and head_baseline is not None) or (
+            applying_head and not applying_qsa31):
+        raise ValueError("Vocabulary intervention requires the verified post-Block-31 capture")
+    head_receipts = {"solo": {}, "grouped": {}}
     qsa31_receipts = {"solo": {}, "grouped": {}}
     block31_sites = BLOCK31_DECODE_SITES + (("qsa31.qkv_stock_solo",) if applying_qsa31 else ())
     gdn24_receipts = {"solo": {}, "grouped": {}}
@@ -217,6 +222,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         sites.extend(TAIL_CARRY_DECODE_SITES)
     if capture31:
         sites.extend(block31_sites)
+    if applying_head:
+        sites.append("head.effective")
     for placement, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
         observed = read(root / f"qkv-causal-{placement}.json")
         reference = certificate["ranks"]["0"]["reference_sha256"]
@@ -418,6 +425,21 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                                for site in ("layer31.attention_input", "qsa31.raw-qkv"))):
                     raise ValueError("Block 31 replay escaped the frozen stock solo coordinates")
                 qsa31_receipts[placement][key] = receipt
+            if applying_head:
+                receipt = read(root / f"head-stock-solo-{placement}-rank-{rank}.json")
+                cell = head_certificate["ranks"][key]
+                stock = cell["solo" if placement == "solo" else "mixed"]
+                if (head_certificate["position"] != position or not head_certificate["rank_assembly_matches_raw_logits"]
+                        or (receipt["position"], receipt["rank"], receipt["rows"], receipt["index"])
+                        != (position, rank, rows, 0)
+                        or receipt["changed"] != (cell["stock_words_different"] if placement == "grouped" else 0)
+                        or not receipt["peer_rows_exact"]
+                        or receipt["effective_sha256"] != cell["solo"]["stock_sha256"]
+                        or boundaries["head.input"]["sha256"] != cell["input_sha256"]
+                        or boundaries["head.local"]["sha256"] != stock["stock_sha256"]
+                        or boundaries["head.effective"]["sha256"] != receipt["effective_sha256"]):
+                    raise ValueError("Vocabulary replay escaped the certified rank and focal row")
+                head_receipts[placement][key] = receipt
             traces[placement][key] = boundaries
     unequal = {
         rank: [site for site in sites if site in traces["solo"][rank] and site in traces["grouped"][rank]
@@ -644,7 +666,16 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        if not site.startswith("carry.31."))
                    for placement, ranks in traces.items() for rank, cells in ranks.items())):
         raise ValueError("Block 31 replay changed the frozen solo or incoming carry")
+    if applying_head:
+        expected = dict(head_baseline["focal_logit_sha256"]["grouped"])
+        expected[str(position)] = head_baseline["focal_logit_sha256"]["solo"][str(position)]
+        if (focal_hashes["solo"] != head_baseline["focal_logit_sha256"]["solo"]
+                or focal_hashes["grouped"] != expected
+                or head_baseline["qsa31_receipts"] != qsa31_receipts
+                or unequal != head_baseline["remaining_boundaries"]):
+            raise ValueError("Vocabulary replay did not isolate the certified raw-logit row")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
+                head_receipts=head_receipts if applying_head else None,
                 qsa31_receipts=qsa31_receipts if applying_qsa31 else None,
                 block31_boundaries={
                     placement: {rank: {site: cells[site] for site in block31_sites}
@@ -771,6 +802,8 @@ if __name__ == "__main__":
     parser.add_argument("--qsa31-frontier", type=Path)
     parser.add_argument("--qsa31-certificate", type=Path)
     parser.add_argument("--qsa31-baseline", type=Path)
+    parser.add_argument("--head-certificate", type=Path)
+    parser.add_argument("--head-baseline", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
@@ -807,5 +840,7 @@ if __name__ == "__main__":
                             tail_carry_frontier=read(args.tail_carry_frontier) if args.tail_carry_frontier else None,
                             qsa31_frontier=read(args.qsa31_frontier) if args.qsa31_frontier else None,
                             qsa31_certificate=read(args.qsa31_certificate) if args.qsa31_certificate else None,
-                            qsa31_baseline=read(args.qsa31_baseline) if args.qsa31_baseline else None),
+                            qsa31_baseline=read(args.qsa31_baseline) if args.qsa31_baseline else None,
+                            head_certificate=read(args.head_certificate) if args.head_certificate else None,
+                            head_baseline=read(args.head_baseline) if args.head_baseline else None),
                      indent=2))

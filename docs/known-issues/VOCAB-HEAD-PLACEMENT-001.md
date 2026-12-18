@@ -659,3 +659,14 @@ establishes decoder parity at the traced position only. The next replay
 captures the frozen local vocabulary operands for independent exact
 rounding and rank assembly. It does not extend the claim to untraced rows.
 Restored streaming and lease release passed.
+
+At position 49 both authenticated vocabulary shards reconstruct the exact
+frozen raw-logit fingerprints for solo and grouped. Independent checkpoint
+rounding certified 124,160 words per rank. The placements differ at 38
+rank-0 and 48 rank-1 coordinates. In the full vocabulary, solo differs
+from correctly rounded BF16 at 82 words and grouped at 62. The maximum
+stock-placement logit delta is 0.03125, and the observed top-20 order is
+unchanged on this row. These counts are per-witness evidence. The top score
+is tied, and the measured ordering is not a general guarantee for ties
+or other prompts. The subsequent stock-solo causality test is distinct
+from canonical exact rounding and targets only the fitted position-49 row.

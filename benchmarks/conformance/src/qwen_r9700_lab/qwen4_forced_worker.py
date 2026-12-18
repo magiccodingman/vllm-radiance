@@ -412,13 +412,15 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
                     additional += ("gdn21.qkvz_canonical",)
     projection = {} if capture_kind else None
     _first_decode = (index, physical_rows, frames, weights, block3, projection,
-                     root if causal else None, additional)
+                     root if causal or phase == "head" else None, additional)
     try:
         yield
     finally:
         _first_decode = None
     if phase == "head":
         expected = {"head.input", "head.local"}
+        if (root / "first-decode-head-stock-solo-causal").is_file():
+            expected.add("head.effective")
     else:
         expected = {"embedding", *(f"exit.{layer:02d}" for layer in range(40))}
         if (root / "first-decode-head-enabled").is_file():
@@ -841,6 +843,59 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15, block22_ou
     write_private(root / f"{projection}-causal-{placement}-rank-{rank}.json", receipt)
     if layer in (19, 21, 22, 24, 31):
         observe_first_decode(site, effective)
+    return effective
+
+
+def intervene_first_decode_vocabulary(hidden, logits):
+    if _first_decode is None:
+        return logits
+    index, rows, _, weights, _, _, root, _ = _first_decode
+    if weights is None:
+        return logits
+    from .diagnostic_contract import write_private
+    import hashlib
+    import json
+    import torch
+    import torch.distributed as dist
+
+    if root is None or not (root / "first-decode-head-stock-solo-causal").is_file():
+        return logits
+    rank = dist.get_rank()
+    placement = {4: "solo", 8: "grouped"}.get(rows)
+    if (rank not in (0, 1) or placement is None or index != 0 or hidden.shape != (rows, 2048)
+            or logits.shape != (rows, 124160) or hidden.dtype != torch.bfloat16 or logits.dtype != torch.bfloat16):
+        raise DiagnosticError("Vocabulary replay lost its sealed rank and row geometry")
+
+    def digest(tensor):
+        return hashlib.sha256(tensor.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+
+    certificate = json.loads((root / "head-stock-solo-certificate.json").read_text())
+    cell = certificate["ranks"][str(rank)]
+    stock = cell["solo" if placement == "solo" else "mixed"]
+    restored_sha = cell["solo"]["stock_sha256"]
+    if (certificate["position"] != 49 or not certificate["rank_assembly_matches_raw_logits"]
+            or weights["sha256"] != cell["weight_sha256"] or digest(hidden[index]) != cell["input_sha256"]
+            or digest(logits[index]) != stock["stock_sha256"]):
+        raise DiagnosticError("Vocabulary replay operands differ from checkpoint evidence")
+    raw = (root / f"stock-solo-rank-{rank}.raw").read_bytes()
+    if len(raw) != 248320 or hashlib.sha256(raw).hexdigest() != restored_sha:
+        raise DiagnosticError("Vocabulary stock-solo payload failed authentication")
+    reference = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).to(logits.device)
+    changed = int(torch.count_nonzero(logits[index].view(torch.int16) != reference.view(torch.int16)))
+    if changed != (cell["stock_words_different"] if placement == "grouped" else 0):
+        raise DiagnosticError("Vocabulary placement discrepancy changed")
+    effective = logits
+    if changed:
+        effective = logits.clone()
+        effective[index].copy_(reference)
+    if digest(effective[index]) != restored_sha or not torch.equal(
+            effective[1:].view(torch.int16), logits[1:].view(torch.int16)):
+        raise DiagnosticError("Vocabulary replay altered a peer or failed to restore the focal row")
+    observe_first_decode("head.effective", effective)
+    write_private(root / f"head-stock-solo-{placement}-rank-{rank}.json", dict(
+        position=49, rank=rank, rows=rows, index=index, changed=changed,
+        effective_sha256=restored_sha, peer_rows_exact=True,
+    ))
     return effective
 
 
