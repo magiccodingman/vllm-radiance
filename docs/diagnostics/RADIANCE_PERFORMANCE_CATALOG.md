@@ -2842,3 +2842,16 @@ exact output verification and the authenticated opening and closing
 weight hashes.
 
 - [Timed replay and exactness receipt](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-head-attribution.json)
+
+The bracket-scoped guard hashed each rank's shard at the opening and
+closing placements and checked the same tensor identity at the two
+intervening placements. Every projected row still matched its CPU
+reference, and all 320 preceding projection receipts and peer and
+observer-off outputs reproduced. The observer-on wave took 2.872 s
+versus 3.522 s with a full weight hash per application, a measured
+18.4% reduction in this one paired diagnostic comparison. Full hashes
+took 328–336 ms and intermediate identity checks 14–27 µs per rank.
+Retain this for the sealed immutable-weight diagnostic. It uses closing
+authentication and detects some changes only at bracket completion.
+
+- [Bracket-scoped hash comparison](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-head-bracket.json)
