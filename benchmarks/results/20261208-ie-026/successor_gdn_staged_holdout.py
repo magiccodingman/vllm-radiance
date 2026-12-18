@@ -105,6 +105,7 @@ def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock, *, block
     sections = {2: {0: (slice(0, 4096), slice(4096, None))},
                 14: {0: (slice(0, 4096), slice(4096, None)),
                      1: (slice(4096, None), slice(0, 4096))}}
+    sections[18] = {0: sections[2][0], 1: sections[2][0]}
     if rank not in sections[block]:
         return stock
     selected, untouched = sections[block][rank]
@@ -155,6 +156,6 @@ def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock, *, block
                        weight_sha256=guard["weight_sha256"], effective_sha256=digest(effective[first]),
                        **({"preserved_other_rows_and_z": True} if block == 2 else
                           {"preserved_other_rows_and_section": True,
-                           "section": "qkv" if rank == 0 else "z"}),
+                           "section": "z" if block == 14 and rank == 1 else "qkv"}),
                        workspace_bytes=descriptor.workspace_bytes(1)), stream)
     return effective

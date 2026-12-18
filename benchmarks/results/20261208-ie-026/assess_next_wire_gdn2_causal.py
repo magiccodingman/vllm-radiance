@@ -162,18 +162,19 @@ def assess_block14(solo, mixed, causal, baseline, *, native=False):
     return report
 
 
-def assess_gdn14_causal(solo, mixed, checkpoint, causal, baseline):
+def assess_gdn14_causal(solo, mixed, checkpoint, causal, baseline, *, block=14):
     for field in ("certified_words", "reference_sha256", "stock_differences_vs_reference",
                   "rank_differences_after_intervention"):
         if causal[field] != baseline["causal"][field]:
             raise ValueError(f"Block 14 replay changed the Block 2 receipt field {field}")
     ranks = {}
-    for rank, section in ((0, "qkv"), (1, "z")):
-        weight = checkpoint_weight(checkpoint, rank, layer=14)
+    for rank in (0, 1):
+        section = "z" if block == 14 and rank == 1 else "qkv"
+        weight = checkpoint_weight(checkpoint, rank, layer=block)
         witnesses = []
         for arm, panel in (("solo", solo), ("mixed", mixed)):
             root = panel / "observer"
-            stem = f"next-wire-gdn14-causal-rank-{rank}"
+            stem = f"next-wire-gdn{block}-causal-rank-{rank}"
             guard = read(root / f"{stem}.config")
             receipt = read(root / f"{stem}.json")
             frame = torch.load(BytesIO(private_bytes(root / f"{stem}.pt", 64 * 1024)),
@@ -189,8 +190,8 @@ def assess_gdn14_causal(solo, mixed, checkpoint, causal, baseline):
                     or receipt["weight_sha256"] != guard["weight_sha256"]
                     or sha(frame["stock"]) != guard["stock_sha256"]):
                 raise ValueError("Block 14 checkpoint or replay guard failed")
-            native = read(root / f"next-wire-gdn14-rank-{rank}.json")
-            old = baseline["native_gdn14"][str(rank)][arm]
+            native = read(root / f"next-wire-gdn{block}-rank-{rank}.json")
+            old = baseline[f"native_gdn{block}"][str(rank)][arm]
             for field in ("projection", "state"):
                 if native["stages"][field] != old["stages"][field]:
                     raise ValueError(f"Block 14 stock {field} changed on rank {rank}")
@@ -209,7 +210,7 @@ def assess_gdn14_causal(solo, mixed, checkpoint, causal, baseline):
         ranks[rank] = dict(section=section, effective_exact=(
             witnesses[0]["effective_sha256"] == witnesses[1]["effective_sha256"]),
             solo=witnesses[0], mixed=witnesses[1])
-    return dict(causal=causal, certified_gdn14=ranks)
+    return {"causal": causal, f"certified_gdn{block}": ranks}
 
 
 def assess_block18(solo, mixed, report, baseline, *, native=False):
@@ -269,7 +270,9 @@ if __name__ == "__main__":
     parser.add_argument("--gdn14-causal-baseline", type=Path)
     parser.add_argument("--block18-baseline", type=Path)
     parser.add_argument("--native-gdn18", action="store_true")
+    parser.add_argument("--gdn18-causal-baseline", type=Path)
     args = parser.parse_args()
+    causal18_baseline = vars(args).pop("gdn18_causal_baseline")
     native18 = vars(args).pop("native_gdn18")
     block18_baseline = vars(args).pop("block18_baseline")
     causal_baseline = vars(args).pop("gdn14_causal_baseline")
@@ -291,4 +294,15 @@ if __name__ == "__main__":
             int(k): v for k, v in previous["causal"]["first_unequal_exit"].items()}
         previous["certified_gdn14"] = {int(k): v for k, v in previous["certified_gdn14"].items()}
         report = assess_block18(args.solo, args.mixed, report, previous, native=native18)
+    if causal18_baseline is not None:
+        previous = read(causal18_baseline)
+        combined = previous["combined"]
+        certified14 = {int(rank): cell for rank, cell in combined["certified_gdn14"].items()}
+        if report["certified_gdn14"] != certified14:
+            raise ValueError("Block 18 replay changed the certified Block 14 rows")
+        next_report = assess_gdn14_causal(
+            args.solo, args.mixed, args.checkpoint, report["causal"],
+            {"causal": combined["causal"], "native_gdn18": previous["native_gdn18"]}, block=18,
+        )
+        report["certified_gdn18"] = next_report["certified_gdn18"]
     print(json.dumps(report, indent=2))
