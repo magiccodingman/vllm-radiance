@@ -1690,7 +1690,31 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
                       output=digest(frame["output"]))
         expected_packet = plan["packet_sha256"][arm]
         predecessor = root / "gdn6-successor-recurrent-causal.json"
-        if block == 21 and arm == "solo" and predecessor.is_file():
+        scoped = root / "gdn21-after-gdn20-pos52.json"
+        if block == 21 and scoped.is_file():
+            seal = json.loads(scoped.read_bytes())
+            upstream = json.loads((root / "first-decode-panel-gdn20-out-pos52-rank0-position-52-rank-0.json").read_bytes())
+            source = json.loads((root / "gdn20-out-pos52-rank0-certificate.json").read_bytes())
+            fixed = [i for i in range(owners * 4) if i != 3]
+            initial = list(range(4)) if owners == 1 else [0, 1, 2, 3, 4, 7]
+            packet_scope = dict(
+                operands={k: digest(v if k in ("A_log", "dt_bias") else v.reshape(owners * 4, -1)[fixed])
+                          for k, v in tensors.items()},
+                initial=digest(frame["initial"][[ordered[i] for i in initial]]),
+                written=digest(frame["written"][[ordered[i] for i in fixed]]),
+                output=digest(frame["output"][:, fixed].contiguous()),
+                state_inner_stride=list(state.stride()[1:]),
+                operand_strides={k: list(v) for k, v in strides.items()},
+                beta_scale=kwargs["beta_scale"],
+            )
+            if ((seal["position"], seal["layer"], seal["rank"]) != (52, 21, 1)
+                    or counts != [1] * owners or packet_scope != seal["arms"][arm]
+                    or upstream != dict(position=52, rank=0, rows=owners * 4, index=3, unchanged_rows=True,
+                                        coordinates=source["stock_vs_reference_indices"][arm],
+                                        effective_sha256=source["payload"]["reference_sha256"])):
+                raise DiagnosticError("Block 21 changed an unrelated row or lost the certified Block 20 witness")
+            expected_packet = checks
+        if block == 21 and not scoped.is_file() and arm == "solo" and predecessor.is_file():
             scope = json.loads(predecessor.read_bytes())
             seal = json.loads((root / "gdn21-after-gdn6-pos52.json").read_bytes())
             if (scope["position"], scope["rank"], scope["coordinate"]) != (52, 0, [813]) or (

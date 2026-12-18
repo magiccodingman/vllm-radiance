@@ -788,6 +788,39 @@ def seal_block21_grouped_after_hc19(before, after, seal):
     ))
 
 
+def seal_block21_outside_position52(run, trace):
+    """Seal the authenticated recurrence rows outside a later position 52 intervention."""
+    if (trace["run"] != run.name or not trace["stock_bracket_exact"]
+            or trace["peer_full_logit_rows_exact"] != 16 or not trace["restored_stream"]["done"]
+            or len(trace["prefill_head_receipts"]) != 4):
+        raise ValueError("Scoped Block 21 seal requires the fully graded predecessor")
+    root = run / "observer/forced-mode"
+    old = read(root / "gdn21-successor-recurrent-causal.json")
+    arms = {}
+    for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+        name = f"{prefix}first-decode-panel-gdn21-recurrence-position-49-rank-1.pt"
+        packet = torch.load(BytesIO(private_bytes(root / name, 18 * 1024**2)), weights_only=True)
+        receipt = read(root / f"gdn21-successor-recurrent-{arm}.json")
+        fixed = [i for i in range(rows) if i != 3]
+        initial = list(range(rows)) if rows == 4 else [0, 1, 2, 3, 4, 7]
+        logical = [packet["slots"].index(i) for owner in packet["indices"] for i in owner]
+        if ((packet["position"], packet["rank"], packet["rows"], packet["counts"]) != (49, 1, rows, [1] * (rows // 4))
+                or digest(packet["output"][0, 2]) != old["stock_sha256"][arm]
+                or digest(packet["written"][logical]) != receipt["state_writes_sha256"]):
+            raise ValueError("Scoped Block 21 seal lost the authenticated earlier recurrence")
+        arms[arm] = dict(
+            operands={k: digest(v if k in ("A_log", "dt_bias") else v.reshape(rows, -1)[fixed])
+                      for k, v in packet["operands"].items()},
+            initial=digest(packet["initial"][[logical[i] for i in initial]]),
+            written=digest(packet["written"][[logical[i] for i in fixed]]),
+            output=digest(packet["output"][:, fixed]),
+            state_inner_stride=list(packet["state_stride"][1:]),
+            operand_strides={k: list(v) for k, v in packet["strides"].items()},
+            beta_scale=packet["beta_scale"],
+        )
+    return dict(run=run.name, position=52, layer=21, rank=1, arms=arms)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("run", "trace", "checkpoint"):

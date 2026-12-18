@@ -168,7 +168,7 @@ def assess_block6_position52(run, before, *, block10_before=None, prefill_head=F
     return report
 
 
-def assess_mlp14_causal(run, original, block10_before, passive, *, prefill_head=False):
+def assess_mlp14_causal(run, original, block10_before, passive, *, prefill_head=False, gdn20=False):
     """Grade the Block 14 shared correction against its passive operand witness."""
     trace = assess_block6_position52(run, original, block10_before=block10_before, prefill_head=prefill_head)
     stock = assess_block6_position52(passive, original, block10_before=block10_before)
@@ -194,7 +194,7 @@ def assess_mlp14_causal(run, original, block10_before, passive, *, prefill_head=
             name = f"{prefix}first-decode-panel-decoder-position-52-rank-{rank}.json"
             new, old = [read(path / name) for path in (root, prior)]
             if (any(new["boundaries"][site] != old["boundaries"][site] for site in frozen_sites)
-                    or (arm == "solo" and (
+                    or (arm == "solo" and not gdn20 and (
                         {k: v for k, v in new.items() if k != "boundaries"}
                         != {k: v for k, v in old.items() if k != "boundaries"}
                         or any(new["boundaries"].get(site) != value
@@ -212,9 +212,10 @@ def assess_mlp14_causal(run, original, block10_before, passive, *, prefill_head=
     return trace
 
 
-def assess_hc19_causal(run, original, block10_before, mlp14_passive, hc19_passive, *, prefill_head=False):
+def assess_hc19_causal(run, original, block10_before, mlp14_passive, hc19_passive, *, prefill_head=False, gdn20=False):
     """Grade both rank-local corrections and verify that injection stays exact."""
-    trace = assess_mlp14_causal(run, original, block10_before, mlp14_passive, prefill_head=prefill_head)
+    trace = assess_mlp14_causal(run, original, block10_before, mlp14_passive,
+                              prefill_head=prefill_head, gdn20=gdn20)
     previous = assess_mlp14_causal(hc19_passive, original, block10_before, mlp14_passive)
     if trace["block14_receipts"] != previous["block14_receipts"]:
         raise ValueError("Block 19 intervention changed the earlier Block 14 correction")
@@ -244,7 +245,7 @@ def assess_hc19_causal(run, original, block10_before, mlp14_passive, hc19_passiv
             if (any(new["boundaries"][key] != old["boundaries"][key] for key in frozen)
                     or any(new["boundaries"][f"exit.{layer:02d}"] != old["boundaries"][f"exit.{layer:02d}"]
                            for layer in range(19))
-                    or (arm == "solo" and new != old)):
+                    or (arm == "solo" and not gdn20 and new != old)):
                 raise ValueError("Block 19 intervention changed an earlier decoder output or injection")
             boundaries[rank][arm] = new["boundaries"]
     effective_sites = ("attn_hc19.down", "attn_hc19.down_replayed", "attn_hc19.silu", "attn_hc19.up",
@@ -253,6 +254,48 @@ def assess_hc19_causal(run, original, block10_before, mlp14_passive, hc19_passiv
     trace["block19_effective_exact"] = {
         rank: {site: arms["solo"][site] == arms["grouped"][site] for site in effective_sites}
         for rank, arms in boundaries.items()
+    }
+    return trace
+
+
+def assess_gdn20_causal(run, original, block10_before, mlp14_passive, hc19_passive, reference_run):
+    """Grade the output projection while preserving the native recurrent path."""
+    trace = assess_hc19_causal(run, original, block10_before, mlp14_passive, hc19_passive,
+                              prefill_head=True, gdn20=True)
+    prior = assess_hc19_causal(reference_run, original, block10_before, mlp14_passive, hc19_passive,
+                              prefill_head=True)
+    if any(trace[key] != prior[key] for key in ("prefill_head_receipts", "block19_receipts", "block19_effective_exact")):
+        raise ValueError("Block 20 intervention changed an earlier certified correction")
+    root, baseline = [path / "observer/forced-mode" for path in (run, reference_run)]
+    cell = read(root / "gdn20-out-pos52-rank0-certificate.json")
+    if (not cell["input_exact"]
+            or cell["stock_vs_reference_indices"] != {"solo": [1836], "grouped": [138, 184, 255, 434, 1836]}):
+        raise ValueError("Block 20 projection certificate escaped the matched input or coordinates")
+    receipts = {}
+    effective = {}
+    frozen = ("embedding", *(f"exit.{i:02d}" for i in range(20)), "layer20.attention_input",
+              "gdn20.qkvz_raw", "gdn20.qkv", "gdn20.conv", "gdn20.recurrent", "gdn20.normalized", "gdn20.out_local")
+    for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+        receipt = read(root / f"{prefix}first-decode-panel-gdn20-out-pos52-rank0-position-52-rank-0.json")
+        if receipt != dict(position=52, rank=0, rows=width, index=3, unchanged_rows=True,
+                           coordinates=cell["stock_vs_reference_indices"][arm],
+                           effective_sha256=cell["payload"]["reference_sha256"]):
+            raise ValueError("Block 20 changed an unselected projection word or row")
+        receipts[arm] = receipt
+        effective[arm] = {}
+        for rank in (0, 1):
+            filename = f"{prefix}first-decode-panel-decoder-position-52-rank-{rank}.json"
+            new, old = [read(path / filename) for path in (root, baseline)]
+            if ({k: v for k, v in new.items() if k != "boundaries"}
+                    != {k: v for k, v in old.items() if k != "boundaries"}
+                    or any(new["boundaries"][site] != old["boundaries"][site] for site in frozen)):
+                raise ValueError("Block 20 output intervention changed its earlier decoder or recurrent operands")
+            effective[arm][rank] = new["boundaries"]
+    sites = ("gdn20.out_reduced", "layer20.attention_result", "layer20.mlp_input", "layer20.mlp_result", "exit.20")
+    trace["block20_receipts"] = receipts
+    trace["block20_effective_exact"] = {
+        rank: {site: effective["solo"][rank][site] == effective["grouped"][rank][site] for site in sites}
+        for rank in (0, 1)
     }
     return trace
 
