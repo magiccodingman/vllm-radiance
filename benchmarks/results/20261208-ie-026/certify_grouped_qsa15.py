@@ -245,8 +245,8 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             (36, 51, "linear_attn.out_proj", "gdn36.normalized", "gdn36.out_local", "gdn36.out_reduced"),
         )
     if gdn10_position52:
-        if (len(trace["recurrence_receipts"]) != 2 or any(
-                trace["position52_decoder_differences"][str(rank)][0] != "exit.10" for rank in (0, 1))):
+        first_exits = {int(rank): sites[:1] for rank, sites in trace["position52_decoder_differences"].items()}
+        if len(trace["recurrence_receipts"]) != 2 or first_exits != {0: ["exit.10"], 1: ["exit.10"]}:
             raise ValueError("Block 10 certificate requires the graded position 52 recurrence frontier")
         frontiers = (
             (10, 52, "linear_attn.out_proj", "gdn10.normalized", "gdn10.out_local", "gdn10.out_reduced"),
