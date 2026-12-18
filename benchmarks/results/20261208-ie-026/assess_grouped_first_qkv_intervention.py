@@ -1303,6 +1303,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 qsa15_packed_causal_receipts=qsa15_packed_causal_receipts,
                 shared5_causal_receipts=shared5_causal_receipts,
                 gdn17_out_receipts=gdn17_out_receipts,
+                qsa23_gdn6_frozen=qsa23_gdn6.is_file(),
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
