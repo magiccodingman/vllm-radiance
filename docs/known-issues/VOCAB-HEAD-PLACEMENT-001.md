@@ -81,3 +81,31 @@ Review the pinned ordinary and rejection sampling paths separately
 when interpreting different top-level outputs under an equal seed.
 
 [Full score window](../../benchmarks/results/20261208-ie-026/a12-first-decode-score-window.json)
+
+## Prepared exact serving diagnostic
+
+Stage with `stage_heldout_head.py OLD NEW --forced-stock-mode-bracket
+{mtp0,mtp} DRIVER PACKAGE SHARED --prepared-exact-head REFERENCE`.
+Use the pinned stock base, the committed forced-history driver and
+package, the same owner-private token history for each arm, and the
+independent position-58 reference. Stage on ai-deploy and use the
+generated harness with its existing experimental lease and restoration
+checks. Run the zero-draft and width-three arms serially.
+
+The diagnostic pads one to four authenticated rows into one reusable
+four-row plan per rank and returns only active rows. The same stream
+must own preparation, replay and consumption. Weight hashes are
+checked on opening and closing, and the focal independent result is
+checked during the run. The recorded GPU interval includes plan setup
+on first use and exact projection with rank-local output copies. It
+excludes opening and closing checkpoint digests, gather and sampling.
+The driver leaves unmarked requests on stock. Prepared memory is
+released when the tagged score history ends.
+
+After verified restoration, use
+[`assess_live_prepared_head.py`](../../benchmarks/results/20261208-ie-026/assess_live_prepared_head.py)
+on the two run roots as an authorized receipt reader. It requires
+unchanged history and verification geometry, one plan per rank, complete
+committed coverage, the focal CPU check on both ranks and exact
+comparison of the full gathered logit rows. Record differences from
+each arm's original stock outputs as well as cross-mode differences.
