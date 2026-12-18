@@ -196,7 +196,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
     if dist.get_world_size() != 2:
         raise DiagnosticError("first-decode trace requires two ranks")
     frames = {}
-    _first_decode = (index, batch.num_tokens, frames)
+    weights = {} if phase == "head" and (root / "first-decode-operands-enabled").is_file() else None
+    _first_decode = (index, batch.num_tokens, frames, weights)
     try:
         yield
     finally:
@@ -211,6 +212,17 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
     if frames.keys() != expected:
         raise DiagnosticError("first-decode trace did not cover the authenticated decoder")
     rank = dist.get_rank()
+    if weights is not None:
+        import os
+
+        if weights.keys() != {"sha256"}:
+            raise DiagnosticError("first-decode vocabulary shard fingerprint is missing")
+        fd = os.open(root / f"first-decode-operands-rank-{rank}.pt",
+                     os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as out:
+            torch.save(dict(hidden=frames["head.input"].unsqueeze(0).cpu(),
+                            local=frames["head.local"].unsqueeze(0).cpu(),
+                            weight_sha256=weights["sha256"]), out)
     write_private(root / f"{filename}-rank-{rank}.json", dict(
         history_sha256=history.sha256, rank=rank, position=rows.positions[position],
         native_rows=batch.num_tokens, index=index, boundaries={
@@ -224,7 +236,23 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
 def observe_first_decode(site, tensor):
     if _first_decode is None:
         return
-    index, total, frames = _first_decode
+    index, total, frames, _ = _first_decode
     if site in frames or tensor is None or tensor.ndim != 2 or tensor.shape[0] != total:
         raise DiagnosticError("first-decode trace boundary lost physical row identity")
     frames[site] = tensor[index].detach().contiguous().clone()
+
+
+def authenticate_first_decode_head_weight(weight):
+    if _first_decode is None or _first_decode[3] is None:
+        return
+    import hashlib
+    import torch
+
+    weights = _first_decode[3]
+    if weights or weight.shape != (124160, 2048) or weight.dtype != torch.bfloat16:
+        raise DiagnosticError("unexpected loaded vocabulary shard")
+    digest = hashlib.sha256()
+    for start in range(0, weight.shape[0], 4096):
+        tile = weight[start:start + 4096].detach().cpu().contiguous()
+        digest.update(tile.view(torch.uint8).numpy())
+    weights["sha256"] = digest.hexdigest()

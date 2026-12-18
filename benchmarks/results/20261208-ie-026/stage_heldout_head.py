@@ -4545,7 +4545,9 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
     runner = '  timeout -k 10 720 python3 "$r/gate/run_resident_panels.py" "$r" --stock-holdout'
     if sys.argv[3] == "--forced-stock-mode-bracket":
         package, shared = map(Path, sys.argv[6:8])
-        head_trace = sys.argv[8:] == ["--trace-first-decode-head"]
+        head_trace = sys.argv[8:] in (
+            ["--trace-first-decode-head"], ["--trace-first-decode-operands"],
+        )
         trace = head_trace or sys.argv[8:] == ["--trace-first-decode"]
         if sys.argv[8:] and not trace:
             raise ValueError("unknown forced-history trace option")
@@ -4572,8 +4574,11 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         observe_first_decode("final.sample", sample_hidden_states)
 """ + anchor)
             anchor = "        logits = self._apply_head(lm_head, hidden_states, embedding_bias)\n        from vllm.v1.worker.gpu.radiance_grouped_observer"
-            edit("target/logits_processor.py", anchor, """        from qwen_r9700_lab.qwen4_forced_worker import observe_first_decode
+            edit("target/logits_processor.py", anchor, """        from qwen_r9700_lab.qwen4_forced_worker import (
+            authenticate_first_decode_head_weight, observe_first_decode,
+        )
 
+        authenticate_first_decode_head_weight(lm_head.weight)
         observe_first_decode("head.input", hidden_states)
         logits = self._apply_head(lm_head, hidden_states, embedding_bias)
         observe_first_decode("head.local", logits)
