@@ -4517,6 +4517,7 @@ elif sys.argv[3:] == ["--trace-next-wire-vocabulary"]:
         with open(directory / f"next-wire-vocabulary-rank-{rank}.pt",
                   "xb", opener=_open_private_capture) as stream:
             torch.save(evidence, stream)
+        return logits
 """ + anchor)
 elif sys.argv[3:] == ["--trace-next-wire-gdn38"]:
     path = "gate/radiance_grouped_observer.py"
