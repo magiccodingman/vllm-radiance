@@ -278,6 +278,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
         additional += CARRY_DECODE_SITES + BLOCK10_HC_SITES
     if block4 and (root / "first-decode-hc10-enabled").is_file():
         additional += HC10_DECODE_SITES
+        if (root / "first-decode-hc10-causal").is_file():
+            additional += ("layer10.hc_mix.down_effective",)
         capture_kind = "hc10"
     projection = {} if capture_kind else None
     _first_decode = (index, physical_rows, frames, weights, block3, projection,
@@ -498,6 +500,56 @@ def intervene_first_decode_gdn4(inputs, weight, stock):
         effective_sha256=digest(candidate[index]), peer_rows_exact=True,
     ))
     return candidate
+
+
+def intervene_first_decode_hc10(inputs, weight, stock):
+    if _first_decode is None or "layer10.hc_mix.down_effective" not in _first_decode[7]:
+        return stock
+    import hashlib
+    import json
+    import torch
+    import torch.distributed as dist
+
+    from .diagnostic_contract import write_private
+
+    index, total, _, _, _, _, root, _ = _first_decode
+    rank = dist.get_rank()
+    placement = {4: "solo", 8: "grouped"}.get(total)
+    if (placement is None or index != 0 or inputs.shape != (total, 8192)
+            or stock.shape != (total, 272) or weight.shape != (272, 8192)
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, stock))):
+        raise DiagnosticError("HC10 intervention lost the sealed packed geometry")
+
+    def digest(tensor):
+        return hashlib.sha256(tensor.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+
+    down = json.loads((root / "hc10-causal-certificate.json").read_text())["projections"]["down"]
+    cell = down["ranks"][str(rank)]
+    expected_indices = [] if placement == "solo" else [255]
+    if (cell["stock_vs_reference_indices"][placement] != expected_indices
+            or digest(inputs[index]) != cell["input_sha256"]
+            or digest(stock[index]) != cell["stock_sha256"][placement]
+            or digest(weight) != down["weight_sha256"]):
+        raise DiagnosticError("HC10 intervention operand differs from its certificate")
+    raw = (root / "hc10-down.bf16").read_bytes()
+    if len(raw) != 544 or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"]:
+        raise DiagnosticError("HC10 intervention reference failed authentication")
+    canonical = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).to(stock.device)
+    changed, = torch.nonzero(stock[index].view(torch.int16) != canonical.view(torch.int16), as_tuple=True)
+    if changed.tolist() != expected_indices:
+        raise DiagnosticError("HC10 intervention escaped the certified low-rank coordinate")
+    effective = stock if not expected_indices else stock.clone()
+    if expected_indices:
+        effective[index, 255] = canonical[255]
+    if (digest(effective[index]) != cell["reference_sha256"]
+            or not torch.equal(effective[1:].view(torch.int16), stock[1:].view(torch.int16))
+            or not torch.equal(effective[index, 256:].view(torch.int16), stock[index, 256:].view(torch.int16))):
+        raise DiagnosticError("HC10 intervention changed a peer, injection or padding")
+    write_private(root / f"hc10-causal-{placement}-rank-{rank}.json", dict(
+        position=49, rank=rank, rows=total, index=index, applied=expected_indices,
+        effective_sha256=cell["reference_sha256"], injection_and_peers_exact=True,
+    ))
+    return effective
 
 
 def authenticate_first_decode_head_weight(weight):
