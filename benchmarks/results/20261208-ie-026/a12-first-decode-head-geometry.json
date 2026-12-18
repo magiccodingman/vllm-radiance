@@ -285,5 +285,14 @@
   ],
   "run": "ie026-a12-first-head-geometry.aw68kLFH",
   "implementation": "7ff7ce97",
-  "reference": "a12-first-decode-head-reference.json"
+  "reference": "a12-first-decode-head-reference.json",
+  "lifecycle": {
+    "exit_status": 0,
+    "restored_stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
 }

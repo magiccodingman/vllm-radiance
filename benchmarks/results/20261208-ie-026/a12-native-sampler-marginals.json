@@ -53,5 +53,14 @@
   "implementation": "418bc726",
   "exact_within_mode_committed_repeats": true,
   "accept_and_residual_partition_verified": true,
-  "profile": "Synthetic four-token categorical target with each of two one-hot proposals and an unchanged target."
+  "profile": "Synthetic four-token categorical target with each of two one-hot proposals and an unchanged target.",
+  "lifecycle": {
+    "exit_status": 0,
+    "restored_stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
 }
