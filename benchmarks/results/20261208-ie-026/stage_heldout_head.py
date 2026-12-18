@@ -5049,6 +5049,21 @@ elif sys.argv[3:4] == ["--trace-grouped-window-hc35-operators"] and len(sys.argv
         if trace_hc10:
 """)
 
+elif sys.argv[3:4] == ["--trace-grouped-window-tail-residual"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or not baseline["attn_hc39_frozen"] or not baseline["stock_bracket_exact"]
+            or baseline["peer_full_logit_rows_exact"] != 16
+            or any(sites[0] != "layer39.attn_hc_residual_in"
+                   for sites in baseline["score_window"]["50"]["different_attn_hc39_operator_boundaries"].values())):
+        raise ValueError("Tail residual capture requires the graded unequal incoming residual")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    marker = new / "observer/forced-mode/first-decode-panel-tail-residual.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    anchor = '            if layer_idx <= 31:\n                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer\n'
+    edit("target/qwen4-model.py", anchor, anchor.replace("<= 31", "<= 38"))
 elif sys.argv[3:4] == ["--trace-grouped-window-attn-hc39"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     baseline = json.loads(grade.read_bytes())

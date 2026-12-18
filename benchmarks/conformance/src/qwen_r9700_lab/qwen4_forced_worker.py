@@ -389,6 +389,11 @@ def grouped_qsa_sites(layer):
     ))
 
 
+TAIL_RESIDUAL_GROUPED_SITES = tuple(
+    f"carry.{layer:02d}.{field}" for layer in range(32, 39) for field in ("residual", "injection")
+)
+
+
 ATTN_HC39_GROUPED_SITES = tuple(
     f"layer39.attn_hc_{site}" for site in (
         "residual_in", "block_in", "injection_in", "residual_out", "norm",
@@ -571,6 +576,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += grouped_block39_sites()
         if (root / "first-decode-panel-attn-hc39-operators.json").is_file():
             sites += ATTN_HC39_GROUPED_SITES
+        if (root / "first-decode-panel-tail-residual.json").is_file():
+            sites += TAIL_RESIDUAL_GROUPED_SITES
         if (root / "qsa31-packed-causal-baseline.json").is_file():
             sites += ("qsa31.effective_qkv_causal",)
         if (root / "shared30-gate-up-causal-baseline.json").is_file():
