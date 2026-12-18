@@ -4576,7 +4576,10 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
             anchor = "        logits = self._apply_head(lm_head, hidden_states, embedding_bias)\n        from vllm.v1.worker.gpu.radiance_grouped_observer"
             edit("target/logits_processor.py", anchor, """        from qwen_r9700_lab.qwen4_prepared_vocabulary import maybe_project_prepared_head
 
-        logits = maybe_project_prepared_head(hidden_states, lm_head.weight, embedding_bias)
+        logits = maybe_project_prepared_head(
+            hidden_states, lm_head.weight, embedding_bias, head_dtype=self.head_dtype,
+            quantization=type(lm_head.quant_method).__name__,
+        )
         if logits is None:
             logits = self._apply_head(lm_head, hidden_states, embedding_bias)
         from vllm.v1.worker.gpu.radiance_grouped_observer""")

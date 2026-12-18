@@ -60,7 +60,7 @@ def _weight_hash(weight):
     return h.hexdigest()
 
 
-def maybe_project_prepared_head(hidden, weight, bias):
+def maybe_project_prepared_head(hidden, weight, bias, *, head_dtype=None, quantization=None):
     global _plan
     if _scope is None:
         return None
@@ -71,8 +71,10 @@ def maybe_project_prepared_head(hidden, weight, bias):
 
     scope = _scope
     positions = scope["positions"]
-    if bias is not None or dist.get_world_size() != 2 or len(hidden) != len(positions):
-        raise DiagnosticError("unexpected prepared head request or rank layout")
+    if (bias is not None or dist.get_world_size() != 2 or len(hidden) != len(positions)
+            or head_dtype not in (None, torch.bfloat16)
+            or quantization not in ("UnquantizedEmbeddingMethod", "UnquantizedLinearMethod")):
+        raise DiagnosticError("unexpected prepared head descriptor or rank layout")
     rank = dist.get_rank()
     expected = scope["document"]["ranks"][str(rank)]
     if (_plan is None or positions[-1] >= scope["end"]) and _weight_hash(weight) != expected["weight_sha256"]:
