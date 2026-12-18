@@ -217,3 +217,15 @@ other fixtures, so the exit mismatch alone does not select a repair.
 The experimental endpoint passed the restored stream and the lease was free.
 
 [Matched solo/grouped decoder trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-first-decode.json)
+
+The operation trace reproduced every earlier decoder boundary and the frozen
+solo and grouped logits. On rank 0, the Block 3 attention input matched,
+and the raw QSA QKV projection was the first unequal measured operation.
+On rank 1, raw and effective QKV, the ungated attention result, and the
+output projection input matched. Rank 1 first differed at the projection
+return, which includes tensor-parallel reduction and can reflect rank 0's
+upstream discrepancy. The evidence supports checkpoint-backed QKV operand
+replay first. It does not yet establish an independent rank-1 defect or
+a repair. Streaming and lease release passed after restoration.
+
+[Block 3 operation receipt](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block3.json)
