@@ -9,9 +9,9 @@ from pathlib import Path
 def compare(reports):
     required = ("target-only", "dflash", "mtp")
     modes = {report["mode"]: report for report in reports}
-    order = required + (("mtp1",) if "mtp1" in modes else ())
+    order = required + tuple(mode for mode in ("mtp1", "mtp0") if mode in modes)
     if len(reports) != len(order) or set(modes) != set(order):
-        raise ValueError("Expected each stock mode and at most one width-one MTP report")
+        raise ValueError("Expected the stock modes and at most one report per optional MTP control")
     control = modes["target-only"]
     if control["committed"] < 2 or not control["rows"]:
         raise ValueError("Expected a multi-token matched history")
@@ -26,7 +26,7 @@ def compare(reports):
         ):
             raise ValueError(f"{mode} has a different history or incomplete coverage")
         widths = [row["native_rows_for_request"] for row in rows]
-        expected_width = {"target-only": 1, "mtp1": 2, "dflash": 4, "mtp": 4}[mode]
+        expected_width = {"target-only": 1, "mtp1": 2, "mtp0": 1, "dflash": 4, "mtp": 4}[mode]
         if any(width < 1 for width in widths) or max(widths) != expected_width:
             raise ValueError(f"{mode} did not exercise the required native verification geometry")
 

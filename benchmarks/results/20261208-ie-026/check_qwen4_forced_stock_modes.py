@@ -51,9 +51,10 @@ def assess_capture(mode, history, evidence):
     requests = {row["request"] for row in records}
     if len(requests) != 1 or diagnostic_request_key(requests.pop()) != REQUEST_ID.removeprefix("ie004-"):
         raise ValueError("Foreign request entered raw capture")
-    if mode == "target-only" and any(row["native_rows_for_request"] != 1 for row in records):
+    serial = mode in ("target-only", "mtp0")
+    if serial and any(row["native_rows_for_request"] != 1 for row in records):
         raise ValueError("Target-only run was not the serial control")
-    if mode != "target-only" and not any(row["native_rows_for_request"] > 1 for row in records):
+    if not serial and not any(row["native_rows_for_request"] > 1 for row in records):
         raise ValueError("Speculative arm did not execute multi-row verification")
     if mode == "mtp1" and max(row["native_rows_for_request"] for row in records) != 2:
         raise ValueError("Width-one MTP did not execute exactly two verification rows")
@@ -66,7 +67,7 @@ def assess_capture(mode, history, evidence):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("target-only", "dflash", "mtp", "mtp1"))
+    parser.add_argument("mode", choices=("target-only", "dflash", "mtp", "mtp1", "mtp0"))
     for name in ("shared", "evidence", "output"):
         parser.add_argument(name, type=Path)
     args = parser.parse_args()
