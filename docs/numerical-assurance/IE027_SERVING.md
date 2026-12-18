@@ -150,3 +150,18 @@ v1/worker/gpu/sample/states.py:54–58. The speculative path draws for
 acceptance in v1/worker/gpu/spec_decode/rejection_sampler_utils.py:623–624.
 Identical requests do not guarantee identical random draws across modes.
 Separate sampled task accuracy from deterministic parity.
+
+### Target-only tool and JSON outcomes
+
+[Gate receipts](../../benchmarks/results/20261218-ie027/target-gates.json)
+include counts, status and hashes. The ordered arm passed all 40
+client-tool requests. Its open-object process exited 124 after 25 of 40
+requests passed. Both target controls passed the four alternating
+whitespace checks. Neither target control completed the open-object
+suite within 140 seconds. Keep that result separate from the two
+complete DFlash2 runs. Allow at least 400 seconds for this suite and
+360 seconds for the client suite in a dedicated target-only window
+if needed. Preserve the original per-request limits and lease bounds.
+The target-only wrapper exited zero after control restoration and a
+stream with two content chunks and one finish event. Wrapper success
+only records safe session completion.
