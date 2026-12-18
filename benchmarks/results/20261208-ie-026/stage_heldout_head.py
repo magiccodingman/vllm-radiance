@@ -4911,6 +4911,33 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--capture-first-decode-gdn20-21"] and len(sys.argv) == 5:
+    shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    for layer in (20, 21):
+        anchor = ('            if self.prefix.endswith(".layers.21.linear_attn"):\n'
+                  '                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands\n'
+                  '\n                capture_gdn_operands(21,')
+        edit("target/qwen_gdn_linear_attn.py", anchor, f"""            if self.prefix.endswith(".layers.{layer}.linear_attn"):
+                from qwen_r9700_lab.qwen4_forced_worker import capture_first_decode_qkv
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer as observe_qkvz
+
+                observe_qkvz("gdn{layer}.qkvz_raw", projected_states_qkvz)
+                capture_first_decode_qkv(
+                    hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz,
+                    output_width=6144, part="gdn{layer}-qkvz",
+                )
+""" + anchor)
+        anchor = f'            observe_target_layer("gdn{layer}.out_local", output_parallel)\n'
+        edit("target/linear.py", anchor, anchor + f"""            from qwen_r9700_lab.qwen4_forced_worker import capture_first_decode_qkv
+
+            capture_first_decode_qkv(
+                input_parallel, self.weight, output_parallel, output_width=2048, part="gdn{layer}-out",
+            )
+""")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    marker = new / "observer/forced-mode/first-decode-gdn20-21-operands"
+    marker.touch(exist_ok=False)
+    records.append(marker)
 elif sys.argv[3:4] == ["--trace-first-decode-carry20-21"] and len(sys.argv) == 5:
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
     edit("gate/radiance_grouped_observer.py", '"layer22.", "gdn22.")):',

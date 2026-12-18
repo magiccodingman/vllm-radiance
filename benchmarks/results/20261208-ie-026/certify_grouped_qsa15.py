@@ -25,24 +25,29 @@ def certify(run, trace, checkpoint, *, output=False, payload_dir=None, layer=15)
     reader = out_weight if output else checkpoint_qkv
     input_site, output_site = ((f"qsa{layer}.projection-input", f"qsa{layer}.out_local") if output else
                                (f"layer{layer}.attention_input", f"qsa{layer}.raw-qkv"))
-    gdn = layer in (16, 17)
+    gdn = layer in (16, 17, 20, 21)
     if gdn:
         kind = f"gdn{layer}-out" if output else f"gdn{layer}-qkvz"
         reader = out_weight if output else checkpoint_weight
         if layer == 16:
             input_site, output_site = (("gdn16.normalized", "gdn16.out_local") if output else
                                        ("successor.layer16.qkvz_input", "successor.layer16.qkvz_raw"))
-        else:
+        elif layer == 17:
             input_site, output_site = (("gdn17.projection_input", "gdn17.out_local") if output else
                                        ("layer17.attention_input", "gdn17.qkvz_raw"))
+        else:
+            input_site, output_site = ((f"gdn{layer}.normalized", f"gdn{layer}.out_local") if output else
+                                       (f"layer{layer}.attention_input", f"gdn{layer}.qkvz_raw"))
+    scopes = "carry20_21_boundaries" if layer in (20, 21) else f"block{layer}_boundaries"
+    byte_cap = {19: 160, 20: 224, 21: 224}.get(layer, 128) * 1024
     for rank in (0, 1):
         options = {"projection": "linear_attn.out_proj"} if gdn and output else {}
         weight = reader(checkpoint, rank, layer=layer, **options)
         packed = {}
         for placement, prefix in (("solo", "solo-"), ("grouped", "")):
             path = root / f"{prefix}first-decode-hc10-rank-{rank}.pt"
-            frame = torch.load(BytesIO(private_bytes(path, (160 if layer == 19 else 128) * 1024)), weights_only=True)[kind]
-            scope = trace[f"block{layer}_boundaries"][placement][str(rank)]
+            frame = torch.load(BytesIO(private_bytes(path, byte_cap)), weights_only=True)[kind]
+            scope = trace[scopes][placement][str(rank)]
             if (frame["input"].shape != (2048,) or frame["output"].shape != (weight.shape[0],)
                     or frame["input"].dtype != torch.bfloat16 or frame["output"].dtype != torch.bfloat16
                     or digest(frame["input"]) != scope[input_site]["sha256"]
@@ -95,6 +100,8 @@ if __name__ == "__main__":
     group.add_argument("--block17", dest="layer", action="store_const", const=17, default=15)
     group.add_argument("--block16", dest="layer", action="store_const", const=16)
     group.add_argument("--block19", dest="layer", action="store_const", const=19)
+    for layer in (20, 21):
+        group.add_argument(f"--block{layer}", dest="layer", action="store_const", const=layer)
     args = parser.parse_args()
     torch.set_num_threads(2)
     print(json.dumps(certify(args.run, read(args.trace), args.checkpoint,

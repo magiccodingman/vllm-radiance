@@ -510,3 +510,12 @@ Block 20/21 carry and the existing Block 21 HyperConnection stages together.
 The frozen peer and focal logit controls reproduced and the endpoint passed
 restored streaming. See
 [a12-heldout-peer-grouped-block22-trace.json](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block22-trace.json).
+
+The paired Block 20/21 trace reproduced the Block 22 frontier. Rank 0 first
+differs locally at Block 20 GDN QKV, but its reduced attention, residual and
+returned block output agree. Block 21 begins with matching attention input.
+Rank 0 differs in projected QKV and Z, and its reduced attention feeds
+unequal MLP HyperConnection inputs and outgoing residual on both ranks.
+The next replay captures both blocks' raw QKVZ and local output projections
+in the same session so direct checkpoint references can separate upstream
+propagation from independent output-rounding drift.
