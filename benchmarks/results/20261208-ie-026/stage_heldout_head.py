@@ -4519,6 +4519,48 @@ elif sys.argv[3:] == ["--trace-next-wire-vocabulary"]:
             torch.save(evidence, stream)
         return logits
 """ + anchor)
+elif len(sys.argv) == 6 and sys.argv[3] == "--next-wire-vocabulary-causal":
+    plan = json.loads(Path(sys.argv[4]).read_text())["ranks"]
+    if set(plan) != {"0", "1"} or sys.argv[5] not in ("solo", "mixed"):
+        raise ValueError("Expected two referenced vocabulary shards and an explicit arm")
+    arm = sys.argv[5]
+    guard = {rank: {**{key: cell[key] for key in ("weight_sha256", "input_sha256", "reference_sha256")},
+                    "stock_sha256": cell[arm]["stock_sha256"]}
+             for rank, cell in plan.items()}
+    raw = json.dumps(guard, sort_keys=True).encode()
+    for name, payload in (("next-wire-vocabulary.config", raw),
+                          ("next-wire-vocabulary.seal", hashlib.sha256(raw).hexdigest().encode())):
+        item = new / "observer/panel-3" / name
+        item.write_bytes(payload)
+        records.append(item)
+    path = "gate/successor_vocabulary_staged.py"
+    edit(path, "hidden.shape != (4, 2048)", "hidden.shape not in ((1, 2048), (4, 2048))")
+    path = "gate/radiance_grouped_observer.py"
+    anchor = "            torch.save(evidence, stream)\n        return logits"
+    edit(path, anchor, """            torch.save(evidence, stream)
+        raw = (directory / "next-wire-vocabulary.config").read_bytes()
+        if len(raw) > 4096 or hashlib.sha256(raw).hexdigest() != (
+            directory / "next-wire-vocabulary.seal"
+        ).read_text():
+            raise ValueError("position-56 vocabulary reference seal mismatch")
+        cell = json.loads(raw)[str(rank)]
+        from successor_gdn_staged_holdout import digest as tensor_digest
+        from successor_vocabulary_staged import project_focal
+
+        if (tensor_digest(evidence["hidden"]) != cell["input_sha256"]
+                or tensor_digest(evidence["local"]) != cell["stock_sha256"]
+                or evidence["weight_sha256"] != cell["weight_sha256"]):
+            raise ValueError("position-56 vocabulary operands disagree with CPU reference")
+        exact, metrics = project_focal(hidden[start:start + 1], weight)
+        result = logits.clone()
+        result[start:start + 1].copy_(exact)
+        peers_exact = torch.equal(result[:start], logits[:start]) and torch.equal(result[start + 1:], logits[start + 1:])
+        if not peers_exact or tensor_digest(result[start:start + 1]) != cell["reference_sha256"]:
+            raise ValueError("position-56 vocabulary replay changed a peer or disagreed with CPU reference")
+        with (directory / f"next-wire-vocabulary-causal-rank-{rank}.json").open("x") as stream:
+            json.dump(dict(rank=rank, step=step, position=56, peers_exact=peers_exact,
+                           reference_sha256=cell["reference_sha256"], metrics=metrics), stream)
+        return result""")
 elif sys.argv[3:] == ["--trace-next-wire-gdn38"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "_NEXT_WIRE_GDN37 = {}\n", "_NEXT_WIRE_GDN37 = {}\n_NEXT_WIRE_GDN38 = {}\n")
