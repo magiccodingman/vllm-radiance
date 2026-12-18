@@ -4350,6 +4350,46 @@ elif sys.argv[3:] == ["--trace-next-wire-gdn14"]:
             indent = line[:len(line) - len(line.lstrip())]
             edit(path, line + "\n", line + "\n" + indent +
                  "from vllm.v1.worker.gpu.radiance_grouped_observer import " + names + "\n" + extra + "\n")
+elif sys.argv[3:] == ["--trace-next-wire-qsa19"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "_NEXT_WIRE_BLOCK2 = {}\n", "_NEXT_WIRE_BLOCK2 = {}\n_NEXT_WIRE_QSA19 = {}\n")
+    edit(path, '"_NEXT_WIRE_BLOCK2", "_NEXT_WIRE_GDN2"', '"_NEXT_WIRE_BLOCK2", "_NEXT_WIRE_QSA19", "_NEXT_WIRE_GDN2"')
+    anchor = "def observe_next_wire_block2(site, value):"
+    edit(path, anchor, """def observe_next_wire_qsa19(site, value):
+    packet = _NEXT_WIRE_PACKET
+    if packet is None:
+        return
+    if (site in _NEXT_WIRE_QSA19 or len(_NEXT_WIRE_QSA19) >= 12
+            or value.shape[0] < packet["real_rows"] or value[0].numel() > 8192
+            or value.element_size() > 8):
+        raise ValueError("unexpected Block 19 QSA capture descriptor")
+    first = packet["query_starts"][packet["next_wire_slot"]]
+    _NEXT_WIRE_QSA19[site] = value[first].detach().clone()
+
+
+""" + anchor)
+    anchor = '        with (root / f"next-wire-block19-rank-{rank}.json").open("x") as stream:\n            json.dump(dict(rank=rank, step=packet["step"], boundaries=boundaries), stream)'
+    edit(path, anchor, anchor + """
+        common = {"input", "raw-qkv", "effective-qkv", "selected", "main-query",
+                  "attention-result", "projection-input", "projection-output"}
+        if set(_NEXT_WIRE_QSA19) not in (common, common | {"query", "key", "value", "gate"}):
+            raise ValueError(f"incomplete Block 19 QSA stages: {sorted(_NEXT_WIRE_QSA19)}")
+        stages = {site: hashlib.sha256(value.cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+                  for site, value in _NEXT_WIRE_QSA19.items()}
+        with (root / f"next-wire-qsa19-rank-{rank}.json").open("x") as stream:
+            json.dump(dict(rank=rank, step=packet["step"], stages=stages), stream)
+""")
+    path = "target/qsa.py"
+    for anchor, calls in (
+        ('            observe_target_layer("qsa19.main-query", query)',
+         '            observe_next_wire_qsa19("selected", selected)\n'
+         '            observe_next_wire_qsa19("main-query", query)'),
+        ('                observe_target_layer("qsa19." + stage, value)',
+         '                observe_next_wire_qsa19(stage, value)'),
+    ):
+        indent = anchor[:len(anchor) - len(anchor.lstrip())]
+        edit(path, anchor, anchor + "\n" + indent +
+             "from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_qsa19\n" + calls)
 elif sys.argv[3:] == ["--trace-next-wire-block19"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "next-wire-block18-rank-", "next-wire-block19-rank-")
