@@ -4911,6 +4911,18 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-window-gdn-family"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    report = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or not report["qsa7_causal_receipts"]
+            or not report["stock_bracket_exact"] or report["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("GDN family trace requires a graded, frozen QSA7 causal panel")
+    marker = new / "observer/forced-mode/first-decode-panel-gdn-family.json"
+    with marker.open("x") as stream:
+        json.dump({key: report[key] for key in ("focal_logit_sha256", "score_window")}, stream)
+    records.append(marker)
 elif sys.argv[3:4] == ["--apply-grouped-window-qsa7-local"] and len(sys.argv) == 6:
     worker, reference = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

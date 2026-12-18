@@ -9,7 +9,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
     BLOCK3_DECODE_SITES, BLOCK4_DECODE_SITES, BLOCK10_DECODE_SITES, BLOCK10_HC_SITES,
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
     BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE, BLOCK23_24_DECODE_SITES, BLOCK24_RAW_SITE, TAIL_CARRY_DECODE_SITES, BLOCK31_DECODE_SITES, EARLY_GDN_PANEL_SITES, ATTN_HC0_PANEL_SITES, HC0_OPERAND_POSITIONS, EARLY_CARRY_PLE_PANEL_SITES,
-    QSA7_PANEL_SITES, QSA7_LOCAL_PANEL_SITES,
+    QSA7_PANEL_SITES, QSA7_LOCAL_PANEL_SITES, GDN_FAMILY_PANEL_SITES, LAYER2_CARRY_PANEL_SITES,
 )
 
 
@@ -154,6 +154,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     ple_operands = (root / "first-decode-panel-ple-operands").is_file()
     qsa7_panel = (root / "first-decode-panel-qsa7").is_file()
     qsa7_causal = (root / "first-decode-panel-qsa7-causal").is_file()
+    gdn_family_baseline = root / "first-decode-panel-gdn-family.json"
     if (root / "first-decode-panel-qsa7-local").is_file() and not qsa7_panel:
         raise ValueError("QSA7 local trace requires the parent observation panel")
     qsa7_sites = QSA7_PANEL_SITES
@@ -757,6 +758,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += EARLY_CARRY_PLE_PANEL_SITES
                         if qsa7_panel:
                             expected_sites += qsa7_sites
+                        if gdn_family_baseline.is_file():
+                            expected_sites += GDN_FAMILY_PANEL_SITES + LAYER2_CARRY_PANEL_SITES
                     for rank in (0, 1):
                         meta = read(root / f"{prefix}first-decode-panel-{phase}-position-{focal_position}-rank-{rank}.json")
                         if (meta["history_sha256"] != arm["history_sha256"] or meta["rank"] != rank
@@ -961,6 +964,18 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or observed["qsa7.out_effective"]["sha256"] != cell["reference_sha256"]):
                     raise ValueError("QSA7 causal receipt escaped the certified three-word intervention")
                 qsa7_causal_receipts[arm][rank] = report
+    if gdn_family_baseline.is_file():
+        expected = read(gdn_family_baseline)
+        if (not qsa7_causal or focal_hashes != expected["focal_logit_sha256"]
+                or window != {int(pos): cell for pos, cell in expected["score_window"].items()}):
+            raise ValueError("GDN family observation changed the frozen QSA7 causal panel")
+        for pos in score_positions:
+            if pos >= position:
+                window[pos]["different_gdn_family_boundaries"] = {
+                    rank: [site for site in LAYER2_CARRY_PANEL_SITES + GDN_FAMILY_PANEL_SITES
+                           if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
+                    for rank in ("0", "1")
+                }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts,
