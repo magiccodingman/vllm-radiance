@@ -39,14 +39,14 @@ def capture(root, layer, rank, arm, weight, *, with_frame=False):
             or digest(frame["weight"]) != digest(weight)):
         raise ValueError(f"Invalid private first-wave packet for layer {layer} {arm} rank {rank}")
     positions = range(49, 53)
-    site = "gdn" if layer == 2 else "gdn14"
+    site = "gdn" if layer == 2 else f"gdn{layer}"
     for slot, pos in enumerate(positions):
         row = read(root / f"{prefix}first-decode-panel-decoder-position-{pos}-rank-{rank}.json")
         if ((row["position"], row["rank"], row["index"], row["native_rows"]) != (pos, rank, slot, rows)
                 or any(digest(frame[key][slot]) != row["boundaries"][f"{site}.{tap}"]["sha256"]
                        for key, tap in (("input", "qkv"), ("output", "conv")))):
             raise ValueError(f"QKV or convolution capture lost position {pos} on rank {rank}")
-    state_file = "gdn-state" if layer == 2 else "gdn14-state"
+    state_file = "gdn-state" if layer == 2 else f"gdn{layer}-state"
     receipt = read(root / f"{prefix}first-decode-panel-{state_file}-position-49-rank-{rank}.json")
     state = receipt["layers"]["2"] if layer == 2 else receipt["state"]
     first, stop = state["history_window"]
