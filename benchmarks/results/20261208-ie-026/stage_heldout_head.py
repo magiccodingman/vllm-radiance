@@ -4485,6 +4485,34 @@ elif sys.argv[3:] == ["--trace-next-wire-mlp37"]:
             observe_next_wire_block2("shared", shared_output if shared_output is not None else fused_output[:, :0])
 
 """ + anchor)
+elif sys.argv[3:] == ["--trace-next-wire-vocabulary"]:
+    path = "gate/radiance_grouped_observer.py"
+    anchor = '    marker = directory / "target-verifier-successor-final-trace"'
+    edit(path, anchor, """    packet = _NEXT_WIRE_PACKET
+    if packet is not None:
+        import torch
+
+        rank, step, slot = (packet[key] for key in ("rank", "step", "next_wire_slot"))
+        rows = packet["real_rows"]
+        start = packet["logit_offsets"][slot]
+        if (rows, start, step) not in ((4, 0, 6), (8, 4, 9)):
+            raise ValueError("position-56 vocabulary placement changed")
+        if (hidden.shape != (rows, 2048) or logits.shape != (rows, 124160)
+                or weight.shape != (124160, 2048)
+                or any(t.dtype != torch.bfloat16 for t in (hidden, logits, weight))):
+            raise ValueError("position-56 vocabulary descriptor changed")
+        evidence = {
+            "hidden": hidden[start:start + 1].detach().cpu().contiguous(),
+            "local": logits[start:start + 1].detach().cpu().contiguous(),
+        }
+        digest = hashlib.sha256()
+        for chunk in weight.detach().split(1024):
+            digest.update(chunk.cpu().contiguous().view(torch.uint8).numpy())
+        evidence["weight_sha256"] = digest.hexdigest()
+        with open(directory / f"next-wire-vocabulary-rank-{rank}.pt",
+                  "xb", opener=_open_private_capture) as stream:
+            torch.save(evidence, stream)
+""" + anchor)
 elif sys.argv[3:] == ["--trace-next-wire-gdn38"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "_NEXT_WIRE_GDN37 = {}\n", "_NEXT_WIRE_GDN37 = {}\n_NEXT_WIRE_GDN38 = {}\n")
