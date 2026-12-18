@@ -394,18 +394,23 @@ TAIL_RESIDUAL_GROUPED_SITES = tuple(
 )
 
 
-BLOCK38_RESIDUAL_SITES = (
-    *(f"layer38.attn_hc_{site}" for site in (
-        "residual_in", "block_in", "injection_in", "residual_out", "norm",
-        "down", "injection_out", "silu", "up", "mixed",
-    )),
-    *(f"gdn38.{site}" for site in ("qkv", "a", "b", "conv", "recurrent", "z", "normalized",
-                                   "out_local", "out_reduced")),
-    *(f"layer38.mlp_hc_{site}" for site in (
-        "residual_in", "block_in", "injection_in", "residual_out", "norm",
-        "down", "injection_out", "silu", "up", "mixed",
-    )),
-)
+def gdn_residual_sites(layer):
+    return (
+        *(f"layer{layer}.attn_hc_{site}" for site in (
+            "residual_in", "block_in", "injection_in", "residual_out", "norm",
+            "down", "injection_out", "silu", "up", "mixed",
+        )),
+        *(f"gdn{layer}.{site}" for site in ("qkv", "a", "b", "conv", "recurrent", "z", "normalized",
+                                       "out_local", "out_reduced")),
+        *(f"layer{layer}.mlp_hc_{site}" for site in (
+            "residual_in", "block_in", "injection_in", "residual_out", "norm",
+            "down", "injection_out", "silu", "up", "mixed",
+        )),
+    )
+
+
+BLOCK38_RESIDUAL_SITES = gdn_residual_sites(38)
+BLOCK36_SUCCESSOR_SITES = ("gdn36.qkvz_raw", *gdn_residual_sites(36))
 
 
 ATTN_HC39_GROUPED_SITES = tuple(
@@ -609,6 +614,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += TAIL_RESIDUAL_GROUPED_SITES
         if (root / "first-decode-panel-block38-residual.json").is_file():
             sites += BLOCK38_RESIDUAL_SITES
+        if (root / "first-decode-panel-block36-successor.json").is_file():
+            sites += BLOCK36_SUCCESSOR_SITES
         if (root / "first-decode-panel-block21-successor-operators.json").is_file():
             sites += block21_successor_sites()
         if (root / "shared21-gate-up-causal-baseline.json").is_file():
@@ -1334,6 +1341,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
             (35, 50): "first-decode-panel-qsa35-operators.json",
             (39, 50): "first-decode-panel-block39-operators.json",
             (38, 50): "first-decode-panel-block38-residual.json",
+            (36, 51): "first-decode-panel-block36-successor.json",
         }[layer, position]
         if not (root / marker).is_file():
             return
@@ -1378,6 +1386,8 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
         layers += (28,)
     if (root / "first-decode-panel-gdn30-operators.json").is_file():
         layers += (30,)
+    if (root / "first-decode-panel-block36-successor.json").is_file():
+        layers += (36,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     if scope is None or scope[2] != 49 or name is None:
         return
