@@ -467,3 +467,18 @@ endpoint passed restored streaming and the lease was free.
 - [Block 16 output intervention](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block16-causal.json)
 - [Block 17 packed projection with identical inputs](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block17-after-block16-qkvz-certificate.json)
 - [Block 17 output projection with identical inputs](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block17-after-block16-out-certificate.json)
+
+### A12 held-out peer replay, Block 19
+
+With the five prior interventions and frozen controls reproduced, Block 19
+is the first unequal block exit. Its selector, main query, attention output
+before projection, and projection input agreed on both ranks. The independent
+checkpoint certificate covers 4,608 QKV and 2,048 output words per rank.
+The raw QKV differed at three K/V coordinates across the ranks. Rank 1's
+local output projection differed only at coordinate 793, where solo matched
+the reference. Coordinate 469 was off reference in both modes and must
+remain unchanged in a one-word causal test. Rank 0's local output matched
+the independent reference throughout. The experimental endpoint restarted
+and passed a streaming smoke test. The offline certificate reused the
+original captures with a 160 KiB byte cap for Block 19's larger multi-frame
+bundle and retained the private-file and operand identity gates.

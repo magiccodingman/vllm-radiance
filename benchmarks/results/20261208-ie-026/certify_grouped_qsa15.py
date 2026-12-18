@@ -41,7 +41,7 @@ def certify(run, trace, checkpoint, *, output=False, payload_dir=None, layer=15)
         packed = {}
         for placement, prefix in (("solo", "solo-"), ("grouped", "")):
             path = root / f"{prefix}first-decode-hc10-rank-{rank}.pt"
-            frame = torch.load(BytesIO(private_bytes(path, 128 * 1024)), weights_only=True)[kind]
+            frame = torch.load(BytesIO(private_bytes(path, (160 if layer == 19 else 128) * 1024)), weights_only=True)[kind]
             scope = trace[f"block{layer}_boundaries"][placement][str(rank)]
             if (frame["input"].shape != (2048,) or frame["output"].shape != (weight.shape[0],)
                     or frame["input"].dtype != torch.bfloat16 or frame["output"].dtype != torch.bfloat16
