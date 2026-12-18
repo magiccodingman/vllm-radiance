@@ -4138,6 +4138,35 @@ def observe_next_wire_gdn2_state(layer, metadata, conv, recurrent):
     edit(path, anchor, '        observe_next_wire_gdn2(self, "post_conv", qkv=mixed_qkv_spec)\n' + anchor)
     anchor = '        elif not prefill_in_place:\n            core_attn_out[:num_actual_tokens] = core_attn_out_non_spec.squeeze(0)'
     edit(path, anchor, anchor + '\n        observe_next_wire_gdn2(self, "core_output", recurrent=core_attn_out[:num_actual_tokens])')
+elif sys.argv[3:] == ["--trace-next-wire-gdn14"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "_NEXT_WIRE_GDN2 = {}\n", "_NEXT_WIRE_GDN2 = {}\n_NEXT_WIRE_GDN14 = {}\n")
+    edit(path, '"_NEXT_WIRE_GDN2", "_SUCCESSOR_QKVZ_FRAME"',
+         '"_NEXT_WIRE_GDN2", "_NEXT_WIRE_GDN14", "_SUCCESSOR_QKVZ_FRAME"')
+    observer = (new / path).read_text()
+    start = observer.index("def observe_next_wire_gdn2(")
+    end = observer.index("def observe_next_wire_block2(", start)
+    native_hooks = observer[start:end]
+    # Reuse the proven native capture contract with independent state storage.
+    extra_hooks = native_hooks.replace("gdn2", "gdn14").replace("GDN2", "GDN14")
+    extra_hooks = extra_hooks.replace(".layers.2.linear_attn", ".layers.14.linear_attn")
+    edit(path, native_hooks, native_hooks + extra_hooks)
+    observer = (new / path).read_text()
+    start = observer.index("        trace = _NEXT_WIRE_GDN2\n")
+    end = observer.index("conv_index=conv_index, recurrent_index=recurrent_index, stages=data), stream)", start)
+    end = observer.index("\n", end) + 1
+    drain = observer[start:end]
+    edit(path, drain, drain + drain.replace("GDN2", "GDN14").replace("gdn2", "gdn14"))
+
+    path = "target/qwen_gdn_linear_attn.py"
+    source = (new / path).read_text()
+    for line in source.splitlines():
+        if line.lstrip().startswith(("observe_next_wire_gdn2(", "observe_next_wire_gdn2_state(")):
+            extra = line.replace("gdn2", "gdn14")
+            names = "observe_next_wire_gdn14_state" if "_state(" in extra else "observe_next_wire_gdn14"
+            indent = line[:len(line) - len(line.lstrip())]
+            edit(path, line + "\n", line + "\n" + indent +
+                 "from vllm.v1.worker.gpu.radiance_grouped_observer import " + names + "\n" + extra + "\n")
 elif sys.argv[3:] == ["--trace-next-wire-block14"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "next-wire-block2-rank-", "next-wire-block14-rank-")
