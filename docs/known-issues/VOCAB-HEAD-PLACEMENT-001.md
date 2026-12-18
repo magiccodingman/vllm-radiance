@@ -556,3 +556,17 @@ at 1945. Rank 1's normalized operands match and grouped stock differs
 at 466. Preserve both reference contracts and distinguish a QKVZ
 intervention from an output intervention. Frozen raw-logit controls,
 endpoint streaming and lease release passed.
+
+The authenticated stock-solo QKVZ-only intervention changed three grouped
+rank-0 words and one grouped rank-1 word. It made the measured GDN
+convolution, recurrence, and normalized projection operands exact across
+placements. The newly matched output projection still differs at rank 0
+coordinates 1263 and 1758 and rank 1 coordinate 466. Both solo projections
+match their independently rounded checkpoint references. The previous
+rank-0 coordinate 1945 belongs to the earlier, unequal-input comparison.
+The QKVZ-only run showed divergence in the Block 22 returned output where
+the earlier run showed matching returned output but unequal residual.
+An equal downstream hash in the earlier run did not prove local correctness.
+Frozen peer controls and restored streaming passed. See
+[a12-heldout-peer-grouped-gdn22-causal.json](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-gdn22-causal.json)
+and the [matched output certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block22-post-qkvz-out-certificate.json).
