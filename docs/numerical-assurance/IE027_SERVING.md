@@ -239,3 +239,24 @@ TPS and C2 median aggregate was 147.41 TPS across three 2048+128 waves.
 C2 first measured median TTFT was 2.745 s versus 0.479 and 0.483 s.
 These waves used completions without tools. Launch variance prevents
 attributing the speed change to parameter validation. Keep it experimental.
+
+### Multi-block device prefix resume
+
+Run `ie027-resume-RaMcXQlo` used the ordered reference without the
+parameter experiment. Set QWEN4_CONTEXT=16384, QWEN4_PREFILL_BUDGET=6144
+and QWEN4_KV_CACHE_BYTES=1073741824 in the verified environment.
+The engine logged a 2176-token least common multiple. Keep iteration
+histogram boundaries at 4351 and 6144. With the server idle, run
+
+```bash
+python3 benchmarks/bin/check_gdn_prefix_resume_live.py \
+  --base-url http://127.0.0.1:18746/v1 --model qwen4-amd-mxfp4-smoke \
+  --cache-block-tokens 2176 --prefill-budget 6144 \
+  --output "$RUN_ROOT/gdn-prefix-resume.json"
+```
+
+[All three cases](../../benchmarks/results/20261218-ie027/gdn-prefix-resume.json)
+reused 4352 tokens of 8715 after a 4353-token primer and completed
+the suffix in one multi-block step. All 32 output IDs, text and length
+termination matched each cold control. This does not qualify host KV
+restoration, concurrent resume or full 16K capacity.
