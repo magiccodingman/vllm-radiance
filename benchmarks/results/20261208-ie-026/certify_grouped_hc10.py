@@ -81,16 +81,18 @@ def certify(run, trace, model, down_payload=None):
                 projections=result, restored_stream=trace["restored_stream"])
 
 
-def certify_block0_window(run, trace, model, payload_dir=None):
+def certify_block0_window(run, trace, model, payload_dir=None, *, branch="attn"):
     """Classify packed-down and up arithmetic on matched native position pairs."""
     from qwen_r9700_lab.dense_bf16_certificate import certified_tiles
 
     if trace["run"] != run.name or not trace["stock_bracket_exact"] or not trace["restored_stream"]["done"]:
         raise ValueError("Block 0 operand capture is not the verified live run")
+    if branch not in ("attn", "mlp"):
+        raise ValueError("Unknown Block 0 HyperConnection branch")
     root = run / "observer/forced-mode"
-    packed, _ = load_weight(model, layer=0, branch="attn")
+    packed, _ = load_weight(model, layer=0, branch=branch)
     index = read(model / "model.safetensors.index.json")["weight_map"]
-    key = "model.language_model.layers.0.attn_hyper_connection.input_mix_weight_up.weight"
+    key = f"model.language_model.layers.0.{branch}_hyper_connection.input_mix_weight_up.weight"
     with safe_open(model / index[key], framework="pt", device="cpu") as source:
         weight_up = source.get_tensor(key)
     if packed.shape != (272, 8192) or weight_up.shape != (8192, 256):
@@ -104,21 +106,34 @@ def certify_block0_window(run, trace, model, payload_dir=None):
             frames = {}
             for arm, prefix in (("solo", "solo-"), ("grouped", "")):
                 filename = root / f"{prefix}first-decode-panel-hc0-operands-position-{pos}-rank-{rank}.pt"
-                frames[arm] = torch.load(BytesIO(private_bytes(filename, 64 * 1024)), weights_only=True)
+                frames[arm] = torch.load(BytesIO(private_bytes(filename, 96 * 1024)), weights_only=True)
             ranks[rank] = {}
             for kind, weight in weights.items():
                 inputs, outputs, exact = {}, {}, {}
                 site_in, site_out = ("hc_norm", "hc_packed") if kind == "down" else ("hc_silu", "hc_up")
                 for arm, bundle in frames.items():
-                    frame = bundle[kind]
-                    fingerprints = trace["hc0_operand_fingerprints"][str(pos)][arm][rank]
+                    if branch == "attn":
+                        frame = bundle[kind]
+                        fingerprints = trace["hc0_operand_fingerprints"][str(pos)][arm][rank]
+                        input_tap, output_tap = (f"successor.layer0.{site}" for site in (site_in, site_out))
+                    else:
+                        frame = bundle[f"mlp-{kind}"]
+                        prefix = "" if arm == "grouped" else "solo-"
+                        decoder = read(root / f"{prefix}first-decode-panel-decoder-position-{pos}-rank-{rank}.json")
+                        if (decoder["position"], decoder["rank"], decoder["native_rows"], decoder["index"]) != (
+                            pos, int(rank), 8 if arm == "grouped" else 4, (pos - 49) % 4,
+                        ):
+                            raise ValueError("Block 0 MLP operand capture lost the native focal row")
+                        fingerprints = decoder["boundaries"]
+                        taps = ("norm", "packed") if kind == "down" else ("silu", "up")
+                        input_tap, output_tap = (f"successor.layer0.mlp.{site}" for site in taps)
                     inputs[arm], outputs[arm] = frame["input"], frame["output"]
                     if (frame["weight_sha256"] != weight_hashes[kind]
                             or inputs[arm].shape != (weight.shape[1],)
                             or outputs[arm].shape != (weight.shape[0],)
                             or any(t.dtype != torch.bfloat16 for t in (weight, inputs[arm], outputs[arm]))
-                            or digest(inputs[arm]) != fingerprints[f"successor.layer0.{site_in}"]["sha256"]
-                            or digest(outputs[arm]) != fingerprints[f"successor.layer0.{site_out}"]["sha256"]):
+                            or digest(inputs[arm]) != fingerprints[input_tap]["sha256"]
+                            or digest(outputs[arm]) != fingerprints[output_tap]["sha256"]):
                         raise ValueError("Block 0 retained operand lost checkpoint or live identity")
                     if arm == "grouped" and not differing(inputs["solo"], inputs[arm]):
                         exact[arm] = exact["solo"]
@@ -141,7 +156,7 @@ def certify_block0_window(run, trace, model, payload_dir=None):
                     reference_placement_indices=indices(exact["solo"], exact["grouped"]),
                     stock_vs_reference_indices={arm: indices(outputs[arm], exact[arm]) for arm in outputs},
                 )
-                if payload_dir is not None and pos == 53 and kind == "down":
+                if payload_dir is not None and pos == 53 and kind == "down" and branch == "attn":
                     for label, tensor in (("stock-solo", outputs["solo"]), ("exact", exact["solo"])):
                         target = payload_dir / f"hc0-down-{label}-position-{pos}-rank-{rank}.bf16"
                         fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)

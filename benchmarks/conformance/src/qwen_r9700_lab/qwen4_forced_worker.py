@@ -546,6 +546,9 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
         sites += EARLY_GDN_PANEL_SITES
         if (root / "first-decode-panel-hc0").is_file():
             sites += ATTN_HC0_PANEL_SITES
+        if (root / "first-decode-panel-mlp-hc0-operands").is_file():
+            sites += tuple(f"successor.layer0.mlp.{part}" for part in
+                           ("pre_combine", "norm", "packed", "down", "silu", "up"))
         if (root / "first-decode-panel-early-carry-ple").is_file():
             sites += EARLY_CARRY_PLE_PANEL_SITES
         if (root / "first-decode-panel-qsa7").is_file():
@@ -728,7 +731,10 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
         import os
 
         for pos, (_, projections) in operand_frames.items():
-            if projections.keys() != {"down", "up"}:
+            expected = {"down", "up"}
+            if (root / "first-decode-panel-mlp-hc0-operands").is_file():
+                expected.update(("mlp-down", "mlp-up"))
+            if projections.keys() != expected:
                 raise DiagnosticError("Block 0 HyperConnection operand capture is incomplete")
             path = root / f"first-decode-panel-hc0-operands-position-{pos}-rank-{rank}.pt"
             fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
@@ -1916,8 +1922,11 @@ def capture_panel_hc0_projection(part, inputs, weight, output):
     import hashlib
     import torch
 
-    width, frames, _ = _hc0_panel_operands
-    in_width, out_width = {"down": (8192, 272), "up": (256, 8192)}[part]
+    width, frames, root = _hc0_panel_operands
+    if part.startswith("mlp-") and not (root / "first-decode-panel-mlp-hc0-operands").is_file():
+        return
+    operation = part.removeprefix("mlp-")
+    in_width, out_width = {"down": (8192, 272), "up": (256, 8192)}[operation]
     if (inputs.shape != (width, in_width) or output.shape != (width, out_width)
             or weight.shape != (out_width, in_width)
             or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, output))):
