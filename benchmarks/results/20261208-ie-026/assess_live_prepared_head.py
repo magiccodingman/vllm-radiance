@@ -78,25 +78,57 @@ def assess(roots, frozen):
                if a["sha256"] != b["sha256"]]
         for mode in roots
     }
-    return dict(history_sha256=frozen["mtp"]["history_sha256"], compared=len(left),
-                **compared["mtp"], against_zero_draft=compared,
+    primary = "mtp" if "mtp" in compared else "dflash"
+    return dict(history_sha256=frozen[primary]["history_sha256"], compared=len(left),
+                **compared[primary], against_zero_draft=compared,
                 different_from_native_stock=stock_differences, prepared=lifecycle, raw_logits=logits)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("zero_draft", type=Path)
-    parser.add_argument("three_drafts", type=Path)
-    parser.add_argument("--dflash", type=Path, help="Optional prepared-head DFlash2 run")
+    parser.add_argument("three_drafts", type=Path, nargs="?")
+    parser.add_argument("--dflash", type=Path, help="Prepared-head DFlash2 run")
+    parser.add_argument("--heldout-reference", type=Path, help="Use repeated in-session stock controls")
     args = parser.parse_args()
-    root = Path(__file__).resolve().parent
-    arms = {"mtp0": args.zero_draft, "mtp": args.three_drafts}
+    arms = {"mtp0": args.zero_draft}
+    if args.three_drafts is not None:
+        arms["mtp"] = args.three_drafts
     if args.dflash is not None:
         arms["dflash"] = args.dflash
-    frozen = {
-        mode: read_json(root / f"a12-forced-stock-{'mtp0' if mode == 'mtp0' else 'mode'}-capture.json")
-        ["arms"][mode]["capture"] for mode in arms
-    }
+    if len(arms) < 2:
+        parser.error("provide at least one speculative arm")
+    root = Path(__file__).resolve().parent
+    if args.heldout_reference:
+        oracle = read_json(args.heldout_reference)
+        frozen = {}
+        for mode, run in arms.items():
+            bracket = read_json(run / "observer/forced-mode/stock-bracket.json")
+            before, after = bracket["before"], bracket["after"]
+            if before != after or before["history_sha256"] != oracle["history_sha256"]:
+                raise ValueError(f"{mode} changed its held-out stock history")
+            frozen[mode] = before
+        stock_control = oracle["raw_control"]
+        if {k: v for k, v in frozen["mtp0"].items() if k != "mode"} != {
+            k: v for k, v in stock_control.items() if k != "mode"
+        }:
+            raise ValueError("Zero-draft MTP did not reproduce the independently captured serial stock scores")
+    else:
+        frozen = {
+            mode: read_json(root / f"a12-forced-stock-{'mtp0' if mode == 'mtp0' else 'mode'}-capture.json")
+            ["arms"][mode]["capture"] for mode in arms
+        }
     if len({report["history_sha256"] for report in frozen.values()}) != 1:
         raise ValueError("Frozen controls do not share a forced history")
-    print(json.dumps(assess(arms, frozen), indent=2))
+    output = assess(arms, frozen)
+    if args.heldout_reference:
+        output["stock_brackets_repeated"] = True
+        output["serial_stock_matches_independent_capture"] = True
+        output["holdout_position"] = oracle["position"]
+        serial = frozen["mtp0"]["rows"]
+        output["stock_cross_mode_differences"] = {
+            mode: [a["position"] for a, b in zip(serial, report["rows"], strict=True)
+                   if a["position"] == b["position"] and a["sha256"] != b["sha256"]]
+            for mode, report in frozen.items() if mode != "mtp0"
+        }
+    print(json.dumps(output, indent=2))
