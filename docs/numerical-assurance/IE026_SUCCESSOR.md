@@ -5928,3 +5928,34 @@ rank weights for all three descriptors. Peers were synthetic.
 Streaming restoration and lease release passed.
 
 [Isolated GDN geometry and negative controls](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn-geometry-screen.json)
+
+### Transfer to an independent zero-draft prefill
+
+A fresh Python arithmetic history with a frozen C# peer tested the
+projection method outside speculative verification. At the measured
+M32 solo and M66 mixed prefill geometry, both paired placements first
+differed at Block 0 even though the target used no drafts. This fixes
+the scope of the diagnosis: speculative verification is unnecessary
+to trigger this geometry-dependent discrepancy.
+
+The final guarded projection window and vocabulary replay made all
+four placements exact against the independent vocabulary reference
+on both ranks. All 320 upstream projection receipts reproduced. The
+observer-off control and the peer's wire response stayed exact.
+Tokens, text, finish reason and logprobs matched between solo and
+each paired placement. Endpoint streaming and lease release passed.
+
+- [Unmodified zero-draft witness](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2.json)
+- [Live full-logit and wire receipt](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-head-causal.json)
+- [Measured replay cost and narrower optimizations](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md)
+
+This transfers the method to a second history and another execution
+mode under the declared descriptors. The isolated Block 29/38
+matrix covers additional geometries and negative controls with
+synthetic peers. Together these results establish causal and numerical
+evidence for the tested cells. They leave open an efficient correction
+that applies to unrelated requests, sustained concurrent serving,
+long-context cache restoration, and sampled distribution parity.
+The matched-history stock mode comparison separately tests whether
+raw target scores differ before sampling when its input tokens are held
+fixed.
