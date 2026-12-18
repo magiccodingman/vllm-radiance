@@ -5906,3 +5906,14 @@ The live replay still needs to demonstrate exact gathered logits and
 unchanged peer rows.
 
 [Independent vocabulary reference](../../benchmarks/results/20261208-ie-026/a12-next-wire-vocabulary-reference.json)
+
+The live paired vocabulary replay matched the independent CPU
+reference for both shards and preserved every non-focal local logit
+row. The focal raw logits and wire record now agree exactly across
+solo and mixed execution. Frozen geometry, earlier exits and
+substitutions, the peer wire, and observer-off controls reproduced.
+Both trials restored streaming and released the lease. This closes
+the cumulative causal chain for the position-56 witness. Held-out
+and broader integrated qualification remain open.
+
+[Live vocabulary replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-vocabulary-causal.json)
