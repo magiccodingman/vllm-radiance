@@ -5874,3 +5874,14 @@ earlier exits reproduced. Both arms restored streaming and released
 the lease.
 
 [Certified Block 37 shared gate-up replay](../../benchmarks/results/20261208-ie-026/a12-next-wire-shared37-causal.json)
+
+The Block 38 trace reproduced all frozen Block 37 controls.
+Both ranks differ in packed QKV, yet both recurrent outputs agree.
+Only rank 0 differs in packed Z, the gated-normalization input, the
+normalized row, and the pre-reduction output. The attention return
+differs on both ranks and propagates into the MLP. This selects
+the rank 0 Z section for a checkpoint-backed causal replay before
+touching the QKV or MLP paths. Both runs restored streaming and
+released the lease.
+
+[Paired Block 38 trace receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn38-paired.json)
