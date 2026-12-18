@@ -33,3 +33,25 @@ Initial ai-deploy image ID
 `sha256:bc04b1d0947b9bb6ef72669a1e45245ae98dc6725fddbe7db446f979a23447da`.
 The installer and four CPU fixtures passed against the base. Actual graph
 dispatch, correctness and serving performance await live comparison.
+
+## First live DFlash2 comparison
+
+Run `ie027-wire-LOtIHOdk` at 2e5cbb71 on the image above used the
+R52 grouped profile without mounted code, 8192 context, two sequences,
+4096 prefill budget, 1 GiB KV per rank, TP2, FP8 DFlash2 width three.
+[Wire evidence](../../benchmarks/results/20261218-ie027/dflash-first.json)
+retains wire hashes, comparison counts and speculation/preemption deltas.
+Three independent responses per shape yield nine cross comparisons.
+The 2164-token focal request ran alone and alongside a 128-token peer.
+
+| QSA ordering | Solo exact top scores | Grouped exact focal scores | Solo vs grouped exact tokens/text/finish | Solo vs grouped exact top scores |
+|---|---:|---:|---:|---:|
+| Stock | 0/3 | 0/3 | 9/9 | 0/9 |
+| Ordered | 3/3 | 1/3 | 9/9 | 0/9 |
+
+One warmup and one measured 2048-input, 128-output wave per concurrency
+gave C1 decode 155.34 vs 105.83 TPS and C2 aggregate including prefill
+145.73 vs 114.99 TPS, stock then ordered. Both accepted 96/99 drafts
+at C1. C2 reached two active requests. Separate launches and a single
+wave per cell leave the timing cause unresolved. The 15506 MB per GPU
+reading in each arm is a post-wave snapshot, not a peak. No release claim.
