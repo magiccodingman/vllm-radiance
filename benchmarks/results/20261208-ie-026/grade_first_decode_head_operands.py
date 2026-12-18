@@ -81,12 +81,16 @@ def capture_grouped(run, baseline_run, current, baseline, checkpoint, out, *, ta
     position = str(focal_position if target_position is None else target_position)
     final_prefill = int(position) == focal_position - 1
     successor = int(position) == focal_position + 1
-    panel_capture = final_prefill or successor
+    second_successor = int(position) == focal_position + 2
+    panel_capture = final_prefill or successor or second_successor
     if int(position) != focal_position and not panel_capture:
         raise ValueError("Vocabulary capture is scoped to the focal score and adjacent held-out positions")
     if successor and (len(current["gdn38_receipts"]) != 4
                       or current["gdn38_receipts"] != baseline["gdn38_receipts"]):
         raise ValueError("Successor vocabulary capture changed the Block 38 replay")
+    if second_successor and (len(current["qsa39_successor_receipts"]) != 4
+                             or current["qsa39_successor_receipts"] != baseline["qsa39_successor_receipts"]):
+        raise ValueError("Position 51 head capture changed the Block 39 replay")
     if panel_capture and (current["score_window"] != baseline["score_window"]
                           or current["hc0_causal_receipts"] != baseline["hc0_causal_receipts"]):
         raise ValueError("Vocabulary capture changed the complete frozen score window")
@@ -110,7 +114,7 @@ def capture_grouped(run, baseline_run, current, baseline, checkpoint, out, *, ta
                 receipt = read(root / receipt_name)
                 if (receipt != read(previous / receipt_name)
                         or (receipt["rank"], receipt["native_rows"], receipt["index"], str(receipt["position"]))
-                        != (rank, rows, int(successor), position)):
+                        != (rank, rows, 2 if second_successor else int(successor), position)):
                     raise ValueError("Vocabulary capture changed the frozen rank and physical row")
                 blob = private_bytes(root / f"{prefix}first-decode-operands-rank-{rank}.pt", 512 * 1024)
                 frame = torch.load(BytesIO(blob), weights_only=True, map_location="cpu")

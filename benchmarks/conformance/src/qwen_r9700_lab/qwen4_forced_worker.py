@@ -756,7 +756,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             )
         prefill_head = position == len(history.prefix) - 1 and (root / "first-decode-panel-prefill-head").is_file()
         successor_head = position == len(history.prefix) + 1 and (root / "first-decode-panel-successor-head").is_file()
-        if phase == "head" and (prefill_head or successor_head):
+        second_head = position == len(history.prefix) + 2 and (root / "first-decode-panel-head51").is_file()
+        if phase == "head" and (prefill_head or successor_head or second_head):
             import os
 
             hidden = frames["head.input"][ordinal:ordinal + 1].cpu().contiguous()

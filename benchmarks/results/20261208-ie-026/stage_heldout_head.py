@@ -5414,6 +5414,18 @@ elif sys.argv[3:4] == ["--apply-grouped-window-successor-head"] and len(sys.argv
 
         logits = intervene_successor_head(lm_head.weight, hidden_states, logits)
 """)
+elif sys.argv[3:4] == ["--capture-grouped-window-head51"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or not baseline["stock_bracket_exact"]
+            or baseline["peer_full_logit_rows_exact"] != 16 or len(baseline["qsa39_successor_receipts"]) != 4
+            or any(sites != ["head.local"]
+                   for sites in baseline["score_window"]["51"]["different_boundaries"].values())):
+        raise ValueError("Position 51 head capture requires a graded vocabulary-only difference")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    marker = new / "observer/forced-mode/first-decode-panel-head51"
+    marker.touch(exist_ok=False)
+    records.append(marker)
 elif sys.argv[3:4] == ["--capture-grouped-window-successor-head"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     baseline = json.loads(grade.read_bytes())
