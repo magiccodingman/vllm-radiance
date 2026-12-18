@@ -487,6 +487,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += ("gdn25.qkvz_raw",)
         if (root / "first-decode-panel-qsa27-gdn21.json").is_file():
             sites += QSA27_GDN21_TRACE_SITES
+        if (root / "later-projections-causal-baseline.json").is_file():
+            sites += ("qsa27.effective_qkv_causal", "qsa27.effective_out_causal", "gdn21.effective_qkvz_causal")
         if (root / "successor-projections-causal-baseline.json").is_file():
             sites += ("qsa19.effective_qkv_causal", "qsa19.effective_out_causal", "gdn25.effective_qkvz_causal")
         if (root / "gdn17-out-pos51-baseline.json").is_file():
@@ -973,6 +975,9 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "qsa19-out": ("qsa19-out-next-causal", 0, 51),
         "gdn25-rank0": ("gdn25-packed-rank0-causal", 0, 50),
         "gdn25-rank1": ("gdn25-packed-rank1-causal", 1, 50),
+        "qsa27-packed": ("qsa27-packed-next-causal", 1, 50),
+        "qsa27-out": ("qsa27-out-next-causal", 0, 50),
+        "gdn21-packed": ("gdn21-packed-next-causal", 0, 51),
         "shared5": ("shared5-gate-up-causal", 1, 52),
         "gdn17-out-rank0": ("gdn17-out-pos51-rank0", 0, 51),
         "gdn17-out-rank1": ("gdn17-out-pos51-rank1", 1, 51),
@@ -994,8 +999,8 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
     rank = dist.get_rank()
     if rank != target_rank:
         return output
-    output_width = {"qsa15": 4608, "qsa23-packed": 4608, "qsa19-packed": 4608, "shared5": 512,
-                    "gdn25-rank0": 6144, "gdn25-rank1": 6144}.get(layer, 2048)
+    output_width = {"qsa15": 4608, "qsa23-packed": 4608, "qsa19-packed": 4608, "qsa27-packed": 4608, "shared5": 512,
+                    "gdn25-rank0": 6144, "gdn25-rank1": 6144, "gdn21-packed": 6144}.get(layer, 2048)
     if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
             or inputs.shape != (width, 2048) or output.shape != (width, output_width)
             or weight.shape != (output_width, 2048)

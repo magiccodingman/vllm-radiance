@@ -827,6 +827,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += ("gdn25.qkvz_raw",)
                         if (root / "first-decode-panel-qsa27-gdn21.json").is_file():
                             expected_sites += QSA27_GDN21_TRACE_SITES
+                        if (root / "later-projections-causal-baseline.json").is_file():
+                            expected_sites += ("qsa27.effective_qkv_causal", "qsa27.effective_out_causal",
+                                               "gdn21.effective_qkvz_causal")
                         if (root / "successor-projections-causal-baseline.json").is_file():
                             expected_sites += ("qsa19.effective_qkv_causal", "qsa19.effective_out_causal",
                                                "gdn25.effective_qkvz_causal")
@@ -1387,15 +1390,17 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     raise ValueError("Successor projection escaped its authenticated row")
                 successor_projection_receipts[f"{marker}:{arm}"] = receipt
     gdn6_recurrence = root / "first-decode-panel-gdn6-recurrence.json"
+    later_causal = root / "later-projections-causal-baseline.json"
     if gdn6_recurrence.is_file() and (
-        focal_hashes != read(gdn6_recurrence) or len(successor_projection_receipts) != 8
+        (not later_causal.is_file() and focal_hashes != read(gdn6_recurrence))
+        or len(successor_projection_receipts) != 8
         or not all((root / f"{prefix}first-decode-panel-gdn6-recurrence-position-49-rank-{rank}.pt").is_file()
                    for prefix in ("solo-", "") for rank in (0, 1))
     ):
         raise ValueError("Recurrent capture changed the verified wire or omitted a native packet")
     later_projections = root / "first-decode-panel-qsa27-gdn21.json"
     if later_projections.is_file():
-        if not gdn6_recurrence.is_file() or focal_hashes != read(later_projections):
+        if not gdn6_recurrence.is_file() or (not later_causal.is_file() and focal_hashes != read(later_projections)):
             raise ValueError("Block 21 and 27 projection capture changed the guarded logits")
         for pos in (50, 51):
             window[pos]["different_later_projection_boundaries"] = {
@@ -1403,6 +1408,26 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
                 for rank in ("0", "1")
             }
+    later_receipts = {}
+    if later_causal.is_file():
+        if not later_projections.is_file() or not frozen_logits(focal_hashes, read(later_causal)):
+            raise ValueError("Later projections changed the earlier frozen rows")
+        for marker, pos, rank, stock_site, effective_site in (
+            ("qsa27-packed-next-causal", 50, 1, "qsa27.raw-qkv", "qsa27.effective_qkv_causal"),
+            ("qsa27-out-next-causal", 50, 0, "qsa27.out_local", "qsa27.effective_out_causal"),
+            ("gdn21-packed-next-causal", 51, 0, "gdn21.qkvz_raw", "gdn21.effective_qkvz_causal"),
+        ):
+            cell = read(root / f"{marker}-certificate.json")
+            for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+                receipt = read(root / f"{prefix}first-decode-panel-{marker}-position-{pos}-rank-{rank}.json")
+                sites = panel[arm][pos][str(rank)]
+                reference = cell["payload"]["reference_sha256"]
+                if (receipt != dict(position=pos, rank=rank, rows=width, index=pos - 49, unchanged_rows=True,
+                                    coordinates=cell["stock_vs_reference_indices"][arm], effective_sha256=reference)
+                        or sites[stock_site]["sha256"] != cell["payload"]["stock_sha256"][arm]
+                        or sites[effective_site]["sha256"] != reference):
+                    raise ValueError("Later projection escaped its authenticated row")
+                later_receipts[f"{marker}:{arm}"] = receipt
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1415,7 +1440,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 successor_operands_frozen=successor_operands.is_file() and not successor_causal.is_file(),
                 successor_projection_receipts=successor_projection_receipts,
                 gdn6_recurrence_frozen=gdn6_recurrence.is_file(),
-                later_projections_frozen=later_projections.is_file(),
+                later_projections_frozen=later_projections.is_file() and not later_causal.is_file(),
+                later_projection_receipts=later_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
