@@ -136,3 +136,21 @@ history. Exactness on another prompt and unrestricted concurrent
 serving remain open.
 
 [Corrected three-mode live receipt](../../benchmarks/results/20261208-ie-026/a12-live-prepared-head-three-mode.json)
+
+### Held-out live transfer
+
+The transaction-retry prompt used its own checkpoint-backed
+248,320-word reference at position 49. Stock MTP with zero drafts
+and stock DFlash2 differed at positions 49–63. Each stock arm
+repeated exactly before and after the prepared head, on the same
+warmed endpoint. The prepared head made all 16 gathered logit rows
+identical across both arms and passed the separate position-49
+reference on both ranks. The prepared serial path differs from
+stock at all 16 positions. This is a separately qualified canonical
+history with changed arithmetic, and stock-compatible policy would
+reject that change. Both trial endpoints restored streaming and
+released the experimental lease. Peer concurrency and cache/state
+transfer remain separate gates.
+
+- [Independent held-out reference](../../benchmarks/results/20261208-ie-026/a12-heldout-transaction-head-reference.json)
+- [Resident stock–prepared–stock receipt](../../benchmarks/results/20261208-ie-026/a12-heldout-transaction-head-live.json)
