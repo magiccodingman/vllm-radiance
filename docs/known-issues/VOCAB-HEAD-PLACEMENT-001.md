@@ -450,3 +450,20 @@ The accepted repeat passed streaming and released the lease.
 - [Block 16 residual producer trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block16-trace.json)
 - [Block 16 QKVZ checkpoint certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block16-qkvz-certificate.json)
 - [Block 16 output projection checkpoint certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block16-out-certificate.json)
+
+The Block 16 intervention replaced only grouped rank-0 coordinates 762
+and 1291. It preserved the shared discrepancy at coordinate 1687, all
+other local words, and both peer/stock brackets. Effective Block 16
+projection, reduced attention output, and residual matched across
+placements. That restored the previously unequal inputs to both Block 17
+projections. With matched inputs, independent Block 17 replay isolated
+one rank-1 grouped QKVZ word (2484) and one rank-1 grouped local output
+word (743). Rank 0 was exact. The measured Block 17 recurrence,
+normalized output and reduced attention result still matched. The first
+unequal measured block output moved to Block 19. All 16 peer logits
+remained exact and all 16 focal logits still differed. The experimental
+endpoint passed restored streaming and the lease was free.
+
+- [Block 16 output intervention](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block16-causal.json)
+- [Block 17 packed projection with identical inputs](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block17-after-block16-qkvz-certificate.json)
+- [Block 17 output projection with identical inputs](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block17-after-block16-out-certificate.json)
