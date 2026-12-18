@@ -33,6 +33,42 @@ def run(mode):
     return dict(mode=mode, seed=125, concurrency=1, output_tokens=32, cases=rows)
 
 
+def compare(arms):
+    """Verify configuration parity and compare stock wire digests by repeat."""
+    expected = {"target-only", "dflash", "mtp"}
+    if set(arms) != expected:
+        raise ValueError("Expected all three stock mode receipts")
+    modes = {}
+    for name, root in arms.items():
+        if (root / "exit-status.txt").read_text().strip() != "0":
+            raise ValueError(f"{name} did not finish and restore")
+        stream = json.loads((root / "restored-stream.json").read_text())
+        if not all(stream[k] for k in ("done", "content_chunks", "finish_events")):
+            raise ValueError(f"{name} did not restore streaming")
+        report = json.loads((root / "mode-results.json").read_text())
+        if report["mode"] != name:
+            raise ValueError("Stock mode receipt mislabeled")
+        modes[name] = report
+    control = modes["target-only"]
+    comparisons = {}
+    for name in ("dflash", "mtp"):
+        alternative = modes[name]
+        if any(alternative[k] != control[k] for k in ("seed", "concurrency", "output_tokens")):
+            raise ValueError("Stock mode sampling settings differ")
+        comparisons[name] = []
+        for base, spec in zip(control["cases"], alternative["cases"], strict=True):
+            if any(base[k] != spec[k] for k in ("task", "prompt_sha256", "temperature")):
+                raise ValueError("Stock mode prompt or temperature changed")
+            matched = []
+            for left, right in zip(base["repeats"], spec["repeats"], strict=True):
+                if left["prompt_tokens"] != right["prompt_tokens"]:
+                    raise ValueError("Stock mode input token count changed")
+                matched.append({key: left[key] == right[key] for key in ("tokens", "text", "scores")})
+            comparisons[name].append(dict(task=base["task"], temperature=base["temperature"],
+                                          target_only_vs_mode=matched))
+    return {"modes": modes, "comparisons": comparisons}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("target-only", "mtp", "dflash"))
