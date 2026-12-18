@@ -4921,7 +4921,6 @@ elif sys.argv[3:4] == ["--trace-first-decode-block22"] and len(sys.argv) == 5:
         '        if self.layer_idx == 19:\n            observe_target_layer("layer19.after_ple", hidden_states)\n',
         '        if self.layer_idx == 19:\n            observe_target_layer("layer19.attention_residual", hidden_states)\n'
         '            if injection is not None:\n                observe_target_layer("layer19.attention_injection", injection)\n',
-        '        if self.layer_idx == 19:\n            observe_target_layer("layer19.attention_input", block_input)\n',
     ):
         edit(model, boundary, boundary.replace("19", "22") + boundary)
     (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)

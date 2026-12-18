@@ -423,7 +423,7 @@ def observe_first_decode(site, tensor, *, allow_nonmatrix=False):
     index, total, frames, *_ = _first_decode
     if (site in frames or tensor is None or tensor.ndim < 2
             or (not allow_nonmatrix and tensor.ndim != 2) or tensor.shape[0] != total):
-        raise DiagnosticError("first-decode trace boundary lost physical row identity")
+        raise DiagnosticError(f"first-decode boundary {site} duplicated or lost physical row identity")
     frames[site] = tensor[index].detach().contiguous().clone()
 
 
