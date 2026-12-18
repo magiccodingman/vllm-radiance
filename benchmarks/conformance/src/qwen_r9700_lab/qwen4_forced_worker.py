@@ -465,6 +465,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += GDN20_FRONTIER_SITES
         if (root / "first-decode-panel-successor-outputs.json").is_file():
             sites += SUCCESSOR_OUTPUT_TRACE_SITES
+        if (root / "gdn17-out-pos51-baseline.json").is_file():
+            sites += ("gdn17.out_pos51_effective",)
     frames = {}
     state_entries = {}
     state_scope = None
@@ -931,6 +933,8 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         15: ("frontier-output-15", 0, 51), 17: ("frontier-output-17", 0, 50),
         "qsa15": ("qsa15-packed-causal", 1, 51),
         "shared5": ("shared5-gate-up-causal", 1, 52),
+        "gdn17-out-rank0": ("gdn17-out-pos51-rank0", 0, 51),
+        "gdn17-out-rank1": ("gdn17-out-pos51-rank1", 1, 51),
     }[layer]
     if root is None or not (root / f"first-decode-panel-{marker}").is_file():
         return output

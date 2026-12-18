@@ -166,6 +166,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     shared5_gdn20_baseline = root / "first-decode-panel-shared5-gdn20.json"
     gdn17_pos51_baseline = root / "gdn17-pos51-causal-baseline.json"
     successor_outputs = root / "first-decode-panel-successor-outputs.json"
+    gdn17_out_baseline = root / "gdn17-out-pos51-baseline.json"
     solo_change_position = 51 if gdn17_pos51_baseline.is_file() else 52
 
     def frozen_solo_before_gdn17(observed, frozen):
@@ -815,6 +816,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += ("shared5.gate_up_effective",)
                         if successor_outputs.is_file():
                             expected_sites += SUCCESSOR_OUTPUT_TRACE_SITES
+                        if gdn17_out_baseline.is_file():
+                            expected_sites += ("gdn17.out_pos51_effective",)
                     for rank in (0, 1):
                         meta = read(root / f"{prefix}first-decode-panel-{phase}-position-{focal_position}-rank-{rank}.json")
                         if (meta["history_sha256"] != arm["history_sha256"] or meta["rank"] != rank
@@ -1259,7 +1262,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         ):
             raise ValueError("Block 17 replay changed a position before its certified causal scope")
     if successor_outputs.is_file():
-        if focal_hashes != read(successor_outputs):
+        if not gdn17_out_baseline.is_file() and focal_hashes != read(successor_outputs):
             raise ValueError("Successor observer changed the guarded full-logit baseline")
         for pos in (50, 51, 52):
             window[pos]["different_successor_output_boundaries"] = {
@@ -1267,12 +1270,34 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
                 for rank in ("0", "1")
             }
+    gdn17_out_receipts = {}
+    if gdn17_out_baseline.is_file():
+        baseline = read(gdn17_out_baseline)
+        if not successor_outputs.is_file() or any(
+            value != baseline[arm][pos] for arm, rows in focal_hashes.items()
+            for pos, value in rows.items() if int(pos) < 51
+        ):
+            raise ValueError("Block 17 output replay changed an earlier focal row")
+        for rank in (0, 1):
+            marker = f"gdn17-out-pos51-rank{rank}"
+            cell = read(root / f"{marker}-certificate.json")
+            for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+                report = read(root / f"{prefix}first-decode-panel-{marker}-position-51-rank-{rank}.json")
+                sites = panel[arm][51][str(rank)]
+                if (report != dict(position=51, rank=rank, rows=rows, index=2, unchanged_rows=True,
+                                   coordinates=cell["stock_vs_reference_indices"][arm],
+                                   effective_sha256=cell["payload"]["reference_sha256"])
+                        or sites["gdn17.out_local"]["sha256"] != cell["payload"]["stock_sha256"][arm]
+                        or sites["gdn17.out_pos51_effective"]["sha256"] != cell["payload"]["reference_sha256"]):
+                    raise ValueError("Block 17 output replay escaped its certified coordinates")
+                gdn17_out_receipts[f"{arm}:{rank}"] = report
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
                 gdn2_producer_receipts=gdn2_producer_receipts, frontier_output_receipts=frontier_output_receipts,
                 qsa15_packed_causal_receipts=qsa15_packed_causal_receipts,
                 shared5_causal_receipts=shared5_causal_receipts,
+                gdn17_out_receipts=gdn17_out_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

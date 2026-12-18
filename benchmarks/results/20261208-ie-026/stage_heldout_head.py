@@ -4911,6 +4911,53 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-window-gdn17-output"] and len(sys.argv) == 7:
+    worker, reference, grade = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    certificate = json.loads((reference / "certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (certificate["run"] != old.name or baseline["run"] != old.name or not baseline["stock_bracket_exact"]
+            or baseline["peer_full_logit_rows_exact"] != 16
+            or not all("different_successor_output_boundaries" in baseline["score_window"][str(pos)]
+                       for pos in (50, 51, 52))):
+        raise ValueError("Block 17 output replay requires the graded successor capture")
+    result, = certificate["results"]
+    if ((result["layer"], result["position"]) != (17, 51)
+            or not all(result["reduced_equals_rounded_stock_sum"].values())):
+        raise ValueError("Block 17 output certificate changed scope or TP reduction")
+    staged = {"gdn17-out-pos51-baseline.json": json.dumps(baseline["focal_logit_sha256"]).encode()}
+    for rank, expected in ((0, {"solo": [], "grouped": [721, 1078, 1257]}),
+                           (1, {"solo": [904, 1648], "grouped": []})):
+        cell = result["ranks"][str(rank)]
+        payload = cell["payload"]
+        name = f"post-packed-out-layer-17-position-51-rank-{rank}.bf16"
+        if (not cell["input_exact"] or cell["reference_different_words"]
+                or cell["stock_vs_reference_indices"] != expected or payload["name"] != name):
+            raise ValueError("Block 17 output certificate changed its certified coordinates")
+        raw = (reference / name).read_bytes()
+        if len(raw) != 4096 or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]:
+            raise ValueError("Block 17 output payload is corrupt")
+        staged[name] = raw
+        staged[f"gdn17-out-pos51-rank{rank}-certificate.json"] = json.dumps(cell).encode()
+        staged[f"first-decode-panel-gdn17-out-pos51-rank{rank}"] = b""
+    for name, data in staged.items():
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = """                output_parallel = intervene_panel_gdn2_producer(
+                    input_parallel, self.weight, output_parallel, layer=17,
+                )
+"""
+    edit("target/linear.py", anchor, anchor + """                for rank in (0, 1):
+                    output_parallel = intervene_panel_gdn2_producer(
+                        input_parallel, self.weight, output_parallel, layer=f"gdn17-out-rank{rank}",
+                    )
+                observe_target_layer("gdn17.out_pos51_effective", output_parallel)
+""")
 elif sys.argv[3:4] == ["--trace-grouped-window-successor-outputs"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
