@@ -4911,6 +4911,71 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-window-successor-projections"] and len(sys.argv) == 7:
+    worker, reference, grade = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    report = json.loads((reference / "certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or baseline["run"] != old.name or not baseline["successor_operands_frozen"]
+            or baseline["peer_full_logit_rows_exact"] != 16 or not baseline["stock_bracket_exact"]):
+        raise ValueError("Successor projection replay requires the graded frozen operands")
+    output, = report["results"]
+    if ((output["layer"], output["position"]) != (19, 51)
+            or not all(output["reduced_equals_rounded_stock_sum"].values())):
+        raise ValueError("Block 19 output certificate changed its authenticated TP reduction")
+    staged = {"successor-projections-causal-baseline.json": json.dumps(baseline["focal_logit_sha256"]).encode()}
+    for marker, cell, name, size, expected in (
+        ("qsa19-packed-next-causal", report["packed_qsa19"]["1"], "qsa19-packed-position-51-rank-1.bf16", 9216,
+         {"solo": [], "grouped": [2711, 3067, 3243]}),
+        ("qsa19-out-next-causal", output["ranks"]["0"], "post-packed-out-layer-19-position-51-rank-0.bf16", 4096,
+         {"solo": [], "grouped": [1419, 1554]}),
+        ("gdn25-packed-rank0-causal", report["packed_gdn25"]["0"]["positions"]["50"],
+         "gdn-qkvz-layer-25-position-50-rank-0.bf16", 12288, {"solo": [2478, 4892], "grouped": [2478]}),
+        ("gdn25-packed-rank1-causal", report["packed_gdn25"]["1"]["positions"]["50"],
+         "gdn-qkvz-layer-25-position-50-rank-1.bf16", 12288, {"solo": [5665], "grouped": [3813]}),
+    ):
+        payload = cell["payload"]
+        if (not cell["input_exact"] or cell["reference_different_words"] or payload["name"] != name
+                or cell["stock_vs_reference_indices"] != expected):
+            raise ValueError("Successor certificate changed its certified row or coordinates")
+        raw = (reference / name).read_bytes()
+        if len(raw) != size or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]:
+            raise ValueError("Successor projection payload is corrupt")
+        staged[name] = raw
+        staged[f"{marker}-certificate.json"] = json.dumps(cell).encode()
+        staged[f"first-decode-panel-{marker}"] = b""
+    for name, data in staged.items():
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = '            capture_panel_qsa15_packed(hidden_states, self.qkv_proj.weight, qkv, layer=19)\n'
+    edit("target/qsa.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            qkv = intervene_panel_gdn2_producer(hidden_states, self.qkv_proj.weight, qkv, layer="qsa19-packed")
+            observe_target_layer("qsa19.effective_qkv_causal", qkv)
+""")
+    anchor = '                capture_panel_frontier_output(19, input_parallel, self.weight, output_parallel, position=51)\n'
+    edit("target/linear.py", anchor, anchor + """                from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+
+                output_parallel = intervene_panel_gdn2_producer(
+                    input_parallel, self.weight, output_parallel, layer="qsa19-out",
+                )
+                observe_target_layer("qsa19.effective_out_causal", output_parallel)
+""")
+    anchor = '                observe_decode_panel("gdn25.qkvz_raw", projected_states_qkvz)\n'
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """                from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+
+                for rank in (0, 1):
+                    projected_states_qkvz = intervene_panel_gdn2_producer(
+                        hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, layer=f"gdn25-rank{rank}",
+                    )
+                observe_decode_panel("gdn25.effective_qkvz_causal", projected_states_qkvz)
+""")
 elif sys.argv[3:4] == ["--trace-grouped-window-successor-operands"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

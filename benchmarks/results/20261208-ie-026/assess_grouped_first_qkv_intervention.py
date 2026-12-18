@@ -825,6 +825,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += SUCCESSOR_STATE_TRACE_SITES
                         if (root / "first-decode-panel-successor-operands.json").is_file():
                             expected_sites += ("gdn25.qkvz_raw",)
+                        if (root / "successor-projections-causal-baseline.json").is_file():
+                            expected_sites += ("qsa19.effective_qkv_causal", "qsa19.effective_out_causal",
+                                               "gdn25.effective_qkvz_causal")
                         if gdn17_out_baseline.is_file():
                             expected_sites += ("gdn17.out_pos51_effective",)
                     for rank in (0, 1):
@@ -1330,9 +1333,10 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     raise ValueError("Block 23 replay escaped its authenticated output")
                 qsa23_receipts[f"{marker}:{arm}"] = receipt
     successor_state = root / "first-decode-panel-successor-state.json"
+    successor_causal = root / "successor-projections-causal-baseline.json"
     gdn6_entry_state = {}
     if successor_state.is_file():
-        if focal_hashes != read(successor_state) or len(qsa23_receipts) != 4:
+        if (not successor_causal.is_file() and focal_hashes != read(successor_state)) or len(qsa23_receipts) != 4:
             raise ValueError("Successor state probe changed the prior replay")
         for rank in (0, 1):
             arms = {}
@@ -1355,8 +1359,31 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 for rank in ("0", "1")
             }
     successor_operands = root / "first-decode-panel-successor-operands.json"
-    if successor_operands.is_file() and (not gdn6_entry_state or focal_hashes != read(successor_operands)):
+    if successor_operands.is_file() and (
+        not gdn6_entry_state or (not successor_causal.is_file() and focal_hashes != read(successor_operands))
+    ):
         raise ValueError("Successor operand capture changed the guarded full-logit baseline")
+    successor_projection_receipts = {}
+    if successor_causal.is_file():
+        if not successor_operands.is_file() or not frozen_logits(focal_hashes, read(successor_causal)):
+            raise ValueError("Successor projection replay changed the earlier frozen rows")
+        for marker, pos, rank, stock_site, effective_site in (
+            ("qsa19-packed-next-causal", 51, 1, "qsa19.raw-qkv", "qsa19.effective_qkv_causal"),
+            ("qsa19-out-next-causal", 51, 0, "qsa19.out_local", "qsa19.effective_out_causal"),
+            ("gdn25-packed-rank0-causal", 50, 0, "gdn25.qkvz_raw", "gdn25.effective_qkvz_causal"),
+            ("gdn25-packed-rank1-causal", 50, 1, "gdn25.qkvz_raw", "gdn25.effective_qkvz_causal"),
+        ):
+            cell = read(root / f"{marker}-certificate.json")
+            for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+                receipt = read(root / f"{prefix}first-decode-panel-{marker}-position-{pos}-rank-{rank}.json")
+                sites = panel[arm][pos][str(rank)]
+                reference = cell["payload"]["reference_sha256"]
+                if (receipt != dict(position=pos, rank=rank, rows=width, index=pos - 49, unchanged_rows=True,
+                                    coordinates=cell["stock_vs_reference_indices"][arm], effective_sha256=reference)
+                        or sites[stock_site]["sha256"] != cell["payload"]["stock_sha256"][arm]
+                        or sites[effective_site]["sha256"] != reference):
+                    raise ValueError("Successor projection escaped its authenticated row")
+                successor_projection_receipts[f"{marker}:{arm}"] = receipt
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1366,7 +1393,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 gdn17_out_receipts=gdn17_out_receipts,
                 qsa23_gdn6_frozen=qsa23_gdn6.is_file() and not qsa23_gdn6_causal.is_file(),
                 qsa23_receipts=qsa23_receipts, gdn6_entry_state=gdn6_entry_state,
-                successor_operands_frozen=successor_operands.is_file(),
+                successor_operands_frozen=successor_operands.is_file() and not successor_causal.is_file(),
+                successor_projection_receipts=successor_projection_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
