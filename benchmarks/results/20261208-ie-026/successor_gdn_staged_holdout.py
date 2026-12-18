@@ -99,13 +99,19 @@ def apply(root: Path, packet, positions, layer, kind, inputs, weight, stock):
     return effective
 
 
-def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock):
+def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock, *, block=2):
     """Test one first-query rank-zero QKVZ row on the frozen position-56 witness."""
     rank, step, slot = (packet[key] for key in ("rank", "step", "next_wire_slot"))
-    if rank != 0:
+    sections = {2: {0: (slice(0, 4096), slice(4096, None))},
+                14: {0: (slice(0, 4096), slice(4096, None)),
+                     1: (slice(4096, None), slice(0, 4096))}}
+    if rank not in sections[block]:
         return stock
-    raw = (root / "next-wire-gdn2-causal.config").read_bytes()
-    if len(raw) > 4096 or hashlib.sha256(raw).hexdigest() != (root / "next-wire-gdn2-causal.seal").read_text():
+    selected, untouched = sections[block][rank]
+    stem = f"next-wire-gdn{block}-causal"
+    guard_stem = stem if block == 2 else f"{stem}-rank-{rank}"
+    raw = (root / f"{guard_stem}.config").read_bytes()
+    if len(raw) > 4096 or hashlib.sha256(raw).hexdigest() != (root / f"{guard_stem}.seal").read_text():
         raise ValueError("position-56 QKVZ reference seal mismatch")
     guard = json.loads(raw)
     rows = packet["real_rows"]
@@ -134,18 +140,21 @@ def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock):
         raise ValueError("position-56 QKVZ arithmetic could not certify the focal row")
     # The disputed region is Q/K/V. Keep the original Z output and all other rows.
     effective = stock.clone()
-    effective[first:first + 1, :4096].copy_(exact[:, :4096])
+    effective[first:first + 1, selected].copy_(exact[:, selected])
     preserved = (torch.equal(effective[:first], stock[:first])
                  and torch.equal(effective[first + 1:], stock[first + 1:])
-                 and torch.equal(effective[first, 4096:], stock[first, 4096:]))
+                 and torch.equal(effective[first, untouched], stock[first, untouched]))
     if not preserved:
-        raise ValueError("position-56 QKVZ replay changed Z or another row")
-    path = root / "next-wire-gdn2-causal-rank-0.pt"
+        raise ValueError("position-56 QKVZ replay changed the untouched section or another row")
+    path = root / f"{stem}-rank-{rank}.pt"
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "wb") as stream:
         torch.save(dict(inputs=focal.cpu(), stock=native.cpu(), exact=exact.cpu()), stream)
-    with (root / "next-wire-gdn2-causal-rank-0.json").open("x") as stream:
+    with (root / f"{stem}-rank-{rank}.json").open("x") as stream:
         json.dump(dict(step=step, rank=rank, slot=slot, position=position,
                        weight_sha256=guard["weight_sha256"], effective_sha256=digest(effective[first]),
-                       preserved_other_rows_and_z=True, workspace_bytes=descriptor.workspace_bytes(1)), stream)
+                       **({"preserved_other_rows_and_z": True} if block == 2 else
+                          {"preserved_other_rows_and_section": True,
+                           "section": "qkv" if rank == 0 else "z"}),
+                       workspace_bytes=descriptor.workspace_bytes(1)), stream)
     return effective

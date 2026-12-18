@@ -4138,6 +4138,47 @@ def observe_next_wire_gdn2_state(layer, metadata, conv, recurrent):
     edit(path, anchor, '        observe_next_wire_gdn2(self, "post_conv", qkv=mixed_qkv_spec)\n' + anchor)
     anchor = '        elif not prefill_in_place:\n            core_attn_out[:num_actual_tokens] = core_attn_out_non_spec.squeeze(0)'
     edit(path, anchor, anchor + '\n        observe_next_wire_gdn2(self, "core_output", recurrent=core_attn_out[:num_actual_tokens])')
+elif len(sys.argv) == 6 and sys.argv[3] == "--next-wire-gdn14-causal":
+    weights = json.loads(Path(sys.argv[4]).read_text())
+    observer = old / "observer/panel-3"
+    for rank in (0, 1):
+        state = json.loads((observer / f"next-wire-gdn14-rank-{rank}.json").read_text())
+        boundary = json.loads((observer / f"next-wire-block14-rank-{rank}.json").read_text())
+        step = state["step"]
+        packet = json.loads((observer / f"packet-rank-{rank}-step-{step:03}.json").read_text())
+        slot = packet["next_wire_slot"]
+        first = packet["query_starts"][slot]
+        if packet["positions"][first] != 56 or boundary["step"] != step:
+            raise ValueError("Block 14 replay requires the paired position-56 witness")
+        guard = dict(step=step, slot=slot, first=first, rows=packet["real_rows"],
+                     input_sha256=boundary["boundaries"]["attention_input"],
+                     stock_sha256=state["stages"]["projection"]["qkvz"],
+                     weight_sha256=weights[str(rank)])
+        raw = json.dumps(guard, sort_keys=True).encode()
+        stem = f"next-wire-gdn14-causal-rank-{rank}"
+        for name, payload in ((f"{stem}.config", raw),
+                              (f"{stem}.seal", hashlib.sha256(raw).hexdigest().encode())):
+            item = new / "observer/panel-3" / name
+            item.write_bytes(payload)
+            records.append(item)
+    module = new / "gate/successor_gdn_staged_holdout.py"
+    shutil.copyfile(sys.argv[5], module)
+    compile(module.read_text(), str(module), "exec")
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, """    if (packet is None or not directory or not layer.prefix.endswith(".layers.2.linear_attn")
+            or not (Path(directory) / "next-wire-gdn2-causal.seal").is_file()):
+        return stock""", """    if packet is None or not directory:
+        return stock
+    if layer.prefix.endswith(".layers.2.linear_attn"):
+        block, seal = 2, "next-wire-gdn2-causal.seal"
+    elif layer.prefix.endswith(".layers.14.linear_attn"):
+        block, seal = 14, f'next-wire-gdn14-causal-rank-{packet["rank"]}.seal'
+    else:
+        return stock
+    if not (Path(directory) / seal).is_file():
+        return stock""")
+    edit(path, "return apply_next_wire_gdn2(Path(directory), packet, position, inputs, weight, stock)",
+         "return apply_next_wire_gdn2(Path(directory), packet, position, inputs, weight, stock, block=block)")
 elif sys.argv[3:] == ["--trace-next-wire-gdn14-sections"]:
     path = "gate/radiance_grouped_observer.py"
     anchor = "    _NEXT_WIRE_GDN14[site] = {key: value[first].detach().clone() for key, value in tensors.items()}"

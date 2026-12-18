@@ -162,13 +162,65 @@ def assess_block14(solo, mixed, causal, baseline, *, native=False):
     return report
 
 
+def assess_gdn14_causal(solo, mixed, checkpoint, causal, baseline):
+    for field in ("certified_words", "reference_sha256", "stock_differences_vs_reference",
+                  "rank_differences_after_intervention"):
+        if causal[field] != baseline["causal"][field]:
+            raise ValueError(f"Block 14 replay changed the Block 2 receipt field {field}")
+    ranks = {}
+    for rank, section in ((0, "qkv"), (1, "z")):
+        weight = checkpoint_weight(checkpoint, rank, layer=14)
+        witnesses = []
+        for arm, panel in (("solo", solo), ("mixed", mixed)):
+            root = panel / "observer"
+            stem = f"next-wire-gdn14-causal-rank-{rank}"
+            guard = read(root / f"{stem}.config")
+            receipt = read(root / f"{stem}.json")
+            frame = torch.load(BytesIO(private_bytes(root / f"{stem}.pt", 64 * 1024)),
+                               map_location="cpu", weights_only=True)
+            if any(frame[key].shape != shape or frame[key].dtype != torch.bfloat16
+                   for key, shape in (("inputs", (1, 2048)), ("stock", (1, 6144)), ("exact", (1, 6144)))):
+                raise ValueError("unexpected Block 14 focal descriptor")
+            if (receipt["rank"] != rank or receipt["position"] != 56 or receipt["section"] != section
+                    or receipt["step"] != guard["step"] or receipt["slot"] != guard["slot"]
+                    or not receipt["preserved_other_rows_and_section"]
+                    or not 0 < receipt["workspace_bytes"] <= 64 * 1024**2
+                    or sha(weight) != guard["weight_sha256"] or sha(frame["inputs"]) != guard["input_sha256"]
+                    or receipt["weight_sha256"] != guard["weight_sha256"]
+                    or sha(frame["stock"]) != guard["stock_sha256"]):
+                raise ValueError("Block 14 checkpoint or replay guard failed")
+            native = read(root / f"next-wire-gdn14-rank-{rank}.json")
+            old = baseline["native_gdn14"][str(rank)][arm]
+            for field in ("projection", "state"):
+                if native["stages"][field] != old["stages"][field]:
+                    raise ValueError(f"Block 14 stock {field} changed on rank {rank}")
+            if native["accepted"] != old["accepted"]:
+                raise ValueError("Block 14 accepted history changed")
+            reference, _ = certify_tiled_fp64_bf16_projection(frame["inputs"], weight)
+            effective = frame["stock"].clone()
+            effective[:, PARTS[section]] = reference[:, PARTS[section]]
+            if differing(reference, frame["exact"]) or sha(effective) != receipt["effective_sha256"]:
+                raise ValueError("Block 14 live projection failed independent CPU certification")
+            witnesses.append(dict(input_sha256=sha(frame["inputs"]), effective_sha256=sha(effective),
+                                  stock_differences={k: differing(frame["stock"][:, sl], reference[:, sl])
+                                                     for k, sl in PARTS.items()}))
+        if witnesses[0]["input_sha256"] != witnesses[1]["input_sha256"]:
+            raise ValueError("paired Block 14 replay inputs differ")
+        ranks[rank] = dict(section=section, effective_exact=(
+            witnesses[0]["effective_sha256"] == witnesses[1]["effective_sha256"]),
+            solo=witnesses[0], mixed=witnesses[1])
+    return dict(causal=causal, certified_gdn14=ranks)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("solo", "mixed", "frozen_solo", "frozen_mixed", "checkpoint", "frozen_receipt"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--block14-baseline", type=Path)
     parser.add_argument("--native-gdn14", action="store_true")
+    parser.add_argument("--gdn14-causal-baseline", type=Path)
     args = parser.parse_args()
+    causal_baseline = vars(args).pop("gdn14_causal_baseline")
     native = vars(args).pop("native_gdn14")
     if native and args.block14_baseline is None:
         parser.error("--native-gdn14 requires --block14-baseline")
@@ -179,4 +231,6 @@ if __name__ == "__main__":
         previous = read(baseline)
         previous["first_unequal_exit"] = {int(k): v for k, v in previous["first_unequal_exit"].items()}
         report = assess_block14(args.solo, args.mixed, report, previous, native=native)
+    if causal_baseline is not None:
+        report = assess_gdn14_causal(args.solo, args.mixed, args.checkpoint, report, read(causal_baseline))
     print(json.dumps(report, indent=2))
