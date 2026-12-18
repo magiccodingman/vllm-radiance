@@ -186,12 +186,12 @@ def certify_qsa7_window(run, trace, checkpoint, *, payload_dir=None):
     return dict(run=run.name, position=50, ranks=ranks, native_reduction_matches_rounded_sum=reduced_exact)
 
 
-def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None, gdn30_after=False, qsa31_after=False, gdn38_output=False, qsa_successor_output=None, gdn36_successor=False):
+def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None, gdn30_after=False, qsa31_after=False, gdn38_output=False, qsa_successor_output=None, gdn36_successor=False, gdn10_position52=False):
     """Certify the three rank-local output projections captured after joint QKV correction."""
     expected_receipts = 24 if successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa_successor_output or gdn36_successor else 20 if successor or qsa23_gdn6 else 12 if combined else 8
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
-            or len(trace["packed_causal_receipts"]) != expected_receipts):
+            or (not gdn10_position52 and len(trace["packed_causal_receipts"]) != expected_receipts)):
         raise ValueError("Output frontiers require the graded joint QKV panel")
     root = run / "observer/forced-mode"
     frontiers = (
@@ -243,6 +243,13 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             raise ValueError("Block 36 output certification requires the graded successor trace")
         frontiers = (
             (36, 51, "linear_attn.out_proj", "gdn36.normalized", "gdn36.out_local", "gdn36.out_reduced"),
+        )
+    if gdn10_position52:
+        if (len(trace["recurrence_receipts"]) != 2 or any(
+                trace["position52_decoder_differences"][str(rank)][0] != "exit.10" for rank in (0, 1))):
+            raise ValueError("Block 10 certificate requires the graded position 52 recurrence frontier")
+        frontiers = (
+            (10, 52, "linear_attn.out_proj", "gdn10.normalized", "gdn10.out_local", "gdn10.out_reduced"),
         )
     if gdn38_output:
         if not trace["block38_residual_frozen"]:
@@ -321,7 +328,7 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             if (payload_dir is not None and not (gdn30_after and rank == 1) and ranks[str(rank)]["input_exact"]
                     and ranks[str(rank)]["stock_different_words"]):
                 exact = refs["solo"].contiguous()
-                if differing(refs["solo"], refs["grouped"]) or (not (residual or combined or successor or qsa23_gdn6 or successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa_successor_output or gdn36_successor) and differing(a["output"], exact)):
+                if differing(refs["solo"], refs["grouped"]) or (not (residual or combined or successor or qsa23_gdn6 or successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa_successor_output or gdn36_successor or gdn10_position52) and differing(a["output"], exact)):
                     raise ValueError("Output repair requires one exact reference for matched inputs")
                 name = f"post-packed-out-layer-{layer}-position-{pos}-rank-{rank}.bf16"
                 path = payload_dir / name
@@ -369,7 +376,7 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
         return dict(run=run.name, results=result,
                     packed=certify_residual_packed(root, checkpoint, layer=36,
                                                   selected_positions=(51,), full_packed=True, payload_dir=payload_dir))
-    if gdn30_after or qsa31_after or gdn38_output or qsa_successor_output:
+    if gdn30_after or qsa31_after or gdn38_output or qsa_successor_output or gdn10_position52:
         return dict(run=run.name, results=result, after_packed=True)
     if late_gdn:
         return {

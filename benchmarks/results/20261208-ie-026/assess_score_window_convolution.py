@@ -705,6 +705,46 @@ def certify_block10_capture(run, predecessor, original, checkpoint, *, payload_d
                 convolution=certify(run, trace, checkpoint, layers=(10,))["results"])
 
 
+def bind_block10_position52(run, native_proof, payload_dir):
+    """Recover the certified rank-0 recurrence row from its byte-identical grouped control."""
+    result = next(cell for cell in native_proof["ranks"] if cell["rank"] == 0)
+    recurrence = result["recurrence"]
+    if (result["run"] != run.name or result["layer"] != 10 or not native_proof["restored_stream"]["done"]
+            or not recurrence["stock_reproduced"] or not recurrence["peers_exact"]
+            or any(recurrence["corrected_different_words"]) or recurrence["corrected_state_different_words"]
+            or recurrence["position52_different_stock_words"] != {"solo": 16, "grouped": 0}):
+        raise ValueError("Block 10 position 52 requires the independently replayed grouped reference")
+    root = run / "observer/forced-mode"
+    frames = {}
+    packet_hashes = {}
+    for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+        name = f"{prefix}first-decode-panel-gdn10-recurrence-position-49-rank-0.pt"
+        packet = torch.load(BytesIO(private_bytes(root / name, 18 * 1024**2)), weights_only=True)
+        row = read(root / f"{prefix}first-decode-panel-decoder-position-52-rank-0.json")
+        value = packet["output"][0, 3].flatten().contiguous()
+        if ((packet["position"], packet["rank"], packet["rows"]) != (49, 0, rows)
+                or (row["position"], row["rank"], row["native_rows"], row["index"]) != (52, 0, rows, 3)
+                or value.dtype != torch.bfloat16 or value.numel() != 2048
+                or digest(value) != row["boundaries"]["gdn10.recurrent"]["sha256"]):
+            raise ValueError("Block 10 recurrence lost the authenticated position 52 row")
+        ordered = [packet["slots"].index(index) for owner in packet["indices"] for index in owner]
+        frames[arm] = value
+        packet_hashes[arm] = dict(operands={k: digest(v) for k, v in packet["operands"].items()},
+                                 initial=digest(packet["initial"][ordered]),
+                                 written=digest(packet["written"][ordered]), output=digest(packet["output"]))
+    reference = frames["grouped"]
+    changed = (frames["solo"].view(torch.int16) != reference.view(torch.int16)).nonzero().flatten().tolist()
+    if len(changed) != 16 or set(recurrence["position52_canonical_sha256"].values()) != {digest(reference)}:
+        raise ValueError("Block 10 grouped stock does not match the native canonical replay")
+    name = "gdn10-recurrent-position-52-rank-0.bf16"
+    fd = os.open(payload_dir / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(reference.view(torch.uint8).numpy().tobytes())
+    return dict(run=run.name, position=52, layer=10, rank=0, coordinate=changed, packet_sha256=packet_hashes,
+                payload=name, reference_sha256=digest(reference),
+                stock_sha256={arm: digest(value) for arm, value in frames.items()})
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("run", "trace", "checkpoint"):
