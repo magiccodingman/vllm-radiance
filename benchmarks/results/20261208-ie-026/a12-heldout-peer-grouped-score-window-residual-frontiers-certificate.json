@@ -1,0 +1,132 @@
+{
+  "run": "ie026-a12-head-peer-residual-frontiers.tEUS6nQK",
+  "results": [
+    {
+      "layer": 5,
+      "position": 52,
+      "ranks": {
+        "0": {
+          "input_exact": true,
+          "weight_sha256": "74a9723fbce4276caa8fa605a0dd931fdbcf9323e512a711521ef8895075dbd5",
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [
+              1079
+            ],
+            "grouped": [
+              729,
+              1079
+            ]
+          }
+        },
+        "1": {
+          "input_exact": true,
+          "weight_sha256": "4b3265a9d7d0814a1a5eb7b6d19a8e191b7a073af0fef2a41526fd07f25d623f",
+          "stock_different_words": 0,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          }
+        }
+      },
+      "reduced_equals_rounded_stock_sum": {
+        "solo": true,
+        "grouped": true
+      }
+    },
+    {
+      "layer": 15,
+      "position": 51,
+      "ranks": {
+        "0": {
+          "input_exact": true,
+          "weight_sha256": "6a040da59e9aa56bb298b6d154278542fddffd4e3fb0aa562bda51ad0a5fe594",
+          "stock_different_words": 2,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              303,
+              1003
+            ]
+          }
+        },
+        "1": {
+          "input_exact": false,
+          "weight_sha256": "e54c067d038171db7363a30b2455852ce6f312f80a3636689ddc7333bab57fdb",
+          "stock_different_words": 349,
+          "reference_different_words": 349,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              1946
+            ]
+          }
+        }
+      },
+      "reduced_equals_rounded_stock_sum": {
+        "solo": true,
+        "grouped": true
+      }
+    }
+  ],
+  "packed_gdn17": {
+    "0": {
+      "weight_sha256": "6254953c726d7dfde7b64e110233b032489c5346677c568d95aea27c98ad8bbc",
+      "positions": {
+        "49": {
+          "input_exact": true,
+          "stock_qkv_different_words": 0,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          }
+        },
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 0,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          }
+        }
+      }
+    },
+    "1": {
+      "weight_sha256": "c8820d1227f83db08e988ef52a360ad4c770f4f76c08ea134c91cb348ae826a5",
+      "positions": {
+        "49": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              2484
+            ]
+          }
+        },
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 2,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              1726,
+              3007
+            ]
+          }
+        }
+      }
+    }
+  }
+}

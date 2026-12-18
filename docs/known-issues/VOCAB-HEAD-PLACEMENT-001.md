@@ -967,3 +967,19 @@ through Block 14 and first diverged at Block 15. Only position 49 has
 exact full logits in the 16-score window. Both correction receipts,
 the stock bracket, the full solo arm, the grouped prefix, all 16 peer
 scores, original streaming and lease release passed.
+
+The next batched checkpoint comparison identified three independent
+first-wave targets. Block 5 rank 0 at position 52 has equal normalized
+inputs. Both stock placements miss exact rounding at coordinate 1079,
+and grouped also misses coordinate 729. A stock-solo substitution
+would leave the shared 1079 error intact. Block 17 rank 1 has exact
+inputs at positions 49 and 50. Its grouped QKV misses the exact
+reference at coordinate 2484 on the earlier row and coordinates 1726
+and 3007 on the focal row. These differences reach the observed
+convolution input. At Block 15, position 51, rank 0 has two grouped
+output-only errors at matched input. Rank 1 already differs at raw
+QKV and the main query despite matching attention input; the selected
+indices match. The 349 output differences on that rank are also
+present in the independent references for their respective inputs.
+The full passive score window and all 16 peer scores matched the
+prior replay. Streaming restoration and lease release passed.
