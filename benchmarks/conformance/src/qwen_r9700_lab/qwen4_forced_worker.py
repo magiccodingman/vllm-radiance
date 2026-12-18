@@ -1887,6 +1887,23 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
                                  if digest(before[ordered[index]]) != slot_hashes[str(index)]]
                 read_slots = [owner * 4 + count - 1 for owner, count in enumerate(counts)]
                 slot_detail = f" (changed logical slots {changed_slots}, native read slots {read_slots})"
+                if ((block, arm, position) == (32, "grouped", 49)
+                        and failed == ["initial_state"] and changed_slots == [7] and read_slots == [0, 4]
+                        and (root / "gdn32-capture-rejected-slot7").is_file()):
+                    packet = root / "gdn32-rejected-slot7.pt"
+                    try:
+                        fd = os.open(packet, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+                    except FileExistsError:
+                        pass
+                    else:
+                        with os.fdopen(fd, "wb") as stream:
+                            torch.save(dict(
+                                slot7=before[ordered[7]].clone(),
+                                initial=digest(before[[ordered[i] for i in selected]]),
+                                initial_slots={i: digest(before[ordered[i]]) for i in selected},
+                                native_read_slots=read_slots,
+                                plan_sha256=hashlib.sha256(history_plan_file.read_bytes()).hexdigest(),
+                            ), stream)
             raise DiagnosticError(
                 f"Block {block} {arm} history replay failed authentication: {', '.join(failed)}{slot_detail}"
             )
