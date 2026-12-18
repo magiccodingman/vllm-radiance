@@ -218,3 +218,24 @@ but failed the unchanged sampled gate at 28/30, identical results SHA-256
 `fbeee47b8ad9000974815353c6da24c4e6e4fd4a37337e6232dc15ce5fb9a11f`.
 Attempt 3 selected assert. Attempt 26 clicked e12 but emitted reason
 instead of reasoning. Parameter strictness is a separate experiment.
+
+### Native tool parameter validation
+
+[Parameter run](../../benchmarks/results/20261218-ie027/parameter.json)
+used the same reference image and request order as the decode comparison
+with only `--tool-strict-level=parameter` added to serving. Both sampled
+request files hashed to
+`d8b8f6a470479410d9f34b09a64819d9ccf37acfbb10f8e63acb9074edd417a6`.
+The unchanged sampled gate **failed 29/30**. Attempt 26 now supplied
+reasoning and clicked e12. Attempt 3 again asserted the current state
+before clicking. Schema validation alone cannot enforce action choice.
+No seed was set, so this single comparison cannot estimate a pass rate.
+
+Client tools and open objects each passed 40/40. Whitespace passed 4/4.
+Greedy output matched the ordered reference 12/12. Grouped focal and peer
+tokens, text and finish matched all nine cross-pairs each, but only three
+pairs each matched selected logprobs exactly. C1 median decode was 106.92
+TPS and C2 median aggregate was 147.41 TPS across three 2048+128 waves.
+C2 first measured median TTFT was 2.745 s versus 0.479 and 0.483 s.
+These waves used completions without tools. Launch variance prevents
+attributing the speed change to parameter validation. Keep it experimental.
