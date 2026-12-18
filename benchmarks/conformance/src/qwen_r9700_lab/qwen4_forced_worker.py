@@ -323,6 +323,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
     block16 = block17 and (root / "first-decode-block16-enabled").is_file()
     if block16:
         additional += BLOCK16_DECODE_SITES
+        if (root / "first-decode-gdn16-out-causal").is_file():
+            additional += ("gdn16.out_canonical",)
     projection = {} if capture_kind else None
     _first_decode = (index, physical_rows, frames, weights, block3, projection,
                      root if causal else None, additional)
@@ -618,8 +620,12 @@ def intervene_first_decode_hc10(inputs, weight, stock):
     return effective
 
 
-def intervene_first_decode_qsa15_out(inputs, weight, stock):
-    if _first_decode is None or "qsa15.out_effective" not in _first_decode[7]:
+def intervene_first_decode_output(inputs, weight, stock, *, layer=15):
+    site, family = {
+        15: ("qsa15.out_effective", "qsa15"),
+        16: ("gdn16.out_canonical", "gdn16"),
+    }[layer]
+    if _first_decode is None or site not in _first_decode[7]:
         return stock
     import hashlib
     import json
@@ -635,36 +641,52 @@ def intervene_first_decode_qsa15_out(inputs, weight, stock):
             or inputs.shape != (total, 2048) or stock.shape != (total, 2048)
             or weight.shape != (2048, 2048)
             or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, stock))):
-        raise DiagnosticError("QSA15 output intervention lost its sealed geometry")
+        raise DiagnosticError("Output projection intervention lost its sealed geometry")
 
     def digest(tensor):
         return hashlib.sha256(tensor.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
 
-    certificate = json.loads((root / "qsa15-out-causal-certificate.json").read_text())
+    certificate = json.loads((root / f"{family}-out-causal-certificate.json").read_text())
     cell = certificate["ranks"][str(rank)]
-    expected = [] if placement == "solo" else ([166, 622] if rank == 0 else [88])
-    if (certificate["position"] != 49 or cell["stock_vs_reference_indices"][placement] != expected
+    plan = cell["stock_vs_reference_indices"]
+    if layer == 15:
+        expected_stock = {"solo": [], "grouped": [166, 622] if rank == 0 else [88]}
+    else:
+        expected_stock = {"solo": [1687], "grouped": [762, 1291, 1687]} if rank == 0 else {
+            "solo": [], "grouped": [],
+        }
+    if (certificate["position"] != 49 or plan != expected_stock
             or digest(inputs[index]) != cell["input_sha256"]
             or digest(stock[index]) != cell["stock_output_sha256"][placement]
             or digest(weight) != cell["weight_sha256"]):
-        raise DiagnosticError("QSA15 output intervention differs from the frozen operands")
-    raw = (root / f"qsa15-out-rank-{rank}.bf16").read_bytes()
-    if len(raw) != 4096 or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"]:
-        raise DiagnosticError("QSA15 output reference failed authentication")
-    canonical = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).to(stock.device)
-    changed, = torch.nonzero(stock[index].view(torch.int16) != canonical.view(torch.int16), as_tuple=True)
-    if changed.tolist() != expected:
-        raise DiagnosticError("QSA15 output intervention escaped the certified indices")
-    effective = stock if not expected else stock.clone()
-    if expected:
-        effective[index, changed] = canonical[changed]
-    if (digest(effective[index]) != cell["reference_sha256"]
-            or not torch.equal(effective[1:].view(torch.int16), stock[1:].view(torch.int16))):
-        raise DiagnosticError("QSA15 output intervention changed a peer or unselected row")
-    write_private(root / f"qsa15-out-causal-{placement}-rank-{rank}.json", dict(
-        position=49, rank=rank, rows=total, index=index, applied=expected,
-        effective_sha256=cell["reference_sha256"], peer_rows_exact=True,
-    ))
+        raise DiagnosticError("Output projection intervention differs from the frozen operands")
+    shared = sorted(set(plan["solo"]) & set(plan["grouped"]))
+    selected = sorted(set(plan[placement]) - set(shared))
+    effective = stock
+    if cell["stock_different_words"]:
+        raw = (root / f"{family}-out-rank-{rank}.bf16").read_bytes()
+        if len(raw) != 4096 or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"]:
+            raise DiagnosticError("Output projection reference failed authentication")
+        canonical = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).to(stock.device)
+        changed, = torch.nonzero(stock[index].view(torch.int16) != canonical.view(torch.int16), as_tuple=True)
+        if changed.tolist() != plan[placement]:
+            raise DiagnosticError("Output projection intervention escaped the certified indices")
+        if selected:
+            effective = stock.clone()
+            effective[index, selected] = canonical[selected]
+        retained, = torch.nonzero(effective[index].view(torch.int16) != canonical.view(torch.int16), as_tuple=True)
+        if retained.tolist() != shared:
+            raise DiagnosticError("Output projection intervention altered a shared stock discrepancy")
+    elif plan[placement] or digest(stock[index]) != cell["reference_sha256"]:
+        raise DiagnosticError("Unmodified output shard failed the independent reference")
+    if not torch.equal(effective[1:].view(torch.int16), stock[1:].view(torch.int16)):
+        raise DiagnosticError("Output projection intervention changed a peer or unselected row")
+
+    receipt = dict(position=49, rank=rank, rows=total, index=index, applied=selected,
+                   effective_sha256=digest(effective[index]), peer_rows_exact=True)
+    if layer == 16:
+        receipt["retained"] = shared
+    write_private(root / f"{family}-out-causal-{placement}-rank-{rank}.json", receipt)
     return effective
 
 
