@@ -360,6 +360,12 @@ MOE5_FRONTIER_SITES = tuple(
     f"mlp5.{name}" for name in ("routed_input", "router_logits", "routed_output", "shared_output")
 )
 SHARED5_INTERNAL_SITES = ("shared5.gate_up", "shared5.down_input", "shared5.down", "shared5.gate")
+GDN20_FRONTIER_SITES = (
+    "layer20.attention_input", "gdn20.qkvz_raw",
+    *(f"gdn20.{stage}" for stage in ("qkv", "a", "b", "conv", "recurrent", "z",
+                                     "normalized", "out_local", "out_reduced")),
+    "layer20.attention_result", "layer20.mlp_input", "layer20.mlp_result",
+)
 LAYER2_CARRY_PANEL_SITES = ("layer2.input", "layer2.prior_block", "layer2.prior_injection")
 GDN_FAMILY_STATE_SITE = "gdn14.entry_state"
 QSA7_LOCAL_PANEL_SITES = ("qsa7.out_local", "qsa7.out_effective")
@@ -446,6 +452,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += MOE5_FRONTIER_SITES + ("gdn18.qkvz_stock",)
         if (root / "first-decode-panel-qsa15-packed-causal").is_file():
             sites += SHARED5_INTERNAL_SITES
+        if (root / "first-decode-panel-shared5-gdn20.json").is_file():
+            sites += GDN20_FRONTIER_SITES
     frames = {}
     state_entries = {}
     state_scope = None
@@ -970,6 +978,37 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
 
 
 
+def capture_panel_shared5_projection(inputs, weight, output):
+    """Capture the exact shared gate-up descriptor at the remaining Block 5 focal row."""
+    root = _qsa7_panel_root
+    if root is None or not (root / "first-decode-panel-shared5-gdn20.json").is_file():
+        return
+    width, indices, _, _, scope, _ = _decode_panel
+    if scope is None or scope[2] != 49:
+        return
+
+    import hashlib
+    import os
+
+    import torch
+    import torch.distributed as dist
+
+    if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
+            or inputs.shape != (width, 2048) or output.shape != (width, 512)
+            or weight.shape != (512, 2048)
+            or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, output))):
+        raise DiagnosticError("Block 5 shared gate-up capture changed the exact descriptor")
+    rank = dist.get_rank()
+    index = indices[3]
+    frame = dict(rank=rank, position=52, rows=width, index=index,
+                 input=inputs[index].detach().cpu().contiguous(), output=output[index].detach().cpu().contiguous(),
+                 weight_sha256=hashlib.sha256(weight.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest())
+    path = root / f"first-decode-panel-shared5-projection-position-52-rank-{rank}.pt"
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        torch.save(frame, stream)
+
+
 def capture_panel_qsa15_packed(inputs, weight, output):
     """Capture the Block 15 packed projection operand at position 51."""
     root = _qsa7_panel_root
@@ -1046,6 +1085,8 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
         layers += (17,)
     if (root / "first-decode-panel-moe5-gdn18.json").is_file():
         layers += (18,)
+    if (root / "first-decode-panel-shared5-gdn20.json").is_file():
+        layers += (20,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     if scope is None or scope[2] != 49 or name is None:
         return

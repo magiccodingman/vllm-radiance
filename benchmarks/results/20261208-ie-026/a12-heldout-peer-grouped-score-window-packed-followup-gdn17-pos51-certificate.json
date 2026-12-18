@@ -1,0 +1,40 @@
+{
+  "run": "ie026-a12-head-peer-packed-followup.kUxKOLOO",
+  "position": 51,
+  "ranks": {
+    "0": {
+      "weight_sha256": "6254953c726d7dfde7b64e110233b032489c5346677c568d95aea27c98ad8bbc",
+      "positions": {
+        "51": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [
+              747
+            ],
+            "grouped": []
+          }
+        }
+      },
+      "causal_rows": []
+    },
+    "1": {
+      "weight_sha256": "c8820d1227f83db08e988ef52a360ad4c770f4f76c08ea134c91cb348ae826a5",
+      "positions": {
+        "51": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              23
+            ]
+          }
+        }
+      },
+      "causal_rows": []
+    }
+  }
+}

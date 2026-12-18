@@ -323,7 +323,7 @@ def certify_combined_qsa15(root, checkpoint, *, payload_dir=None):
     return ranks
 
 
-def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17):
+def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17, selected_positions=(49, 50)):
     ranks = {}
     for rank in (0, 1):
         weight = checkpoint_weight(checkpoint, rank, layer)
@@ -336,7 +336,7 @@ def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17):
                     or frame["input"].shape != (4, 2048) or frame["output"].shape != (4, 6144)
                     or any(frame[part].dtype != torch.bfloat16 for part in ("input", "output"))):
                 raise ValueError("Block 17 packed checkpoint descriptor changed")
-            for pos in (49, 50):
+            for pos in selected_positions:
                 receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{pos}-rank-{rank}.json")
                 sites = receipt["boundaries"]
                 packed_site = "gdn17.qkvz_raw" if layer == 17 else "gdn18.qkvz_stock"
@@ -347,7 +347,7 @@ def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17):
             frames[arm] = frame
         positions = {}
         causal_rows = []
-        for pos in (49, 50):
+        for pos in selected_positions:
             index = pos - 49
             a, b = frames["solo"], frames["grouped"]
             refs = {arm: exact_projection(frame["input"][index], weight) for arm, frame in frames.items()}

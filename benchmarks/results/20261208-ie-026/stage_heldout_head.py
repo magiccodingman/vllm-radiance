@@ -4911,6 +4911,29 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-window-shared5-gdn20"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    report = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or len(report["packed_causal_receipts"]) != 16
+            or not report["stock_bracket_exact"] or report["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("Shared and GDN trace requires the graded packed follow-up")
+    marker = new / "observer/forced-mode/first-decode-panel-shared5-gdn20.json"
+    with marker.open("x") as stream:
+        json.dump({key: report[key] for key in ("focal_logit_sha256", "score_window")}, stream)
+    records.append(marker)
+    anchor = '                    observe_target_layer(site, output[0] if isinstance(output, tuple) else output)\n'
+    edit("target/qwen4-model.py", '            def shared5_stage(site):\n                def capture(_module, _inputs, output):\n' + anchor,
+         """            def shared5_stage(site):
+                def capture(module, inputs, output):
+                    value = output[0] if isinstance(output, tuple) else output
+                    observe_target_layer(site, value)
+                    if site == "shared5.gate_up":
+                        from qwen_r9700_lab.qwen4_forced_worker import capture_panel_shared5_projection
+
+                        capture_panel_shared5_projection(inputs[0], module.weight, value)
+""")
 elif sys.argv[3:4] == ["--apply-grouped-window-packed-followup"] and len(sys.argv) == 8:
     worker, qsa_ref, gdn_ref, grade = map(Path, sys.argv[4:8])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
