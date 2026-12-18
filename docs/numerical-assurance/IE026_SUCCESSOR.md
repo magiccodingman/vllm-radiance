@@ -5855,3 +5855,12 @@ path for the next checkpoint-backed replay. Both arms restored
 streaming and released the lease.
 
 [Paired Block 37 MLP trace receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-mlp37-paired.json)
+
+The first differing shared-expert boundary at position 56 is the
+rank 0 gate-up output. Its input matches, as do the expert-gate
+input and output. The difference propagates through the down
+projection and the MLP output. The frozen wire, verifier, rank,
+and geometry controls reproduced. Both arms restored streaming
+and released the lease.
+
+[Paired Block 37 shared-projection receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-shared37-paired.json)
