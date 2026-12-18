@@ -416,6 +416,18 @@ ATTN_HC39_GROUPED_SITES = tuple(
 )
 
 
+def block21_successor_sites():
+    return (
+        "layer21.input", "layer21.carried_block", "layer21.carried_injection",
+        *(f"layer21.hc_{site}" for site in (
+            "residual_in", "block_in", "injection_in", "residual_out", "norm", "down_packed",
+            "down", "injection_out", "silu", "up",
+        )),
+        *(f"mlp21.{site}" for site in ("experts_input", "router_logits", "routed_output", "shared_output",
+                                      "shared_gate_up", "shared_down_input", "shared_down", "shared_gate")),
+    )
+
+
 def grouped_block39_sites():
     return grouped_qsa_sites(39) + tuple(
         f"hc39.{site}" for site in ("residual_in", "block_in", "injection_in", "residual_out",
@@ -597,6 +609,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += TAIL_RESIDUAL_GROUPED_SITES
         if (root / "first-decode-panel-block38-residual.json").is_file():
             sites += BLOCK38_RESIDUAL_SITES
+        if (root / "first-decode-panel-block21-successor-operators.json").is_file():
+            sites += block21_successor_sites()
         if (root / "gdn38-output-causal-baseline.json").is_file():
             sites += ("gdn38.out_effective",)
         if (root / "qsa31-packed-causal-baseline.json").is_file():
@@ -1198,6 +1212,7 @@ def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="g
         28: (50, "first-decode-panel-moe28-operators.json"),
         30: (50, "first-decode-panel-moe30-operators.json"),
         35: (50, "first-decode-panel-moe35-operators.json"),
+        21: (51, "first-decode-panel-block21-successor-operators.json"),
         39: (50, "first-decode-panel-block39-operators.json"),
     }[layer]
     if root is None or not (root / marker).is_file():
@@ -1647,9 +1662,10 @@ def observe_panel_gdn_state(layer, metadata, convolution, recurrent):
 
 def capture_panel_hc35_packed(inputs, weight, output, *, layer=35):
     root = _qsa7_panel_root
-    marker = {
-        35: "first-decode-panel-hc35-packed.json",
-        39: "first-decode-panel-attn-hc39-operators.json",
+    position, marker = {
+        21: (51, "first-decode-panel-block21-successor-operators.json"),
+        35: (50, "first-decode-panel-hc35-packed.json"),
+        39: (50, "first-decode-panel-attn-hc39-operators.json"),
     }[layer]
     if root is None or not (root / marker).is_file():
         return
@@ -1670,12 +1686,12 @@ def capture_panel_hc35_packed(inputs, weight, output, *, layer=35):
                    for value in (inputs, weight, output))):
         raise DiagnosticError(f"Block {layer} packed HyperConnection descriptor changed")
     rank = dist.get_rank()
-    index = indices[1]
-    frame = dict(rank=rank, position=50, rows=width, index=index,
+    index = indices[position - 49]
+    frame = dict(rank=rank, position=position, rows=width, index=index,
                  input=inputs[index].detach().cpu().contiguous(),
                  output=output[index].detach().cpu().contiguous(),
                  weight_sha256=hashlib.sha256(weight.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest())
-    path = root / f"first-decode-panel-hc{layer}-packed-position-50-rank-{rank}.pt"
+    path = root / f"first-decode-panel-hc{layer}-packed-position-{position}-rank-{rank}.pt"
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "wb") as stream:
         torch.save(frame, stream)

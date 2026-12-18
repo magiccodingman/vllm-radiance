@@ -5091,6 +5091,47 @@ elif sys.argv[3:4] == ["--apply-grouped-window-gdn38-output"] and len(sys.argv) 
                         )
                     observe_target_layer("gdn38.out_effective", output_parallel)
 """)
+elif sys.argv[3:4] == ["--trace-grouped-window-block21-successor"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or len(baseline["gdn21_successor_receipts"]) != 2
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16
+            or any(sites[0] != "exit.21" for sites in baseline["score_window"]["51"]["different_boundaries"].values())):
+        raise ValueError("Block 21 successor trace requires the graded state-preserving replay")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    marker = new / "observer/forced-mode/first-decode-panel-block21-successor-operators.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    anchor = '            down_and_injection = self.input_mix_weight_down_block_inject(xn)\n            if hc22_site == "layer39.attn_hc_":\n'
+    edit("target/hyperconnection.py", anchor, """            down_and_injection = self.input_mix_weight_down_block_inject(xn)
+            if trace_mlp21:
+                from qwen_r9700_lab.qwen4_forced_worker import capture_panel_hc35_packed
+
+                observe_target_layer("layer21.hc_down_packed", down_and_injection)
+                capture_panel_hc35_packed(xn, self.input_mix_weight_down_block_inject.weight, down_and_injection, layer=21)
+            if hc22_site == "layer39.attn_hc_":
+""")
+    anchor = '        if self.layer_name.endswith(".layers.28.mlp.experts"):\n            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer\n\n            observe_target_layer("mlp28.routed_output", fused_output)\n'
+    edit("target/moe_runner.py", anchor, anchor + """        if self.layer_name.endswith(".layers.21.mlp.experts"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("mlp21.routed_output", fused_output)
+""")
+    anchor = '                    observe_target_layer("mlp21.shared_gate_up", replayed)\n'
+    edit("target/qwen4-model.py", anchor, anchor + """                    from qwen_r9700_lab.qwen4_forced_worker import capture_panel_shared5_projection
+
+                    capture_panel_shared5_projection(inputs[0], _module.weight, replayed, layer=21)
+""")
+    anchor = '                self.shared_expert.down_proj.register_forward_hook(shared_stage("mlp21.shared_down"))\n'
+    edit("target/qwen4-model.py", anchor, anchor + """                def capture_down(module, inputs, output):
+                    from qwen_r9700_lab.qwen4_forced_worker import capture_panel_shared5_projection
+
+                    value = output[0] if isinstance(output, tuple) else output
+                    capture_panel_shared5_projection(inputs[0], module.weight, value, layer=21, kind="down")
+
+                self.shared_expert.down_proj.register_forward_hook(capture_down)
+""")
 elif sys.argv[3:4] == ["--apply-grouped-window-gdn21-successor"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     report = json.loads((reference / "certificate.json").read_bytes())

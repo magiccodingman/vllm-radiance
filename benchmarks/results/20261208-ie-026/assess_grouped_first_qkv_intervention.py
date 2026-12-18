@@ -10,7 +10,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
     BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE, BLOCK23_24_DECODE_SITES, BLOCK24_RAW_SITE, TAIL_CARRY_DECODE_SITES, BLOCK31_DECODE_SITES, EARLY_GDN_PANEL_SITES, ATTN_HC0_PANEL_SITES, HC0_OPERAND_POSITIONS, EARLY_CARRY_PLE_PANEL_SITES,
     QSA7_PANEL_SITES, QSA7_LOCAL_PANEL_SITES, GDN_FAMILY_PANEL_SITES, LAYER2_CARRY_PANEL_SITES,
-    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES, MOE5_FRONTIER_SITES, SHARED5_INTERNAL_SITES, GDN20_FRONTIER_SITES, SUCCESSOR_OUTPUT_TRACE_SITES, SUCCESSOR_STATE_TRACE_SITES, QSA27_GDN21_TRACE_SITES, GDN28_TRACE_SITES, MOE28_TRACE_SITES, MOE28_OPERATOR_SITES, GDN30_TRACE_SITES, grouped_moe_sites, grouped_qsa_sites, HC35_GROUPED_SITES, grouped_block39_sites, ATTN_HC39_GROUPED_SITES, TAIL_RESIDUAL_GROUPED_SITES, BLOCK38_RESIDUAL_SITES,
+    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES, MOE5_FRONTIER_SITES, SHARED5_INTERNAL_SITES, GDN20_FRONTIER_SITES, SUCCESSOR_OUTPUT_TRACE_SITES, SUCCESSOR_STATE_TRACE_SITES, QSA27_GDN21_TRACE_SITES, GDN28_TRACE_SITES, MOE28_TRACE_SITES, MOE28_OPERATOR_SITES, GDN30_TRACE_SITES, grouped_moe_sites, grouped_qsa_sites, HC35_GROUPED_SITES, grouped_block39_sites, ATTN_HC39_GROUPED_SITES, TAIL_RESIDUAL_GROUPED_SITES, BLOCK38_RESIDUAL_SITES, block21_successor_sites,
 )
 
 
@@ -861,6 +861,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += TAIL_RESIDUAL_GROUPED_SITES
                         if (root / "first-decode-panel-block38-residual.json").is_file():
                             expected_sites += BLOCK38_RESIDUAL_SITES
+                        if (root / "first-decode-panel-block21-successor-operators.json").is_file():
+                            expected_sites += block21_successor_sites()
                         if (root / "gdn38-output-causal-baseline.json").is_file():
                             expected_sites += ("gdn38.out_effective",)
                         if (root / "qsa31-packed-causal-baseline.json").is_file():
@@ -1773,6 +1775,15 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     or panel[arm][51]["1"]["gdn21.recurrent"]["sha256"] != plan["reference_sha256"]):
                 raise ValueError("Block 21 successor recurrence failed state-preserving live replay")
             gdn21_successor_receipts[arm] = receipt
+    block21_successor = root / "first-decode-panel-block21-successor-operators.json"
+    if block21_successor.is_file():
+        if len(gdn21_successor_receipts) != 2 or focal_hashes != read(block21_successor):
+            raise ValueError("Block 21 successor observer changed the verified recurrence replay")
+        window[51]["different_block21_successor_boundaries"] = {
+            rank: [site for site in block21_successor_sites()
+                   if panel["solo"][51][rank][site] != panel["grouped"][51][rank][site]]
+            for rank in ("0", "1")
+        }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1796,6 +1807,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 hc35_receipts=hc35_receipts, attn_hc39_frozen=hc39_attention.is_file(),
                 block38_residual_frozen=block38_residual.is_file() and not gdn38_causal.is_file(),
                 gdn38_receipts=gdn38_receipts, head50_receipts=head50_receipts, gdn21_successor_receipts=gdn21_successor_receipts,
+                block21_successor_frozen=block21_successor.is_file(),
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
