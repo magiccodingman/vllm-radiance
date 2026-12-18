@@ -4520,7 +4520,10 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
     import re
 
     mode, script = sys.argv[4:6]
-    if mode not in ("target-only", "mtp", "dflash"):
+    allowed = ("target-only", "mtp", "dflash")
+    if sys.argv[3] == "--forced-stock-mode-bracket":
+        allowed += ("mtp1",)
+    if mode not in allowed:
         raise ValueError("unknown stock comparison mode")
     module = new / "gate/check_qwen4_stock_modes.py"
     shutil.copyfile(script, module)
@@ -4533,7 +4536,9 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         raise ValueError("expected the preserved DFlash2 comparator")
     if mode != "dflash":
         edit(path, flag, "" if mode == "target-only"
-             else " --speculative-config '{\"method\":\"mtp\",\"num_speculative_tokens\":3}'")
+             else " --speculative-config '" + json.dumps(
+                 dict(method="mtp", num_speculative_tokens=1 if mode == "mtp1" else 3)
+             ) + "'")
     runner = '  timeout -k 10 720 python3 "$r/gate/run_resident_panels.py" "$r" --stock-holdout'
     if sys.argv[3] == "--forced-stock-mode-bracket":
         package, shared = map(Path, sys.argv[6:])

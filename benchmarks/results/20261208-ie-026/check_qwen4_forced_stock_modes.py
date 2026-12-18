@@ -55,6 +55,8 @@ def assess_capture(mode, history, evidence):
         raise ValueError("Target-only run was not the serial control")
     if mode != "target-only" and not any(row["native_rows_for_request"] > 1 for row in records):
         raise ValueError("Speculative arm did not execute multi-row verification")
+    if mode == "mtp1" and max(row["native_rows_for_request"] for row in records) != 2:
+        raise ValueError("Width-one MTP did not execute exactly two verification rows")
     observations = native_logit_observations(records, history, LENGTH)
     by_position = {row["position"]: row for row in records}
     return dict(mode=mode, history_sha256=history.sha256, committed=LENGTH,
@@ -64,7 +66,7 @@ def assess_capture(mode, history, evidence):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("target-only", "dflash", "mtp"))
+    parser.add_argument("mode", choices=("target-only", "dflash", "mtp", "mtp1"))
     for name in ("shared", "evidence", "output"):
         parser.add_argument(name, type=Path)
     args = parser.parse_args()
