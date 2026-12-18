@@ -30,6 +30,10 @@ def prepared_head_scope(batch, plan_file, history_root, evidence_root):
     request, start, end = next(iter(rows.spans()))
     history = histories[request]
     positions = rows.positions[start:end]
+    last_committed = len(history.prefix) + 14
+    if positions and positions[0] > last_committed:
+        yield
+        return
     document = json.loads(Path(plan_file).read_bytes())
     if (document["history_sha256"] != history.sha256 or not 1 <= len(positions) <= 4
             or tuple(positions) != tuple(range(positions[0], positions[0] + len(positions)))):
@@ -37,12 +41,12 @@ def prepared_head_scope(batch, plan_file, history_root, evidence_root):
     for index in range(start, end):
         history.decision(rows.positions[index], rows.consumed[index], max(history.suffix) + 1)
 
-    _scope = dict(root=root, document=document, positions=positions, end=len(history.prefix) + 14)
+    _scope = dict(root=root, document=document, positions=positions, end=last_committed)
     try:
         yield
     finally:
         _scope = None
-        if positions[-1] >= len(history.prefix) + 14:
+        if positions[-1] >= last_committed:
             _plan = None
 
 

@@ -189,3 +189,15 @@ def test_prepared_head_rejects_unadmitted_rows(tmp_path, monkeypatch, positions,
     with pytest.raises(DiagnosticError, match="sealed history or native row geometry"):
         with prepared.prepared_head_scope(None, plan, tmp_path, tmp_path):
             pytest.fail("invalid history reached the prepared head")
+
+
+def test_prepared_head_ignores_wholly_uncommitted_wave(tmp_path, monkeypatch):
+    from qwen_r9700_lab import qwen4_prepared_vocabulary as prepared
+    from qwen_r9700_lab.qwen4_forced_worker import NativeRows
+
+    (tmp_path / "prepared-head-enabled").touch()
+    history = ForcedHistory((2, 3), tuple(range(4, 28)))
+    rows = NativeRows(("forced",), (0, 4), (18, 19, 20, 21), (20, 21, 22, 23))
+    monkeypatch.setattr(prepared, "diagnostic_batch", lambda *_: (rows, {"forced": history}))
+    with prepared.prepared_head_scope(None, tmp_path / "missing", tmp_path, tmp_path):
+        assert prepared.maybe_project_prepared_head(None, None, None) is None

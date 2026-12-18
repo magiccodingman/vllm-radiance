@@ -46,8 +46,10 @@ def assess(roots, frozen):
             if rank_geometry is not None and geometry != rank_geometry:
                 raise ValueError(f"{mode} TP ranks disagree on executed geometry")
             rank_geometry = geometry
-            if not waves[0]["first_use"] or sum(wave["first_use"] for wave in waves) != 1:
-                raise ValueError(f"{mode} rank {rank} did not reuse one immutable plan")
+            committed_waves = [wave for wave in waves if wave["positions"][0] <= positions[-1]]
+            trailing_waves = waves[len(committed_waves):]
+            if not committed_waves[0]["first_use"] or sum(wave["first_use"] for wave in committed_waves) != 1:
+                raise ValueError(f"{mode} rank {rank} did not reuse one plan over the committed window")
             for wave in waves:
                 if (wave["rank"] != rank or not 1 <= len(wave["positions"]) <= 4
                         or wave["resident_bytes"] > 768 * 1024**2
@@ -56,8 +58,9 @@ def assess(roots, frozen):
                                for p in wave["positions"] if p in stock)):
                     raise ValueError(f"{mode} rank {rank} violated the sealed prepared-head contract")
             receipt["ranks"][rank] = dict(
-                waves=waves, cold_gpu_ms=waves[0]["gpu_ms"],
-                warm_gpu_ms_median=median(wave["gpu_ms"] for wave in waves[1:]),
+                waves=committed_waves, all_uncommitted_waves=trailing_waves,
+                cold_gpu_ms=committed_waves[0]["gpu_ms"],
+                warm_gpu_ms_median=median(wave["gpu_ms"] for wave in committed_waves[1:]),
             )
         lifecycle[mode] = receipt
 
