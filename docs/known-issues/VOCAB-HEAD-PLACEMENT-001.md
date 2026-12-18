@@ -323,3 +323,18 @@ MLP HyperConnection inputs.
 
 - [Block 10 operation trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block10.json)
 - [Block 10 packed checkpoint certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block10-qkvz-certificate.json)
+
+The carry trace reproduced the previous Block 10 operation trace and its
+exact solo and grouped focal logit hashes. Both ranks matched the residual
+and injection at every measured block exit from Block 0 through Block 10.
+The Block 10 MLP HyperConnection received identical residual, attention
+output, and injection rows. Its returned residual and injection also
+matched. The hidden row provided to the MLP still differed. This bounds
+the MLP-side divergence to the HyperConnection input-mixing path.
+The next trace should separate combined normalization, low-rank down
+projection, SiLU, up projection and gate mixing, while checking whether
+the installed route uses the fused two-stage implementation. The raw
+GDN QKVZ discrepancy remains separately documented. Restoration and
+streaming passed and the lease was free.
+
+[Residual and injection carry trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-carry.json)

@@ -55,7 +55,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     traces = {}
     receipts = {}
     gdn4_receipts = {}
-    sites = ["embedding", *(f"exit.{i:02d}" for i in range(3)), *BLOCK3_DECODE_SITES,
+    predecessor = ["embedding", *(f"exit.{i:02d}" for i in range(3))]
+    sites = [*predecessor, *BLOCK3_DECODE_SITES,
              *(f"exit.{i:02d}" for i in range(3, 40)), "final.multistream", "final.sample",
              "head.input", "head.local"]
     if block4:
@@ -94,7 +95,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 raise ValueError("Incomplete canonical decoder trace")
             frozen = decoder["rank_results"][key]["captures"][placement]
             block = block3["rank_results"][key]["captures"][placement]
-            if (any(boundaries[site] != frozen[site] for site in sites[:4])
+            if (any(boundaries[site] != frozen[site] for site in predecessor)
                     or boundaries["layer3.attention_input"] != block["layer3.attention_input"]
                     or boundaries["qsa.raw-qkv"] != block["qsa.raw-qkv"]
                     or boundaries["qsa.effective-qkv"]["sha256"] != certificate["ranks"][key]["reference_sha256"]):
