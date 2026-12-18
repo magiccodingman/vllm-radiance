@@ -1757,40 +1757,43 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
     tensors = {name: snapshot(kwargs[name]) for name in names}
     strides = {name: kwargs[name].stride() for name in names}
     rank = dist.get_rank()
-    history_plan_file = root / "gdn21-position50-51-native-k.json"
+    history_positions = {21: [50, 51], 32: [52]}.get(block)
+    history_suffix = "-".join(map(str, history_positions or ()))
+    history_plan_file = root / f"gdn{block}-position{history_suffix}-native-k.json"
     history_plan = None
-    if block == 21 and rank == 1 and history_plan_file.is_file():
+    if history_positions and rank == 1 and history_plan_file.is_file():
         import json
 
         history_plan = json.loads(history_plan_file.read_bytes())
         arm = "solo" if owners == 1 else "grouped"
+        row_slice = slice(history_positions[0] - position, history_positions[-1] - position + 1)
         history_cell = history_plan["arms"][arm]
         ordered = [physical.index(index) for owner in index_rows for index in owner]
         selected = list(range(4)) if owners == 1 else [0, 1, 2, 3, 4, 7]
         k = kwargs["k"]
         raw = (root / history_plan["payload"]).read_bytes()
-        if ((history_plan["layer"], history_plan["rank"], history_plan["positions"]) != (21, 1, [50, 51])
+        if ((history_plan["layer"], history_plan["rank"], history_plan["positions"]) != (block, 1, history_positions)
                 or counts != [1] * owners or k.dtype != torch.bfloat16
-                or len(raw) != 2 * k[0, 0].numel() * k.element_size()
+                or len(raw) != len(history_positions) * k[0, 0].numel() * k.element_size()
                 or hashlib.sha256(raw).hexdigest() != history_plan["reference_sha256"]
                 or {name: digest(value) for name, value in tensors.items()} != history_cell["operands"]
                 or digest(before[[ordered[i] for i in selected]]) != history_cell["initial"]
                 or {name: list(value) for name, value in strides.items()} != history_cell["strides"]
                 or list(state.stride()[1:]) != history_cell["state_inner_stride"]
                 or kwargs["beta_scale"] != history_cell["beta_scale"]):
-            raise DiagnosticError("Block 21 history replay lost its authenticated operands or state")
-        reference = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape_as(tensors["k"][0, 1:3])
+            raise DiagnosticError(f"Block {block} history replay lost its authenticated operands or state")
+        reference = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape_as(tensors["k"][0, row_slice])
         delta = [(a.flatten().view(torch.int16) != b.flatten().view(torch.int16)).nonzero().flatten().tolist()
-                 for a, b in zip(tensors["k"][0, 1:3], reference, strict=True)]
-        if delta != ([[], []] if arm == "solo" else history_plan["coordinates"]):
-            raise DiagnosticError("Block 21 history replay escaped the two certified K coordinates")
+                 for a, b in zip(tensors["k"][0, row_slice], reference, strict=True)]
+        if delta != ([[] for _ in history_positions] if arm == "solo" else history_plan["coordinates"]):
+            raise DiagnosticError(f"Block {block} history replay escaped the certified K coordinates")
         if arm == "grouped":
             span = 1 + sum((length - 1) * stride for length, stride in zip(k.shape, k.stride(), strict=True))
             if any(stride <= 0 for stride in k.stride()) or not 0 < span * k.element_size() <= 32 * 1024**2:
-                raise DiagnosticError("Block 21 history operand exceeded its native allocation envelope")
+                raise DiagnosticError(f"Block {block} history operand exceeded its native allocation envelope")
             effective_k = torch.empty_strided(k.shape, k.stride(), device=k.device, dtype=k.dtype)
             effective_k.copy_(k)
-            effective_k[0, 1:3].copy_(reference.to(k.device))
+            effective_k[0, row_slice].copy_(reference.to(k.device))
             kwargs["k"] = effective_k
     output, last = native(**kwargs)
     frame = dict(
@@ -1809,9 +1812,9 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
         written_sha = digest(frame["written"][ordered])
         output_sha = digest(frame["output"])
         if written_sha != history_cell["written"] or output_sha != history_cell["output"]:
-            raise DiagnosticError("Block 21 history replay changed its verified output or state writes")
-        write_private(root / f"gdn21-position50-51-native-k-{arm}.json", dict(
-            positions=[50, 51], rank=rank, rows=owners * 4, coordinates=delta,
+            raise DiagnosticError(f"Block {block} history replay changed its verified output or state writes")
+        write_private(root / f"gdn{block}-position{history_suffix}-native-k-{arm}.json", dict(
+            positions=history_positions, rank=rank, rows=owners * 4, coordinates=delta,
             written_sha256=written_sha, output_sha256=output_sha,
             position51_sha256=digest(frame["output"][0, 2]), position52_sha256=digest(frame["output"][0, 3]),
         ))
