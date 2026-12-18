@@ -1,0 +1,140 @@
+{
+  "run": "ie026-a12-head-heldout-stock.lSqTmGBg",
+  "history_sha256": "2686947a2bbddad1103bf2acc5633db9f1239805812a2f0c2253199b115cda40",
+  "position": 49,
+  "vocab_size": 248320,
+  "ranks": {
+    "0": {
+      "input_sha256": "278c29968e08186826c4b460dc9dc8b1e92846861fcbc87788dd38f9a15844ec",
+      "weight_sha256": "447e22475719e15e4021dce0bf9c474c81374f8877a796c99f7fc5a5888d285d",
+      "reference_sha256": "8a58bd5d11f012f46cb391afb3f3c6df9cf597c35bb812d13fda6429db09bd61",
+      "certified_words": 124160,
+      "solo": {
+        "stock_sha256": "d4d38a457269a9b31f4ca4296075be2350b1c8f4b539ba7f830df6d8194b81e6",
+        "differences_vs_reference": 16
+      }
+    },
+    "1": {
+      "input_sha256": "278c29968e08186826c4b460dc9dc8b1e92846861fcbc87788dd38f9a15844ec",
+      "weight_sha256": "5a490b0f7c4b3ea70b133b195e65bb1e135b8db66b570a1e536de1ba959c07ff",
+      "reference_sha256": "812db059f1ad85d0b5860d02d6adb9611943aa0de17dfcc95f94e69fa71bd5c1",
+      "certified_words": 124160,
+      "solo": {
+        "stock_sha256": "d6f0080fa8cc58a97a8a47a275f5cc5b43c44f584f917e9f9bcdeeb58b0d68e8",
+        "differences_vs_reference": 12
+      }
+    }
+  },
+  "rank_assembly_matches_raw_logits": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "raw_control": {
+    "mode": "target-only",
+    "history_sha256": "2686947a2bbddad1103bf2acc5633db9f1239805812a2f0c2253199b115cda40",
+    "committed": 16,
+    "rows": [
+      {
+        "position": 48,
+        "native_rows_for_request": 1,
+        "dtype": "torch.bfloat16",
+        "sha256": "7c148a8fe709fcd906aa19a8024a61e70d49fe404e8896cc4be9cfc3831725d1"
+      },
+      {
+        "position": 49,
+        "native_rows_for_request": 1,
+        "dtype": "torch.bfloat16",
+        "sha256": "c42bdb652fe71d55b10fc7e92e89f6961a44c090366b74ab2045aa75756ce960"
+      },
+      {
+        "position": 50,
+        "native_rows_for_request": 1,
+        "dtype": "torch.bfloat16",
+        "sha256": "3636e26a18f18ebc73e3df109ac0946c3cd17bb6e6c3065ba921161997ed09a7"
+      },
+      {
+        "position": 51,
+        "native_rows_for_request": 1,
+        "dtype": "torch.bfloat16",
+        "sha256": "07c265fc303ff3c3c1ea419cac29bbfed478b0f93e0bb69ff18e983db8226d6c"
+      },
+      {
+        "position": 52,
+        "native_rows_for_request": 1,
+        "dtype": "torch.bfloat16",
+        "sha256": "441d50a66e27202298845cdd995992ae485166302d99d5cc83eba6aaebe3b0d1"
+      },
+      {
+        "position": 53,
+        "native_rows_for_request": 1,
+        "dtype": "torch.bfloat16",
+        "sha256": "533e7d7f5e9ab11acbecdd45cea71ef81c4021dca18567383297f1a8ae9c2ecd"
+      },
+      {
+        "position": 54,
+        "native_rows_for_request": 1,
+        "dtype": "torch.bfloat16",
+        "sha256": "a070abf3cfdb48e0b6cec21241e5eae756edd9dd85600b3f6cec5f42ad3ca648"
+      },
+      {
+        "position": 55,
+        "native_rows_for_request": 1,
+        "dtype": "torch.bfloat16",
+        "sha256": "29c34ba197eebe92b3aa1a3b6b6e7874b8902658f926f45e2a4791dfd4fe35bb"
+      },
+      {
+        "position": 56,
+        "native_rows_for_request": 1,
+        "dtype": "torch.bfloat16",
+        "sha256": "6bfaf3453fbc18a80ab90b5a8717364ad8a0cdc13d4b7a715fb29b5003369d62"
+      },
+      {
+        "position": 57,
+        "native_rows_for_request": 1,
+        "dtype": "torch.bfloat16",
+        "sha256": "dacb40f55a2e7086a55b24a41c210da77d356f0c4ea1d6b5a6336009249cc81a"
+      },
+      {
+        "position": 58,
+        "native_rows_for_request": 1,
+        "dtype": "torch.bfloat16",
+        "sha256": "e367cf9c7a4c9b8a8eb34b4645a27bb48e98e6f37ba2052b94bd9f64bed0fdc7"
+      },
+      {
+        "position": 59,
+        "native_rows_for_request": 1,
+        "dtype": "torch.bfloat16",
+        "sha256": "0d4bca57ced10158dc16708711567e8908db4242e0c2e0bf642e9db265bd36bc"
+      },
+      {
+        "position": 60,
+        "native_rows_for_request": 1,
+        "dtype": "torch.bfloat16",
+        "sha256": "4fef135cac5304493bc7df9e2776f8f306c49fb7302714d9def55cd167a2dbd3"
+      },
+      {
+        "position": 61,
+        "native_rows_for_request": 1,
+        "dtype": "torch.bfloat16",
+        "sha256": "a628c02f373e9fc6c169f26de11836994af600a569c866faa3b2788c51b727b9"
+      },
+      {
+        "position": 62,
+        "native_rows_for_request": 1,
+        "dtype": "torch.bfloat16",
+        "sha256": "a28e4fdb6480c6b1d2375979dd9c28af99577caaecdc4c95012df49f81179ea9"
+      },
+      {
+        "position": 63,
+        "native_rows_for_request": 1,
+        "dtype": "torch.bfloat16",
+        "sha256": "64cba075be650335b4516d68ef15fa4e6dcedb79878bae309c40def84886ca58"
+      }
+    ]
+  },
+  "fixture": "transaction-retry",
+  "implementation": "19646294"
+}
