@@ -905,3 +905,17 @@ certified QKV words in both arms at matched positions, then measure
 what survives at the convolution, recurrent state and raw logits.
 The frozen score panel, original endpoint streaming and lease release
 passed.
+
+The joint certified QKV replay closed the measured convolution
+differences for Block 2 at position 52 and Block 14 at position 50.
+At position 50 the first unequal returned block moved from 14 to
+17, and at position 52 it moved from 2 to 3. At position 51 the
+Block 2 normalized input matched, with a rank-1 local output
+difference and a reduced difference on both ranks. Position 49
+stayed exact and remained the only exact score in the full window.
+The integrated experiment changed both focal arms after the frozen
+prefix, as intended. The grader now applies the existing prefix
+check to both arms only in this explicitly certified experiment.
+Original position-49 controls, certified coordinates, unchanged Z,
+stock brackets, all 16 peer scores, endpoint restoration and lease
+release passed.

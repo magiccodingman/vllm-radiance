@@ -562,7 +562,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
             raise ValueError("Block 15 observer changed the three-intervention control")
     if applying_qsa15:
         prior_sites = (*LATE_CARRY_DECODE_SITES[:8], *BLOCK15_DECODE_SITES[:7], "qsa15.out_local")
-        if (qsa15_out_frontier["focal_logit_sha256"]["solo"] != focal_hashes["solo"]
+        if (not frozen_solo(focal_hashes["solo"], qsa15_out_frontier["focal_logit_sha256"]["solo"])
                 or any(cells[site] != qsa15_out_frontier["block15_boundaries"][placement][rank][site]
                        for placement, ranks in traces.items() for rank, cells in ranks.items()
                        for site in prior_sites)
@@ -598,7 +598,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        for placement, ranks in traces.items() for rank, cells in ranks.items())):
             raise ValueError("Block 16 observer changed the prior Block 17 evidence")
     if applying_gdn16:
-        if (gdn16_frontier["focal_logit_sha256"]["solo"] != focal_hashes["solo"]
+        if (not frozen_solo(focal_hashes["solo"], gdn16_frontier["focal_logit_sha256"]["solo"])
                 or gdn16_frontier["qsa15_receipts"] != qsa15_receipts
                 or any(any(cells[site] != frozen for site, frozen in
                            gdn16_frontier["block15_boundaries"][placement][rank].items())
@@ -607,7 +607,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
             raise ValueError("The GDN16 correction changed an earlier frontier or the solo control")
     if block19:
         if ((not applying_qsa19 and block19_frontier["focal_logit_sha256"] != focal_hashes)
-                or (applying_qsa19 and qsa19_baseline["focal_logit_sha256"]["solo"] != focal_hashes["solo"])
+                or (applying_qsa19 and not frozen_solo(focal_hashes["solo"], qsa19_baseline["focal_logit_sha256"]["solo"]))
                 or block19_frontier["gdn16_receipts"] != gdn16_receipts
                 or (not applying_qsa19 and any([site for site in unequal[rank] if site not in BLOCK19_DECODE_SITES]
                        != block19_frontier["remaining_boundaries"][rank] for rank in unequal))
@@ -643,7 +643,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                    for placement, ranks in traces.items() for rank, cells in ranks.items())):
         raise ValueError("Projection capture changed the verified carry trace")
     if applying_gdn21 and (
-            gdn21_baseline["focal_logit_sha256"]["solo"] != focal_hashes["solo"]
+            not frozen_solo(focal_hashes["solo"], gdn21_baseline["focal_logit_sha256"]["solo"])
             or any(any(cells[site] != frozen for site, frozen in
                        gdn21_baseline["carry20_21_boundaries"]["solo"][rank].items())
                    for rank, cells in traces["solo"].items())):
@@ -658,14 +658,14 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                    for placement, ranks in traces.items() for rank, cells in ranks.items())):
         raise ValueError("Block 22 operand capture changed the verified causal frontier")
     if applying_gdn22 and (
-            gdn22_baseline["focal_logit_sha256"]["solo"] != focal_hashes["solo"]
+            not frozen_solo(focal_hashes["solo"], gdn22_baseline["focal_logit_sha256"]["solo"])
             or gdn22_baseline["gdn21_receipts"] != gdn21_receipts
             or any(any(cells[site] != frozen for site, frozen in
                        gdn22_baseline["block22_boundaries"]["solo"][rank].items())
                    for rank, cells in traces["solo"].items())):
         raise ValueError("Block 22 substitution changed frozen solo or the Block 21 receipts")
     if applying_gdn22_out and (
-            gdn22_out_baseline["focal_logit_sha256"]["solo"] != focal_hashes["solo"]
+            not frozen_solo(focal_hashes["solo"], gdn22_out_baseline["focal_logit_sha256"]["solo"])
             or gdn22_out_baseline["gdn22_receipts"] != gdn22_receipts
             or any(any(cells[site] != frozen for site, frozen in
                        gdn22_out_baseline["block22_boundaries"]["solo"][rank].items())
@@ -687,7 +687,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                    for placement, ranks in traces.items() for rank, cells in ranks.items())):
         raise ValueError("Block 24 operand capture changed the verified Blocks 23/24 trace")
     if applying_gdn24 and (
-            gdn24_baseline["focal_logit_sha256"]["solo"] != focal_hashes["solo"]
+            not frozen_solo(focal_hashes["solo"], gdn24_baseline["focal_logit_sha256"]["solo"])
             or gdn24_baseline["gdn22_out_receipts"] != gdn22_out_receipts
             or any(any(cells[site] != frozen for site, frozen in
                        gdn24_baseline["block23_24_boundaries"]["solo"][rank].items())
@@ -706,7 +706,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                    for placement, ranks in traces.items() for rank, cells in ranks.items())):
         raise ValueError("Block 31 capture changed the verified tail carry")
     if applying_qsa31 and (
-            qsa31_baseline["focal_logit_sha256"]["solo"] != focal_hashes["solo"]
+            not frozen_solo(focal_hashes["solo"], qsa31_baseline["focal_logit_sha256"]["solo"])
             or qsa31_baseline["gdn24_receipts"] != gdn24_receipts
             or any(any(cells[site] != frozen for site, frozen in
                        qsa31_baseline["block31_boundaries"]["solo"][rank].items())
