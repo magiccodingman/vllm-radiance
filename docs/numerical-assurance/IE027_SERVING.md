@@ -538,3 +538,25 @@ on the two destinations. This preserves every observed prompt ID, text
 and length. All 15 case files were present. See direct-order.json for
 the separate token and finish comparison. These controls use the same
 image and profile but were captured in earlier sessions.
+
+### Task-shaped streaming screen
+
+[Single observations](../../benchmarks/results/20261218-ie027/tasks.json)
+from ie027-tasks-pjbcXXUm, same group-four profile as the integrated gates.
+BetterBench 575cc3925bac922d6ad4a39e62502673799979d9, raw results SHA-256
+17f4b68d6b1cd8edff63ee959abe81a14d514f4e7544cab7bf044b44e96d7f2b.
+With that checkout on PYTHONPATH and a fresh receipt directory, run
+
+```bash
+python benchmarks/bin/run_betterbench_receipted.py "$RUN_ROOT/receipts" run \
+  --endpoint http://127.0.0.1:18746/v1 --model qwen4-amd-mxfp4-smoke \
+  --categories code file_edit json reasoning --passes 1 --warmup 1 \
+  --no-concurrency --no-prefill --max-model-len 32768 --no-html \
+  --out "$RUN_ROOT/tasks.json"
+```
+
+Decode TPS was 79.9 code, 68.1 file editing, 74.8 JSON and 66.3 reasoning.
+TTFT ranged from 132.5 to 165.6 ms. Session counters including smoke and
+warmups reported 2526 accepted of 3873 proposed tokens (1036/827/663
+by position across 1291 proposals). No paired speed claim, task grading
+or standard qualification. Keep separate from token-ID throughput.
