@@ -29,7 +29,7 @@ def assess(run, frozen, checkpoint):
         raise ValueError("window manifest failed authentication")
     settings = json.loads(manifest)
     blocks = tuple(sorted(int(block) for block in settings["blocks"]))
-    if blocks not in (tuple(range(1, 7)), tuple(range(7, 12)), tuple(range(7, 40))):
+    if blocks not in (tuple(range(1, 7)), tuple(range(1, 40)), tuple(range(7, 12)), tuple(range(7, 40))):
         raise ValueError("unexpected diagnostic window")
     preserved = sorted(prior.glob("prefill-*-causal-rank-*-step-*.json"))
     early = blocks[0] == 1

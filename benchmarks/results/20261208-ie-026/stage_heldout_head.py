@@ -3733,11 +3733,13 @@ elif len(sys.argv) == 6 and sys.argv[3] == "--orthogonal-prefill-gdn-window-appl
     edit("gate/run_resident_panels.py", end, end[:-2] + ", " + ", ".join(map(json.dumps, payloads)) + "}:")
 elif len(sys.argv) == 7 and sys.argv[3] in ("--orthogonal-prefill-projection-window",
                                            "--orthogonal-prefill-decoder-replay",
-                                           "--independent-prefill-early-projection-window"):
+                                           "--independent-prefill-early-projection-window",
+                                           "--independent-prefill-decoder-window"):
     first_block, last_block = {
         "--orthogonal-prefill-projection-window": (7, 11),
         "--orthogonal-prefill-decoder-replay": (7, 39),
         "--independent-prefill-early-projection-window": (1, 6),
+        "--independent-prefill-decoder-window": (1, 39),
     }[sys.argv[3]]
     # Existing certified prefix projections run before this live window.
     donor, admission, module = map(Path, sys.argv[4:])
@@ -3752,8 +3754,22 @@ elif len(sys.argv) == 7 and sys.argv[3] in ("--orthogonal-prefill-projection-win
     window = {"focal_hmac": identities.pop(), "blocks": {}}
     if first_block == 1:
         window["retain_input_mismatch"] = True
+    late_weights = {}
+    if first_block == 1 and last_block == 39:
+        raw = (donor / "prefill-window.manifest").read_bytes()
+        if len(raw) > 8192 or hashlib.sha256(raw).hexdigest() != (donor / "prefill-window.seal").read_text():
+            raise ValueError("invalid historical late-window weight attestation")
+        late_weights = json.loads(raw)["blocks"]
+        if set(late_weights) != {str(block) for block in range(7, 40)}:
+            raise ValueError("late-window weight inventory is incomplete")
     for block in range(first_block, last_block + 1):
         family = "qsa" if block % 4 == 3 else "gdn"
+        if str(block) in late_weights:
+            cell = late_weights[str(block)]
+            if cell["family"] != family or set(cell["weight_sha256"]) != {"0", "1"}:
+                raise ValueError(f"invalid late-window weight descriptor at Block {block}")
+            window["blocks"][str(block)] = cell
+            continue
         name = f"prefill-{family}{block}-reference"
         raw = (donor / f"{name}.manifest").read_bytes()
         if len(raw) > 16384 or hashlib.sha256(raw).hexdigest() != (donor / f"{name}.seal").read_text():
@@ -3763,6 +3779,8 @@ elif len(sys.argv) == 7 and sys.argv[3] in ("--orthogonal-prefill-projection-win
                                           weight_sha256={str(rank): weights[str(rank)]["weight_sha256"]
                                                          for rank in (0, 1)})
     encoded = json.dumps(window, sort_keys=True).encode()
+    if len(encoded) > 8192:
+        raise ValueError("projection window exceeds the manifest byte budget")
     observer = new / "observer/panel-1"
     for name, content in (("prefill-window.manifest", encoded),
                           ("prefill-window.seal", hashlib.sha256(encoded).hexdigest().encode())):
