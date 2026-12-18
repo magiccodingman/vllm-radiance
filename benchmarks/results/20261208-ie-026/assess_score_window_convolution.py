@@ -230,8 +230,21 @@ def replay_panel_recurrence(root, rank, frames, canonical_conv, *, layer=6, payl
             raise ValueError(f"Block {layer} recurrence packet lost the authenticated initial state")
         for offset in range(4):
             receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{49+offset}-rank-{rank}.json")
-            if digest(packet["output"][0, offset]) != receipt["boundaries"][f"gdn{layer}.recurrent"]["sha256"]:
-                raise ValueError(f"Block {layer} recurrence output lost its focal row identity")
+            captured_sha = digest(packet["output"][0, offset])
+            observed_sha = receipt["boundaries"][f"gdn{layer}.recurrent"]["sha256"]
+            if captured_sha != observed_sha:
+                plan_file = root / "gdn21-successor-recurrent-causal.json"
+                if (layer, rank, offset) != (21, 1, 2) or not plan_file.is_file():
+                    raise ValueError(f"Block {layer} recurrence output lost its focal row identity")
+                plan = read(plan_file)
+                replacement = read(root / f"gdn21-successor-recurrent-{arm}.json")
+                ordered = [physical.index(i) for owner in packet["indices"] for i in owner]
+                if (captured_sha != plan["stock_sha256"][arm] or observed_sha != plan["reference_sha256"]
+                        or replacement != dict(position=51, rank=1, rows=rows, index=2,
+                                               coordinates=[] if arm == "solo" else plan["coordinate"],
+                                               output_sha256=observed_sha,
+                                               state_writes_sha256=digest(packet["written"][ordered]))):
+                    raise ValueError("Block 21 replay lost its stock or effective position 51 identity")
         widths = [operands[name][0, 0].numel() for name in ("q", "k", "v")]
         packed = torch.cat([operands[name].reshape(rows, width) for name, width in
                             zip(("q", "k", "v"), widths, strict=True)], dim=1)
