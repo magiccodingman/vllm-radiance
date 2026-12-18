@@ -109,3 +109,17 @@ unchanged history and verification geometry, one plan per rank, complete
 committed coverage, the focal CPU check on both ranks and exact
 comparison of the full gathered logit rows. Record differences from
 each arm's original stock outputs as well as cross-mode differences.
+
+The first live prepared-head pair closed all 16 gathered raw-logit
+differences between zero-draft and width-three MTP on the sealed
+history. Both ranks matched the independently certified first-decode
+result and both runs restored streaming. Each rank reused one
+prepared plan over the committed positions. The runtime also
+scheduled a wholly uncommitted four-row wave after the scored
+window. The original diagnostic allocated another plan for that
+wave. Revision `8bdb84cd` leaves such waves on stock, with a
+separate confirmation of committed behavior in progress. The
+result covers the forced history and the eager widths examined.
+It does not establish unrestricted serving or exact stock compatibility.
+
+[Live prepared-head parity and lifecycle receipt](../../benchmarks/results/20261208-ie-026/a12-live-prepared-head-mtp.json)
