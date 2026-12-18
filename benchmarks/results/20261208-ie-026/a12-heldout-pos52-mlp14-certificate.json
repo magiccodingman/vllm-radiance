@@ -1,0 +1,91 @@
+{
+  "run": "ie026-a12-pos52-mlp14.Sd1pNWll",
+  "predecessor": "ie026-a12-pos52-gdn10-resealed.4mn9Xru5",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "stock_bracket_exact": true,
+  "peer_full_logit_rows_exact": 16,
+  "differences": {
+    "0": {
+      "experts_input": false,
+      "router_logits": false,
+      "routed_output": false,
+      "shared_gate_up": false,
+      "shared_down_input": false,
+      "shared_down": false,
+      "shared_gate": false,
+      "shared_output": false
+    },
+    "1": {
+      "experts_input": false,
+      "router_logits": false,
+      "routed_output": false,
+      "shared_gate_up": true,
+      "shared_down_input": true,
+      "shared_down": true,
+      "shared_gate": false,
+      "shared_output": true
+    }
+  },
+  "projections": {
+    "gate-up": {
+      "0": {
+        "input_exact": true,
+        "stock_different_words": 0,
+        "reference_different_words": 0,
+        "weight_sha256": "0921bf9646bec9aabb814259525746610f4536446627750cc898a9b98ee2633d",
+        "stock_vs_reference_indices": {
+          "solo": [],
+          "grouped": []
+        }
+      },
+      "1": {
+        "input_exact": true,
+        "stock_different_words": 1,
+        "reference_different_words": 0,
+        "weight_sha256": "34a409a7872fe5f632d381a993919c6c2b91d5638909658eb3482b51a4fd0775",
+        "stock_vs_reference_indices": {
+          "solo": [],
+          "grouped": [
+            469
+          ]
+        },
+        "payload": {
+          "name": "shared14-gate-up-position-52-rank-1.bf16",
+          "reference_sha256": "f5912fff3c0998106074c7cd91f082fb95ed8dc1e6e8c34824f19a45d8f0afca",
+          "input_sha256": "267a0715b2b850dce4c083889b09df25ad1a7ce5a112acae28533021a0fc3d71",
+          "stock_sha256": {
+            "solo": "f5912fff3c0998106074c7cd91f082fb95ed8dc1e6e8c34824f19a45d8f0afca",
+            "grouped": "3714be69d2c53ea2a81df9af50e49df9b8119dd8466b18a8c9a22cc5d6137d3f"
+          }
+        }
+      }
+    },
+    "down": {
+      "0": {
+        "input_exact": true,
+        "stock_different_words": 0,
+        "reference_different_words": 0,
+        "weight_sha256": "1a3be7b59ddb965bf95bbca87f9a481b3fb4fbdac3e4f6336aa170cacce66497",
+        "stock_vs_reference_indices": {
+          "solo": [],
+          "grouped": []
+        }
+      },
+      "1": {
+        "input_exact": false,
+        "stock_different_words": 21,
+        "reference_different_words": 21,
+        "weight_sha256": "5b0e4a0fd94fe4041d2a6d97fc8aa45922e696b3174bf2dcede67cc5a5f02096",
+        "stock_vs_reference_indices": {
+          "solo": [],
+          "grouped": []
+        }
+      }
+    }
+  }
+}

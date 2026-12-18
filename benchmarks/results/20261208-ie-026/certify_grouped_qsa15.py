@@ -533,9 +533,9 @@ def certify_moe5_gdn18(run, trace, checkpoint, *, payload_dir=None):
 def certify_shared_projection(root, checkpoint, *, layer, position, kind, payload_dir=None):
     if (layer, kind) == (5, "gate-up"):
         input_site, output_site, stem = "layer5.mlp_input", "shared5.gate_up", "shared5-projection"
-    elif layer in (21, 28, 30, 35, 36) and kind in ("gate-up", "down"):
+    elif layer in (14, 21, 28, 30, 35, 36) and kind in ("gate-up", "down"):
         input_site = f"mlp{layer}.shared_down_input" if kind == "down" else (
-            "mlp21.experts_input" if layer == 21 else f"mlp{layer}.input"
+            f"mlp{layer}.experts_input" if layer in (14, 21) else f"mlp{layer}.input"
         )
         output_site = f"mlp{layer}.shared_{kind.replace('-', '_')}"
         stem = f"shared{layer}-{kind}-projection"
@@ -586,6 +586,37 @@ def certify_shared_projection(root, checkpoint, *, layer, position, kind, payloa
                 stock_sha256={arm: digest(frame["output"]) for arm, frame in frames.items()},
             )
     return results
+
+
+def certify_mlp14_position52(run, original, block10_before, predecessor, *, checkpoint, payload_dir=None):
+    """Localize the first Block 14 MLP divergence and certify captured projections."""
+    from assess_grouped_first_qkv_intervention import assess_block6_position52
+
+    trace = assess_block6_position52(run, original, block10_before=block10_before)
+    root = run / "observer/forced-mode"
+    baseline = predecessor / "observer/forced-mode"
+    for name in ("solo-trace-score.json", "peer-bracket.json"):
+        if read(root / name) != read(baseline / name):
+            raise ValueError("Block 14 observation changed the frozen raw-logit window")
+    if {rank: sites[:1] for rank, sites in trace["position52_decoder_differences"].items()} != {
+            0: ["exit.14"], 1: ["exit.14"]}:
+        raise ValueError("Block 14 observation changed the graded decoder frontier")
+    sites = ("experts_input", "router_logits", "routed_output", "shared_gate_up",
+             "shared_down_input", "shared_down", "shared_gate", "shared_output")
+    differences = {}
+    for rank in (0, 1):
+        solo, grouped = [
+            read(root / f"{prefix}first-decode-panel-decoder-position-52-rank-{rank}.json")["boundaries"]
+            for prefix in ("solo-", "")
+        ]
+        if any(solo[key] != grouped[key] for key in ("exit.13", "layer14.attention_result", "layer14.mlp_input")):
+            raise ValueError("Block 14 MLP observation no longer has matched upstream operands")
+        differences[rank] = {site: solo[f"mlp14.{site}"] != grouped[f"mlp14.{site}"] for site in sites}
+    return dict(run=run.name, predecessor=predecessor.name, restored_stream=trace["restored_stream"],
+                stock_bracket_exact=True, peer_full_logit_rows_exact=16, differences=differences,
+                projections={kind: certify_shared_projection(root, checkpoint, layer=14, position=52,
+                                                             kind=kind, payload_dir=payload_dir)
+                             for kind in ("gate-up", "down")})
 
 
 def certify_shared5_gdn20(run, trace, checkpoint, *, payload_dir=None):
