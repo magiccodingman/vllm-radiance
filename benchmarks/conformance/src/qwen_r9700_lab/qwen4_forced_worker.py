@@ -281,7 +281,7 @@ TAIL_CARRY_DECODE_SITES = tuple(
     f"carry.{layer:02d}.{field}" for layer in range(25, 32) for field in ("residual", "injection")
 )
 BLOCK31_DECODE_SITES = (
-    "layer31.before_ple", "layer31.attention_input", "qsa31.raw-qkv", "qsa31.effective-qkv",
+    "layer31.attention_input", "qsa31.raw-qkv", "qsa31.effective-qkv",
     "qsa31.main-query", "qsa31.selected", "qsa31.attention-result", "qsa31.projection-input",
     "qsa31.out_local", "qsa31.projection-output", "layer31.attention_result", "layer31.mlp_input",
 )
