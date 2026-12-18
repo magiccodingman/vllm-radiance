@@ -295,3 +295,15 @@ Block 4 operands and outputs, passed the restored stream, and released
 the lease.
 
 [Block 4 QKVZ checkpoint certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block4-qkvz-certificate.json)
+
+The guarded causal replay applied only the certified V/Z placement
+differences. It retained the common rank-0 Q word and preserved all other
+local rows. The effective Block 4 QKVZ, convolution, recurrence,
+normalization and Block 4 exit matched in solo and grouped execution on
+both ranks at focal position 49. The first remaining measured decoder
+difference moved to Block 10. All 16 peer full-logit rows and both stock
+brackets reproduced. All 16 committed focal logits still differ, including
+the position-48 row outside the substitution. Health and streaming passed
+after restoration and the experimental lease was free.
+
+[Grouped Block 4 V/Z intervention](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block4-causal.json)
