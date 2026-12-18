@@ -878,3 +878,15 @@ arithmetic leads. An authenticated native factorial is needed for
 causal attribution, particularly on rank 0 where the CPU comparison
 did not reproduce the observed one-word deltas. The frozen family
 panel, streaming restoration and lease check passed.
+
+The pinned native convolution replay reproduced each original output
+and full state write using bounded scratch slots with the captured
+strides. Holding operands fixed yielded zero output-word differences
+between four-row and eight-row geometry in all tested cases. The
+one-word focal delta followed the current QKV row at Block 2 rank 0
+and Block 14 rank 1, and earlier QKV rows at Block 2 rank 1 and
+Block 14 rank 0. These are matched native counts, with peer outputs
+and peer writes preserved. They isolate upstream operand drift for
+these witnesses and leave independent packed-projection certification
+and integrated effects open. The original endpoint streamed after
+restoration and the lease was free.
