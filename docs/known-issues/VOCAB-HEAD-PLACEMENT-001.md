@@ -625,3 +625,11 @@ streaming and lease release passed. The next patched observer collects
 Block 31 QSA QKV and local output in the same guarded run as the selector
 and decoder boundaries. The former Block 31 research used a different
 witness and does not supply live operands for this test.
+
+Block 31 operand capture `ie026-a12-head-peer-qsa31-operands.xM3Huz01`
+was rejected by the coverage guard because `layer31.before_ple` is only
+emitted on the optional PLE path. No numerical attribution was accepted
+from that run. Commit `88fc52c7` keeps the live attention-input and
+projection requirements and leaves the frozen Block 30 carry as the
+upstream control. The corrected capture uses a fresh guarded lease after
+restoration.
