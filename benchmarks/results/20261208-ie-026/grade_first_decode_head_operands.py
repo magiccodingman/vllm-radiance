@@ -1,0 +1,88 @@
+"""Qualify the first verification head discrepancy against checkpoint arithmetic."""
+
+import argparse
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+
+from safetensors import safe_open
+import torch
+
+from assess_first_decode_boundaries import grade, read
+from assess_grouped_hc_down_exact import private_bytes
+from replay_lm_head_reference import certify_head_pair, sha, vocabulary_score_effects
+
+
+def capture(arms, checkpoint, expected, frozen, locator, out):
+    observations = {m: read(r / "mode-results.json") for m, r in arms.items()}
+    frames = {m: r / "observer/forced-mode" for m, r in arms.items()}
+    decoder, heads = (
+        {m: {i: read(d / f"{prefix}-rank-{i}.json") for i in (0, 1)} for m, d in frames.items()}
+        for prefix in ("first-decode", "first-decode-head")
+    )
+    evidence = grade(frozen, observations, decoder, heads=heads, prior=locator["traces"])
+    if evidence["ranks"] != expected["ranks"] or evidence["position"] != expected["position"]:
+        raise ValueError("Operand capture moved the frozen divergence boundary")
+    index = read(checkpoint / "model.safetensors.index.json")
+    config = read(checkpoint / "config.json")
+    config = config.get("text_config", config)
+    vocab = config["vocab_size"]
+    name = "lm_head.weight"
+    certifications, canonical = {}, []
+    local = {m: [] for m in arms}
+    with safe_open(checkpoint / index["weight_map"][name], framework="pt", device="cpu") as source:
+        for rank in (0, 1):
+            pair = []
+            for mode in ("mtp0", "mtp"):
+                previous = expected["heads"][mode][str(rank)]
+                if heads[mode][rank] != previous:
+                    raise ValueError(f"{mode} rank {rank} lost its frozen local vocabulary hashes")
+                blob = private_bytes(frames[mode] / f"first-decode-operands-rank-{rank}.pt", 512 * 1024)
+                frame = torch.load(BytesIO(blob), weights_only=True, map_location="cpu")
+                if set(frame) != {"hidden", "local", "weight_sha256"}:
+                    raise ValueError("Unexpected serialized vocabulary frame fields")
+                for site, key in (("head.input", "hidden"), ("head.local", "local")):
+                    fingerprint = previous["boundaries"][site]
+                    if (sha(frame[key]) != fingerprint["sha256"]
+                            or list(frame[key].shape) != [1, *fingerprint["shape"]]
+                            or str(frame[key].dtype) != fingerprint["dtype"]):
+                        raise ValueError(f"{mode} rank {rank} retained {site} disagrees with its receipt")
+                pair.append(frame)
+                local[mode].append(frame["local"].flatten())
+            exact, certifications[rank] = certify_head_pair(source.get_slice(name), rank, *pair)
+            canonical.append(exact.flatten())
+
+    full = {m: torch.cat(rows)[:vocab] for m, rows in local.items()}
+    for mode, logits in full.items():
+        if sha(logits) != observations[mode]["rows"][1]["sha256"]:
+            raise ValueError(f"Reassembled {mode} shards disagree with full pre-sampling logits")
+    effects = vocabulary_score_effects(torch.cat(canonical)[:vocab], full)
+    stock_delta = vocabulary_score_effects(full["mtp0"], {"mtp": full["mtp"]})["mtp"]
+    for rank, tensor in enumerate(canonical):
+        fd = os.open(out / f"rank-{rank}.raw", os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(tensor.view(torch.uint8).numpy().tobytes())
+    return dict(position=evidence["position"], history_sha256=evidence["history_sha256"],
+                vocab_size=vocab, runs={m: r.name for m, r in arms.items()}, ranks=certifications,
+                stock_vs_reference=effects, multirow_vs_serial=stock_delta,
+                rank_assembly_matches_raw_logits=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("zero_draft", type=Path)
+    parser.add_argument("three_drafts", type=Path)
+    parser.add_argument("checkpoint", type=Path)
+    parser.add_argument("out", type=Path)
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parent
+    frozen = {m: read(root / f"a12-forced-stock-{suffix}-capture.json")["arms"][m]["capture"]
+              for m, suffix in (("mtp0", "mtp0"), ("mtp", "mode"))}
+    torch.set_num_threads(2)
+    result = capture(
+        {"mtp0": args.zero_draft, "mtp": args.three_drafts}, args.checkpoint,
+        read(root / "a12-first-decode-head.json"), frozen,
+        read(root / "a12-first-decode-boundaries.json"), args.out,
+    )
+    print(json.dumps(result, indent=2))

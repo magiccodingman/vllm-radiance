@@ -193,13 +193,15 @@ def next_wire_score_effects(solo, mixed, plan):
             if sha(frame["local"]) != cell[arm]["stock_sha256"]:
                 raise ValueError("Stock vocabulary frame changed")
             stock[arm].append(frame["local"].flatten())
-    exact = torch.cat(canonical)
+    return vocabulary_score_effects(torch.cat(canonical), {arm: torch.cat(rows) for arm, rows in stock.items()})
+
+
+def vocabulary_score_effects(exact, stock):
     scores = exact.double()
     exact_top = scores.topk(20).indices
     log_exact = scores.log_softmax(dim=0)
     effects = {}
-    for arm, rows in stock.items():
-        native = torch.cat(rows)
+    for arm, native in stock.items():
         if not (torch.isfinite(exact).all() and torch.isfinite(native).all()):
             raise ValueError("Score comparison requires finite vocabulary values")
         native_scores = native.double()
