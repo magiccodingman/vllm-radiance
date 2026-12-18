@@ -35,8 +35,6 @@
     "convolution_input_output_and_state_write_bits_exact": true,
     "readable_convolution_entry_bits_exact": true
   },
-  "unresolved": "Which operation after the exact Block 2 convolution produces the changed Block 3 input",
-  "follow_up": "Isolate late-only capture sites and record the already observed upstream boundary digests on any further admission rejection",
   "digest_rejection": {
     "run": "ie026-a12-tail-family-guard-receipt.9aVdIyMe",
     "receipt": {
@@ -57,5 +55,23 @@
       "rank": 0,
       "rows": 4
     }
+  },
+  "resolution": {
+    "source": "diagnostic projection-width selector",
+    "primary_exception": {
+      "rank": 1,
+      "block": 2,
+      "type": "AttributeError",
+      "detail": "Integer layer identifier passed to startswith"
+    },
+    "correlated_failed_runs": [
+      "vUvUeu11",
+      "zSbLBAFj",
+      "9aVdIyMe",
+      "4LKgzXof"
+    ],
+    "rank0_observation": "Block 2 local projection matched the frozen digest, but the recorded reduced output equaled the local projection rather than the frozen two-rank result",
+    "rank0_guard": "The downstream Block 3 QKV certificate correctly rejected the changed input",
+    "correction": "Use the existing explicit identifier-to-width map for new string descriptors and established integer layer identifiers"
   }
 }
