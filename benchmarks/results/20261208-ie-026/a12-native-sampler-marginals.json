@@ -1,0 +1,57 @@
+{
+  "source_sha256": {
+    "sample.gumbel": "820184641a0e4ea48bd837d66724a85f1f6fc2edc3bc1354577e2d635c0a68f1",
+    "spec_decode.rejection_sampler_utils": "bf1f3bdc9c9b9d6ff76b9fd5dd8127d54ad6a82e4ecfb10ba963b5dddb9f7b78"
+  },
+  "samples": 32768,
+  "temperature": 0.6,
+  "expected": [
+    0.6318594486653236,
+    0.27460498987413073,
+    0.0786756515301165,
+    0.014859909930429113
+  ],
+  "max_absolute_error_bound": 0.018,
+  "ordinary": {
+    "frequencies": [
+      0.629669189453125,
+      0.277313232421875,
+      0.07843017578125,
+      0.01458740234375
+    ],
+    "max_error": 0.002708242547744266
+  },
+  "proposals": [
+    {
+      "token": 0,
+      "acceptance": 0.633514404296875,
+      "same_seed_first_token_differences": 15186,
+      "second_token_is_bonus_count": 20759,
+      "frequencies": [
+        0.633514404296875,
+        0.273040771484375,
+        0.078826904296875,
+        0.014617919921875
+      ],
+      "max_error": 0.0016549556315513803
+    },
+    {
+      "token": 2,
+      "acceptance": 0.078094482421875,
+      "same_seed_first_token_differences": 4703,
+      "second_token_is_bonus_count": 2559,
+      "frequencies": [
+        0.630035400390625,
+        0.27679443359375,
+        0.078094482421875,
+        0.01507568359375
+      ],
+      "max_error": 0.002189443719619266
+    }
+  ],
+  "run": "ie026-a12-native-sampler-committed.zWVBKLaN",
+  "implementation": "418bc726",
+  "exact_within_mode_committed_repeats": true,
+  "accept_and_residual_partition_verified": true,
+  "profile": "Synthetic four-token categorical target with each of two one-hot proposals and an unchanged target."
+}

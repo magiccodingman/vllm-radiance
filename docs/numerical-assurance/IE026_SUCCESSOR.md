@@ -6057,3 +6057,20 @@ conditional distributions and verifying proposal, acceptance and
 resampling behavior independently.
 
 [Exact-head probability measurement](../../benchmarks/results/20261208-ie-026/a12-first-decode-head-reference.json)
+
+The native equal-logit diagnostic tested 32,768 deterministic seeds
+with a synthetic four-token target at temperature 0.6 and two
+distinct one-hot proposals. Ordinary and speculative sampling repeated
+exactly within their respective paths, including committed counts and
+tokens. The accepted and rejected cases respected the one-hot
+proposal/residual partition. All empirical first-token frequencies
+met the predeclared 1.8 percentage-point bound. The largest measured
+absolute frequency error across the three paths was 0.271 percentage
+points. Equal seeds still selected different first tokens on
+15,186/32,768 cases for proposal 0 and 4,703/32,768 for proposal 2.
+This is direct evidence against using cross-mode same-seed token
+identity as a distribution test. The synthetic fixture does not
+qualify actual drafter outputs, multi-step serving, or replay across
+cache and graph modes.
+
+[Native equal-logit sampler receipt](../../benchmarks/results/20261208-ie-026/a12-native-sampler-marginals.json)
