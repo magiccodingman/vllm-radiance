@@ -5895,3 +5895,14 @@ test is a vocabulary projection replay on the matched hidden vector.
 Both arms restored streaming and released the lease.
 
 [Certified Block 38 Z-only replay](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn38-z-causal.json)
+
+With the same matched hidden operand, stock vocabulary projection
+differs across solo and mixed geometry by 45 BF16 words on rank 0 and
+82 on rank 1. Independent checkpoint arithmetic certified all 248,320
+rank-local vocabulary words and authenticated both loaded weight shards.
+The capture reproduced the frozen wire, verifier scores, and prior
+substitutions. Both runs restored streaming and released the lease.
+The live replay still needs to demonstrate exact gathered logits and
+unchanged peer rows.
+
+[Independent vocabulary reference](../../benchmarks/results/20261208-ie-026/a12-next-wire-vocabulary-reference.json)
