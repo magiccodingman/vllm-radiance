@@ -84,34 +84,40 @@ def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, c
         (evidence / "score-window-enabled").touch(exist_ok=False)
 
     def capture():
-        if complete(list(history.prefix), request_id=REQUEST_ID) != list(history.suffix[:LENGTH]):
+        started = time.perf_counter()
+        tokens = complete(list(history.prefix), request_id=REQUEST_ID)
+        wall_ms = (time.perf_counter() - started) * 1000
+        if tokens != list(history.suffix[:LENGTH]):
             raise ValueError("Native commit diverged from the fixed token history")
         if prepared_bracket:
             await_drained_scores(evidence / "raw-logits.jsonl")
-        return assess_capture(mode, history, evidence)
+        return assess_capture(mode, history, evidence), wall_ms
 
     if prepared_bracket:
         if trace_first_decode or trace_head or capture_operands or score_window or prepared_head:
             raise ValueError("Stock bracket requires its exclusive prepared-head mode")
         raw = evidence / "raw-logits.jsonl"
-        stock_before = capture()
+        stock_before, before_ms = capture()
         raw.rename(evidence / "raw-stock-before.jsonl")
         marker = evidence / "prepared-head-enabled"
         marker.touch(exist_ok=False)
         try:
-            candidate = capture()
+            candidate, candidate_ms = capture()
         finally:
             marker.unlink()
         raw.rename(evidence / "raw-prepared.jsonl")
-        stock_after = capture()
+        stock_after, after_ms = capture()
         raw.rename(evidence / "raw-stock-after.jsonl")
         if stock_after != stock_before:
             raise ValueError("Stock scores did not repeat around the prepared-head trial")
-        write_private(evidence / "stock-bracket.json", dict(before=stock_before, after=stock_after))
+        write_private(evidence / "stock-bracket.json", dict(
+            before=stock_before, after=stock_after,
+            completion_wall_ms=dict(stock_before=before_ms, prepared=candidate_ms, stock_after=after_ms),
+        ))
         return candidate
     if prepared_head:
         (evidence / "prepared-head-enabled").touch(exist_ok=False)
-    return capture()
+    return capture()[0]
 
 
 def assess_capture(mode, history, evidence):

@@ -122,6 +122,10 @@ if __name__ == "__main__":
         raise ValueError("Frozen controls do not share a forced history")
     output = assess(arms, frozen)
     if args.heldout_reference:
+        output["instrumented_completion_wall_ms"] = {
+            mode: read_json(run / "observer/forced-mode/stock-bracket.json").get("completion_wall_ms")
+            for mode, run in arms.items()
+        }
         output["stock_brackets_repeated"] = True
         output["serial_stock_matches_independent_capture"] = True
         output["holdout_position"] = oracle["position"]
