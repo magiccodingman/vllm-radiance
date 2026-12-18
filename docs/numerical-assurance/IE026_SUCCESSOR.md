@@ -5662,3 +5662,11 @@ subsequent replay.
 | --- | --- |
 | 0 | `5ee568229aba7d293c3c9517cf2ae5c8c217ff2871f0297d037ba147db9e5730` |
 | 1 | `8c52a9e1a3e233a49c0cd8821d108eb73ac0dd613c69f300c8e38aa773c7d97f` |
+
+The paired section trace reproduced the earlier Block 14 boundary and
+native state receipts. Only packed QKV differs on rank 0. Only packed Z
+differs on rank 1. Both arms passed endpoint streaming restoration and
+released the guarded lease. The next causal replay can independently
+certify and substitute rank 0 QKV and rank 1 Z on the verified focal row.
+
+[Paired Block 14 section receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn14-sections.json)
