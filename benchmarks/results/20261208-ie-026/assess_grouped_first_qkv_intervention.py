@@ -300,6 +300,51 @@ def assess_gdn20_causal(run, original, block10_before, mlp14_passive, hc19_passi
     return trace
 
 
+def assess_gdn21_history(run, original, block10_before, mlp14_passive, hc19_passive, gdn20_passive, predecessor):
+    """Grade live K substitution and state writes against the native factorial."""
+    trace = assess_gdn20_causal(run, original, block10_before, mlp14_passive, hc19_passive, gdn20_passive)
+    stock = assess_gdn20_causal(predecessor, original, block10_before, mlp14_passive, hc19_passive, gdn20_passive)
+    if trace["block20_receipts"] != stock["block20_receipts"]:
+        raise ValueError("Block 21 history replay changed the prior correction")
+    root, old = [path / "observer/forced-mode" for path in (run, predecessor)]
+    plan = read(root / "gdn21-position50-51-native-k.json")
+    if ((plan["run"], plan["positions"], plan["layer"], plan["rank"])
+            != (predecessor.name, [50, 51], 21, 1)
+            or len(plan["coordinates"]) != 2 or any(len(coordinates) != 1 for coordinates in plan["coordinates"])):
+        raise ValueError("Block 21 history replay lacks the bounded two-word plan")
+    receipts = {}
+    effective = {}
+    for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+        receipt = read(root / f"gdn21-position50-51-native-k-{arm}.json")
+        cell = plan["arms"][arm]
+        if ((receipt["positions"], receipt["rank"], receipt["rows"], receipt["coordinates"],
+             receipt["written_sha256"], receipt["output_sha256"])
+                != ([50, 51], 1, width, [[], []] if arm == "solo" else plan["coordinates"],
+                    cell["written"], cell["output"])):
+            raise ValueError("Block 21 live history replay did not reproduce the exact native witness")
+        receipts[arm] = receipt
+        for position in (51, 52):
+            name = f"{prefix}first-decode-panel-decoder-position-{position}-rank-1.json"
+            current, previous = [read(path / name) for path in (root, old)]
+            frozen = ("gdn21.qkvz_raw", "gdn21.qkv", "gdn21.conv", "layer21.attention_input",
+                      *(f"exit.{i:02d}" for i in range(21)))
+            if (any(current["boundaries"][site] != previous["boundaries"][site] for site in frozen)
+                    or current["boundaries"]["gdn21.recurrent"]["sha256"] != receipt[f"position{position}_sha256"]):
+                raise ValueError("Block 21 history replay changed the upstream trace or observed recurrence")
+        effective[arm] = {}
+        for rank in (0, 1):
+            name = f"{prefix}first-decode-panel-decoder-position-52-rank-{rank}.json"
+            effective[arm][rank] = read(root / name)["boundaries"]
+    sites = ("gdn21.recurrent", "gdn21.normalized", "gdn21.out_local", "gdn21.out_reduced",
+             "mlp21.experts_input", "mlp21.shared_gate_up_effective", "mlp21.shared_output", "exit.21")
+    trace["block21_history_receipts"] = receipts
+    trace["block21_effective_exact"] = {
+        rank: {site: effective["solo"][rank][site] == effective["grouped"][rank][site] for site in sites}
+        for rank in (0, 1)
+    }
+    return trace
+
+
 def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None, gdn_state_baseline=None, hc0_window_baseline=None, hc0_operand_baseline=None, hc0_causal_certificate=None, hc0_causal_baseline=None, early_carry_ple_baseline=None, ple_causal_certificate=None, ple_causal_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")

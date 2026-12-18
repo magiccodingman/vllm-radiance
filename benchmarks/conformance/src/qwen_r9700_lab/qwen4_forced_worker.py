@@ -1280,10 +1280,10 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
 
 
 
-def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="gate-up"):
-    """Capture the exact shared gate-up descriptor at the remaining Block 5 focal row."""
+def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="gate-up", position=None):
+    """Capture a sealed rank-local shared expert projection."""
     root = _qsa7_panel_root
-    position, marker = {
+    default_position, marker = {
         5: (52, "first-decode-panel-shared5-gdn20.json"),
         14: (52, "first-decode-panel-mlp14-position52.json"),
         28: (50, "first-decode-panel-moe28-operators.json"),
@@ -1293,6 +1293,12 @@ def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="g
         21: (51, "first-decode-panel-block21-successor-operators.json"),
         39: (50, "first-decode-panel-block39-operators.json"),
     }[layer]
+    if position is None:
+        position = default_position
+    elif (layer, position) == (21, 52):
+        marker = "first-decode-panel-block21-position52-outputs"
+    else:
+        raise DiagnosticError("Unexpected shared expert projection witness")
     if root is None or not (root / marker).is_file():
         return
     width, indices, _, _, scope, _ = _decode_panel
@@ -1393,6 +1399,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
             (19, 51): "first-decode-panel-successor-operands.json",
             (27, 50): "first-decode-panel-qsa27-gdn21.json",
             (21, 51): "first-decode-panel-qsa27-gdn21.json",
+            (21, 52): "first-decode-panel-block21-position52-outputs",
             (28, 50): "first-decode-panel-gdn21-gdn28.json",
             (30, 50): "first-decode-panel-gdn30-operators.json",
             (31, 50): "first-decode-panel-qsa31-operators.json",
