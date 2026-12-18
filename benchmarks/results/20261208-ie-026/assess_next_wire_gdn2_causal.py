@@ -261,6 +261,57 @@ def assess_block18(solo, mixed, report, baseline, *, native=False):
     return result
 
 
+def assess_gdn18_output(solo, mixed, checkpoint, report, baseline):
+    from safetensors import safe_open
+
+    key = "model.language_model.layers.18.linear_attn.out_proj.weight"
+    shard_name = read(checkpoint / "model.safetensors.index.json")["weight_map"][key]
+    with safe_open(checkpoint / shard_name, framework="pt", device="cpu") as shard:
+        source = shard.get_tensor(key)
+    if source.dtype != torch.bfloat16 or source.shape != (2048, 4096):
+        raise ValueError("unexpected Block 18 output checkpoint descriptor")
+    weight = source[:, 2048:].contiguous()
+    for name in ("certified_gdn14", "certified_gdn18"):
+        if report[name] != {int(k): v for k, v in baseline[name].items()}:
+            raise ValueError(f"output replay changed {name}")
+    frames = {}
+    for arm, panel in (("solo", solo), ("mixed", mixed)):
+        root = panel / "observer"
+        stem = "next-wire-gdn18-causal-out-rank-1"
+        guard = read(root / f"{stem}.config")
+        receipt = read(root / f"{stem}.json")
+        frame = torch.load(BytesIO(private_bytes(root / f"{stem}.pt", 64 * 1024)),
+                           map_location="cpu", weights_only=True)
+        if any(value.shape != (1, 2048) or value.dtype != torch.bfloat16 for value in frame.values()):
+            raise ValueError("unexpected Block 18 output witness descriptor")
+        if (receipt["rank"] != 1 or receipt["position"] != 56 or receipt["section"] != "out"
+                or receipt["step"] != guard["step"] or receipt["slot"] != guard["slot"]
+                or not receipt["preserved_other_rows_and_section"]
+                or not 0 < receipt["workspace_bytes"] <= 64 * 1024**2
+                or sha(weight) != guard["weight_sha256"] or sha(frame["inputs"]) != guard["input_sha256"]
+                or receipt["weight_sha256"] != guard["weight_sha256"]
+                or sha(frame["stock"]) != guard["stock_sha256"]):
+            raise ValueError("Block 18 output checkpoint or replay guard failed")
+        old = baseline["native"][arm]
+        reduced = {}
+        for rank in (0, 1):
+            native = read(root / f"next-wire-gdn18-rank-{rank}.json")
+            if ({k: v for k, v in native["stages"].items() if k != "attention_output"}
+                    != {k: v for k, v in old[rank]["stages"].items() if k != "attention_output"}
+                    or native["accepted"] != old[rank]["accepted"]):
+                raise ValueError("Block 18 output replay changed a pre-reduction control")
+            reduced[rank] = native["stages"]["attention_output"]["values"]
+        reference, _ = certify_tiled_fp64_bf16_projection(frame["inputs"], weight)
+        if differing(reference, frame["exact"]) or sha(reference) != receipt["effective_sha256"]:
+            raise ValueError("Block 18 output failed independent CPU certification")
+        frames[arm] = dict(input_sha256=sha(frame["inputs"]), effective_sha256=sha(reference),
+                           stock_differences=differing(frame["stock"], reference), reduced=reduced)
+    if frames["solo"]["input_sha256"] != frames["mixed"]["input_sha256"]:
+        raise ValueError("paired Block 18 output replay inputs differ")
+    report["certified_gdn18_output"] = frames
+    return report
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("solo", "mixed", "frozen_solo", "frozen_mixed", "checkpoint", "frozen_receipt"):
@@ -271,7 +322,9 @@ if __name__ == "__main__":
     parser.add_argument("--block18-baseline", type=Path)
     parser.add_argument("--native-gdn18", action="store_true")
     parser.add_argument("--gdn18-causal-baseline", type=Path)
+    parser.add_argument("--gdn18-output-baseline", type=Path)
     args = parser.parse_args()
+    output_baseline = vars(args).pop("gdn18_output_baseline")
     causal18_baseline = vars(args).pop("gdn18_causal_baseline")
     native18 = vars(args).pop("native_gdn18")
     block18_baseline = vars(args).pop("block18_baseline")
@@ -305,4 +358,6 @@ if __name__ == "__main__":
             {"causal": combined["causal"], "native_gdn18": previous["native_gdn18"]}, block=18,
         )
         report["certified_gdn18"] = next_report["certified_gdn18"]
+    if output_baseline is not None:
+        report = assess_gdn18_output(args.solo, args.mixed, args.checkpoint, report, read(output_baseline))
     print(json.dumps(report, indent=2))

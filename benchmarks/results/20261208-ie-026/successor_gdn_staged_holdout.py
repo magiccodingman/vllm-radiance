@@ -99,17 +99,22 @@ def apply(root: Path, packet, positions, layer, kind, inputs, weight, stock):
     return effective
 
 
-def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock, *, block=2):
+def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock, *, block=2, kind="qkvz"):
     """Test one first-query rank-zero QKVZ row on the frozen position-56 witness."""
     rank, step, slot = (packet[key] for key in ("rank", "step", "next_wire_slot"))
     sections = {2: {0: (slice(0, 4096), slice(4096, None))},
                 14: {0: (slice(0, 4096), slice(4096, None)),
                      1: (slice(4096, None), slice(0, 4096))}}
     sections[18] = {0: sections[2][0], 1: sections[2][0]}
+    if kind == "out" and (block != 18 or rank != 1):
+        return stock
     if rank not in sections[block]:
         return stock
     selected, untouched = sections[block][rank]
-    stem = f"next-wire-gdn{block}-causal"
+    width = 2048 if kind == "out" else 6144
+    if kind == "out":
+        selected, untouched = slice(None), slice(0, 0)
+    stem = f"next-wire-gdn{block}-causal" + ("-out" if kind == "out" else "")
     guard_stem = stem if block == 2 else f"{stem}-rank-{rank}"
     raw = (root / f"{guard_stem}.config").read_bytes()
     if len(raw) > 4096 or hashlib.sha256(raw).hexdigest() != (root / f"{guard_stem}.seal").read_text():
@@ -119,8 +124,8 @@ def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock, *, block
     first = packet["query_starts"][slot]
     if (packet["graph_mode"] != "NONE" or position != 56 or step != guard["step"]
             or rows != guard["rows"] or slot != guard["slot"] or first != guard["first"]
-            or inputs.shape != (rows, 2048) or weight.shape != (6144, 2048)
-            or stock.shape != (rows, 6144)
+            or inputs.shape != (rows, 2048) or weight.shape != (width, 2048)
+            or stock.shape != (rows, width)
             or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, stock))):
         raise ValueError("position-56 QKVZ descriptor or placement changed")
     focal = inputs[first:first + 1].contiguous()
@@ -132,7 +137,7 @@ def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock, *, block
     from bf16_experimental_backend import PreparedProjection
     from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
 
-    descriptor = Descriptor(CertifiedArithmetic.STAGED, 6144, 2048, fallback_capacity=768)
+    descriptor = Descriptor(CertifiedArithmetic.STAGED, width, 2048, fallback_capacity=width // 8)
     if not 0 < descriptor.workspace_bytes(1) <= MAX_WORKSPACE:
         raise ValueError("position-56 QKVZ scratch exceeds its cap")
     plan = PreparedProjection(descriptor, weight, 1)
@@ -156,6 +161,6 @@ def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock, *, block
                        weight_sha256=guard["weight_sha256"], effective_sha256=digest(effective[first]),
                        **({"preserved_other_rows_and_z": True} if block == 2 else
                           {"preserved_other_rows_and_section": True,
-                           "section": "z" if block == 14 and rank == 1 else "qkv"}),
+                           "section": "out" if kind == "out" else "z" if block == 14 and rank == 1 else "qkv"}),
                        workspace_bytes=descriptor.workspace_bytes(1)), stream)
     return effective

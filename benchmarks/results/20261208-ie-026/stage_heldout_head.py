@@ -4138,10 +4138,11 @@ def observe_next_wire_gdn2_state(layer, metadata, conv, recurrent):
     edit(path, anchor, '        observe_next_wire_gdn2(self, "post_conv", qkv=mixed_qkv_spec)\n' + anchor)
     anchor = '        elif not prefill_in_place:\n            core_attn_out[:num_actual_tokens] = core_attn_out_non_spec.squeeze(0)'
     edit(path, anchor, anchor + '\n        observe_next_wire_gdn2(self, "core_output", recurrent=core_attn_out[:num_actual_tokens])')
-elif len(sys.argv) == 6 and sys.argv[3] == "--next-wire-gdn18-causal":
+elif len(sys.argv) == 6 and sys.argv[3] in ("--next-wire-gdn18-causal", "--next-wire-gdn18-out-causal"):
+    output_projection = sys.argv[3].endswith("-out-causal")
     weights = json.loads(Path(sys.argv[4]).read_text())
     observer = old / "observer/panel-3"
-    for rank in (0, 1):
+    for rank in ((1,) if output_projection else (0, 1)):
         state = json.loads((observer / f"next-wire-gdn18-rank-{rank}.json").read_text())
         boundary = json.loads((observer / f"next-wire-block18-rank-{rank}.json").read_text())
         step = state["step"]
@@ -4154,8 +4155,11 @@ elif len(sys.argv) == 6 and sys.argv[3] == "--next-wire-gdn18-causal":
                      input_sha256=boundary["boundaries"]["attention_input"],
                      stock_sha256=state["stages"]["projection"]["qkvz"],
                      weight_sha256=weights[str(rank)])
+        if output_projection:
+            local = state["stages"]["local_output"]
+            guard.update(input_sha256=local["inputs"], stock_sha256=local["values"])
         raw = json.dumps(guard, sort_keys=True).encode()
-        stem = f"next-wire-gdn18-causal-rank-{rank}"
+        stem = f"next-wire-gdn18-causal{'-out' if output_projection else ''}-rank-{rank}"
         for name, payload in ((f"{stem}.config", raw),
                               (f"{stem}.seal", hashlib.sha256(raw).hexdigest().encode())):
             item = new / "observer/panel-3" / name
@@ -4164,10 +4168,35 @@ elif len(sys.argv) == 6 and sys.argv[3] == "--next-wire-gdn18-causal":
     module = new / "gate/successor_gdn_staged_holdout.py"
     shutil.copyfile(sys.argv[5], module)
     compile(module.read_text(), str(module), "exec")
-    path = "gate/radiance_grouped_observer.py"
-    anchor = """    elif layer.prefix.endswith(".layers.14.linear_attn"):
-        block, seal = 14, f'next-wire-gdn14-causal-rank-{packet["rank"]}.seal'"""
-    edit(path, anchor, anchor + anchor.replace("14", "18").replace("    elif", "\n    elif", 1))
+    if output_projection:
+        path = "gate/radiance_grouped_observer.py"
+        anchor = "def observe_next_wire_gdn18(layer, site, **tensors):"
+        edit(path, anchor, """def replay_next_wire_gdn18_output(inputs, weight, stock):
+    packet = _NEXT_WIRE_PACKET
+    directory = _observer_directory()
+    if (packet is None or not directory or packet["rank"] != 1
+            or not (Path(directory) / "next-wire-gdn18-causal-out-rank-1.seal").is_file()):
+        return stock
+    slot = packet["next_wire_slot"]
+    first = packet["query_starts"][slot]
+    position = int(_PACKET_ARENA[packet["step"], 1, first].item())
+    from successor_gdn_staged_holdout import apply_next_wire_gdn2
+
+    return apply_next_wire_gdn2(Path(directory), packet, position, inputs, weight, stock, block=18, kind="out")
+
+
+""" + anchor)
+        path = "target/linear.py"
+        anchor = '            observe_next_wire_gdn18(self, "local_output", inputs=input_parallel, values=output_parallel)'
+        edit(path, anchor, anchor + """
+            from vllm.v1.worker.gpu.radiance_grouped_observer import replay_next_wire_gdn18_output
+
+            output_parallel = replay_next_wire_gdn18_output(input_parallel, self.weight, output_parallel)""")
+    else:
+        path = "gate/radiance_grouped_observer.py"
+        anchor = """    elif layer.prefix.endswith(".layers.14.linear_attn"):
+            block, seal = 14, f'next-wire-gdn14-causal-rank-{packet["rank"]}.seal'"""
+        edit(path, anchor, anchor + anchor.replace("14", "18").replace("    elif", "\n    elif", 1))
 elif len(sys.argv) == 6 and sys.argv[3] == "--next-wire-gdn14-causal":
     weights = json.loads(Path(sys.argv[4]).read_text())
     observer = old / "observer/panel-3"
