@@ -721,6 +721,10 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
                            and (root / "first-decode-panel-gdn32-recurrence.json").is_file())
     if capture_gdn32_entry:
         state_entries[32] = None
+    capture_gdn36_entry = (state_scope is not None and state_scope[2] == 49
+                           and (root / "first-decode-panel-gdn36-recurrence.json").is_file())
+    if capture_gdn36_entry:
+        state_entries[36] = None
     if phase == "head":
         plans = {48: "head48-canonical", 50: "successor-head-canonical", 51: "head51-canonical"}
         corrections = []
@@ -803,6 +807,13 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             if entry is None:
                 raise DiagnosticError("Focal Block 32 state read was not observed")
             write_private(root / f"first-decode-panel-gdn32-state-position-{state_scope[2]}-rank-{rank}.json", dict(
+                rank=rank, position=state_scope[2], history_sha256=history.sha256, state=entry,
+            ))
+        if capture_gdn36_entry:
+            entry = state_entries.pop(36)
+            if entry is None:
+                raise DiagnosticError("Focal Block 36 state read was not observed")
+            write_private(root / f"first-decode-panel-gdn36-state-position-{state_scope[2]}-rank-{rank}.json", dict(
                 rank=rank, position=state_scope[2], history_sha256=history.sha256, state=entry,
             ))
         if state_entries.keys() != {0, 2}:
@@ -1246,6 +1257,13 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "gdn0-out58-r1": ("gdn0-out-pos58-rank1", 1, 58),
         "gdn0-out60-r0": ("gdn0-out-pos60-rank0", 0, 60),
         "gdn0-out60-r1": ("gdn0-out-pos60-rank1", 1, 60),
+        "gdn2-packed55-r0": ("gdn2-packed-pos55-rank0", 0, 55),
+        "gdn2-packed55-r1": ("gdn2-packed-pos55-rank1", 1, 55),
+        "gdn2-packed56-r0": ("gdn2-packed-pos56-rank0", 0, 56),
+        "gdn2-packed60-r0": ("gdn2-packed-pos60-rank0", 0, 60),
+        "gdn2-packed60-r1": ("gdn2-packed-pos60-rank1", 1, 60),
+        "gdn2-packed62-r1": ("gdn2-packed-pos62-rank1", 1, 62),
+        "gdn2-packed63-r1": ("gdn2-packed-pos63-rank1", 1, 63),
         "gdn1-out61-r0": ("gdn1-out-pos61-rank0", 0, 61),
         "shared21-pos52": ("shared21-gate-up-pos52-rank1", 1, 52),
         "shared1-pos58-r0": ("shared1-gate-up-pos58-rank0", 0, 58),
@@ -1300,13 +1318,20 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
                     "shared1-pos58-r0": 512, "shared1-pos58-r1": 512,
                     "shared1-pos61-r0": 512, "shared1-pos61-r1": 512,
                     "shared3-pos53-r0": 512, "shared3-pos53-r1": 512,
+                    "gdn2-packed55-r0": 6144,
+                    "gdn2-packed55-r1": 6144,
+                    "gdn2-packed56-r0": 6144,
+                    "gdn2-packed60-r0": 6144,
+                    "gdn2-packed60-r1": 6144,
+                    "gdn2-packed62-r1": 6144,
+                    "gdn2-packed63-r1": 6144,
                     "gdn25-rank0": 6144, "gdn25-rank1": 6144, "gdn25-successor-z": 6144, "gdn21-packed": 6144, "gdn28-successor": 6144, "gdn30-packed": 6144,
                     "qsa31-packed-r0": 4608, "qsa31-packed-r1": 4608,
                     "qsa31-successor-r0": 4608, "qsa31-successor-r1": 4608,
                     "qsa39-successor-r0": 4608, "qsa39-successor-r1": 4608,
                     "hc19-packed-r0": 272, "hc19-packed-r1": 272,
                     "hc35-packed-r0": 272, "hc35-packed-r1": 272}.get(layer, 2048)
-    scored_indices = (0, 1, 2) if position == 61 else (0, 1, 2, 3)
+    scored_indices = (0, 1, 2) if wave == 61 else (0, 1, 2, 3)
     if width not in (4, 8) or (indices != scored_indices
             or inputs.shape != (width, input_width) or output.shape != (width, output_width)
             or weight.shape != (output_width, input_width)
@@ -1503,6 +1528,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
             (39, 50): "first-decode-panel-block39-operators.json",
             (38, 50): "first-decode-panel-block38-residual.json",
             (36, 51): "first-decode-panel-block36-successor.json",
+            (36, 52): "first-decode-panel-gdn36-recurrence.json",
         }[layer, position]
         if not (root / marker).is_file():
             return
@@ -1672,6 +1698,8 @@ def capture_panel_convolution(run, native, layer, inputs, state, weight, bias, a
         layers += (1,)
     if (root / "first-decode-panel-gdn32-recurrence.json").is_file():
         layers += (32,)
+    if (root / "first-decode-panel-gdn36-recurrence.json").is_file():
+        layers += (36,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     waves = (53, 57, 61) if name == 1 else (49,)
     if scope is None or scope[2] not in waves or name is None:
@@ -1725,7 +1753,7 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
     root = _qsa7_panel_root
     if root is None:
         return native(**kwargs)
-    block = next((number for number in (1, 6, 10, 20, 21, 32)
+    block = next((number for number in (1, 6, 10, 20, 21, 32, 36)
                   if layer.prefix.endswith(f".layers.{number}.linear_attn")
                   and (root / f"first-decode-panel-gdn{number}-recurrence.json").is_file()), None)
     if block is None:
@@ -1936,7 +1964,7 @@ def observe_panel_gdn_state(layer, metadata, convolution, recurrent):
     if _decode_panel is None or _decode_panel[4] is None:
         return
     entries = _decode_panel[5]
-    selected = (0, 2, *(index for index in (1, 6, 10, 14, 20, 21, 32) if index in entries))
+    selected = (0, 2, *(index for index in (1, 6, 10, 14, 20, 21, 32, 36) if index in entries))
     layer_index = next((index for index in selected
                         if layer.prefix.endswith(f".layers.{index}.linear_attn")), None)
     if layer_index is None:
