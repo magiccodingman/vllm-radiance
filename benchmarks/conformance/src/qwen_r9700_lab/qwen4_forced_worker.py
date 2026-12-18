@@ -1695,6 +1695,13 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
                     or grouped["positions"] != [0, 1, 2, 3, 4, 7]
                     or digest(frame["initial"][[ordered[i] for i in grouped["positions"]]]) != grouped["selected_sha256"]):
                 raise DiagnosticError("Block 21 grouped replay changed a read slot or frozen state")
+            after_hc19 = seal.get("grouped_after_hc19")
+            if after_hc19 is not None:
+                upstream = json.loads((root / "first-decode-panel-hc19-packed-r1-causal-position-52-rank-1.json").read_bytes())
+                if upstream != dict(position=52, rank=1, rows=8, index=3, coordinates=[180],
+                                    effective_sha256=after_hc19["projection_sha256"]["1"], unchanged_rows=True):
+                    raise DiagnosticError("Block 21 lost the certified grouped Block 19 intervention")
+                expected_packet = after_hc19["packet_sha256"]
             # The native call reads logical slots 0 and 4 with accepted counts [1, 1].
             # Slots 5 and 6 are overwritten and checked by the complete written-state digest.
             expected_packet = dict(expected_packet, initial=checks["initial"])

@@ -188,6 +188,50 @@ def assess_mlp14_causal(run, original, block10_before, passive):
     return trace
 
 
+def assess_hc19_causal(run, original, block10_before, mlp14_passive, hc19_passive):
+    """Grade both rank-local corrections and verify that injection stays exact."""
+    trace = assess_mlp14_causal(run, original, block10_before, mlp14_passive)
+    previous = assess_mlp14_causal(hc19_passive, original, block10_before, mlp14_passive)
+    if trace["block14_receipts"] != previous["block14_receipts"]:
+        raise ValueError("Block 19 intervention changed the earlier Block 14 correction")
+    root, prior = [path / "observer/forced-mode" for path in (run, hc19_passive)]
+    receipts = {}
+    boundaries = {}
+    frozen = ("layer19.input", "layer19.carried_block", "layer19.carried_injection", "layer19.after_ple",
+              "layer19.attention_residual", "layer19.attention_injection", "attn_hc19.residual_out",
+              "attn_hc19.norm", "attn_hc19.down_packed", "attn_hc19.injection_out")
+    for rank in (0, 1):
+        marker = f"hc19-packed-r{rank}-causal"
+        cell = read(root / f"{marker}-certificate.json")
+        if (cell["stock_vs_reference_indices"] != {"solo": [], "grouped": [180]}
+                or not cell["input_exact"] or cell["reference_placement_indices"]):
+            raise ValueError("Block 19 certificate no longer represents the single low-rank difference")
+        boundaries[rank] = {}
+        for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+            receipt = read(root / f"{prefix}first-decode-panel-{marker}-position-52-rank-{rank}.json")
+            if receipt != dict(position=52, rank=rank, rows=rows, index=3, unchanged_rows=True,
+                               coordinates=cell["stock_vs_reference_indices"][arm],
+                               effective_sha256=cell["payload"]["reference_sha256"]):
+                raise ValueError("Block 19 intervention changed its certified word or row")
+            receipts[f"{rank}:{arm}"] = receipt
+            name = f"{prefix}first-decode-panel-decoder-position-52-rank-{rank}.json"
+            new, old = [read(path / name) for path in (root, prior)]
+            if (any(new["boundaries"][key] != old["boundaries"][key] for key in frozen)
+                    or any(new["boundaries"][f"exit.{layer:02d}"] != old["boundaries"][f"exit.{layer:02d}"]
+                           for layer in range(19))
+                    or (arm == "solo" and new != old)):
+                raise ValueError("Block 19 intervention changed an earlier decoder output or injection")
+            boundaries[rank][arm] = new["boundaries"]
+    effective_sites = ("attn_hc19.down", "attn_hc19.down_replayed", "attn_hc19.silu", "attn_hc19.up",
+                       "attn_hc19.mixed", "layer19.attention_input", "exit.19")
+    trace["block19_receipts"] = receipts
+    trace["block19_effective_exact"] = {
+        rank: {site: arms["solo"][site] == arms["grouped"][site] for site in effective_sites}
+        for rank, arms in boundaries.items()
+    }
+    return trace
+
+
 def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None, gdn_state_baseline=None, hc0_window_baseline=None, hc0_operand_baseline=None, hc0_causal_certificate=None, hc0_causal_baseline=None, early_carry_ple_baseline=None, ple_causal_certificate=None, ple_causal_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")

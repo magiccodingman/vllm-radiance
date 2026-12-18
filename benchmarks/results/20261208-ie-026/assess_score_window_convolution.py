@@ -745,6 +745,49 @@ def bind_block10_position52(run, native_proof, payload_dir):
                 stock_sha256={arm: digest(value) for arm, value in frames.items()})
 
 
+def seal_block21_grouped_after_hc19(before, after, seal):
+    """Authenticate the new position 52 packet while preserving all other rows."""
+    old_root, new_root = [run / "observer/forced-mode" for run in (before, after)]
+    fixed = [0, 1, 2, 4, 5, 6, 7]
+
+    def logical(packet, name):
+        slots = [packet["slots"].index(i) for owner in packet["indices"] for i in owner]
+        return packet[name][slots]
+
+    projection_hashes = {}
+    for rank in (0, 1):
+        marker = f"hc19-packed-r{rank}-causal"
+        cell = read(new_root / f"{marker}-certificate.json")
+        receipt = read(new_root / f"first-decode-panel-{marker}-position-52-rank-{rank}.json")
+        if receipt != dict(position=52, rank=rank, rows=8, index=3, coordinates=[180],
+                           effective_sha256=cell["payload"]["reference_sha256"], unchanged_rows=True):
+            raise ValueError("Block 21 packet has no authenticated Block 19 change")
+        projection_hashes[str(rank)] = receipt["effective_sha256"]
+        name = f"first-decode-panel-gdn21-recurrence-position-49-rank-{rank}.pt"
+        old, new = [torch.load(BytesIO(private_bytes(root / name, 18 * 1024**2)), weights_only=True)
+                    for root in (old_root, new_root)]
+        if ((new["position"], new["rank"], new["rows"], new["counts"]) != (49, rank, 8, [1, 1])
+                or any(old[k] != new[k] for k in ("position", "rank", "rows", "counts", "strides", "beta_scale"))
+                or old["state_stride"][1:] != new["state_stride"][1:]
+                or old["operands"].keys() != new["operands"].keys()
+                or digest(logical(old, "initial")) != digest(logical(new, "initial"))
+                or digest(logical(old, "written")[fixed]) != digest(logical(new, "written")[fixed])
+                or digest(old["output"][0, fixed]) != digest(new["output"][0, fixed])):
+            raise ValueError("Block 21 grouped replay changed frozen state or output rows")
+        for key, value in old["operands"].items():
+            current = new["operands"][key]
+            if key not in ("A_log", "dt_bias"):
+                value, current = value.reshape(8, -1)[fixed], current.reshape(8, -1)[fixed]
+            if digest(value) != digest(current):
+                raise ValueError(f"Block 21 grouped replay changed a frozen {key} operand")
+    return dict(seal, grouped_after_hc19=dict(
+        run=after.name, projection_sha256=projection_hashes,
+        packet_sha256=dict(operands={k: digest(v) for k, v in new["operands"].items()},
+                           initial=digest(logical(new, "initial")), written=digest(logical(new, "written")),
+                           output=digest(new["output"])),
+    ))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("run", "trace", "checkpoint"):
