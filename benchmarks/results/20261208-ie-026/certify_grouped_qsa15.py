@@ -568,8 +568,11 @@ def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17, sel
                 packed_site = "gdn18.qkvz_stock" if layer == 18 else f"gdn{layer}.qkvz_raw"
                 qkv_site = "gdn.qkv" if layer == 2 else f"gdn{layer}.qkv"
                 captured = frame["output"][pos - wave]
-                packed_matches = (digest(captured[4096:]) == sites["gdn.z"]["sha256"] if layer == 2
-                                  else digest(captured) == sites[packed_site]["sha256"])
+                if layer in (2, 4, 5):
+                    z_site = "gdn.z" if layer == 2 else f"gdn{layer}.z"
+                    packed_matches = digest(captured[4096:]) == sites[z_site]["sha256"]
+                else:
+                    packed_matches = digest(captured) == sites[packed_site]["sha256"]
                 if (digest(frame["input"][pos - wave]) != sites[input_site]["sha256"]
                         or not packed_matches or digest(captured[:4096]) != sites[qkv_site]["sha256"]):
                     raise ValueError(f"Block {layer} packed projection does not bind the observed convolution input")

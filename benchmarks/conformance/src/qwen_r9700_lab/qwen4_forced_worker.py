@@ -707,6 +707,9 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
         layer for layer in (10, 20) if state_scope is not None and state_scope[2] == 49
         and (root / f"first-decode-panel-gdn{layer}-recurrence.json").is_file()
     )
+    if state_scope is not None and (root / "first-decode-panel-gdn45-later").is_file():
+        wave = state_scope[2]
+        capture_gdn_entries += tuple(layer for layer, waves in ((4, (53, 57, 61)), (5, (53,))) if wave in waves)
     for layer in capture_gdn_entries:
         state_entries[layer] = None
     capture_gdn21_entry = (state_scope is not None and state_scope[2] == 49
@@ -726,7 +729,12 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
     if capture_gdn36_entry:
         state_entries[36] = None
     if phase == "head":
-        plans = {48: "head48-canonical", 50: "successor-head-canonical", 51: "head51-canonical"}
+        plans = {
+            48: "head48-canonical",
+            50: "successor-head-canonical",
+            51: "head51-canonical",
+            52: "head52-canonical",
+        }
         corrections = []
         for slot, index in zip(selected, indices, strict=True):
             position = rows.positions[slot]
@@ -785,8 +793,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             entry = state_entries.pop(layer)
             if entry is None:
                 raise DiagnosticError(f"Focal Block {layer} state read was not observed")
-            write_private(root / f"first-decode-panel-gdn{layer}-state-position-49-rank-{rank}.json", dict(
-                rank=rank, position=49, history_sha256=history.sha256, state=entry,
+            write_private(root / f"first-decode-panel-gdn{layer}-state-position-{state_scope[2]}-rank-{rank}.json", dict(
+                rank=rank, position=state_scope[2], history_sha256=history.sha256, state=entry,
             ))
         if capture_gdn21_entry:
             layer21 = state_entries.pop(21)
@@ -1269,6 +1277,12 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "gdn2-packed60-r1": ("gdn2-packed-pos60-rank1", 1, 60),
         "gdn2-packed62-r1": ("gdn2-packed-pos62-rank1", 1, 62),
         "gdn2-packed63-r1": ("gdn2-packed-pos63-rank1", 1, 63),
+        "gdn5-packed53-r0": ("gdn5-packed-pos53-rank0", 0, 53),
+        "gdn5-packed53-r1": ("gdn5-packed-pos53-rank1", 1, 53),
+        "gdn4-packed55-r1": ("gdn4-packed-pos55-rank1", 1, 55),
+        "gdn4-packed56-r1": ("gdn4-packed-pos56-rank1", 1, 56),
+        "gdn4-packed59-r1": ("gdn4-packed-pos59-rank1", 1, 59),
+        "gdn4-packed61-r0": ("gdn4-packed-pos61-rank0", 0, 61),
         "gdn1-out61-r0": ("gdn1-out-pos61-rank0", 0, 61),
         "shared21-pos52": ("shared21-gate-up-pos52-rank1", 1, 52),
         "shared1-pos58-r0": ("shared1-gate-up-pos58-rank0", 0, 58),
@@ -1336,6 +1350,12 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
                     "gdn2-packed60-r1": 6144,
                     "gdn2-packed62-r1": 6144,
                     "gdn2-packed63-r1": 6144,
+                    "gdn5-packed53-r0": 6144,
+                    "gdn5-packed53-r1": 6144,
+                    "gdn4-packed55-r1": 6144,
+                    "gdn4-packed56-r1": 6144,
+                    "gdn4-packed59-r1": 6144,
+                    "gdn4-packed61-r0": 6144,
                     "gdn25-rank0": 6144, "gdn25-rank1": 6144, "gdn25-successor-z": 6144, "gdn21-packed": 6144, "gdn28-successor": 6144, "gdn30-packed": 6144,
                     "qsa31-packed-r0": 4608, "qsa31-packed-r1": 4608,
                     "qsa31-successor-r0": 4608, "qsa31-successor-r1": 4608,
@@ -1998,7 +2018,7 @@ def observe_panel_gdn_state(layer, metadata, convolution, recurrent):
     if _decode_panel is None or _decode_panel[4] is None:
         return
     entries = _decode_panel[5]
-    selected = (0, 2, *(index for index in (1, 6, 10, 14, 20, 21, 32, 36) if index in entries))
+    selected = dict.fromkeys((0, 2, *entries))
     layer_index = next((index for index in selected
                         if layer.prefix.endswith(f".layers.{index}.linear_attn")), None)
     if layer_index is None:
