@@ -827,6 +827,57 @@ def intervene_panel_qsa7_output(inputs, weight, output):
     return effective
 
 
+def capture_panel_qsa_read(query, keys, values, logical, table, owners, stock):
+    """Capture the selected FP8 cache bytes read by Block 3 at position 52."""
+    root = _qsa7_panel_root
+    if root is None or not (root / "first-decode-panel-qsa-cache").is_file():
+        return
+    width, indices, _, _, scope, _ = _decode_panel
+    if scope is None or scope[2] != 49:
+        return
+
+    import os
+
+    import torch
+    import torch.distributed as dist
+
+    request_count, slot, _, start, end = scope
+    position = 52
+    index = indices[position - 49]
+    if ((width, request_count, slot, start, end) not in ((4, 1, 0, 0, 4), (8, 2, 0, 0, 4))
+            or index != 3 or logical.ndim != 2 or logical.shape[0] != width or query.shape != stock.shape
+            or query.ndim != 3 or query.shape[0] != width or query.dtype != torch.bfloat16
+            or keys.ndim != 4 or keys.shape != values.shape or keys.element_size() != 1
+            or keys.dtype != values.dtype or keys.shape[-1] != query.shape[-1]
+            or table.ndim != 2 or owners.shape != (width,) or int(owners[index]) != slot
+            or not 0 <= slot < table.shape[0]):
+        raise DiagnosticError("QSA score-window cache capture lost the first-wave owner or descriptor")
+    pages, page_size, heads, head_width = keys.shape
+    ordered = logical[index].tolist()
+    selected = [token for token in ordered if token >= 0]
+    if (not 0 < len(selected) <= position + 1 or len(set(selected)) != len(selected)
+            or max(selected) > position or max(selected) // page_size >= table.shape[1]
+            or 2 * len(selected) * heads * head_width > 1024**2):
+        raise DiagnosticError("QSA selected-cache capture exceeds its logical witness")
+    selected_tensor = torch.tensor(selected, dtype=torch.long, device=keys.device)
+    physical = table[slot].index_select(0, selected_tensor // page_size).long()
+    if any(not 0 <= page < pages for page in physical.tolist()):
+        raise DiagnosticError("QSA selected-cache capture resolved an invalid page")
+    offset = selected_tensor % page_size
+    rank = dist.get_rank()
+    frame = dict(position=position, rank=rank, rows=width, index=index, owner=slot,
+                 page_size=page_size, cache_dtype=str(keys.dtype), logical=ordered,
+                 physical_pages=physical.tolist(),
+                 query=query[index].detach().cpu().contiguous(), stock=stock[index].detach().cpu().contiguous(),
+                 key=keys.view(torch.uint8)[physical, offset].detach().cpu().contiguous(),
+                 value=values.view(torch.uint8)[physical, offset].detach().cpu().contiguous())
+    path = root / f"first-decode-panel-qsa-cache-position-{position}-rank-{rank}.pt"
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        torch.save(frame, stream)
+
+
+
 def capture_panel_frontier_output(layer, inputs, weight, output):
     """Capture the rank-local output projection at each observed failing frontier."""
     root = _qsa7_panel_root

@@ -4911,6 +4911,29 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--capture-grouped-window-qsa-cache"] and len(sys.argv) == 5:
+    shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    marker = new / "observer/forced-mode/first-decode-panel-qsa-cache"
+    marker.touch(exist_ok=False)
+    records.append(marker)
+    anchor = """            output[:num_tokens],
+        )
+        return output
+
+
+class Qwen4ExpQSAAttention"""
+    edit("target/qsa.py", anchor, """            output[:num_tokens],
+        )
+        if ".layers.3." in layer.layer_name:
+            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_qsa_read
+
+            capture_panel_qsa_read(query[:num_tokens], key_cache, value_cache, logical_indices,
+                                   attn_metadata.block_table, token_to_req, output[:num_tokens])
+        return output
+
+
+class Qwen4ExpQSAAttention""")
 elif sys.argv[3:4] == ["--trace-grouped-window-post-packed"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
