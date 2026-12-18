@@ -6012,3 +6012,17 @@ rank-local vocabulary logits before the TP gather to find where the
 difference first becomes observable.
 
 [First-decode boundary receipt](../../benchmarks/results/20261208-ie-026/a12-first-decode-boundaries.json)
+
+The final-mixer trace reproduced all frozen decoder boundaries and
+raw-logit rows. At position 58 the final multi-stream and sampled
+hidden rows agree, as does the exact operand passed to the vocabulary
+head. On both ranks the first differing observed boundary is the
+local vocabulary output before gather. This transfers the
+geometry-dependent vocabulary finding to the first native verification
+step without a mixed peer request. It does not qualify a repair or
+measure the distribution effect. The next independent reference
+needs the authenticated focal activation and stock local logits on
+both geometries, with the runtime weight fingerprints bound to the
+checkpoint shards.
+
+[Final mixer and local vocabulary head receipt](../../benchmarks/results/20261208-ie-026/a12-first-decode-head.json)
