@@ -131,9 +131,12 @@ def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock, *, block
         raise ValueError("position-56 QKVZ descriptor or placement changed")
     focal = inputs[first:first + 1].contiguous()
     native = stock[first:first + 1]
-    if (digest(focal) != guard["input_sha256"] or digest(weight) != guard["weight_sha256"]
-            or digest(native) != guard["stock_sha256"]):
-        raise ValueError("position-56 QKVZ input, checkpoint weight, or stock output changed")
+    actual = {"input_sha256": digest(focal), "weight_sha256": digest(weight),
+              "stock_sha256": digest(native)}
+    changed = {key: {"expected": guard[key], "observed": value}
+               for key, value in actual.items() if guard[key] != value}
+    if changed:
+        raise ValueError(f"position-56 Block {block} {kind} rank {rank} guard changed: {changed}")
 
     from bf16_experimental_backend import PreparedProjection
     from qwen_r9700_lab.bf16_backend_contract import CertifiedArithmetic, Descriptor
