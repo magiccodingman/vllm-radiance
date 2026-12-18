@@ -266,18 +266,19 @@ def assess_block18(solo, mixed, report, baseline, *, native=False):
     return result
 
 
-def assess_gdn18_output(solo, mixed, checkpoint, report, baseline, *, block=18):
+def assess_gdn18_output(solo, mixed, checkpoint, report, baseline, *, block=18, selected_rank=None):
     from safetensors import safe_open
 
-    selected_rank = {18: 1, 20: 0, 25: 1}[block]
+    if selected_rank is None:
+        selected_rank = {18: 1, 20: 0, 25: 1}[block]
     key = f"model.language_model.layers.{block}.linear_attn.out_proj.weight"
     shard_name = read(checkpoint / "model.safetensors.index.json")["weight_map"][key]
     with safe_open(checkpoint / shard_name, framework="pt", device="cpu") as shard:
         source = shard.get_tensor(key)
     if source.dtype != torch.bfloat16 or source.shape != (2048, 4096):
-        raise ValueError("unexpected Block 18 output checkpoint descriptor")
+        raise ValueError("unexpected GDN output checkpoint descriptor")
     weight = source[:, selected_rank * 2048:(selected_rank + 1) * 2048].contiguous()
-    previous_sections = {18: ("certified_gdn14", "certified_gdn18"), 20: ("certified_gdn20",), 25: ()}
+    previous_sections = {18: ("certified_gdn14", "certified_gdn18"), 20: ("certified_gdn20",), 25: (), 29: ()}
     for name in previous_sections[block]:
         if report[name] != {int(k): v for k, v in baseline[name].items()}:
             raise ValueError(f"output replay changed {name}")
@@ -290,7 +291,7 @@ def assess_gdn18_output(solo, mixed, checkpoint, report, baseline, *, block=18):
         frame = torch.load(BytesIO(private_bytes(root / f"{stem}.pt", 64 * 1024)),
                            map_location="cpu", weights_only=True)
         if any(value.shape != (1, 2048) or value.dtype != torch.bfloat16 for value in frame.values()):
-            raise ValueError("unexpected Block 18 output witness descriptor")
+            raise ValueError("unexpected GDN output witness descriptor")
         if (receipt["rank"] != selected_rank or receipt["position"] != 56 or receipt["section"] != "out"
                 or receipt["step"] != guard["step"] or receipt["slot"] != guard["slot"]
                 or not receipt["preserved_other_rows_and_section"]
@@ -298,26 +299,108 @@ def assess_gdn18_output(solo, mixed, checkpoint, report, baseline, *, block=18):
                 or sha(weight) != guard["weight_sha256"] or sha(frame["inputs"]) != guard["input_sha256"]
                 or receipt["weight_sha256"] != guard["weight_sha256"]
                 or sha(frame["stock"]) != guard["stock_sha256"]):
-            raise ValueError("Block 18 output checkpoint or replay guard failed")
+            raise ValueError("GDN output checkpoint or replay guard failed")
         old = {18: lambda: baseline["native"][arm],
                20: lambda: baseline["native_gdn20"][arm],
-               25: lambda: baseline[arm]}[block]()
+               25: lambda: baseline[arm],
+               29: lambda: baseline[arm]}[block]()
         reduced = {}
         for rank in (0, 1):
             native = read(root / f"next-wire-gdn{block}-rank-{rank}.json")
             if ({k: v for k, v in native["stages"].items() if k != "attention_output"}
                     != {k: v for k, v in old[rank]["stages"].items() if k != "attention_output"}
                     or native["accepted"] != old[rank]["accepted"]):
-                raise ValueError("Block 18 output replay changed a pre-reduction control")
+                raise ValueError("GDN output replay changed a pre-reduction control")
             reduced[rank] = native["stages"]["attention_output"]["values"]
         reference, _ = certify_tiled_fp64_bf16_projection(frame["inputs"], weight)
         if differing(reference, frame["exact"]) or sha(reference) != receipt["effective_sha256"]:
-            raise ValueError("Block 18 output failed independent CPU certification")
+            raise ValueError("GDN output failed independent CPU certification")
         frames[arm] = dict(input_sha256=sha(frame["inputs"]), effective_sha256=sha(reference),
                            stock_differences=differing(frame["stock"], reference), reduced=reduced)
     if frames["solo"]["input_sha256"] != frames["mixed"]["input_sha256"]:
-        raise ValueError("paired Block 18 output replay inputs differ")
+        raise ValueError("paired GDN output replay inputs differ")
     report[f"certified_gdn{block}_output"] = frames
+    return report
+
+
+def assess_block29_output(solo, mixed, frozen_solo, frozen_mixed, checkpoint, baseline):
+    panels = {"solo": solo, "mixed": mixed}
+    controls = {"solo": frozen_solo, "mixed": frozen_mixed}
+    report = {"ranks": {}, "arms": {}}
+    for rank in (0, 1):
+        cell = assess_gdn18_output(
+            solo, mixed, checkpoint, {}, baseline, block=29, selected_rank=rank,
+        )["certified_gdn29_output"]
+        if cell["solo"]["effective_sha256"] != cell["mixed"]["effective_sha256"]:
+            raise ValueError(f"Block 29 rank {rank} exact output differs across geometry")
+        exits = {}
+        for arm, panel in panels.items():
+            control = controls[arm]
+            observer = panel / "observer"
+            previous = control / "observer"
+            step = baseline[arm][rank]["step"]
+            packet_name = f"packet-rank-{rank}-step-{step:03}.json"
+            current_packet, frozen_packet = (read(path / packet_name) for path in (observer, previous))
+            geometry = (
+                "computed_tokens_host", "graph_mode", "logit_offsets", "padded_rows",
+                "input_hmac", "proposal_hmac", "seed_hmac", "positions", "proposed_drafts",
+                "query_starts", "real_rows", "next_wire_slot",
+            )
+            if any(current_packet[field] != frozen_packet[field] for field in geometry):
+                raise ValueError(f"Block 29 {arm} rank {rank} changed the frozen geometry")
+            for path in previous.glob(f"next-wire-*-causal*-rank-{rank}.json"):
+                if path.read_bytes() != (observer / path.name).read_bytes():
+                    raise ValueError(f"earlier intervention changed: {path.name}")
+            name = f"next-wire-decoder-rank-{rank}.json"
+            exits[arm] = read(observer / name)["layers"]
+            prior = read(previous / name)["layers"]
+            if set(exits[arm]) != {str(layer) for layer in range(40)} or any(
+                exits[arm][str(layer)] != prior[str(layer)] for layer in range(29)
+            ):
+                raise ValueError("Block 29 output changed an earlier decoder exit or coverage")
+        report["ranks"][rank] = {
+            "certification": cell,
+            "first_unequal_exit": next(
+                (layer for layer in range(40) if exits["solo"][str(layer)] != exits["mixed"][str(layer)]),
+                None,
+            ),
+        }
+    for arm, panel in panels.items():
+        control = controls[arm]
+        for wave in ("off-before", "off-after"):
+            for suffix in (".json", "-positions.json"):
+                name = wave + suffix
+                if (panel / name).read_bytes() != (control / name).read_bytes():
+                    raise ValueError(f"Block 29 output changed the {arm} {wave} wire")
+        for earlier in ("panel-1", "panel-2"):
+            for wave in ("on", "off-before", "off-after"):
+                name = f"{earlier}/{wave}.json"
+                if (panel.parent / name).read_bytes() != (control.parent / name).read_bytes():
+                    raise ValueError(f"Block 29 output changed {arm} {name}")
+        for name in ("done", "content_chunks", "finish_events"):
+            if not read(panel.parent / "restored-stream.json")[name]:
+                raise ValueError(f"Block 29 {arm} streaming was not restored")
+        current, prior = (
+            read_emissions(path, prefix_arm=arm, successor=True, next_wire=True)["frames"]
+            for path in (panel, control)
+        )
+        if [row for row in current if row["query_positions"][0] != 56] != [
+            row for row in prior if row["query_positions"][0] != 56
+        ]:
+            raise ValueError(f"Block 29 {arm} changed prior verifier packets")
+        focal = [row for row in current if row["query_positions"][0] == 56]
+        if len(focal) != 2 or focal[0]["score_hashes"] != focal[1]["score_hashes"]:
+            raise ValueError(f"Block 29 {arm} rank-local verifier evidence disagrees")
+        wave = "solo_before" if arm == "solo" else "paired_first"
+        wire, old_wire = (read(path / "on-positions.json")[wave] for path in (panel, control))
+        if (wire["csharp-first-duplicate"] != old_wire["csharp-first-duplicate"]
+                or [row for row in wire["transaction-retry"] if row["query_position"] < 56]
+                != [row for row in old_wire["transaction-retry"] if row["query_position"] < 56]):
+            raise ValueError(f"Block 29 {arm} changed the frozen peer or focal prefix")
+        report["arms"][arm] = {
+            "first_query_hashes": focal[0]["first_query_hashes"],
+            "focal_wire": next(row for row in wire["transaction-retry"] if row["query_position"] == 56),
+        }
     return report
 
 
