@@ -1,0 +1,58 @@
+# VOCAB-HEAD-PLACEMENT-001 — geometry-dependent BF16 vocabulary scores
+
+**Status** · Reproduced on Qwen4 AMD MXFP4 with a BF16 vocabulary head
+and dual R9700 gfx1201. Research replays are limited to authenticated
+operands and placements. Production qualification is open.
+
+## Signature
+
+The rank-local projection has a BF16 input width of 2,048 and produces
+124,160 BF16 vocabulary values per rank. Equal hidden rows can produce
+different scores before tensor-parallel gather. Greedy token agreement
+can coexist with unequal full logits.
+
+On an authenticated first-decode history, one-row target-only and
+MTP configured for zero drafts agreed on all 16 raw-logit rows.
+Two-row MTP, four-row MTP and four-row DFlash2 agreed with each other
+and differed from the serial control at positions 58–72. At position
+58 the embedding, all 40 decoder block outputs, final mixer outputs
+and the exact head operand were equal across the measured one-row
+and four-row MTP arms. The first measured difference was in the local
+vocabulary output on both ranks. These observations do not identify
+the exact library kernel or cover every later divergent token.
+
+- [Forced decoding-mode controls](../../benchmarks/results/20261208-ie-026/a12-forced-stock-mode-capture.json)
+- [One-, two-, and four-row discrimination](../../benchmarks/results/20261208-ie-026/a12-forced-stock-width-capture.json)
+- [Zero-draft MTP control](../../benchmarks/results/20261208-ie-026/a12-forced-stock-mtp0-capture.json)
+- [First-decode head localization](../../benchmarks/results/20261208-ie-026/a12-first-decode-head.json)
+
+## Reproduction and prevention
+
+Use the [forced-history driver](../../benchmarks/results/20261208-ie-026/check_qwen4_forced_stock_modes.py)
+and [boundary assessor](../../benchmarks/results/20261208-ie-026/assess_first_decode_boundaries.py).
+Keep the target token history fixed, record actual verification widths
+and require each trace arm to reproduce its own frozen pre-sampling
+logits. Authenticate the focal row in both physical ranks. Compare
+the exact head operand and rank-local result before drawing conclusions
+from the gathered logits.
+
+For canonical evaluation, use the [independent checkpoint checker](../../benchmarks/results/20261208-ie-026/grade_first_decode_head_operands.py).
+Bind loaded weight fingerprints to the corresponding checkpoint
+shards and verify that reassembling the locally captured logits
+reproduces the full pre-sampling fingerprints. A candidate must
+pass its declared arithmetic contract, relocated and held-out rows,
+actual serving histories, and applicable graph tests. Record numerical
+distance and throughput separately. Matching within a candidate
+cannot substitute for independent fidelity.
+
+## Related evidence and cost
+
+A separate paired serving witness with a mixed peer reproduced
+the same operator family and passed an exact focal checkpoint
+replay. The alternate invariant path had larger numerical differences
+from the exact reference than the certified replay. Isolated operator
+times exclude request handling and collective cost.
+
+- [Position-56 causal replay](../../benchmarks/results/20261208-ie-026/a12-next-wire-vocabulary-causal.json)
+- [Warm geometry and timing evidence](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md#position-56-vocabulary-projection-on-dual-gfx1201)
+- [Stock, canonical and approximate contracts](../numerical-assurance/NUMERICAL_CONTRACTS.md)

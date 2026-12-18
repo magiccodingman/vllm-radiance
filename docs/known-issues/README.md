@@ -14,6 +14,7 @@
 | [ATTENTION-PAGED-FIDELITY-001](ATTENTION-PAGED-FIDELITY-001.md) | Qwen3.8 FP8 TP2 serial and grouped attention | Passive serial taps preserve full-logit fidelity. The scoped paged replacement matches the held-out attention output. |
 | [GDN-CONVOLUTION-DISPATCH-001](GDN-CONVOLUTION-DISPATCH-001.md) | Qwen3.8 FP8 TP2 serial and native verifier split convolution | Single-row R4D reproduces the verifier at matched sites with exact logical state. |
 | [GDN-RECURRENCE-BETA-001](GDN-RECURRENCE-BETA-001.md) | Qwen3.8 FP8 TP2 eager serial and native verifier recurrence | Matched-state replay isolates the dominant sigmoid beta precision difference. |
+| [VOCAB-HEAD-PLACEMENT-001](VOCAB-HEAD-PLACEMENT-001.md) | Qwen4 AMD MXFP4 TP2 BF16 vocabulary projection in eager serial and speculative verification | Equal head input diverges before gather. Focal canonical replay is established on a separate witness. |
 | [RMSNORM-BATCH-SHAPE-001](RMSNORM-BATCH-SHAPE-001.md) | Qwen3.8 TP2 GemmaRMSNorm at committed serial and verifier geometries | Exact diagnostic operation and live focal gate output. Wider parity is open. |
 | [ENGRAM-PIECEWISE-001](ENGRAM-PIECEWISE-001.md) | Qwen4 FP8 TP2 AMD Engram short convolution in breakable PIECEWISE graphs | Scoped boundary candidate restores short-chat raw parity. Broader qualification is open. |
 
