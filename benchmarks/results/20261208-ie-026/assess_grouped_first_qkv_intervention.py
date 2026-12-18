@@ -1681,10 +1681,11 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or sites["layer35.mlp_hc_down_effective"]["sha256"] != reference):
                     raise ValueError("Block 35 packed replay escaped the authenticated low-rank word")
                 hc35_receipts[f"{rank}:{arm}"] = receipt
+    head50_causal = root / "successor-head-canonical.json"
     gdn38_causal = root / "gdn38-output-causal-baseline.json"
     block39_grouped = root / "first-decode-panel-block39-operators.json"
     if block39_grouped.is_file():
-        if len(hc35_receipts) != 4 or (not gdn38_causal.is_file() and focal_hashes != read(block39_grouped)):
+        if len(hc35_receipts) != 4 or (not (gdn38_causal.is_file() or head50_causal.is_file()) and focal_hashes != read(block39_grouped)):
             raise ValueError("Block 39 observation changed the verified Block 35 replay")
         window[50]["different_block39_operator_boundaries"] = {
             rank: [site for site in grouped_block39_sites()
@@ -1693,7 +1694,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         }
     hc39_attention = root / "first-decode-panel-attn-hc39-operators.json"
     if hc39_attention.is_file():
-        if not block39_grouped.is_file() or (not gdn38_causal.is_file() and focal_hashes != read(hc39_attention)):
+        if not block39_grouped.is_file() or (not (gdn38_causal.is_file() or head50_causal.is_file()) and focal_hashes != read(hc39_attention)):
             raise ValueError("Block 39 attention HyperConnection observer changed the verified tail trace")
         window[50]["different_attn_hc39_operator_boundaries"] = {
             rank: [site for site in ATTN_HC39_GROUPED_SITES
@@ -1702,7 +1703,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         }
     tail_residual = root / "first-decode-panel-tail-residual.json"
     if tail_residual.is_file():
-        if not hc39_attention.is_file() or (not gdn38_causal.is_file() and focal_hashes != read(tail_residual)):
+        if not hc39_attention.is_file() or (not (gdn38_causal.is_file() or head50_causal.is_file()) and focal_hashes != read(tail_residual)):
             raise ValueError("Tail residual capture changed the verified Block 39 trace")
         window[50]["different_tail_residual_boundaries"] = {
             rank: [site for site in TAIL_RESIDUAL_GROUPED_SITES
@@ -1711,7 +1712,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         }
     block38_residual = root / "first-decode-panel-block38-residual.json"
     if block38_residual.is_file():
-        if not tail_residual.is_file() or (not gdn38_causal.is_file() and focal_hashes != read(block38_residual)):
+        if not tail_residual.is_file() or (not (gdn38_causal.is_file() or head50_causal.is_file()) and focal_hashes != read(block38_residual)):
             raise ValueError("Block 38 observer changed the verified tail residual comparison")
         window[50]["different_block38_residual_boundaries"] = {
             rank: [site for site in BLOCK38_RESIDUAL_SITES
@@ -1735,6 +1736,25 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or sites["gdn38.out_effective"]["sha256"] != reference):
                     raise ValueError("Block 38 output replay escaped the authenticated coordinate")
                 gdn38_receipts[f"{rank}:{arm}"] = receipt
+    head50_receipts = {}
+    if head50_causal.is_file():
+        plan = read(head50_causal)
+        baseline = read(root / "successor-head-baseline.json")
+        expected = {arm: dict(rows, **{"50": plan["assembled_reference_sha256"]})
+                    for arm, rows in baseline.items()}
+        if len(gdn38_receipts) != 4 or focal_hashes != expected or not window[50]["full_logits_exact"]:
+            raise ValueError("Vocabulary replay failed exact full-vocabulary or frozen-window checks")
+        for rank in (0, 1):
+            cell = plan["ranks"][str(rank)]
+            for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+                result = read(root / f"{prefix}successor-head-canonical-rank-{rank}.json")
+                stock = cell["solo" if arm == "solo" else "mixed"]
+                if (result != dict(position=50, rank=rank, rows=rows, index=1,
+                                   changed=stock["differences_vs_reference"], peer_rows_exact=True,
+                                   effective_sha256=cell["reference_sha256"])
+                        or panel[arm][50][str(rank)]["head.local"]["sha256"] != stock["stock_sha256"]):
+                    raise ValueError("Vocabulary replay escaped the frozen rank and row")
+                head50_receipts[f"{rank}:{arm}"] = result
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1757,7 +1777,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 moe35_operators_frozen=moe35_operators.is_file(), hc35_packed_frozen=hc35_packed.is_file() and not hc35_causal.is_file(),
                 hc35_receipts=hc35_receipts, attn_hc39_frozen=hc39_attention.is_file(),
                 block38_residual_frozen=block38_residual.is_file() and not gdn38_causal.is_file(),
-                gdn38_receipts=gdn38_receipts,
+                gdn38_receipts=gdn38_receipts, head50_receipts=head50_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

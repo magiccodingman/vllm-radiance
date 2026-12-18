@@ -478,10 +478,13 @@ EARLY_GDN_PANEL_SITES = (
 
 
 
+_successor_head_panel = None
+
+
 @contextmanager
 def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
     """Capture every scored focal row with the existing decoder and vocabulary taps."""
-    global _decode_panel, _hc0_panel_operands, _ple_panel_operands, _qsa7_panel_root
+    global _decode_panel, _hc0_panel_operands, _ple_panel_operands, _qsa7_panel_root, _successor_head_panel
     if not ((root / "first-decode-enabled").is_file() and (root / "first-decode-panel-enabled").is_file()):
         yield
         return
@@ -640,11 +643,18 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
                            and (root / "first-decode-panel-gdn21-gdn28.json").is_file())
     if capture_gdn21_entry:
         state_entries[21] = None
+    if phase == "head" and (root / "successor-head-canonical.json").is_file():
+        focal = [index for slot, index in zip(selected, indices, strict=True) if rows.positions[slot] == 50]
+        if focal:
+            if focal != [1] or width not in (4, 8) or indices != (0, 1, 2, 3):
+                raise DiagnosticError("Successor head replay lost its authenticated geometry")
+            _successor_head_panel = (root, width, focal[0])
     _decode_panel = (width, indices, sites, frames, state_scope, state_entries)
     try:
         yield
     finally:
         _decode_panel = None
+        _successor_head_panel = None
         _hc0_panel_operands = None
         _ple_panel_operands = None
         _qsa7_panel_root = None
@@ -2154,6 +2164,54 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15, block22_ou
     write_private(root / f"{projection}-causal-{placement}-rank-{rank}.json", receipt)
     if layer in (19, 21, 22, 24, 31):
         observe_first_decode(site, effective)
+    return effective
+
+
+def intervene_successor_head(weight, hidden, logits):
+    if _successor_head_panel is None:
+        return logits
+    import hashlib
+    import json
+
+    import torch
+    import torch.distributed as dist
+
+    from .diagnostic_contract import write_private
+
+    root, rows, index = _successor_head_panel
+    rank = dist.get_rank()
+    if (rank not in (0, 1) or weight.shape != (124160, 2048)
+            or hidden.shape != (rows, 2048) or logits.shape != (rows, 124160)
+            or any(value.dtype != torch.bfloat16 or value.device != logits.device
+                   for value in (weight, hidden)) or logits.dtype != torch.bfloat16):
+        raise DiagnosticError("Successor vocabulary replay changed its descriptor")
+
+    def digest(tensor):
+        return hashlib.sha256(tensor.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+
+    receipt = json.loads((root / "successor-head-canonical.json").read_text())
+    cell = receipt["ranks"][str(rank)]
+    arm = "solo" if rows == 4 else "mixed"
+    raw = (root / f"canonical-head50-rank-{rank}.raw").read_bytes()
+    if (receipt["position"] != 50 or not receipt["rank_assembly_matches_raw_logits"]
+            or len(raw) != 248320 or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"]
+            or digest(weight) != cell["weight_sha256"] or digest(hidden[index]) != cell["input_sha256"]
+            or digest(logits[index]) != cell[arm]["stock_sha256"]):
+        raise DiagnosticError("Successor vocabulary replay failed stock, checkpoint or reference identity")
+    reference = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).to(logits.device)
+    changed = int(torch.count_nonzero(logits[index].view(torch.int16) != reference.view(torch.int16)))
+    if changed != cell[arm]["differences_vs_reference"]:
+        raise DiagnosticError("Successor vocabulary discrepancy changed")
+    effective = logits.clone()
+    effective[index].copy_(reference)
+    if (digest(effective[index]) != cell["reference_sha256"]
+            or not torch.equal(effective[:index].view(torch.int16), logits[:index].view(torch.int16))
+            or not torch.equal(effective[index + 1:].view(torch.int16), logits[index + 1:].view(torch.int16))):
+        raise DiagnosticError("Successor vocabulary replay altered an unselected row")
+    write_private(root / f"successor-head-canonical-rank-{rank}.json", dict(
+        position=50, rank=rank, rows=rows, index=index, changed=changed,
+        effective_sha256=cell["reference_sha256"], peer_rows_exact=True,
+    ))
     return effective
 
 
