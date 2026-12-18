@@ -29,15 +29,17 @@ def wave(path, concurrency):
         "median_ttft_s", "server_metric_error", "server_metric_deltas", "sampling_errors")}
 
 
-def report(root):
+def report(root, arms=("stock", "ordered"), trials=("measured",)):
     result = {}
-    for arm in ("stock", "ordered"):
+    for arm in arms:
         folder = root / arm
         evidence = assess_grouped(folder / "solo", folder / "grouped")
         result[arm] = {k: summarize(v) for k, v in evidence.items() if k != "wire_sha256"}
         result[arm]["wire_sha256"] = evidence["wire_sha256"]
         for c in (1, 2):
-            result[arm][f"C{c}"] = wave(folder / f"{c}-measured.json", c)
+            for trial in trials:
+                suffix = "" if trial == "measured" else f"_{trial}"
+                result[arm][f"C{c}{suffix}"] = wave(folder / f"{c}-{trial}.json", c)
     return result
 
 
@@ -54,10 +56,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dflash", type=Path)
     parser.add_argument("--target", type=Path)
+    parser.add_argument("--decode", type=Path,
+                        help="Fused and reference decode crossover directory")
     args = parser.parse_args()
     data = {"dflash": report(args.dflash)}
     if args.target:
         data["target"] = report(args.target)
         for arm in ("stock", "ordered"):
             data[f"target_vs_dflash_{arm}"] = cross(args.target / arm, args.dflash / arm)
+    if args.decode:
+        data["decode"] = report(args.decode, ("fused", "reference"),
+                                ("measured", "second", "third"))
+        data["fused_vs_reference"] = cross(args.decode / "fused", args.decode / "reference")
+        for arm in ("fused", "reference"):
+            data[f"{arm}_vs_ordered"] = cross(args.decode / arm, args.dflash / "ordered")
     print(json.dumps(data, indent=2, allow_nan=False))

@@ -97,3 +97,27 @@ sequences matched tokens, text and termination. None matched exact
 top scores. Score drift also occurred within target-only repetitions.
 C1 decode was 30.06 TPS and C2 aggregate was 52.37 TPS. These are
 single warm observations with different effective cache geometry.
+
+### Ordered target-only and speculative comparison
+
+[Ordered target results](../../benchmarks/results/20261218-ie027/target-ordered.json)
+use the same target-only launch geometry as the stock target control.
+All nine solo comparisons across the two ordered modes matched tokens,
+text, finish, selected logprobs and top logprobs. For each of the grouped
+focal and peer roles, nine of nine matched tokens, text and finish, and
+zero of nine matched scores. The target-only ordered arm itself matched
+one of three grouped score pairs per role. The residual variation therefore
+does not require speculation. These pairs reuse three observations per arm.
+
+Ordered target-only C1 decode measured 50.26 TPS vs 30.06 stock, while
+C2 aggregate measured 52.44 vs 52.37. The direction of the C1 difference
+reversed under DFlash2. Do not infer a fixed sorting cost from these launches.
+The stock target open-object and client gates timed out after 19/40 and
+33/40 successful requests respectively. Both are incomplete. The four
+alternating request-local whitespace checks passed.
+
+To compare the optional decode trial, run summarize_wire.py with the
+DFlash2 run directory and --target and --decode directories on ai-deploy.
+The latter expects fused and reference subdirectories, each with three
+measured waves per concurrency. Preserve individual trials and compare
+the live wire captures before interpreting throughput.
