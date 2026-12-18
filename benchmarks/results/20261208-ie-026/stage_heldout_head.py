@@ -4138,6 +4138,36 @@ def observe_next_wire_gdn2_state(layer, metadata, conv, recurrent):
     edit(path, anchor, '        observe_next_wire_gdn2(self, "post_conv", qkv=mixed_qkv_spec)\n' + anchor)
     anchor = '        elif not prefill_in_place:\n            core_attn_out[:num_actual_tokens] = core_attn_out_non_spec.squeeze(0)'
     edit(path, anchor, anchor + '\n        observe_next_wire_gdn2(self, "core_output", recurrent=core_attn_out[:num_actual_tokens])')
+elif len(sys.argv) == 6 and sys.argv[3] == "--next-wire-gdn20-causal":
+    weights = json.loads(Path(sys.argv[4]).read_text())
+    observer = old / "observer/panel-3"
+    for rank in (0, 1):
+        state = json.loads((observer / f"next-wire-gdn20-rank-{rank}.json").read_text())
+        boundary = json.loads((observer / f"next-wire-block20-rank-{rank}.json").read_text())
+        step = state["step"]
+        packet = json.loads((observer / f"packet-rank-{rank}-step-{step:03}.json").read_text())
+        slot = packet["next_wire_slot"]
+        first = packet["query_starts"][slot]
+        if packet["positions"][first] != 56 or boundary["step"] != step:
+            raise ValueError("Block 20 replay requires the paired position-56 witness")
+        guard = dict(step=step, slot=slot, first=first, rows=packet["real_rows"],
+                     input_sha256=boundary["boundaries"]["attention_input"],
+                     stock_sha256=state["stages"]["projection"]["qkvz"],
+                     weight_sha256=weights[str(rank)])
+        raw = json.dumps(guard, sort_keys=True).encode()
+        stem = f"next-wire-gdn20-causal-rank-{rank}"
+        for name, payload in ((f"{stem}.config", raw),
+                              (f"{stem}.seal", hashlib.sha256(raw).hexdigest().encode())):
+            item = new / "observer/panel-3" / name
+            item.write_bytes(payload)
+            records.append(item)
+    module = new / "gate/successor_gdn_staged_holdout.py"
+    shutil.copyfile(sys.argv[5], module)
+    compile(module.read_text(), str(module), "exec")
+    path = "gate/radiance_grouped_observer.py"
+    anchor = """    elif layer.prefix.endswith(".layers.18.linear_attn"):
+        block, seal = 18, f'next-wire-gdn18-causal-rank-{packet["rank"]}.seal'"""
+    edit(path, anchor, anchor + anchor.replace("18", "20").replace("    elif", "\n    elif", 1))
 elif len(sys.argv) == 6 and sys.argv[3] in ("--next-wire-gdn18-causal", "--next-wire-gdn18-out-causal"):
     output_projection = sys.argv[3].endswith("-out-causal")
     weights = json.loads(Path(sys.argv[4]).read_text())

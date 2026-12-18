@@ -167,9 +167,14 @@ def assess_gdn14_causal(solo, mixed, checkpoint, causal, baseline, *, block=14):
                   "rank_differences_after_intervention"):
         if causal[field] != baseline["causal"][field]:
             raise ValueError(f"Block 14 replay changed the Block 2 receipt field {field}")
+    ranks = certify_gdn_sections(solo, mixed, checkpoint, baseline[f"native_gdn{block}"], block=block)
+    return {"causal": causal, f"certified_gdn{block}": ranks}
+
+
+def certify_gdn_sections(solo, mixed, checkpoint, baseline, *, block):
     ranks = {}
     for rank in (0, 1):
-        section = "z" if block == 14 and rank == 1 else "qkv"
+        section = "z" if (block, rank) in {(14, 1), (20, 0)} else "qkv"
         weight = checkpoint_weight(checkpoint, rank, layer=block)
         witnesses = []
         for arm, panel in (("solo", solo), ("mixed", mixed)):
@@ -181,7 +186,7 @@ def assess_gdn14_causal(solo, mixed, checkpoint, causal, baseline, *, block=14):
                                map_location="cpu", weights_only=True)
             if any(frame[key].shape != shape or frame[key].dtype != torch.bfloat16
                    for key, shape in (("inputs", (1, 2048)), ("stock", (1, 6144)), ("exact", (1, 6144)))):
-                raise ValueError("unexpected Block 14 focal descriptor")
+                raise ValueError(f"unexpected Block {block} focal descriptor")
             if (receipt["rank"] != rank or receipt["position"] != 56 or receipt["section"] != section
                     or receipt["step"] != guard["step"] or receipt["slot"] != guard["slot"]
                     or not receipt["preserved_other_rows_and_section"]
@@ -189,28 +194,28 @@ def assess_gdn14_causal(solo, mixed, checkpoint, causal, baseline, *, block=14):
                     or sha(weight) != guard["weight_sha256"] or sha(frame["inputs"]) != guard["input_sha256"]
                     or receipt["weight_sha256"] != guard["weight_sha256"]
                     or sha(frame["stock"]) != guard["stock_sha256"]):
-                raise ValueError("Block 14 checkpoint or replay guard failed")
+                raise ValueError(f"Block {block} checkpoint or replay guard failed")
             native = read(root / f"next-wire-gdn{block}-rank-{rank}.json")
-            old = baseline[f"native_gdn{block}"][str(rank)][arm]
+            old = baseline[str(rank)][arm]
             for field in ("projection", "state"):
                 if native["stages"][field] != old["stages"][field]:
-                    raise ValueError(f"Block 14 stock {field} changed on rank {rank}")
+                    raise ValueError(f"Block {block} stock {field} changed on rank {rank}")
             if native["accepted"] != old["accepted"]:
-                raise ValueError("Block 14 accepted history changed")
+                raise ValueError(f"Block {block} accepted history changed")
             reference, _ = certify_tiled_fp64_bf16_projection(frame["inputs"], weight)
             effective = frame["stock"].clone()
             effective[:, PARTS[section]] = reference[:, PARTS[section]]
             if differing(reference, frame["exact"]) or sha(effective) != receipt["effective_sha256"]:
-                raise ValueError("Block 14 live projection failed independent CPU certification")
+                raise ValueError(f"Block {block} live projection failed independent CPU certification")
             witnesses.append(dict(input_sha256=sha(frame["inputs"]), effective_sha256=sha(effective),
                                   stock_differences={k: differing(frame["stock"][:, sl], reference[:, sl])
                                                      for k, sl in PARTS.items()}))
         if witnesses[0]["input_sha256"] != witnesses[1]["input_sha256"]:
-            raise ValueError("paired Block 14 replay inputs differ")
+            raise ValueError(f"paired Block {block} replay inputs differ")
         ranks[rank] = dict(section=section, effective_exact=(
             witnesses[0]["effective_sha256"] == witnesses[1]["effective_sha256"]),
             solo=witnesses[0], mixed=witnesses[1])
-    return {"causal": causal, f"certified_gdn{block}": ranks}
+    return ranks
 
 
 def assess_block18(solo, mixed, report, baseline, *, native=False):
