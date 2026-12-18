@@ -4924,6 +4924,26 @@ elif sys.argv[3:4] == ["--trace-grouped-window-gdn21-recurrence"] and len(sys.ar
     with marker.open("x") as stream:
         json.dump(baseline["focal_logit_sha256"], stream)
     records.append(marker)
+    anchor = '        if prefix.endswith(".layers.26.mlp"):\n'
+    edit("target/qwen4-model.py", anchor, """        if prefix.endswith(".layers.28.mlp"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            def observe_gate(_module, _inputs, output):
+                observe_target_layer("mlp28.router_logits", output[0] if isinstance(output, tuple) else output)
+
+            def observe_experts(_module, _inputs, kwargs, output):
+                observe_target_layer("mlp28.experts_input", kwargs["hidden_states"])
+                observe_target_layer("mlp28.experts_output", output)
+
+            self.gate.register_forward_hook(observe_gate)
+            self.experts.register_forward_hook(observe_experts, with_kwargs=True)
+            if self.shared_expert is not None:
+                self.shared_expert.register_forward_hook(
+                    lambda _module, _inputs, output: observe_target_layer("mlp28.shared_output", output)
+                )
+"""+anchor)
+    anchor = '            observe_target_layer("layer28.mlp_result", mlp_out)\n'
+    edit("target/qwen4-model.py", anchor, anchor + '            observe_target_layer("mlp28.input", block_input)\n')
 elif sys.argv[3:4] == ["--apply-grouped-window-gdn28-output"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

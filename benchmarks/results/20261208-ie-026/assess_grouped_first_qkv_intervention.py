@@ -10,7 +10,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
     BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE, BLOCK23_24_DECODE_SITES, BLOCK24_RAW_SITE, TAIL_CARRY_DECODE_SITES, BLOCK31_DECODE_SITES, EARLY_GDN_PANEL_SITES, ATTN_HC0_PANEL_SITES, HC0_OPERAND_POSITIONS, EARLY_CARRY_PLE_PANEL_SITES,
     QSA7_PANEL_SITES, QSA7_LOCAL_PANEL_SITES, GDN_FAMILY_PANEL_SITES, LAYER2_CARRY_PANEL_SITES,
-    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES, MOE5_FRONTIER_SITES, SHARED5_INTERNAL_SITES, GDN20_FRONTIER_SITES, SUCCESSOR_OUTPUT_TRACE_SITES, SUCCESSOR_STATE_TRACE_SITES, QSA27_GDN21_TRACE_SITES, GDN28_TRACE_SITES,
+    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES, MOE5_FRONTIER_SITES, SHARED5_INTERNAL_SITES, GDN20_FRONTIER_SITES, SUCCESSOR_OUTPUT_TRACE_SITES, SUCCESSOR_STATE_TRACE_SITES, QSA27_GDN21_TRACE_SITES, GDN28_TRACE_SITES, MOE28_TRACE_SITES,
 )
 
 
@@ -831,6 +831,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += GDN28_TRACE_SITES
                         if (root / "gdn28-out-causal-baseline.json").is_file():
                             expected_sites += ("gdn28.effective_out_causal",)
+                        if (root / "first-decode-panel-gdn21-recurrence.json").is_file():
+                            expected_sites += MOE28_TRACE_SITES
                         if (root / "later-projections-causal-baseline.json").is_file():
                             expected_sites += ("qsa27.effective_qkv_causal", "qsa27.effective_out_causal",
                                                "gdn21.effective_qkvz_causal")
@@ -1479,6 +1481,12 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                    for prefix in ("solo-", "") for rank in (0, 1))
     ):
         raise ValueError("Block 21 recurrent capture changed the wire or omitted a native packet")
+    if gdn21_recurrence.is_file():
+        window[50]["different_moe28_boundaries"] = {
+            rank: [site for site in MOE28_TRACE_SITES
+                   if panel["solo"][50][rank][site] != panel["grouped"][50][rank][site]]
+            for rank in ("0", "1")
+        }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,

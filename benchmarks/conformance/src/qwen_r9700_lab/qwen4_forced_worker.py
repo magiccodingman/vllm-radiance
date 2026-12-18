@@ -359,6 +359,10 @@ COMBINED_FRONTIER_SITES = (
 MOE5_FRONTIER_SITES = tuple(
     f"mlp5.{name}" for name in ("routed_input", "router_logits", "routed_output", "shared_output")
 )
+MOE28_TRACE_SITES = (
+    "mlp28.input", "mlp28.router_logits", "mlp28.shared_output",
+    "mlp28.experts_input", "mlp28.experts_output",
+)
 GDN28_TRACE_SITES = (
     "layer28.attention_input", "gdn28.qkvz_raw", "gdn28.qkv", "gdn28.conv", "gdn28.recurrent",
     "gdn28.normalized", "gdn28.out_local", "gdn28.out_reduced", "layer28.mlp_result",
@@ -495,6 +499,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += GDN28_TRACE_SITES
         if (root / "gdn28-out-causal-baseline.json").is_file():
             sites += ("gdn28.effective_out_causal",)
+        if (root / "first-decode-panel-gdn21-recurrence.json").is_file():
+            sites += MOE28_TRACE_SITES
         if (root / "later-projections-causal-baseline.json").is_file():
             sites += ("qsa27.effective_qkv_causal", "qsa27.effective_out_causal", "gdn21.effective_qkvz_causal")
         if (root / "successor-projections-causal-baseline.json").is_file():
