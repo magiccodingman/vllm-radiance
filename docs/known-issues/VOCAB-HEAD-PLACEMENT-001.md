@@ -532,3 +532,13 @@ stock. This explains the output delta through operand propagation and makes
 the five grouped-only QKVZ words the isolated causal test. Rank 1 is exact
 for both checkpoint QKVZ projections. Frozen raw-logit controls, restored
 streaming and lease release all passed.
+
+The live Block 21 substitution changed exactly the five certified grouped-only
+QKVZ words and retained the shared rank-0 coordinate 1226. Frozen solo,
+stock bracket and all sixteen peer logit rows passed. Reduced Block 21
+attention, its residual carry, and the input to Block 22 now match on both
+ranks. Block 22 still has a local GDN difference before its attention
+reduction. Its returned output agrees but its residual differs; the first
+unequal returned output moved to Block 24. Focal raw-logit parity remains
+open. Streaming was restored and the lease released. See
+[a12-heldout-peer-grouped-gdn21-causal.json](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-gdn21-causal.json).
