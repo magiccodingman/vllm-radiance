@@ -4808,6 +4808,10 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
                 updated = source.replace(anchor, anchor + """            if self.prefix.endswith(".layers.16.linear_attn"):
                 site_prefix = "block16gdn."
 """)
+                guard = "'.layers.14.linear_attn', '.layers.17.linear_attn'"
+                if updated.count(guard) != 3:
+                    raise ValueError("Expected matching Block 16 observer route guards")
+                updated = updated.replace(guard, "'.layers.14.linear_attn', '.layers.16.linear_attn', '.layers.17.linear_attn'")
                 compile(updated, str(gdn), "exec")
                 gdn.write_text(updated)
                 anchor = '                observe_target_layer("successor.layer16.qkvz_raw", projected_states_qkvz)\n'

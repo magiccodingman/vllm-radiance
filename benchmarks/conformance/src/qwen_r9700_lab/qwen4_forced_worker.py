@@ -344,7 +344,10 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
             expected.update(additional)
     filename = "first-decode-head" if phase == "head" else "first-decode"
     if frames.keys() != expected:
-        raise DiagnosticError("first-decode trace did not cover the authenticated decoder")
+        raise DiagnosticError(
+            f"first-decode trace coverage changed: missing {sorted(expected - frames.keys())}, "
+            f"extra {sorted(frames.keys() - expected)}"
+        )
     rank = dist.get_rank()
     if projection is not None:
         import os
