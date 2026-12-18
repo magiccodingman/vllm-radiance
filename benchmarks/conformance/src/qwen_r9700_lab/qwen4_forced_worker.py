@@ -367,10 +367,13 @@ MOE28_TRACE_SITES = (
     "mlp28.input", "mlp28.router_logits", "mlp28.shared_output",
     "mlp28.experts_input", "mlp28.experts_output",
 )
-MOE30_OPERATOR_SITES = tuple(
-    f"mlp30.{site}" for site in ("input", "router_logits", "routed_output", "shared_output",
-                                "shared_gate_up", "shared_down_input", "shared_down", "shared_gate")
-)
+def grouped_moe_sites(layer):
+    return tuple(f"mlp{layer}.{site}" for site in (
+        "input", "router_logits", "routed_output", "shared_output",
+        "shared_gate_up", "shared_down_input", "shared_down", "shared_gate",
+    ))
+
+
 def grouped_qsa_sites(layer):
     return tuple(f"qsa{layer}.{site}" for site in (
         "input", "raw-qkv", "effective-qkv", "attention-result",
@@ -529,8 +532,9 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += GDN30_TRACE_SITES
         if (root / "gdn30-causal-baseline.json").is_file():
             sites += ("gdn30.effective_qkvz_causal", "gdn30.effective_out_causal")
-        if (root / "first-decode-panel-moe30-operators.json").is_file():
-            sites += MOE30_OPERATOR_SITES
+        for layer in (30, 35):
+            if (root / f"first-decode-panel-moe{layer}-operators.json").is_file():
+                sites += grouped_moe_sites(layer)
         for layer in (31, 35):
             if (root / f"first-decode-panel-qsa{layer}-operators.json").is_file():
                 sites += grouped_qsa_sites(layer)
@@ -1119,6 +1123,7 @@ def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="g
         5: (52, "first-decode-panel-shared5-gdn20.json"),
         28: (50, "first-decode-panel-moe28-operators.json"),
         30: (50, "first-decode-panel-moe30-operators.json"),
+        35: (50, "first-decode-panel-moe35-operators.json"),
     }[layer]
     if root is None or not (root / marker).is_file():
         return

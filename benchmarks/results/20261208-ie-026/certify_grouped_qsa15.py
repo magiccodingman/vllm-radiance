@@ -659,7 +659,7 @@ if __name__ == "__main__":
     fixture.add_argument("--later-projections", action="store_true")
     for layer in (28, 30):
         fixture.add_argument(f"--gdn{layer}-projections", dest="late_gdn", action="store_const", const=layer)
-    for layer in (28, 30):
+    for layer in (28, 30, 35):
         fixture.add_argument(f"--moe{layer}", dest="moe", action="store_const", const=layer)
     fixture.add_argument("--gdn30-output-after-packed", action="store_true")
     parser.add_argument("--payload-dir", type=Path)
