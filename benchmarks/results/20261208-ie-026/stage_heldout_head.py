@@ -4516,7 +4516,7 @@ elif sys.argv[3:] == ["--trace-next-wire-mlp37"]:
 
 """ + anchor)
 elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
-      or (len(sys.argv) == 8 and sys.argv[3] == "--forced-stock-mode-bracket")):
+      or (len(sys.argv) in (8, 9) and sys.argv[3] == "--forced-stock-mode-bracket")):
     import re
 
     mode, script = sys.argv[4:6]
@@ -4544,14 +4544,27 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         edit(path, flag, replacement)
     runner = '  timeout -k 10 720 python3 "$r/gate/run_resident_panels.py" "$r" --stock-holdout'
     if sys.argv[3] == "--forced-stock-mode-bracket":
-        package, shared = map(Path, sys.argv[6:])
+        package, shared = map(Path, sys.argv[6:8])
+        trace = sys.argv[8:] == ["--trace-first-decode"]
+        if sys.argv[8:] and not trace:
+            raise ValueError("unknown forced-history trace option")
         imports = new / "gate/forced-tools"
         shutil.copytree(package, imports / "qwen_r9700_lab", ignore=shutil.ignore_patterns("__pycache__"))
         records.extend(file for file in imports.rglob("*") if file.is_file())
         sys.path.insert(0, str(imports))
         from qwen_r9700_lab.qwen4_worker_overlay import build
         worker = new / "target/model_runner.py"
-        worker.write_text(build(worker.read_bytes()))
+        worker.write_text(build(worker.read_bytes(), trace_first_decode=trace))
+        if trace:
+            model = "target/qwen4-model.py"
+            anchor = "        full_num_tokens = positions.shape[-1]\n"
+            edit(model, anchor, """        from qwen_r9700_lab.qwen4_forced_worker import observe_first_decode
+
+        observe_first_decode("embedding", hidden_states)
+""" + anchor)
+            anchor = "            if captures_decoder_exit(layer_idx):\n"
+            edit(model, anchor, """            observe_first_decode(f"exit.{layer_idx:02d}", block_output)
+""" + anchor)
         evidence = new / "observer/forced-mode"
         evidence.mkdir(mode=0o700)
         os.chown(evidence, *owner)
@@ -4569,7 +4582,8 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         from shlex import quote
         edit("run.sh", runner,
              f'  PYTHONPATH="$r/gate/forced-tools" timeout -k 10 720 python3 "$r/gate/check_qwen4_stock_modes.py" '
-             f'{mode} {quote(str(shared))} "$r/observer/forced-mode" "$r/mode-results.json"')
+             f'{mode} {quote(str(shared))} "$r/observer/forced-mode" "$r/mode-results.json"'
+             + (" --trace-first-decode" if trace else ""))
     else:
         edit("run.sh", runner,
              f'  timeout -k 10 720 python3 "$r/gate/check_qwen4_stock_modes.py" {mode} "$r/mode-results.json"')

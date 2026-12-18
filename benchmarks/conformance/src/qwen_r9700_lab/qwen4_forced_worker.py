@@ -1,6 +1,7 @@
 """Narrow eager Qwen4 worker adapter for native sampling and draft scheduling."""
 
 from collections.abc import Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
 import re
 
@@ -152,3 +153,72 @@ def native_logit_observations(records, history: ForcedHistory, committed_count: 
     if observed.keys() != expected:
         raise DiagnosticError("incomplete raw logit coverage over committed positions")
     return [observed[pos] for pos in sorted(expected)]
+
+
+_first_decode = None
+
+
+@contextmanager
+def first_decode_trace(batch, graph_mode, history_directory, evidence_directory):
+    """Capture one authenticated row on the first decode wave, outside graphs."""
+    from pathlib import Path
+    from .diagnostic_contract import write_private
+
+    global _first_decode
+    root = Path(evidence_directory)
+    forced = diagnostic_batch(batch, history_directory) if (root / "first-decode-enabled").is_file() else None
+    if forced is None:
+        yield
+        return
+    rows, histories = forced
+    if len(rows.request_ids) != 1 or len(histories) != 1:
+        raise DiagnosticError("first-decode trace requires a single tagged owner")
+    request, start, end = next(iter(rows.spans()))
+    history = histories[request]
+    selected = [i for i in range(start, end) if rows.positions[i] == len(history.prefix)]
+    if not selected:
+        yield
+        return
+    if len(selected) != 1 or graph_mode != "NONE" or batch.num_tokens != batch.num_tokens_after_padding:
+        raise DiagnosticError("first-decode trace requires an exact eager row")
+    if _first_decode is not None:
+        raise DiagnosticError("nested first-decode trace")
+    position = selected[0]
+    history.decision(rows.positions[position], rows.consumed[position], max(history.suffix) + 1)
+    index = int(batch.logits_indices[position])
+    if not 0 <= index < batch.num_tokens:
+        raise DiagnosticError("first-decode trace row is outside the physical geometry")
+
+    import hashlib
+    import torch
+    import torch.distributed as dist
+
+    if dist.get_world_size() != 2:
+        raise DiagnosticError("first-decode trace requires two ranks")
+    frames = {}
+    _first_decode = (index, batch.num_tokens, frames)
+    try:
+        yield
+    finally:
+        _first_decode = None
+    expected = {"embedding", *(f"exit.{layer:02d}" for layer in range(40))}
+    if frames.keys() != expected:
+        raise DiagnosticError("first-decode trace did not cover the authenticated decoder")
+    rank = dist.get_rank()
+    write_private(root / f"first-decode-rank-{rank}.json", dict(
+        history_sha256=history.sha256, rank=rank, position=rows.positions[position],
+        native_rows=batch.num_tokens, index=index, boundaries={
+            site: dict(dtype=str(value.dtype), shape=list(value.shape),
+                       sha256=hashlib.sha256(value.cpu().view(torch.uint8).numpy()).hexdigest())
+            for site, value in frames.items()
+        },
+    ))
+
+
+def observe_first_decode(site, tensor):
+    if _first_decode is None:
+        return
+    index, total, frames = _first_decode
+    if site in frames or tensor is None or tensor.ndim != 2 or tensor.shape[0] != total:
+        raise DiagnosticError("first-decode trace boundary lost physical row identity")
+    frames[site] = tensor[index].detach().contiguous().clone()
