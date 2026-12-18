@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 from time import perf_counter
+from weakref import ref
 
 import torch
 
@@ -115,6 +116,48 @@ def apply_final_down(root, producer, rank, inputs, weight, stock):
     return output
 
 
+_HEAD_WEIGHT_BRACKETS = {}
+_HEAD_STEPS = (3, 6, 12, 21)
+
+
+def hash_head_weight(weight):
+    fingerprint = hashlib.sha256()
+    for tile in weight.split(4096):
+        fingerprint.update(tile.detach().cpu().contiguous().view(torch.uint8).numpy())
+    return fingerprint.hexdigest()
+
+
+def verify_head_weight(root, rank, step, weight, expected, *, bracket):
+    if not bracket:
+        if hash_head_weight(weight) != expected:
+            raise ValueError("final head weight differs from the checkpoint reference")
+        return True
+    key = (root, rank)
+    try:
+        version = weight._version
+    except RuntimeError:
+        # Inference tensors have no version counter. A full closing hash
+        # and all four independent output checks remain mandatory.
+        version = None
+    identity = (weight.data_ptr(), tuple(weight.stride()), str(weight.device), version, expected)
+    if step == _HEAD_STEPS[0]:
+        if key in _HEAD_WEIGHT_BRACKETS or hash_head_weight(weight) != expected:
+            raise ValueError("final head bracket opening weight authentication failed")
+        _HEAD_WEIGHT_BRACKETS[key] = (ref(weight), identity, step)
+        return True
+    prior = _HEAD_WEIGHT_BRACKETS.get(key)
+    if (prior is None or prior[0]() is not weight or prior[1] != identity
+            or step != _HEAD_STEPS[_HEAD_STEPS.index(prior[2]) + 1]):
+        raise ValueError("final head bracket weight identity or placement changed")
+    if step == _HEAD_STEPS[-1]:
+        del _HEAD_WEIGHT_BRACKETS[key]
+        if hash_head_weight(weight) != expected:
+            raise ValueError("final head bracket closing weight authentication failed")
+        return True
+    _HEAD_WEIGHT_BRACKETS[key] = (prior[0], identity, step)
+    return False
+
+
 def apply_final_head(root, producer, rank, hidden, weight, stock):
     """Certify the single admitted focal head row before TP concatenation."""
     from successor_vocabulary_staged import project_focal
@@ -136,13 +179,11 @@ def apply_final_head(root, producer, rank, hidden, weight, stock):
         raise ValueError("final head descriptor, placement or witness changed")
     cell = settings["ranks"][str(rank)]
     hash_begin = perf_counter()
-    weight_sha = hashlib.sha256()
-    for tile in weight.split(4096):
-        weight_sha.update(tile.detach().cpu().contiguous().view(torch.uint8).numpy())
+    hashed = verify_head_weight(root, rank, step, weight, cell["checkpoint_weight_sha256"],
+                                bracket=settings.get("bracket_weight_guard", False))
     hash_end = perf_counter()
     stock_sha = digest(stock[:1])
     if (digest(hidden[:1]) != settings["hidden_sha256"]
-            or weight_sha.hexdigest() != cell["checkpoint_weight_sha256"]
             or stock_sha != cell["differences"][str(step)]["stock_sha256"]):
         raise ValueError("final head operands or frozen stock output changed")
     projection_begin = perf_counter()
@@ -156,7 +197,7 @@ def apply_final_head(root, producer, rank, hidden, weight, stock):
     if not torch.equal(output[1:].view(torch.int16), stock[1:].view(torch.int16)):
         raise ValueError("final head replay modified a peer")
     receipt = dict(rank=rank, step=step, stock_sha256=stock_sha, candidate_sha256=candidate_sha,
-                   peers_exact=True, **timing,
+                   peers_exact=True, weight_hash_performed=hashed, **timing,
                    input_guard_wall_ms=(projection_begin - entered - (hash_end - hash_begin)) * 1000,
                    weight_hash_wall_ms=(hash_end - hash_begin) * 1000,
                    projection_wall_ms=(projection_end - projection_begin) * 1000,

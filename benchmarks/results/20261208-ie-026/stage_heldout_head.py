@@ -3930,12 +3930,15 @@ elif len(sys.argv) == 6 and sys.argv[3] == "--orthogonal-prefill-final-mixer-app
             lowrank = replay_final_mixer_down(self.input_mix_weight_down.weight, xn, lowrank)
             observe_early_prefill_residual("frontier.final.down_effective", lowrank=lowrank)''')
 elif len(sys.argv) == 6 and sys.argv[3] in ("--orthogonal-prefill-final-head-apply",
-                                           "--independent-prefill-final-head-apply"):
+                                           "--independent-prefill-final-head-apply",
+                                           "--independent-prefill-final-head-bracket"):
     plan = json.loads(Path(sys.argv[4]).read_text())
     observer = new / "observer/panel-1"
     window = json.loads((observer / "prefill-window.manifest").read_bytes())
-    raw = json.dumps(dict(focal_hmac=window["focal_hmac"], hidden_sha256=plan["hidden_sha256"],
-                          ranks=plan["ranks"]), sort_keys=True).encode()
+    settings = dict(focal_hmac=window["focal_hmac"], hidden_sha256=plan["hidden_sha256"], ranks=plan["ranks"])
+    if sys.argv[3] == "--independent-prefill-final-head-bracket":
+        settings["bracket_weight_guard"] = True
+    raw = json.dumps(settings, sort_keys=True).encode()
     for name, payload in (("final-head.manifest", raw),
                           ("final-head.seal", hashlib.sha256(raw).hexdigest().encode())):
         item = observer / name
@@ -3947,7 +3950,7 @@ elif len(sys.argv) == 6 and sys.argv[3] in ("--orthogonal-prefill-final-head-app
     path = "gate/successor_vocabulary_staged.py"
     edit(path, "hidden.shape != (4, 2048)", "hidden.shape not in ((1, 2048), (4, 2048))")
     path = "gate/run_resident_panels.py"
-    end = ('"prefill-window.manifest", "prefill-window.seal"}' if sys.argv[3] == "--independent-prefill-final-head-apply"
+    end = ('"prefill-window.manifest", "prefill-window.seal"}' if sys.argv[3].startswith("--independent-prefill-final-head-")
            else '"final-down.manifest", "final-down.seal"}')
     edit(path, end, end[:-1] + ', "final-head.manifest", "final-head.seal"}')
     path = "gate/radiance_grouped_observer.py"
