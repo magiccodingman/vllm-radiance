@@ -125,7 +125,7 @@ def certify(run, trace, checkpoint, *, output=False, payload_dir=None, layer=15,
     return dict(run=run.name, position=trace["position"], restored_stream=trace["restored_stream"], ranks=ranks)
 
 
-def certify_qsa7_window(run, trace, checkpoint):
+def certify_qsa7_window(run, trace, checkpoint, *, payload_dir=None):
     """Compare the position-50 native QSA7 output shards to exact BF16 rounding."""
     if (trace["run"] != run.name or not trace["stock_bracket_exact"]
             or trace["peer_full_logit_rows_exact"] != 16 or not trace["restored_stream"]["done"]):
@@ -164,11 +164,19 @@ def certify_qsa7_window(run, trace, checkpoint):
             input_sha256=digest(solo["input"]), weight_sha256=weight_hash,
             reference_sha256=digest(exact), certified_words=exact.numel(),
             stock_different_words=differing(solo["output"], grouped["output"]),
+            stock_output_sha256={arm: digest(frame["output"]) for arm, frame in frames.items()},
             stock_vs_reference_indices={
                 arm: (frame["output"].view(torch.int16) != exact.view(torch.int16)).nonzero().flatten().tolist()
                 for arm, frame in frames.items()
             },
         )
+        if payload_dir is not None:
+            if differing(solo["output"], exact) or not ranks[str(rank)]["stock_different_words"]:
+                raise ValueError("QSA7 causal payload requires exact stock solo and divergent grouped output")
+            path = payload_dir / f"qsa7-position-50-rank-{rank}.bf16"
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(exact.contiguous().view(torch.uint8).numpy().tobytes())
     reduced_exact = {
         arm: reduced_hashes[arm] == {digest((parts[0].float() + parts[1].float()).to(torch.bfloat16))}
         for arm, parts in reductions.items()
@@ -193,7 +201,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     torch.set_num_threads(2)
     trace = read(args.trace)
-    result = (certify_qsa7_window(args.run, trace, args.checkpoint) if args.qsa7_window else
+    result = (certify_qsa7_window(args.run, trace, args.checkpoint, payload_dir=args.payload_dir) if args.qsa7_window else
               certify(args.run, trace, args.checkpoint, output=args.out, payload_dir=args.payload_dir,
                       layer=args.layer, stock_solo_dir=args.stock_solo_dir))
     print(json.dumps(result, indent=2))
