@@ -3,6 +3,7 @@
 import argparse
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -114,7 +115,7 @@ def certify(run, trace, checkpoint):
     return dict(run=run.name, reference="Bounded CPU arithmetic models", results=results)
 
 
-def certify_packed(run, trace, checkpoint):
+def certify_packed(run, trace, checkpoint, *, payload_dir=None):
     """Bind packed QKVZ to the live convolution and independently round both arms."""
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16):
@@ -161,8 +162,33 @@ def certify_packed(run, trace, checkpoint):
                         for arm in operands
                     },
                 ))
+            causal_rows = []
+            if payload_dir is not None:
+                for row, report in enumerate(rows):
+                    if not report["matched_input"] or not any(x["qkv"] for x in report["stock_vs_exact"].values()):
+                        continue
+                    exact = references["solo"][row, :4096].contiguous()
+                    if mismatch(exact, references["grouped"][row, :4096]):
+                        raise ValueError("Matched packed inputs produced different independent references")
+                    name = f"gdn-qkv-layer-{layer}-position-{49 + row}-rank-{rank}.bf16"
+                    path = payload_dir / name
+                    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+                    with os.fdopen(fd, "wb") as stream:
+                        stream.write(exact.view(torch.uint8).numpy().tobytes())
+                    causal_rows.append(dict(
+                        position=49 + row, payload=name, reference_sha256=digest(exact),
+                        input_sha256=digest(operands["solo"]["input"][row]),
+                        arms={
+                            arm: dict(
+                                packed_sha256=digest(frame["output"][row]),
+                                coordinates=(frame["output"][row, :4096].view(torch.int16)
+                                             != exact.view(torch.int16)).nonzero().flatten().tolist(),
+                            )
+                            for arm, frame in operands.items()
+                        },
+                    ))
             results.append(dict(layer=layer, rank=rank, weight_sha256=expected_weight,
-                                certified_words_per_arm=4 * 6144, rows=rows))
+                                certified_words_per_arm=4 * 6144, rows=rows, causal_rows=causal_rows))
     return dict(run=run.name, results=results)
 
 
@@ -254,12 +280,14 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--native-rank", type=int, choices=(0, 1))
     mode.add_argument("--packed", action="store_true")
+    parser.add_argument("--payload-dir", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(2)
     trace = json.loads(args.trace.read_text())
     if args.native_rank is not None:
         result = native_factorial(args.run, trace, args.checkpoint, args.native_rank)
+    elif args.packed:
+        result = certify_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     else:
-        assess = certify_packed if args.packed else certify
-        result = assess(args.run, trace, args.checkpoint)
+        result = certify(args.run, trace, args.checkpoint)
     print(json.dumps(result, indent=2))

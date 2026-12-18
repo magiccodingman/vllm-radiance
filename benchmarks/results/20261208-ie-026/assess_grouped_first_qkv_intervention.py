@@ -154,6 +154,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     ple_operands = (root / "first-decode-panel-ple-operands").is_file()
     qsa7_panel = (root / "first-decode-panel-qsa7").is_file()
     qsa7_causal = (root / "first-decode-panel-qsa7-causal").is_file()
+    packed_causal = (root / "first-decode-panel-gdn-packed-causal").is_file()
     gdn_family_baseline = root / "first-decode-panel-gdn-family.json"
     if (root / "first-decode-panel-qsa7-local").is_file() and not qsa7_panel:
         raise ValueError("QSA7 local trace requires the parent observation panel")
@@ -174,8 +175,11 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         return all(value == frozen[str(pos)] for pos, value in observed.items()
                    if first_changed_position is None or int(pos) < first_changed_position)
 
+    def frozen_solo(observed, frozen):
+        return frozen_prefix(observed, frozen) if packed_causal else observed == frozen
+
     def frozen_logits(observed, frozen):
-        return observed["solo"] == frozen["solo"] and frozen_prefix(observed["grouped"], frozen["grouped"])
+        return frozen_solo(observed["solo"], frozen["solo"]) and frozen_prefix(observed["grouped"], frozen["grouped"])
 
     head_receipts = {"solo": {}, "grouped": {}}
     qsa31_receipts = {"solo": {}, "grouped": {}}
@@ -715,7 +719,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     if applying_head:
         expected = dict(head_baseline["focal_logit_sha256"]["grouped"])
         expected[str(position)] = head_baseline["focal_logit_sha256"]["solo"][str(position)]
-        if (focal_hashes["solo"] != head_baseline["focal_logit_sha256"]["solo"]
+        if (not frozen_solo(focal_hashes["solo"], head_baseline["focal_logit_sha256"]["solo"])
                 or not frozen_prefix(focal_hashes["grouped"], expected)
                 or head_baseline["qsa31_receipts"] != qsa31_receipts
                 or unequal != head_baseline["remaining_boundaries"]):
@@ -966,8 +970,11 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 qsa7_causal_receipts[arm][rank] = report
     if gdn_family_baseline.is_file():
         expected = read(gdn_family_baseline)
-        if (not qsa7_causal or focal_hashes != expected["focal_logit_sha256"]
-                or window != {int(pos): cell for pos, cell in expected["score_window"].items()}):
+        frozen = expected["focal_logit_sha256"]
+        window_exact = (frozen_prefix(window, expected["score_window"]) if packed_causal else
+                        window == {int(pos): cell for pos, cell in expected["score_window"].items()})
+        logits_exact = frozen_logits(focal_hashes, frozen) if packed_causal else focal_hashes == frozen
+        if not qsa7_causal or not logits_exact or not window_exact:
             raise ValueError("GDN family observation changed the frozen QSA7 causal panel")
         for pos in score_positions:
             if pos >= position:
@@ -999,9 +1006,29 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     comparisons={name: arms["solo"][name] == arms["grouped"][name]
                                  for name in ("convolution", "recurrent")},
                 )
+    packed_causal_receipts = None
+    if packed_causal:
+        if not qsa7_causal or not gdn_family_baseline.is_file():
+            raise ValueError("Packed GDN intervention requires the frozen QSA7 and GDN controls")
+        packed_causal_receipts = []
+        for cell in read(root / "gdn-packed-causal-certificate.json")["results"]:
+            layer, rank = cell["layer"], cell["rank"]
+            site = "gdn.qkv" if layer == 2 else "gdn14.qkv"
+            for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+                report = read(root / f"{prefix}first-decode-panel-gdn-packed-causal-layer-{layer}-rank-{rank}.json")
+                expected_rows = [
+                    dict(position=row["position"], coordinates=row["arms"][arm]["coordinates"],
+                         qkv_sha256=row["reference_sha256"]) for row in cell["causal_rows"]
+                ]
+                if (report != dict(layer=layer, rank=rank, rows=width, arm=arm,
+                                   unchanged_rows_and_z=True, positions=expected_rows)
+                        or any(panel[arm][row["position"]][str(rank)][site]["sha256"] != row["qkv_sha256"]
+                               for row in expected_rows)):
+                    raise ValueError("Packed GDN replay failed the certified output or unselected rows gate")
+                packed_causal_receipts.append(report)
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
-                qsa7_causal_receipts=qsa7_causal_receipts,
+                qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

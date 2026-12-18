@@ -4911,6 +4911,40 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-window-gdn-packed"] and len(sys.argv) == 6:
+    worker, reference = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    report = json.loads((reference / "certificate.json").read_bytes())
+    if (report["run"] != old.name or {(cell["layer"], cell["rank"]) for cell in report["results"]}
+            != {(layer, rank) for layer in (2, 14) for rank in (0, 1)}):
+        raise ValueError("GDN packed certificate does not identify both frozen layer pairs")
+    staged = {"gdn-packed-causal-certificate.json": json.dumps(report).encode(),
+              "first-decode-panel-gdn-packed-causal": b""}
+    for cell in report["results"]:
+        matched = {row["position"] for row in cell["rows"] if row["matched_input"]}
+        for row in cell["causal_rows"]:
+            name = f'gdn-qkv-layer-{cell["layer"]}-position-{row["position"]}-rank-{cell["rank"]}.bf16'
+            if row["payload"] != name or row["position"] not in matched or name in staged:
+                raise ValueError("GDN packed certificate selected an unbound row")
+            raw = (reference / name).read_bytes()
+            if len(raw) != 8192 or hashlib.sha256(raw).hexdigest() != row["reference_sha256"]:
+                raise ValueError("GDN packed payload did not match the certificate")
+            staged[name] = raw
+    for name, data in staged.items():
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = "            capture_panel_gdn_projection(self, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz)\n"
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn_qkv
+
+            projected_states_qkvz = intervene_panel_gdn_qkv(
+                self, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz,
+            )
+""")
 elif sys.argv[3:4] == ["--capture-grouped-window-gdn-packed"] and len(sys.argv) == 5:
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
     (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)

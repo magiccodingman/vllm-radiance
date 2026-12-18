@@ -848,6 +848,69 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
         torch.save(frame, stream)
 
 
+def intervene_panel_gdn_qkv(layer, inputs, weight, packed):
+    """Apply independently rounded QKV at matched first-wave operands only."""
+    root = _qsa7_panel_root
+    if root is None or not (root / "first-decode-panel-gdn-packed-causal").is_file():
+        return packed
+    width, indices, _, _, scope, _ = _decode_panel
+    name = next((i for i in (2, 14) if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
+    if scope is None or scope[2] != 49 or name is None:
+        return packed
+
+    import hashlib
+    import json
+
+    import torch
+    import torch.distributed as dist
+
+    from .diagnostic_contract import write_private
+
+    rank = dist.get_rank()
+    if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
+            or inputs.shape != (width, 2048) or packed.shape != (width, 6144)
+            or weight.shape != (6144, 2048) or rank not in (0, 1)
+            or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, packed))):
+        raise DiagnosticError("GDN packed substitution changed its authenticated descriptor")
+
+    def digest(tensor):
+        return hashlib.sha256(tensor.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+
+    certificate = json.loads((root / "gdn-packed-causal-certificate.json").read_text())
+    cell, = (entry for entry in certificate["results"] if (entry["layer"], entry["rank"]) == (name, rank))
+    if digest(weight) != cell["weight_sha256"]:
+        raise DiagnosticError("GDN packed substitution changed the pinned weight")
+    arm = "solo" if width == 4 else "grouped"
+    corrected = packed.clone()
+    selected = set()
+    receipts = []
+    for row in cell["causal_rows"]:
+        position = row["position"]
+        index = indices[position - 49]
+        control = row["arms"][arm]
+        raw = (root / row["payload"]).read_bytes()
+        if (len(raw) != 8192 or hashlib.sha256(raw).hexdigest() != row["reference_sha256"]
+                or digest(inputs[index]) != row["input_sha256"]
+                or digest(packed[index]) != control["packed_sha256"]):
+            raise DiagnosticError(f"GDN packed causal operands changed at layer {name}, position {position}, rank {rank}")
+        reference = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).to(packed.device)
+        coords = (packed[index, :4096].view(torch.int16) != reference.view(torch.int16)).nonzero().flatten()
+        if coords.tolist() != control["coordinates"]:
+            raise DiagnosticError("GDN packed causal coordinates differ from the certificate")
+        corrected[index, coords] = reference[coords]
+        selected.add(index)
+        receipts.append(dict(position=position, coordinates=coords.tolist(), qkv_sha256=digest(corrected[index, :4096])))
+    unchanged = [index for index in range(width) if index not in selected]
+    if (not torch.equal(corrected[unchanged].view(torch.int16), packed[unchanged].view(torch.int16))
+            or not torch.equal(corrected[:, 4096:].view(torch.int16), packed[:, 4096:].view(torch.int16))
+            or any(a["qkv_sha256"] != b["reference_sha256"] for a, b in zip(receipts, cell["causal_rows"], strict=True))):
+        raise DiagnosticError("GDN packed replay altered unrelated rows, Z, or the certified result")
+    write_private(root / f"first-decode-panel-gdn-packed-causal-layer-{name}-rank-{rank}.json", dict(
+        layer=name, rank=rank, rows=width, arm=arm, unchanged_rows_and_z=True, positions=receipts,
+    ))
+    return corrected
+
+
 def capture_panel_convolution(run, native, layer, inputs, state, weight, bias, activation, **kwargs):
     """Retain a bounded authenticated first-wave packet around the resident convolution."""
     root = _qsa7_panel_root
