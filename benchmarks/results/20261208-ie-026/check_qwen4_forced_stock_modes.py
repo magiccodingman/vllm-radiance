@@ -25,7 +25,7 @@ def complete(prefix, **options):
     return choice["token_ids"]
 
 
-def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, capture_operands=False, score_window=False):
+def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, capture_operands=False, score_window=False, prepared_head=False):
     plan_path = shared / "5f83058d17d141d1.json"
     if mode == "target-only" and not plan_path.exists():
         prompt = TASKS["csharp-first-duplicate"][0]
@@ -47,6 +47,8 @@ def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, c
         (evidence / "first-decode-head-enabled").touch(exist_ok=False)
     if capture_operands:
         (evidence / "first-decode-operands-enabled").touch(exist_ok=False)
+    if prepared_head:
+        (evidence / "prepared-head-enabled").touch(exist_ok=False)
     if score_window:
         (evidence / "score-window-enabled").touch(exist_ok=False)
     if complete(list(history.prefix), request_id=REQUEST_ID) != list(history.suffix[:LENGTH]):
@@ -82,9 +84,11 @@ if __name__ == "__main__":
     parser.add_argument("--trace-first-decode-head", action="store_true")
     parser.add_argument("--trace-first-decode-operands", action="store_true")
     parser.add_argument("--capture-score-window", action="store_true")
+    parser.add_argument("--prepared-exact-head", action="store_true")
     args = parser.parse_args()
     report = run(args.mode, args.shared, args.evidence,
                  trace_first_decode=args.trace_first_decode, trace_head=args.trace_first_decode_head,
-                 capture_operands=args.trace_first_decode_operands, score_window=args.capture_score_window)
+                 capture_operands=args.trace_first_decode_operands, score_window=args.capture_score_window,
+                 prepared_head=args.prepared_exact_head)
     with args.output.open("x") as stream:
         json.dump(report, stream, indent=2)

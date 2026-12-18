@@ -4516,7 +4516,7 @@ elif sys.argv[3:] == ["--trace-next-wire-mlp37"]:
 
 """ + anchor)
 elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
-      or (len(sys.argv) in (8, 9) and sys.argv[3] == "--forced-stock-mode-bracket")):
+      or (len(sys.argv) in (8, 9, 10) and sys.argv[3] == "--forced-stock-mode-bracket")):
     import re
 
     mode, script = sys.argv[4:6]
@@ -4549,7 +4549,8 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
             ["--trace-first-decode-head"], ["--trace-first-decode-operands"],
         )
         trace = head_trace or sys.argv[8:] == ["--trace-first-decode"]
-        if sys.argv[8:] and not trace and sys.argv[8:] != ["--capture-score-window"]:
+        prepared = len(sys.argv) == 10 and sys.argv[8] == "--prepared-exact-head"
+        if sys.argv[8:] and not trace and not prepared and sys.argv[8:] != ["--capture-score-window"]:
             raise ValueError("unknown forced-history trace option")
         imports = new / "gate/forced-tools"
         shutil.copytree(package, imports / "qwen_r9700_lab", ignore=shutil.ignore_patterns("__pycache__"))
@@ -4557,7 +4558,22 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         sys.path.insert(0, str(imports))
         from qwen_r9700_lab.qwen4_worker_overlay import build
         worker = new / "target/model_runner.py"
-        worker.write_text(build(worker.read_bytes(), trace_first_decode=trace, trace_head=head_trace))
+        worker.write_text(build(worker.read_bytes(), trace_first_decode=trace, trace_head=head_trace,
+                               prepared_head=prepared))
+        if prepared:
+            reference = imports / "prepared-head-reference.json"
+            shutil.copyfile(sys.argv[9], reference)
+            records.append(reference)
+            staged = new / "gate/successor_vocabulary_staged.py"
+            shutil.copyfile(Path(script).with_name(staged.name), staged)
+            compile(staged.read_text(), str(staged), "exec")
+            anchor = "        logits = self._apply_head(lm_head, hidden_states, embedding_bias)\n        from vllm.v1.worker.gpu.radiance_grouped_observer"
+            edit("target/logits_processor.py", anchor, """        from qwen_r9700_lab.qwen4_prepared_vocabulary import maybe_project_prepared_head
+
+        logits = maybe_project_prepared_head(hidden_states, lm_head.weight, embedding_bias)
+        if logits is None:
+            logits = self._apply_head(lm_head, hidden_states, embedding_bias)
+        from vllm.v1.worker.gpu.radiance_grouped_observer""")
         if trace:
             model = "target/qwen4-model.py"
             anchor = "        full_num_tokens = positions.shape[-1]\n"
