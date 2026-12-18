@@ -313,6 +313,7 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
 
 def certify_combined_qsa15(root, checkpoint, *, payload_dir=None, layer=15, position=51):
     ranks = {}
+    input_site = "layer19.attention_input" if layer == 19 else f"qsa{layer}.input"
     for rank in (0, 1):
         weight = checkpoint_qkv(checkpoint, rank, layer=layer)
         frames, refs = {}, {}
@@ -327,7 +328,7 @@ def certify_combined_qsa15(root, checkpoint, *, payload_dir=None, layer=15, posi
                     or frame["input"].shape != (2048,) or frame["output"].shape != (4608,)
                     or any(frame[name].dtype != torch.bfloat16 for name in ("input", "output"))
                     or frame["weight_sha256"] != digest(weight)
-                    or digest(frame["input"]) != sites[f"qsa{layer}.input"]["sha256"]
+                    or digest(frame["input"]) != sites[input_site]["sha256"]
                     or digest(frame["output"]) != sites[f"qsa{layer}.raw-qkv"]["sha256"]):
                 raise ValueError("Block 15 packed QSA frontier lost its native operand identity")
             frames[arm] = frame
