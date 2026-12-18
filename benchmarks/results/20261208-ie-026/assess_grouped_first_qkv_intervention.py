@@ -12,7 +12,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
 )
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None, gdn_state_baseline=None, hc0_window_baseline=None, hc0_operand_baseline=None, hc0_causal_certificate=None, hc0_causal_baseline=None, early_carry_ple_baseline=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None, gdn_state_baseline=None, hc0_window_baseline=None, hc0_operand_baseline=None, hc0_causal_certificate=None, hc0_causal_baseline=None, early_carry_ple_baseline=None, ple_causal_certificate=None, ple_causal_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -155,9 +155,15 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     if early_carry_ple != (early_carry_ple_baseline is not None) or (early_carry_ple and not applying_hc0):
         raise ValueError("Early carry and PLE trace requires the verified Block 0 correction")
 
+    applying_ple = (root / "first-decode-panel-ple-causal").is_file()
+    if applying_ple != (ple_causal_certificate is not None and ple_causal_baseline is not None) or (
+            applying_ple and not ple_operands):
+        raise ValueError("PLE replay requires frozen operand evidence for every scored row")
+    first_changed_position = 50 if applying_ple else 53 if applying_hc0 else None
+
     def frozen_prefix(observed, frozen):
         return all(value == frozen[str(pos)] for pos, value in observed.items()
-                   if not applying_hc0 or int(pos) < 53)
+                   if first_changed_position is None or int(pos) < first_changed_position)
 
     def frozen_logits(observed, frozen):
         return observed["solo"] == frozen["solo"] and frozen_prefix(observed["grouped"], frozen["grouped"])
@@ -812,7 +818,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                               for pos, entry in hc0_window_baseline["gdn_state_entries"].items()}
         if (not frozen_prefix(window, hc0_window_baseline["score_window"])
                 or any(comparison != frozen_comparisons[pos] for pos, comparison in comparisons.items()
-                       if not applying_hc0 or int(pos) <= 53)):
+                       if first_changed_position is None or int(pos) <= first_changed_position)):
             raise ValueError("Block 0 HyperConnection observer changed frozen state or hashes")
         for pos in score_positions:
             if pos < position:
@@ -856,10 +862,12 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         baseline_entries = early_carry_ple_baseline["gdn_state_entries"]
         comparisons = {str(pos): {str(rank): cell for rank, cell in entry["comparisons"].items()}
                        for pos, entry in state_entries.items()}
-        if (early_carry_ple_baseline["focal_logit_sha256"] != focal_hashes
+        if ((not applying_ple and early_carry_ple_baseline["focal_logit_sha256"] != focal_hashes)
                 or early_carry_ple_baseline["hc0_causal_receipts"] != hc0_causal_receipts
-                or early_carry_ple_baseline["score_window"] != {str(pos): cell for pos, cell in window.items()}
-                or comparisons != {pos: entry["comparisons"] for pos, entry in baseline_entries.items()}):
+                or (not applying_ple and early_carry_ple_baseline["score_window"]
+                    != {str(pos): cell for pos, cell in window.items()})
+                or any(comparison != baseline_entries[pos]["comparisons"] for pos, comparison in comparisons.items()
+                       if not applying_ple or int(pos) < 50)):
             raise ValueError("Early carry and PLE observation changed the verified Block 0 experiment")
         for pos in score_positions:
             if pos < position:
@@ -879,7 +887,31 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                   for arm, placements in panel.items()}
             for pos in score_positions if pos >= position
         }
+    ple_causal_receipts = None
+    if applying_ple:
+        verified = {str(pos): cells for pos, cells in ple_operand_fingerprints.items()}
+        if (ple_causal_certificate["run"] != ple_causal_baseline["run"]
+                or not ple_causal_certificate["identical_focal_operands"]
+                or not frozen_logits(focal_hashes, ple_causal_baseline["focal_logit_sha256"])
+                or not frozen_prefix(window, ple_causal_baseline["score_window"])
+                or verified != ple_causal_baseline["ple_operand_fingerprints"]):
+            raise ValueError("PLE causal replay changed upstream operands or the frozen prefix")
+        ple_causal_receipts = {}
+        for pos in range(50, 64):
+            ple_causal_receipts[pos] = {}
+            for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+                ple_causal_receipts[pos][arm] = {}
+                for rank in ("0", "1"):
+                    cell = ple_causal_certificate["ranks"][rank]["positions"][str(pos)]
+                    report = read(root / f"{prefix}first-decode-panel-ple-causal-position-{pos}-rank-{rank}.json")
+                    if ((report["position"], report["rank"], report["rows"], report["index"])
+                            != (pos, int(rank), rows, (pos - 49) % 4)
+                            or report["changed"] != (sum(cell["stock_placement_difference"]) if arm == "grouped" else 0)
+                            or report["effective_sha256"] != cell["stock_sha256"]["solo"]):
+                        raise ValueError("PLE causal receipt changed the certified row or stock-solo value")
+                    ple_causal_receipts[pos][arm][rank] = report
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
+                ple_causal_receipts=ple_causal_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
@@ -1022,6 +1054,8 @@ if __name__ == "__main__":
     parser.add_argument("--hc0-causal-certificate", type=Path)
     parser.add_argument("--early-carry-ple-baseline", type=Path)
     parser.add_argument("--hc0-causal-baseline", type=Path)
+    parser.add_argument("--ple-causal-certificate", type=Path)
+    parser.add_argument("--ple-causal-baseline", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
@@ -1068,5 +1102,7 @@ if __name__ == "__main__":
                             hc0_operand_baseline=read(args.hc0_operand_baseline) if args.hc0_operand_baseline else None,
                             hc0_causal_certificate=read(args.hc0_causal_certificate) if args.hc0_causal_certificate else None,
                             hc0_causal_baseline=read(args.hc0_causal_baseline) if args.hc0_causal_baseline else None,
-                            early_carry_ple_baseline=read(args.early_carry_ple_baseline) if args.early_carry_ple_baseline else None),
+                            early_carry_ple_baseline=read(args.early_carry_ple_baseline) if args.early_carry_ple_baseline else None,
+                            ple_causal_certificate=read(args.ple_causal_certificate) if args.ple_causal_certificate else None,
+                            ple_causal_baseline=read(args.ple_causal_baseline) if args.ple_causal_baseline else None),
                      indent=2))

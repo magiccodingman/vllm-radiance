@@ -400,7 +400,9 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
         phase == "decoder" and all(rows.positions[slot] >= len(history.prefix) for slot in selected)
         and (root / "first-decode-panel-ple-operands").is_file()
     ) else None
-    _ple_panel_operands = (width, indices, ple_operands) if ple_operands is not None else None
+    _ple_panel_operands = (
+        width, indices, tuple(rows.positions[slot] for slot in selected), ple_operands, root,
+    ) if ple_operands is not None else None
     _decode_panel = (width, indices, sites, frames, state_scope, state_entries)
     try:
         yield
@@ -814,7 +816,7 @@ def capture_panel_ple_projection(embeddings, weight, packed):
     import hashlib
     import torch
 
-    rows, indices, capture = _ple_panel_operands
+    rows, indices, _, capture, _ = _ple_panel_operands
     if (capture or embeddings.shape != (rows, 2048) or packed.shape != (rows, 10240)
             or weight.shape != (10240, 2048)
             or any(t.dtype != torch.bfloat16 or t.device != embeddings.device for t in (embeddings, packed, weight))):
@@ -825,6 +827,68 @@ def capture_panel_ple_projection(embeddings, weight, packed):
         output=packed[slots].detach().cpu().contiguous(),
         weight_sha256=hashlib.sha256(weight.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest(),
     )
+
+
+def intervene_panel_ple_kv(packed):
+    if _ple_panel_operands is None:
+        return packed
+    rows, indices, positions, capture, root = _ple_panel_operands
+    if not (root / "first-decode-panel-ple-causal").is_file():
+        return packed
+    import hashlib
+    import json
+    import torch
+    import torch.distributed as dist
+
+    from .diagnostic_contract import write_private
+
+    arm = {4: "solo", 8: "grouped"}.get(rows)
+    rank = dist.get_rank()
+    if arm is None or rank not in (0, 1) or capture.keys() != {"input", "output", "weight_sha256"}:
+        raise DiagnosticError("PLE intervention lost its captured native placement")
+    certificate = json.loads((root / "ple-window-causal-certificate.json").read_text())
+    if not certificate["identical_focal_operands"] or certificate["weight_sha256"] != capture["weight_sha256"]:
+        raise DiagnosticError("PLE intervention weight differs from the certified checkpoint")
+    raw = (root / f"ple-stock-solo-rank-{rank}.raw").read_bytes()
+    if len(raw) != 15 * 10240 * 2:
+        raise DiagnosticError("PLE stock-solo reference has an invalid span")
+    stock_solo = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(15, 10240)
+
+    def digest(tensor):
+        return hashlib.sha256(tensor.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+
+    touched = set()
+    effective = packed
+    for ordinal, (index, pos) in enumerate(zip(indices, positions, strict=True)):
+        if pos == 49:
+            continue
+        if not 50 <= pos <= 63:
+            raise DiagnosticError("PLE intervention position is outside the certified window")
+        cell = certificate["ranks"][str(rank)]["positions"][str(pos)]
+        reference = stock_solo[pos - 49]
+        if (digest(capture["input"][ordinal]) != cell["input_sha256"]
+                or digest(capture["output"][ordinal]) != cell["stock_sha256"][arm]
+                or digest(reference) != cell["stock_sha256"]["solo"]):
+            raise DiagnosticError("PLE intervention operand or stock-solo payload changed")
+        changed = int(torch.count_nonzero(capture["output"][ordinal].view(torch.int16)
+                                          != reference.view(torch.int16)))
+        if changed != (sum(cell["stock_placement_difference"]) if arm == "grouped" else 0):
+            raise DiagnosticError("PLE intervention stock placement discrepancy changed")
+        if changed:
+            if not touched:
+                effective = packed.clone()
+            effective[index].copy_(reference.to(packed.device))
+            touched.add(index)
+        if digest(effective[index]) != cell["stock_sha256"]["solo"]:
+            raise DiagnosticError("PLE intervention failed to reproduce the stock solo row")
+        write_private(root / f"first-decode-panel-ple-causal-position-{pos}-rank-{rank}.json", dict(
+            position=pos, rank=rank, rows=rows, index=index, changed=changed,
+            effective_sha256=cell["stock_sha256"]["solo"],
+        ))
+    untouched = [index for index in range(rows) if index not in touched]
+    if not torch.equal(effective[untouched].view(torch.int16), packed[untouched].view(torch.int16)):
+        raise DiagnosticError("PLE intervention changed a peer or the fitted position-49 control")
+    return effective
 
 
 def captures_panel_early_gdn():

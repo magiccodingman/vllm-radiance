@@ -155,7 +155,7 @@ def assess_verifier(panel, frozen, model, *, fixture=None):
     return {"checkpoint": 53, "weight_sha256": weight_digest, "ranks": result}
 
 
-def assess_score_window(run, trace, checkpoint):
+def assess_score_window(run, trace, checkpoint, payload_dir=None):
     """Verify both placements for every decode-row PLE operand in the sealed score window."""
     from io import BytesIO
     import stat
@@ -171,6 +171,10 @@ def assess_score_window(run, trace, checkpoint):
     weight = torch.cat([checkpoint_weight(checkpoint, piece, width) for piece, width in (("key", 8192), ("value", 2048))])
     weight_digest = tensor_digest(weight)
     result = {}
+    if payload_dir is not None:
+        import os
+
+        payload_dir.mkdir(mode=0o700, exist_ok=False)
     root = run / "observer/forced-mode"
     for rank in ("0", "1"):
         operands = {"solo": [], "grouped": []}
@@ -205,6 +209,8 @@ def assess_score_window(run, trace, checkpoint):
             "positions": {
                 pos: {
                     "exact_sha256": tensor_digest(exact[row]),
+                    "input_sha256": tensor_digest(left[row]),
+                    "stock_sha256": {arm: tensor_digest(outputs[arm][row]) for arm in outputs},
                     "stock_vs_reference": {arm: [int((outputs[arm][row][band].view(torch.int16)
                                                       != exact[row][band].view(torch.int16)).sum())
                                                  for band in (slice(0, 8192), slice(8192, None))]
@@ -218,6 +224,12 @@ def assess_score_window(run, trace, checkpoint):
                 for row, pos in enumerate(positions)
             },
         }
+        if payload_dir is not None:
+            payload = torch.stack(outputs["solo"]).contiguous().view(torch.uint8).numpy().tobytes()
+            fd = os.open(payload_dir / f"ple-stock-solo-rank-{rank}.raw",
+                         os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(payload)
     return {"run": run.name, "weight_sha256": weight_digest, "bands": ["key", "value"],
             "identical_focal_operands": True, "ranks": result, "restored_stream": trace["restored_stream"]}
 
@@ -229,11 +241,12 @@ if __name__ == "__main__":
     parser.add_argument("--frozen-verifier-panel", type=Path)
     parser.add_argument("--write-verifier-fixture", type=Path)
     parser.add_argument("--score-window-trace", type=Path)
+    parser.add_argument("--write-score-window-stock", type=Path)
     args = parser.parse_args()
     if args.score_window_trace:
         torch.set_num_threads(2)
         print(json.dumps(assess_score_window(args.capture_dir, json.loads(args.score_window_trace.read_text()),
-                                             args.checkpoint), indent=2))
+                                             args.checkpoint, args.write_score_window_stock), indent=2))
         raise SystemExit(0)
     if args.write_verifier_fixture and not args.frozen_verifier_panel:
         parser.error("the fixture requires a frozen verifier panel")

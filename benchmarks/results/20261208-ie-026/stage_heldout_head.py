@@ -4911,6 +4911,38 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-window-ple"] and len(sys.argv) == 7:
+    worker, certificate_file, payload_dir = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    anchor = "            capture_panel_ple_projection(embeddings, self.kv_proj.weight, kv)\n"
+    edit("target/ple_layer.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_ple_kv
+
+            kv = intervene_panel_ple_kv(kv)
+""")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    report = json.loads(certificate_file.read_text())
+    if report["run"] != old.name or not report["identical_focal_operands"]:
+        raise ValueError("PLE certificate belongs to another operand panel")
+    staged = {"ple-window-causal-certificate.json": certificate_file.read_bytes(),
+              "first-decode-panel-ple-causal": b""}
+    for rank in (0, 1):
+        name = f"ple-stock-solo-rank-{rank}.raw"
+        raw = (payload_dir / name).read_bytes()
+        if len(raw) != 15 * 10240 * 2:
+            raise ValueError("Invalid staged PLE reference span")
+        for pos in range(49, 64):
+            offset = (pos - 49) * 20480
+            if hashlib.sha256(raw[offset:offset + 20480]).hexdigest() != (
+                    report["ranks"][str(rank)]["positions"][str(pos)]["stock_sha256"]["solo"]):
+                raise ValueError("Invalid staged PLE reference row")
+        staged[name] = raw
+    for name, data in staged.items():
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
 elif sys.argv[3:4] == ["--capture-grouped-window-ple-head"] and len(sys.argv) == 5:
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
     anchor = '            observe_target_layer("ple1.packed_kv", kv)\n'

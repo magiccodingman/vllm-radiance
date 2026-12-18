@@ -774,3 +774,17 @@ present on other rows. The next replay captures native packed K/V
 operands for all 15 decode rows and the independent final-prefill
 vocabulary row in one lease. Restored streaming and frozen peer scores
 passed.
+
+Independent checkpoint comparisons certified 153,600 packed PLE words
+per rank across the 15 decode positions. Each position had identical
+Engram embeddings in both placements. Packed projection words differ
+in 13 rows, with positions 50 and 53 exact. The same result reproduced
+when exporting authenticated stock-solo rows for a causal replay. The
+final-prefill vocabulary comparison separately reconstructed all 248,320
+raw logits at position 48 and found 49 stock placement differences at
+equal vocabulary inputs. Maximum absolute logit delta was 0.03125 and the
+observed top-20 order agreed. The guarded replay targets only the PLE
+K/V result, uses stock solo on grouped positions 50–63, and retains
+position 49 and both placements at the final-prefill row as controls.
+This preserves the distinction between fitted stock behavior and direct
+checkpoint rounding.
