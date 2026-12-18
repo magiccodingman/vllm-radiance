@@ -491,3 +491,12 @@ bracket stayed exact. The focal raw logits still differed at positions
 48–63. The experimental endpoint passed streaming after restoration and
 the exclusive lease was reacquired and released. See
 [a12-heldout-peer-grouped-block19-causal.json](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block19-causal.json).
+
+Block 22 observer staging required two harness corrections. Run
+`ie026-a12-head-peer-block22.yiHhBPHq` failed warmup because inserting a
+new branch split the existing Block 19 after-PLE observer from its local
+import. Run `ie026-a12-head-peer-block22.VwE2ztuY` reached replay, then
+the row guard rejected the duplicate Block 22 attention-input tap.
+Both failures are preserved in ai-deploy scratch. Commits `17b0e595`
+and `707696ce` preserve the original branch and reuse the existing tap.
+These failures provide no Block 22 numerical attribution.
