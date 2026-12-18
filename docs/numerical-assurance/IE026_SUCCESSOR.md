@@ -5763,3 +5763,14 @@ differs before reduction, and rank 1's local output matches. Both
 runs restored streaming and released the lease.
 
 [Paired Block 19 rank-local QSA receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-qsa19-local.json)
+
+The Block 19 rank 0 output replay matched the independent checkpoint
+reference. The solo stock row differed by one BF16 word, and the mixed
+row matched. The certified local row and reduced output agree across
+both runs. The first unequal decoder exit moved to Block 20. The
+position-56 token now agrees, while raw logits and returned
+log-probabilities still differ. The preceding wire and independent
+C# peer remained exact. Both runs restored streaming and released
+the lease.
+
+[Certified Block 19 output replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-qsa19-out-causal.json)
