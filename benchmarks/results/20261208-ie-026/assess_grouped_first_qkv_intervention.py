@@ -869,6 +869,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += ("gdn25.successor_z_effective",)
                         if (root / "gdn28-successor-packed-baseline.json").is_file():
                             expected_sites += ("gdn28.successor_packed_effective",)
+                        if (root / "qsa31-successor-causal-baseline.json").is_file():
+                            expected_sites += ("qsa31.successor_packed_effective",)
                         if (root / "gdn38-output-causal-baseline.json").is_file():
                             expected_sites += ("gdn38.out_effective",)
                         if (root / "qsa31-packed-causal-baseline.json").is_file():
@@ -1846,14 +1848,34 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 raise ValueError("Block 28 successor replay escaped the certified coordinate")
             gdn28_successor_receipts[arm] = receipt
     qsa31_successor = root / "first-decode-panel-qsa31-successor.json"
+    qsa31_successor_causal = root / "qsa31-successor-causal-baseline.json"
     if qsa31_successor.is_file():
-        if len(gdn28_successor_receipts) != 2 or focal_hashes != read(qsa31_successor):
+        if len(gdn28_successor_receipts) != 2 or (not qsa31_successor_causal.is_file() and focal_hashes != read(qsa31_successor)):
             raise ValueError("Block 31 successor capture changed the verified score window")
         window[51]["different_qsa31_successor_boundaries"] = {
             rank: [site for site in grouped_qsa_sites(31)
                    if panel["solo"][51][rank][site] != panel["grouped"][51][rank][site]]
             for rank in ("0", "1")
         }
+    qsa31_successor_receipts = {}
+    if qsa31_successor_causal.is_file():
+        baseline = read(qsa31_successor_causal)
+        if (not qsa31_successor.is_file() or focal_hashes["solo"] != baseline["solo"]
+                or any(focal_hashes["grouped"][pos] != baseline["grouped"][pos] for pos in ("48", "49", "50"))):
+            raise ValueError("Block 31 successor replay changed frozen earlier or solo scores")
+        for rank in (0, 1):
+            marker = f"qsa31-successor-r{rank}-causal"
+            cell = read(root / f"{marker}-certificate.json")
+            reference = cell["payload"]["reference_sha256"]
+            for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+                receipt = read(root / f"{prefix}first-decode-panel-{marker}-position-51-rank-{rank}.json")
+                sites = panel[arm][51][str(rank)]
+                if (receipt != dict(position=51, rank=rank, rows=width, index=2, unchanged_rows=True,
+                                    coordinates=cell["stock_vs_reference_indices"][arm], effective_sha256=reference)
+                        or sites["qsa31.raw-qkv"]["sha256"] != cell["payload"]["stock_sha256"][arm]
+                        or sites["qsa31.successor_packed_effective"]["sha256"] != reference):
+                    raise ValueError("Block 31 successor packed replay escaped its authenticated row")
+                qsa31_successor_receipts[f"{rank}:{arm}"] = receipt
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1879,7 +1901,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 gdn38_receipts=gdn38_receipts, head50_receipts=head50_receipts, gdn21_successor_receipts=gdn21_successor_receipts,
                 block21_successor_frozen=block21_successor.is_file() and not shared21_causal.is_file(),
                 shared21_receipts=shared21_receipts, gdn25_z_receipts=gdn25_z_receipts, gdn28_successor_receipts=gdn28_successor_receipts,
-                qsa31_successor_frozen=qsa31_successor.is_file(),
+                qsa31_successor_frozen=qsa31_successor.is_file() and not qsa31_successor_causal.is_file(),
+                qsa31_successor_receipts=qsa31_successor_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
