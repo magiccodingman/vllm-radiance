@@ -596,13 +596,14 @@ def certify_shared5_gdn20(run, trace, checkpoint, *, payload_dir=None):
                                                      layer=20, selected_positions=(50,)))
 
 def certify_moe(run, trace, checkpoint, *, layer, payload_dir=None):
+    expected = {"0:solo", "0:grouped", "1:solo", "1:grouped"} if layer == 36 else {"solo", "grouped"}
+    after_gate_up = set(trace.get(f"shared{layer}_receipts", {})) == expected
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16
             or not (trace.get("block21_successor_frozen" if layer == 21 else f"moe{layer}_operators_frozen")
-                    or set(trace.get(f"shared{layer}_receipts", {})) == {"solo", "grouped"})):
+                    or after_gate_up)):
         raise ValueError(f"Block {layer} shared certificate requires the graded operator probe or gate-up replay")
     root = run / "observer/forced-mode"
-    after_gate_up = set(trace.get(f"shared{layer}_receipts", {})) == {"solo", "grouped"}
     position = 51 if layer in (21, 36) else 50
     return dict(run=run.name, position=position, after_gate_up=after_gate_up, shared={
         kind: certify_shared_projection(root, checkpoint, layer=layer, position=position, kind=kind,
