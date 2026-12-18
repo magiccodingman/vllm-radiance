@@ -356,3 +356,58 @@ necessary cause on these prompts. The image and prefill budget still
 differ from the archive. Chat effort and tool flags are outside these
 raw completions. Keep the historical failure visible when evaluating
 task quality and any proposed reference decision.
+
+### Extended context screen
+
+Use the high-effort override with QWEN4_CONTEXT=32768,
+QWEN4_KV_CACHE_BYTES=2684354560 per GPU and QWEN4_PREFILL_BUDGET=6144.
+The rendered command matched ie027-context-XNQrSS4H. The model, chat,
+reasoning, tool and streaming smoke and all three 2176-block GDN resume
+cases passed in this launch.
+
+[Retrieval](../../benchmarks/results/20261218-ie027/context-retrieval.json)
+used run_qwen4_retrieval_gate.py --length 8192 32512 with and without
+--stream. All four pairs returned identical IDs. JSON passed 4/4.
+At 8192 both plain replies embedded the correct code in a sentence,
+failing the first-line gate. At 32512 both passed the first-line check
+but continued past the requested code. All four plain responses stopped
+at length. Do not count them as exact answers.
+
+[Two-request capacity](../../benchmarks/results/20261218-ie027/context-capacity.json)
+used run_serving_capacity.py --output-tokens 128 --concurrency 2 with
+fresh salts. Each single wave reached two active requests, peaked at one
+waiting and completed both without preemption. No sustained capacity
+claim. Aggregate TPS includes prefill.
+
+| Input each | Median TTFT s | Median per-request decode TPS | Aggregate TPS |
+|---|---:|---:|---:|
+| 8192 | 3.87 | 66.12 | 34.96 |
+| 16384 | 7.45 | 71.99 | 25.23 |
+
+### Natural concurrent regression
+
+[Strict natural comparisons](../../benchmarks/results/20261218-ie027/natural.json)
+use capture_grouped_mixed.py from benchmarks/results/20261208-ie-026
+without --long. Capture solo with --solo and grouped without it in
+parameter/{solo,grouped}/{0,1,2}.json. Run summarize_natural.py with the
+target and candidate run roots in that order. Temperature zero, seed
+20260823, cold salts, 128 generated tokens. All reached length. This
+tests repeatability of raw completions, not the usefulness of a chat reply.
+The paired requests start at a barrier. Their exact engine step boundaries
+are not instrumented. Pairwise counts reuse three observations per mode.
+
+Target-only ie027-natural-bhcCKZRF removed the speculative config from
+the extended profile. Effective cache blocks were 2112 vs 2176. All
+nine solo cross-pairs matched. Target C# solo versus grouped matched
+9/9. DFlash2 C# solo versus grouped matched 0/9. The latter first
+changed at index 42 from ID 523 (class) to 1654 (method), with a solo
+tie and grouped margin 0.25. The grouped peer varied within each mode,
+matching just 1/3 repeat pairs per mode. Do not promote on the basis
+of the 12 short greedy passes. Preserve both failure classes.
+
+[Target retrieval](../../benchmarks/results/20261218-ie027/natural-target-retrieval.json)
+used identical input token hashes. Both JSON results matched DFlash2
+exactly. Target plain output was exact at 8192 but repeated the code
+with punctuation at 32512, failing that first-line gate. The first
+target vs DFlash2 plain token changes were at indices 0 and 9 respectively.
+Neither configuration passed the complete retrieval gate.

@@ -31,7 +31,7 @@ services:
       - --cudagraph-metrics
       - '--engram-config={"cpu_offload":true,"disk_offload":true,"disk_offload_reader":"io_uring","disk_offload_threads":16,"disk_offload_queue_depth":16}'
       - --kv-cache-dtype=fp8
-      - --kv-cache-memory-bytes=1073741824
+      - --kv-cache-memory-bytes=${QWEN4_KV_CACHE_BYTES:-1073741824}
       - --max-model-len=${QWEN4_CONTEXT:-8192}
       - --max-num-seqs=2
       - --max-num-batched-tokens=${QWEN4_PREFILL_BUDGET:-4096}
