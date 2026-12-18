@@ -359,7 +359,15 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             and (root / "first-decode-panel-early-gdn").is_file()):
         sites += EARLY_GDN_PANEL_SITES
     frames = {}
-    _decode_panel = (width, indices, sites, frames)
+    state_entries = {}
+    state_scope = None
+    if (phase == "decoder" and all(rows.positions[slot] >= len(history.prefix) for slot in selected)
+            and (root / "first-decode-panel-gdn-state").is_file()):
+        owner = rows.positions[start]
+        slot = next(i for i, (_, begin, _) in enumerate(rows.spans()) if begin == start)
+        state_scope = (len(rows.request_ids), slot, owner, int(batch.logits_indices[start]),
+                       int(batch.logits_indices[end - 1]) + 1)
+    _decode_panel = (width, indices, sites, frames, state_scope, state_entries)
     try:
         yield
     finally:
@@ -367,6 +375,13 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
     if frames.keys() != set(sites):
         raise DiagnosticError(f"Score-window trace missing sites: {sorted(set(sites) - frames.keys())}")
     rank = dist.get_rank()
+    if state_scope is not None:
+        if state_entries.keys() != {0, 2}:
+            raise DiagnosticError("Score-window state capture did not cover both selected GDN layers")
+        position = state_scope[2]
+        write_private(root / f"first-decode-panel-gdn-state-position-{position}-rank-{rank}.json", dict(
+            rank=rank, position=position, history_sha256=history.sha256, layers=state_entries,
+        ))
     for ordinal, slot in enumerate(selected):
         position = rows.positions[slot]
         fingerprints = {}
@@ -593,11 +608,57 @@ def first_decode_row_trace(batch, graph_mode, history_directory, evidence_direct
 
 def observe_decode_panel(site, tensor):
     if _decode_panel is not None:
-        width, indices, sites, frames = _decode_panel
+        width, indices, sites, frames, _, _ = _decode_panel
         if site in sites:
             if site in frames or tensor is None or tensor.ndim < 2 or tensor.shape[0] != width:
                 raise DiagnosticError(f"Score-window boundary {site} lost physical row identity")
             frames[site] = tensor.detach()[list(indices)].contiguous()
+
+
+def observe_panel_gdn_state(layer, metadata, convolution, recurrent):
+    """Fingerprint the existing Triton entry reads for the authenticated focal owner."""
+    if _decode_panel is None or _decode_panel[4] is None:
+        return
+    layer_index = next((index for index in (0, 2)
+                        if layer.prefix.endswith(f".layers.{index}.linear_attn")), None)
+    if layer_index is None:
+        return
+    import hashlib
+    import torch
+
+    _, _, _, _, scope, entries = _decode_panel
+    owners, slot, _, start, end = scope
+    indices = metadata.spec_state_indices_tensor
+    accepted = metadata.num_accepted_tokens
+    starts = metadata.spec_query_start_loc
+    if (layer_index in entries or layer.gdn_decode_kernel != "triton"
+            or metadata.num_prefills or metadata.num_decodes or metadata.num_spec_decodes != owners
+            or indices is None or indices.ndim != 2 or indices.shape[0] < owners or indices.shape[1] != 4
+            or accepted is None or accepted.numel() < owners or starts is None or starts.numel() < owners + 1
+            or starts[slot:slot + 2].tolist() != [start, end]):
+        raise DiagnosticError("Score-window GDN entry lost its sealed Triton owner and geometry")
+    count = int(accepted[slot])
+    if not 1 <= count <= indices.shape[1]:
+        raise DiagnosticError("Score-window GDN accepted width is outside the state index range")
+    offset = count - 1
+    finish = offset + layer.conv1d.weight.size(-1) - 1
+    conv_slot, recurrent_slot = indices[slot, [0, offset]].tolist()
+    if (not 0 < conv_slot < convolution.shape[0] or not 0 < recurrent_slot < recurrent.shape[0]
+            or not offset < finish <= convolution.shape[-1]):
+        raise DiagnosticError("Score-window GDN entry state span is out of bounds")
+
+    def fingerprint(value):
+        if not 0 < value.numel() * value.element_size() <= 8 * 1024 * 1024:
+            raise DiagnosticError("Score-window GDN operand exceeds the capture cap")
+        cpu = value.detach().cpu().contiguous()
+        return dict(dtype=str(cpu.dtype), shape=list(cpu.shape),
+                    sha256=hashlib.sha256(cpu.view(torch.uint8).numpy()).hexdigest())
+
+    entries[layer_index] = dict(
+        accepted=count, conv_slot=conv_slot, recurrent_slot=recurrent_slot, history_window=[offset, finish],
+        convolution=fingerprint(convolution[conv_slot, ..., offset:finish]),
+        recurrent=fingerprint(recurrent[recurrent_slot]),
+    )
 
 
 def captures_panel_early_gdn():

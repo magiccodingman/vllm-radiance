@@ -4911,6 +4911,17 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-score-window-gdn-state"] and len(sys.argv) == 5:
+    shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    anchor = '    """Snapshot one selected layer’s stock Triton reads for a recorded pure packet."""\n'
+    edit("gate/radiance_grouped_observer.py", anchor, anchor + """    from qwen_r9700_lab.qwen4_forced_worker import observe_panel_gdn_state
+
+    observe_panel_gdn_state(layer, metadata, conv, recurrent)
+""")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    marker = new / "observer/forced-mode/first-decode-panel-gdn-state"
+    marker.touch(exist_ok=False)
+    records.append(marker)
 elif sys.argv[3:4] == ["--trace-grouped-score-window-early-gdn"] and len(sys.argv) == 5:
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
     observer = "gate/radiance_grouped_observer.py"

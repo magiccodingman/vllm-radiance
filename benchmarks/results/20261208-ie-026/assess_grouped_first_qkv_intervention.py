@@ -12,7 +12,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
 )
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None, gdn_state_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -137,6 +137,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     early_gdn = (root / "first-decode-panel-early-gdn").is_file()
     if early_gdn != (early_gdn_baseline is not None) or (early_gdn and not score_window):
         raise ValueError("Early GDN trace requires the verified score-window sweep")
+    gdn_state = (root / "first-decode-panel-gdn-state").is_file()
+    if gdn_state != (gdn_state_baseline is not None) or (gdn_state and not early_gdn):
+        raise ValueError("GDN entry capture requires the frozen detailed score window")
     head_receipts = {"solo": {}, "grouped": {}}
     qsa31_receipts = {"solo": {}, "grouped": {}}
     block31_sites = BLOCK31_DECODE_SITES + (("qsa31.qkv_stock_solo",) if applying_qsa31 else ())
@@ -750,7 +753,34 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                            if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
                     for rank in ("0", "1")
                 }
+    state_entries = None
+    if gdn_state:
+        if {str(pos): cell for pos, cell in window.items()} != gdn_state_baseline["score_window"]:
+            raise ValueError("State entry capture changed the detailed decoder boundary hashes")
+        if any(row["native_rows_for_request"] != 4 for row in solo["rows"] if row["position"] >= position):
+            raise ValueError("State capture requires the sealed four-row verifier spans")
+        state_entries = {}
+        for wave in range(position, score_positions[-1] + 1, 4):
+            states = {}
+            for placement, prefix in (("solo", "solo-"), ("grouped", "")):
+                states[placement] = {}
+                for rank in (0, 1):
+                    receipt = read(root / f"{prefix}first-decode-panel-gdn-state-position-{wave}-rank-{rank}.json")
+                    if ((receipt["position"], receipt["rank"], receipt["history_sha256"])
+                            != (wave, rank, mixed["history_sha256"]) or set(receipt["layers"]) != {"0", "2"}):
+                        raise ValueError("GDN state receipt lost the frozen owner or layer")
+                    states[placement][rank] = receipt["layers"]
+            state_entries[wave] = {
+                "states": states,
+                "comparisons": {
+                    rank: {layer: {
+                        field: states["solo"][rank][layer][field] == states["grouped"][rank][layer][field]
+                        for field in ("accepted", "history_window", "convolution", "recurrent")
+                    } for layer in ("0", "2")} for rank in (0, 1)
+                },
+            }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
+                gdn_state_entries=state_entries,
                 score_window=window,
                 head_receipts=head_receipts if applying_head else None,
                 qsa31_receipts=qsa31_receipts if applying_qsa31 else None,
@@ -883,6 +913,7 @@ if __name__ == "__main__":
     parser.add_argument("--head-baseline", type=Path)
     parser.add_argument("--score-window-baseline", type=Path)
     parser.add_argument("--early-gdn-baseline", type=Path)
+    parser.add_argument("--gdn-state-baseline", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
@@ -923,5 +954,6 @@ if __name__ == "__main__":
                             head_certificate=read(args.head_certificate) if args.head_certificate else None,
                             head_baseline=read(args.head_baseline) if args.head_baseline else None,
                             score_window_baseline=read(args.score_window_baseline) if args.score_window_baseline else None,
-                            early_gdn_baseline=read(args.early_gdn_baseline) if args.early_gdn_baseline else None),
+                            early_gdn_baseline=read(args.early_gdn_baseline) if args.early_gdn_baseline else None,
+                            gdn_state_baseline=read(args.gdn_state_baseline) if args.gdn_state_baseline else None),
                      indent=2))

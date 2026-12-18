@@ -693,3 +693,17 @@ recurrent and output drift. The GPU run completed cleanly and restored
 streaming. Offline grading had to read the native geometry from the
 authenticated score JSONL, because the summarized solo result omits it.
 No GPU retry was needed to grade the original sweep.
+
+The detailed score-window pass preserved all frozen hashes. Positions
+51–52 enter Block 2 attention with matching inputs but show unequal
+convolution or reduced attention outputs. Position 50 enters Block 8
+attention with unequal inputs despite earlier matching returned blocks,
+so Block 8's local differences do not establish the source. Position 53
+already enters Block 0 attention with an unequal input on both ranks.
+Positions 54–56 have matching Block 0 QKVZ and B/A rows but unequal
+post-convolution values. Positions 57–63 have matching measured Block 0
+projection and convolution rows but unequal recurrent output. The next
+guarded pass observes the authentic Triton entry state at each scored
+verification wave for Blocks 0 and 2. It compares the actual consumed
+convolution window and recurrent slot, not physical slot numbers across
+independent placements.
