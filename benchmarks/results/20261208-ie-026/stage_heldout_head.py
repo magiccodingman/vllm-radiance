@@ -5569,6 +5569,61 @@ elif sys.argv[3:4] == ["--trace-grouped-window-moe35-operators"] and len(sys.arg
                 ),
             )
 """+anchor)
+elif sys.argv[3:4] == ["--trace-grouped-window-moe36-operators"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or len(baseline["gdn36_successor_receipts"]) != 4
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("Block 36 MoE trace requires the graded GDN output replay")
+    marker = new / "observer/forced-mode/first-decode-panel-moe36-operators.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    anchor = '        trace_moe5 = self.layer_name.endswith(".layers.5.mlp.experts")\n'
+    edit("target/moe_runner.py", anchor, """        if self.layer_name.endswith(".layers.36.mlp.experts"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("mlp36.input", hidden_states)
+            observe_target_layer("mlp36.router_logits", router_logits)
+""" + anchor)
+    anchor = '        if self.layer_name.endswith(".layers.28.mlp.experts"):\n            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer\n\n            observe_target_layer("mlp28.routed_output", fused_output)\n'
+    edit("target/moe_runner.py", anchor, anchor + """        if self.layer_name.endswith(".layers.36.mlp.experts"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("mlp36.routed_output", fused_output)
+            if shared_output is not None:
+                observe_target_layer("mlp36.shared_output", shared_output)
+""")
+    anchor = '        if prefix.endswith(".layers.26.mlp"):\n'
+    edit("target/qwen4-model.py", anchor, """        if prefix.endswith(".layers.36.mlp") and self.shared_expert is not None:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            def observe_shared36(kind, site):
+                def capture(module, inputs, output):
+                    from qwen_r9700_lab.qwen4_forced_worker import capture_panel_shared5_projection
+
+                    value = output[0] if isinstance(output, tuple) else output
+                    observe_target_layer(site, value)
+                    if kind == "down":
+                        observe_target_layer("mlp36.shared_down_input", inputs[0])
+                    capture_panel_shared5_projection(inputs[0], module.weight, value, layer=36, kind=kind)
+
+                return capture
+
+            self.shared_expert.gate_up_proj.register_forward_hook(
+                observe_shared36("gate-up", "mlp36.shared_gate_up"),
+            )
+            self.shared_expert.down_proj.register_forward_hook(
+                observe_shared36("down", "mlp36.shared_down"),
+            )
+            self.shared_expert.expert_gate.register_forward_hook(
+                lambda _module, _inputs, output: observe_target_layer(
+                    "mlp36.shared_gate", output[0] if isinstance(output, tuple) else output,
+                ),
+            )
+"""+anchor)
 elif sys.argv[3:4] == ["--apply-grouped-window-gdn30-rank0"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

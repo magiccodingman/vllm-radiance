@@ -841,7 +841,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += GDN30_TRACE_SITES
                         if (root / "gdn30-causal-baseline.json").is_file():
                             expected_sites += ("gdn30.effective_qkvz_causal", "gdn30.effective_out_causal")
-                        for layer in (30, 35):
+                        for layer in (30, 35, 36):
                             if (root / f"first-decode-panel-moe{layer}-operators.json").is_file():
                                 expected_sites += grouped_moe_sites(layer)
                         for layer in (31, 35):
@@ -1910,6 +1910,15 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or sites["gdn36.successor_out_effective"]["sha256"] != reference):
                     raise ValueError("Block 36 successor output replay escaped its authenticated row")
                 gdn36_successor_receipts[f"{rank}:{arm}"] = receipt
+    moe36_operators = root / "first-decode-panel-moe36-operators.json"
+    if moe36_operators.is_file():
+        if len(gdn36_successor_receipts) != 4 or focal_hashes != read(moe36_operators):
+            raise ValueError("Block 36 MoE capture changed the verified GDN output replay")
+        window[51]["different_moe36_operator_boundaries"] = {
+            rank: [site for site in grouped_moe_sites(36)
+                   if panel["solo"][51][rank][site] != panel["grouped"][51][rank][site]]
+            for rank in ("0", "1")
+        }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1937,7 +1946,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 shared21_receipts=shared21_receipts, gdn25_z_receipts=gdn25_z_receipts, gdn28_successor_receipts=gdn28_successor_receipts,
                 qsa31_successor_frozen=qsa31_successor.is_file() and not qsa31_successor_causal.is_file(),
                 qsa31_successor_receipts=qsa31_successor_receipts, block36_successor_frozen=block36_successor.is_file() and not gdn36_successor.is_file(),
-                gdn36_successor_receipts=gdn36_successor_receipts,
+                gdn36_successor_receipts=gdn36_successor_receipts, moe36_operators_frozen=moe36_operators.is_file(),
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

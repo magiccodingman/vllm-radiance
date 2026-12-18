@@ -594,7 +594,7 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += GDN30_TRACE_SITES
         if (root / "gdn30-causal-baseline.json").is_file():
             sites += ("gdn30.effective_qkvz_causal", "gdn30.effective_out_causal")
-        for layer in (30, 35):
+        for layer in (30, 35, 36):
             if (root / f"first-decode-panel-moe{layer}-operators.json").is_file():
                 sites += grouped_moe_sites(layer)
         for layer in (31, 35):
@@ -1237,6 +1237,7 @@ def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="g
         28: (50, "first-decode-panel-moe28-operators.json"),
         30: (50, "first-decode-panel-moe30-operators.json"),
         35: (50, "first-decode-panel-moe35-operators.json"),
+        36: (51, "first-decode-panel-moe36-operators.json"),
         21: (51, "first-decode-panel-block21-successor-operators.json"),
         39: (50, "first-decode-panel-block39-operators.json"),
     }[layer]
