@@ -707,3 +707,18 @@ guarded pass observes the authentic Triton entry state at each scored
 verification wave for Blocks 0 and 2. It compares the actual consumed
 convolution window and recurrent slot, not physical slot numbers across
 independent placements.
+
+The native-entry sweep authenticated the focal Triton reads in Blocks 0 and
+2 at wave starts 49, 53, 57, and 61 on both ranks. Accepted widths and
+convolution history offsets matched in every arm. Block 0's convolution
+window matched in all four waves and its recurrent state matched at 49
+and 53, then differed at 57 and 61. Block 2's convolution and recurrent
+inputs matched at 49 and differed beginning at 53. Thus the Block 0
+difference at 53 starts before GDN despite matching entry state, while
+the later Block 0 waves already read different recurrent states. Block 2
+differs inside the first wave despite matching entry state. This identifies
+where history contributes to the measured failures without attributing a
+state-write bug. Frozen scores and endpoint streaming were preserved.
+The immediate next trace tests the Block 0 attention HyperConnection
+normalization, packed down projection, activation, and up projection
+around position 53 on the same scored window.

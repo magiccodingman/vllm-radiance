@@ -4911,6 +4911,17 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-score-window-hc0"] and len(sys.argv) == 5:
+    shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    anchor = """                observe_successor_hc_packed(xn, down_and_injection,
+                                            self.input_mix_weight_down_block_inject.weight)
+"""
+    edit("target/hyperconnection.py", anchor, """                observe_target_layer("successor.layer0.hc_packed", down_and_injection)
+""" + anchor)
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    marker = new / "observer/forced-mode/first-decode-panel-hc0"
+    marker.touch(exist_ok=False)
+    records.append(marker)
 elif sys.argv[3:4] == ["--trace-grouped-score-window-gdn-state"] and len(sys.argv) == 5:
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
     anchor = '    """Snapshot one selected layer’s stock Triton reads for a recorded pure packet."""\n'

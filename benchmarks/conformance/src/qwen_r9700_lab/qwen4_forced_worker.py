@@ -295,6 +295,11 @@ _decode_panel = None
 _DECODER_PANEL_SITES = ("embedding", *(f"exit.{layer:02d}" for layer in range(40)),
                         "final.multistream", "final.sample")
 _HEAD_PANEL_SITES = ("head.input", "head.local")
+ATTN_HC0_PANEL_SITES = tuple(
+    f"successor.layer0.{site}" for site in ("layer_input", "mix_input", "hc_norm", "hc_packed",
+                                         "hc_down", "hc_silu", "hc_up")
+)
+
 EARLY_GDN_PANEL_SITES = (
     "successor.layer0.attention_input", "gdn0.qkvz_raw", "gdn0.ba_raw",
     *(f"gdn0.{stage}" for stage in ("qkv", "a", "b", "conv", "recurrent", "z", "normalized",
@@ -358,6 +363,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
     if (phase == "decoder" and all(rows.positions[slot] >= len(history.prefix) for slot in selected)
             and (root / "first-decode-panel-early-gdn").is_file()):
         sites += EARLY_GDN_PANEL_SITES
+        if (root / "first-decode-panel-hc0").is_file():
+            sites += ATTN_HC0_PANEL_SITES
     frames = {}
     state_entries = {}
     state_scope = None
