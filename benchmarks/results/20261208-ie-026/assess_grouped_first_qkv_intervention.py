@@ -14,7 +14,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
 )
 
 
-def assess_block6_position52(run, before, *, block10_before=None):
+def assess_block6_position52(run, before, *, block10_before=None, prefill_head=False):
     """Grade the new causal row against its fully graded predecessor."""
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Position 52 replay did not close cleanly")
@@ -22,6 +22,8 @@ def assess_block6_position52(run, before, *, block10_before=None):
     if not stream["done"] or not stream["content_chunks"] or stream["finish_events"] != 1:
         raise ValueError("Position 52 replay did not restore the streaming endpoint")
     root = run / "observer/forced-mode"
+    if prefill_head and block10_before is None:
+        raise ValueError("Prefill head replay requires the combined score-window baseline")
     plan = read(root / "gdn6-successor-recurrent-causal.json")
     if (plan["run"], plan["position"], plan["rank"], plan["coordinate"]) != (before.name, 52, 0, [813]):
         raise ValueError("Position 52 causal plan changed")
@@ -52,7 +54,7 @@ def assess_block6_position52(run, before, *, block10_before=None):
                     != {k: v for k, v in new_grouped.items() if k != "rows"}
                 or any({k: v for k, v in a.items() if k != "sha256"}
                        != {k: v for k, v in b.items() if k != "sha256"}
-                       or (a["position"] < 52 and a != b)
+                       or (a["position"] < 52 and not (prefill_head and a["position"] == 48) and a != b)
                        for a, b in zip(reference_grouped["rows"], new_grouped["rows"], strict=True))):
             raise ValueError("Block 10 changed grouped geometry or earlier scores")
 
@@ -69,7 +71,8 @@ def assess_block6_position52(run, before, *, block10_before=None):
             != {key: value for key, value in old_solo.items() if key != "rows"}
             or any({k: v for k, v in current_solo[pos].items() if k != "sha256"}
                    != {k: v for k, v in row.items() if k != "sha256"} for pos, row in prior_solo.items())
-            or any(current_solo[pos] != row for pos, row in prior_solo.items() if pos < 52)):
+            or any(current_solo[pos] != row for pos, row in prior_solo.items()
+                   if pos < 52 and not (prefill_head and pos == 48))):
         raise ValueError("Position 52 replay changed the earlier solo scores or row geometry")
 
     receipts = {}
@@ -136,6 +139,27 @@ def assess_block6_position52(run, before, *, block10_before=None):
                     for rank in (0, 1)
                 })
 
+    if prefill_head:
+        certificate = read(root / "head48-canonical.json")
+        if ((certificate["position"], certificate["vocab_size"], certificate["rank_assembly_matches_raw_logits"])
+                != (48, 248320, True)
+                or any(scores[48]["sha256"] != certificate["assembled_reference_sha256"]
+                       for scores in (current_solo, grouped))):
+            raise ValueError("Position 48 full-vocabulary output differs from its independent reference")
+        head_receipts = {}
+        for arm, prefix, native_arm, rows in (("solo", "solo-", "solo", 1), ("grouped", "", "mixed", 2)):
+            for rank in (0, 1):
+                cell = certificate["ranks"][str(rank)]
+                receipt = read(root / f"head48-canonical-{native_arm}-rank-{rank}.json")
+                head = read(root / f"{prefix}first-decode-panel-head-position-48-rank-{rank}.json")
+                if (receipt != dict(position=48, rank=rank, rows=rows, index=0,
+                                    changed=cell[native_arm]["differences_vs_reference"],
+                                    effective_sha256=cell["reference_sha256"], peer_rows_exact=True)
+                        or head["boundaries"]["head.local"]["sha256"] != cell[native_arm]["stock_sha256"]
+                        or head["boundaries"]["head.input"]["sha256"] != cell["input_sha256"]):
+                    raise ValueError("Position 48 head replay escaped its authenticated row or shard")
+                head_receipts[f"{rank}:{arm}"] = receipt
+        report["prefill_head_receipts"] = head_receipts
     if block10_before is not None:
         report["block10_receipts"] = block10_receipts
         report["changed_grouped_logit_positions"] = [
@@ -144,9 +168,9 @@ def assess_block6_position52(run, before, *, block10_before=None):
     return report
 
 
-def assess_mlp14_causal(run, original, block10_before, passive):
+def assess_mlp14_causal(run, original, block10_before, passive, *, prefill_head=False):
     """Grade the Block 14 shared correction against its passive operand witness."""
-    trace = assess_block6_position52(run, original, block10_before=block10_before)
+    trace = assess_block6_position52(run, original, block10_before=block10_before, prefill_head=prefill_head)
     stock = assess_block6_position52(passive, original, block10_before=block10_before)
     root, prior = [path / "observer/forced-mode" for path in (run, passive)]
     if trace["block10_receipts"] != stock["block10_receipts"]:
@@ -188,9 +212,9 @@ def assess_mlp14_causal(run, original, block10_before, passive):
     return trace
 
 
-def assess_hc19_causal(run, original, block10_before, mlp14_passive, hc19_passive):
+def assess_hc19_causal(run, original, block10_before, mlp14_passive, hc19_passive, *, prefill_head=False):
     """Grade both rank-local corrections and verify that injection stays exact."""
-    trace = assess_mlp14_causal(run, original, block10_before, mlp14_passive)
+    trace = assess_mlp14_causal(run, original, block10_before, mlp14_passive, prefill_head=prefill_head)
     previous = assess_mlp14_causal(hc19_passive, original, block10_before, mlp14_passive)
     if trace["block14_receipts"] != previous["block14_receipts"]:
         raise ValueError("Block 19 intervention changed the earlier Block 14 correction")

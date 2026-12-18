@@ -686,10 +686,12 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
                           and (root / "first-decode-panel-successor-state.json").is_file())
     if capture_gdn6_entry:
         state_entries[6] = None
-    capture_gdn10_entry = (state_scope is not None and state_scope[2] == 49
-                           and (root / "first-decode-panel-gdn10-recurrence.json").is_file())
-    if capture_gdn10_entry:
-        state_entries[10] = None
+    capture_gdn_entries = tuple(
+        layer for layer in (10, 20) if state_scope is not None and state_scope[2] == 49
+        and (root / f"first-decode-panel-gdn{layer}-recurrence.json").is_file()
+    )
+    for layer in capture_gdn_entries:
+        state_entries[layer] = None
     capture_gdn21_entry = (state_scope is not None and state_scope[2] == 49
                            and (root / "first-decode-panel-gdn21-gdn28.json").is_file())
     if capture_gdn21_entry:
@@ -747,12 +749,12 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             write_private(root / f"first-decode-panel-gdn6-state-position-49-rank-{rank}.json", dict(
                 rank=rank, position=49, history_sha256=history.sha256, state=layer6,
             ))
-        if capture_gdn10_entry:
-            layer10 = state_entries.pop(10)
-            if layer10 is None:
-                raise DiagnosticError("Focal Block 10 state read was not observed")
-            write_private(root / f"first-decode-panel-gdn10-state-position-49-rank-{rank}.json", dict(
-                rank=rank, position=49, history_sha256=history.sha256, state=layer10,
+        for layer in capture_gdn_entries:
+            entry = state_entries.pop(layer)
+            if entry is None:
+                raise DiagnosticError(f"Focal Block {layer} state read was not observed")
+            write_private(root / f"first-decode-panel-gdn{layer}-state-position-49-rank-{rank}.json", dict(
+                rank=rank, position=49, history_sha256=history.sha256, state=entry,
             ))
         if capture_gdn21_entry:
             layer21 = state_entries.pop(21)
@@ -1384,6 +1386,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
     else:
         marker = {
             (10, 52): "first-decode-panel-gdn10-recurrence.json",
+            (20, 52): "first-decode-panel-gdn20-recurrence.json",
             (17, 51): "first-decode-panel-successor-outputs.json",
             (23, 50): "first-decode-panel-qsa23-gdn6-operands.json",
             (19, 51): "first-decode-panel-successor-operands.json",
@@ -1426,8 +1429,8 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
         return
     width, indices, _, _, scope, _ = _decode_panel
     layers = (2, 14)
-    if (root / "first-decode-panel-gdn10-recurrence.json").is_file():
-        layers += (10,)
+    layers += tuple(i for i in (10, 20) if i not in layers
+                    and (root / f"first-decode-panel-gdn{i}-recurrence.json").is_file())
     if (root / "first-decode-panel-residual-frontiers.json").is_file():
         layers += (17,)
     if (root / "first-decode-panel-moe5-gdn18.json").is_file():
@@ -1551,8 +1554,8 @@ def capture_panel_convolution(run, native, layer, inputs, state, weight, bias, a
         return run(native, layer, inputs, state, weight, bias, activation, **kwargs)
     scope = _decode_panel[4]
     layers = (2, 14, 6) if (root / "first-decode-panel-successor-operands.json").is_file() else (2, 14)
-    if (root / "first-decode-panel-gdn10-recurrence.json").is_file():
-        layers += (10,)
+    layers += tuple(i for i in (10, 20) if i not in layers
+                    and (root / f"first-decode-panel-gdn{i}-recurrence.json").is_file())
     if (root / "first-decode-panel-gdn21-gdn28.json").is_file():
         layers += (21,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
@@ -1607,7 +1610,7 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
     root = _qsa7_panel_root
     if root is None:
         return native(**kwargs)
-    block = next((number for number in (6, 10, 21)
+    block = next((number for number in (6, 10, 20, 21)
                   if layer.prefix.endswith(f".layers.{number}.linear_attn")
                   and (root / f"first-decode-panel-gdn{number}-recurrence.json").is_file()), None)
     if block is None:
@@ -1665,6 +1668,8 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "wb") as stream:
         torch.save(frame, stream)
+    if block == 20:
+        return output, last
     target_position, target_rank, changed_arm = {
         6: (52, 0, "solo"),
         10: (52, 0, "solo"),
@@ -1739,7 +1744,7 @@ def observe_panel_gdn_state(layer, metadata, convolution, recurrent):
     if _decode_panel is None or _decode_panel[4] is None:
         return
     entries = _decode_panel[5]
-    selected = (0, 2, *(index for index in (6, 10, 14, 21) if index in entries))
+    selected = (0, 2, *(index for index in (6, 10, 14, 20, 21) if index in entries))
     layer_index = next((index for index in selected
                         if layer.prefix.endswith(f".layers.{index}.linear_attn")), None)
     if layer_index is None:
