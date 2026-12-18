@@ -106,14 +106,15 @@ def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock, *, block
                 14: {0: (slice(0, 4096), slice(4096, None)),
                      1: (slice(4096, None), slice(0, 4096))}}
     sections[18] = {0: sections[2][0], 1: sections[2][0]}
-    if kind == "out" and (block != 18 or rank != 1):
-        return stock
-    if rank not in sections[block]:
-        return stock
-    selected, untouched = sections[block][rank]
-    width = 2048 if kind == "out" else 6144
     if kind == "out":
+        if (block, rank) not in {(18, 1), (19, 0)}:
+            return stock
         selected, untouched = slice(None), slice(0, 0)
+    else:
+        if rank not in sections[block]:
+            return stock
+        selected, untouched = sections[block][rank]
+    width = 2048 if kind == "out" else 6144
     stem = f"next-wire-gdn{block}-causal" + ("-out" if kind == "out" else "")
     guard_stem = stem if block == 2 else f"{stem}-rank-{rank}"
     raw = (root / f"{guard_stem}.config").read_bytes()
