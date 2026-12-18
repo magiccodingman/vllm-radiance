@@ -2899,3 +2899,32 @@ isolated exact candidate, with no throughput, capacity or serving
 qualification inferred from the operator measurements.
 
 [Prepared exact head and graph relocation receipt](../../benchmarks/results/20261208-ie-026/a12-first-decode-head-prepared.json)
+
+## R-P74 · CPU placement under a fixed TP2 serving quota
+
+[Resident crossover](../../benchmarks/results/20261218-ie027/placement.json)
+at `d5a899b50adabbc6d86ee0d6211aefe999512417`, image ad72d5ba9606,
+Qwen4 AMD MXFP4, disk BF16 Engram, FP8 KV, FP8 DFlash2 width three.
+At 2048+128 on dual R9700, allowing four distinct physical cores on
+the Ryzen 9600X under the same four-CPU quota improved C1 median decode
+from 110.90 to 117.22 and 119.50 TPS, returning to 105.89 after restoring
+all logical CPUs. C2 aggregate moved from 110.12 to 133.07 and 136.08,
+then 113.15 TPS. C1 throttled periods fell from 16 to 2–3 and acceptance
+held at 96/99. This compares placements within one experimental launch.
+It did not establish correctness under restricted placement or memory
+savings. Reproduce the [four phases](../numerical-assurance/IE027_SERVING.md#cpu-placement-crossover)
+after checking sibling topology. Retain as a scheduling option for
+independent evaluation on an otherwise qualified profile.
+
+## R-P75 · FP8 versus BF16 draft on the experimental four-row profile
+
+[Order and timing comparison](../../benchmarks/results/20261218-ie027/order.json)
+at `45eaf5febfc60cb43d68265ddba405ecef1a6d0a`, [four-row dispatch](../numerical-assurance/IE027_SERVING.md#four-row-rdna4-dispatch-experiment)
+at `25496d07be51ea40dfb09b5bd1a25004439b63ca`, image 16c00b7ded72.
+On dual R9700 at 2048+128, C2 median aggregate was 133.41 TPS with
+FP8 versus 100.83 with the same draft in BF16. Separate launches
+confound timing. Both preserved the focal C# continuation and failed
+scheduler peer parity. No stock speedup or memory reduction established.
+For reproduction remove only the draft quantization key from the
+32K experimental profile and follow the [ordered panel](../numerical-assurance/IE027_SERVING.md#peer-and-draft-isolation).
+Keep FP8 as the research candidate. Neither route is release qualified.
