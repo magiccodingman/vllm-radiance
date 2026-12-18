@@ -195,3 +195,14 @@ the final mixer at position 49 before changing projection arithmetic.
 
 - [Independent mixed reference](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-reference.json)
 - [Live grouped receipt](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-live.json)
+
+The first upstream trace on the transaction-retry fixture captured a different
+position-49 wave from the certified mixed reference. The stock control had
+eight sampled rows. The trace had five sampled rows and a 62-token model
+forward, with the focal decode overlapping the peer's prefill. Layer 0 was
+already unequal on this different schedule, so the result cannot localize the
+certified eight-row witness. A separate observer defect raised on a peer-only
+tail after the focal request finished. The experimental endpoint restored
+successfully. The observer now leaves peer-only waves untouched, and the
+grader requires both stock brackets and the certified placement before
+attributing a boundary difference.
