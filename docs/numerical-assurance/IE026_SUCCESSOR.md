@@ -5696,3 +5696,13 @@ through convolution and recurrence. Both arms restored streaming and
 released the lease.
 
 [Native Block 18 paired receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn18-paired.json)
+
+The Block 18 checkpoint-backed QKV replay certified the effective row
+on both ranks. The consumed state, core inputs, and post-convolution
+and recurrent outputs now match. The first unequal decoder exit is
+still Block 18, and the focal raw logits still differ. The remaining
+Block 18 discrepancy is downstream of the captured recurrent output
+or enters through an operand outside that capture. Both arms restored
+streaming and released the lease.
+
+[Certified Block 18 replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn18-causal.json)
