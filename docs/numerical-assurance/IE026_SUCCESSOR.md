@@ -5835,3 +5835,13 @@ still emits the same token with unequal raw logits. Both arms
 restored streaming and released the lease.
 
 [Certified Block 29 output replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn29-out-causal.json)
+
+The matched Block 37 trace reproduced the certified Block 29 verifier
+and wire controls. Packed QKV differs on both ranks, while packed Z
+and BA agree. Rank 1 also differs after convolution and at the core
+output. The reduced attention result agrees on the focal row. A
+checkpoint-backed QKV replay is needed to test whether the projection
+differences affect this decoder exit. Both arms restored streaming
+and released the lease.
+
+[Paired Block 37 trace receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn37-paired.json)
