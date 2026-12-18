@@ -7,7 +7,7 @@ from pathlib import Path
 from assess_first_decode_boundaries import read
 
 
-def grade(run, solo_control, mixed_control):
+def grade(run, solo_control, mixed_control, previous=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Trace did not close and restore its endpoint")
     stream = read(run / "restored-stream.json")
@@ -28,7 +28,10 @@ def grade(run, solo_control, mixed_control):
     geometry = mixed_control["paired_geometry"]
     decoder = ["embedding", *(f"exit.{layer:02d}" for layer in range(40)),
                "final.multistream", "final.sample"]
-    if (root / "first-decode-block3-enabled").is_file():
+    block3 = (root / "first-decode-block3-enabled").is_file()
+    if block3 != (previous is not None):
+        raise ValueError("Block 3 tracing requires its frozen first-decode receipt")
+    if block3:
         from qwen_r9700_lab.qwen4_forced_worker import BLOCK3_DECODE_SITES
 
         index = decoder.index("exit.03")
@@ -50,6 +53,10 @@ def grade(run, solo_control, mixed_control):
                 ) or set(trace["boundaries"]) != set(sites):
                     raise ValueError(f"{placement} rank {rank} trace lost shape, identity or coverage")
                 boundaries.update(trace["boundaries"])
+            if previous is not None:
+                frozen = previous["rank_results"][str(rank)]["captures"][placement]
+                if any(boundaries.get(site) != record for site, record in frozen.items()):
+                    raise ValueError(f"{placement} rank {rank} changed a frozen first-decode boundary")
             captures[placement] = boundaries
         witness = mixed_control["ranks"][str(rank)]
         grouped = captures["grouped"]
@@ -68,5 +75,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("run", "solo_control", "mixed_control"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--previous", type=Path)
     args = parser.parse_args()
-    print(json.dumps(grade(args.run, read(args.solo_control), read(args.mixed_control)), indent=2))
+    previous = read(args.previous) if args.previous else None
+    print(json.dumps(grade(args.run, read(args.solo_control), read(args.mixed_control), previous), indent=2))
