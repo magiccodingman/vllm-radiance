@@ -5134,6 +5134,24 @@ elif sys.argv[3:4] == ["--apply-grouped-window-gdn38-output"] and len(sys.argv) 
                         )
                     observe_target_layer("gdn38.out_effective", output_parallel)
 """)
+elif sys.argv[3:4] == ["--trace-grouped-window-qsa39-successor"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or not baseline["stock_bracket_exact"]
+            or baseline["peer_full_logit_rows_exact"] != 16 or len(baseline["shared36_receipts"]) != 4
+            or any(sites[0] != "exit.39" for sites in baseline["score_window"]["51"]["different_boundaries"].values())):
+        raise ValueError("Block 39 successor capture requires the graded Block 36 replay")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    marker = new / "observer/forced-mode/first-decode-panel-qsa39-successor.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    anchor = '            capture_panel_qsa15_packed(hidden_states, self.qkv_proj.weight, qkv, layer=39)\n'
+    edit("target/qsa.py", anchor, anchor + """            capture_panel_qsa15_packed(hidden_states, self.qkv_proj.weight, qkv, layer=39, successor=True)
+""")
+    anchor = '                        capture_panel_frontier_output(39, input_parallel, self.weight, output_parallel, position=50)\n'
+    edit("target/linear.py", anchor, anchor + """                        capture_panel_frontier_output(39, input_parallel, self.weight, output_parallel, position=51)
+""")
 elif sys.argv[3:4] == ["--trace-grouped-window-qsa31-successor"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     baseline = json.loads(grade.read_bytes())

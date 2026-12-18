@@ -1942,6 +1942,15 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or sites["mlp36.shared_gate_up_effective"]["sha256"] != reference):
                     raise ValueError("Block 36 shared replay escaped its certified coordinate")
                 shared36_receipts[f"{rank}:{arm}"] = receipt
+    qsa39_successor = root / "first-decode-panel-qsa39-successor.json"
+    if qsa39_successor.is_file():
+        if len(shared36_receipts) != 4 or focal_hashes != read(qsa39_successor):
+            raise ValueError("Block 39 successor capture changed the verified Block 36 replay")
+        window[51]["different_qsa39_successor_boundaries"] = {
+            rank: [site for site in grouped_qsa_sites(39)
+                   if panel["solo"][51][rank][site] != panel["grouped"][51][rank][site]]
+            for rank in ("0", "1")
+        }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1970,7 +1979,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 qsa31_successor_frozen=qsa31_successor.is_file() and not qsa31_successor_causal.is_file(),
                 qsa31_successor_receipts=qsa31_successor_receipts, block36_successor_frozen=block36_successor.is_file() and not gdn36_successor.is_file(),
                 gdn36_successor_receipts=gdn36_successor_receipts, moe36_operators_frozen=moe36_operators.is_file() and not shared36_causal.is_file(),
-                shared36_receipts=shared36_receipts,
+                shared36_receipts=shared36_receipts, qsa39_successor_frozen=qsa39_successor.is_file(),
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

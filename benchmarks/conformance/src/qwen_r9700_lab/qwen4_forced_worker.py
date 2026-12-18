@@ -1287,9 +1287,9 @@ def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15, successor=Fa
         39: (50, "first-decode-panel-block39-operators.json"),
     }[layer]
     if successor:
-        if layer != 31:
-            raise DiagnosticError("Successor QSA capture is scoped to Block 31")
-        position, marker = 51, "first-decode-panel-qsa31-successor.json"
+        if layer not in (31, 39):
+            raise DiagnosticError("Successor QSA capture is scoped to Blocks 31 and 39")
+        position, marker = 51, f"first-decode-panel-qsa{layer}-successor.json"
     root = _qsa7_panel_root
     if root is None or not (root / marker).is_file():
         return
@@ -1347,6 +1347,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
             (30, 50): "first-decode-panel-gdn30-operators.json",
             (31, 50): "first-decode-panel-qsa31-operators.json",
             (31, 51): "first-decode-panel-qsa31-successor.json",
+            (39, 51): "first-decode-panel-qsa39-successor.json",
             (35, 50): "first-decode-panel-qsa35-operators.json",
             (39, 50): "first-decode-panel-block39-operators.json",
             (38, 50): "first-decode-panel-block38-residual.json",

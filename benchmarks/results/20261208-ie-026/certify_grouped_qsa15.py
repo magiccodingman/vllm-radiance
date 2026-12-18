@@ -671,7 +671,8 @@ if __name__ == "__main__":
     for layer in (31, 35, 39):
         fixture.add_argument(f"--qsa{layer}-window", dest="qsa_window", action="store_const", const=layer)
     fixture.add_argument("--qsa31-output-after-packed", action="store_true")
-    fixture.add_argument("--qsa31-successor", action="store_true")
+    for layer in (31, 39):
+        fixture.add_argument(f"--qsa{layer}-successor", dest="qsa_successor", action="store_const", const=layer)
     fixture.add_argument("--qsa31-successor-output", action="store_true")
     fixture.add_argument("--qsa7-window", action="store_true")
     fixture.add_argument("--post-packed", action="store_true")
@@ -708,14 +709,16 @@ if __name__ == "__main__":
     elif args.qsa31_successor_output:
         result = certify_post_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir,
                                      qsa31_successor_output=True)
-    elif args.qsa31_successor:
-        if (trace["run"] != args.run.name or not trace["qsa31_successor_frozen"]
+    elif args.qsa_successor:
+        layer = args.qsa_successor
+        preceding_gate, count = {31: ("gdn28_successor_receipts", 2), 39: ("shared36_receipts", 4)}[layer]
+        if (trace["run"] != args.run.name or not trace[f"qsa{layer}_successor_frozen"]
                 or not trace["restored_stream"]["done"] or not trace["stock_bracket_exact"]
-                or trace["peer_full_logit_rows_exact"] != 16 or len(trace["gdn28_successor_receipts"]) != 2):
-            raise ValueError("Block 31 successor certificate requires the graded passive capture")
+                or trace["peer_full_logit_rows_exact"] != 16 or len(trace[preceding_gate]) != count):
+            raise ValueError(f"Block {layer} successor certificate requires the graded passive capture")
         result = dict(run=args.run.name, position=51, packed=certify_combined_qsa15(
             args.run / "observer/forced-mode", args.checkpoint,
-            payload_dir=args.payload_dir, layer=31, position=51,
+            payload_dir=args.payload_dir, layer=layer, position=51,
         ))
     elif args.gdn38_output:
         result = certify_post_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir,
