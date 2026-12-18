@@ -179,6 +179,12 @@ BLOCK3_DECODE_SITES = (
     "layer3.mlp_input", "layer3.mlp_result",
 )
 
+BLOCK4_DECODE_SITES = (
+    "layer4.attention_input", "gdn4.qkvz_raw", "gdn4.qkvz_replayed",
+    "gdn4.qkv", "gdn4.a", "gdn4.b", "gdn4.conv", "gdn4.recurrent", "gdn4.z",
+    "gdn4.normalized", "layer4.attention_result", "layer4.mlp_input", "layer4.mlp_result",
+)
+
 _first_decode = None
 
 
@@ -238,7 +244,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
     capture_qkv = block3 and (root / "first-decode-qkv-enabled").is_file()
     qkv = {} if capture_qkv else None
     causal = block3 and (root / "first-decode-qkv-causal").is_file()
-    _first_decode = (index, physical_rows, frames, weights, block3, qkv, root if causal else None)
+    block4 = causal and (root / "first-decode-block4-enabled").is_file()
+    _first_decode = (index, physical_rows, frames, weights, block3, qkv, root if causal else None, block4)
     try:
         yield
     finally:
@@ -251,6 +258,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
             expected.update(("final.multistream", "final.sample"))
         if block3:
             expected.update(BLOCK3_DECODE_SITES)
+        if block4:
+            expected.update(BLOCK4_DECODE_SITES)
     filename = "first-decode-head" if phase == "head" else "first-decode"
     if frames.keys() != expected:
         raise DiagnosticError("first-decode trace did not cover the authenticated decoder")
@@ -285,11 +294,12 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
     ))
 
 
-def observe_first_decode(site, tensor):
+def observe_first_decode(site, tensor, *, allow_nonmatrix=False):
     if _first_decode is None:
         return
-    index, total, frames, _, _, _, _ = _first_decode
-    if site in frames or tensor is None or tensor.ndim != 2 or tensor.shape[0] != total:
+    index, total, frames, *_ = _first_decode
+    if (site in frames or tensor is None or tensor.ndim < 2
+            or (not allow_nonmatrix and tensor.ndim != 2) or tensor.shape[0] != total):
         raise DiagnosticError("first-decode trace boundary lost physical row identity")
     frames[site] = tensor[index].detach().contiguous().clone()
 
@@ -299,13 +309,18 @@ def observe_first_decode_block3(site, tensor):
         observe_first_decode(site, tensor)
 
 
+def observe_first_decode_block4(site, tensor):
+    if _first_decode is not None and _first_decode[7] and site in BLOCK4_DECODE_SITES:
+        observe_first_decode(site, tensor, allow_nonmatrix=True)
+
+
 def capture_first_decode_qkv(inputs, weight, output):
     if _first_decode is None or _first_decode[5] is None:
         return
     import hashlib
     import torch
 
-    index, total, _, _, _, capture, _ = _first_decode
+    index, total, _, _, _, capture, *_ = _first_decode
     if (capture or inputs.shape != (total, 2048) or output.shape != (total, 4608)
             or weight.shape != (4608, 2048)
             or any(t.dtype != torch.bfloat16 or t.device != inputs.device
@@ -332,7 +347,7 @@ def intervene_first_decode_qkv(inputs, weight, stock):
     rank = dist.get_rank()
     if rank != 0:
         return stock
-    index, total, _, _, _, _, root = _first_decode
+    index, total, _, _, _, _, root, _ = _first_decode
     placement = {4: "solo", 8: "grouped"}.get(total)
     if (placement is None or index != 0 or inputs.shape != (total, 2048)
             or stock.shape != (total, 4608) or weight.shape != (4608, 2048)
