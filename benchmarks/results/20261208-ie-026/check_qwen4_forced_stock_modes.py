@@ -57,7 +57,7 @@ def install_worker_plan(source, evidence, request_id):
                     "--", str(source), str(worker_plan)], check=True)
 
 
-def capture_peer_bracket(mode, history, focal_plan, peer_plan, evidence, *, capture_mixed=False):
+def capture_peer_bracket(mode, history, focal_plan, peer_plan, evidence, *, capture_mixed=False, trace_pair=False):
     stored = private_json(peer_plan)
     authenticate(stored)
     peer = ForcedHistory(tuple(stored["prefix"]), tuple(stored["suffix"]))
@@ -95,6 +95,39 @@ def capture_peer_bracket(mode, history, focal_plan, peer_plan, evidence, *, capt
             for request_id, plan in plans.items()
         }
 
+    if trace_pair:
+        trace_marker = evidence / "first-decode-enabled"
+        (evidence / "first-decode-history").write_text(history.sha256 + "\n")
+        (evidence / "first-decode-head-enabled").touch(exist_ok=False)
+        trace_marker.touch(exist_ok=False)
+        try:
+            tokens = complete(list(history.prefix), request_id=REQUEST_ID)
+            if tokens != list(history.suffix[:LENGTH]):
+                raise ValueError("Solo trace did not preserve the sealed history")
+            await_drained_scores(raw)
+            solo = assess_capture(mode, history, evidence)
+            raw.rename(evidence / "raw-solo.jsonl")
+            # Worker-owned receipts are atomically renamed by the directory owner.
+            for file in evidence.glob("first-decode*-rank-*.json"):
+                file.rename(file.with_name("solo-" + file.name))
+        finally:
+            trace_marker.unlink()
+        before = pair()
+        raw.rename(evidence / "raw-stock-before.jsonl")
+        trace_marker.touch(exist_ok=False)
+        try:
+            traced = pair()
+        finally:
+            trace_marker.unlink()
+        raw.rename(evidence / "raw-traced.jsonl")
+        after = pair()
+        raw.rename(evidence / "raw-stock-after.jsonl")
+        if not before == traced == after:
+            raise ValueError("Passive paired trace changed measured stock logits or geometry")
+        write_private(evidence / "peer-bracket.json", dict(before=before, prepared=traced, after=after))
+        write_private(evidence / "solo-trace-score.json", solo)
+        return traced[focal_id]
+
     before = pair()
     raw.rename(evidence / "raw-stock-before.jsonl")
     marker = evidence / "prepared-head-enabled"
@@ -122,7 +155,7 @@ def capture_peer_bracket(mode, history, focal_plan, peer_plan, evidence, *, capt
 
 
 def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, capture_operands=False,
-        score_window=False, prepared_head=False, prepared_bracket=False, seed_task=None, peer_plan=None, capture_mixed=False):
+        score_window=False, prepared_head=False, prepared_bracket=False, seed_task=None, peer_plan=None, capture_mixed=False, trace_pair=False):
     plan_path = shared / "5f83058d17d141d1.json"
     if seed_task is not None and mode != "target-only":
         raise ValueError("Only the target-only control may seed a new held-out history")
@@ -153,7 +186,7 @@ def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, c
         (evidence / "score-window-enabled").touch(exist_ok=False)
 
     if peer_plan is not None:
-        return capture_peer_bracket(mode, history, plan_path, peer_plan, evidence, capture_mixed=capture_mixed)
+        return capture_peer_bracket(mode, history, plan_path, peer_plan, evidence, capture_mixed=capture_mixed, trace_pair=trace_pair)
 
     def capture():
         started = time.perf_counter()
@@ -231,11 +264,13 @@ if __name__ == "__main__":
     parser.add_argument("--seed-task", choices=tuple(TASKS))
     parser.add_argument("--peer-plan", type=Path)
     parser.add_argument("--capture-mixed-operands", action="store_true")
+    parser.add_argument("--trace-pair", action="store_true")
     args = parser.parse_args()
     report = run(args.mode, args.shared, args.evidence,
                  trace_first_decode=args.trace_first_decode, trace_head=args.trace_first_decode_head,
                  capture_operands=args.trace_first_decode_operands, score_window=args.capture_score_window,
                  prepared_head=args.prepared_exact_head, prepared_bracket=args.prepared_exact_bracket,
-                 seed_task=args.seed_task, peer_plan=args.peer_plan, capture_mixed=args.capture_mixed_operands)
+                 seed_task=args.seed_task, peer_plan=args.peer_plan, capture_mixed=args.capture_mixed_operands,
+                 trace_pair=args.trace_pair)
     with args.output.open("x") as stream:
         json.dump(report, stream, indent=2)

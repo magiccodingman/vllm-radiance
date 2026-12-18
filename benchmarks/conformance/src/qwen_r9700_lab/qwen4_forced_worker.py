@@ -189,9 +189,16 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
         yield
         return
     rows, histories = forced
-    if len(rows.request_ids) != 1 or len(histories) != 1:
-        raise DiagnosticError("first-decode trace requires a single tagged owner")
-    request, start, end = next(iter(rows.spans()))
+    selector = root / "first-decode-history"
+    if selector.is_file():
+        digest = selector.read_text().strip()
+        spans = [(request, start, end) for request, start, end in rows.spans()
+                 if request in histories and histories[request].sha256 == digest]
+    else:
+        spans = list(rows.spans()) if len(histories) == 1 else []
+    if len(spans) != 1 or len(histories) != len(rows.request_ids):
+        raise DiagnosticError("first-decode trace requires one selected owner and all histories sealed")
+    request, start, end = spans[0]
     history = histories[request]
     selected = [i for i in range(start, end) if rows.positions[i] == len(history.prefix)]
     if not selected:
@@ -204,7 +211,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
     position = selected[0]
     history.decision(rows.positions[position], rows.consumed[position], max(history.suffix) + 1)
     index = position if phase == "head" else int(batch.logits_indices[position])
-    if not 0 <= index < batch.num_tokens:
+    physical_rows = len(rows.positions) if phase == "head" else batch.num_tokens
+    if not 0 <= index < physical_rows:
         raise DiagnosticError("first-decode trace row is outside the physical geometry")
 
     import hashlib
@@ -215,7 +223,7 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
         raise DiagnosticError("first-decode trace requires two ranks")
     frames = {}
     weights = {} if phase == "head" and (root / "first-decode-operands-enabled").is_file() else None
-    _first_decode = (index, batch.num_tokens, frames, weights)
+    _first_decode = (index, physical_rows, frames, weights)
     try:
         yield
     finally:
@@ -243,7 +251,7 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
                             weight_sha256=weights["sha256"]), out)
     write_private(root / f"{filename}-rank-{rank}.json", dict(
         history_sha256=history.sha256, rank=rank, position=rows.positions[position],
-        native_rows=batch.num_tokens, index=index, boundaries={
+        native_rows=physical_rows, index=index, boundaries={
             site: dict(dtype=str(value.dtype), shape=list(value.shape),
                        sha256=hashlib.sha256(value.cpu().view(torch.uint8).numpy()).hexdigest())
             for site, value in frames.items()

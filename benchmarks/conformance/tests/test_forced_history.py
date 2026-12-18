@@ -162,6 +162,28 @@ def test_first_decode_trace_rejects_untrusted_rows(
             pytest.fail("invalid focal row reached the model")
 
 
+def test_first_decode_trace_selects_the_sealed_focal_owner(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from qwen_r9700_lab import qwen4_forced_worker as worker
+
+    focal = ForcedHistory((2, 3), (4, 5, 6))
+    peer = ForcedHistory((7, 8), (9, 10, 11))
+    rows = worker.NativeRows(("peer", "focal"), (0, 1, 2), (2, 2), (9, 4))
+    batch = SimpleNamespace(num_tokens=2, num_tokens_after_padding=2, logits_indices=(0, 2))
+    monkeypatch.setattr(worker, "diagnostic_batch", lambda *_: (rows, {"focal": focal, "peer": peer}))
+    (tmp_path / "first-decode-enabled").touch()
+    selector = tmp_path / "first-decode-history"
+    selector.write_text(focal.sha256)
+    with pytest.raises(DiagnosticError, match="outside the physical geometry"):
+        with worker.first_decode_trace(batch, "NONE", tmp_path, tmp_path):
+            pytest.fail("The trace selected the peer row")
+    selector.write_text("0" * 64)
+    with pytest.raises(DiagnosticError, match="one selected owner"):
+        with worker.first_decode_trace(batch, "NONE", tmp_path, tmp_path):
+            pytest.fail("The trace accepted an unknown history")
+
+
 def test_prepared_head_is_inactive_for_ordinary_requests(tmp_path, monkeypatch):
     from qwen_r9700_lab import qwen4_prepared_vocabulary as prepared
 
