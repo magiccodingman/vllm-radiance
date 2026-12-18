@@ -5049,6 +5049,48 @@ elif sys.argv[3:4] == ["--trace-grouped-window-hc35-operators"] and len(sys.argv
         if trace_hc10:
 """)
 
+elif sys.argv[3:4] == ["--apply-grouped-window-gdn38-output"] and len(sys.argv) == 7:
+    worker, reference, grade = map(Path, sys.argv[4:7])
+    report = json.loads((reference / "certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    projection, = report["results"]
+    if (report["run"] != old.name or baseline["run"] != old.name
+            or (projection["layer"], projection["position"]) != (38, 50)
+            or not all(projection["reduced_equals_rounded_stock_sum"].values())
+            or not baseline["block38_residual_frozen"] or not baseline["stock_bracket_exact"]
+            or baseline["peer_full_logit_rows_exact"] != 16 or set(projection["ranks"]) != {"0", "1"}):
+        raise ValueError("Block 38 output replay requires the graded projection and reduction evidence")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    staged = {"gdn38-output-causal-baseline.json": json.dumps(baseline["focal_logit_sha256"]).encode()}
+    for rank, coordinate in ((0, 2036), (1, 1255)):
+        cell = projection["ranks"][str(rank)]
+        payload = cell["payload"]
+        name = f"post-packed-out-layer-38-position-50-rank-{rank}.bf16"
+        if (not cell["input_exact"] or cell["reference_different_words"] or payload["name"] != name
+                or cell["stock_vs_reference_indices"] != {"solo": [], "grouped": [coordinate]}):
+            raise ValueError("Block 38 output certificate changed the authorized coordinate")
+        raw = (reference / name).read_bytes()
+        if len(raw) != 4096 or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]:
+            raise ValueError("Block 38 output reference is corrupt")
+        staged[name] = raw
+        marker = f"gdn38-out-r{rank}-causal"
+        staged[f"{marker}-certificate.json"] = json.dumps(cell).encode()
+        staged[f"first-decode-panel-{marker}"] = b""
+    for name, data in staged.items():
+        item = new / "observer/forced-mode" / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = '                    capture_panel_frontier_output(38, input_parallel, self.weight, output_parallel, position=50)\n'
+    edit("target/linear.py", anchor, anchor + """                    from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+
+                    for scope in ("gdn38-out-r0", "gdn38-out-r1"):
+                        output_parallel = intervene_panel_gdn2_producer(
+                            input_parallel, self.weight, output_parallel, layer=scope,
+                        )
+                    observe_target_layer("gdn38.out_effective", output_parallel)
+""")
 elif sys.argv[3:4] == ["--trace-grouped-window-block38-residual"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     baseline = json.loads(grade.read_bytes())

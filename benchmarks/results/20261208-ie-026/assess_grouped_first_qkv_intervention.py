@@ -861,6 +861,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += TAIL_RESIDUAL_GROUPED_SITES
                         if (root / "first-decode-panel-block38-residual.json").is_file():
                             expected_sites += BLOCK38_RESIDUAL_SITES
+                        if (root / "gdn38-output-causal-baseline.json").is_file():
+                            expected_sites += ("gdn38.out_effective",)
                         if (root / "qsa31-packed-causal-baseline.json").is_file():
                             expected_sites += ("qsa31.effective_qkv_causal",)
                         if (root / "shared30-gate-up-causal-baseline.json").is_file():
@@ -1679,9 +1681,10 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or sites["layer35.mlp_hc_down_effective"]["sha256"] != reference):
                     raise ValueError("Block 35 packed replay escaped the authenticated low-rank word")
                 hc35_receipts[f"{rank}:{arm}"] = receipt
+    gdn38_causal = root / "gdn38-output-causal-baseline.json"
     block39_grouped = root / "first-decode-panel-block39-operators.json"
     if block39_grouped.is_file():
-        if len(hc35_receipts) != 4 or focal_hashes != read(block39_grouped):
+        if len(hc35_receipts) != 4 or (not gdn38_causal.is_file() and focal_hashes != read(block39_grouped)):
             raise ValueError("Block 39 observation changed the verified Block 35 replay")
         window[50]["different_block39_operator_boundaries"] = {
             rank: [site for site in grouped_block39_sites()
@@ -1690,7 +1693,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         }
     hc39_attention = root / "first-decode-panel-attn-hc39-operators.json"
     if hc39_attention.is_file():
-        if not block39_grouped.is_file() or focal_hashes != read(hc39_attention):
+        if not block39_grouped.is_file() or (not gdn38_causal.is_file() and focal_hashes != read(hc39_attention)):
             raise ValueError("Block 39 attention HyperConnection observer changed the verified tail trace")
         window[50]["different_attn_hc39_operator_boundaries"] = {
             rank: [site for site in ATTN_HC39_GROUPED_SITES
@@ -1699,7 +1702,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         }
     tail_residual = root / "first-decode-panel-tail-residual.json"
     if tail_residual.is_file():
-        if not hc39_attention.is_file() or focal_hashes != read(tail_residual):
+        if not hc39_attention.is_file() or (not gdn38_causal.is_file() and focal_hashes != read(tail_residual)):
             raise ValueError("Tail residual capture changed the verified Block 39 trace")
         window[50]["different_tail_residual_boundaries"] = {
             rank: [site for site in TAIL_RESIDUAL_GROUPED_SITES
@@ -1708,13 +1711,30 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         }
     block38_residual = root / "first-decode-panel-block38-residual.json"
     if block38_residual.is_file():
-        if not tail_residual.is_file() or focal_hashes != read(block38_residual):
+        if not tail_residual.is_file() or (not gdn38_causal.is_file() and focal_hashes != read(block38_residual)):
             raise ValueError("Block 38 observer changed the verified tail residual comparison")
         window[50]["different_block38_residual_boundaries"] = {
             rank: [site for site in BLOCK38_RESIDUAL_SITES
                    if panel["solo"][50][rank][site] != panel["grouped"][50][rank][site]]
             for rank in ("0", "1")
         }
+    gdn38_receipts = {}
+    if gdn38_causal.is_file():
+        if not block38_residual.is_file() or not frozen_logits(focal_hashes, read(gdn38_causal)):
+            raise ValueError("Block 38 output replay changed earlier frozen rows")
+        for rank in (0, 1):
+            marker = f"gdn38-out-r{rank}-causal"
+            cell = read(root / f"{marker}-certificate.json")
+            reference = cell["payload"]["reference_sha256"]
+            for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+                receipt = read(root / f"{prefix}first-decode-panel-{marker}-position-50-rank-{rank}.json")
+                sites = panel[arm][50][str(rank)]
+                if (receipt != dict(position=50, rank=rank, rows=width, index=1, unchanged_rows=True,
+                                    coordinates=cell["stock_vs_reference_indices"][arm], effective_sha256=reference)
+                        or sites["gdn38.out_local"]["sha256"] != cell["payload"]["stock_sha256"][arm]
+                        or sites["gdn38.out_effective"]["sha256"] != reference):
+                    raise ValueError("Block 38 output replay escaped the authenticated coordinate")
+                gdn38_receipts[f"{rank}:{arm}"] = receipt
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1736,7 +1756,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 shared30_receipts=shared30_receipts, qsa31_grouped_receipts=qsa31_grouped_receipts,
                 moe35_operators_frozen=moe35_operators.is_file(), hc35_packed_frozen=hc35_packed.is_file() and not hc35_causal.is_file(),
                 hc35_receipts=hc35_receipts, attn_hc39_frozen=hc39_attention.is_file(),
-                block38_residual_frozen=block38_residual.is_file(),
+                block38_residual_frozen=block38_residual.is_file() and not gdn38_causal.is_file(),
+                gdn38_receipts=gdn38_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

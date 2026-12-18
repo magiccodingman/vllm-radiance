@@ -594,6 +594,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += TAIL_RESIDUAL_GROUPED_SITES
         if (root / "first-decode-panel-block38-residual.json").is_file():
             sites += BLOCK38_RESIDUAL_SITES
+        if (root / "gdn38-output-causal-baseline.json").is_file():
+            sites += ("gdn38.out_effective",)
         if (root / "qsa31-packed-causal-baseline.json").is_file():
             sites += ("qsa31.effective_qkv_causal",)
         if (root / "shared30-gate-up-causal-baseline.json").is_file():
@@ -1105,6 +1107,8 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "gdn28-out": ("gdn28-out-causal", 1, 50),
         "gdn30-packed": ("gdn30-packed-causal", 0, 50),
         "gdn30-out": ("gdn30-out-causal", 1, 50),
+        "gdn38-out-r0": ("gdn38-out-r0-causal", 0, 50),
+        "gdn38-out-r1": ("gdn38-out-r1-causal", 1, 50),
         "gdn30-out-rank0": ("gdn30-out-rank0-causal", 0, 50),
         "hc35-packed-r0": ("hc35-packed-r0-causal", 0, 50),
         "hc35-packed-r1": ("hc35-packed-r1-causal", 1, 50),
