@@ -411,3 +411,35 @@ exactly. Target plain output was exact at 8192 but repeated the code
 with punctuation at 32512, failing that first-line gate. The first
 target vs DFlash2 plain token changes were at indices 0 and 9 respectively.
 Neither configuration passed the complete retrieval gate.
+
+### Four-row RDNA4 dispatch experiment
+
+Both controls reuse the extended context high-effort session configuration
+and the natural capture panel. The short greedy comparator is the current
+8K target run, so context and cache geometry differ. All measured speed
+waves were C1 2048+128, three after one warmup, separate process launches.
+
+* [Skinny disabled](../../benchmarks/results/20261218-ie027/skinny.json)
+  via VLLM_ROCM_USE_SKINNY_GEMM=0, ie027-skinny-GqZwIlne. Reject.
+  Peer repeat pairs passed 3/3, but focal solo vs grouped remained 0/9,
+  first changing at 36. Current short matches fell to 6/12. C1 median
+  124.62 TPS cannot justify this regression.
+* [Group four](../../benchmarks/results/20261218-ie027/group4.json),
+  ie027-group4-1RCSdrE2. Focal solo vs grouped improved to 9/9 and each
+  mode matched its current natural target 9/9. Current short 12/12,
+  historical 6/12. Peer repeat pairs remained 1/3, first change at 12,
+  with 0/9 against the natural target. C1 median 103.31 TPS. This single
+  screen does not qualify the new route or establish a C2 cost.
+
+Build in upstream/vllm-qwen4-engram with radiance-local:ie027-0d3133c
+resolving to the ad72d5ba digest above. Use docker build --network none
+--pull=false -f Dockerfile.ie027-group4 . and run test_group4.py with
+install_group4.py mounted alongside it in the image for CPU checks.
+Measured image sha256:16c00b7ded72fc8b52bbd1bdb2aa8e002c74df6a5632ad5001792634fea1aa83.
+Only this experimental image with RADIANCE_RDNA4_BF16_GROUP4=1 delegates
+eligible eight-row BF16 operations to two native four-row operations.
+The source pin, RDNA4 skinny eligibility, contiguous input, absent bias,
+output size and weight cap all apply. No request metadata or stored results
+are used. Two CPU tests passed. FULL graphs ran at four and eight rows,
+and the container flag was verified. Kernel counts and per-descriptor
+numerical fidelity have not been measured. Keep disabled by default.
