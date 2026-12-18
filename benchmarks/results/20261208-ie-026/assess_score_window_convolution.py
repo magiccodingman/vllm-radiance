@@ -311,7 +311,7 @@ def compare_gdn_waves(run, trace, *, layer, positions):
     return result
 
 
-def replay_panel_recurrence(root, rank, frames, canonical_conv, *, layer=6, payload_dir=None):
+def replay_panel_recurrence(root, rank, frames, canonical_conv, *, layer=6, payload_dir=None, slot_sensitivity=False):
     """Reproduce the native recurrence before substituting the matched convolution wave."""
     from vllm.third_party.flash_linear_attention.ops import fused_sigmoid_gating_delta_rule_update
 
@@ -319,6 +319,7 @@ def replay_panel_recurrence(root, rank, frames, canonical_conv, *, layer=6, payl
         return left.shape == right.shape and left.dtype == right.dtype and digest(left) == digest(right)
 
     captures = {}
+    slot_checks = {}
     results = {}
     for arm, prefix in (("solo", "solo-"), ("grouped", "")):
         path = root / f"{prefix}first-decode-panel-gdn{layer}-recurrence-position-49-rank-{rank}.pt"
@@ -375,7 +376,7 @@ def replay_panel_recurrence(root, rank, frames, canonical_conv, *, layer=6, payl
                 out.copy_(value)
             return out
 
-        def replay(overrides):
+        def replay(overrides, zero_logical_slot=None):
             inner_shape, inner_strides = packet["initial"].shape[1:], packet["state_stride"][1:]
             slot_span = 1 + sum((length - 1) * step for length, step in zip(inner_shape, inner_strides, strict=True))
             if any(step <= 0 for step in inner_strides) or packet["state_stride"][0] < slot_span:
@@ -385,6 +386,13 @@ def replay_panel_recurrence(root, rank, frames, canonical_conv, *, layer=6, payl
             state[0].zero_()
             state[1:].copy_(packet["initial"])
             compact = {slot: index + 1 for index, slot in enumerate(physical)}
+            if zero_logical_slot is not None:
+                owner, offset = divmod(zero_logical_slot, 4)
+                physical_slot = packet["indices"][owner][offset]
+                slot = state[compact[physical_slot]]
+                if not torch.count_nonzero(slot):
+                    raise ValueError("Block 32 slot perturbation must change the operand")
+                slot.zero_()
             idx = torch.tensor([[compact[slot] for slot in row] for row in packet["indices"]],
                                dtype=torch.int32, device="cuda")
             args = {name: copy_strided(overrides.get(name, value), packet["strides"][name])
@@ -411,6 +419,26 @@ def replay_panel_recurrence(root, rank, frames, canonical_conv, *, layer=6, payl
         if peer_slots and (not exact(corrected[:, 4:], output[:, 4:])
                            or not exact(state[peer_slots], written[peer_slots])):
             raise ValueError(f"Block {layer} recurrence replay changed unrelated peer outputs or state")
+        if slot_sensitivity and arm == "grouped":
+            if packet["counts"] != [1, 1]:
+                raise ValueError("Block 32 slot comparison requires the exact one-accepted-token schedule")
+            for name, changes, control_out, control_writes in (
+                    ("stock", {}, output, written), ("corrected_k", replacement, corrected, state)):
+                dirty_out, dirty_writes = replay(changes, zero_logical_slot=7)
+                read_out, read_writes = replay(changes, zero_logical_slot=4)
+                observation = {
+                    "unread_slot": 7, "native_read_slot_positive_control": 4,
+                    "unread_all_output_exact": exact(dirty_out, control_out),
+                    "unread_all_written_slots_exact": exact(dirty_writes, control_writes),
+                    "positive_peer_output_changes": mismatch(read_out[:, 4:], control_out[:, 4:]),
+                    "positive_focal_output_exact": exact(read_out[:, :4], control_out[:, :4]),
+                    "positive_state_write_changed": not exact(read_writes, control_writes),
+                }
+                if not (observation["unread_all_output_exact"] and observation["unread_all_written_slots_exact"]
+                        and observation["positive_peer_output_changes"]
+                        and observation["positive_focal_output_exact"] and observation["positive_state_write_changed"]):
+                    raise ValueError(f"Block 32 slot sensitivity contradicted the hypothesis: {observation}")
+                slot_checks[name] = observation
         captures[arm] = output[0, :4]
         results[arm] = (corrected[0, :4], state[[physical.index(slot) for slot in packet["indices"][0]]])
     receipt = dict(
@@ -420,6 +448,8 @@ def replay_panel_recurrence(root, rank, frames, canonical_conv, *, layer=6, payl
         corrected_state_different_words=int((results["solo"][1].view(torch.int32)
                                              != results["grouped"][1].view(torch.int32)).sum()),
     )
+    if slot_checks:
+        receipt["slot_sensitivity"] = slot_checks
     if layer == 10:
         receipt["position52_different_stock_words"] = {
             arm: mismatch(captures[arm][3], results[arm][0][3]) for arm in captures
@@ -1019,8 +1049,10 @@ def replay_block21_history_factors(run, trace, checkpoint):
 
 
 
-def replay_single_recurrent_operand_factor(run, trace, checkpoint, *, layer):
+def replay_single_recurrent_operand_factor(run, trace, checkpoint, *, layer, slot_sensitivity=False):
     """Test one isolated convolution output word in the reproduced native recurrence."""
+    if slot_sensitivity and layer != 32:
+        raise ValueError("This slot sensitivity diagnostic requires the authenticated Block 32 witness")
     rank = 1
     operand, coordinate = {32: ("k", 18), 36: ("q", 755)}[layer]
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
@@ -1045,12 +1077,16 @@ def replay_single_recurrent_operand_factor(run, trace, checkpoint, *, layer):
     packed_coordinate = coordinate + (query_width if operand == "k" else 0)
     if changes != [[], [], [], [packed_coordinate]]:
         raise ValueError(f"Block {layer} convolution output changed outside the isolated {operand} coordinate")
-    negative = replay_panel_recurrence(root, rank, frames, {"solo": solo, "grouped": grouped}, layer=layer)
+    negative = replay_panel_recurrence(
+        root, rank, frames, {"solo": solo, "grouped": grouped}, layer=layer, slot_sensitivity=slot_sensitivity,
+    )
     if negative["stock_different_words"] != negative["corrected_different_words"]:
         raise ValueError(f"Block {layer} native no-op replay failed")
     replacement = grouped.clone()
     replacement[3, packed_coordinate] = solo[3, packed_coordinate]
-    corrected = replay_panel_recurrence(root, rank, frames, {"solo": solo, "grouped": replacement}, layer=layer)
+    corrected = replay_panel_recurrence(
+        root, rank, frames, {"solo": solo, "grouped": replacement}, layer=layer, slot_sensitivity=slot_sensitivity,
+    )
     return dict(run=run.name, layer=layer, rank=rank, position=52, packed_coordinate=packed_coordinate,
                 operand=operand, **{f"{operand}_coordinate": coordinate},
                 controls={"unchanged": negative, f"matched_{operand}": corrected})
@@ -1123,6 +1159,7 @@ if __name__ == "__main__":
     mode.add_argument("--packed", action="store_true")
     mode.add_argument("--block21-history-factors", action="store_true")
     mode.add_argument("--block32-history-factor", action="store_true")
+    mode.add_argument("--block32-slot-sensitivity", action="store_true")
     mode.add_argument("--block36-history-factor", action="store_true")
     mode.add_argument("--bind-block21-successor", nargs=2, type=Path, metavar=("NATIVE_RUN", "NATIVE_PROOF"))
     mode.add_argument("--bind-block6-position52", nargs=2, type=Path, metavar=("NATIVE_RUN", "NATIVE_PROOF"))
@@ -1136,9 +1173,10 @@ if __name__ == "__main__":
     trace = json.loads(args.trace.read_text())
     if args.block21_history_factors:
         result = replay_block21_history_factors(args.run, trace, args.checkpoint)
-    elif args.block32_history_factor or args.block36_history_factor:
+    elif args.block32_history_factor or args.block32_slot_sensitivity or args.block36_history_factor:
         result = replay_single_recurrent_operand_factor(
-            args.run, trace, args.checkpoint, layer=32 if args.block32_history_factor else 36,
+            args.run, trace, args.checkpoint, layer=36 if args.block36_history_factor else 32,
+            slot_sensitivity=args.block32_slot_sensitivity,
         )
     elif args.bind_block6_position52:
         native_run, proof = args.bind_block6_position52
