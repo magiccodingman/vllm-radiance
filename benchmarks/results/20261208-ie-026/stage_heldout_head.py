@@ -4911,6 +4911,23 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-window-successor-outputs"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    report = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or not report["stock_bracket_exact"] or report["peer_full_logit_rows_exact"] != 16
+            or not (new / "observer/forced-mode/gdn17-pos51-causal-baseline.json").is_file()):
+        raise ValueError("Successor trace requires the graded Block 17 causal replay")
+    marker = new / "observer/forced-mode/first-decode-panel-successor-outputs.json"
+    with marker.open("x") as stream:
+        json.dump(report["focal_logit_sha256"], stream)
+    records.append(marker)
+    anchor = "                capture_panel_frontier_output(17, input_parallel, self.weight, output_parallel)\n"
+    edit("target/linear.py", anchor, anchor + """                capture_panel_frontier_output(
+                    17, input_parallel, self.weight, output_parallel, position=51,
+                )
+""")
 elif sys.argv[3:4] == ["--apply-grouped-window-gdn17-pos51"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

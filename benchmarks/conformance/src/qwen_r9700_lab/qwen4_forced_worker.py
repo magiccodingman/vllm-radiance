@@ -359,6 +359,13 @@ COMBINED_FRONTIER_SITES = (
 MOE5_FRONTIER_SITES = tuple(
     f"mlp5.{name}" for name in ("routed_input", "router_logits", "routed_output", "shared_output")
 )
+SUCCESSOR_OUTPUT_TRACE_SITES = (
+    "gdn17.projection_input", "layer6.input", "layer6.attention_input",
+    "layer6.attention_result", "layer6.mlp_input", "layer6.mlp_result",
+    "gdn6.qkv", "gdn6.conv", "gdn6.recurrent", "gdn6.normalized",
+    "gdn6.out_local", "gdn6.out_reduced", "layer23.input", "qsa23.input",
+    "qsa23.raw-qkv", "qsa23.projection-input", "qsa23.out_local", "qsa23.out_reduced",
+)
 SHARED5_INTERNAL_SITES = ("shared5.gate_up", "shared5.down_input", "shared5.down", "shared5.gate")
 GDN20_FRONTIER_SITES = (
     "layer20.attention_input", "gdn20.qkvz_raw",
@@ -456,6 +463,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += ("shared5.gate_up_effective",)
         if (root / "first-decode-panel-shared5-gdn20.json").is_file():
             sites += GDN20_FRONTIER_SITES
+        if (root / "first-decode-panel-successor-outputs.json").is_file():
+            sites += SUCCESSOR_OUTPUT_TRACE_SITES
     frames = {}
     state_entries = {}
     state_scope = None
@@ -1043,7 +1052,7 @@ def capture_panel_qsa15_packed(inputs, weight, output):
         torch.save(frame, stream)
 
 
-def capture_panel_frontier_output(layer, inputs, weight, output):
+def capture_panel_frontier_output(layer, inputs, weight, output, *, position=None):
     """Capture the rank-local output projection at each observed failing frontier."""
     root = _qsa7_panel_root
     if root is None or not (root / "first-decode-panel-post-packed.json").is_file():
@@ -1058,7 +1067,10 @@ def capture_panel_frontier_output(layer, inputs, weight, output):
     import torch
     import torch.distributed as dist
 
-    position = {2: 51, 3: 52, 5: 52, 15: 51, 17: 50, 18: 50}[layer]
+    if position is None:
+        position = {2: 51, 3: 52, 5: 52, 15: 51, 17: 50, 18: 50}[layer]
+    elif (layer, position) != (17, 51) or not (root / "first-decode-panel-successor-outputs.json").is_file():
+        return
     if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
             or inputs.shape != (width, 2048) or output.shape != (width, 2048)
             or weight.shape != (2048, 2048)

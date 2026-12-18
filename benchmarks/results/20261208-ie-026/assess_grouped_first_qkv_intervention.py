@@ -10,7 +10,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
     BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE, BLOCK23_24_DECODE_SITES, BLOCK24_RAW_SITE, TAIL_CARRY_DECODE_SITES, BLOCK31_DECODE_SITES, EARLY_GDN_PANEL_SITES, ATTN_HC0_PANEL_SITES, HC0_OPERAND_POSITIONS, EARLY_CARRY_PLE_PANEL_SITES,
     QSA7_PANEL_SITES, QSA7_LOCAL_PANEL_SITES, GDN_FAMILY_PANEL_SITES, LAYER2_CARRY_PANEL_SITES,
-    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES, MOE5_FRONTIER_SITES, SHARED5_INTERNAL_SITES, GDN20_FRONTIER_SITES,
+    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES, MOE5_FRONTIER_SITES, SHARED5_INTERNAL_SITES, GDN20_FRONTIER_SITES, SUCCESSOR_OUTPUT_TRACE_SITES,
 )
 
 
@@ -165,6 +165,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     packed_followup_baseline = root / "packed-followup-baseline.json"
     shared5_gdn20_baseline = root / "first-decode-panel-shared5-gdn20.json"
     gdn17_pos51_baseline = root / "gdn17-pos51-causal-baseline.json"
+    successor_outputs = root / "first-decode-panel-successor-outputs.json"
     solo_change_position = 51 if gdn17_pos51_baseline.is_file() else 52
 
     def frozen_solo_before_gdn17(observed, frozen):
@@ -812,6 +813,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += GDN20_FRONTIER_SITES
                         if (root / "first-decode-panel-shared5-gate-up-causal").is_file():
                             expected_sites += ("shared5.gate_up_effective",)
+                        if successor_outputs.is_file():
+                            expected_sites += SUCCESSOR_OUTPUT_TRACE_SITES
                     for rank in (0, 1):
                         meta = read(root / f"{prefix}first-decode-panel-{phase}-position-{focal_position}-rank-{rank}.json")
                         if (meta["history_sha256"] != arm["history_sha256"] or meta["rank"] != rank
@@ -1255,6 +1258,15 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
             for pos, value in rows.items() if int(pos) < 51
         ):
             raise ValueError("Block 17 replay changed a position before its certified causal scope")
+    if successor_outputs.is_file():
+        if focal_hashes != read(successor_outputs):
+            raise ValueError("Successor observer changed the guarded full-logit baseline")
+        for pos in (50, 51, 52):
+            window[pos]["different_successor_output_boundaries"] = {
+                rank: [site for site in SUCCESSOR_OUTPUT_TRACE_SITES
+                       if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
+                for rank in ("0", "1")
+            }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
