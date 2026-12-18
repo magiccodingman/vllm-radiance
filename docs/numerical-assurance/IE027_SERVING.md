@@ -12,7 +12,7 @@ packages the measured 32K run under the existing guarded experimental
 lane. It uses two active sequences, FP8 KV, FP8 DFlash2 width three,
 native graphs, disk Engram, and no general weight offload. Medium effort
 maps to high and tool validation uses parameter strictness. This is a
-configured limit, not a claim that two full 32K requests are qualified.
+configured limit. See the short paired 32K screen below for actual overlap and stalls.
 Keep the base profile for comparisons and omit the rejected per-channel
 draft, padded capture and global skinny-disable experiments.
 
@@ -668,3 +668,36 @@ Mean completion length rose from 113.37 to 138.60. Both arms passed
 unseeded observations. They do not establish an error probability.
 Keep the native renderer. Neither schema enforcement nor an explicit
 call requirement guarantees selection of the intended action.
+
+### Full 32K budget with two active requests
+
+[Wave receipts](../../benchmarks/results/20261218-ie027/boundary.json)
+from ie027-boundary-iJaO5LWm using the measured group-four profile.
+After smoke, run gate/run_serving_capacity.py with --input-tokens 32512
+--output-tokens 256 --concurrency 1 then 2 three times, --model
+qwen4-amd-mxfp4-smoke and unique --salt and --output per wave. Synthetic
+C# declarations, greedy, ignore EOS. All seven finished at length. No
+prefix hits or preemptions. Samples reached two running and one waiting
+at different times in every paired wave. Decode intervals overlapped.
+Aggregate output includes prefill. Decode columns follow first-token order.
+
+| Wave | TTFT seconds | Request decode TPS | Aggregate TPS | Longest chunk gap seconds |
+|---|---|---|---:|---:|
+| Solo | 12.08 | 93.80 | 17.30 | 0.071 |
+| Pair 1 | 9.68 / 22.76 | 16.69 / 106.26 | 20.35 | 5.446 |
+| Pair 2 | 7.55 / 14.55 | 27.72 / 107.15 | 30.24 | 1.001 |
+| Pair 3 | 7.52 / 14.52 | 28.04 / 97.61 | 29.88 | 1.001 |
+
+The slower stream followed arrival order even when request IDs reversed.
+The gap coincided with peer prefill. No kernel cause is established.
+Paired acceptance was 1106/1272. Each GPU peaked near 19.29 GiB in
+one-second sysfs samples during the paired waves. Shorter spikes may
+be missed. All output hashes coincided despite two distinct prompt hashes.
+This is capacity evidence only, with no independent task-quality score,
+sustained-load qualification or evidence above two active requests.
+
+For summarize_boundary.py ROOT use parameter/{1-solo,2-first,2-second,2-third}.json,
+session-timing.tsv with uptime seconds and NAME-start/NAME-end around each
+wave, and boundary-vram.tsv containing uptime seconds and mem_info_vram_used
+bytes for PCI 03:00.0 and 06:00.0 in that order. Original endpoint restored
+with exit 0, HTTP 200, one streaming finish and lease verified free.
