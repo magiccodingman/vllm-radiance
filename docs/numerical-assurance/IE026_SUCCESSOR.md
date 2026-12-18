@@ -6074,3 +6074,22 @@ qualify actual drafter outputs, multi-step serving, or replay across
 cache and graph modes.
 
 [Native equal-logit sampler receipt](../../benchmarks/results/20261208-ie-026/a12-native-sampler-marginals.json)
+
+### A12 review checkpoint after the prepared vocabulary trials
+
+The continuation retains `a456f69c` and
+`d145621ee495c266dd2ac668b989d4f776e8cec2` in its ancestry.
+The remote generalized-assurance branch still points at the A15
+checkpoint. The experiment remains in its continuation draft against
+that research branch. The prepared vocabulary code and its captures
+are part of that research evidence. Production adoption and a
+release review need separate qualification.
+
+| A12 item | Verified boundary and outstanding work |
+| --- | --- |
+| Resume at the saved layer-29 frontier | Rank-local GDN output arithmetic differed despite equal normalized inputs. The certified replay on both ranks moved the first unequal exit to layer 37. Subsequent replay restored full logits on the original position-56 witness with frozen peer and slot controls. [Layer 29 receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn29-out-causal.json) · [Position-56 closure](../../benchmarks/results/20261208-ie-026/a12-next-wire-vocabulary-causal.json) |
+| Independent operation-family and held-out evidence | The target-only prefill transfer passed all four placements at M32/M66. Native serial, MTP and DFlash2 then matched all 16 prepared score rows on the first forced continuation. The distinct transaction-retry prompt reproduced the 16-row zero-draft/DFlash2 result with its own CPU-certified reference and warmed stock brackets. Coverage is scoped to the captured descriptors and one owner in those verifier trials. [Prefill transfer](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-head-causal.json) · [Three-mode receipt](../../benchmarks/results/20261208-ie-026/a12-live-prepared-head-three-mode.json) · [Held-out receipt](../../benchmarks/results/20261208-ie-026/a12-heldout-transaction-head-live.json) |
+| Natural concurrent serving and restoration | Existing frozen peer tests demonstrate specific corrected histories. The next discriminator checks a live mixed DFlash2 batch with one prepared focal owner and one stock peer. General natural output, long-context prefix and recurrent-cache restoration, and concurrent capacity still require production-representative evidence. [Peer gate and exact vocabulary scope](../known-issues/VOCAB-HEAD-PLACEMENT-001.md) |
+| Sampling | Identical synthetic target logits produced repeatable within-mode draws and comparable first-token frequencies. Equal seeds produced different tokens across the ordinary and rejection paths. Forced history, greedy parity and actual draft distributions remain distinct. [Native equal-logit sampler](../../benchmarks/results/20261208-ie-026/a12-native-sampler-marginals.json) |
+| Performance attribution | The measured head plan costs about 2.6 ms per warm rank-local live wave and 737 MiB per GPU. This is scoped instrumentation with no integrated TPS claim. The stock 114.02 versus 157.03 TPS discrepancy remains a performance attribution task. [Catalog and crossover](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md#r-p60--stock-amd-qwen4-2k-crossover-and-session-variability) |
+| Cross-generation and upstream boundaries | Keep the prior Qwen3.8 convolution/recurrence findings available. The current Qwen4 head result does not replace those controls or qualify another architecture. The targeted refresh records relevant upstream source pins and cautions. [Qwen3.8 recurrence case](../known-issues/GDN-RECURRENCE-BETA-001.md) · [Targeted upstream refresh](IE026_A12_UPSTREAM_REFRESH.md) |
