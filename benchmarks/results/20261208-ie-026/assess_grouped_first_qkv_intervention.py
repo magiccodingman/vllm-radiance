@@ -8,11 +8,11 @@ from assess_first_decode_boundaries import read
 from qwen_r9700_lab.qwen4_forced_worker import (
     BLOCK3_DECODE_SITES, BLOCK4_DECODE_SITES, BLOCK10_DECODE_SITES, BLOCK10_HC_SITES,
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
-    BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK22_DECODE_SITES,
+    BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK22_DECODE_SITES,
 )
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -86,6 +86,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     block22 = (root / "first-decode-block22-enabled").is_file()
     if block22 != (block22_frontier is not None) or (block22 and not applying_qsa19):
         raise ValueError("Block 22 tracing requires the verified Block 19 intervention")
+    carry20_21 = (root / "first-decode-carry20-21-enabled").is_file()
+    if carry20_21 != (carry20_21_frontier is not None) or (carry20_21 and not block22):
+        raise ValueError("Carry tracing requires the verified Block 22 input trace")
     qsa19_receipts = {"solo": {}, "grouped": {}}
     traces = {}
     gdn16_receipts = {}
@@ -151,6 +154,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         sites[offset:offset] = BLOCK22_DECODE_SITES[:-2]
         offset = sites.index("exit.22") + 1
         sites[offset:offset] = BLOCK22_DECODE_SITES[-2:]
+    if carry20_21:
+        sites.extend(BLOCK20_21_CARRY_SITES)
     for placement, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
         observed = read(root / f"qkv-causal-{placement}.json")
         reference = certificate["ranks"]["0"]["reference_sha256"]
@@ -406,14 +411,25 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     if block22:
         if (block22_frontier["focal_logit_sha256"] != focal_hashes
                 or block22_frontier["qsa19_receipts"] != qsa19_receipts
-                or any([site for site in values if site not in BLOCK22_DECODE_SITES]
+                or any([site for site in values if site not in (*BLOCK22_DECODE_SITES, *BLOCK20_21_CARRY_SITES)]
                        != block22_frontier["remaining_boundaries"][rank]
                        for rank, values in unequal.items())
                 or any(any(cells[site] != frozen for site, frozen in
                            block22_frontier["block19_boundaries"][placement][rank].items())
                        for placement, ranks in traces.items() for rank, cells in ranks.items())):
             raise ValueError("Block 22 observer changed the frozen causal controls")
+    if carry20_21 and (
+            carry20_21_frontier["focal_logit_sha256"] != focal_hashes
+            or any(any(cells[site] != frozen for site, frozen in
+                       carry20_21_frontier["block22_boundaries"][placement][rank].items())
+                   for placement, ranks in traces.items() for rank, cells in ranks.items())):
+        raise ValueError("Carry observer changed the verified Block 22 frontier")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
+                carry20_21_boundaries={
+                    placement: {rank: {site: cells[site] for site in BLOCK20_21_CARRY_SITES}
+                                for rank, cells in ranks.items()}
+                    for placement, ranks in traces.items()
+                } if carry20_21 else None,
                 block22_boundaries={
                     placement: {rank: {site: cells[site] for site in BLOCK22_DECODE_SITES}
                                 for rank, cells in ranks.items()}
@@ -498,6 +514,7 @@ if __name__ == "__main__":
     parser.add_argument("--qsa19-certificate", type=Path)
     parser.add_argument("--qsa19-baseline", type=Path)
     parser.add_argument("--block22-frontier", type=Path)
+    parser.add_argument("--carry20-21-frontier", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
@@ -517,4 +534,6 @@ if __name__ == "__main__":
                             read(args.block19_frontier) if args.block19_frontier else None,
                             qsa19_certificate=read(args.qsa19_certificate) if args.qsa19_certificate else None,
                             qsa19_baseline=read(args.qsa19_baseline) if args.qsa19_baseline else None,
-                            block22_frontier=read(args.block22_frontier) if args.block22_frontier else None), indent=2))
+                            block22_frontier=read(args.block22_frontier) if args.block22_frontier else None,
+                            carry20_21_frontier=read(args.carry20_21_frontier) if args.carry20_21_frontier else None),
+                     indent=2))

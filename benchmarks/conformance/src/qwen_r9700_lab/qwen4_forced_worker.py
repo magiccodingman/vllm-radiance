@@ -240,6 +240,19 @@ BLOCK19_DECODE_SITES = (
     "qsa19.projection-output", "layer19.attention_result", "layer19.mlp_input", "layer19.mlp_result",
     "carry.19.residual", "carry.19.injection",
 )
+BLOCK20_21_CARRY_SITES = tuple(
+    site for layer in (20, 21) for site in (
+        f"layer{layer}.input", f"layer{layer}.attention_input",
+        *(f"gdn{layer}.{stage}" for stage in ("qkv", "a", "b", "conv", "recurrent", "z",
+                                             "normalized", "out_local", "out_reduced")),
+        f"layer{layer}.attention_result", f"layer{layer}.mlp_result",
+    )
+) + (
+    "carry.20.residual", "carry.20.injection",
+    "layer21.hc_residual_in", "layer21.hc_block_in", "layer21.hc_injection_in",
+    "layer21.hc_residual_out", "layer21.hc_norm",
+    "layer21.hc_down", "layer21.hc_injection_out", "layer21.hc_silu", "layer21.hc_up",
+)
 BLOCK22_DECODE_SITES = (
     "carry.21.residual", "carry.21.injection", "layer22.input", "layer22.after_ple",
     "layer22.attention_residual", "layer22.attention_injection", "layer22.attention_input",
@@ -347,6 +360,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
             additional += ("qsa19.out_effective",)
     if block19 and (root / "first-decode-block22-enabled").is_file():
         additional += BLOCK22_DECODE_SITES
+        if (root / "first-decode-carry20-21-enabled").is_file():
+            additional += BLOCK20_21_CARRY_SITES
     projection = {} if capture_kind else None
     _first_decode = (index, physical_rows, frames, weights, block3, projection,
                      root if causal else None, additional)
