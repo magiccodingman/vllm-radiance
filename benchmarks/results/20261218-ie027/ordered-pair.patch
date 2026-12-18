@@ -1,0 +1,74 @@
+diff --git a/benchmarks/results/20261208-ie-026/capture_grouped_mixed.py b/benchmarks/results/20261208-ie-026/capture_grouped_mixed.py
+index a939a5f..934ae11 100644
+--- a/benchmarks/results/20261208-ie-026/capture_grouped_mixed.py
++++ b/benchmarks/results/20261208-ie-026/capture_grouped_mixed.py
+@@ -10,7 +10,11 @@ from run_kv_offload_restore_gate import cached_tokens, request_json
+ parser = argparse.ArgumentParser(description="Capture paired stock or long-QSA serving requests")
+ parser.add_argument("output", type=Path)
+ parser.add_argument("--long", action="store_true")
+-parser.add_argument("--solo", action="store_true")
++mode = parser.add_mutually_exclusive_group()
++mode.add_argument("--solo", action="store_true")
++mode.add_argument("--peer-solo", action="store_true")
++mode.add_argument("--paired-order", choices=("focal", "peer"),
++                  help="Send both prompts in one completion request with this prompt first")
+ args = parser.parse_args()
+ output = args.output
+ base = "http://127.0.0.1:18746"
+@@ -27,27 +31,51 @@ if args.long:
+     cases = (("focal", focal), ("peer", peer[:128]))
+ if args.solo:
+     cases = cases[:1]
++if args.peer_solo:
++    cases = cases[1:]
+ start=Barrier(len(cases))
+-def capture(case):
+-    name,prompt=case
++def payload(name, prompt):
+     body=dict(model=model,prompt=prompt,temperature=0,seed=20260823,
+               max_tokens=32 if args.long else 128,logprobs=5,return_token_ids=True,cache_salt=f"{salt}-{name}",
+               request_id=f"ie026-a11-mixed-{name}")
+     if args.long:
+         body["ignore_eos"] = True
+         body["request_id"] += f"-{salt}"
++    return body
++
++
++def capture(case):
++    name, prompt = case
++    body = payload(name, prompt)
+     start.wait(5)
+     result=request_json("POST",base+"/v1/completions",body,timeout=70)
+     if cached_tokens(result):
+         raise ValueError("unexpected cache hit")
+     choice,=result["choices"]
++    return name, extract(choice, prompt)
++
++
++def extract(choice, prompt):
+     fields={k:choice[k] for k in ("prompt_token_ids","token_ids","text","finish_reason","logprobs")}
+     if not fields["token_ids"] or not fields["logprobs"]:
+         raise ValueError("missing completion evidence")
+     if args.long and (fields["prompt_token_ids"] != prompt or len(fields["token_ids"]) != 32):
+         raise ValueError("grouped request returned mismatched prompt or generated extent")
+-    return name, fields
+-with ThreadPoolExecutor(max_workers=len(cases)) as pool:
+-    results=dict(pool.map(capture,cases))
++    return fields
++
++
++if args.paired_order:
++    if args.paired_order == "peer":
++        cases = cases[::-1]
++    body = payload("ordered", [prompt for _, prompt in cases])
++    result = request_json("POST", base+"/v1/completions", body, timeout=70)
++    choices = sorted(result["choices"], key=lambda choice: choice["index"])
++    if cached_tokens(result) or [choice["index"] for choice in choices] != [0, 1]:
++        raise ValueError("cached or incomplete ordered pair")
++    results = {name: extract(choice, prompt)
++               for (name, prompt), choice in zip(cases, choices, strict=True)}
++else:
++    with ThreadPoolExecutor(max_workers=len(cases)) as pool:
++        results=dict(pool.map(capture,cases))
+ with output.open("x") as f:
+     json.dump(results,f)

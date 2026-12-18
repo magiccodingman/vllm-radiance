@@ -443,3 +443,35 @@ output size and weight cap all apply. No request metadata or stored results
 are used. Two CPU tests passed. FULL graphs ran at four and eight rows,
 and the container flag was verified. Kernel counts and per-descriptor
 numerical fidelity have not been measured. Keep disabled by default.
+
+### Peer and draft isolation
+
+[Ordered pair results](../../benchmarks/results/20261218-ie027/order.json)
+repeat the 32K group-four profile on FP8 (ie027-orderpair-dZ4zVj6p)
+and remove only the draft quantization key for the BF16 control
+(ie027-draftbf-ntbvrgQD). Both retained width three, Triton attention,
+2176-token blocks and FP8 device KV. Startup lists 31 ROCmFP8ScaledMM
+draft linears versus 34 unquantized BF16 linears. No new weights.
+
+For disposable staging only, apply ordered-pair.patch from the receipt
+directory to the archived capture_grouped_mixed.py using git apply
+in a clean copy. Leave the archived client unchanged for hash-bound
+historical tools. Capture three cold runs per mode into parameter/MODE
+as 0.json through 2.json. Modes in order are solo (--solo), grouped
+(two independent requests), peeronly (--peer-solo), first
+(--paired-order peer), second (--paired-order focal). The last two
+submit a list in one request and verify returned indices and input
+tokens against solo. API input order does not establish physical slot
+assignment. Run summarize_order.py FP8_ROOT BF16_ROOT after recording
+one warm and three measured 2048+128 C2 waves per arm in parameter
+as c2-{warm,measured,second,third}.json.
+
+For each precision the focal C# output matched solo 9/9 in each pairing.
+The scheduler peer repeated 3/3 alone and matched 9/9 across precisions
+alone, but each pairing scored 0/9 against its own solo. Peer second
+repeated 3/3 per mode and matched across precisions, with first change
+from solo at index 16. Independent concurrent peers repeated only 1/3
+on each arm. The BF16 result excludes FP8 draft activation scaling as
+a necessary cause here. It does not certify the FP8 draft independently.
+C2 aggregate medians were 133.41 TPS FP8 and 100.83 BF16, separate
+launches. Retain FP8 for the campaign. This is a failed parity gate.
