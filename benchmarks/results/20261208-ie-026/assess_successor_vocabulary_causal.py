@@ -138,7 +138,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.next_wire_steps:
         solo_step, mixed_step = args.next_wire_steps
-        result = assess_next_wire(args.solo, args.mixed, args.frozen_solo, args.frozen_mixed,
+        result = assess_next_wire(args.solo, args.mixed, args.original_solo, args.original_mixed,
                                   solo_step=solo_step, mixed_step=mixed_step)
     else:
         result = assess(*(getattr(args, name) for name in names), live=args.live)
