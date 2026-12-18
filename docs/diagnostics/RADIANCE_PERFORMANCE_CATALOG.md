@@ -2829,3 +2829,16 @@ matched observer-off waves and the same peer and admission order.
 - [Wall and GPU event timings](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-timing.json)
 - [Decoder certification](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-decoder.json)
 - [Vocabulary and wire parity](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-head-causal.json)
+
+The instrumented replay reproduced exact raw logits and the matched wire.
+Each full shard hash took 320–369 ms per rank per invocation. Projection
+took 4.5–27.7 ms, each remaining guard span was below 0.6 ms, and the
+observer-on bracket took 3.522 s. The two ranks can overlap, so their
+hash times must not be summed to estimate elapsed overhead. These
+measurements establish the per-invocation host/device weight digest as
+the largest measured vocabulary span on this diagnostic. Evaluate a
+bounded bracket-scoped weight identity check while retaining independent
+exact output verification and the authenticated opening and closing
+weight hashes.
+
+- [Timed replay and exactness receipt](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-head-attribution.json)
