@@ -646,3 +646,25 @@ at 2048+128 with two active requests. Accepted/proposed tokens summed
 to 576/585 vs 576/594. Separate launches and cache salts limit timing
 attribution. Higher observed acceptance did not translate into faster
 completion. This does not establish a general per-token kernel penalty.
+
+### Required-tool renderer experiment rejected
+
+[Paired gate records](../../benchmarks/results/20261218-ie027/required.json)
+compare ie027-integrated-tQ7crWft and ie027-required-KaO7xELW. In
+[archived experiment](../../benchmarks/results/20261218-ie027/rejected-required/)
+run python3 test_required.py and build with Dockerfile.ie027-required,
+network none and BASE set to the verified group-four tag. The experimental
+image sha256:b3191de4b02e191e42b4989853a460d871bac0b4b3e88628c6f121a33397f9ec
+added RADIANCE_QWEN4_REQUIRED=1 at launch. Run the integrated sequence
+through open-object, stopping before retrieval. Both CPU tests passed.
+
+This conveyed the API requirement as a system message through the native
+encoder only for required choice with tools and no explicit tokenizer
+support. The request hash was unchanged. Prompt length rose from 484
+to 503. The sampled gate remained 29/30. Attempt two changed from
+keypress to assert, with 659 completion tokens on the experiment.
+Mean completion length rose from 113.37 to 138.60. Both arms passed
+40/40 client, 40/40 open objects and four whitespace cases. These are
+unseeded observations. They do not establish an error probability.
+Keep the native renderer. Neither schema enforcement nor an explicit
+call requirement guarantees selection of the intended action.
