@@ -266,30 +266,31 @@ def assess_block18(solo, mixed, report, baseline, *, native=False):
     return result
 
 
-def assess_gdn18_output(solo, mixed, checkpoint, report, baseline):
+def assess_gdn18_output(solo, mixed, checkpoint, report, baseline, *, block=18):
     from safetensors import safe_open
 
-    key = "model.language_model.layers.18.linear_attn.out_proj.weight"
+    selected_rank = {18: 1, 20: 0}[block]
+    key = f"model.language_model.layers.{block}.linear_attn.out_proj.weight"
     shard_name = read(checkpoint / "model.safetensors.index.json")["weight_map"][key]
     with safe_open(checkpoint / shard_name, framework="pt", device="cpu") as shard:
         source = shard.get_tensor(key)
     if source.dtype != torch.bfloat16 or source.shape != (2048, 4096):
         raise ValueError("unexpected Block 18 output checkpoint descriptor")
-    weight = source[:, 2048:].contiguous()
-    for name in ("certified_gdn14", "certified_gdn18"):
+    weight = source[:, selected_rank * 2048:(selected_rank + 1) * 2048].contiguous()
+    for name in ("certified_gdn14", "certified_gdn18") if block == 18 else ("certified_gdn20",):
         if report[name] != {int(k): v for k, v in baseline[name].items()}:
             raise ValueError(f"output replay changed {name}")
     frames = {}
     for arm, panel in (("solo", solo), ("mixed", mixed)):
         root = panel / "observer"
-        stem = "next-wire-gdn18-causal-out-rank-1"
+        stem = f"next-wire-gdn{block}-causal-out-rank-{selected_rank}"
         guard = read(root / f"{stem}.config")
         receipt = read(root / f"{stem}.json")
         frame = torch.load(BytesIO(private_bytes(root / f"{stem}.pt", 64 * 1024)),
                            map_location="cpu", weights_only=True)
         if any(value.shape != (1, 2048) or value.dtype != torch.bfloat16 for value in frame.values()):
             raise ValueError("unexpected Block 18 output witness descriptor")
-        if (receipt["rank"] != 1 or receipt["position"] != 56 or receipt["section"] != "out"
+        if (receipt["rank"] != selected_rank or receipt["position"] != 56 or receipt["section"] != "out"
                 or receipt["step"] != guard["step"] or receipt["slot"] != guard["slot"]
                 or not receipt["preserved_other_rows_and_section"]
                 or not 0 < receipt["workspace_bytes"] <= 64 * 1024**2
@@ -297,10 +298,10 @@ def assess_gdn18_output(solo, mixed, checkpoint, report, baseline):
                 or receipt["weight_sha256"] != guard["weight_sha256"]
                 or sha(frame["stock"]) != guard["stock_sha256"]):
             raise ValueError("Block 18 output checkpoint or replay guard failed")
-        old = baseline["native"][arm]
+        old = baseline["native" if block == 18 else "native_gdn20"][arm]
         reduced = {}
         for rank in (0, 1):
-            native = read(root / f"next-wire-gdn18-rank-{rank}.json")
+            native = read(root / f"next-wire-gdn{block}-rank-{rank}.json")
             if ({k: v for k, v in native["stages"].items() if k != "attention_output"}
                     != {k: v for k, v in old[rank]["stages"].items() if k != "attention_output"}
                     or native["accepted"] != old[rank]["accepted"]):
@@ -313,7 +314,7 @@ def assess_gdn18_output(solo, mixed, checkpoint, report, baseline):
                            stock_differences=differing(frame["stock"], reference), reduced=reduced)
     if frames["solo"]["input_sha256"] != frames["mixed"]["input_sha256"]:
         raise ValueError("paired Block 18 output replay inputs differ")
-    report["certified_gdn18_output"] = frames
+    report[f"certified_gdn{block}_output"] = frames
     return report
 
 
