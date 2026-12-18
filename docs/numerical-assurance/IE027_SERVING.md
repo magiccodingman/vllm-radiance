@@ -260,3 +260,32 @@ reused 4352 tokens of 8715 after a 4353-token primer and completed
 the suffix in one multi-block step. All 32 output IDs, text and length
 termination matched each cold control. This does not qualify host KV
 restoration, concurrent resume or full 16K capacity.
+
+### Medium effort mapped to native high
+
+Opt-in research profile only. The pinned tokenizer has no native medium
+level. Keep explicit low, high, xhigh and off mappings unchanged. This
+changes the effective reasoning budget for **all** medium requests.
+Generate the experimental override in a new scratch directory and use
+it in place of compose.ie027.yml in the render command above:
+
+```bash
+sed -e 's/"medium":"low"/"medium":"high"/' \
+    -e '/^      - --tool-call-parser=qwen4$/a\      - --tool-strict-level=parameter' \
+    upstream/vllm-qwen4-engram/compose.ie027.yml > "$RUN_ROOT/effort.yml"
+```
+
+The rendered command matched ai-deploy run ie027-effort-kxgCLFdX.
+Only the medium mapping changed relative to the parameter run. The same
+sampled request SHA-256 passed 30/30. Average completion length increased
+from 90.9 to 113.9 tokens, maxima 137 and 151 respectively. This single
+unseeded success is evidence for a candidate, not a reliability estimate.
+The native level change is a deployment choice and is not enabled by default.
+
+[Run receipts](../../benchmarks/results/20261218-ie027/effort.json)
+show 40/40 client and 40/40 open-object passes and 12/12 greedy matches
+against ordered. Solo and grouped tokens matched, but grouped selected
+scores did not match exactly. C1 median decode was 100.64 TPS with
+339 ms median TTFT. C2 aggregate median was 149.31 TPS. These are
+completion waves without chat rendering. The C1 gap to the 154.07 TPS
+reference launch needs a matched dispatch and telemetry comparison.
