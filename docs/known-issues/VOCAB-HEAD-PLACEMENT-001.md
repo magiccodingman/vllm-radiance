@@ -175,3 +175,23 @@ source. The next control submits the two prompts together and compares measured
 physical row placement across all stock and passive arms.
 
 [Passive threaded control receipt](../../benchmarks/results/20261208-ie-026/a12-threaded-peer-passive-rejection.json)
+
+### Grouped live peer preservation
+
+The grouped passive control repeated all 16 committed raw-logit rows for
+each owner across all three phases. Independent checkpoint-backed grading
+certified 248,320 BF16 words for the actual mixed position-49 operand and
+reconstructed its frozen stock row from the rank-local captures. The live
+candidate used that reference and preserved all 16 peer raw-logit rows and
+both stock controls. Both ranks observed the same five overlapping waves.
+The endpoint was restored, streaming passed, and the lease was free.
+
+The focal candidate still differs from standalone at positions 49–63.
+The earlier guarded rejection already established a position-49 vocabulary
+input mismatch against standalone. The grouped live result establishes
+peer isolation for this fixture and leaves the focal upstream divergence
+open. Compare matched solo and grouped focal inputs and trace backward from
+the final mixer at position 49 before changing projection arithmetic.
+
+- [Independent mixed reference](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-reference.json)
+- [Live grouped receipt](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-live.json)
