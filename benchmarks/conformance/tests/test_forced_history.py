@@ -178,10 +178,11 @@ def test_first_decode_trace_selects_the_sealed_focal_owner(tmp_path, monkeypatch
     with pytest.raises(DiagnosticError, match="outside the physical geometry"):
         with worker.first_decode_trace(batch, "NONE", tmp_path, tmp_path):
             pytest.fail("The trace selected the peer row")
+    # The peer can continue after the focal request has finished.
     selector.write_text("0" * 64)
-    with pytest.raises(DiagnosticError, match="one selected owner"):
-        with worker.first_decode_trace(batch, "NONE", tmp_path, tmp_path):
-            pytest.fail("The trace accepted an unknown history")
+    with worker.first_decode_trace(batch, "NONE", tmp_path, tmp_path):
+        worker.observe_first_decode("embedding", None)
+    assert not list(tmp_path.glob("*rank-*.json"))
 
 
 def test_prepared_head_is_inactive_for_ordinary_requests(tmp_path, monkeypatch):

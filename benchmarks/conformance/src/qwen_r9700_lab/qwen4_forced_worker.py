@@ -192,8 +192,13 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
     selector = root / "first-decode-history"
     if selector.is_file():
         digest = selector.read_text().strip()
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise DiagnosticError("invalid first-decode history selector")
         spans = [(request, start, end) for request, start, end in rows.spans()
                  if request in histories and histories[request].sha256 == digest]
+        if not spans:
+            yield
+            return
     else:
         spans = list(rows.spans()) if len(histories) == 1 else []
     if len(spans) != 1 or len(histories) != len(rows.request_ids):
