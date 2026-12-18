@@ -430,3 +430,23 @@ was free.
 - [Block 17 carry and operation trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block17-trace.json)
 - [Packed QKVZ operand comparison](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block17-qkvz-certificate.json)
 - [Post-recurrent output operand comparison](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block17-out-certificate.json)
+
+Block 16's residual producer was traced under the original four
+interventions and exact prior score and Block 17 controls. Packed QKVZ,
+convolution, recurrence and normalized projection input matched across
+placements. Before reduction, the rank-0 output projection differed at
+coordinates 762 and 1291 with byte-identical inputs. Rank 1 matched.
+Checkpoint replay certified all 2,048 output words per rank. Rank 0 also
+shared an off-reference value at coordinate 1687 in both placements.
+The two grouped-only errors survive reduction into the Block 16
+residual, while the measured MLP input and output remain equal. A
+bounded intervention should change only 762 and 1291 and preserve the
+shared value. The first capture attempt missed Block 16 because the
+observer site-name change lacked the associated layer guard. The
+corrected guard and improved coverage error reporting admit the
+successful repeat. Both attempts restored the experimental endpoint.
+The accepted repeat passed streaming and released the lease.
+
+- [Block 16 residual producer trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block16-trace.json)
+- [Block 16 QKVZ checkpoint certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block16-qkvz-certificate.json)
+- [Block 16 output projection checkpoint certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block16-out-certificate.json)
