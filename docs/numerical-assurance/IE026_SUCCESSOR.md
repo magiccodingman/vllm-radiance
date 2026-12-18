@@ -5885,3 +5885,13 @@ touching the QKV or MLP paths. Both runs restored streaming and
 released the lease.
 
 [Paired Block 38 trace receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn38-paired.json)
+
+Independent CPU checkpoint arithmetic certified the rank 0 Block 38
+Z-only replay. Stock solo differed by one Z word and stock mixed was
+exact. With the certified substitution, all 40 decoder exits agree on
+both ranks and the focal verifier hidden vector is bit-exact. The raw
+vocabulary logits still differ with the same emitted token. The next
+test is a vocabulary projection replay on the matched hidden vector.
+Both arms restored streaming and released the lease.
+
+[Certified Block 38 Z-only replay](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn38-z-causal.json)
