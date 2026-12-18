@@ -186,12 +186,12 @@ def certify_qsa7_window(run, trace, checkpoint, *, payload_dir=None):
     return dict(run=run.name, position=50, ranks=ranks, native_reduction_matches_rounded_sum=reduced_exact)
 
 
-def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None, gdn30_after=False, qsa31_after=False, gdn38_output=False, qsa_successor_output=None, gdn36_successor=False, gdn10_position52=False):
+def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None, gdn30_after=False, qsa31_after=False, gdn38_output=False, qsa_successor_output=None, gdn36_successor=False, gdn10_position52=False, gdn20_position52=False):
     """Certify the three rank-local output projections captured after joint QKV correction."""
     expected_receipts = 24 if successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa_successor_output or gdn36_successor else 20 if successor or qsa23_gdn6 else 12 if combined else 8
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
-            or (not gdn10_position52 and len(trace["packed_causal_receipts"]) != expected_receipts)):
+            or (not (gdn10_position52 or gdn20_position52) and len(trace["packed_causal_receipts"]) != expected_receipts)):
         raise ValueError("Output frontiers require the graded joint QKV panel")
     root = run / "observer/forced-mode"
     frontiers = (
@@ -244,12 +244,14 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
         frontiers = (
             (36, 51, "linear_attn.out_proj", "gdn36.normalized", "gdn36.out_local", "gdn36.out_reduced"),
         )
-    if gdn10_position52:
+    if gdn10_position52 or gdn20_position52:
+        layer = 20 if gdn20_position52 else 10
         first_exits = {int(rank): sites[:1] for rank, sites in trace["position52_decoder_differences"].items()}
-        if len(trace["recurrence_receipts"]) != 2 or first_exits != {0: ["exit.10"], 1: ["exit.10"]}:
-            raise ValueError("Block 10 certificate requires the graded position 52 recurrence frontier")
+        if len(trace["recurrence_receipts"]) != 2 or first_exits != {0: [f"exit.{layer}"], 1: [f"exit.{layer}"]}:
+            raise ValueError(f"Block {layer} certificate requires the graded position 52 recurrence frontier")
         frontiers = (
-            (10, 52, "linear_attn.out_proj", "gdn10.normalized", "gdn10.out_local", "gdn10.out_reduced"),
+            (layer, 52, "linear_attn.out_proj", f"gdn{layer}.normalized",
+             f"gdn{layer}.out_local", f"gdn{layer}.out_reduced"),
         )
     if gdn38_output:
         if not trace["block38_residual_frozen"]:
@@ -328,7 +330,7 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             if (payload_dir is not None and not (gdn30_after and rank == 1) and ranks[str(rank)]["input_exact"]
                     and ranks[str(rank)]["stock_different_words"]):
                 exact = refs["solo"].contiguous()
-                if differing(refs["solo"], refs["grouped"]) or (not (residual or combined or successor or qsa23_gdn6 or successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa_successor_output or gdn36_successor or gdn10_position52) and differing(a["output"], exact)):
+                if differing(refs["solo"], refs["grouped"]) or (not (residual or combined or successor or qsa23_gdn6 or successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa_successor_output or gdn36_successor or gdn10_position52 or gdn20_position52) and differing(a["output"], exact)):
                     raise ValueError("Output repair requires one exact reference for matched inputs")
                 name = f"post-packed-out-layer-{layer}-position-{pos}-rank-{rank}.bf16"
                 path = payload_dir / name
@@ -376,7 +378,7 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
         return dict(run=run.name, results=result,
                     packed=certify_residual_packed(root, checkpoint, layer=36,
                                                   selected_positions=(51,), full_packed=True, payload_dir=payload_dir))
-    if gdn30_after or qsa31_after or gdn38_output or qsa_successor_output or gdn10_position52:
+    if gdn30_after or qsa31_after or gdn38_output or qsa_successor_output or gdn10_position52 or gdn20_position52:
         return dict(run=run.name, results=result, after_packed=True)
     if late_gdn:
         return {
@@ -387,6 +389,53 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             ),
         }
     return dict(run=run.name, results=result, packed_gdn17=packed, packed_qsa15=qsa_packed)
+
+
+
+def certify_head48_gdn20(run, trace, checkpoint, payload_dir):
+    """Certify the next recurrence and output projection from the same qualified capture."""
+    from assess_score_window_convolution import capture, convolution_weight
+
+    if (len(trace["prefill_head_receipts"]) != 4 or 48 in trace["different_logit_positions"]
+            or len(trace["block19_receipts"]) != 4):
+        raise ValueError("Block 20 replay requires the graded prefill head and Block 19 corrections")
+    root = run / "observer/forced-mode"
+    ranks = {}
+    for rank in (0, 1):
+        frames, packets = {}, {}
+        for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+            conv = capture(root, 20, rank, arm, convolution_weight(checkpoint, rank, 20), with_frame=True)
+            name = f"{prefix}first-decode-panel-gdn20-recurrence-position-49-rank-{rank}.pt"
+            packet = torch.load(BytesIO(private_bytes(root / name, 18 * 1024**2)), weights_only=True)
+            qkv = torch.cat([packet["operands"][key].reshape(rows, -1) for key in ("q", "k", "v")], dim=1)
+            if ((packet["position"], packet["rank"], packet["rows"], packet["counts"])
+                    != (49, rank, rows, conv["accepted"]) or differing(qkv, conv["output"])):
+                raise ValueError("Block 20 recurrent packet changed the captured convolution output")
+            for index in range(4):
+                receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{49+index}-rank-{rank}.json")
+                if digest(packet["output"][0, index]) != receipt["boundaries"]["gdn20.recurrent"]["sha256"]:
+                    raise ValueError("Block 20 recurrent output lost its observed row")
+            frames[arm], packets[arm] = conv, packet
+
+        def slots(packet, name):
+            indices = [packet["slots"].index(slot) for owner in packet["indices"] for slot in owner]
+            return packet[name][indices]
+
+        a, b = frames.values()
+        solo, grouped = packets.values()
+        ranks[rank] = dict(
+            convolution_input_differences=[differing(x, y) for x, y in zip(a["input"][:4], b["input"][:4], strict=True)],
+            convolution_output_differences=[differing(x, y) for x, y in zip(a["output"][:4], b["output"][:4], strict=True)],
+            recurrent_output_differences=[differing(x, y) for x, y in
+                                          zip(solo["output"][0, :4], grouped["output"][0, :4], strict=True)],
+            focal_entry_state_exact=digest(slots(solo, "initial")[solo["counts"][0]-1])
+                                  == digest(slots(grouped, "initial")[grouped["counts"][0]-1]),
+            focal_written_state_exact=digest(slots(solo, "written")) == digest(slots(grouped, "written")[:4]),
+        )
+    return dict(run=run.name, restored_stream=trace["restored_stream"], stock_bracket_exact=True,
+                peer_full_logit_rows_exact=16, recurrence=ranks,
+                output=certify_post_packed(run, trace, checkpoint, payload_dir=payload_dir,
+                                           gdn20_position52=True)["results"])
 
 
 def certify_combined_qsa15(root, checkpoint, *, payload_dir=None, layer=15, position=51):

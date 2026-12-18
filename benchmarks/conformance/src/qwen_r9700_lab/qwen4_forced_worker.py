@@ -1191,6 +1191,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "qsa27-out": ("qsa27-out-next-causal", 0, 50),
         "gdn21-packed": ("gdn21-packed-next-causal", 0, 51),
         "gdn10-out": ("gdn10-out-pos52-rank1", 1, 52),
+        "gdn20-out": ("gdn20-out-pos52-rank0", 0, 52),
         "gdn28-out": ("gdn28-out-causal", 1, 50),
         "gdn28-successor": ("gdn28-successor-packed-causal", 1, 51),
         "gdn30-packed": ("gdn30-packed-causal", 0, 50),
