@@ -5670,3 +5670,12 @@ released the guarded lease. The next causal replay can independently
 certify and substitute rank 0 QKV and rank 1 Z on the verified focal row.
 
 [Paired Block 14 section receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn14-sections.json)
+
+The rank-scoped Block 14 intervention matched the independent CPU
+reference. Stock solo matched all packed outputs. Stock mixed differed
+by one QKV word on rank 0 and one Z word on rank 1. The substitutions
+made the effective rows exact on both ranks and moved the first
+unequal exit to Block 18. Position-56 raw logits still differ.
+Both runs restored the experimental endpoint and released the lease.
+
+[Certified Block 14 replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn14-causal.json)
