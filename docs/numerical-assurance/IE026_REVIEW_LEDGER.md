@@ -8012,3 +8012,29 @@ integrated causal replay therefore needs to authenticate both arms and
 apply the same reference to both at position 48, preserving the
 first-decode position 49 and peer rows separately. The existing
 decoder interventions continue to use position 48 as a frozen control.
+
+### Distinguishing projected history from recurrent arithmetic
+
+The [Block 6 replay](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-gdn6-native-recurrence.json)
+reproduced the original convolution and recurrence outputs and state
+writes on each rank. Substituting the independently certified QKV
+rows made all four focal recurrent outputs and their written slots
+byte-identical across the two placements. Unrelated peer outputs
+and slots stayed byte-identical. The replay retained the native
+inner tensor layout and compacted the physical stride between
+request slots within the measured allocation cap.
+
+The [Block 21 rank-1 replay](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-gdn21-native-recurrence.json)
+then changed just coordinate 1910 at position 50. It eliminated the
+convolution differences at positions 50–51 and the recurrent difference
+at 51. Position 52 retains different upstream operands in this witness.
+Its recurrent output and written state remain different. This separates
+an earlier-row projection error from a recurrence backend failure on
+the measured prefix. Both experiments verified endpoint restoration.
+
+At position 50, the [Block 28 operator capture](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-moe28-operators.json)
+found matching routed output, router logits, and MLP inputs. The rank-1
+shared gate-up result first differs at [one certified word](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-moe28-operators-certificate.json).
+The down projection received different operands and cannot yet be
+evaluated for placement invariance on that row. The gate-up replay
+retains the downstream capture to test it with matched operands.
