@@ -108,7 +108,7 @@ def capture_peer_bracket(mode, history, focal_plan, peer_plan, evidence, *, capt
             solo = assess_capture(mode, history, evidence)
             raw.rename(evidence / "raw-solo.jsonl")
             # Worker-owned receipts are atomically renamed by the directory owner.
-            for pattern in ("first-decode*-rank-*.json", "first-decode-qkv*-rank-*.pt"):
+            for pattern in ("first-decode*-rank-*.json", "first-decode-*-rank-*.pt"):
                 for file in evidence.glob(pattern):
                     file.rename(file.with_name("solo-" + file.name))
         finally:

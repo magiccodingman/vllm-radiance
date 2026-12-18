@@ -201,6 +201,11 @@ BLOCK10_HC_SITES = (
     "layer10.mlp_hc.residual_out", "layer10.mlp_hc.injection_out",
 )
 
+HC10_DECODE_SITES = (
+    "layer10.hc_mix.norm", "layer10.hc_mix.down_packed", "layer10.hc_mix.silu",
+    "layer10.hc_mix.up", "layer10.hc_mix.mixed",
+)
+
 _first_decode = None
 
 
@@ -271,6 +276,9 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
             capture_kind = "qkvz10"
     if block4 and (root / "first-decode-carry-enabled").is_file():
         additional += CARRY_DECODE_SITES + BLOCK10_HC_SITES
+    if block4 and (root / "first-decode-hc10-enabled").is_file():
+        additional += HC10_DECODE_SITES
+        capture_kind = "hc10"
     projection = {} if capture_kind else None
     _first_decode = (index, physical_rows, frames, weights, block3, projection,
                      root if causal else None, additional)
@@ -286,7 +294,10 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
             expected.update(("final.multistream", "final.sample"))
         if block3:
             expected.update(BLOCK3_DECODE_SITES)
-        expected.update(additional)
+        if capture_kind == "hc10" and projection.get("route") == "fused":
+            expected.update(site for site in additional if site not in HC10_DECODE_SITES)
+        else:
+            expected.update(additional)
     filename = "first-decode-head" if phase == "head" else "first-decode"
     if frames.keys() != expected:
         raise DiagnosticError("first-decode trace did not cover the authenticated decoder")
@@ -294,7 +305,10 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
     if projection is not None:
         import os
 
-        if projection.keys() != {"input", "output", "weight_sha256"}:
+        expected_capture = {"input", "output", "weight_sha256"}
+        if capture_kind == "hc10":
+            expected_capture = {"route"} if projection.get("route") == "fused" else {"route", "down", "up"}
+        if projection.keys() != expected_capture:
             raise DiagnosticError("first-decode projection capture is incomplete")
         fd = os.open(root / f"first-decode-{capture_kind}-rank-{rank}.pt",
                      os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
@@ -313,7 +327,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
                             weight_sha256=weights["sha256"]), out)
     write_private(root / f"{filename}-rank-{rank}.json", dict(
         history_sha256=history.sha256, rank=rank, position=rows.positions[position],
-        native_rows=physical_rows, index=index, boundaries={
+        native_rows=physical_rows, index=index,
+        **({"hc10_route": projection["route"]} if capture_kind == "hc10" else {}), boundaries={
             site: dict(dtype=str(value.dtype), shape=list(value.shape),
                        sha256=hashlib.sha256(value.cpu().view(torch.uint8).numpy()).hexdigest())
             for site, value in frames.items()
@@ -341,15 +356,30 @@ def observe_first_decode_gdn(site, tensor):
         observe_first_decode(site, tensor, allow_nonmatrix=True)
 
 
-def capture_first_decode_qkv(inputs, weight, output, *, output_width=4608):
+def record_first_decode_hc10_route(route):
+    if _first_decode is not None and HC10_DECODE_SITES[0] in _first_decode[7]:
+        capture = _first_decode[5]
+        if capture or route not in ("fused", "decomposed"):
+            raise DiagnosticError("invalid or duplicate scoped HC route")
+        capture["route"] = route
+
+
+def capture_first_decode_qkv(inputs, weight, output, *, output_width=4608, input_width=2048, part=None):
     if _first_decode is None or _first_decode[5] is None:
         return
     import hashlib
     import torch
 
     index, total, _, _, _, capture, *_ = _first_decode
-    if (capture or inputs.shape != (total, 2048) or output.shape != (total, output_width)
-            or weight.shape != (output_width, 2048)
+    if part is not None:
+        if HC10_DECODE_SITES[0] not in _first_decode[7] or capture.get("route") != "decomposed":
+            return
+        if part in capture or part not in ("down", "up"):
+            raise DiagnosticError("invalid or duplicate scoped HC projection")
+        capture[part] = {}
+        capture = capture[part]
+    if (capture or inputs.shape != (total, input_width) or output.shape != (total, output_width)
+            or weight.shape != (output_width, input_width)
             or any(t.dtype != torch.bfloat16 or t.device != inputs.device
                    for t in (inputs, weight, output))):
         raise DiagnosticError("first-decode QKV descriptor or ownership changed")

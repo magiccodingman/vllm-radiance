@@ -7,11 +7,11 @@ from pathlib import Path
 from assess_first_decode_boundaries import read
 from qwen_r9700_lab.qwen4_forced_worker import (
     BLOCK3_DECODE_SITES, BLOCK4_DECODE_SITES, BLOCK10_DECODE_SITES, BLOCK10_HC_SITES,
-    CARRY_DECODE_SITES,
+    CARRY_DECODE_SITES, HC10_DECODE_SITES,
 )
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -52,7 +52,11 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     carry = (root / "first-decode-carry-enabled").is_file()
     if carry != (carry_frontier is not None) or (carry and not block10):
         raise ValueError("Carry tracing requires the frozen Block 10 operation trace")
+    hc10 = (root / "first-decode-hc10-enabled").is_file()
+    if hc10 != (hc_frontier is not None) or (hc10 and not carry):
+        raise ValueError("HC tracing requires the frozen carry trace")
     traces = {}
+    hc_routes = {}
     receipts = {}
     gdn4_receipts = {}
     predecessor = ["embedding", *(f"exit.{i:02d}" for i in range(3))]
@@ -73,6 +77,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         sites[offset:offset] = BLOCK10_HC_SITES[:2]
         offset = sites.index("layer10.mlp_input")
         sites[offset:offset] = BLOCK10_HC_SITES[2:]
+    if hc10:
+        offset = sites.index("layer10.mlp_hc.residual_out")
+        sites[offset:offset] = HC10_DECODE_SITES
     for placement, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
         observed = read(root / f"qkv-causal-{placement}.json")
         reference = certificate["ranks"]["0"]["reference_sha256"]
@@ -81,6 +88,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
             raise ValueError("Canonical per-placement receipt differs from the scoped certificate")
         receipts[placement] = observed
         traces[placement] = {}
+        hc_routes[placement] = {}
         gdn4_receipts[placement] = {}
         for rank in (0, 1):
             key = str(rank)
@@ -90,8 +98,16 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 if (capture["rank"], capture["history_sha256"], capture["position"],
                     capture["native_rows"], capture["index"]) != (rank, mixed["history_sha256"], position, rows, 0):
                     raise ValueError("Trace lost sealed focal row identity")
+                if hc10 and kind == "first-decode":
+                    route = capture.get("hc10_route")
+                    if route not in ("fused", "decomposed"):
+                        raise ValueError("Missing HC10 dispatch route")
+                    hc_routes[placement][key] = route
                 boundaries.update(capture["boundaries"])
-            if set(boundaries) != set(sites):
+            expected = set(sites)
+            if hc10 and hc_routes[placement][key] == "fused":
+                expected.difference_update(HC10_DECODE_SITES)
+            if set(boundaries) != expected:
                 raise ValueError("Incomplete canonical decoder trace")
             frozen = decoder["rank_results"][key]["captures"][placement]
             block = block3["rank_results"][key]["captures"][placement]
@@ -121,7 +137,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 gdn4_receipts[placement][key] = receipt
             traces[placement][key] = boundaries
     unequal = {
-        rank: [site for site in sites if traces["solo"][rank][site] != traces["grouped"][rank][site]]
+        rank: [site for site in sites if site in traces["solo"][rank] and site in traces["grouped"][rank]
+               and traces["solo"][rank][site] != traces["grouped"][rank][site]]
         for rank in traces["solo"]
     }
     differences = [a["position"] for a, b in zip(solo["rows"], grouped["rows"], strict=True)
@@ -142,14 +159,14 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     if block10:
         if (frontier["focal_logit_sha256"] != focal_hashes or frontier["receipts"] != receipts
                 or frontier["gdn4_receipts"] != gdn4_receipts
-                or any([site for site in unequal[rank] if site not in (*BLOCK10_DECODE_SITES, *BLOCK10_HC_SITES, *CARRY_DECODE_SITES)]
+                or any([site for site in unequal[rank] if site not in (*BLOCK10_DECODE_SITES, *BLOCK10_HC_SITES, *CARRY_DECODE_SITES, *HC10_DECODE_SITES)]
                        != frontier["remaining_boundaries"][rank] for rank in unequal)
                 or any({site: cells[site] for site in BLOCK4_DECODE_SITES}
                        != frontier["block4_boundaries"][placement][rank]
                        for placement, ranks in traces.items() for rank, cells in ranks.items())):
             raise ValueError("Block 10 observer changed the prior causal result")
     if carry:
-        carry_sites = {*CARRY_DECODE_SITES, *BLOCK10_HC_SITES}
+        carry_sites = {*CARRY_DECODE_SITES, *BLOCK10_HC_SITES, *HC10_DECODE_SITES}
         if (carry_frontier["focal_logit_sha256"] != focal_hashes
                 or any([site for site in unequal[rank] if site not in carry_sites]
                        != carry_frontier["remaining_boundaries"][rank] for rank in unequal)
@@ -157,6 +174,14 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        != carry_frontier["block10_boundaries"][placement][rank]
                        for placement, ranks in traces.items() for rank, cells in ranks.items())):
             raise ValueError("Carry observer changed the Block 10 control")
+    if hc10:
+        if (hc_frontier["focal_logit_sha256"] != focal_hashes
+                or any([site for site in unequal[rank] if site not in HC10_DECODE_SITES]
+                       != hc_frontier["remaining_boundaries"][rank] for rank in unequal)
+                or any({site: cells[site] for site in (*CARRY_DECODE_SITES, *BLOCK10_HC_SITES)}
+                       != hc_frontier["carry_boundaries"][placement][rank]
+                       for placement, ranks in traces.items() for rank, cells in ranks.items())):
+            raise ValueError("HC observer changed the carry control")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 stock_bracket_exact=True, peer_full_logit_rows_exact=16,
                 gdn4_receipts=gdn4_receipts if applying_gdn4 else None,
@@ -178,7 +203,13 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     placement: {rank: {site: cells[site] for site in (*CARRY_DECODE_SITES, *BLOCK10_HC_SITES)}
                                 for rank, cells in ranks.items()}
                     for placement, ranks in traces.items()
-                } if carry else None)
+                } if carry else None,
+                hc10_routes=hc_routes if hc10 else None,
+                hc10_boundaries={
+                    placement: {rank: {site: cells[site] for site in HC10_DECODE_SITES if site in cells}
+                                for rank, cells in ranks.items()}
+                    for placement, ranks in traces.items()
+                } if hc10 else None)
 
 
 if __name__ == "__main__":
@@ -189,9 +220,11 @@ if __name__ == "__main__":
     parser.add_argument("--gdn4", type=Path)
     parser.add_argument("--frontier", type=Path)
     parser.add_argument("--carry-frontier", type=Path)
+    parser.add_argument("--hc-frontier", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
                             read(args.certificate), previous, read(args.gdn4) if args.gdn4 else None,
                             read(args.frontier) if args.frontier else None,
-                            read(args.carry_frontier) if args.carry_frontier else None), indent=2))
+                            read(args.carry_frontier) if args.carry_frontier else None,
+                            read(args.hc_frontier) if args.hc_frontier else None), indent=2))
