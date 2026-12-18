@@ -1,0 +1,14 @@
+{
+  "run": "ie026-a12-tail-gdn5-isolated.HRQWaO89",
+  "exit_status": 1,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "accepted": false,
+  "issue": "Stage copied the per-position certificate without its parent rank weight_sha256.",
+  "resolution": "Serialize the authenticated rank weight fingerprint into the runnable per-position certificate and verify both arm keys before launch.",
+  "retry": "ie026-a12-tail-gdn5-certified.kcqXthHz"
+}

@@ -553,12 +553,13 @@ def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17, sel
     ranks = {}
     for rank in selected_ranks:
         weight = checkpoint_weight(checkpoint, rank, layer)
+        weight_sha256 = digest(weight)
         frames = {}
         for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
             name = f"{prefix}first-decode-panel-gdn-packed-operands-layer-{layer}-position-{wave}-rank-{rank}.pt"
             frame = torch.load(BytesIO(private_bytes(root / name, 128 * 1024)), weights_only=True)
             if ((frame["layer"], frame["position"], frame["rank"], frame["rows"]) != (layer, wave, rank, width)
-                    or frame["weight_sha256"] != digest(weight)
+                    or frame["weight_sha256"] != weight_sha256
                     or frame["input"].shape != (scored, 2048) or frame["output"].shape != (scored, 6144)
                     or any(frame[part].dtype != torch.bfloat16 for part in ("input", "output"))):
                 raise ValueError("Block 17 packed checkpoint descriptor changed")
@@ -604,6 +605,7 @@ def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17, sel
                     fd = os.open(payload_dir / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
                     with os.fdopen(fd, "wb") as stream:
                         stream.write(exact.view(torch.uint8).numpy().tobytes())
+                    cell["weight_sha256"] = weight_sha256
                     cell["payload"] = dict(
                         name=name, reference_sha256=digest(exact), input_sha256=digest(a["input"][index]),
                         stock_sha256={arm: digest(frame["output"][index]) for arm, frame in frames.items()},
@@ -625,7 +627,7 @@ def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17, sel
                         for arm, frame in frames.items()
                     },
                 ))
-        ranks[str(rank)] = dict(weight_sha256=digest(weight), positions=positions, causal_rows=causal_rows)
+        ranks[str(rank)] = dict(weight_sha256=weight_sha256, positions=positions, causal_rows=causal_rows)
     return ranks
 
 
