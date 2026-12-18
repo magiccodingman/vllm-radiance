@@ -56,3 +56,17 @@ times exclude request handling and collective cost.
 - [Position-56 causal replay](../../benchmarks/results/20261208-ie-026/a12-next-wire-vocabulary-causal.json)
 - [Warm geometry and timing evidence](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md#position-56-vocabulary-projection-on-dual-gfx1201)
 - [Stock, canonical and approximate contracts](../numerical-assurance/NUMERICAL_CONTRACTS.md)
+
+The independent position-58 reference checked all 248,320 words and
+reassembled each arm's rank-local results into its frozen pre-sampling
+vector. Stock one-row and four-row differ at 70 words, with a maximum
+absolute logit change of 0.015625. Their top-20 ordering is identical.
+Total variation is approximately 3.82e-11 and KL divergence is
+approximately 2.74e-13 in the serial-to-four-row direction, for the
+unwarped categorical distribution at this position. The exact
+checkpoint reference differs from serial by 22 words and from four-row
+by 63. Raw-logit exactness therefore fails on this witness even though
+the measured distribution change is very small. Other positions,
+temperature transforms and RNG consumption need separate evidence.
+
+[Independent position-58 arithmetic and score effects](../../benchmarks/results/20261208-ie-026/a12-first-decode-head-reference.json)
