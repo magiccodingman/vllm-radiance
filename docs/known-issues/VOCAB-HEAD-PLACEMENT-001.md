@@ -722,3 +722,14 @@ state-write bug. Frozen scores and endpoint streaming were preserved.
 The immediate next trace tests the Block 0 attention HyperConnection
 normalization, packed down projection, activation, and up projection
 around position 53 on the same scored window.
+
+The Block 0 attention HyperConnection sweep kept the frozen per-position
+decoder, vocabulary, and native state evidence. Positions 52 and 53 differ
+first at the packed down projection on both ranks after identical mix and
+normalized inputs. The difference propagates through low-rank activation
+and up projection in both rows. The mixed attention input differs at 53;
+it remains exact at 52. The same HyperConnection boundaries are exact
+at neighboring row 54 and the remaining observed decode positions.
+The next capture pairs fitted rows 52/53 with unchanged row 54 for an
+independent checkpoint reference, recording both packed down and up
+operands in one lease. Restored streaming and peer score guards passed.

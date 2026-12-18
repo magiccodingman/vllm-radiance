@@ -4911,6 +4911,22 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--capture-grouped-score-window-hc0-operands"] and len(sys.argv) == 5:
+    shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    for part, key, inputs, weight, output in (
+        ("down", "hc_packed", "xn", "self.input_mix_weight_down_block_inject.weight", "down_and_injection"),
+        ("up", "hc_up", "lowrank", "self.input_mix_weight_up.weight", "gate"),
+    ):
+        indent = " " * (16 if part == "down" else 12)
+        anchor = f'{indent}observe_target_layer("successor.layer0.{key}", {output})\n'
+        edit("target/hyperconnection.py", anchor, anchor + f"""{indent}from qwen_r9700_lab.qwen4_forced_worker import capture_panel_hc0_projection
+
+{indent}capture_panel_hc0_projection("{part}", {inputs}, {weight}, {output})
+""")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    marker = new / "observer/forced-mode/first-decode-panel-hc0-operands"
+    marker.touch(exist_ok=False)
+    records.append(marker)
 elif sys.argv[3:4] == ["--trace-grouped-score-window-hc0"] and len(sys.argv) == 5:
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
     anchor = """                observe_successor_hc_packed(xn, down_and_injection,

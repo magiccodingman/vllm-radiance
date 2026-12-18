@@ -81,11 +81,72 @@ def certify(run, trace, model, down_payload=None):
                 projections=result, restored_stream=trace["restored_stream"])
 
 
+def certify_block0_window(run, trace, model):
+    """Classify packed-down and up arithmetic on matched native position pairs."""
+    from certify_grouped_qsa15 import exact_projection
+
+    if trace["run"] != run.name or not trace["stock_bracket_exact"] or not trace["restored_stream"]["done"]:
+        raise ValueError("Block 0 operand capture is not the verified live run")
+    root = run / "observer/forced-mode"
+    packed, _ = load_weight(model, layer=0, branch="attn")
+    index = read(model / "model.safetensors.index.json")["weight_map"]
+    key = "model.language_model.layers.0.attn_hyper_connection.input_mix_weight_up.weight"
+    with safe_open(model / index[key], framework="pt", device="cpu") as source:
+        weight_up = source.get_tensor(key)
+    if packed.shape != (272, 8192) or weight_up.shape != (8192, 256):
+        raise ValueError("Unexpected Block 0 HyperConnection projection geometry")
+    weights = {"down": packed, "up": weight_up}
+    weight_hashes = {kind: digest(weight) for kind, weight in weights.items()}
+    positions = {}
+    for pos in (52, 53, 54):
+        ranks = {}
+        for rank in ("0", "1"):
+            frames = {}
+            for arm, prefix in (("solo", "solo-"), ("grouped", "")):
+                filename = root / f"{prefix}first-decode-panel-hc0-operands-position-{pos}-rank-{rank}.pt"
+                frames[arm] = torch.load(BytesIO(private_bytes(filename, 64 * 1024)), weights_only=True)
+            ranks[rank] = {}
+            for kind, weight in weights.items():
+                inputs, outputs, exact = {}, {}, {}
+                site_in, site_out = ("hc_norm", "hc_packed") if kind == "down" else ("hc_silu", "hc_up")
+                for arm, bundle in frames.items():
+                    frame = bundle[kind]
+                    fingerprints = trace["hc0_operand_fingerprints"][str(pos)][arm][rank]
+                    inputs[arm], outputs[arm] = frame["input"], frame["output"]
+                    if (frame["weight_sha256"] != weight_hashes[kind]
+                            or inputs[arm].shape != (weight.shape[1],)
+                            or outputs[arm].shape != (weight.shape[0],)
+                            or any(t.dtype != torch.bfloat16 for t in (weight, inputs[arm], outputs[arm]))
+                            or digest(inputs[arm]) != fingerprints[f"successor.layer0.{site_in}"]["sha256"]
+                            or digest(outputs[arm]) != fingerprints[f"successor.layer0.{site_out}"]["sha256"]):
+                        raise ValueError("Block 0 retained operand lost checkpoint or live identity")
+                    exact[arm] = (exact["solo"] if arm == "grouped" and not differing(inputs["solo"], inputs[arm])
+                                  else exact_projection(inputs[arm], weight))
+
+                def indices(a, b):
+                    return (a.view(torch.int16) != b.view(torch.int16)).nonzero().flatten().tolist()
+
+                ranks[rank][kind] = dict(
+                    same_input=not differing(inputs["solo"], inputs["grouped"]),
+                    certified_words_per_arm=weight.shape[0],
+                    stock_placement_indices=indices(outputs["solo"], outputs["grouped"]),
+                    reference_placement_indices=indices(exact["solo"], exact["grouped"]),
+                    stock_vs_reference_indices={arm: indices(outputs[arm], exact[arm]) for arm in outputs},
+                )
+        positions[pos] = ranks
+    return dict(run=run.name, weight_sha256=weight_hashes, positions=positions,
+                restored_stream=trace["restored_stream"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("run", "trace", "checkpoint"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--down-payload", type=Path)
+    parser.add_argument("--block0-window", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(2)
-    print(json.dumps(certify(args.run, read(args.trace), args.checkpoint, args.down_payload), indent=2))
+    trace = read(args.trace)
+    result = (certify_block0_window(args.run, trace, args.checkpoint) if args.block0_window else
+              certify(args.run, trace, args.checkpoint, args.down_payload))
+    print(json.dumps(result, indent=2))

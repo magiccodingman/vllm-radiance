@@ -8,11 +8,11 @@ from assess_first_decode_boundaries import read
 from qwen_r9700_lab.qwen4_forced_worker import (
     BLOCK3_DECODE_SITES, BLOCK4_DECODE_SITES, BLOCK10_DECODE_SITES, BLOCK10_HC_SITES,
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
-    BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE, BLOCK23_24_DECODE_SITES, BLOCK24_RAW_SITE, TAIL_CARRY_DECODE_SITES, BLOCK31_DECODE_SITES, EARLY_GDN_PANEL_SITES, ATTN_HC0_PANEL_SITES,
+    BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE, BLOCK23_24_DECODE_SITES, BLOCK24_RAW_SITE, TAIL_CARRY_DECODE_SITES, BLOCK31_DECODE_SITES, EARLY_GDN_PANEL_SITES, ATTN_HC0_PANEL_SITES, HC0_OPERAND_POSITIONS,
 )
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None, gdn_state_baseline=None, hc0_window_baseline=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None, gdn_state_baseline=None, hc0_window_baseline=None, hc0_operand_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -143,6 +143,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     hc0_window = (root / "first-decode-panel-hc0").is_file()
     if hc0_window != (hc0_window_baseline is not None) or (hc0_window and not gdn_state):
         raise ValueError("Block 0 HyperConnection trace requires the frozen GDN entry sweep")
+    hc0_operands = (root / "first-decode-panel-hc0-operands").is_file()
+    if hc0_operands != (hc0_operand_baseline is not None) or (hc0_operands and not hc0_window):
+        raise ValueError("Block 0 HyperConnection operands require the verified detailed window")
     head_receipts = {"solo": {}, "grouped": {}}
     qsa31_receipts = {"solo": {}, "grouped": {}}
     block31_sites = BLOCK31_DECODE_SITES + (("qsa31.qkv_stock_solo",) if applying_qsa31 else ())
@@ -799,7 +802,18 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
                 for rank in ("0", "1")
             }
+    operand_fingerprints = None
+    if hc0_operands:
+        if {str(pos): cell for pos, cell in window.items()} != hc0_operand_baseline["score_window"]:
+            raise ValueError("Block 0 operands changed the frozen HyperConnection trace")
+        operand_fingerprints = {
+            pos: {arm: {rank: {site: sites[site] for site in ATTN_HC0_PANEL_SITES}
+                        for rank, sites in placements[pos].items()}
+                  for arm, placements in panel.items()}
+            for pos in HC0_OPERAND_POSITIONS
+        }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
+                hc0_operand_fingerprints=operand_fingerprints,
                 gdn_state_entries=state_entries,
                 score_window=window,
                 head_receipts=head_receipts if applying_head else None,
@@ -935,6 +949,7 @@ if __name__ == "__main__":
     parser.add_argument("--early-gdn-baseline", type=Path)
     parser.add_argument("--gdn-state-baseline", type=Path)
     parser.add_argument("--hc0-window-baseline", type=Path)
+    parser.add_argument("--hc0-operand-baseline", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
@@ -977,5 +992,6 @@ if __name__ == "__main__":
                             score_window_baseline=read(args.score_window_baseline) if args.score_window_baseline else None,
                             early_gdn_baseline=read(args.early_gdn_baseline) if args.early_gdn_baseline else None,
                             gdn_state_baseline=read(args.gdn_state_baseline) if args.gdn_state_baseline else None,
-                            hc0_window_baseline=read(args.hc0_window_baseline) if args.hc0_window_baseline else None),
+                            hc0_window_baseline=read(args.hc0_window_baseline) if args.hc0_window_baseline else None,
+                            hc0_operand_baseline=read(args.hc0_operand_baseline) if args.hc0_operand_baseline else None),
                      indent=2))

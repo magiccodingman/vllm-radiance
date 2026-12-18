@@ -292,6 +292,8 @@ _first_decode = None
 
 
 _decode_panel = None
+_hc0_panel_operands = None
+HC0_OPERAND_POSITIONS = (52, 53, 54)
 _DECODER_PANEL_SITES = ("embedding", *(f"exit.{layer:02d}" for layer in range(40)),
                         "final.multistream", "final.sample")
 _HEAD_PANEL_SITES = ("head.input", "head.local")
@@ -320,7 +322,7 @@ EARLY_GDN_PANEL_SITES = (
 @contextmanager
 def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
     """Capture every scored focal row with the existing decoder and vocabulary taps."""
-    global _decode_panel
+    global _decode_panel, _hc0_panel_operands
     if not ((root / "first-decode-enabled").is_file() and (root / "first-decode-panel-enabled").is_file()):
         yield
         return
@@ -374,14 +376,31 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
         slot = next(i for i, (_, begin, _) in enumerate(rows.spans()) if begin == start)
         state_scope = (len(rows.request_ids), slot, owner, int(batch.logits_indices[start]),
                        int(batch.logits_indices[end - 1]) + 1)
+    operand_frames = {
+        rows.positions[slot]: (index, {})
+        for slot, index in zip(selected, indices, strict=True)
+        if rows.positions[slot] in HC0_OPERAND_POSITIONS
+    } if phase == "decoder" and (root / "first-decode-panel-hc0-operands").is_file() else {}
+    _hc0_panel_operands = (width, operand_frames) if operand_frames else None
     _decode_panel = (width, indices, sites, frames, state_scope, state_entries)
     try:
         yield
     finally:
         _decode_panel = None
+        _hc0_panel_operands = None
     if frames.keys() != set(sites):
         raise DiagnosticError(f"Score-window trace missing sites: {sorted(set(sites) - frames.keys())}")
     rank = dist.get_rank()
+    if operand_frames:
+        import os
+
+        for pos, (_, projections) in operand_frames.items():
+            if projections.keys() != {"down", "up"}:
+                raise DiagnosticError("Block 0 HyperConnection operand capture is incomplete")
+            path = root / f"first-decode-panel-hc0-operands-position-{pos}-rank-{rank}.pt"
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "wb") as stream:
+                torch.save(projections, stream)
     if state_scope is not None:
         if state_entries.keys() != {0, 2}:
             raise DiagnosticError("Score-window state capture did not cover both selected GDN layers")
@@ -666,6 +685,26 @@ def observe_panel_gdn_state(layer, metadata, convolution, recurrent):
         convolution=fingerprint(convolution[conv_slot, ..., offset:finish]),
         recurrent=fingerprint(recurrent[recurrent_slot]),
     )
+
+
+def capture_panel_hc0_projection(part, inputs, weight, output):
+    if _hc0_panel_operands is None:
+        return
+    import hashlib
+    import torch
+
+    width, frames = _hc0_panel_operands
+    in_width, out_width = {"down": (8192, 272), "up": (256, 8192)}[part]
+    if (inputs.shape != (width, in_width) or output.shape != (width, out_width)
+            or weight.shape != (out_width, in_width)
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, output))):
+        raise DiagnosticError("Block 0 HyperConnection operand descriptor changed")
+    weight_hash = hashlib.sha256(weight.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+    for index, projections in frames.values():
+        if part in projections:
+            raise DiagnosticError("Block 0 HyperConnection projection was captured twice")
+        projections[part] = dict(input=inputs[index].detach().cpu().contiguous(),
+                                 output=output[index].detach().cpu().contiguous(), weight_sha256=weight_hash)
 
 
 def captures_panel_early_gdn():
