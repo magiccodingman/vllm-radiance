@@ -843,6 +843,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += ("gdn30.effective_qkvz_causal", "gdn30.effective_out_causal")
                         if (root / "first-decode-panel-moe30-operators.json").is_file():
                             expected_sites += MOE30_OPERATOR_SITES
+                        if (root / "shared30-gate-up-causal-baseline.json").is_file():
+                            expected_sites += ("mlp30.shared_gate_up_effective",)
                         if (root / "later-projections-causal-baseline.json").is_file():
                             expected_sites += ("qsa27.effective_qkv_causal", "qsa27.effective_out_causal",
                                                "gdn21.effective_qkvz_causal")
@@ -1558,8 +1560,24 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     raise ValueError("Block 30 replay escaped its authenticated row")
                 gdn30_receipts[f"{marker}:{arm}"] = receipt
     moe30_operators = root / "first-decode-panel-moe30-operators.json"
+    shared30_causal = root / "shared30-gate-up-causal-baseline.json"
+    shared30_receipts = {}
+    if shared30_causal.is_file():
+        if not moe30_operators.is_file() or not frozen_logits(focal_hashes, read(shared30_causal)):
+            raise ValueError("Block 30 gate-up replay changed the earlier frozen rows")
+        cell = read(root / "shared30-gate-up-causal-certificate.json")
+        for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+            receipt = read(root / f"{prefix}first-decode-panel-shared30-gate-up-causal-position-50-rank-0.json")
+            sites = panel[arm][50]["0"]
+            reference = cell["payload"]["reference_sha256"]
+            if (receipt != dict(position=50, rank=0, rows=width, index=1, unchanged_rows=True,
+                                coordinates=cell["stock_vs_reference_indices"][arm], effective_sha256=reference)
+                    or sites["mlp30.shared_gate_up"]["sha256"] != cell["payload"]["stock_sha256"][arm]
+                    or sites["mlp30.shared_gate_up_effective"]["sha256"] != reference):
+                raise ValueError("Block 30 gate-up replay escaped its authenticated coordinate")
+            shared30_receipts[arm] = receipt
     if moe30_operators.is_file():
-        if len(gdn30_receipts) != 6 or focal_hashes != read(moe30_operators):
+        if len(gdn30_receipts) != 6 or (not shared30_causal.is_file() and focal_hashes != read(moe30_operators)):
             raise ValueError("Block 30 MoE probe changed the verified projection replay")
         window[50]["different_moe30_operator_boundaries"] = {
             rank: [site for site in MOE30_OPERATOR_SITES
@@ -1583,7 +1601,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 gdn28_receipts=gdn28_receipts, gdn21_recurrence_frozen=gdn21_recurrence.is_file(),
                 moe28_operators_frozen=moe28_operators.is_file() and not shared28_causal.is_file(),
                 shared28_receipts=shared28_receipts, gdn30_operators_frozen=gdn30_operators.is_file() and not gdn30_causal.is_file(),
-                gdn30_receipts=gdn30_receipts, moe30_operators_frozen=moe30_operators.is_file(),
+                gdn30_receipts=gdn30_receipts, moe30_operators_frozen=moe30_operators.is_file() and not shared30_causal.is_file(),
+                shared30_receipts=shared30_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

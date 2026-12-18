@@ -524,6 +524,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += ("gdn30.effective_qkvz_causal", "gdn30.effective_out_causal")
         if (root / "first-decode-panel-moe30-operators.json").is_file():
             sites += MOE30_OPERATOR_SITES
+        if (root / "shared30-gate-up-causal-baseline.json").is_file():
+            sites += ("mlp30.shared_gate_up_effective",)
         if (root / "later-projections-causal-baseline.json").is_file():
             sites += ("qsa27.effective_qkv_causal", "qsa27.effective_out_causal", "gdn21.effective_qkvz_causal")
         if (root / "successor-projections-causal-baseline.json").is_file():
@@ -1031,6 +1033,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "gdn30-out": ("gdn30-out-causal", 1, 50),
         "gdn30-out-rank0": ("gdn30-out-rank0-causal", 0, 50),
         "shared5": ("shared5-gate-up-causal", 1, 52),
+        "shared30": ("shared30-gate-up-causal", 0, 50),
         "shared28": ("shared28-gate-up-causal", 1, 50),
         "gdn17-out-rank0": ("gdn17-out-pos51-rank0", 0, 51),
         "gdn17-out-rank1": ("gdn17-out-pos51-rank1", 1, 51),
@@ -1052,7 +1055,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
     rank = dist.get_rank()
     if rank != target_rank:
         return output
-    output_width = {"qsa15": 4608, "qsa23-packed": 4608, "qsa19-packed": 4608, "qsa27-packed": 4608, "shared5": 512, "shared28": 512,
+    output_width = {"qsa15": 4608, "qsa23-packed": 4608, "qsa19-packed": 4608, "qsa27-packed": 4608, "shared5": 512, "shared28": 512, "shared30": 512,
                     "gdn25-rank0": 6144, "gdn25-rank1": 6144, "gdn21-packed": 6144, "gdn30-packed": 6144}.get(layer, 2048)
     if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
             or inputs.shape != (width, 2048) or output.shape != (width, output_width)

@@ -5094,6 +5094,44 @@ elif sys.argv[3:4] == ["--trace-grouped-window-gdn30-operators"] and len(sys.arg
             if self.bias is None:
                 capture_panel_frontier_output(30, input_parallel, self.weight, output_parallel, position=50)
 """)
+elif sys.argv[3:4] == ["--apply-grouped-window-shared30-gate-up"] and len(sys.argv) == 7:
+    worker, reference, grade = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    certificate = json.loads((reference / "certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (certificate["run"] != old.name or baseline["run"] != old.name or certificate["position"] != 50
+            or not baseline["moe30_operators_frozen"] or not baseline["stock_bracket_exact"]
+            or baseline["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("Shared Block 30 replay requires the graded split MoE panel")
+    cell = certificate["shared"]["gate-up"]["0"]
+    payload = cell["payload"]
+    name = "shared30-gate-up-position-50-rank-0.bf16"
+    if (not cell["input_exact"] or cell["reference_different_words"] or payload["name"] != name
+            or cell["stock_vs_reference_indices"] != {"solo": [355], "grouped": []}):
+        raise ValueError("Shared Block 30 certificate changed coordinates or operands")
+    raw = (reference / name).read_bytes()
+    if len(raw) != 1024 or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]:
+        raise ValueError("Shared Block 30 reference payload changed")
+    for filename, data in (
+        (name, raw), ("shared30-gate-up-causal-baseline.json", json.dumps(baseline["focal_logit_sha256"]).encode()),
+        ("shared30-gate-up-causal-certificate.json", json.dumps(cell).encode()),
+        ("first-decode-panel-shared30-gate-up-causal", b""),
+    ):
+        item = evidence / filename
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = '                    capture_panel_shared5_projection(inputs[0], module.weight, value, layer=30, kind=kind)\n'
+    edit("target/qwen4-model.py", anchor, anchor + """                    if kind == "gate-up":
+                        from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+
+                        effective = intervene_panel_gdn2_producer(inputs[0], module.weight, value, layer="shared30")
+                        observe_target_layer("mlp30.shared_gate_up_effective", effective)
+                        return (effective, *output[1:]) if isinstance(output, tuple) else effective
+""")
 elif sys.argv[3:4] == ["--apply-grouped-window-shared28-gate-up"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
