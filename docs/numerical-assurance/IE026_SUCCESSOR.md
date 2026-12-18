@@ -5725,3 +5725,14 @@ an independent checkpoint-backed replay on the focal row. Both arms
 restored streaming and released the lease.
 
 [Paired rank-local Block 18 projection receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn18-local.json)
+
+The independent CPU certificate matched the live rank 1 output
+projection replay. In this case the mixed stock value already matched
+the reference, and the solo stock row differed by one BF16 word.
+The certified local row and reduced output now match across both
+runs. The first unequal decoder exit moved to Block 19. Position-56
+first-query hidden and raw-logit fingerprints in each arm remained
+identical to that arm's previous trace, so the wire divergence persists.
+Both runs restored streaming and released the lease.
+
+[Certified Block 18 output replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn18-out-causal.json)
