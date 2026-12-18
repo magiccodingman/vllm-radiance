@@ -3,12 +3,14 @@
 import argparse
 import hashlib
 import json
+from io import BytesIO
 from pathlib import Path
 
 import torch
 from safetensors import safe_open
 
 from qwen_r9700_lab.linear_policy_evidence import certify_fp64_bf16_projection
+from assess_grouped_hc_down_exact import private_bytes
 from replay_qkvz_family import differing, sha
 
 
@@ -79,6 +81,74 @@ def evaluate(archive, checkpoint):
                 ],
             })
     return {"rank_shards": output}
+
+
+def evaluate_next_wire(solo, mixed, frozen_solo, frozen_mixed, checkpoint, destination):
+    arms = ((solo, frozen_solo, 6), (mixed, frozen_mixed, 9))
+    name = "lm_head.weight"
+    index = json.loads((checkpoint / "model.safetensors.index.json").read_text())
+    results = {}
+    with safe_open(checkpoint / index["weight_map"][name], framework="pt", device="cpu") as source:
+        weight = source.get_slice(name)
+        if weight.get_shape() != [248320, 2048]:
+            raise ValueError("Unexpected vocabulary shard layout")
+        for rank in (0, 1):
+            frames = []
+            for panel, control, step in arms:
+                for wave in ("on", "off-before", "off-after"):
+                    for suffix in (".json", "-positions.json"):
+                        filename = wave + suffix
+                        if (panel / filename).read_bytes() != (control / filename).read_bytes():
+                            raise ValueError(f"Vocabulary capture changed {wave} wire")
+                observer, frozen = panel / "observer", control / "observer"
+                for pattern in (f"next-wire-*-causal*-rank-{rank}.json",
+                                f"next-wire-decoder-rank-{rank}.json",
+                                f"target-verifier-rank-{rank}-*.json",
+                                f"packet-rank-{rank}-step-{step:03}.json"):
+                    for path in frozen.glob(pattern):
+                        if (observer / path.name).read_bytes() != path.read_bytes():
+                            raise ValueError(f"Vocabulary capture changed {path.name}")
+                verifier = json.loads((observer / f"target-verifier-rank-{rank}-step-{step:03}.json").read_text())
+                packet = json.loads((observer / f"packet-rank-{rank}-step-{step:03}.json").read_text())
+                slot = packet["next_wire_slot"]
+                if packet["positions"][packet["query_starts"][slot]] != 56:
+                    raise ValueError("Unexpected vocabulary witness position")
+                frame = torch.load(BytesIO(private_bytes(observer / f"next-wire-vocabulary-rank-{rank}.pt",
+                                                        512 * 1024)), weights_only=True, map_location="cpu")
+                if (set(frame) != {"hidden", "local", "weight_sha256"}
+                        or any(frame[k].shape != shape or frame[k].dtype != torch.bfloat16
+                               for k, shape in (("hidden", (1, 2048)), ("local", (1, 124160))))
+                        or sha(frame["hidden"]) != verifier["first_query_hashes"]["hidden"]):
+                    raise ValueError("Vocabulary capture failed verifier binding")
+                frames.append(frame)
+            left, right = frames
+            if differing(left["hidden"], right["hidden"]):
+                raise ValueError("Vocabulary input differs across geometry")
+            digest = hashlib.sha256()
+            exact = torch.empty_like(left["local"])
+            offset = rank * 124160
+            for start in range(0, 124160, 512):
+                stop = min(start + 512, 124160)
+                tile = weight[offset + start:offset + stop].contiguous()
+                if tile.dtype != torch.bfloat16:
+                    raise ValueError("Vocabulary checkpoint weight is not BF16")
+                digest.update(tile.view(torch.uint8).numpy())
+                reference, proof = certify_fp64_bf16_projection(left["hidden"], tile)
+                if proof["failed_coordinates"]:
+                    raise ValueError("Vocabulary CPU rounding could not be certified")
+                exact[:, start:stop] = reference
+            if any(frame["weight_sha256"] != digest.hexdigest() for frame in frames):
+                raise ValueError("Runtime vocabulary weight does not match checkpoint")
+            with (destination / f"rank-{rank}.raw").open("xb") as out:
+                out.write(exact.view(torch.uint8).numpy().tobytes())
+            results[rank] = {
+                "weight_sha256": digest.hexdigest(), "input_sha256": sha(left["hidden"]),
+                "reference_sha256": sha(exact), "certified_words": exact.numel(),
+                "stock_words_different": differing(left["local"], right["local"]),
+                "solo": {"stock_sha256": sha(left["local"]), "differences_vs_reference": differing(left["local"], exact)},
+                "mixed": {"stock_sha256": sha(right["local"]), "differences_vs_reference": differing(right["local"], exact)},
+            }
+    return {"ranks": results}
 
 
 def main():
