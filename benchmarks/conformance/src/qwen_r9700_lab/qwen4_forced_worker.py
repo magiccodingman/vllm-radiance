@@ -878,10 +878,13 @@ def capture_panel_qsa_read(query, keys, values, logical, table, owners, stock):
 
 
 
-def intervene_panel_gdn2_producer(inputs, weight, output):
+def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
     """Correct the certified position-51 writer input, before tensor-parallel reduction."""
     root = _qsa7_panel_root
-    if root is None or not (root / "first-decode-panel-gdn2-producer").is_file():
+    marker, target_rank, position = {
+        2: ("gdn2-producer", 1, 51), 3: ("frontier-output-3", 0, 52), 17: ("frontier-output-17", 0, 50),
+    }[layer]
+    if root is None or not (root / f"first-decode-panel-{marker}").is_file():
         return output
     width, indices, _, _, scope, _ = _decode_panel
     if scope is None or scope[2] != 49:
@@ -896,31 +899,31 @@ def intervene_panel_gdn2_producer(inputs, weight, output):
     from .diagnostic_contract import write_private
 
     rank = dist.get_rank()
-    if rank == 0:
+    if rank != target_rank:
         return output
-    if (rank != 1 or (width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
+    if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
             or inputs.shape != (width, 2048) or output.shape != (width, 2048)
             or weight.shape != (2048, 2048)
             or any(value.dtype != torch.bfloat16 or value.device != inputs.device
                    for value in (inputs, weight, output))):
-        raise DiagnosticError("Block 2 producer intervention changed its descriptor")
+        raise DiagnosticError("Projection output intervention changed its descriptor")
 
     def digest(value):
         return hashlib.sha256(value.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
 
     arm = "solo" if width == 4 else "grouped"
-    index = indices[2]
-    cell = json.loads((root / "gdn2-producer-certificate.json").read_text())
+    index = indices[position - 49]
+    cell = json.loads((root / f"{marker}-certificate.json").read_text())
     payload = cell["payload"]
     raw = (root / payload["name"]).read_bytes()
     if (len(raw) != 4096 or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]
             or digest(inputs[index]) != payload["input_sha256"] or digest(weight) != cell["weight_sha256"]
             or digest(output[index]) != payload["stock_sha256"][arm]):
-        raise DiagnosticError("Block 2 producer intervention failed frozen input, stock, or weight identity")
+        raise DiagnosticError("Projection output intervention failed frozen input, stock, or weight identity")
     exact = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).to(output.device)
     coords = (output[index].view(torch.int16) != exact.view(torch.int16)).nonzero().flatten()
     if coords.tolist() != cell["stock_vs_reference_indices"][arm]:
-        raise DiagnosticError("Block 2 producer intervention escaped the certified coordinate")
+        raise DiagnosticError("Projection output intervention escaped the certified coordinate")
     effective = output
     if coords.numel():
         effective = output.clone()
@@ -929,9 +932,9 @@ def intervene_panel_gdn2_producer(inputs, weight, output):
         effective[index + 1:].view(torch.int16), output[index + 1:].view(torch.int16),
     )
     if not unchanged or digest(effective[index]) != payload["reference_sha256"]:
-        raise DiagnosticError("Block 2 producer intervention modified an unselected row")
-    write_private(root / f"first-decode-panel-gdn2-producer-position-51-rank-{rank}.json", dict(
-        position=51, rank=rank, rows=width, index=index, coordinates=coords.tolist(),
+        raise DiagnosticError("Projection output intervention modified an unselected row")
+    write_private(root / f"first-decode-panel-{marker}-position-{position}-rank-{rank}.json", dict(
+        position=position, rank=rank, rows=width, index=index, coordinates=coords.tolist(),
         effective_sha256=payload["reference_sha256"], unchanged_rows=True,
     ))
     return effective

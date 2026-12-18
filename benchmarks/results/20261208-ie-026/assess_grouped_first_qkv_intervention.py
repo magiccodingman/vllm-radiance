@@ -158,6 +158,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     gdn_family_baseline = root / "first-decode-panel-gdn-family.json"
     post_packed_baseline = root / "first-decode-panel-post-packed.json"
     gdn2_producer = (root / "first-decode-panel-gdn2-producer").is_file()
+    frontier_outputs = (root / "first-decode-panel-frontier-output-3").is_file()
+    if frontier_outputs != (root / "first-decode-panel-frontier-output-17").is_file():
+        raise ValueError("Both declared frontier corrections must be present")
     if (root / "first-decode-panel-qsa7-local").is_file() and not qsa7_panel:
         raise ValueError("QSA7 local trace requires the parent observation panel")
     qsa7_sites = QSA7_PANEL_SITES
@@ -1035,10 +1038,11 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         frozen = expected["focal_logit_sha256"]
         expected_window = {int(pos): cell for pos, cell in expected["score_window"].items()}
         if gdn2_producer:
+            frontier_start = 50 if frontier_outputs else 51
             unchanged = (focal_hashes["solo"] == frozen["solo"]
                          and all(value == frozen["grouped"][pos] for pos, value in focal_hashes["grouped"].items()
-                                 if int(pos) < 51)
-                         and all(window[pos] == expected_window[pos] for pos in expected_window if pos < 51))
+                                 if int(pos) < frontier_start)
+                         and all(window[pos] == expected_window[pos] for pos in expected_window if pos < frontier_start))
         else:
             unchanged = focal_hashes == frozen and window == expected_window
         if not packed_causal or not unchanged:
@@ -1065,10 +1069,28 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     != cell["payload"]["stock_sha256"][arm]):
                 raise ValueError("Block 2 producer receipt lost its certified coordinate")
             gdn2_producer_receipts[arm] = report
+    frontier_output_receipts = None
+    if frontier_outputs:
+        if not gdn2_producer or not post_packed_baseline.is_file():
+            raise ValueError("Both frontier corrections require the authenticated producer")
+        frontier_output_receipts = {}
+        for layer, pos, site in ((3, 52, "qsa.out_local"), (17, 50, "gdn17.out_local")):
+            name = f"frontier-output-{layer}"
+            cell = read(root / f"{name}-certificate.json")
+            frontier_output_receipts[layer] = {}
+            for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+                report = read(root / f"{prefix}first-decode-panel-{name}-position-{pos}-rank-0.json")
+                expected = dict(position=pos, rank=0, rows=rows, index=pos - 49, unchanged_rows=True,
+                                coordinates=cell["stock_vs_reference_indices"][arm],
+                                effective_sha256=cell["payload"]["reference_sha256"])
+                if (report != expected or panel[arm][pos]["0"][site]["sha256"]
+                        != cell["payload"]["stock_sha256"][arm]):
+                    raise ValueError("Output frontier escaped its certified word")
+                frontier_output_receipts[layer][arm] = report
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
-                gdn2_producer_receipts=gdn2_producer_receipts,
+                gdn2_producer_receipts=gdn2_producer_receipts, frontier_output_receipts=frontier_output_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

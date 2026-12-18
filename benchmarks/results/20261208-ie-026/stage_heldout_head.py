@@ -4911,6 +4911,39 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-window-frontier-outputs"] and len(sys.argv) == 6:
+    worker, reference = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    report = json.loads((reference / "certificate.json").read_bytes())
+    if report["run"] != old.name:
+        raise ValueError("Output frontier certificate does not match the producer run")
+    for layer, position, word in ((3, 52, 958), (17, 50, 1048)):
+        result, = (row for row in report["results"] if (row["layer"], row["position"]) == (layer, position))
+        cell = result["ranks"]["0"]
+        payload = cell["payload"]
+        name = f"post-packed-out-layer-{layer}-position-{position}-rank-0.bf16"
+        raw = (reference / name).read_bytes()
+        if (not cell["input_exact"] or cell["stock_vs_reference_indices"] != {"solo": [], "grouped": [word]}
+                or payload["name"] != name or len(raw) != 4096
+                or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]
+                or not all(result["reduced_equals_rounded_stock_sum"].values())):
+            raise ValueError("Output frontier certificate changed its one-word witness")
+        for name, data in ((name, raw), (f"frontier-output-{layer}-certificate.json", json.dumps(cell).encode()),
+                           (f"first-decode-panel-frontier-output-{layer}", b"")):
+            item = evidence / name
+            fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(data)
+            records.append(item)
+        anchor = f"                capture_panel_frontier_output({layer}, input_parallel, self.weight, output_parallel)\n"
+        edit("target/linear.py", anchor, anchor + f"""                from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+
+                output_parallel = intervene_panel_gdn2_producer(
+                    input_parallel, self.weight, output_parallel, layer={layer},
+                )
+""")
 elif sys.argv[3:4] == ["--apply-grouped-window-gdn2-producer"] and len(sys.argv) == 6:
     worker, reference = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
