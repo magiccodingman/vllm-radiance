@@ -192,6 +192,15 @@ BLOCK10_DECODE_SITES = (
     "layer10.attention_result", "layer10.mlp_input", "layer10.mlp_result",
 )
 
+CARRY_DECODE_SITES = tuple(
+    f"carry.{layer:02d}.{field}" for layer in range(11) for field in ("residual", "injection")
+)
+BLOCK10_HC_SITES = (
+    "layer10.attention_hc.residual", "layer10.attention_hc.injection",
+    "layer10.mlp_hc.residual_in", "layer10.mlp_hc.attention", "layer10.mlp_hc.injection_in",
+    "layer10.mlp_hc.residual_out", "layer10.mlp_hc.injection_out",
+)
+
 _first_decode = None
 
 
@@ -260,6 +269,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
         additional += BLOCK10_DECODE_SITES
         if (root / "first-decode-qkvz10-enabled").is_file():
             capture_kind = "qkvz10"
+    if block4 and (root / "first-decode-carry-enabled").is_file():
+        additional += CARRY_DECODE_SITES + BLOCK10_HC_SITES
     projection = {} if capture_kind else None
     _first_decode = (index, physical_rows, frames, weights, block3, projection,
                      root if causal else None, additional)

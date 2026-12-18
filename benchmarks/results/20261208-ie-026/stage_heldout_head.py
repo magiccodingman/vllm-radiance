@@ -4551,7 +4551,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         package, shared = map(Path, sys.argv[6:8])
         trace_pair = len(sys.argv) == 10 and sys.argv[8] in (
             "--trace-pair", "--trace-pair-block3", "--capture-pair-qkv", "--causal-pair-qkv",
-            "--causal-pair-qkv-trace-block4", "--causal-pair-qkv-capture-block4", "--causal-pair-qkv-apply-block4", "--causal-pair-qkv-trace-block10",
+            "--causal-pair-qkv-trace-block4", "--causal-pair-qkv-capture-block4", "--causal-pair-qkv-apply-block4", "--causal-pair-qkv-trace-block10", "--causal-pair-qkv-carry-block10",
         )
         head_trace = trace_pair or sys.argv[8:] in (
             ["--trace-first-decode-head"], ["--trace-first-decode-operands"],
@@ -4619,7 +4619,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         if trace_pair and sys.argv[8].startswith("--causal-pair-qkv"):
             if sys.argv[8].endswith(("-block4", "-block10")):
                 anchor = '        observe_first_decode_block3(site, tensor)\n'
-                edit(observer, anchor, anchor + """    if site.startswith(("layer4.", "gdn4.", "layer10.", "gdn10.", "successor.layer10.")):
+                edit(observer, anchor, anchor + """    if site.startswith(("layer4.", "gdn4.", "layer10.", "gdn10.", "successor.layer10.", "carry.")):
         from qwen_r9700_lab.qwen4_forced_worker import observe_first_decode_gdn
 
         observe_first_decode_gdn(site, tensor)
@@ -4632,7 +4632,8 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
                     hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, output_width=6144,
                 )
 """)
-            if sys.argv[8] in ("--causal-pair-qkv-apply-block4", "--causal-pair-qkv-trace-block10"):
+            if sys.argv[8] in ("--causal-pair-qkv-apply-block4", "--causal-pair-qkv-trace-block10",
+                                "--causal-pair-qkv-carry-block10"):
                 anchor = '                observe_target_layer("gdn4.qkvz_replayed", projected_states_qkvz)\n'
                 edit("target/qwen_gdn_linear_attn.py", anchor, """                from qwen_r9700_lab.qwen4_forced_worker import intervene_first_decode_gdn4
 
@@ -4647,6 +4648,29 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
                 capture_first_decode_qkv(
                     hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, output_width=6144,
                 )
+""")
+            if sys.argv[8] == "--causal-pair-qkv-carry-block10":
+                model = "target/qwen4-model.py"
+                anchor = '            observe_target_layer("layer10.attention_input", block_input)\n'
+                edit(model, anchor, anchor + """            observe_target_layer("layer10.attention_hc.residual", hidden_states)
+            observe_target_layer("layer10.attention_hc.injection", injection)
+""")
+                anchor = "        hidden_states, block_input, injection = mlp_hc.combine_and_mix(\n"
+                edit(model, anchor, """        if self.layer_idx == 10:
+            observe_target_layer("layer10.mlp_hc.residual_in", hidden_states)
+            observe_target_layer("layer10.mlp_hc.attention", attn_out)
+            observe_target_layer("layer10.mlp_hc.injection_in", injection)
+""" + anchor)
+                anchor = '            observe_target_layer("layer10.mlp_input", block_input)\n'
+                edit(model, anchor, anchor + """            observe_target_layer("layer10.mlp_hc.residual_out", hidden_states)
+            observe_target_layer("layer10.mlp_hc.injection_out", injection)
+""")
+                anchor = '            observe_first_decode(f"exit.{layer_idx:02d}", block_output)\n'
+                edit(model, anchor, anchor + """            if layer_idx <= 10:
+                from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+                observe_target_layer(f"carry.{layer_idx:02d}.residual", hidden_states)
+                observe_target_layer(f"carry.{layer_idx:02d}.injection", injection)
 """)
             admission = package.parents[1] / "native/stock_order/paired_admission.py"
             shutil.copyfile(admission, new / "target/paired_admission.py")
