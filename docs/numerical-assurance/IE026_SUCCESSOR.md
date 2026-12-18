@@ -5815,3 +5815,14 @@ token agrees, with raw logits still different. Both arms restored
 streaming and released the lease.
 
 [Certified Block 25 output replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn25-out-causal.json)
+
+The paired Block 29 trace reproduced the frozen wire and verifier
+controls. Rank 1 first differs in packed QKV, with BA and packed Z
+equal. The core input differs, while the core output and normalized
+rows agree. Both rank-local output projections differ with equal
+input digests. The reduced attention output also differs. These
+observations select QKV and output projection rows for independent
+checkpoint replay. Both arms restored streaming and the grader
+reacquired and released the exclusive lease.
+
+[Paired Block 29 trace receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn29-paired.json)
