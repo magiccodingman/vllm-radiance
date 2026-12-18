@@ -803,6 +803,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += SHARED5_INTERNAL_SITES
                         if shared5_gdn20_baseline.is_file():
                             expected_sites += GDN20_FRONTIER_SITES
+                        if (root / "first-decode-panel-shared5-gate-up-causal").is_file():
+                            expected_sites += ("shared5.gate_up_effective",)
                     for rank in (0, 1):
                         meta = read(root / f"{prefix}first-decode-panel-{phase}-position-{focal_position}-rank-{rank}.json")
                         if (meta["history_sha256"] != arm["history_sha256"] or meta["rank"] != rank
