@@ -4222,6 +4222,19 @@ elif sys.argv[3:] == ["--trace-next-wire-gdn14-sections"]:
         _NEXT_WIRE_GDN14[site]["packed_qkv"] = packed[:qkv_width]
         _NEXT_WIRE_GDN14[site]["packed_z"] = packed[qkv_width:]
 """)
+elif sys.argv[3:] == ["--trace-next-wire-gdn18-local-output"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, 'not layer.prefix.endswith(".layers.18.linear_attn"):\n        return\n    first = packet',
+         'not layer.prefix.endswith((".layers.18.linear_attn", ".layers.18.linear_attn.out_proj")):\n'
+         '        return\n    first = packet')
+    edit(path, '"normalized", "attention_output"}', '"normalized", "attention_output", "local_output"}')
+    path = "target/linear.py"
+    anchor = "        if self.reduce_results and self.tp_size > 1:\n            output = tensor_model_parallel_all_reduce(output_parallel)"
+    edit(path, anchor, """        if self.prefix.endswith(".layers.18.linear_attn.out_proj"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_gdn18
+
+            observe_next_wire_gdn18(self, "local_output", inputs=input_parallel, values=output_parallel)
+""" + anchor)
 elif sys.argv[3:] == ["--trace-next-wire-gdn18-output"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "len(_NEXT_WIRE_GDN18) >= 6", "len(_NEXT_WIRE_GDN18) >= 9")
