@@ -4515,10 +4515,11 @@ elif sys.argv[3:] == ["--trace-next-wire-mlp37"]:
             observe_next_wire_block2("shared", shared_output if shared_output is not None else fused_output[:, :0])
 
 """ + anchor)
-elif len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket":
+elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
+      or (len(sys.argv) == 8 and sys.argv[3] == "--forced-stock-mode-bracket")):
     import re
 
-    mode, script = sys.argv[4:]
+    mode, script = sys.argv[4:6]
     if mode not in ("target-only", "mtp", "dflash"):
         raise ValueError("unknown stock comparison mode")
     module = new / "gate/check_qwen4_stock_modes.py"
@@ -4533,8 +4534,34 @@ elif len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket":
     if mode != "dflash":
         edit(path, flag, "" if mode == "target-only"
              else " --speculative-config '{\"method\":\"mtp\",\"num_speculative_tokens\":3}'")
-    edit("run.sh", '  timeout -k 10 720 python3 "$r/gate/run_resident_panels.py" "$r" --stock-holdout',
-         f'  timeout -k 10 720 python3 "$r/gate/check_qwen4_stock_modes.py" {mode} "$r/mode-results.json"')
+    runner = '  timeout -k 10 720 python3 "$r/gate/run_resident_panels.py" "$r" --stock-holdout'
+    if sys.argv[3] == "--forced-stock-mode-bracket":
+        package, shared = map(Path, sys.argv[6:])
+        imports = new / "gate/forced-tools"
+        shutil.copytree(package, imports / "qwen_r9700_lab", ignore=shutil.ignore_patterns("__pycache__"))
+        records.extend(file for file in imports.rglob("*") if file.is_file())
+        sys.path.insert(0, str(imports))
+        from qwen_r9700_lab.qwen4_worker_overlay import build
+        worker = new / "target/model_runner.py"
+        worker.write_text(build(worker.read_bytes()))
+        evidence = new / "observer/forced-mode"
+        evidence.mkdir(mode=0o700)
+        os.chown(evidence, *owner)
+        mount = ' -v "$context/model_runner.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/model_runner.py:ro"'
+        additions = (
+            ' -e PYTHONPATH=/ie004-tools',
+            ' -v "$context/../gate/forced-tools:/ie004-tools:ro"',
+            ' -v "$context/../observer/forced-mode:/ie004-evidence"',
+            f' -v "{shared}:/ie004-history:ro"',
+        )
+        edit(path, mount, ((" " + chr(92) + "\n").join(additions)) + " " + chr(92) + "\n" + mount)
+        from shlex import quote
+        edit("run.sh", runner,
+             f'  PYTHONPATH="$r/gate/forced-tools" timeout -k 10 720 python3 "$r/gate/check_qwen4_stock_modes.py" '
+             f'{mode} {quote(str(shared))} "$r/observer/forced-mode" "$r/mode-results.json"')
+    else:
+        edit("run.sh", runner,
+             f'  timeout -k 10 720 python3 "$r/gate/check_qwen4_stock_modes.py" {mode} "$r/mode-results.json"')
 elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/check_qwen4_packaged_answer_holdouts.py", "TASKS = {", """TASKS = {
     "python-arithmetic-v2": ("Evaluate Python code. x = 7; y = 4; print(x * y + 6)", "34"),
