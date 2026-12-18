@@ -630,6 +630,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += ("gdn28.successor_packed_effective",)
         if (root / "qsa31-successor-causal-baseline.json").is_file():
             sites += ("qsa31.successor_packed_effective",)
+        if (root / "qsa39-successor-causal-baseline.json").is_file():
+            sites += ("qsa39.successor_packed_effective",)
         if (root / "gdn38-output-causal-baseline.json").is_file():
             sites += ("gdn38.out_effective",)
         if (root / "qsa31-packed-causal-baseline.json").is_file():
@@ -1148,6 +1150,8 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "qsa31-packed-r1": ("qsa31-packed-r1-causal", 1, 50),
         "qsa31-successor-r0": ("qsa31-successor-r0-causal", 0, 51),
         "qsa31-successor-r1": ("qsa31-successor-r1-causal", 1, 51),
+        "qsa39-successor-r0": ("qsa39-successor-r0-causal", 0, 51),
+        "qsa39-successor-r1": ("qsa39-successor-r1-causal", 1, 51),
         "qsa27-out": ("qsa27-out-next-causal", 0, 50),
         "gdn21-packed": ("gdn21-packed-next-causal", 0, 51),
         "gdn28-out": ("gdn28-out-causal", 1, 50),
@@ -1192,6 +1196,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
                     "gdn25-rank0": 6144, "gdn25-rank1": 6144, "gdn25-successor-z": 6144, "gdn21-packed": 6144, "gdn28-successor": 6144, "gdn30-packed": 6144,
                     "qsa31-packed-r0": 4608, "qsa31-packed-r1": 4608,
                     "qsa31-successor-r0": 4608, "qsa31-successor-r1": 4608,
+                    "qsa39-successor-r0": 4608, "qsa39-successor-r1": 4608,
                     "hc35-packed-r0": 272, "hc35-packed-r1": 272}.get(layer, 2048)
     if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
             or inputs.shape != (width, input_width) or output.shape != (width, output_width)
