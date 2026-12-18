@@ -5631,3 +5631,12 @@ does not qualify a serving change. Both runs returned the guarded lease
 and restored the original experimental endpoint with a passing stream.
 
 [Paired certified QKV intervention receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn2-causal.json)
+
+The paired Block 14 trace reproduced the certified Block 2 causal
+receipt, including the raw score and wire fingerprints. Both ranks
+agree at Block 14 through the attention input and injection. The GDN
+attention result is the first unequal boundary. This trace leaves the
+specific GDN operation unresolved. The experimental endpoint passed
+streaming restoration and the guarded lease was released.
+
+[Paired Block 14 receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-block14-paired.json)
