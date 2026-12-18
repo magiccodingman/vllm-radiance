@@ -134,6 +134,74 @@ def assess(run, previous, *, block0=False, orthogonal=False):
                 cross_schedule_stock_evidence=details if orthogonal else {})
 
 
+def assess_block0_replay(run, frozen, certificate, *, focal_task, peer_task):
+    panel, stock = (root / "panel-1" for root in (run, frozen))
+    observer, old = (p / "observer" for p in (panel, stock))
+    for wave in ("off-before", "off-after"):
+        for suffix in (".json", "-positions.json"):
+            name = wave + suffix
+            if (panel / name).read_bytes() != (stock / name).read_bytes():
+                raise ValueError(f"Block 0 replay changed observer-off evidence: {name}")
+    post, pre = (read(path, "on.json") for path in (panel, stock))
+    if not post["stable_solo"] or any(
+        any(row["counters"].values()) for report in (pre, post) for row in report["cases"].values()
+    ):
+        raise ValueError("Block 0 replay changed solo stability or zero-draft admission")
+    for wave, row in post["cases"].items():
+        if row["fields"][peer_task] != pre["cases"][wave]["fields"][peer_task]:
+            raise ValueError("Block 0 replay changed the C# peer")
+    stream = read(run, "restored-stream.json")
+    if not all(stream[k] for k in ("done", "content_chunks", "finish_events")):
+        raise ValueError("Block 0 streaming restoration failed")
+    result = {}
+    for rank in (0, 1):
+        name = f"prefill-producer-rank-{rank}.json"
+        admission = read(observer, name)
+        if admission != read(old, name):
+            raise ValueError(f"Block 0 replay changed rank {rank} admission")
+        cell = certificate[str(rank)]
+        receipts = []
+        for step, placement, admitted in zip(STEPS, cell["placements"], admission, strict=True):
+            receipt = read(observer, f"prefill-gdn0-causal-rank-{rank}-step-{step:03}.json")
+            if (receipt["rank"], receipt["step"], receipt["slot"], receipt["rows"],
+                receipt["peers_exact"], receipt["effective_sha256"]) != (
+                    rank, step, placement["slot"], 32, True, cell["exact_sha256"]):
+                raise ValueError(f"Block 0 replay disagreed with the checkpoint on rank {rank}")
+            if placement["step"] != step or admitted["step"] != step:
+                raise ValueError("Block 0 certificate placement changed")
+            receipts.append(receipt)
+        rows = read(observer, f"prefill-decoder-census-rank-{rank}.json")
+        if [(row["step"], row["layer"]) for row in rows] != [(step, layer) for step in STEPS for layer in range(40)]:
+            raise ValueError("Missing Block 0 replay decoder exit evidence")
+        solo = {row["layer"]: row["row_sha256"] for row in rows if row["step"] == STEPS[0]}
+        first = {step: next((row["layer"] for row in rows
+                             if row["step"] == step and row["row_sha256"] != solo[row["layer"]]), None)
+                 for step in STEPS}
+        if first[21] is not None or any(first[step] == 0 for step in (6, 12)):
+            raise ValueError("Block 0 replay failed to preserve solo or equalize Block 0")
+        frame_path = observer / f"prefill-scores-rank-{rank}.pt"
+        frames = torch.load(BytesIO(private_bytes(frame_path, 5 * 1024**2)), map_location="cpu", weights_only=True)
+        if set(frames) != set(STEPS):
+            raise ValueError("Missing Block 0 replay score placements")
+        scores = {}
+        for step in STEPS:
+            row = {}
+            for key, width, value, baseline in zip(("hidden", "logits"), (2048, 248320),
+                                                  frames[step], frames[3], strict=True):
+                if value.shape != (width,) or value.dtype != torch.bfloat16 or not torch.isfinite(value).all():
+                    raise ValueError("Malformed Block 0 replay score")
+                row[key] = int((value.view(torch.int16) != baseline.view(torch.int16)).sum())
+            scores[step] = row
+        if any(scores[21].values()):
+            raise ValueError("Block 0 replay changed repeat-solo scores")
+        result[rank] = {"first_unequal_block": first, "score_changes": scores, "receipts": receipts}
+    if any(result[0][key] != result[1][key] for key in ("first_unequal_block", "score_changes")):
+        raise ValueError("Block 0 replay TP ranks disagree")
+    return {"ranks": result, "zero_drafts": True, "peer_wire_exact": True,
+            "focal_wire": {wave: tasks[focal_task] for wave, tasks in post["comparisons"].items()},
+            "endpoint_restoration": stream}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
