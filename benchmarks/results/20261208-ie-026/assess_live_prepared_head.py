@@ -64,31 +64,39 @@ def assess(roots, frozen):
             )
         lifecycle[mode] = receipt
 
-    left, right = logits["mtp0"], logits["mtp"]
-    if [row["position"] for row in left] != [row["position"] for row in right]:
-        raise ValueError("Prepared comparisons do not share the same logical positions")
-    mismatches = [a["position"] for a, b in zip(left, right, strict=True) if a["sha256"] != b["sha256"]]
+    left = logits["mtp0"]
+    compared = {}
+    for mode, right in logits.items():
+        if mode == "mtp0":
+            continue
+        if [row["position"] for row in left] != [row["position"] for row in right]:
+            raise ValueError("Prepared comparisons do not share the same logical positions")
+        differences = [a["position"] for a, b in zip(left, right, strict=True) if a["sha256"] != b["sha256"]]
+        compared[mode] = dict(exact=len(left) - len(differences), differing_positions=differences)
     stock_differences = {
         mode: [a["position"] for a, b in zip(logits[mode], frozen[mode]["rows"], strict=True)
                if a["sha256"] != b["sha256"]]
         for mode in roots
     }
     return dict(history_sha256=frozen["mtp"]["history_sha256"], compared=len(left),
-                exact=len(left) - len(mismatches), differing_positions=mismatches,
-                different_from_native_stock=stock_differences,
-                prepared=lifecycle, raw_logits=logits)
+                **compared["mtp"], against_zero_draft=compared,
+                different_from_native_stock=stock_differences, prepared=lifecycle, raw_logits=logits)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("zero_draft", type=Path)
     parser.add_argument("three_drafts", type=Path)
+    parser.add_argument("--dflash", type=Path, help="Optional prepared-head DFlash2 run")
     args = parser.parse_args()
     root = Path(__file__).resolve().parent
+    arms = {"mtp0": args.zero_draft, "mtp": args.three_drafts}
+    if args.dflash is not None:
+        arms["dflash"] = args.dflash
     frozen = {
-        mode: read_json(root / f"a12-forced-stock-{suffix}-capture.json")["arms"][mode]["capture"]
-        for mode, suffix in (("mtp0", "mtp0"), ("mtp", "mode"))
+        mode: read_json(root / f"a12-forced-stock-{'mtp0' if mode == 'mtp0' else 'mode'}-capture.json")
+        ["arms"][mode]["capture"] for mode in arms
     }
-    if frozen["mtp0"]["history_sha256"] != frozen["mtp"]["history_sha256"]:
+    if len({report["history_sha256"] for report in frozen.values()}) != 1:
         raise ValueError("Frozen controls do not share a forced history")
-    print(json.dumps(assess({"mtp0": args.zero_draft, "mtp": args.three_drafts}, frozen), indent=2))
+    print(json.dumps(assess(arms, frozen), indent=2))
