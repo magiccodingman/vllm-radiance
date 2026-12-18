@@ -4911,6 +4911,64 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-window-shared5-gdn20"] and len(sys.argv) == 7:
+    worker, reference, grade = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    report = json.loads((reference / "certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or baseline["run"] != old.name
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16
+            or set(baseline["qsa15_packed_causal_receipts"]) != {"solo", "grouped"}):
+        raise ValueError("Shared and Block 20 causal replay requires the graded capture")
+    shared = report["shared5"]["1"]
+    if (not shared["input_exact"] or shared["reference_different_words"]
+            or shared["stock_vs_reference_indices"] != {"solo": [], "grouped": [354]}):
+        raise ValueError("Block 5 shared gate-up certificate changed")
+    staged = {"first-decode-panel-shared5-gate-up-causal": b"",
+              "first-decode-panel-gdn20-packed-causal": b"",
+              "shared5-gate-up-causal-certificate.json": json.dumps(shared).encode()}
+
+    def stage_row(name, digest, size):
+        raw = (reference / name).read_bytes()
+        if len(raw) != size or hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError("Causal reference payload changed")
+        staged[name] = raw
+
+    payload = shared["payload"]
+    if payload["name"] != "shared5-gate-up-position-52-rank-1.bf16":
+        raise ValueError("Shared gate-up payload changed position or rank")
+    stage_row(payload["name"], payload["reference_sha256"], 1024)
+    packed = evidence / "gdn-packed-causal-certificate.json"
+    combined = json.loads(packed.read_bytes())
+    for rank in (0, 1):
+        cell = report["packed_gdn20"][str(rank)]
+        rows = cell["causal_rows"]
+        actual = [(row["position"], row["arms"]["solo"]["coordinates"],
+                   row["arms"]["grouped"]["coordinates"]) for row in rows]
+        if actual != ([(50, [], [228, 754])] if rank == 1 else []):
+            raise ValueError("Block 20 packed certificate changed its exact coordinates")
+        for row in rows:
+            name = "gdn-qkv-layer-20-position-50-rank-1.bf16"
+            if row["payload"] != name:
+                raise ValueError("Block 20 payload changed position or rank")
+            stage_row(name, row["reference_sha256"], 8192)
+        combined["results"].append(dict(layer=20, rank=rank, weight_sha256=cell["weight_sha256"], causal_rows=rows))
+    packed.write_text(json.dumps(combined))
+    for name, data in staged.items():
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = "                        capture_panel_shared5_projection(inputs[0], module.weight, value)\n"
+    edit("target/qwen4-model.py", anchor, anchor + """                        from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+
+                        effective = intervene_panel_gdn2_producer(inputs[0], module.weight, value, layer="shared5")
+                        observe_target_layer("shared5.gate_up_effective", effective)
+                        return (effective, *output[1:]) if isinstance(output, tuple) else effective
+""")
 elif sys.argv[3:4] == ["--trace-grouped-window-shared5-gdn20"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

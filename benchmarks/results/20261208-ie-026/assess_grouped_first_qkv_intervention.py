@@ -1185,7 +1185,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 }
     qsa15_packed_causal_receipts = None
     if packed_followup_baseline.is_file():
-        if not moe5_gdn18_baseline.is_file() or len(packed_causal_receipts) != 16:
+        expected_packed = 20 if (root / "first-decode-panel-gdn20-packed-causal").is_file() else 16
+        if not moe5_gdn18_baseline.is_file() or len(packed_causal_receipts) != expected_packed:
             raise ValueError("Packed follow-up requires the entire guarded GDN family")
         cell = read(root / "qsa15-packed-causal-certificate.json")
         qsa15_packed_causal_receipts = {}
@@ -1206,7 +1207,20 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                            if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
                     for rank in ("0", "1")
                 }
-    if shared5_gdn20_baseline.is_file():
+    shared5_causal_receipts = {}
+    if (root / "first-decode-panel-shared5-gate-up-causal").is_file():
+        cell = read(root / "shared5-gate-up-causal-certificate.json")
+        for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+            report = read(root / f"{prefix}first-decode-panel-shared5-gate-up-causal-position-52-rank-1.json")
+            observed = panel[arm][52]["1"]
+            if (report != dict(position=52, rank=1, rows=rows, index=3, unchanged_rows=True,
+                               coordinates=cell["stock_vs_reference_indices"][arm],
+                               effective_sha256=cell["payload"]["reference_sha256"])
+                    or observed["shared5.gate_up"]["sha256"] != cell["payload"]["stock_sha256"][arm]
+                    or observed["shared5.gate_up_effective"]["sha256"] != cell["payload"]["reference_sha256"]):
+                raise ValueError("Shared gate-up replay missed its certified output")
+            shared5_causal_receipts[arm] = report
+    if shared5_gdn20_baseline.is_file() and not shared5_causal_receipts:
         expected = read(shared5_gdn20_baseline)
         if (not packed_followup_baseline.is_file() or focal_hashes != expected["focal_logit_sha256"]
                 or window != {int(pos): cell for pos, cell in expected["score_window"].items()}):
@@ -1223,6 +1237,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
                 gdn2_producer_receipts=gdn2_producer_receipts, frontier_output_receipts=frontier_output_receipts,
                 qsa15_packed_causal_receipts=qsa15_packed_causal_receipts,
+                shared5_causal_receipts=shared5_causal_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

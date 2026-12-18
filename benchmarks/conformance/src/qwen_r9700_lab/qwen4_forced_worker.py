@@ -452,6 +452,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += MOE5_FRONTIER_SITES + ("gdn18.qkvz_stock",)
         if (root / "first-decode-panel-qsa15-packed-causal").is_file():
             sites += SHARED5_INTERNAL_SITES
+        if (root / "first-decode-panel-shared5-gate-up-causal").is_file():
+            sites += ("shared5.gate_up_effective",)
         if (root / "first-decode-panel-shared5-gdn20.json").is_file():
             sites += GDN20_FRONTIER_SITES
     frames = {}
