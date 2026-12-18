@@ -5640,3 +5640,14 @@ specific GDN operation unresolved. The experimental endpoint passed
 streaming restoration and the guarded lease was released.
 
 [Paired Block 14 receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-block14-paired.json)
+
+The native Block 14 trace reproduced the paired boundary and Block 2
+causal receipts. Packed QKVZ differs on both ranks. The QKV inputs to
+the core differ on rank 0, where the discrepancy persists through
+convolution and recurrence. Rank 1's captured core path matches.
+The BA projection and both accepted convolution windows and recurrent
+inputs match. Each arm consumed three accepted tokens. The rank 1
+packed discrepancy still requires a section-level comparison before
+assigning it to Z or to packed QKV values outside the observed core input.
+
+[Native Block 14 paired receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn14-paired.json)
