@@ -5049,6 +5049,85 @@ elif sys.argv[3:4] == ["--trace-grouped-window-hc35-operators"] and len(sys.argv
         if trace_hc10:
 """)
 
+elif sys.argv[3:4] == ["--trace-grouped-window-block39-operators"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or len(baseline["hc35_receipts"]) != 4
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("Block 39 capture requires the graded Block 35 replay")
+    marker = new / "observer/forced-mode/first-decode-panel-block39-operators.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    anchor = '        trace_moe5 = self.layer_name.endswith(".layers.5.mlp.experts")\n'
+    edit("target/moe_runner.py", anchor, """        if self.layer_name.endswith(".layers.39.mlp.experts"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("mlp39.input", hidden_states)
+            observe_target_layer("mlp39.router_logits", router_logits)
+""" + anchor)
+    anchor = '        if self.layer_name.endswith(".layers.28.mlp.experts"):\n            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer\n\n            observe_target_layer("mlp28.routed_output", fused_output)\n'
+    edit("target/moe_runner.py", anchor, anchor + """        if self.layer_name.endswith(".layers.39.mlp.experts"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("mlp39.routed_output", fused_output)
+            if shared_output is not None:
+                observe_target_layer("mlp39.shared_output", shared_output)
+""")
+    anchor = '        if prefix.endswith(".layers.26.mlp"):\n'
+    edit("target/qwen4-model.py", anchor, """        if prefix.endswith(".layers.39.mlp") and self.shared_expert is not None:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            def observe_shared39(kind, site):
+                def capture(module, inputs, output):
+                    from qwen_r9700_lab.qwen4_forced_worker import capture_panel_shared5_projection
+
+                    value = output[0] if isinstance(output, tuple) else output
+                    observe_target_layer(site, value)
+                    if kind == "down":
+                        observe_target_layer("mlp39.shared_down_input", inputs[0])
+                    capture_panel_shared5_projection(inputs[0], module.weight, value, layer=39, kind=kind)
+
+                return capture
+
+            self.shared_expert.gate_up_proj.register_forward_hook(
+                observe_shared39("gate-up", "mlp39.shared_gate_up"),
+            )
+            self.shared_expert.down_proj.register_forward_hook(
+                observe_shared39("down", "mlp39.shared_down"),
+            )
+            self.shared_expert.expert_gate.register_forward_hook(
+                lambda _module, _inputs, output: observe_target_layer(
+                    "mlp39.shared_gate", output[0] if isinstance(output, tuple) else output,
+                ),
+            )
+"""+anchor)
+    anchor = '        observe_qsa("raw-qkv", qkv)\n'
+    edit("target/qsa.py", anchor, anchor + """        if ".layers.39." in self.layer_name:
+            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_qsa15_packed
+
+            capture_panel_qsa15_packed(hidden_states, self.qkv_proj.weight, qkv, layer=39)
+""")
+    anchor = '                    capture_qsa_operands(tail_layer, input_parallel, self.weight, output_parallel, kind="out")\n'
+    edit("target/linear.py", anchor, anchor + """                    if tail_layer == 39:
+                        from qwen_r9700_lab.qwen4_forced_worker import capture_panel_frontier_output
+
+                        capture_panel_frontier_output(39, input_parallel, self.weight, output_parallel, position=50)
+""")
+    anchor = '        lowrank = hc_silu(lowrank, self.hc_count)\n        if trace_hc8:\n'
+    edit("target/hyperconnection.py", anchor, """        lowrank = hc_silu(lowrank, self.hc_count)
+        if trace_hc39:
+            observe_target_layer("hc39.silu", lowrank)
+        if trace_hc8:
+""")
+    anchor = '        block_input = hc_gate_mix(xn, gate, self.hc_count)\n        if hc22_site == "layer35.mlp_hc_":\n'
+    edit("target/hyperconnection.py", anchor, """        block_input = hc_gate_mix(xn, gate, self.hc_count)
+        if trace_hc39:
+            observe_target_layer("hc39.mixed", block_input)
+        if hc22_site == "layer35.mlp_hc_":
+""")
 elif sys.argv[3:4] == ["--trace-grouped-window-moe35-operators"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

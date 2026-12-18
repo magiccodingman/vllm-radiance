@@ -389,6 +389,13 @@ def grouped_qsa_sites(layer):
     ))
 
 
+def grouped_block39_sites():
+    return grouped_qsa_sites(39) + tuple(
+        f"hc39.{site}" for site in ("residual_in", "block_in", "injection_in", "residual_out",
+                                   "norm", "down", "silu", "up", "mixed")
+    ) + grouped_moe_sites(39)
+
+
 GDN30_TRACE_SITES = (
     "layer30.attention_input", "gdn30.qkvz_raw", "gdn30.qkv", "gdn30.a", "gdn30.b",
     "gdn30.conv", "gdn30.recurrent", "gdn30.z", "gdn30.normalized", "gdn30.out_local",
@@ -552,6 +559,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += ("layer35.mlp_hc_down_packed",)
         if (root / "hc35-packed-causal-baseline.json").is_file():
             sites += ("layer35.mlp_hc_down_effective",)
+        if (root / "first-decode-panel-block39-operators.json").is_file():
+            sites += grouped_block39_sites()
         if (root / "qsa31-packed-causal-baseline.json").is_file():
             sites += ("qsa31.effective_qkv_causal",)
         if (root / "shared30-gate-up-causal-baseline.json").is_file():
@@ -1142,6 +1151,7 @@ def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="g
         28: (50, "first-decode-panel-moe28-operators.json"),
         30: (50, "first-decode-panel-moe30-operators.json"),
         35: (50, "first-decode-panel-moe35-operators.json"),
+        39: (50, "first-decode-panel-block39-operators.json"),
     }[layer]
     if root is None or not (root / marker).is_file():
         return
@@ -1182,6 +1192,7 @@ def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15):
         27: (50, "first-decode-panel-qsa27-gdn21.json"),
         31: (50, "first-decode-panel-qsa31-operators.json"),
         35: (50, "first-decode-panel-qsa35-operators.json"),
+        39: (50, "first-decode-panel-block39-operators.json"),
     }[layer]
     root = _qsa7_panel_root
     if root is None or not (root / marker).is_file():
@@ -1240,6 +1251,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
             (30, 50): "first-decode-panel-gdn30-operators.json",
             (31, 50): "first-decode-panel-qsa31-operators.json",
             (35, 50): "first-decode-panel-qsa35-operators.json",
+            (39, 50): "first-decode-panel-block39-operators.json",
         }[layer, position]
         if not (root / marker).is_file():
             return
