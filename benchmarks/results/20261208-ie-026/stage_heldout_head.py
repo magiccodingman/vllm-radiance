@@ -5091,6 +5091,43 @@ elif sys.argv[3:4] == ["--apply-grouped-window-gdn38-output"] and len(sys.argv) 
                         )
                     observe_target_layer("gdn38.out_effective", output_parallel)
 """)
+elif sys.argv[3:4] == ["--apply-grouped-window-gdn28-successor"] and len(sys.argv) == 7:
+    worker, reference, grade = map(Path, sys.argv[4:7])
+    report = json.loads((reference / "certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or baseline["run"] != old.name or report["position"] != 51
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16
+            or len(baseline["gdn25_z_receipts"]) != 2):
+        raise ValueError("Block 28 successor replay requires the graded position 51 input")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    rank = report["ranks"]["1"]
+    cell = dict(rank["positions"]["51"], weight_sha256=rank["weight_sha256"])
+    payload = cell["payload"]
+    name = "gdn-qkvz-layer-28-position-51-rank-1.bf16"
+    raw = (reference / name).read_bytes()
+    if (not cell["input_exact"] or cell["reference_different_words"] or payload["name"] != name
+            or cell["stock_vs_reference_indices"] != {"solo": [], "grouped": [771]}
+            or len(raw) != 12288 or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]):
+        raise ValueError("Block 28 successor certificate changed scope or output")
+    for name, data in (
+        (name, raw),
+        ("gdn28-successor-packed-baseline.json", json.dumps(baseline["focal_logit_sha256"]).encode()),
+        ("gdn28-successor-packed-causal-certificate.json", json.dumps(cell).encode()),
+        ("first-decode-panel-gdn28-successor-packed-causal", b""),
+    ):
+        item = new / "observer/forced-mode" / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = '                observe_decode_panel("gdn28.qkvz_raw", projected_states_qkvz)\n'
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """                from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+
+                projected_states_qkvz = intervene_panel_gdn2_producer(
+                    hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, layer="gdn28-successor",
+                )
+                observe_decode_panel("gdn28.successor_packed_effective", projected_states_qkvz)
+""")
 elif sys.argv[3:4] == ["--apply-grouped-window-gdn25-successor-z"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     report = json.loads((reference / "z-certificate.json").read_bytes())

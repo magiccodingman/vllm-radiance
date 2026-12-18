@@ -867,6 +867,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += ("mlp21.shared_gate_up_effective",)
                         if (root / "gdn25-successor-z-baseline.json").is_file():
                             expected_sites += ("gdn25.successor_z_effective",)
+                        if (root / "gdn28-successor-packed-baseline.json").is_file():
+                            expected_sites += ("gdn28.successor_packed_effective",)
                         if (root / "gdn38-output-causal-baseline.json").is_file():
                             expected_sites += ("gdn38.out_effective",)
                         if (root / "qsa31-packed-causal-baseline.json").is_file():
@@ -1807,10 +1809,12 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     or sites["mlp21.shared_gate_up_effective"]["sha256"] != reference):
                 raise ValueError("Block 21 shared replay escaped its certified coordinate")
             shared21_receipts[arm] = receipt
+    gdn28_successor = root / "gdn28-successor-packed-baseline.json"
     gdn25_z_receipts = {}
     if gdn25_z.is_file():
         baseline = read(gdn25_z)
-        if (len(shared21_receipts) != 2 or focal_hashes["grouped"] != baseline["grouped"]
+        if (len(shared21_receipts) != 2
+                or (not gdn28_successor.is_file() and focal_hashes["grouped"] != baseline["grouped"])
                 or any(focal_hashes["solo"][pos] != baseline["solo"][pos] for pos in ("48", "49", "50"))):
             raise ValueError("Block 25 gate replay changed grouped or earlier solo scores")
         cell = read(root / "gdn25-successor-z-causal-certificate.json")
@@ -1824,6 +1828,23 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     or sites["gdn25.successor_z_effective"]["sha256"] != payload["reference_sha256"]):
                 raise ValueError("Block 25 gate replay escaped its certified coordinate")
             gdn25_z_receipts[arm] = receipt
+    gdn28_successor_receipts = {}
+    if gdn28_successor.is_file():
+        baseline = read(gdn28_successor)
+        if (len(gdn25_z_receipts) != 2 or focal_hashes["solo"] != baseline["solo"]
+                or any(focal_hashes["grouped"][pos] != baseline["grouped"][pos] for pos in ("48", "49", "50"))):
+            raise ValueError("Block 28 successor replay changed frozen earlier or solo scores")
+        cell = read(root / "gdn28-successor-packed-causal-certificate.json")
+        reference = cell["payload"]["reference_sha256"]
+        for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+            receipt = read(root / f"{prefix}first-decode-panel-gdn28-successor-packed-causal-position-51-rank-1.json")
+            sites = panel[arm][51]["1"]
+            if (receipt != dict(position=51, rank=1, rows=width, index=2, unchanged_rows=True,
+                                coordinates=cell["stock_vs_reference_indices"][arm], effective_sha256=reference)
+                    or sites["gdn28.qkvz_raw"]["sha256"] != cell["payload"]["stock_sha256"][arm]
+                    or sites["gdn28.successor_packed_effective"]["sha256"] != reference):
+                raise ValueError("Block 28 successor replay escaped the certified coordinate")
+            gdn28_successor_receipts[arm] = receipt
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1848,7 +1869,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 block38_residual_frozen=block38_residual.is_file() and not gdn38_causal.is_file(),
                 gdn38_receipts=gdn38_receipts, head50_receipts=head50_receipts, gdn21_successor_receipts=gdn21_successor_receipts,
                 block21_successor_frozen=block21_successor.is_file() and not shared21_causal.is_file(),
-                shared21_receipts=shared21_receipts, gdn25_z_receipts=gdn25_z_receipts,
+                shared21_receipts=shared21_receipts, gdn25_z_receipts=gdn25_z_receipts, gdn28_successor_receipts=gdn28_successor_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

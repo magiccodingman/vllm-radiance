@@ -615,6 +615,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += ("mlp21.shared_gate_up_effective",)
         if (root / "gdn25-successor-z-baseline.json").is_file():
             sites += ("gdn25.successor_z_effective",)
+        if (root / "gdn28-successor-packed-baseline.json").is_file():
+            sites += ("gdn28.successor_packed_effective",)
         if (root / "gdn38-output-causal-baseline.json").is_file():
             sites += ("gdn38.out_effective",)
         if (root / "qsa31-packed-causal-baseline.json").is_file():
@@ -1134,6 +1136,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "qsa27-out": ("qsa27-out-next-causal", 0, 50),
         "gdn21-packed": ("gdn21-packed-next-causal", 0, 51),
         "gdn28-out": ("gdn28-out-causal", 1, 50),
+        "gdn28-successor": ("gdn28-successor-packed-causal", 1, 51),
         "gdn30-packed": ("gdn30-packed-causal", 0, 50),
         "gdn30-out": ("gdn30-out-causal", 1, 50),
         "gdn38-out-r0": ("gdn38-out-r0-causal", 0, 50),
@@ -1167,7 +1170,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         return output
     input_width = 8192 if layer in ("hc35-packed-r0", "hc35-packed-r1") else 2048
     output_width = {"qsa15": 4608, "qsa23-packed": 4608, "qsa19-packed": 4608, "qsa27-packed": 4608, "shared5": 512, "shared28": 512, "shared30": 512, "shared21": 512,
-                    "gdn25-rank0": 6144, "gdn25-rank1": 6144, "gdn25-successor-z": 6144, "gdn21-packed": 6144, "gdn30-packed": 6144,
+                    "gdn25-rank0": 6144, "gdn25-rank1": 6144, "gdn25-successor-z": 6144, "gdn21-packed": 6144, "gdn28-successor": 6144, "gdn30-packed": 6144,
                     "qsa31-packed-r0": 4608, "qsa31-packed-r1": 4608,
                     "hc35-packed-r0": 272, "hc35-packed-r1": 272}.get(layer, 2048)
     if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
