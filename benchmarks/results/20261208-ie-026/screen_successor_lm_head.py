@@ -1,6 +1,7 @@
 """Compare live-computable vocabulary routes against the sealed successor head."""
 
 import argparse
+from io import BytesIO
 import json
 from pathlib import Path
 
@@ -32,9 +33,25 @@ def differing(a, b):
     return int(torch.count_nonzero(a.view(torch.int16) != b.view(torch.int16)).item())
 
 
-def screen_rank(model, solo, mixed, plan, reference, rank):
-    a, b = operands(solo, rank, 5), operands(mixed, rank, 8)
+def screen_rank(model, solo, mixed, plan, reference, rank, *, next_wire=False):
+    if next_wire:
+        def capture(root):
+            path = root / "panel-3/observer" / f"next-wire-vocabulary-rank-{rank}.pt"
+            return torch.load(BytesIO(private_bytes(path, 512 * 1024)),
+                              weights_only=True, map_location="cpu")
+
+        a, b = capture(solo), capture(mixed)
+        rows = 1
+    else:
+        a, b = operands(solo, rank, 5), operands(mixed, rank, 8)
+        rows = ROWS
     cell = reference["ranks"][str(rank)]
+    for arm, frame in (("solo", a), ("mixed", b)):
+        stock_hash = cell[arm]["stock_sha256"] if next_wire else cell[f"{arm}_stock_sha256"]
+        if (frame["hidden"].shape != (rows, WIDTH) or frame["local"].shape != (rows, VOCAB)
+                or any(frame[k].dtype != torch.bfloat16 for k in ("hidden", "local"))
+                or digest(frame["local"]) != stock_hash or frame["weight_sha256"] != cell["weight_sha256"]):
+            raise ValueError("LM-head stock capture differs from its seal")
     if any(digest(frame["hidden"]) != cell["input_sha256"] for frame in (a, b)):
         raise ValueError("LM-head input differs from its seal")
     key = "lm_head.weight"
@@ -43,25 +60,32 @@ def screen_rank(model, solo, mixed, plan, reference, rank):
         weight = shard.get_slice(key)[rank * VOCAB:(rank + 1) * VOCAB, :].contiguous()
     if digest(weight) != cell["weight_sha256"]:
         raise ValueError("LM-head weight differs from its seal")
-    raw = private_bytes(plan / f"rank-{rank}.raw", ROWS * VOCAB * 2, size=ROWS * VOCAB * 2)
-    exact = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(ROWS, VOCAB)
+    raw = private_bytes(plan / f"rank-{rank}.raw", rows * VOCAB * 2, size=rows * VOCAB * 2)
+    exact = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape(rows, VOCAB)
     if digest(exact) != cell["reference_sha256"]:
         raise ValueError("LM-head result differs from its seal")
     with torch.cuda.device(rank):
         weight = weight.to(f"cuda:{rank}")
         focal = a["hidden"].to(weight.device)
         exact = exact.to(weight.device)
-        pack = torch.cat((focal.flip(0), focal))
+        if next_wire:
+            peers = focal.flip(1).neg().repeat(7, 1)
+            placements = ((focal, 0),
+                          (torch.cat((peers[:3], focal)), 3),
+                          (torch.cat((peers[:4], focal, peers[4:])), 4),
+                          (torch.cat((focal, peers)), 0))
+        else:
+            placements = ((focal, 0), (torch.cat((focal.flip(0), focal)), rows))
         routes = {}
         for name, op in (("native", rocm_unquantized_gemm_impl), ("batch_invariant", linear_batch_invariant)):
             records, values = [], []
-            for inputs, start in ((focal, 0), (pack, ROWS)):
+            for inputs, start in placements:
                 op(inputs, weight)
                 output, us = timed(lambda: op(inputs, weight))
-                selected = output[start:start + ROWS]
-                records.append({"rows": len(inputs), "gpu_us": us, "exact_differences": differing(selected, exact)})
+                selected = output[start:start + rows]
+                records.append({"rows": len(inputs), "focal_start": start, "gpu_us": us, "exact_differences": differing(selected, exact)})
                 values.append(selected.clone())
-            routes[name] = {"placements": records, "cross_shape_differences": differing(*values)}
+            routes[name] = {"placements": records, "cross_shape_differences": max(differing(values[0], value) for value in values[1:])}
         timings = 0
         workspace = 0
         exact_differences = 0
@@ -69,11 +93,11 @@ def screen_rank(model, solo, mixed, plan, reference, rank):
             stop = min(start + TILE, VOCAB)
             section = weight[start:stop, :]
             width = stop - start
-            desc = Descriptor(CertifiedArithmetic.STAGED, width, WIDTH, fallback_capacity=ROWS * width // 8)
-            workspace = max(workspace, desc.workspace_bytes(ROWS))
+            desc = Descriptor(CertifiedArithmetic.STAGED, width, WIDTH, fallback_capacity=rows * width // 8)
+            workspace = max(workspace, desc.workspace_bytes(rows))
             if workspace > 64 * 1024**2:
                 raise ValueError("vocabulary tile exceeds the isolated workspace cap")
-            projection = PreparedProjection(desc, section, ROWS)
+            projection = PreparedProjection(desc, section, rows)
             result = projection.run(focal)
             if not torch.isfinite(result).all().item():
                 raise ValueError("vocabulary tile failed exact certification")
@@ -82,7 +106,7 @@ def screen_rank(model, solo, mixed, plan, reference, rank):
             timings += us
             del projection, result
         routes["staged_tiled"] = {
-            "rows": ROWS, "max_tile_columns": TILE, "exact_differences": exact_differences,
+            "rows": rows, "max_tile_columns": TILE, "exact_differences": exact_differences,
             "sum_of_warm_tile_gpu_us": timings, "max_declared_tile_workspace_bytes": workspace,
         }
     return routes
@@ -92,13 +116,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("checkpoint", "solo", "mixed", "plan"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--next-wire", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
     envelope = json.loads((args.plan / "receipt.json").read_text())
     if torch.cuda.device_count() != 2:
         raise ValueError("expected the two authorized physical gfx1201 devices")
     with torch.inference_mode():
-        result = {rank: screen_rank(args.checkpoint, args.solo, args.mixed, args.plan, envelope, rank)
+        result = {rank: screen_rank(args.checkpoint, args.solo, args.mixed, args.plan, envelope, rank, next_wire=args.next_wire)
                   for rank in (0, 1)}
-    print(json.dumps({"ranks": result, "m8_peer_source": "synthetic reversed focal rows",
+    print(json.dumps({"ranks": result, "peer_source": ("synthetic flipped and negated focal row" if args.next_wire
+                                      else "synthetic reversed focal rows"),
                       "staged_timing_excludes": ["plan construction", "tile copies", "scheduling"]}, indent=2))
