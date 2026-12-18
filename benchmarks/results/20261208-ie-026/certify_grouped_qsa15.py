@@ -24,7 +24,9 @@ def exact_projection(inputs, weight):
     return value[0]
 
 
-def certify(run, trace, checkpoint, *, output=False, payload_dir=None, layer=15):
+def certify(run, trace, checkpoint, *, output=False, payload_dir=None, layer=15, stock_solo_dir=None):
+    if stock_solo_dir is not None and (layer != 22 or output):
+        raise ValueError("Stock solo payload export is scoped to the Block 22 QKVZ probe")
     if trace["run"] != run.name or not trace["stock_bracket_exact"]:
         raise ValueError("QSA capture does not match the frozen live trace")
     root = run / "observer/forced-mode"
@@ -107,6 +109,13 @@ def certify(run, trace, checkpoint, *, output=False, payload_dir=None, layer=15)
                     for arm, reference in references.items()
                 },
             )
+        if stock_solo_dir is not None:
+            if not same_input or not result["stock_different_words"]:
+                raise ValueError("Stock solo payload requires a matched differing projection")
+            path = stock_solo_dir / f"{kind}-stock-solo-rank-{rank}.bf16"
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(solo["output"].contiguous().view(torch.uint8).numpy().tobytes())
         ranks[str(rank)] = result
     return dict(run=run.name, position=trace["position"], restored_stream=trace["restored_stream"], ranks=ranks)
 
@@ -117,6 +126,7 @@ if __name__ == "__main__":
         parser.add_argument(arg, type=Path)
     parser.add_argument("--out", action="store_true")
     parser.add_argument("--payload-dir", type=Path)
+    parser.add_argument("--stock-solo-dir", type=Path)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--block17", dest="layer", action="store_const", const=17, default=15)
     group.add_argument("--block16", dest="layer", action="store_const", const=16)
@@ -126,4 +136,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     torch.set_num_threads(2)
     print(json.dumps(certify(args.run, read(args.trace), args.checkpoint,
-                            output=args.out, payload_dir=args.payload_dir, layer=args.layer), indent=2))
+                            output=args.out, payload_dir=args.payload_dir, layer=args.layer,
+                            stock_solo_dir=args.stock_solo_dir), indent=2))
