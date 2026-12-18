@@ -1878,8 +1878,17 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
             checks[f"operand_{name}"] = digest(value) == expected_operands.get(name)
         failed = [name for name, passed in checks.items() if not passed]
         if failed:
+            slot_hashes = history_cell.get("initial_slots")
+            slot_detail = ""
+            if "initial_state" in failed and slot_hashes is not None:
+                if set(slot_hashes) != {str(index) for index in selected}:
+                    raise DiagnosticError(f"Block {block} history replay has invalid diagnostic slot identities")
+                changed_slots = [index for index in selected
+                                 if digest(before[ordered[index]]) != slot_hashes[str(index)]]
+                read_slots = [owner * 4 + count - 1 for owner, count in enumerate(counts)]
+                slot_detail = f" (changed logical slots {changed_slots}, native read slots {read_slots})"
             raise DiagnosticError(
-                f"Block {block} {arm} history replay failed authentication: {', '.join(failed)}"
+                f"Block {block} {arm} history replay failed authentication: {', '.join(failed)}{slot_detail}"
             )
         reference = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).reshape_as(tensors[history_operand][0, row_slice])
         delta = [(a.flatten().view(torch.int16) != b.flatten().view(torch.int16)).nonzero().flatten().tolist()
@@ -2150,12 +2159,16 @@ def intervene_panel_hc0_down(inputs, weight, output, *, branch="attn"):
     def digest(value):
         return hashlib.sha256(value.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
 
-    if (not cell["same_input"] or cell["stock_placement_indices"] != [coordinate]
-            or cell["stock_vs_reference_indices"] != {"solo": [], "grouped": [coordinate]}
-            or projections[part]["weight_sha256"] != certificate["weight_sha256"]["down"]
-            or digest(inputs[index]) != cell["input_sha256"][arm]
-            or digest(output[index]) != cell["stock_sha256"][arm]):
-        raise DiagnosticError("Block 0 intervention does not match the certified packed operands")
+    checks = {
+        "scope": cell["same_input"] and cell["stock_placement_indices"] == [coordinate]
+        and cell["stock_vs_reference_indices"] == {"solo": [], "grouped": [coordinate]},
+        "weight": projections[part]["weight_sha256"] == certificate["weight_sha256"]["down"],
+        "input": digest(inputs[index]) == cell["input_sha256"][arm],
+        "stock_output": digest(output[index]) == cell["stock_sha256"][arm],
+    }
+    failed = [name for name, passed in checks.items() if not passed]
+    if failed:
+        raise DiagnosticError(f"Block 0 {branch} {arm} packed intervention failed authentication: {', '.join(failed)}")
     raw = (root / f"{stem}-down-exact-position-53-rank-{rank}.bf16").read_bytes()
     if len(raw) != 544 or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"][arm]:
         raise DiagnosticError("Block 0 exact packed reference failed authentication")
