@@ -239,7 +239,7 @@ def certify_later_gdn1_convolution(run, trace, checkpoint):
     return result
 
 
-def compare_later_gdn1_waves(run, trace):
+def compare_later_gdn1_waves(run, trace, *, include_tail=False):
     """Bind native GDN entry and output packets before comparing focal state and operands."""
     root = run / "observer/forced-mode"
     if (trace["run"] != run.name or not trace["stock_bracket_exact"]
@@ -247,7 +247,9 @@ def compare_later_gdn1_waves(run, trace):
             or len(trace["combined_projection_receipts"]) != 2):
         raise ValueError("Later GDN waves require the graded combined replay")
     result = {}
-    for position in (53, 57):
+    positions = (53, 57, 61) if include_tail else (53, 57)
+    for position in positions:
+        scored = 3 if position == 61 else 4
         result[position] = {}
         for rank in (0, 1):
             arms, entries = {}, {}
@@ -276,15 +278,15 @@ def compare_later_gdn1_waves(run, trace):
                         or digest(before) != entry["recurrent"]["sha256"]):
                     raise ValueError("Block 1 recurrence packet does not bind to the focal entry read")
                 out = packet["output"][0, :4]
-                for offset in range(4):
+                for offset in range(scored):
                     row = read(root / f"{prefix}first-decode-panel-decoder-position-{position+offset}-rank-{rank}.json")
                     if (row["history_sha256"] != state["history_sha256"]
                             or digest(out[offset]) != row["boundaries"]["gdn1.recurrent"]["sha256"]):
                         raise ValueError("Block 1 recurrence packet does not bind to the focal output")
                 written = packet["written"][selected]
-                arms[arm] = dict(initial=digest(before), written=[digest(t) for t in written],
-                                 output=[digest(t) for t in out],
-                                 qkvab={key: [digest(t) for t in operands[key].reshape(rows, -1)[:4]]
+                arms[arm] = dict(initial=digest(before), written=[digest(t) for t in written[:scored]],
+                                 output=[digest(t) for t in out[:scored]],
+                                 qkvab={key: [digest(t) for t in operands[key].reshape(rows, -1)[:scored]]
                                         for key in ("q", "k", "v", "a", "b")},
                                  constants={key: digest(operands[key]) for key in ("A_log", "dt_bias")})
                 entries[arm] = {"accepted": counts[0], "convolution": entry["convolution"]["sha256"],

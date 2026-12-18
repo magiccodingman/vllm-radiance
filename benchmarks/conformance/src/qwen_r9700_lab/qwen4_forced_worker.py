@@ -1201,6 +1201,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "qsa27-packed": ("qsa27-packed-next-causal", 1, 50),
         "qsa27-packed52-r0": ("qsa27-packed-pos52-rank0", 0, 52),
         "qsa27-packed52-r1": ("qsa27-packed-pos52-rank1", 1, 52),
+        "qsa3-packed53-r1": ("qsa3-packed-pos53-rank1", 1, 53),
         "qsa31-packed-r0": ("qsa31-packed-r0-causal", 0, 50),
         "qsa31-packed-r1": ("qsa31-packed-r1-causal", 1, 50),
         "qsa31-successor-r0": ("qsa31-successor-r0-causal", 0, 51),
@@ -1263,7 +1264,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
     if rank != target_rank:
         return output
     input_width = 8192 if layer in ("hc19-packed-r0", "hc19-packed-r1", "hc35-packed-r0", "hc35-packed-r1") else 2048
-    output_width = {"qsa15": 4608, "qsa23-packed": 4608, "qsa19-packed": 4608, "qsa27-packed": 4608, "qsa27-packed52-r0": 4608, "qsa27-packed52-r1": 4608, "shared5": 512, "shared14": 512, "shared28": 512, "shared30": 512, "shared21": 512, "shared21-pos52": 512, "shared36-r0": 512, "shared36-r1": 512,
+    output_width = {"qsa15": 4608, "qsa23-packed": 4608, "qsa19-packed": 4608, "qsa27-packed": 4608, "qsa27-packed52-r0": 4608, "qsa27-packed52-r1": 4608, "qsa3-packed53-r1": 4608, "shared5": 512, "shared14": 512, "shared28": 512, "shared30": 512, "shared21": 512, "shared21-pos52": 512, "shared36-r0": 512, "shared36-r1": 512,
                     "gdn25-rank0": 6144, "gdn25-rank1": 6144, "gdn25-successor-z": 6144, "gdn21-packed": 6144, "gdn28-successor": 6144, "gdn30-packed": 6144,
                     "qsa31-packed-r0": 4608, "qsa31-packed-r1": 4608,
                     "qsa31-successor-r0": 4608, "qsa31-successor-r1": 4608,
@@ -1417,7 +1418,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
     if root is None or not (root / "first-decode-panel-post-packed.json").is_file():
         return
     width, indices, _, _, scope, _ = _decode_panel
-    wave = {(0, 58): 57, (0, 60): 57, (3, 53): 53}.get((layer, position), 49)
+    wave = {(0, 58): 57, (0, 60): 57, (1, 58): 57, (1, 61): 61, (3, 53): 53}.get((layer, position), 49)
     if scope is None or scope[2] != wave:
         return
 
@@ -1431,6 +1432,9 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
         position = {2: 51, 3: 52, 5: 52, 15: 51, 17: 50, 18: 50}[layer]
     else:
         marker = {
+            (3, 53): "first-decode-panel-qsa3-position53",
+            (1, 58): "first-decode-panel-gdn1-later-outputs",
+            (1, 61): "first-decode-panel-gdn1-later-outputs",
             (10, 52): "first-decode-panel-gdn10-recurrence.json",
             (20, 52): "first-decode-panel-gdn20-recurrence.json",
             (17, 51): "first-decode-panel-successor-outputs.json",
@@ -1455,7 +1459,8 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
         }[layer, position]
         if not (root / marker).is_file():
             return
-    if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
+    scored_indices = (0, 1, 2) if (layer, position) == (1, 61) else (0, 1, 2, 3)
+    if width not in (4, 8) or (indices != scored_indices
             or inputs.shape != (width, 2048) or output.shape != (width, 2048)
             or weight.shape != (2048, 2048)
             or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, output))):
@@ -1670,7 +1675,7 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
     if block is None:
         return native(**kwargs)
     _, indices, _, _, scope, entries = _decode_panel
-    waves = (53, 57) if block == 1 else (49,)
+    waves = (53, 57, 61) if block == 1 else (49,)
     if scope is None or scope[2] not in waves:
         return native(**kwargs)
 
@@ -1684,7 +1689,8 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
     indices_state = kwargs["ssm_state_indices"]
     state = kwargs["initial_state"]
     entry = entries.get(block)
-    if ((owners, slot, start, end) not in ((1, 0, 0, 4), (2, 0, 0, 4)) or indices != (0, 1, 2, 3)
+    scored_indices = (0, 1, 2) if (block, position) == (1, 61) else (0, 1, 2, 3)
+    if ((owners, slot, start, end) not in ((1, 0, 0, 4), (2, 0, 0, 4)) or indices != scored_indices
             or indices_state.shape != (owners, 4) or state.ndim != 4 or state.dtype != torch.float32
             or not kwargs["inplace_final_state"] or not kwargs["use_qk_l2norm_in_kernel"]
             or kwargs["cu_seqlens"].tolist() != list(range(0, 4 * (owners + 1), 4)) or entry is None):

@@ -186,10 +186,10 @@ def certify_qsa7_window(run, trace, checkpoint, *, payload_dir=None):
     return dict(run=run.name, position=50, ranks=ranks, native_reduction_matches_rounded_sum=reduced_exact)
 
 
-def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None, gdn30_after=False, qsa31_after=False, gdn38_output=False, qsa_successor_output=None, gdn36_successor=False, gdn10_position52=False, gdn20_position52=False, gdn21_position52=False, gdn25_position52=False, later_gdn_family=False):
+def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None, gdn30_after=False, qsa31_after=False, gdn38_output=False, qsa_successor_output=None, gdn36_successor=False, gdn10_position52=False, gdn20_position52=False, gdn21_position52=False, gdn25_position52=False, later_gdn_family=False, gdn1_later_output=False):
     """Certify the three rank-local output projections captured after joint QKV correction."""
     heldout_gdn = gdn10_position52 or gdn20_position52 or gdn21_position52 or gdn25_position52
-    heldout = heldout_gdn or later_gdn_family
+    heldout = heldout_gdn or later_gdn_family or gdn1_later_output
     expected_receipts = 24 if successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa_successor_output or gdn36_successor else 20 if successor or qsa23_gdn6 else 12 if combined else 8
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
@@ -301,6 +301,13 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
              f"gdn{layer}.out_local", f"gdn{layer}.out_reduced")
             for layer, pos in ((28, 52), (0, 58), (0, 60))
         )
+    if gdn1_later_output:
+        if len(trace["qsa3_causal_receipts"]) != 2 or len(trace["combined_projection_receipts"]) != 2:
+            raise ValueError("Later Block 1 output capture requires the combined QSA replay")
+        frontiers = tuple(
+            (1, pos, "linear_attn.out_proj", "gdn1.normalized", "gdn1.out_local", "gdn1.out_reduced")
+            for pos in (58, 61)
+        )
     result = []
     for layer, pos, projection, input_site, stock_site, reduced_site in frontiers:
         ranks = {}
@@ -314,7 +321,7 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
                 receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{pos}-rank-{rank}.json")
                 frame = torch.load(BytesIO(private_bytes(root / base, 24 * 1024)), weights_only=True)
                 sites = receipt["boundaries"]
-                index = (pos - 49) % 4 if later_gdn_family else pos - 49
+                index = (pos - 49) % 4 if (later_gdn_family or gdn1_later_output) else pos - 49
                 if ((frame["layer"], frame["rank"], frame["position"], frame["rows"], frame["index"])
                         != (layer, rank, pos, width, index)
                         or (receipt["rank"], receipt["position"], receipt["native_rows"], receipt["index"],
