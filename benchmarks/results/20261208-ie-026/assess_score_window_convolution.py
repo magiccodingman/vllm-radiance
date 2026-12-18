@@ -193,7 +193,7 @@ def certify_packed(run, trace, checkpoint, *, payload_dir=None):
 
 
 
-def replay_panel_recurrence(root, rank, frames, canonical_conv, *, layer=6):
+def replay_panel_recurrence(root, rank, frames, canonical_conv, *, layer=6, payload_dir=None):
     """Reproduce the native recurrence before substituting the matched convolution wave."""
     from vllm.third_party.flash_linear_attention.ops import fused_sigmoid_gating_delta_rule_update
 
@@ -282,22 +282,42 @@ def replay_panel_recurrence(root, rank, frames, canonical_conv, *, layer=6):
             raise ValueError(f"Block {layer} recurrence replay changed unrelated peer outputs or state")
         captures[arm] = output[0, :4]
         results[arm] = (corrected[0, :4], state[[physical.index(slot) for slot in packet["indices"][0]]])
-    return dict(
+    receipt = dict(
         stock_reproduced=True, peers_exact=True,
         stock_different_words=[mismatch(a, b) for a, b in zip(captures["solo"], captures["grouped"], strict=True)],
         corrected_different_words=[mismatch(a, b) for a, b in zip(results["solo"][0], results["grouped"][0], strict=True)],
         corrected_state_different_words=int((results["solo"][1].view(torch.int32)
                                              != results["grouped"][1].view(torch.int32)).sum()),
     )
+    if payload_dir is not None:
+        if (layer != 6 or any(receipt["corrected_different_words"])
+                or receipt["corrected_state_different_words"]):
+            raise ValueError("Block 6 export requires exact recurrence outputs and written state")
+        focal = results["solo"][0][3].contiguous()
+        if focal.dtype != torch.bfloat16 or focal.numel() != 2048:
+            raise ValueError("Unexpected Block 6 position 52 descriptor")
+        name = f"gdn6-recurrent-position-52-rank-{rank}.bf16"
+        fd = os.open(payload_dir / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(focal.view(torch.uint8).numpy().tobytes())
+        receipt["position52"] = dict(
+            payload=name,
+            reference_sha256=digest(focal),
+            stock_sha256={arm: digest(rows[3]) for arm, rows in captures.items()},
+            different_stock_words={arm: mismatch(rows[3], focal) for arm, rows in captures.items()},
+        )
+    return receipt
 
 
-def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None, block21_reference=None):
+def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None, block21_reference=None, payload_dir=None):
     """Reproduce both native arms, then change one focal operand factor at a time."""
     from vllm.model_executor.layers.mamba.ops.causal_conv1d import causal_conv1d_update
 
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16):
         raise ValueError("Native replay requires the graded first-wave packet")
+    if payload_dir is not None and (block6_reference is None or not trace.get("gdn6_recurrence_frozen")):
+        raise ValueError("Export requires the certified Block 6 reference and frozen native packet")
     if torch.cuda.device_count() != 1:
         raise ValueError("Native replay requires one explicitly pinned physical device")
 
@@ -410,8 +430,11 @@ def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None, blo
             results[arm] = (output[:4], written[0])
         if mismatch(corrected_inputs["solo"], corrected_inputs["grouped"]):
             raise ValueError("Exact Block 6 QKV references did not converge")
-        recurrence = replay_panel_recurrence(root, rank, frames, {arm: value[0] for arm, value in results.items()}
-                                            ) if trace.get("gdn6_recurrence_frozen") else None
+        recurrence = None
+        if trace.get("gdn6_recurrence_frozen"):
+            recurrence = replay_panel_recurrence(
+                root, rank, frames, {arm: value[0] for arm, value in results.items()}, payload_dir=payload_dir,
+            )
         return dict(run=run.name, layer=6, rank=rank, native_stock_reproduced=True, peers_exact=True,
                     recurrence=recurrence,
                     stock_output_differences_by_position={49+i: mismatch(a, b)
@@ -542,7 +565,7 @@ if __name__ == "__main__":
     elif args.native_rank is not None:
         result = native_factorial(args.run, trace, args.checkpoint, args.native_rank,
                                   block6_reference=args.block6_reference,
-                                  block21_reference=args.block21_reference)
+                                  block21_reference=args.block21_reference, payload_dir=args.payload_dir)
     elif args.packed:
         result = certify_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     else:
