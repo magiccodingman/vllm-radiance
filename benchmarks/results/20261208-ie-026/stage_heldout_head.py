@@ -4911,6 +4911,68 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-window-residual-frontiers"] and len(sys.argv) == 7:
+    worker, reference, grade = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    report = json.loads((reference / "certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or baseline["run"] != old.name
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("Residual replay requires a matching graded frontier and checkpoint certificate")
+    staged = {
+        "first-decode-panel-residual-causal": b"",
+        "residual-causal-baseline.json": json.dumps(baseline["focal_logit_sha256"]).encode(),
+    }
+
+    def add_reference(name, expected_hash, size):
+        raw = (reference / name).read_bytes()
+        if size != len(raw) or hashlib.sha256(raw).hexdigest() != expected_hash:
+            raise ValueError("Residual payload differs from its certified bytes")
+        staged[name] = raw
+
+    for layer, position, site, solo, grouped in (
+        (5, 52, "gdn5", [1079], [729, 1079]), (15, 51, "qsa15", [], [303, 1003]),
+    ):
+        result, = (row for row in report["results"] if (row["layer"], row["position"]) == (layer, position))
+        cell = result["ranks"]["0"]
+        payload = cell["payload"]
+        name = f"post-packed-out-layer-{layer}-position-{position}-rank-0.bf16"
+        if (not cell["input_exact"] or cell["stock_vs_reference_indices"] != {"solo": solo, "grouped": grouped}
+                or name != payload["name"] or not all(result["reduced_equals_rounded_stock_sum"].values())):
+            raise ValueError("Residual output certificate changed its exact coordinates")
+        add_reference(name, payload["reference_sha256"], 4096)
+        staged[f"frontier-output-{layer}-certificate.json"] = json.dumps(cell).encode()
+        staged[f"first-decode-panel-frontier-output-{layer}"] = b""
+        anchor = f"                capture_panel_frontier_output({layer}, input_parallel, self.weight, output_parallel)\n"
+        edit("target/linear.py", anchor, anchor + f"""                from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+
+                output_parallel = intervene_panel_gdn2_producer(
+                    input_parallel, self.weight, output_parallel, layer={layer},
+                )
+""")
+    packed = evidence / "gdn-packed-causal-certificate.json"
+    combined = json.loads(packed.read_bytes())
+    for rank in (0, 1):
+        cell = report["packed_gdn17"][str(rank)]
+        rows = cell["causal_rows"]
+        expected = {} if rank == 0 else {49: [2484], 50: [1726, 3007]}
+        if {row["position"]: row["arms"]["grouped"]["coordinates"] for row in rows} != expected:
+            raise ValueError("Block 17 packed certificate changed its exact coordinates")
+        for row in rows:
+            name = f'gdn-qkv-layer-17-position-{row["position"]}-rank-{rank}.bf16'
+            if row["payload"] != name or row["arms"]["solo"]["coordinates"]:
+                raise ValueError("Block 17 packed control is not the certified no-op")
+            add_reference(name, row["reference_sha256"], 8192)
+        combined["results"].append(dict(layer=17, rank=rank, weight_sha256=cell["weight_sha256"], causal_rows=rows))
+    packed.write_text(json.dumps(combined))
+    for name, data in staged.items():
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
 elif sys.argv[3:4] == ["--trace-grouped-window-residual-frontiers"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

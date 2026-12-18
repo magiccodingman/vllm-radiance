@@ -890,7 +890,8 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
     """Correct the certified position-51 writer input, before tensor-parallel reduction."""
     root = _qsa7_panel_root
     marker, target_rank, position = {
-        2: ("gdn2-producer", 1, 51), 3: ("frontier-output-3", 0, 52), 17: ("frontier-output-17", 0, 50),
+        2: ("gdn2-producer", 1, 51), 3: ("frontier-output-3", 0, 52), 5: ("frontier-output-5", 0, 52),
+        15: ("frontier-output-15", 0, 51), 17: ("frontier-output-17", 0, 50),
     }[layer]
     if root is None or not (root / f"first-decode-panel-{marker}").is_file():
         return output
@@ -1024,7 +1025,8 @@ def intervene_panel_gdn_qkv(layer, inputs, weight, packed):
     if root is None or not (root / "first-decode-panel-gdn-packed-causal").is_file():
         return packed
     width, indices, _, _, scope, _ = _decode_panel
-    name = next((i for i in (2, 14) if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
+    layers = (2, 14, 17) if (root / "first-decode-panel-residual-causal").is_file() else (2, 14)
+    name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     if scope is None or scope[2] != 49 or name is None:
         return packed
 

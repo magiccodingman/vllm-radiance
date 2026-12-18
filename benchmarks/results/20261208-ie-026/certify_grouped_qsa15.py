@@ -245,8 +245,8 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             if (payload_dir is not None and ranks[str(rank)]["input_exact"]
                     and ranks[str(rank)]["stock_different_words"]):
                 exact = refs["solo"].contiguous()
-                if differing(refs["solo"], refs["grouped"]) or differing(a["output"], exact):
-                    raise ValueError("Expected one exact stock-solo reference at a matched output frontier")
+                if differing(refs["solo"], refs["grouped"]) or (not residual and differing(a["output"], exact)):
+                    raise ValueError("Output repair requires one exact reference for matched inputs")
                 name = f"post-packed-out-layer-{layer}-position-{pos}-rank-{rank}.bf16"
                 path = payload_dir / name
                 fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
@@ -263,11 +263,11 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
                 for arm, hashes in reduced.items()
             },
         ))
-    packed = certify_residual_packed(root, checkpoint) if residual else None
+    packed = certify_residual_packed(root, checkpoint, payload_dir=payload_dir) if residual else None
     return dict(run=run.name, results=result, packed_gdn17=packed)
 
 
-def certify_residual_packed(root, checkpoint):
+def certify_residual_packed(root, checkpoint, *, payload_dir=None):
     layer = 17
     ranks = {}
     for rank in (0, 1):
@@ -290,6 +290,7 @@ def certify_residual_packed(root, checkpoint):
                     raise ValueError("Block 17 packed projection does not bind the observed convolution input")
             frames[arm] = frame
         positions = {}
+        causal_rows = []
         for pos in (49, 50):
             index = pos - 49
             a, b = frames["solo"], frames["grouped"]
@@ -303,7 +304,25 @@ def certify_residual_packed(root, checkpoint):
                     for arm, frame in frames.items()
                 },
             )
-        ranks[str(rank)] = dict(weight_sha256=digest(weight), positions=positions)
+            cell = positions[str(pos)]
+            if (payload_dir is not None and cell["input_exact"] and cell["stock_qkv_different_words"]):
+                exact = refs["solo"][:4096].contiguous()
+                if differing(exact, refs["grouped"][:4096]):
+                    raise ValueError("Block 17 matched inputs disagree in the independent reference")
+                name = f"gdn-qkv-layer-17-position-{pos}-rank-{rank}.bf16"
+                path = payload_dir / name
+                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(exact.view(torch.uint8).numpy().tobytes())
+                causal_rows.append(dict(
+                    position=pos, payload=name, reference_sha256=digest(exact), input_sha256=digest(a["input"][index]),
+                    arms={
+                        arm: dict(packed_sha256=digest(frame["output"][index]),
+                                  coordinates=[i for i in cell["stock_vs_reference_indices"][arm] if i < 4096])
+                        for arm, frame in frames.items()
+                    },
+                ))
+        ranks[str(rank)] = dict(weight_sha256=digest(weight), positions=positions, causal_rows=causal_rows)
     return ranks
 
 

@@ -159,6 +159,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     gdn_family_baseline = root / "first-decode-panel-gdn-family.json"
     post_packed_baseline = root / "first-decode-panel-post-packed.json"
     residual_frontier_baseline = root / "first-decode-panel-residual-frontiers.json"
+    residual_causal = (root / "first-decode-panel-residual-causal").is_file()
     gdn2_producer = (root / "first-decode-panel-gdn2-producer").is_file()
     frontier_outputs = (root / "first-decode-panel-frontier-output-3").is_file()
     if frontier_outputs != (root / "first-decode-panel-frontier-output-17").is_file():
@@ -1024,7 +1025,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         packed_causal_receipts = []
         for cell in read(root / "gdn-packed-causal-certificate.json")["results"]:
             layer, rank = cell["layer"], cell["rank"]
-            site = "gdn.qkv" if layer == 2 else "gdn14.qkv"
+            site = "gdn.qkv" if layer == 2 else f"gdn{layer}.qkv"
             for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
                 report = read(root / f"{prefix}first-decode-panel-gdn-packed-causal-layer-{layer}-rank-{rank}.json")
                 expected_rows = [
@@ -1043,8 +1044,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         expected_window = {int(pos): cell for pos, cell in expected["score_window"].items()}
         if gdn2_producer:
             frontier_start = 50 if frontier_outputs else 51
-            unchanged = (focal_hashes["solo"] == frozen["solo"]
-                         and all(value == frozen["grouped"][pos] for pos, value in focal_hashes["grouped"].items()
+            solo_exact = (all(value == frozen["solo"][pos] for pos, value in focal_hashes["solo"].items()
+                              if int(pos) < 52) if residual_causal else focal_hashes["solo"] == frozen["solo"])
+            unchanged = (solo_exact and all(value == frozen["grouped"][pos] for pos, value in focal_hashes["grouped"].items()
                                  if int(pos) < frontier_start)
                          and all(window[pos] == expected_window[pos] for pos in expected_window if pos < frontier_start))
         else:
@@ -1078,7 +1080,10 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         if not gdn2_producer or not post_packed_baseline.is_file():
             raise ValueError("Both frontier corrections require the authenticated producer")
         frontier_output_receipts = {}
-        for layer, pos, site in ((3, 52, "qsa.out_local"), (17, 50, "gdn17.out_local")):
+        output_sites = ((3, 52, "qsa.out_local"), (17, 50, "gdn17.out_local"))
+        if residual_causal:
+            output_sites += ((5, 52, "gdn5.out_local"), (15, 51, "qsa15.out_local"))
+        for layer, pos, site in output_sites:
             name = f"frontier-output-{layer}"
             cell = read(root / f"{name}-certificate.json")
             frontier_output_receipts[layer] = {}
@@ -1093,9 +1098,21 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 frontier_output_receipts[layer][arm] = report
     if residual_frontier_baseline.is_file():
         expected = read(residual_frontier_baseline)
-        if (not frontier_outputs or focal_hashes != expected["focal_logit_sha256"]
-                or window != {int(pos): cell for pos, cell in expected["score_window"].items()}):
-            raise ValueError("Residual frontier capture changed the frozen output interventions")
+        previous = expected["focal_logit_sha256"]
+        reference_window = {int(pos): cell for pos, cell in expected["score_window"].items()}
+        if residual_causal:
+            baseline = read(root / "residual-causal-baseline.json")
+            unchanged = all(
+                observed == baseline[arm][pos]
+                for arm, limit in (("solo", 52), ("grouped", 50))
+                for pos, observed in focal_hashes[arm].items() if int(pos) < limit
+            )
+            prior_prefix = all(window[pos] == reference_window[pos] for pos in reference_window if pos < 50)
+        else:
+            unchanged = focal_hashes == previous
+            prior_prefix = window == reference_window
+        if not frontier_outputs or not unchanged or not prior_prefix:
+            raise ValueError("Residual frontier capture changed a frozen output control")
         for pos in score_positions:
             if pos >= position:
                 window[pos]["different_residual_frontier_boundaries"] = {
