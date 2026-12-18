@@ -6,6 +6,10 @@ import shutil
 import sys
 
 old, new = map(Path, sys.argv[1:3])
+heldout_task = None
+if sys.argv[3] == "--forced-stock-mode-bracket" and sys.argv[-2] == "--heldout-task":
+    heldout_task = sys.argv[-1]
+    del sys.argv[-2:]
 gdn_out = sys.argv[3:] == ["--stock-dictionary-gdn-out"]
 gdn = gdn_out or sys.argv[3:] == ["--stock-dictionary-gdn"]
 dictionary = gdn or sys.argv[3:] in (["--stock-dictionary"], ["--stock-dictionary-frontier"])
@@ -4617,7 +4621,8 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         edit("run.sh", runner,
              f'  PYTHONPATH="$r/gate/forced-tools" timeout -k 10 720 python3 "$r/gate/check_qwen4_stock_modes.py" '
              f'{mode} {quote(str(shared))} "$r/observer/forced-mode" "$r/mode-results.json"'
-             + (" " + sys.argv[8] if sys.argv[8:] else ""))
+             + (" " + sys.argv[8] if sys.argv[8:] else "")
+             + (" --seed-task " + quote(heldout_task) if heldout_task else ""))
     else:
         edit("run.sh", runner,
              f'  timeout -k 10 720 python3 "$r/gate/check_qwen4_stock_modes.py" {mode} "$r/mode-results.json"')

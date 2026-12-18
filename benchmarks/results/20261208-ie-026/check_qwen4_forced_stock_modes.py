@@ -25,16 +25,23 @@ def complete(prefix, **options):
     return choice["token_ids"]
 
 
-def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, capture_operands=False, score_window=False, prepared_head=False):
+def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, capture_operands=False, score_window=False, prepared_head=False, seed_task=None):
     plan_path = shared / "5f83058d17d141d1.json"
+    if seed_task is not None and mode != "target-only":
+        raise ValueError("Only the target-only control may seed a new held-out history")
     if mode == "target-only" and not plan_path.exists():
-        prompt = TASKS["csharp-first-duplicate"][0]
+        prompt = TASKS[seed_task or "csharp-first-duplicate"][0]
         with request("/tokenize", dict(model=MODEL, prompt=prompt, add_special_tokens=False)) as reply:
             prefix = json.load(reply)["tokens"]
         suffix = complete(prefix)
-        write_private(plan_path, seal(dict(prefix=prefix, suffix=suffix + [suffix[-1]] * 8)))
+        plan = dict(prefix=prefix, suffix=suffix + [suffix[-1]] * 8)
+        if seed_task is not None:
+            plan["seed_task"] = seed_task
+        write_private(plan_path, seal(plan))
     stored = private_json(plan_path)
     authenticate(stored)
+    if seed_task is not None and stored.get("seed_task") != seed_task:
+        raise ValueError("The sealed plan belongs to another fixture")
     history = ForcedHistory(tuple(stored["prefix"]), tuple(stored["suffix"]))
     # Container and host readers have different UIDs.
     worker_plan = evidence.parent / "forced-history" / plan_path.name
@@ -85,10 +92,11 @@ if __name__ == "__main__":
     parser.add_argument("--trace-first-decode-operands", action="store_true")
     parser.add_argument("--capture-score-window", action="store_true")
     parser.add_argument("--prepared-exact-head", action="store_true")
+    parser.add_argument("--seed-task", choices=tuple(TASKS))
     args = parser.parse_args()
     report = run(args.mode, args.shared, args.evidence,
                  trace_first_decode=args.trace_first_decode, trace_head=args.trace_first_decode_head,
                  capture_operands=args.trace_first_decode_operands, score_window=args.capture_score_window,
-                 prepared_head=args.prepared_exact_head)
+                 prepared_head=args.prepared_exact_head, seed_task=args.seed_task)
     with args.output.open("x") as stream:
         json.dump(report, stream, indent=2)
