@@ -5745,3 +5745,14 @@ directory, so verification used the retained combined run as its
 control. Both arms restored streaming and released the lease.
 
 [Paired Block 19 boundary receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-block19-paired.json)
+
+The Block 19 QSA trace reproduced the retained wire, raw-score,
+decoder, and native replay receipts. Raw and effective packed QKV
+differ on rank 0. The selected positions, main query, attention
+result, and gated input to the output projection match across the
+pair on both ranks. The returned output projection differs on
+both ranks. A pre-reduction tap is needed to distinguish the local
+projection from the collective. Both arms restored streaming and
+released the lease.
+
+[Paired Block 19 QSA trace](../../benchmarks/results/20261208-ie-026/a12-next-wire-qsa19-paired.json)
