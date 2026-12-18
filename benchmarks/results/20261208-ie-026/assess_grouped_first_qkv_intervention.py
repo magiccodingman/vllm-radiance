@@ -823,6 +823,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += ("qsa23.effective_qkv_causal", "qsa23.effective_out_causal")
                         if (root / "first-decode-panel-successor-state.json").is_file():
                             expected_sites += SUCCESSOR_STATE_TRACE_SITES
+                        if (root / "first-decode-panel-successor-operands.json").is_file():
+                            expected_sites += ("gdn25.qkvz_raw",)
                         if gdn17_out_baseline.is_file():
                             expected_sites += ("gdn17.out_pos51_effective",)
                     for rank in (0, 1):
@@ -1352,6 +1354,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
                 for rank in ("0", "1")
             }
+    successor_operands = root / "first-decode-panel-successor-operands.json"
+    if successor_operands.is_file() and (not gdn6_entry_state or focal_hashes != read(successor_operands)):
+        raise ValueError("Successor operand capture changed the guarded full-logit baseline")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1361,6 +1366,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 gdn17_out_receipts=gdn17_out_receipts,
                 qsa23_gdn6_frozen=qsa23_gdn6.is_file() and not qsa23_gdn6_causal.is_file(),
                 qsa23_receipts=qsa23_receipts, gdn6_entry_state=gdn6_entry_state,
+                successor_operands_frozen=successor_operands.is_file(),
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

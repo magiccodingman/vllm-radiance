@@ -477,6 +477,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += ("qsa23.effective_qkv_causal", "qsa23.effective_out_causal")
         if (root / "first-decode-panel-successor-state.json").is_file():
             sites += SUCCESSOR_STATE_TRACE_SITES
+        if (root / "first-decode-panel-successor-operands.json").is_file():
+            sites += ("gdn25.qkvz_raw",)
         if (root / "gdn17-out-pos51-baseline.json").is_file():
             sites += ("gdn17.out_pos51_effective",)
     frames = {}
@@ -1055,6 +1057,7 @@ def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15):
     position, marker = {
         15: (51, "first-decode-panel-combined-frontiers.json"),
         23: (50, "first-decode-panel-qsa23-gdn6-operands.json"),
+        19: (51, "first-decode-panel-successor-operands.json"),
     }[layer]
     root = _qsa7_panel_root
     if root is None or not (root / marker).is_file():
@@ -1106,6 +1109,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
         marker = {
             (17, 51): "first-decode-panel-successor-outputs.json",
             (23, 50): "first-decode-panel-qsa23-gdn6-operands.json",
+            (19, 51): "first-decode-panel-successor-operands.json",
         }[layer, position]
         if not (root / marker).is_file():
             return
@@ -1142,6 +1146,8 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
         layers += (20,)
     if (root / "first-decode-panel-qsa23-gdn6-operands.json").is_file():
         layers += (6,)
+    if (root / "first-decode-panel-successor-operands.json").is_file():
+        layers += (25,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     if scope is None or scope[2] != 49 or name is None:
         return
@@ -1246,7 +1252,8 @@ def capture_panel_convolution(run, native, layer, inputs, state, weight, bias, a
     if root is None or not (root / "first-decode-panel-gdn-conv-operands").is_file():
         return run(native, layer, inputs, state, weight, bias, activation, **kwargs)
     scope = _decode_panel[4]
-    name = next((i for i in (2, 14) if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
+    layers = (2, 14, 6) if (root / "first-decode-panel-successor-operands.json").is_file() else (2, 14)
+    name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     if scope is None or scope[2] != 49 or name is None:
         return run(native, layer, inputs, state, weight, bias, activation, **kwargs)
 

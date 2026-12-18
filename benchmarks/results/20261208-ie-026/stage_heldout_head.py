@@ -4911,6 +4911,37 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-window-successor-operands"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16
+            or any(not all(cell["comparisons"].values()) for cell in baseline["gdn6_entry_state"].values())
+            or len(baseline["gdn6_entry_state"]) != 2):
+        raise ValueError("Successor operands require the graded native state capture")
+    marker = new / "observer/forced-mode/first-decode-panel-successor-operands.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    anchor = '        observe_qsa("raw-qkv", qkv)\n'
+    edit("target/qsa.py", anchor, anchor + """        if ".layers.19." in self.layer_name:
+            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_qsa15_packed
+
+            capture_panel_qsa15_packed(hidden_states, self.qkv_proj.weight, qkv, layer=19)
+""")
+    anchor = '            observe_target_layer("qsa19.out_local", output_parallel)\n'
+    edit("target/linear.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_frontier_output
+
+            if self.bias is None:
+                capture_panel_frontier_output(19, input_parallel, self.weight, output_parallel, position=51)
+""")
+    anchor = '            capture_panel_gdn_projection(self, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz)\n'
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """            if self.prefix.endswith(".layers.25.linear_attn"):
+                from qwen_r9700_lab.qwen4_forced_worker import observe_decode_panel
+
+                observe_decode_panel("gdn25.qkvz_raw", projected_states_qkvz)
+""")
 elif sys.argv[3:4] == ["--trace-grouped-window-successor-state"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
