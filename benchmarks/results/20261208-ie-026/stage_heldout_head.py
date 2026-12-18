@@ -5091,6 +5091,18 @@ elif sys.argv[3:4] == ["--apply-grouped-window-gdn38-output"] and len(sys.argv) 
                         )
                     observe_target_layer("gdn38.out_effective", output_parallel)
 """)
+elif sys.argv[3:4] == ["--capture-grouped-window-successor-head"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or not baseline["stock_bracket_exact"]
+            or baseline["peer_full_logit_rows_exact"] != 16 or len(baseline["gdn38_receipts"]) != 4
+            or any(sites != ["head.local"]
+                   for sites in baseline["score_window"]["50"]["different_boundaries"].values())):
+        raise ValueError("Successor head capture requires a graded vocabulary-only difference")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    marker = new / "observer/forced-mode/first-decode-panel-successor-head"
+    marker.touch(exist_ok=False)
+    records.append(marker)
 elif sys.argv[3:4] == ["--trace-grouped-window-block38-residual"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     baseline = json.loads(grade.read_bytes())

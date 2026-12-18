@@ -80,11 +80,16 @@ def capture_grouped(run, baseline_run, current, baseline, checkpoint, out, *, ta
     focal_position = current["position"]
     position = str(focal_position if target_position is None else target_position)
     final_prefill = int(position) == focal_position - 1
-    if int(position) != focal_position and not final_prefill:
-        raise ValueError("Vocabulary capture is scoped to the focal or final-prefill score")
-    if final_prefill and (current["score_window"] != baseline["score_window"]
+    successor = int(position) == focal_position + 1
+    panel_capture = final_prefill or successor
+    if int(position) != focal_position and not panel_capture:
+        raise ValueError("Vocabulary capture is scoped to the focal score and adjacent held-out positions")
+    if successor and (len(current["gdn38_receipts"]) != 4
+                      or current["gdn38_receipts"] != baseline["gdn38_receipts"]):
+        raise ValueError("Successor vocabulary capture changed the Block 38 replay")
+    if panel_capture and (current["score_window"] != baseline["score_window"]
                           or current["hc0_causal_receipts"] != baseline["hc0_causal_receipts"]):
-        raise ValueError("Final-prefill vocabulary capture changed the complete frozen score window")
+        raise ValueError("Vocabulary capture changed the complete frozen score window")
     name = "lm_head.weight"
     index = read(checkpoint / "model.safetensors.index.json")
     config = read(checkpoint / "config.json")
@@ -99,24 +104,24 @@ def capture_grouped(run, baseline_run, current, baseline, checkpoint, out, *, ta
             frames = []
             for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
                 receipt_name = (f"{prefix}first-decode-panel-head-position-{position}-rank-{rank}.json"
-                                if final_prefill else f"{prefix}first-decode-head-rank-{rank}.json")
+                                if panel_capture else f"{prefix}first-decode-head-rank-{rank}.json")
                 if final_prefill:
                     rows = 1 if arm == "solo" else 2
                 receipt = read(root / receipt_name)
                 if (receipt != read(previous / receipt_name)
                         or (receipt["rank"], receipt["native_rows"], receipt["index"], str(receipt["position"]))
-                        != (rank, rows, 0, position)):
+                        != (rank, rows, int(successor), position)):
                     raise ValueError("Vocabulary capture changed the frozen rank and physical row")
                 blob = private_bytes(root / f"{prefix}first-decode-operands-rank-{rank}.pt", 512 * 1024)
                 frame = torch.load(BytesIO(blob), weights_only=True, map_location="cpu")
                 if set(frame) != {"hidden", "local", "weight_sha256"}:
                     raise ValueError("Unexpected serialized vocabulary frame fields")
-                if final_prefill:
+                if panel_capture:
                     path = root / f"{prefix}first-decode-panel-head-operands-position-{position}-rank-{rank}.pt"
                     captured = torch.load(BytesIO(private_bytes(path, 512 * 1024)),
                                           weights_only=True, map_location="cpu")
                     if set(captured) != {"hidden", "local"}:
-                        raise ValueError("Unexpected final-prefill vocabulary frame fields")
+                        raise ValueError("Unexpected score-window vocabulary frame fields")
                     frame = dict(captured, weight_sha256=frame["weight_sha256"])
                 for site, key in (("head.input", "hidden"), ("head.local", "local")):
                     fingerprint = receipt["boundaries"][site]

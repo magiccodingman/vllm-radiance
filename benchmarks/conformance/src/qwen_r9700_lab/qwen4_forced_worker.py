@@ -709,16 +709,16 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
                 dtype=str(value.dtype), shape=list(value.shape),
                 sha256=hashlib.sha256(value.view(torch.uint8).numpy()).hexdigest(),
             )
-        if phase == "head" and position == len(history.prefix) - 1 and (
-                root / "first-decode-panel-prefill-head"
-        ).is_file():
+        prefill_head = position == len(history.prefix) - 1 and (root / "first-decode-panel-prefill-head").is_file()
+        successor_head = position == len(history.prefix) + 1 and (root / "first-decode-panel-successor-head").is_file()
+        if phase == "head" and (prefill_head or successor_head):
             import os
 
             hidden = frames["head.input"][ordinal:ordinal + 1].cpu().contiguous()
             local = frames["head.local"][ordinal:ordinal + 1].cpu().contiguous()
             if (hidden.shape != (1, 2048) or local.shape != (1, 124160)
                     or hidden.dtype != torch.bfloat16 or local.dtype != torch.bfloat16):
-                raise DiagnosticError("Final-prefill vocabulary operands changed shape or dtype")
+                raise DiagnosticError("Score-window vocabulary operands changed shape or dtype")
             path = root / f"first-decode-panel-head-operands-position-{position}-rank-{rank}.pt"
             fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
             with os.fdopen(fd, "wb") as stream:
