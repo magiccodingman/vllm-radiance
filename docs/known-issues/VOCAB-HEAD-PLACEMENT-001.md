@@ -986,8 +986,8 @@ prior replay. Streaming restoration and lease release passed.
 
 The joint residual replay aligned Block 17's QKV, convolution and
 returned block at position 50. The first unequal returned block moved
-to 18. At position 52 the Block 5 reduced attention and MLP result
-matched after both-arm exact output correction, while its returned
+to 18. At position 52 the Block 5 reduced attention matched after
+both-arm exact output correction, while its MLP result and returned
 block still differed. At position 51 Block 15 retained the rank-1
 QKV/query difference after the rank-0 local output correction.
 Position 49 remained exact. Its legacy Block 17 packed taps sit after
@@ -996,3 +996,17 @@ certified effective QKV there and retains the original checks for
 all other taps and position-49 logits. Frozen prefixes, stock
 brackets, all 16 peer scores, endpoint streaming and lease release
 passed.
+
+The combined trace confirmed the Block 5 result at position 52:
+the measured incoming carry, attention result, HyperConnection
+residual and injection on both sides of MLP mixing, and the MLP
+input all matched. The MLP output differed on both ranks.
+At Block 15 position 51 the pinned checkpoint certifies a
+grouped-only QKV word at coordinate 3250 on rank 1, with identical
+input and exact solo. Rank 0's QKV is placement-invariant here but
+both placements miss the reference at coordinate 4527. At Block 18
+position 50 both output projections match their independent
+references. The 17 differing rank-0 outputs already follow from
+unequal normalized operands, and the trace first differs at GDN
+QKV on that rank. All captured focal hashes and peer scores
+matched the prior corrected panel. Streaming and lease checks passed.

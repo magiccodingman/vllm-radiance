@@ -189,7 +189,7 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
     """Certify the three rank-local output projections captured after joint QKV correction."""
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
-            or len(trace["packed_causal_receipts"]) != 8):
+            or len(trace["packed_causal_receipts"]) != (12 if combined else 8)):
         raise ValueError("Output frontiers require the graded joint QKV panel")
     root = run / "observer/forced-mode"
     frontiers = (
