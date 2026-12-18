@@ -106,6 +106,7 @@ def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock, *, block
                 14: {0: (slice(0, 4096), slice(4096, None)),
                      1: (slice(4096, None), slice(0, 4096))}}
     sections[18] = {0: sections[2][0], 1: sections[2][0]}
+    sections[38] = {0: sections[14][1]}
     sections[22] = {0: sections[2][0], 1: sections[2][0]}
     sections[20] = {0: sections[14][1], 1: sections[2][0]}
     if kind == "shared":
@@ -171,6 +172,6 @@ def apply_next_wire_gdn2(root, packet, position, inputs, weight, stock, *, block
                        weight_sha256=guard["weight_sha256"], effective_sha256=digest(effective[first]),
                        **({"preserved_other_rows_and_z": True} if block == 2 else
                           {"preserved_other_rows_and_section": True,
-                           "section": kind if kind != "qkvz" else "z" if (block, rank) in {(14, 1), (20, 0)} else "qkv"}),
+                           "section": kind if kind != "qkvz" else "z" if (block, rank) in {(14, 1), (20, 0), (38, 0)} else "qkv"}),
                        workspace_bytes=descriptor.workspace_bytes(1)), stream)
     return effective
