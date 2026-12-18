@@ -2798,3 +2798,34 @@ or general serving claim follows from the isolated timings.
 - [Live causal replay and timings](../../benchmarks/results/20261208-ie-026/a12-next-wire-vocabulary-causal.json)
 - [Independent CPU vocabulary reference](../../benchmarks/results/20261208-ie-026/a12-next-wire-vocabulary-reference.json)
 - [Matrix Hail Mary catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+### Fresh target-only prefill with the full guarded correction
+
+The 32-token Python history and 34-token C# peer ran in four placements
+with zero drafts. The same eight-request observer-on wave took
+0.918 s with stock arithmetic, 2.120 s with the decoder projection
+panel, and 3.573 s with decoder and vocabulary projections. There was
+one session per arm. The corresponding observer-off waves took
+0.871–0.968 s. These measurements include request handling, observer
+work, checksum and capture overhead, and the concurrent admission
+bracket. They measure neither decode TPS nor a production optimization.
+
+The 39 decoder projections total 8.43–29.38 ms of recorded GPU event
+time per rank and focal placement. The vocabulary event measured
+4.33–4.58 ms after its first recorded placement at 22.96–27.37 ms.
+These are rank-local sums, with possible overlap across ranks. The
+large gap between operator events and bracket wall time makes
+instrumentation and projection setup material investigation targets.
+The head code hashes the full loaded BF16 shard before each focal
+application, transferring 508,559,360 bytes per rank per application
+into the digest path. The current evidence establishes the byte count,
+while the elapsed contribution of this operation still needs a
+dedicated span measurement.
+
+Reproduce using the resident zero-draft harness and the sealed
+32/66-token held-out plan from the corresponding receipts. Keep the
+matched observer-off waves and the same peer and admission order.
+
+- [Wall and GPU event timings](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-timing.json)
+- [Decoder certification](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-decoder.json)
+- [Vocabulary and wire parity](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-head-causal.json)
