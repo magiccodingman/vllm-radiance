@@ -1172,6 +1172,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "qsa39-successor-r1": ("qsa39-successor-r1-causal", 1, 51),
         "qsa27-out": ("qsa27-out-next-causal", 0, 50),
         "gdn21-packed": ("gdn21-packed-next-causal", 0, 51),
+        "gdn10-out": ("gdn10-out-pos52-rank1", 1, 52),
         "gdn28-out": ("gdn28-out-causal", 1, 50),
         "gdn28-successor": ("gdn28-successor-packed-causal", 1, 51),
         "gdn30-packed": ("gdn30-packed-causal", 0, 50),
@@ -1643,10 +1644,9 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "wb") as stream:
         torch.save(frame, stream)
-    if block == 10:
-        return output, last
     target_position, target_rank, changed_arm = {
         6: (52, 0, "solo"),
+        10: (52, 0, "solo"),
         21: (51, 1, "grouped"),
     }[block]
     marker = root / f"gdn{block}-successor-recurrent-causal.json"
