@@ -819,3 +819,11 @@ ranks in both placements. Frozen focal logits and all 16 peer rows
 passed. The experimental endpoint streamed after restoration, and the
 lease was reacquirable. A checkpoint reference is still needed to
 measure the word differences and determine how each placement rounds.
+
+The pinned checkpoint certified all 2,048 BF16 output words on each
+rank for position 50's identical projection inputs. Solo matched on
+both ranks. Grouped differed at coordinate 1485 on rank 0 and at 810
+and 860 on rank 1. Adding the captured rank outputs in FP32 and
+rounding back to BF16 exactly reproduced the live reduction for each
+placement. This confirms a rank-local grouped rounding difference and
+supplies a causal reference for three certified coordinates.
