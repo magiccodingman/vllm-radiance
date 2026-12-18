@@ -1,0 +1,128 @@
+{
+  "run": "ie026-a12-gdn6-pos52-causal.SNp5vvEx",
+  "predecessor": "ie026-a12-head51-causal.WNkzMbA4",
+  "affected_position": 52,
+  "inspected_layer": 21,
+  "units": "different bytes by row or logical state slot",
+  "full_logits_available": false,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "recurrence_by_rank": {
+    "0": {
+      "operand_bytes": {
+        "q": [
+          0,
+          0,
+          0,
+          1102
+        ],
+        "k": [
+          0,
+          0,
+          0,
+          929
+        ],
+        "v": [
+          0,
+          0,
+          0,
+          1927
+        ],
+        "a": [
+          0,
+          0,
+          0,
+          17
+        ],
+        "b": [
+          0,
+          0,
+          0,
+          17
+        ]
+      },
+      "constant_bytes": {
+        "A_log": 0,
+        "dt_bias": 0
+      },
+      "initial_state_bytes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "written_state_bytes": [
+        0,
+        0,
+        0,
+        739067
+      ],
+      "output_bytes": [
+        0,
+        0,
+        0,
+        2258
+      ]
+    },
+    "1": {
+      "operand_bytes": {
+        "q": [
+          0,
+          0,
+          0,
+          1129
+        ],
+        "k": [
+          0,
+          0,
+          0,
+          802
+        ],
+        "v": [
+          0,
+          0,
+          0,
+          1713
+        ],
+        "a": [
+          0,
+          0,
+          0,
+          17
+        ],
+        "b": [
+          0,
+          0,
+          0,
+          15
+        ]
+      },
+      "constant_bytes": {
+        "A_log": 0,
+        "dt_bias": 0
+      },
+      "initial_state_bytes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "written_state_bytes": [
+        0,
+        0,
+        0,
+        717825
+      ],
+      "output_bytes": [
+        0,
+        0,
+        0,
+        2145
+      ]
+    }
+  }
+}
