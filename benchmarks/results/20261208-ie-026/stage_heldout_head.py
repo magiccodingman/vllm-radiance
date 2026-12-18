@@ -5049,6 +5049,34 @@ elif sys.argv[3:4] == ["--trace-grouped-window-hc35-operators"] and len(sys.argv
         if trace_hc10:
 """)
 
+elif sys.argv[3:4] == ["--trace-grouped-window-attn-hc39"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or not baseline["stock_bracket_exact"]
+            or baseline["peer_full_logit_rows_exact"] != 16
+            or any(sites[0] != "qsa39.input"
+                   for sites in baseline["score_window"]["50"]["different_block39_operator_boundaries"].values())):
+        raise ValueError("Block 39 attention HyperConnection trace requires the unequal QSA inputs")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    marker = new / "observer/forced-mode/first-decode-panel-attn-hc39-operators.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    path = "target/hyperconnection.py"
+    anchor = '            for layer in (22, 23, 24, 25, 26, 27, 28, 31, 35, 37) for branch in ("attn", "mlp")\n            if layer != 35 or branch == "mlp"\n'
+    edit(path, anchor, anchor.replace("35, 37)", "35, 37, 39)")
+         .replace('if layer != 35 or branch == "mlp"', 'if (layer != 35 or branch == "mlp") and (layer != 39 or branch == "attn")'))
+    anchor = '            down_and_injection = self.input_mix_weight_down_block_inject(xn)\n            if hc22_site == "layer35.mlp_hc_":\n'
+    edit(path, anchor, """            down_and_injection = self.input_mix_weight_down_block_inject(xn)
+            if hc22_site == "layer39.attn_hc_":
+                from qwen_r9700_lab.qwen4_forced_worker import capture_panel_hc35_packed
+
+                observe_target_layer(hc22_site + "down_packed", down_and_injection)
+                capture_panel_hc35_packed(xn, self.input_mix_weight_down_block_inject.weight, down_and_injection, layer=39)
+            if hc22_site == "layer35.mlp_hc_":
+""")
+    anchor = '        if hc22_site == "layer35.mlp_hc_":\n            observe_target_layer(hc22_site + "mixed", block_input)\n'
+    edit(path, anchor, anchor.replace('== "layer35.mlp_hc_"', 'in ("layer35.mlp_hc_", "layer39.attn_hc_")'))
 elif sys.argv[3:4] == ["--trace-grouped-window-block39-operators"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

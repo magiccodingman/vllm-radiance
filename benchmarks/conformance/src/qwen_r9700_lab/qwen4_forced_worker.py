@@ -389,6 +389,14 @@ def grouped_qsa_sites(layer):
     ))
 
 
+ATTN_HC39_GROUPED_SITES = tuple(
+    f"layer39.attn_hc_{site}" for site in (
+        "residual_in", "block_in", "injection_in", "residual_out", "norm",
+        "down_packed", "down", "injection_out", "silu", "up", "mixed",
+    )
+)
+
+
 def grouped_block39_sites():
     return grouped_qsa_sites(39) + tuple(
         f"hc39.{site}" for site in ("residual_in", "block_in", "injection_in", "residual_out",
@@ -561,6 +569,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += ("layer35.mlp_hc_down_effective",)
         if (root / "first-decode-panel-block39-operators.json").is_file():
             sites += grouped_block39_sites()
+        if (root / "first-decode-panel-attn-hc39-operators.json").is_file():
+            sites += ATTN_HC39_GROUPED_SITES
         if (root / "qsa31-packed-causal-baseline.json").is_file():
             sites += ("qsa31.effective_qkv_causal",)
         if (root / "shared30-gate-up-causal-baseline.json").is_file():
@@ -1564,9 +1574,13 @@ def observe_panel_gdn_state(layer, metadata, convolution, recurrent):
     )
 
 
-def capture_panel_hc35_packed(inputs, weight, output):
+def capture_panel_hc35_packed(inputs, weight, output, *, layer=35):
     root = _qsa7_panel_root
-    if root is None or not (root / "first-decode-panel-hc35-packed.json").is_file():
+    marker = {
+        35: "first-decode-panel-hc35-packed.json",
+        39: "first-decode-panel-attn-hc39-operators.json",
+    }[layer]
+    if root is None or not (root / marker).is_file():
         return
     width, indices, _, _, scope, _ = _decode_panel
     if scope is None or scope[2] != 49:
@@ -1583,14 +1597,14 @@ def capture_panel_hc35_packed(inputs, weight, output):
             or weight.shape != (272, 8192)
             or any(value.dtype != torch.bfloat16 or value.device != inputs.device
                    for value in (inputs, weight, output))):
-        raise DiagnosticError("Block 35 packed HyperConnection descriptor changed")
+        raise DiagnosticError(f"Block {layer} packed HyperConnection descriptor changed")
     rank = dist.get_rank()
     index = indices[1]
     frame = dict(rank=rank, position=50, rows=width, index=index,
                  input=inputs[index].detach().cpu().contiguous(),
                  output=output[index].detach().cpu().contiguous(),
                  weight_sha256=hashlib.sha256(weight.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest())
-    path = root / f"first-decode-panel-hc35-packed-position-50-rank-{rank}.pt"
+    path = root / f"first-decode-panel-hc{layer}-packed-position-50-rank-{rank}.pt"
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "wb") as stream:
         torch.save(frame, stream)
