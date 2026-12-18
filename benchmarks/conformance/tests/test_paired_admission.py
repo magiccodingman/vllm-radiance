@@ -45,3 +45,13 @@ def test_grouped_projection_admission_requires_one_marked_and_one_matching_peer(
                     [peer, "grouped-peer-8"], [marked, "ie023-" + "a" * 32]):
         with pytest.raises(ValueError, match="invalid diagnostic admission pair"):
             validate_pair(invalid)
+
+
+def test_grouped_forced_history_admits_only_sibling_prompt_indices(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "native" / "stock_order"))
+    from paired_admission import validate_pair
+
+    owner = "ie004-pair-" + "a" * 16
+    validate_pair([owner + "-0", owner + "-1"])
+    with pytest.raises(ValueError, match="invalid diagnostic admission pair"):
+        validate_pair([owner + "-0", "ie004-pair-" + "b" * 16 + "-1"])

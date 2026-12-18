@@ -243,3 +243,14 @@ of the same canonical query result to both rank 0 placements. Downstream
 parity still requires a live intervention with the peer frozen.
 
 [Grouped QKV certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-qkv-certificate.json)
+
+The first canonical-query trial changed one certified word in each
+placement and preserved the other local rows. The grouped intervention
+and stock-after arm reproduced both frozen committed trajectories, while
+stock-before arrived in a different placement and failed the frozen
+bracket. The result is rejected as an end-to-end causal receipt. The
+follow-up uses the existing diagnostic admission gate to submit the
+two sealed prompt indices together in manifest order. The same frozen
+score, geometry, and peer checks still apply.
+
+[Rejected intervention bracket](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-qkv-rejected-bracket.json)

@@ -4614,6 +4614,13 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         capture_first_decode_qkv(inputs, weight, output)
 """)
         if trace_pair and sys.argv[8] == "--causal-pair-qkv":
+            admission = package.parents[1] / "native/stock_order/paired_admission.py"
+            shutil.copyfile(admission, new / "target/paired_admission.py")
+            pair_id, = re.findall(r'^PAIR_ID = "(ie004-pair-[a-f0-9]{16})"$', module.read_text(), re.M)
+            plan = new / "admission/ie024-paired-admission.json"
+            plan.parent.mkdir(exist_ok=True)
+            plan.write_text(json.dumps([f"{pair_id}-{i}" for i in (0, 1)]))
+            records.append(plan)
             path_qsa = "target/qsa.py"
             anchor = '            qkv = substitute_successor_qsa3_qkv(hidden_states, self.qkv_proj.weight, qkv)\n'
             edit(path_qsa, anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import intervene_first_decode_qkv

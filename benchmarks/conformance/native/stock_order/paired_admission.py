@@ -17,6 +17,9 @@ def validate_pair(owners):
     if all(re.fullmatch(r"(?:ie004-[a-f0-9]{16}|ie023-[a-f0-9]{32})", owner)
            for owner in owners):
         return
+    children = [re.fullmatch(r"(ie004-pair-[a-f0-9]{16})-([01])", owner) for owner in owners]
+    if all(children) and children[0][1] == children[1][1] and {m[2] for m in children} == {"0", "1"}:
+        return
     for marked, peer in (owners, reversed(owners)):
         match = re.fullmatch(r"ie026-mhm-(?:stock|cert|check)-([0-9]+)", marked)
         if match and peer == f"grouped-peer-{match[1]}":
