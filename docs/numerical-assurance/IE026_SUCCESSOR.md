@@ -5798,3 +5798,11 @@ does not explain that remaining frontier on this witness.
 Both arms restored streaming and released the lease.
 
 [Certified Block 20 output replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn20-out-causal.json)
+
+The Block 22 replay independently certified both effective QKV
+rows against the pinned checkpoint and preserved the rank-local
+Z sections. The first unequal decoder exit moved to Block 25 on
+both ranks. Earlier replay and request controls reproduced, and both
+runs restored streaming and released the lease.
+
+[Certified Block 22 replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn22-causal.json)
