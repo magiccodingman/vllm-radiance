@@ -1,0 +1,53 @@
+"""Render only. No service creation, GPU access or live host paths required."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import unittest
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+FILES = [ROOT / "docker-compose.qwen4.example.yml",
+         ROOT / "docker-compose.qwen4.dflash2.example.yml",
+         HERE / "compose.ie027.yml", HERE / "compose.ie027-group4.yml"]
+
+
+def fingerprint(service):
+    # Compare the complete execution configuration apart from project naming
+    # and host-specific paths, which must be checked by live admission.
+    service = dict(service)
+    for key in ("networks", "container_name"):
+        service.pop(key, None)
+    service["volumes"] = sorted(
+        (v["type"], v["target"], v.get("read_only", False)) for v in service["volumes"]
+    )
+    return hashlib.sha256(json.dumps(service, sort_keys=True).encode()).hexdigest()
+
+
+class ProfileTest(unittest.TestCase):
+    def test_measured_profile(self):
+        env = dict(PATH=os.environ["PATH"], HOME=os.environ["HOME"],
+                   QWEN4_RENDER0="/dev/dri/renderD128", QWEN4_RENDER1="/dev/dri/renderD129",
+                   QWEN4_IMAGE="unused", QWEN4_ENGRAM_CONFIG="{}",
+                   QWEN4_MODEL_DIR="/fixture/target", QWEN4_DFLASH2_DRAFT_DIR="/fixture/draft",
+                   QWEN4_SECCOMP_PROFILE="/fixture/engram.json")
+        cmd = ["docker", "compose", "--env-file", "/dev/null", "-p", "ie027-review"]
+        for path in FILES:
+            cmd.extend(["-f", str(path)])
+        out = subprocess.check_output(cmd + ["config", "--format", "json"], env=env)
+        service = json.loads(out)["services"]["qwen4"]
+        mounts = {v["target"]: v for v in service["volumes"]}
+        for target, source in (("/model", "/fixture/target"),
+                               ("/models/qwen4-dflash2", "/fixture/draft")):
+            self.assertEqual(mounts[target]["source"], source)
+            self.assertTrue(mounts[target]["read_only"])
+            self.assertFalse(mounts[target]["bind"].get("create_host_path", False))
+        self.assertEqual(service["security_opt"], ["seccomp=/fixture/engram.json"])
+        # ie027-orderpair-dZ4zVj6p, replacing only the seccomp path with
+        # the fixture path before hashing the archived service definition.
+        self.assertEqual(fingerprint(service), "499843a7549fbfddca6375c7443b3d06c96903607f5b8ce36ebf63de6884c8fd")
+
+
+if __name__ == "__main__":
+    unittest.main()

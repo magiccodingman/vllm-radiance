@@ -4,6 +4,42 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
+## Reproduce the current experimental profile
+
+**Hold for peer parity and sampled tool failures.** The group-four
+[override](../../upstream/vllm-qwen4-engram/compose.ie027-group4.yml)
+packages the measured 32K run under the existing guarded experimental
+lane. It uses two active sequences, FP8 KV, FP8 DFlash2 width three,
+native graphs, disk Engram, and no general weight offload. Medium effort
+maps to high and tool validation uses parameter strictness. This is a
+configured limit, not a claim that two full 32K requests are qualified.
+Keep the base profile for comparisons and omit the rejected per-channel
+draft, padded capture and global skinny-disable experiments.
+
+Build the group-four image as described below. Use the verified environment
+and checkpoint revisions from the reference package, updating QWEN4_IMAGE
+to sha256:16c00b7ded72fc8b52bbd1bdb2aa8e002c74df6a5632ad5001792634fea1aa83.
+The final file pins that measured image. A rebuild with another ID requires
+new provenance. No sed edits or extra runtime mounts are needed.
+
+```bash
+p=upstream/vllm-qwen4-engram
+python3 "$p/test_ie027_profile.py"
+docker compose --env-file "$VERIFIED_ENV" -p ie027-review \
+  -f docker-compose.qwen4.example.yml \
+  -f docker-compose.qwen4.dflash2.example.yml \
+  -f "$p/compose.ie027.yml" -f "$p/compose.ie027-group4.yml" config --quiet
+```
+
+The render test uses Compose 5.1.2 and compares the normalized service
+against ie027-orderpair-dZ4zVj6p. Project network and container naming
+are excluded. Bind sources and seccomp paths use test fixtures. Both
+checkpoint mounts must be read-only without automatic directory creation.
+Actual PCI identity, checkpoint fingerprints, scoped seccomp contents,
+lease and resource checks remain live admission requirements. These
+commands do not start a service. Earlier sections below record the
+historical progression, including superseded experiments.
+
 ## First package
 
 The [R46 inventory](IE026_A08_INTEGRATION.md) still applies to the base.
