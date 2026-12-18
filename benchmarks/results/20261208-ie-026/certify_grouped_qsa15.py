@@ -512,8 +512,10 @@ def certify_moe5_gdn18(run, trace, checkpoint, *, payload_dir=None):
 def certify_shared_projection(root, checkpoint, *, layer, position, kind, payload_dir=None):
     if (layer, kind) == (5, "gate-up"):
         input_site, output_site, stem = "layer5.mlp_input", "shared5.gate_up", "shared5-projection"
-    elif layer in (28, 30, 35) and kind in ("gate-up", "down"):
-        input_site = f"mlp{layer}.input" if kind == "gate-up" else f"mlp{layer}.shared_down_input"
+    elif layer in (21, 28, 30, 35) and kind in ("gate-up", "down"):
+        input_site = f"mlp{layer}.shared_down_input" if kind == "down" else (
+            "mlp21.experts_input" if layer == 21 else f"mlp{layer}.input"
+        )
         output_site = f"mlp{layer}.shared_{kind.replace('-', '_')}"
         stem = f"shared{layer}-{kind}-projection"
     else:
@@ -583,12 +585,14 @@ def certify_shared5_gdn20(run, trace, checkpoint, *, payload_dir=None):
 def certify_moe(run, trace, checkpoint, *, layer, payload_dir=None):
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16
-            or not (trace[f"moe{layer}_operators_frozen"] or set(trace.get(f"shared{layer}_receipts", {})) == {"solo", "grouped"})):
+            or not (trace.get("block21_successor_frozen" if layer == 21 else f"moe{layer}_operators_frozen")
+                    or set(trace.get(f"shared{layer}_receipts", {})) == {"solo", "grouped"})):
         raise ValueError(f"Block {layer} shared certificate requires the graded operator probe or gate-up replay")
     root = run / "observer/forced-mode"
     after_gate_up = set(trace.get(f"shared{layer}_receipts", {})) == {"solo", "grouped"}
-    return dict(run=run.name, position=50, after_gate_up=after_gate_up, shared={
-        kind: certify_shared_projection(root, checkpoint, layer=layer, position=50, kind=kind,
+    position = 51 if layer == 21 else 50
+    return dict(run=run.name, position=position, after_gate_up=after_gate_up, shared={
+        kind: certify_shared_projection(root, checkpoint, layer=layer, position=position, kind=kind,
                                         payload_dir=payload_dir)
         for kind in (("down",) if after_gate_up else ("gate-up", "down"))
     })
@@ -666,7 +670,7 @@ if __name__ == "__main__":
     fixture.add_argument("--later-projections", action="store_true")
     for layer in (28, 30):
         fixture.add_argument(f"--gdn{layer}-projections", dest="late_gdn", action="store_const", const=layer)
-    for layer in (28, 30, 35):
+    for layer in (21, 28, 30, 35):
         fixture.add_argument(f"--moe{layer}", dest="moe", action="store_const", const=layer)
     fixture.add_argument("--gdn30-output-after-packed", action="store_true")
     fixture.add_argument("--gdn38-output", action="store_true")

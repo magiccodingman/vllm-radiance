@@ -153,8 +153,13 @@ def certify_block0_window(run, trace, model, payload_dir=None):
 
 
 def certify_grouped_packed_hc(run, trace, model, payload_dir=None, *, layer=35):
-    branch, gate = {35: ("mlp", "hc35_packed_frozen"), 39: ("attn", "attn_hc39_frozen")}[layer]
-    site = f"layer{layer}.{branch}_hc_"
+    branch, gate, position = {
+        21: ("mlp", "block21_successor_frozen", 51),
+        35: ("mlp", "hc35_packed_frozen", 50),
+        39: ("attn", "attn_hc39_frozen", 50),
+    }[layer]
+    site = f"layer{layer}.hc_" if layer == 21 else f"layer{layer}.{branch}_hc_"
+    index = position - 49
     if (trace["run"] != run.name or not trace[gate] or not trace["restored_stream"]["done"]
             or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16):
         raise ValueError(f"Block {layer} checkpoint replay requires a graded native capture")
@@ -165,12 +170,12 @@ def certify_grouped_packed_hc(run, trace, model, payload_dir=None, *, layer=35):
     for rank in (0, 1):
         frames = {}
         for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
-            path = root / f"{prefix}first-decode-panel-hc{layer}-packed-position-50-rank-{rank}.pt"
+            path = root / f"{prefix}first-decode-panel-hc{layer}-packed-position-{position}-rank-{rank}.pt"
             frame = torch.load(BytesIO(private_bytes(path, 32 * 1024)), weights_only=True)
-            receipt = read(root / f"{prefix}first-decode-panel-decoder-position-50-rank-{rank}.json")
-            if ((frame["position"], frame["rank"], frame["rows"], frame["index"]) != (50, rank, rows, 1)
+            receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{position}-rank-{rank}.json")
+            if ((frame["position"], frame["rank"], frame["rows"], frame["index"]) != (position, rank, rows, index)
                     or (receipt["position"], receipt["rank"], receipt["native_rows"], receipt["index"])
-                    != (50, rank, rows, 1)
+                    != (position, rank, rows, index)
                     or frame["weight_sha256"] != weight_hash
                     or any(frame[key].shape != (size,) or frame[key].dtype != torch.bfloat16
                            or digest(frame[key]) != receipt["boundaries"][site]["sha256"]
@@ -196,7 +201,7 @@ def certify_grouped_packed_hc(run, trace, model, payload_dir=None, *, layer=35):
         def indices(left, right):
             return (left.view(torch.int16) != right.view(torch.int16)).nonzero().flatten().tolist()
 
-        name = f"hc{layer}-packed-position-50-rank-{rank}.bf16"
+        name = f"hc{layer}-packed-position-{position}-rank-{rank}.bf16"
         cell = dict(
             input_exact=input_exact, weight_sha256=weight_hash, certified_words_per_arm=272,
             stock_placement_indices=indices(stock["solo"], stock["grouped"]),
@@ -213,7 +218,7 @@ def certify_grouped_packed_hc(run, trace, model, payload_dir=None, *, layer=35):
             with os.fdopen(fd, "wb") as stream:
                 stream.write(reference.view(torch.uint8).numpy().tobytes())
         ranks[str(rank)] = cell
-    return dict(run=run.name, position=50, ranks=ranks)
+    return dict(run=run.name, position=position, ranks=ranks)
 
 
 if __name__ == "__main__":
@@ -223,7 +228,7 @@ if __name__ == "__main__":
     parser.add_argument("--down-payload", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--block0-window", action="store_true")
-    for layer in (35, 39):
+    for layer in (21, 35, 39):
         mode.add_argument(f"--block{layer}-packed", dest="packed_layer", action="store_const", const=layer)
     parser.add_argument("--block35-payload-dir", type=Path)
     parser.add_argument("--block0-payload-dir", type=Path)
