@@ -160,3 +160,32 @@ def test_first_decode_trace_rejects_untrusted_rows(
     with pytest.raises(DiagnosticError, match=message):
         with worker.first_decode_trace(batch, graph_mode, tmp_path, tmp_path):
             pytest.fail("invalid focal row reached the model")
+
+
+def test_prepared_head_is_inactive_for_ordinary_requests(tmp_path, monkeypatch):
+    from qwen_r9700_lab import qwen4_prepared_vocabulary as prepared
+
+    def lookup(*args):
+        pytest.fail("ordinary requests must not attempt to load prepared-head history")
+
+    monkeypatch.setattr(prepared, "diagnostic_batch", lookup)
+    with prepared.prepared_head_scope(None, tmp_path / "missing", tmp_path, tmp_path):
+        assert prepared.maybe_project_prepared_head(None, None, None) is None
+
+
+@pytest.mark.parametrize("positions,history_matches", [((2, 4), True), ((2,), False), ((2, 3, 4, 5, 6), True)])
+def test_prepared_head_rejects_unadmitted_rows(tmp_path, monkeypatch, positions, history_matches):
+    import json
+
+    from qwen_r9700_lab import qwen4_prepared_vocabulary as prepared
+    from qwen_r9700_lab.qwen4_forced_worker import NativeRows
+
+    (tmp_path / "prepared-head-enabled").touch()
+    plan = tmp_path / "plan.json"
+    history = ForcedHistory((2, 3), (4, 5, 6, 7, 8, 9))
+    plan.write_text(json.dumps(dict(history_sha256=history.sha256 if history_matches else "foreign")))
+    rows = NativeRows(("forced",), (0, len(positions)), positions, tuple(3 + p for p in positions))
+    monkeypatch.setattr(prepared, "diagnostic_batch", lambda *_: (rows, {"forced": history}))
+    with pytest.raises(DiagnosticError, match="sealed history or native row geometry"):
+        with prepared.prepared_head_scope(None, plan, tmp_path, tmp_path):
+            pytest.fail("invalid history reached the prepared head")
