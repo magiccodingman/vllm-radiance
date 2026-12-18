@@ -125,11 +125,63 @@ def certify(run, trace, checkpoint, *, output=False, payload_dir=None, layer=15,
     return dict(run=run.name, position=trace["position"], restored_stream=trace["restored_stream"], ranks=ranks)
 
 
+def certify_qsa7_window(run, trace, checkpoint):
+    """Compare the position-50 native QSA7 output shards to exact BF16 rounding."""
+    if (trace["run"] != run.name or not trace["stock_bracket_exact"]
+            or trace["peer_full_logit_rows_exact"] != 16 or not trace["restored_stream"]["done"]):
+        raise ValueError("QSA7 operand run did not preserve the guarded window")
+    root = run / "observer/forced-mode"
+    ranks = {}
+    reductions = {"solo": [], "grouped": []}
+    reduced_hashes = {"solo": set(), "grouped": set()}
+    for rank in (0, 1):
+        weight = out_weight(checkpoint, rank, layer=7)
+        weight_hash = digest(weight)
+        frames = {}
+        for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+            receipt = read(root / f"{prefix}first-decode-panel-decoder-position-50-rank-{rank}.json")
+            frame_file = root / f"{prefix}first-decode-panel-qsa7-local-position-50-rank-{rank}.pt"
+            frame = torch.load(BytesIO(private_bytes(frame_file, 24 * 1024)), weights_only=True)
+            boundaries = receipt["boundaries"]
+            if ((receipt["rank"], receipt["position"], receipt["index"], receipt["native_rows"],
+                 receipt["request_rows"]) != (rank, 50, 1, width, 4)
+                    or set(frame) != {"input", "output", "weight_sha256"}
+                    or frame["weight_sha256"] != weight_hash
+                    or any(frame[name].shape != (2048,) or frame[name].dtype != torch.bfloat16
+                           or digest(frame[name]) != boundaries[site]["sha256"]
+                           for name, site in (("input", "qsa7.projection-input"),
+                                              ("output", "qsa7.out_local")))
+                    or boundaries["qsa7.out_effective"] != boundaries["qsa7.out_local"]):
+                raise ValueError(f"QSA7 position-50 operand or rank geometry changed on {arm}, rank {rank}")
+            frames[arm] = frame
+            reductions[arm].append(frame["output"])
+            reduced_hashes[arm].add(boundaries["qsa7.projection-output"]["sha256"])
+        solo, grouped = frames.values()
+        if differing(solo["input"], grouped["input"]):
+            raise ValueError("QSA7 reference requires identical operands across placements")
+        exact = exact_projection(solo["input"], weight)
+        ranks[str(rank)] = dict(
+            input_sha256=digest(solo["input"]), weight_sha256=weight_hash,
+            reference_sha256=digest(exact), certified_words=exact.numel(),
+            stock_different_words=differing(solo["output"], grouped["output"]),
+            stock_vs_reference_indices={
+                arm: (frame["output"].view(torch.int16) != exact.view(torch.int16)).nonzero().flatten().tolist()
+                for arm, frame in frames.items()
+            },
+        )
+    reduced_exact = {
+        arm: reduced_hashes[arm] == {digest((parts[0].float() + parts[1].float()).to(torch.bfloat16))}
+        for arm, parts in reductions.items()
+    }
+    return dict(run=run.name, position=50, ranks=ranks, native_reduction_matches_rounded_sum=reduced_exact)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("run", "trace", "checkpoint"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--out", action="store_true")
+    parser.add_argument("--qsa7-window", action="store_true")
     parser.add_argument("--payload-dir", type=Path)
     parser.add_argument("--stock-solo-dir", type=Path)
     group = parser.add_mutually_exclusive_group()
@@ -140,6 +192,8 @@ if __name__ == "__main__":
         group.add_argument(f"--block{layer}", dest="layer", action="store_const", const=layer)
     args = parser.parse_args()
     torch.set_num_threads(2)
-    print(json.dumps(certify(args.run, read(args.trace), args.checkpoint,
-                            output=args.out, payload_dir=args.payload_dir, layer=args.layer,
-                            stock_solo_dir=args.stock_solo_dir), indent=2))
+    trace = read(args.trace)
+    result = (certify_qsa7_window(args.run, trace, args.checkpoint) if args.qsa7_window else
+              certify(args.run, trace, args.checkpoint, output=args.out, payload_dir=args.payload_dir,
+                      layer=args.layer, stock_solo_dir=args.stock_solo_dir))
+    print(json.dumps(result, indent=2))
