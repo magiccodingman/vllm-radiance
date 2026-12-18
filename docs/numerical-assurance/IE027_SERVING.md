@@ -567,3 +567,21 @@ cannot establish per-token latency here. Code and reasoning hit 600 tokens,
 file editing hit 500, and JSON stopped at 98. Only transport success was
 measured. The original endpoint restored with exit 0, HTTP 200 and one
 stream finish event. The experimental lock was independently reacquired.
+
+### Native chat retrieval versus raw completion
+
+[Chat receipts](../../benchmarks/results/20261218-ie027/chat-retrieval.json)
+from ie027-chat-EgVI0gNj at e44cebf on the integrated group-four profile.
+Use the same retrieval command with --chat --length 8192 32512 once
+buffered and once with --stream. The client detokenizes the original
+IDs into a single user message, requests thinking off and checks text
+round-trip. No code-specific stop strings or answer hints were added.
+
+All eight calls returned the exact plain code or the correct JSON object
+and stopped. Streaming and buffered token IDs matched for every pair.
+The 8192-token raw prompts retained exact user IDs and became 8215 tokens
+with chat formatting. At 32512, JSON retained user IDs (32535 rendered).
+Plain retokenized differently (32534 rendered), limiting that comparison
+to identical text. Chat formatting is a practical route for these requests.
+This does not repair raw completion or isolate a particular kernel.
+The registered raw JSON gates still require longer lengths for full coverage.
