@@ -33,11 +33,22 @@ def differing(a, b):
     return int(torch.count_nonzero(a.view(torch.int16) != b.view(torch.int16)).item())
 
 
-def screen_rank(model, solo, mixed, plan, reference, rank, *, next_wire=False):
-    if next_wire:
+def fixed_four_row_head(inputs, weight):
+    padded_rows = (-len(inputs)) % 4
+    padded = torch.nn.functional.pad(inputs, (0, 0, 0, padded_rows)) if padded_rows else inputs
+    outputs = [rocm_unquantized_gemm_impl(chunk, weight) for chunk in padded.split(4)]
+    return torch.cat(outputs)[:len(inputs)]
+
+
+def screen_rank(model, solo, mixed, plan, reference, rank, *, next_wire=False, forced_mode=False):
+    if next_wire or forced_mode:
+        if forced_mode:
+            capture_name = f"observer/forced-mode/first-decode-operands-rank-{rank}.pt"
+        else:
+            capture_name = f"panel-3/observer/next-wire-vocabulary-rank-{rank}.pt"
+
         def capture(root):
-            path = root / "panel-3/observer" / f"next-wire-vocabulary-rank-{rank}.pt"
-            return torch.load(BytesIO(private_bytes(path, 512 * 1024)),
+            return torch.load(BytesIO(private_bytes(root / capture_name, 512 * 1024)),
                               weights_only=True, map_location="cpu")
 
         a, b = capture(solo), capture(mixed)
@@ -47,7 +58,7 @@ def screen_rank(model, solo, mixed, plan, reference, rank, *, next_wire=False):
         rows = ROWS
     cell = reference["ranks"][str(rank)]
     for arm, frame in (("solo", a), ("mixed", b)):
-        stock_hash = cell[arm]["stock_sha256"] if next_wire else cell[f"{arm}_stock_sha256"]
+        stock_hash = cell[arm]["stock_sha256"] if next_wire or forced_mode else cell[f"{arm}_stock_sha256"]
         if (frame["hidden"].shape != (rows, WIDTH) or frame["local"].shape != (rows, VOCAB)
                 or any(frame[k].dtype != torch.bfloat16 for k in ("hidden", "local"))
                 or digest(frame["local"]) != stock_hash or frame["weight_sha256"] != cell["weight_sha256"]):
@@ -68,7 +79,13 @@ def screen_rank(model, solo, mixed, plan, reference, rank, *, next_wire=False):
         weight = weight.to(f"cuda:{rank}")
         focal = a["hidden"].to(weight.device)
         exact = exact.to(weight.device)
-        if next_wire:
+        if forced_mode:
+            peers = focal.flip(1).neg().repeat(15, 1)
+            placements = tuple(
+                (torch.cat((peers[:slot], focal, peers[slot:count - 1])), slot)
+                for count, slot in ((1, 0), (2, 0), (4, 0), (4, 3), (8, 4), (16, 15))
+            )
+        elif next_wire:
             peers = focal.flip(1).neg().repeat(7, 1)
             placements = ((focal, 0),
                           (torch.cat((peers[:3], focal)), 3),
@@ -77,13 +94,21 @@ def screen_rank(model, solo, mixed, plan, reference, rank, *, next_wire=False):
         else:
             placements = ((focal, 0), (torch.cat((focal.flip(0), focal)), rows))
         routes = {}
-        for name, op in (("native", rocm_unquantized_gemm_impl), ("batch_invariant", linear_batch_invariant)):
+        candidates = [("native", rocm_unquantized_gemm_impl), ("batch_invariant", linear_batch_invariant)]
+        if forced_mode:
+            candidates.append(("fixed_four_rows", fixed_four_row_head))
+        for name, op in candidates:
             records, values = [], []
             for inputs, start in placements:
                 op(inputs, weight)
                 output, us = timed(lambda: op(inputs, weight))
                 selected = output[start:start + rows]
-                records.append({"rows": len(inputs), "focal_start": start, "gpu_us": us, "exact_differences": differing(selected, exact)})
+                receipt = {"rows": len(inputs), "focal_start": start, "gpu_us": us,
+                           "exact_differences": differing(selected, exact)}
+                if forced_mode and (len(inputs), start) in ((1, 0), (4, 0)):
+                    original = (a if len(inputs) == 1 else b)["local"].to(weight.device)
+                    receipt["focal_differences_from_live_stock"] = differing(selected, original)
+                records.append(receipt)
                 values.append(selected.clone())
             routes[name] = {"placements": records, "cross_shape_differences": max(differing(values[0], value) for value in values[1:])}
         timings = 0
@@ -116,15 +141,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("checkpoint", "solo", "mixed", "plan"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--next-wire", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--next-wire", action="store_true")
+    modes.add_argument("--forced-mode", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
     envelope = json.loads((args.plan / "receipt.json").read_text())
     if torch.cuda.device_count() != 2:
         raise ValueError("expected the two authorized physical gfx1201 devices")
     with torch.inference_mode():
-        result = {rank: screen_rank(args.checkpoint, args.solo, args.mixed, args.plan, envelope, rank, next_wire=args.next_wire)
+        result = {rank: screen_rank(args.checkpoint, args.solo, args.mixed, args.plan, envelope, rank, next_wire=args.next_wire, forced_mode=args.forced_mode)
                   for rank in (0, 1)}
-    print(json.dumps({"ranks": result, "peer_source": ("synthetic flipped and negated focal row" if args.next_wire
+    print(json.dumps({"ranks": result, "peer_source": ("synthetic flipped and negated focal row" if args.next_wire or args.forced_mode
                                       else "synthetic reversed focal rows"),
                       "staged_timing_excludes": ["plan construction", "tile copies", "scheduling"]}, indent=2))
