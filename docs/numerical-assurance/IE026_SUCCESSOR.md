@@ -5774,3 +5774,17 @@ C# peer remained exact. Both runs restored streaming and released
 the lease.
 
 [Certified Block 19 output replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-qsa19-out-causal.json)
+
+The corrected Block 20 trace isolated a rank 0 Z difference that
+propagated through gated normalization, and a rank 1 QKV difference
+that did not survive convolution. The checkpoint-backed replay
+certified both effective packed rows. Stock solo rank 0 differed by
+one Z word, and stock mixed rank 1 differed by one QKV word. After
+substitution the normalization inputs and outputs matched. Rank 0
+still had a local output-projection difference and the reduced
+attention fingerprints still differed. The decoder-exit fingerprints
+agree through Block 21, with the first unequal exit at Block 22.
+The sampled position-56 token agrees, and raw logits still differ.
+Both arms restored streaming and released the lease.
+
+[Certified Block 20 replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn20-causal.json)
