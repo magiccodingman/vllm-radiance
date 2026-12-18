@@ -294,6 +294,7 @@ _first_decode = None
 _decode_panel = None
 _hc0_panel_operands = None
 _ple_panel_operands = None
+_qsa7_capture_root = None
 HC0_OPERAND_POSITIONS = (52, 53, 54)
 _DECODER_PANEL_SITES = ("embedding", *(f"exit.{layer:02d}" for layer in range(40)),
                         "final.multistream", "final.sample")
@@ -342,7 +343,7 @@ EARLY_GDN_PANEL_SITES = (
 @contextmanager
 def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
     """Capture every scored focal row with the existing decoder and vocabulary taps."""
-    global _decode_panel, _hc0_panel_operands, _ple_panel_operands
+    global _decode_panel, _hc0_panel_operands, _ple_panel_operands, _qsa7_capture_root
     if not ((root / "first-decode-enabled").is_file() and (root / "first-decode-panel-enabled").is_file()):
         yield
         return
@@ -415,6 +416,7 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
     _ple_panel_operands = (
         width, indices, tuple(rows.positions[slot] for slot in selected), ple_operands, root,
     ) if ple_operands is not None else None
+    _qsa7_capture_root = root if (root / "first-decode-panel-qsa7-operands").is_file() else None
     _decode_panel = (width, indices, sites, frames, state_scope, state_entries)
     try:
         yield
@@ -422,6 +424,7 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
         _decode_panel = None
         _hc0_panel_operands = None
         _ple_panel_operands = None
+        _qsa7_capture_root = None
     if frames.keys() != set(sites):
         raise DiagnosticError(f"Score-window trace missing sites: {sorted(set(sites) - frames.keys())}")
     rank = dist.get_rank()
@@ -698,6 +701,39 @@ def observe_decode_panel(site, tensor):
             if site in frames or tensor is None or tensor.ndim < 2 or tensor.shape[0] != width:
                 raise DiagnosticError(f"Score-window boundary {site} lost physical row identity")
             frames[site] = tensor.detach()[list(indices)].contiguous()
+
+
+def capture_panel_qsa7_output(inputs, weight, output):
+    """Retain the first-wave rank-local operand for independent certification."""
+    if _decode_panel is None:
+        return
+    width, indices, sites, _, state_scope, _ = _decode_panel
+    if "qsa7.out_local" not in sites or state_scope is None or state_scope[2] != 49:
+        return
+
+    import hashlib
+    import os
+
+    import torch
+    import torch.distributed as dist
+
+    root = _qsa7_capture_root
+    if root is None:
+        return
+    if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
+            or inputs.shape != (width, 2048) or output.shape != (width, 2048)
+            or weight.shape != (2048, 2048)
+            or any(value.dtype != torch.bfloat16 or value.device != inputs.device
+                   for value in (inputs, weight, output))):
+        raise DiagnosticError("Block 7 output replay changed its frozen descriptor")
+    rank = dist.get_rank()
+    path = root / f"first-decode-panel-qsa7-local-position-50-rank-{rank}.pt"
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        torch.save(dict(input=inputs[indices[1]].detach().cpu().contiguous(),
+                        output=output[indices[1]].detach().cpu().contiguous(),
+                        weight_sha256=hashlib.sha256(weight.detach().cpu().contiguous()
+                                                     .view(torch.uint8).numpy()).hexdigest()), stream)
 
 
 def observe_panel_gdn_state(layer, metadata, convolution, recurrent):

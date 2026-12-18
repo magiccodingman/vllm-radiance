@@ -810,3 +810,12 @@ with pre-reduction operands. The same trace observed inherited
 differences already at Block 7 entry on the later rows. All focal
 logit fingerprints and all 16 frozen peer rows passed. The experimental
 endpoint streamed after restoration and the lease was reacquirable.
+
+A second replay placed taps before and after the existing rank-local
+hook, ahead of tensor-parallel reduction. Position 50 differed at the
+stock local GEMM output on both ranks despite equal projection-input
+fingerprints. The hook output was identical to its stock input on both
+ranks in both placements. Frozen focal logits and all 16 peer rows
+passed. The experimental endpoint streamed after restoration, and the
+lease was reacquirable. A checkpoint reference is still needed to
+measure the word differences and determine how each placement rounds.
