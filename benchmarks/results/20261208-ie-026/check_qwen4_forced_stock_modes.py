@@ -59,7 +59,7 @@ def install_worker_plan(source, evidence, request_id):
                     "--", str(source), str(worker_plan)], check=True)
 
 
-def capture_peer_bracket(mode, history, peer_plan, evidence):
+def capture_peer_bracket(mode, history, peer_plan, evidence, *, capture_mixed=False):
     stored = private_json(peer_plan)
     authenticate(stored)
     peer = ForcedHistory(tuple(stored["prefix"]), tuple(stored["suffix"]))
@@ -97,10 +97,15 @@ def capture_peer_bracket(mode, history, peer_plan, evidence):
     raw.rename(evidence / "raw-stock-before.jsonl")
     marker = evidence / "prepared-head-enabled"
     marker.touch(exist_ok=False)
+    capture_marker = evidence / "prepared-head-capture-enabled"
+    if capture_mixed:
+        capture_marker.touch(exist_ok=False)
     try:
         candidate = pair()
     finally:
         marker.unlink()
+        if capture_mixed:
+            capture_marker.unlink()
     raw.rename(evidence / "raw-prepared.jsonl")
     after = pair()
     raw.rename(evidence / "raw-stock-after.jsonl")
@@ -108,12 +113,14 @@ def capture_peer_bracket(mode, history, peer_plan, evidence):
         raise ValueError("Paired stock phase did not reproduce both owners and geometries")
     if candidate[PEER_ID] != before[PEER_ID]:
         raise ValueError("Prepared focal intervention changed the live peer scores or geometry")
+    if capture_mixed and candidate != before:
+        raise ValueError("The passive mixed operand capture changed the stock scores")
     write_private(evidence / "peer-bracket.json", dict(before=before, prepared=candidate, after=after))
     return candidate[REQUEST_ID]
 
 
 def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, capture_operands=False,
-        score_window=False, prepared_head=False, prepared_bracket=False, seed_task=None, peer_plan=None):
+        score_window=False, prepared_head=False, prepared_bracket=False, seed_task=None, peer_plan=None, capture_mixed=False):
     plan_path = shared / "5f83058d17d141d1.json"
     if seed_task is not None and mode != "target-only":
         raise ValueError("Only the target-only control may seed a new held-out history")
@@ -144,7 +151,7 @@ def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, c
         (evidence / "score-window-enabled").touch(exist_ok=False)
 
     if peer_plan is not None:
-        return capture_peer_bracket(mode, history, peer_plan, evidence)
+        return capture_peer_bracket(mode, history, peer_plan, evidence, capture_mixed=capture_mixed)
 
     def capture():
         started = time.perf_counter()
@@ -219,11 +226,12 @@ if __name__ == "__main__":
     parser.add_argument("--prepared-exact-bracket", action="store_true")
     parser.add_argument("--seed-task", choices=tuple(TASKS))
     parser.add_argument("--peer-plan", type=Path)
+    parser.add_argument("--capture-mixed-operands", action="store_true")
     args = parser.parse_args()
     report = run(args.mode, args.shared, args.evidence,
                  trace_first_decode=args.trace_first_decode, trace_head=args.trace_first_decode_head,
                  capture_operands=args.trace_first_decode_operands, score_window=args.capture_score_window,
                  prepared_head=args.prepared_exact_head, prepared_bracket=args.prepared_exact_bracket,
-                 seed_task=args.seed_task, peer_plan=args.peer_plan)
+                 seed_task=args.seed_task, peer_plan=args.peer_plan, capture_mixed=args.capture_mixed_operands)
     with args.output.open("x") as stream:
         json.dump(report, stream, indent=2)

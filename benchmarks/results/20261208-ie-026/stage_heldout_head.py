@@ -4553,7 +4553,8 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
             ["--trace-first-decode-head"], ["--trace-first-decode-operands"],
         )
         trace = head_trace or sys.argv[8:] == ["--trace-first-decode"]
-        peer_trial = len(sys.argv) == 11 and sys.argv[8] == "--prepared-exact-peer"
+        peer_capture = len(sys.argv) == 11 and sys.argv[8] == "--capture-mixed-operands"
+        peer_trial = peer_capture or (len(sys.argv) == 11 and sys.argv[8] == "--prepared-exact-peer")
         prepared = peer_trial or (len(sys.argv) == 10 and sys.argv[8] in
                                   ("--prepared-exact-head", "--prepared-exact-bracket"))
         if sys.argv[8:] and not trace and not prepared and sys.argv[8:] != ["--capture-score-window"]:
@@ -4630,7 +4631,8 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
              f'  PYTHONPATH="$r/gate/forced-tools" timeout -k 10 720 python3 "$r/gate/check_qwen4_stock_modes.py" '
              f'{mode} {quote(str(shared))} "$r/observer/forced-mode" "$r/mode-results.json"'
              + (" --peer-plan " + quote(sys.argv[10]) if peer_trial else " " + sys.argv[8] if sys.argv[8:] else "")
-             + (" --seed-task " + quote(heldout_task) if heldout_task else ""))
+             + (" --seed-task " + quote(heldout_task) if heldout_task else "")
+             + (" --capture-mixed-operands" if peer_capture else ""))
     else:
         edit("run.sh", runner,
              f'  timeout -k 10 720 python3 "$r/gate/check_qwen4_stock_modes.py" {mode} "$r/mode-results.json"')

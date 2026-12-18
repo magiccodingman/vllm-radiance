@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 import hashlib
 import json
+import os
 from pathlib import Path
 from time import perf_counter
 
@@ -78,6 +79,31 @@ def _weight_hash(weight):
     return h.hexdigest()
 
 
+def capture_mixed_head(scope, rank, hidden, weight, stock):
+    import torch
+
+    position = scope["document"]["position"]
+    if position not in scope["positions"] or scope["peer"] is None:
+        return stock
+    weight_sha = _weight_hash(weight)
+    if weight_sha != scope["document"]["ranks"][str(rank)]["weight_sha256"]:
+        raise DiagnosticError("mixed vocabulary capture does not match its checkpoint shard")
+    row = scope["start"] + scope["positions"].index(position)
+    focal_input, local = hidden[row:row + 1].detach().cpu(), stock[row:row + 1].detach().cpu()
+    fd = os.open(scope["root"] / f"mixed-head-operands-rank-{rank}.pt",
+                 os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        torch.save(dict(hidden=focal_input, local=local, weight_sha256=weight_sha), stream)
+    write_private(scope["root"] / f"mixed-head-capture-rank-{rank}.json", dict(
+        position=position, focal_start=scope["start"], focal_positions=list(scope["positions"]),
+        native_rows=scope["total_rows"],
+        input_sha256=hashlib.sha256(focal_input.contiguous().view(torch.uint8).numpy()).hexdigest(),
+        local_sha256=hashlib.sha256(local.contiguous().view(torch.uint8).numpy()).hexdigest(),
+        weight_sha256=weight_sha,
+    ))
+    return stock
+
+
 def maybe_project_prepared_head(hidden, weight, bias, *, head_dtype=None, quantization=None, stock_project=None):
     global _plan
     if _scope is None:
@@ -94,14 +120,22 @@ def maybe_project_prepared_head(hidden, weight, bias, *, head_dtype=None, quanti
             or quantization not in ("UnquantizedEmbeddingMethod", "UnquantizedLinearMethod")):
         raise DiagnosticError("unexpected prepared head descriptor or rank layout")
     peer = scope["peer"]
-    if peer is not None and stock_project is None:
+    capture = (scope["root"] / "prepared-head-capture-enabled").is_file()
+    if (peer is not None or capture) and stock_project is None:
         raise DiagnosticError("mixed prepared head requires the original stock projection")
     focal_hidden = hidden[scope["start"]:scope["stop"]]
-    stock = stock_project() if peer is not None else None
+    stock = stock_project() if peer is not None or capture else None
     if stock is not None and (stock.shape != (len(hidden), len(weight)) or stock.dtype != torch.bfloat16):
         raise DiagnosticError("mixed stock vocabulary projection changed layout")
     rank = dist.get_rank()
+    if capture:
+        return capture_mixed_head(scope, rank, hidden, weight, stock)
     expected = scope["document"]["ranks"][str(rank)]
+    paired = scope["document"].get("paired_geometry")
+    if paired is not None and scope["document"]["position"] in positions:
+        observed = dict(focal_start=scope["start"], focal_positions=list(positions), native_rows=len(hidden))
+        if peer is None or observed != paired:
+            raise DiagnosticError("prepared head did not reproduce its certified mixed geometry")
     if (_plan is None or positions[-1] >= scope["end"]) and _weight_hash(weight) != expected["weight_sha256"]:
         raise DiagnosticError("prepared head does not match the certified checkpoint shard")
 
