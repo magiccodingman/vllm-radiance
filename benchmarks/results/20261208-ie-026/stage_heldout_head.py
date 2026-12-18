@@ -4549,7 +4549,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
             ["--trace-first-decode-head"], ["--trace-first-decode-operands"],
         )
         trace = head_trace or sys.argv[8:] == ["--trace-first-decode"]
-        if sys.argv[8:] and not trace:
+        if sys.argv[8:] and not trace and sys.argv[8:] != ["--capture-score-window"]:
             raise ValueError("unknown forced-history trace option")
         imports = new / "gate/forced-tools"
         shutil.copytree(package, imports / "qwen_r9700_lab", ignore=shutil.ignore_patterns("__pycache__"))
@@ -4601,7 +4601,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         edit("run.sh", runner,
              f'  PYTHONPATH="$r/gate/forced-tools" timeout -k 10 720 python3 "$r/gate/check_qwen4_stock_modes.py" '
              f'{mode} {quote(str(shared))} "$r/observer/forced-mode" "$r/mode-results.json"'
-             + (" " + sys.argv[8] if trace else ""))
+             + (" " + sys.argv[8] if sys.argv[8:] else ""))
     else:
         edit("run.sh", runner,
              f'  timeout -k 10 720 python3 "$r/gate/check_qwen4_stock_modes.py" {mode} "$r/mode-results.json"')

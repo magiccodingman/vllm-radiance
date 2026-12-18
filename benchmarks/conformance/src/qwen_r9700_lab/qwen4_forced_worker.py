@@ -107,11 +107,14 @@ def capture_raw_logits(logits, rows, histories, destination):
     """Record unmasked post-reduction logits for the tagged token history."""
     import hashlib
     import json
+    import os
     from pathlib import Path
     import torch
 
     if torch.distributed.get_rank() != 0:
         return
+    root = Path(destination).parent
+    save_window = (root / "score-window-enabled").is_file()
     with Path(destination).open("a") as stream:
         for request, start, end in rows.spans():
             if request not in histories or start == end:
@@ -120,6 +123,16 @@ def capture_raw_logits(logits, rows, histories, destination):
             for index, value in enumerate(matrix):
                 row = start + index
                 raw = value.view(torch.uint8).numpy().tobytes()
+                history = histories[request]
+                position = rows.positions[row]
+                if save_window and len(history.prefix) - 1 <= position < len(history.prefix) + 15:
+                    if value.dtype != torch.bfloat16 or value.shape != (248320,):
+                        raise DiagnosticError("unexpected score-window vocabulary layout")
+                    history.decision(position, rows.consumed[row], value.numel())
+                    fd = os.open(root / f"raw-position-{position}.bf16",
+                                 os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+                    with os.fdopen(fd, "wb") as output:
+                        output.write(raw)
                 print(json.dumps({
                     "request": request, "history_sha256": histories[request].sha256,
                     "position": rows.positions[row], "consumed": rows.consumed[row],
