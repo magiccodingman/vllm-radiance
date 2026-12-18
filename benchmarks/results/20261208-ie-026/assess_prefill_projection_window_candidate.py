@@ -303,9 +303,17 @@ def assess_final_head(run, checkpoint, applied_report):
     from safetensors import safe_open
 
     report = json.loads(applied_report.read_text())
-    if (report["run"] != run.name or not report["peer_and_solo_wire_exact"]
-            or report["frozen_projection_receipts_exact"] != 320):
-        raise ValueError("final mixer apply receipt does not authenticate this run")
+    prior_mixer = (report.get("peer_and_solo_wire_exact") is True
+                   and report.get("frozen_projection_receipts_exact") == 320)
+    live_decoder = (report.get("observer_off_exact") is True
+                    and report.get("prefix_projection_receipts_exact") == 8
+                    and report.get("certified_window_receipts") == 312
+                    and report.get("skipped_input_mismatch") == 0
+                    and all(value is None for rank in report["first_unequal_block"].values() for value in rank.values())
+                    and all(cell["hidden"]["different_words"] == 0
+                            for rank in report["score_changes"].values() for cell in rank.values()))
+    if report["run"] != run.name or not (prior_mixer or live_decoder):
+        raise ValueError("matched-hidden receipt does not authenticate this run")
     obs = run / "panel-1" / "observer"
     samples = [torch.load(BytesIO(private_bytes(obs / f"prefill-scores-rank-{rank}.pt", 5 * 1024**2)),
                           map_location="cpu", weights_only=True) for rank in (0, 1)]

@@ -1,0 +1,62 @@
+{
+  "run": "ie026-a12-independent-prefill-v2-decoder.lHMLLEp7",
+  "hidden_sha256": "68e620ecf1d320dcfe916e00eeed5145312cf405c8e5a583b3a41cff18fa38c5",
+  "ranks": {
+    "0": {
+      "checkpoint_weight_sha256": "447e22475719e15e4021dce0bf9c474c81374f8877a796c99f7fc5a5888d285d",
+      "reference_sha256": "0e7cdedb13391acc62b9df67ef05910dff66def9d130300181dda99a14940063",
+      "certified_words": 124160,
+      "integer_fallbacks": 1,
+      "differences": {
+        "3": {
+          "stock_sha256": "f3143a8572b931fcfa219588634e9d8786f603e882f4c81fcd61ff3f7de7d899",
+          "vs_reference": 14,
+          "vs_solo": 0
+        },
+        "6": {
+          "stock_sha256": "40dbaf51a6896f7d80df0e423e7d8534a32f347d447db10c43055d147306925a",
+          "vs_reference": 33,
+          "vs_solo": 33
+        },
+        "12": {
+          "stock_sha256": "40dbaf51a6896f7d80df0e423e7d8534a32f347d447db10c43055d147306925a",
+          "vs_reference": 33,
+          "vs_solo": 33
+        },
+        "21": {
+          "stock_sha256": "f3143a8572b931fcfa219588634e9d8786f603e882f4c81fcd61ff3f7de7d899",
+          "vs_reference": 14,
+          "vs_solo": 0
+        }
+      }
+    },
+    "1": {
+      "checkpoint_weight_sha256": "5a490b0f7c4b3ea70b133b195e65bb1e135b8db66b570a1e536de1ba959c07ff",
+      "reference_sha256": "f715b70ea7d913c824b4d0096366e0636a04377f00cf82f86f96d9d9d19e04d9",
+      "certified_words": 124160,
+      "integer_fallbacks": 1,
+      "differences": {
+        "3": {
+          "stock_sha256": "b0ce94f537899da2c4027ae91048b599770a98608d53b5e3e83c506fe5c8fe2a",
+          "vs_reference": 13,
+          "vs_solo": 0
+        },
+        "6": {
+          "stock_sha256": "9be1fc9398aa30d913e5fe701d3fee6593027319f084dda15bb5b75e963b8705",
+          "vs_reference": 26,
+          "vs_solo": 30
+        },
+        "12": {
+          "stock_sha256": "9be1fc9398aa30d913e5fe701d3fee6593027319f084dda15bb5b75e963b8705",
+          "vs_reference": 26,
+          "vs_solo": 30
+        },
+        "21": {
+          "stock_sha256": "b0ce94f537899da2c4027ae91048b599770a98608d53b5e3e83c506fe5c8fe2a",
+          "vs_reference": 13,
+          "vs_solo": 0
+        }
+      }
+    }
+  }
+}
