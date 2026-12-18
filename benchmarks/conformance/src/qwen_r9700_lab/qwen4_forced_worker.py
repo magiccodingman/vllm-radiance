@@ -814,6 +814,40 @@ def intervene_panel_qsa7_output(inputs, weight, output):
     return effective
 
 
+def capture_panel_gdn_projection(layer, inputs, weight, packed):
+    """Capture the rank-local packed projection before downstream replay hooks."""
+    root = _qsa7_panel_root
+    if root is None or not (root / "first-decode-panel-gdn-packed-operands").is_file():
+        return
+    width, indices, _, _, scope, _ = _decode_panel
+    name = next((i for i in (2, 14) if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
+    if scope is None or scope[2] != 49 or name is None:
+        return
+
+    import hashlib
+    import os
+
+    import torch
+    import torch.distributed as dist
+
+    if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
+            or inputs.shape != (width, 2048) or packed.shape != (width, 6144)
+            or weight.shape != (6144, 2048)
+            or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, packed))):
+        raise DiagnosticError("GDN packed projection capture lost its first-wave descriptor")
+    rank = dist.get_rank()
+    rows = list(indices)
+    frame = dict(
+        layer=name, rank=rank, position=49, rows=width,
+        input=inputs[rows].detach().cpu().contiguous(), output=packed[rows].detach().cpu().contiguous(),
+        weight_sha256=hashlib.sha256(weight.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest(),
+    )
+    path = root / f"first-decode-panel-gdn-packed-operands-layer-{name}-position-49-rank-{rank}.pt"
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        torch.save(frame, stream)
+
+
 def capture_panel_convolution(run, native, layer, inputs, state, weight, bias, activation, **kwargs):
     """Retain a bounded authenticated first-wave packet around the resident convolution."""
     root = _qsa7_panel_root

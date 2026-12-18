@@ -11,6 +11,8 @@ import torch
 from assess_grouped_hc_down_exact import private_bytes
 from assess_qwen38_conv_arithmetic import arithmetic, digest, round_finite_bf16
 from screen_gdn30_convolution import convolution_weight
+from replay_qkvz_family import checkpoint_weight
+from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
 
 
 def read(path):
@@ -112,6 +114,59 @@ def certify(run, trace, checkpoint):
     return dict(run=run.name, reference="Bounded CPU arithmetic models", results=results)
 
 
+def certify_packed(run, trace, checkpoint):
+    """Bind packed QKVZ to the live convolution and independently round both arms."""
+    if (trace["run"] != run.name or not trace["restored_stream"]["done"]
+            or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("Packed projection requires the graded first-wave packet")
+    root = run / "observer/forced-mode"
+    results = []
+    for layer in (2, 14):
+        for rank in (0, 1):
+            weight = checkpoint_weight(checkpoint, rank, layer)
+            expected_weight = digest(weight)
+            convolution = convolution_weight(checkpoint, rank, layer)
+            operands, references = {}, {}
+            for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+                path = root / f"{prefix}first-decode-panel-gdn-packed-operands-layer-{layer}-position-49-rank-{rank}.pt"
+                frame = torch.load(BytesIO(private_bytes(path, 128 * 1024)), weights_only=True)
+                conv = capture(root, layer, rank, arm, convolution, with_frame=True)
+                if ((frame["layer"], frame["rank"], frame["position"], frame["rows"]) != (layer, rank, 49, width)
+                        or frame["input"].shape != (4, 2048) or frame["output"].shape != (4, 6144)
+                        or any(frame[name].dtype != torch.bfloat16 for name in ("input", "output"))
+                        or frame["weight_sha256"] != expected_weight
+                        or mismatch(frame["output"][:, :4096], conv["input"][:4])):
+                    raise ValueError("Packed projection is not the observed checkpoint convolution producer")
+                for pos, value in enumerate(frame["input"], 49):
+                    receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{pos}-rank-{rank}.json")
+                    if digest(value) != receipt["boundaries"][f"layer{layer}.attention_input"]["sha256"]:
+                        raise ValueError("Packed projection input changed its observed attention row")
+                reference, proof = certify_tiled_fp64_bf16_projection(frame["input"], weight)
+                words = sum(tile["fp64_interval_certified"] + tile["exact_rational_checks"] for tile in proof)
+                if words != reference.numel():
+                    raise ValueError("Packed checkpoint certificate does not cover every output word")
+                operands[arm], references[arm] = frame, reference
+            rows = []
+            for row in range(4):
+                a, b = (operands[arm]["output"][row] for arm in ("solo", "grouped"))
+                rows.append(dict(
+                    position=49 + row,
+                    matched_input=not mismatch(operands["solo"]["input"][row], operands["grouped"]["input"][row]),
+                    stock_qkv_words=mismatch(a[:4096], b[:4096]),
+                    stock_z_words=mismatch(a[4096:], b[4096:]),
+                    reference_qkv_words=mismatch(references["solo"][row, :4096], references["grouped"][row, :4096]),
+                    stock_vs_exact={
+                        arm: {section: mismatch(operands[arm]["output"][row, span], references[arm][row, span])
+                              for section, span in (("qkv", slice(4096)), ("z", slice(4096, None)))}
+                        for arm in operands
+                    },
+                ))
+            results.append(dict(layer=layer, rank=rank, weight_sha256=expected_weight,
+                                certified_words_per_arm=4 * 6144, rows=rows))
+    return dict(run=run.name, results=results)
+
+
+
 def native_factorial(run, trace, checkpoint, rank):
     """Reproduce both native arms, then change one focal operand factor at a time."""
     from vllm.model_executor.layers.mamba.ops.causal_conv1d import causal_conv1d_update
@@ -196,10 +251,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("run", "trace", "checkpoint"):
         parser.add_argument(argument, type=Path)
-    parser.add_argument("--native-rank", type=int, choices=(0, 1))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--native-rank", type=int, choices=(0, 1))
+    mode.add_argument("--packed", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(2)
     trace = json.loads(args.trace.read_text())
-    result = (certify(args.run, trace, args.checkpoint) if args.native_rank is None else
-              native_factorial(args.run, trace, args.checkpoint, args.native_rank))
+    if args.native_rank is not None:
+        result = native_factorial(args.run, trace, args.checkpoint, args.native_rank)
+    else:
+        assess = certify_packed if args.packed else certify
+        result = assess(args.run, trace, args.checkpoint)
     print(json.dumps(result, indent=2))

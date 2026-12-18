@@ -4911,6 +4911,17 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--capture-grouped-window-gdn-packed"] and len(sys.argv) == 5:
+    shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    marker = new / "observer/forced-mode/first-decode-panel-gdn-packed-operands"
+    marker.touch(exist_ok=False)
+    records.append(marker)
+    anchor = "            projected_states_qkvz, _ = self.in_proj_qkvz(hidden_states)\n"
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_gdn_projection
+
+            capture_panel_gdn_projection(self, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz)
+""")
 elif sys.argv[3:4] == ["--capture-grouped-window-gdn-convolution"] and len(sys.argv) == 5:
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
     (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
