@@ -849,6 +849,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                                 expected_sites += grouped_qsa_sites(layer)
                         if (root / "first-decode-panel-hc35-operators.json").is_file():
                             expected_sites += HC35_GROUPED_SITES
+                        if (root / "first-decode-panel-hc35-packed.json").is_file():
+                            expected_sites += ("layer35.mlp_hc_down_packed",)
                         if (root / "qsa31-packed-causal-baseline.json").is_file():
                             expected_sites += ("qsa31.effective_qkv_causal",)
                         if (root / "shared30-gate-up-causal-baseline.json").is_file():
@@ -1646,6 +1648,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                    if panel["solo"][50][rank][site] != panel["grouped"][50][rank][site]]
             for rank in ("0", "1")
         }
+    hc35_packed = root / "first-decode-panel-hc35-packed.json"
+    if hc35_packed.is_file() and (not hc35_grouped.is_file() or focal_hashes != read(hc35_packed)):
+        raise ValueError("Block 35 packed operand capture changed the verified HC comparison")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1665,7 +1670,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 shared28_receipts=shared28_receipts, gdn30_operators_frozen=gdn30_operators.is_file() and not gdn30_causal.is_file(),
                 gdn30_receipts=gdn30_receipts, moe30_operators_frozen=moe30_operators.is_file() and not shared30_causal.is_file(),
                 shared30_receipts=shared30_receipts, qsa31_grouped_receipts=qsa31_grouped_receipts,
-                moe35_operators_frozen=moe35_operators.is_file(),
+                moe35_operators_frozen=moe35_operators.is_file(), hc35_packed_frozen=hc35_packed.is_file(),
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

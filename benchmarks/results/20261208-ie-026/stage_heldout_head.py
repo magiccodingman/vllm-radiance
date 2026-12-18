@@ -4966,6 +4966,27 @@ elif sys.argv[3:4] == ["--trace-grouped-window-moe30-operators"] and len(sys.arg
                 ),
             )
 """+anchor)
+elif sys.argv[3:4] == ["--capture-grouped-window-hc35-packed"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16
+            or any(sites[0] != "layer35.mlp_hc_down"
+                   for sites in baseline["score_window"]["50"]["different_hc35_operator_boundaries"].values())):
+        raise ValueError("Block 35 packed capture requires the graded down-projection difference")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    marker = new / "observer/forced-mode/first-decode-panel-hc35-packed.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    anchor = '            down_and_injection = self.input_mix_weight_down_block_inject(xn)\n            if trace_hc10:\n'
+    edit("target/hyperconnection.py", anchor, """            down_and_injection = self.input_mix_weight_down_block_inject(xn)
+            if hc22_site == "layer35.mlp_hc_":
+                from qwen_r9700_lab.qwen4_forced_worker import capture_panel_hc35_packed
+
+                observe_target_layer(hc22_site + "down_packed", down_and_injection)
+                capture_panel_hc35_packed(xn, self.input_mix_weight_down_block_inject.weight, down_and_injection)
+            if trace_hc10:
+""")
 elif sys.argv[3:4] == ["--trace-grouped-window-hc35-operators"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     baseline = json.loads(grade.read_bytes())

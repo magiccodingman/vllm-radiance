@@ -152,16 +152,76 @@ def certify_block0_window(run, trace, model, payload_dir=None):
                 restored_stream=trace["restored_stream"])
 
 
+def certify_block35_packed(run, trace, model, payload_dir=None):
+    if (trace["run"] != run.name or not trace["hc35_packed_frozen"] or not trace["restored_stream"]["done"]
+            or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("Block 35 checkpoint replay requires a graded native capture")
+    root = run / "observer/forced-mode"
+    weight, _ = load_weight(model, layer=35, branch="mlp")
+    weight_hash = digest(weight)
+    ranks = {}
+    for rank in (0, 1):
+        frames = {}
+        for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+            path = root / f"{prefix}first-decode-panel-hc35-packed-position-50-rank-{rank}.pt"
+            frame = torch.load(BytesIO(private_bytes(path, 32 * 1024)), weights_only=True)
+            receipt = read(root / f"{prefix}first-decode-panel-decoder-position-50-rank-{rank}.json")
+            if ((frame["position"], frame["rank"], frame["rows"], frame["index"]) != (50, rank, rows, 1)
+                    or (receipt["position"], receipt["rank"], receipt["native_rows"], receipt["index"])
+                    != (50, rank, rows, 1)
+                    or frame["weight_sha256"] != weight_hash
+                    or any(frame[key].shape != (size,) or frame[key].dtype != torch.bfloat16
+                           or digest(frame[key]) != receipt["boundaries"][site]["sha256"]
+                           for key, size, site in (
+                               ("input", 8192, "layer35.mlp_hc_norm"),
+                               ("output", 272, "layer35.mlp_hc_down_packed"),
+                           ))):
+                raise ValueError(f"Block 35 packed {arm} rank {rank} lost native operand identity")
+            frames[arm] = frame
+        if differing(frames["solo"]["input"], frames["grouped"]["input"]):
+            raise ValueError("Block 35 normalized operands differ across the matched pair")
+        expected, proof = certify_tiled_fp64_bf16_projection(frames["solo"]["input"].unsqueeze(0), weight)
+        certified = sum(tile["fp64_interval_certified"] + tile["exact_rational_checks"] for tile in proof)
+        if certified != 272:
+            raise ValueError("Block 35 packed reference is incomplete")
+        reference = expected[0].contiguous()
+        stock = {arm: row["output"] for arm, row in frames.items()}
+
+        def indices(left, right):
+            return (left.view(torch.int16) != right.view(torch.int16)).nonzero().flatten().tolist()
+
+        name = f"hc35-packed-position-50-rank-{rank}.bf16"
+        cell = dict(
+            input_exact=True, weight_sha256=weight_hash, certified_words_per_arm=certified,
+            stock_placement_indices=indices(stock["solo"], stock["grouped"]),
+            stock_vs_reference_indices={arm: indices(value, reference) for arm, value in stock.items()},
+            payload=dict(name=name, input_sha256=digest(frames["solo"]["input"]),
+                         reference_sha256=digest(reference), stock_sha256={arm: digest(value) for arm, value in stock.items()}),
+        )
+        if payload_dir is not None and cell["stock_placement_indices"]:
+            fd = os.open(payload_dir / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(reference.view(torch.uint8).numpy().tobytes())
+        ranks[str(rank)] = cell
+    return dict(run=run.name, position=50, ranks=ranks)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("run", "trace", "checkpoint"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--down-payload", type=Path)
-    parser.add_argument("--block0-window", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--block0-window", action="store_true")
+    mode.add_argument("--block35-packed", action="store_true")
+    parser.add_argument("--block35-payload-dir", type=Path)
     parser.add_argument("--block0-payload-dir", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(2)
     trace = read(args.trace)
-    result = (certify_block0_window(args.run, trace, args.checkpoint, args.block0_payload_dir) if args.block0_window else
+    if args.block35_packed:
+        result = certify_block35_packed(args.run, trace, args.checkpoint, args.block35_payload_dir)
+    else:
+        result = (certify_block0_window(args.run, trace, args.checkpoint, args.block0_payload_dir) if args.block0_window else
               certify(args.run, trace, args.checkpoint, args.down_payload))
     print(json.dumps(result, indent=2))

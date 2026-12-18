@@ -548,6 +548,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
                 sites += grouped_qsa_sites(layer)
         if (root / "first-decode-panel-hc35-operators.json").is_file():
             sites += HC35_GROUPED_SITES
+        if (root / "first-decode-panel-hc35-packed.json").is_file():
+            sites += ("layer35.mlp_hc_down_packed",)
         if (root / "qsa31-packed-causal-baseline.json").is_file():
             sites += ("qsa31.effective_qkv_causal",)
         if (root / "shared30-gate-up-causal-baseline.json").is_file():
@@ -1542,6 +1544,38 @@ def observe_panel_gdn_state(layer, metadata, convolution, recurrent):
         convolution=fingerprint(convolution[conv_slot, ..., offset:finish]),
         recurrent=fingerprint(recurrent[recurrent_slot]),
     )
+
+
+def capture_panel_hc35_packed(inputs, weight, output):
+    root = _qsa7_panel_root
+    if root is None or not (root / "first-decode-panel-hc35-packed.json").is_file():
+        return
+    width, indices, _, _, scope, _ = _decode_panel
+    if scope is None or scope[2] != 49:
+        return
+
+    import hashlib
+    import os
+
+    import torch
+    import torch.distributed as dist
+
+    if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
+            or inputs.shape != (width, 8192) or output.shape != (width, 272)
+            or weight.shape != (272, 8192)
+            or any(value.dtype != torch.bfloat16 or value.device != inputs.device
+                   for value in (inputs, weight, output))):
+        raise DiagnosticError("Block 35 packed HyperConnection descriptor changed")
+    rank = dist.get_rank()
+    index = indices[1]
+    frame = dict(rank=rank, position=50, rows=width, index=index,
+                 input=inputs[index].detach().cpu().contiguous(),
+                 output=output[index].detach().cpu().contiguous(),
+                 weight_sha256=hashlib.sha256(weight.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest())
+    path = root / f"first-decode-panel-hc35-packed-position-50-rank-{rank}.pt"
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        torch.save(frame, stream)
 
 
 def capture_panel_hc0_projection(part, inputs, weight, output):
