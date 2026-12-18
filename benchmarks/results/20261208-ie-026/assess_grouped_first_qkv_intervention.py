@@ -405,6 +405,36 @@ def assess_gdn21_outputs(run, capture, original, block10_before, mlp14_passive, 
     return trace
 
 
+def assess_gdn25_output(run, passive, capture, original, block10_before, mlp14_passive,
+                        hc19_passive, gdn20_passive, history_predecessor):
+    """Verify Block 25 rank-local correction without changing the frozen prefix."""
+    controls = (capture, original, block10_before, mlp14_passive, hc19_passive, gdn20_passive, history_predecessor)
+    trace, stock = [assess_gdn21_outputs(path, *controls) for path in (run, passive)]
+    for key in ("block21_projection_effective_exact", "block21_projection_receipts", "block21_history_receipts"):
+        if trace[key] != stock[key]:
+            raise ValueError("Block 25 changed an earlier qualified intervention")
+    root, previous = [path / "observer/forced-mode" for path in (run, passive)]
+    cell = read(root / "gdn25-out-pos52-rank1-certificate.json")
+    reports, boundaries = {}, {}
+    for arm, prefix, width, coordinates in (("solo", "solo-", 4, [719]), ("grouped", "", 8, [1310])):
+        receipt = read(root / f"{prefix}first-decode-panel-gdn25-out-pos52-rank1-position-52-rank-1.json")
+        if receipt != dict(position=52, rank=1, rows=width, index=3, coordinates=coordinates,
+                           effective_sha256=cell["payload"]["reference_sha256"], unchanged_rows=True):
+            raise ValueError("Block 25 replay escaped the certified rank, row or coordinate")
+        reports[arm], boundaries[arm] = receipt, {}
+        for rank in (0, 1):
+            filename = f"{prefix}first-decode-panel-decoder-position-52-rank-{rank}.json"
+            current, prior = [read(path / filename)["boundaries"] for path in (root, previous)]
+            stable = ("gdn25.normalized", "gdn25.recurrent", "gdn25.out_local", *(f"exit.{i:02d}" for i in range(25)))
+            if any(current[site] != prior[site] for site in stable):
+                raise ValueError("Block 25 replay mutated stock operands or upstream boundaries")
+            boundaries[arm][rank] = current
+    trace.update(block25_projection_receipts=reports, block25_projection_baseline=passive.name,
+                 block25_effective_exact={rank: {site: boundaries["solo"][rank][site] == boundaries["grouped"][rank][site]
+                                                 for site in ("gdn25.out_reduced", "exit.25")} for rank in (0, 1)})
+    return trace
+
+
 def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None, gdn_state_baseline=None, hc0_window_baseline=None, hc0_operand_baseline=None, hc0_causal_certificate=None, hc0_causal_baseline=None, early_carry_ple_baseline=None, ple_causal_certificate=None, ple_causal_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
