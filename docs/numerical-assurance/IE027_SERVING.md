@@ -585,3 +585,28 @@ Plain retokenized differently (32534 rendered), limiting that comparison
 to identical text. Chat formatting is a practical route for these requests.
 This does not repair raw completion or isolate a particular kernel.
 The registered raw JSON gates still require longer lengths for full coverage.
+
+### Draft per-token activation control
+
+[Order gate and waves](../../benchmarks/results/20261218-ie027/ptpc.json)
+for ie027-ptpc-VadUoEkJ. Repeat ie027-orderpair-dZ4zVj6p with only the
+draft speculative-config quantization changed from fp8 to fp8_per_channel.
+Use check_order.py with ie027-directpair-cdzjAm8N first and this run
+second. Runtime 937ab3837 selects dynamic per-token activations and
+per-output-channel weight scales in model_executor/layers/quantization/online/fp8.py.
+Startup recorded RowWiseTorchFP8ScaledMMLinearKernel on 31 draft linears.
+Three stayed BF16. This changes weight scaling and dispatch as well as
+activation scaling. It addresses the batch-wide mechanism in the
+[coefficient replay](IE026_A08_INTEGRATION.md) without isolating its effect.
+
+Exit 1. Each C# cross-mode comparison passed 9/9. The peer matched
+target solo 9/9, yet both fixed orders matched target 0/9 and its own
+solo 0/9, first differing against its solo at indices 12 and 16.
+The three freely grouped peer runs agreed in only one of three pairings.
+Keep the existing draft. No new scheduler investigation is implied.
+
+After warmup, median aggregate C2 output was 101.24 vs 133.41 TPS
+at 2048+128 with two active requests. Accepted/proposed tokens summed
+to 576/585 vs 576/594. Separate launches and cache salts limit timing
+attribution. Higher observed acceptance did not translate into faster
+completion. This does not establish a general per-token kernel penalty.
