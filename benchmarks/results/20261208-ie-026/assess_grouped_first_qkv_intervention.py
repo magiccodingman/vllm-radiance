@@ -835,6 +835,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += MOE28_TRACE_SITES
                         if (root / "first-decode-panel-moe28-operators.json").is_file():
                             expected_sites += MOE28_OPERATOR_SITES
+                        if (root / "shared28-gate-up-causal-baseline.json").is_file():
+                            expected_sites += ("mlp28.shared_gate_up_effective",)
                         if (root / "later-projections-causal-baseline.json").is_file():
                             expected_sites += ("qsa27.effective_qkv_causal", "qsa27.effective_out_causal",
                                                "gdn21.effective_qkvz_causal")
@@ -1477,8 +1479,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 raise ValueError("Block 28 output replay escaped its authenticated coordinate")
             gdn28_receipts[arm] = receipt
     gdn21_recurrence = root / "first-decode-panel-gdn21-recurrence.json"
+    shared28_causal = root / "shared28-gate-up-causal-baseline.json"
     if gdn21_recurrence.is_file() and (
-        focal_hashes != read(gdn21_recurrence) or len(gdn28_receipts) != 2
+        (not shared28_causal.is_file() and focal_hashes != read(gdn21_recurrence)) or len(gdn28_receipts) != 2
         or not all((root / f"{prefix}first-decode-panel-gdn21-recurrence-position-49-rank-{rank}.pt").is_file()
                    for prefix in ("solo-", "") for rank in (0, 1))
     ):
@@ -1491,13 +1494,28 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         }
     moe28_operators = root / "first-decode-panel-moe28-operators.json"
     if moe28_operators.is_file():
-        if not gdn21_recurrence.is_file() or focal_hashes != read(moe28_operators):
+        if not gdn21_recurrence.is_file() or (not shared28_causal.is_file() and focal_hashes != read(moe28_operators)):
             raise ValueError("Block 28 MoE operator capture changed the graded logits")
         window[50]["different_moe28_operator_boundaries"] = {
             rank: [site for site in MOE28_OPERATOR_SITES
                    if panel["solo"][50][rank][site] != panel["grouped"][50][rank][site]]
             for rank in ("0", "1")
         }
+    shared28_receipts = {}
+    if shared28_causal.is_file():
+        if not moe28_operators.is_file() or not frozen_logits(focal_hashes, read(shared28_causal)):
+            raise ValueError("Block 28 gate-up replay changed the earlier frozen rows")
+        cell = read(root / "shared28-gate-up-causal-certificate.json")
+        for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+            receipt = read(root / f"{prefix}first-decode-panel-shared28-gate-up-causal-position-50-rank-1.json")
+            sites = panel[arm][50]["1"]
+            reference = cell["payload"]["reference_sha256"]
+            if (receipt != dict(position=50, rank=1, rows=width, index=1, unchanged_rows=True,
+                                coordinates=cell["stock_vs_reference_indices"][arm], effective_sha256=reference)
+                    or sites["mlp28.shared_gate_up"]["sha256"] != cell["payload"]["stock_sha256"][arm]
+                    or sites["mlp28.shared_gate_up_effective"]["sha256"] != reference):
+                raise ValueError("Block 28 gate-up replay escaped its authenticated coordinate")
+            shared28_receipts[arm] = receipt
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1513,7 +1531,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 later_projections_frozen=later_projections.is_file() and not later_causal.is_file(),
                 later_projection_receipts=later_receipts, gdn21_entry_state=gdn21_entry_state,
                 gdn28_receipts=gdn28_receipts, gdn21_recurrence_frozen=gdn21_recurrence.is_file(),
-                moe28_operators_frozen=moe28_operators.is_file(),
+                moe28_operators_frozen=moe28_operators.is_file() and not shared28_causal.is_file(),
+                shared28_receipts=shared28_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
