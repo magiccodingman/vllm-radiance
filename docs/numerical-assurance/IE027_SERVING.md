@@ -493,3 +493,17 @@ in all nine cross-pairs. With peer first, target itself matched its
 solo only 3/9. Both arms exhibited a change at index 12. Focal C#
 matched throughout. The issue is order-sensitive at the API boundary.
 No physical row assignment or first faulty kernel is inferred from it.
+
+### Reject uniform eight-row capture
+
+[Padding control](../../benchmarks/results/20261218-ie027/pad8.json)
+ie027-pad8-BjiafHbi changed only cudagraph_capture_sizes to [8] in
+the FP8 four-row profile. FULL logs show four actual plus four padding
+rows and eight actual plus zero padding. The order gate against
+ie027-directpair-cdzjAm8N failed. Peer second matched the candidate's
+own solo 9/9 but the candidate solo changed at zero-based index 16
+against the target solo in every pair. Peer first still scored 0/9
+against candidate solo. Focal C# stayed exact. Current target short
+greedy matches fell to 6/12. C2 median aggregate was 101.03 TPS.
+Keep [1,2,4,8]. These observations implicate physical graph geometry
+without identifying a specific operator or proving a cache defect.
