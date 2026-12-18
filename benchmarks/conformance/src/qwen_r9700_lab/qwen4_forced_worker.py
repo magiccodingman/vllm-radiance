@@ -359,6 +359,7 @@ COMBINED_FRONTIER_SITES = (
 MOE5_FRONTIER_SITES = tuple(
     f"mlp5.{name}" for name in ("routed_input", "router_logits", "routed_output", "shared_output")
 )
+SHARED5_INTERNAL_SITES = ("shared5.gate_up", "shared5.down_input", "shared5.down", "shared5.gate")
 LAYER2_CARRY_PANEL_SITES = ("layer2.input", "layer2.prior_block", "layer2.prior_injection")
 GDN_FAMILY_STATE_SITE = "gdn14.entry_state"
 QSA7_LOCAL_PANEL_SITES = ("qsa7.out_local", "qsa7.out_effective")
@@ -443,6 +444,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += COMBINED_FRONTIER_SITES
         if (root / "first-decode-panel-moe5-gdn18.json").is_file():
             sites += MOE5_FRONTIER_SITES + ("gdn18.qkvz_stock",)
+        if (root / "first-decode-panel-qsa15-packed-causal").is_file():
+            sites += SHARED5_INTERNAL_SITES
     frames = {}
     state_entries = {}
     state_scope = None
@@ -907,6 +910,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
     marker, target_rank, position = {
         2: ("gdn2-producer", 1, 51), 3: ("frontier-output-3", 0, 52), 5: ("frontier-output-5", 0, 52),
         15: ("frontier-output-15", 0, 51), 17: ("frontier-output-17", 0, 50),
+        "qsa15": ("qsa15-packed-causal", 1, 51),
     }[layer]
     if root is None or not (root / f"first-decode-panel-{marker}").is_file():
         return output
@@ -925,9 +929,10 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
     rank = dist.get_rank()
     if rank != target_rank:
         return output
+    output_width = 4608 if layer == "qsa15" else 2048
     if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
-            or inputs.shape != (width, 2048) or output.shape != (width, 2048)
-            or weight.shape != (2048, 2048)
+            or inputs.shape != (width, 2048) or output.shape != (width, output_width)
+            or weight.shape != (output_width, 2048)
             or any(value.dtype != torch.bfloat16 or value.device != inputs.device
                    for value in (inputs, weight, output))):
         raise DiagnosticError("Projection output intervention changed its descriptor")
@@ -940,7 +945,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
     cell = json.loads((root / f"{marker}-certificate.json").read_text())
     payload = cell["payload"]
     raw = (root / payload["name"]).read_bytes()
-    if (len(raw) != 4096 or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]
+    if (len(raw) != output_width * 2 or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]
             or digest(inputs[index]) != payload["input_sha256"] or digest(weight) != cell["weight_sha256"]
             or digest(output[index]) != payload["stock_sha256"][arm]):
         raise DiagnosticError("Projection output intervention failed frozen input, stock, or weight identity")
@@ -1076,6 +1081,8 @@ def intervene_panel_gdn_qkv(layer, inputs, weight, packed):
         return packed
     width, indices, _, _, scope, _ = _decode_panel
     layers = (2, 14, 17) if (root / "first-decode-panel-residual-causal").is_file() else (2, 14)
+    if (root / "first-decode-panel-qsa15-packed-causal").is_file():
+        layers += (18,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     if scope is None or scope[2] != 49 or name is None:
         return packed

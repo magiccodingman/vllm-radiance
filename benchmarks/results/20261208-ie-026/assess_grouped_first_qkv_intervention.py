@@ -10,7 +10,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
     BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE, BLOCK23_24_DECODE_SITES, BLOCK24_RAW_SITE, TAIL_CARRY_DECODE_SITES, BLOCK31_DECODE_SITES, EARLY_GDN_PANEL_SITES, ATTN_HC0_PANEL_SITES, HC0_OPERAND_POSITIONS, EARLY_CARRY_PLE_PANEL_SITES,
     QSA7_PANEL_SITES, QSA7_LOCAL_PANEL_SITES, GDN_FAMILY_PANEL_SITES, LAYER2_CARRY_PANEL_SITES,
-    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES, MOE5_FRONTIER_SITES,
+    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES, MOE5_FRONTIER_SITES, SHARED5_INTERNAL_SITES,
 )
 
 
@@ -162,6 +162,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     residual_causal = (root / "first-decode-panel-residual-causal").is_file()
     combined_frontier_baseline = root / "first-decode-panel-combined-frontiers.json"
     moe5_gdn18_baseline = root / "first-decode-panel-moe5-gdn18.json"
+    packed_followup_baseline = root / "packed-followup-baseline.json"
     gdn2_producer = (root / "first-decode-panel-gdn2-producer").is_file()
     frontier_outputs = (root / "first-decode-panel-frontier-output-3").is_file()
     if frontier_outputs != (root / "first-decode-panel-frontier-output-17").is_file():
@@ -797,6 +798,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += COMBINED_FRONTIER_SITES
                         if moe5_gdn18_baseline.is_file():
                             expected_sites += MOE5_FRONTIER_SITES + ("gdn18.qkvz_stock",)
+                        if packed_followup_baseline.is_file():
+                            expected_sites += SHARED5_INTERNAL_SITES
                     for rank in (0, 1):
                         meta = read(root / f"{prefix}first-decode-panel-{phase}-position-{focal_position}-rank-{rank}.json")
                         if (meta["history_sha256"] != arm["history_sha256"] or meta["rank"] != rank
@@ -1146,10 +1149,18 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                            if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
                     for rank in ("0", "1")
                 }
+    def passive_frontier_matches(expected):
+        expected_window = {int(pos): cell for pos, cell in expected["score_window"].items()}
+        if packed_followup_baseline.is_file():
+            baseline = read(packed_followup_baseline)
+            return (focal_hashes["solo"] == baseline["solo"]
+                    and frozen_prefix(focal_hashes["grouped"], baseline["grouped"])
+                    and frozen_prefix(window, expected["score_window"]))
+        return focal_hashes == expected["focal_logit_sha256"] and window == expected_window
+
     if combined_frontier_baseline.is_file():
         expected = read(combined_frontier_baseline)
-        if (not residual_causal or focal_hashes != expected["focal_logit_sha256"]
-                or window != {int(pos): cell for pos, cell in expected["score_window"].items()}):
+        if not residual_causal or not passive_frontier_matches(expected):
             raise ValueError("Combined frontier capture changed the verified residual intervention")
         for pos in score_positions:
             if pos >= position:
@@ -1160,8 +1171,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 }
     if moe5_gdn18_baseline.is_file():
         expected = read(moe5_gdn18_baseline)
-        if (not combined_frontier_baseline.is_file() or focal_hashes != expected["focal_logit_sha256"]
-                or window != {int(pos): cell for pos, cell in expected["score_window"].items()}):
+        if not combined_frontier_baseline.is_file() or not passive_frontier_matches(expected):
             raise ValueError("MoE and GDN trace changed the frozen combined panel")
         for pos in score_positions:
             if pos >= position:
@@ -1170,10 +1180,34 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                            if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
                     for rank in ("0", "1")
                 }
+    qsa15_packed_causal_receipts = None
+    if packed_followup_baseline.is_file():
+        if not moe5_gdn18_baseline.is_file() or len(packed_causal_receipts) != 16:
+            raise ValueError("Packed follow-up requires the entire guarded GDN family")
+        cell = read(root / "qsa15-packed-causal-certificate.json")
+        qsa15_packed_causal_receipts = {}
+        for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+            report = read(root / f"{prefix}first-decode-panel-qsa15-packed-causal-position-51-rank-1.json")
+            observed = panel[arm][51]["1"]
+            if (report != dict(position=51, rank=1, rows=rows, index=2, unchanged_rows=True,
+                               coordinates=cell["stock_vs_reference_indices"][arm],
+                               effective_sha256=cell["payload"]["reference_sha256"])
+                    or observed["qsa15.raw-qkv"]["sha256"] != cell["payload"]["stock_sha256"][arm]
+                    or observed["qsa15.effective-qkv"]["sha256"] != cell["payload"]["reference_sha256"]):
+                raise ValueError("Block 15 packed QSA causal receipt escaped its certified coordinate")
+            qsa15_packed_causal_receipts[arm] = report
+        for pos in score_positions:
+            if pos >= position:
+                window[pos]["different_shared5_boundaries"] = {
+                    rank: [site for site in SHARED5_INTERNAL_SITES
+                           if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
+                    for rank in ("0", "1")
+                }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
                 gdn2_producer_receipts=gdn2_producer_receipts, frontier_output_receipts=frontier_output_receipts,
+                qsa15_packed_causal_receipts=qsa15_packed_causal_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

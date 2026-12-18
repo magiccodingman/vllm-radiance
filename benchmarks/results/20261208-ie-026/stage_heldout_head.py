@@ -4911,6 +4911,76 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-window-packed-followup"] and len(sys.argv) == 8:
+    worker, qsa_ref, gdn_ref, grade = map(Path, sys.argv[4:8])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    qsa = json.loads((qsa_ref / "certificate.json").read_bytes())["packed_qsa15"]["1"]
+    gdn = json.loads((gdn_ref / "certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (gdn["run"] != old.name or baseline["run"] != old.name
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16
+            or qsa["stock_vs_reference_indices"] != {"solo": [], "grouped": [3250]}):
+        raise ValueError("Packed follow-up does not match the two certified witnesses")
+    staged = {"first-decode-panel-qsa15-packed-causal": b"",
+              "qsa15-packed-causal-certificate.json": json.dumps(qsa).encode(),
+              "packed-followup-baseline.json": json.dumps(baseline["focal_logit_sha256"]).encode()}
+
+    def add_payload(directory, name, digest, size):
+        raw = (directory / name).read_bytes()
+        if len(raw) != size or hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError("Packed follow-up payload changed")
+        staged[name] = raw
+
+    payload = qsa["payload"]
+    if payload["name"] != "qsa15-packed-position-51-rank-1.bf16" or not qsa["input_exact"]:
+        raise ValueError("Block 15 projection certificate changed its matched position")
+    add_payload(qsa_ref, payload["name"], payload["reference_sha256"], 9216)
+    packed = evidence / "gdn-packed-causal-certificate.json"
+    combined = json.loads(packed.read_bytes())
+    for rank in (0, 1):
+        cell = gdn["packed_gdn18"][str(rank)]
+        rows = cell["causal_rows"]
+        expected = {50: [3768, 3947]} if rank == 0 else {}
+        if {row["position"]: row["arms"]["grouped"]["coordinates"] for row in rows} != expected:
+            raise ValueError("Block 18 certificate changed the focal coordinates")
+        for row in rows:
+            name = f'gdn-qkv-layer-18-position-{row["position"]}-rank-{rank}.bf16'
+            if row["payload"] != name or row["arms"]["solo"]["coordinates"]:
+                raise ValueError("Block 18 packed control changed")
+            add_payload(gdn_ref, name, row["reference_sha256"], 8192)
+        combined["results"].append(dict(layer=18, rank=rank, weight_sha256=cell["weight_sha256"], causal_rows=rows))
+    packed.write_text(json.dumps(combined))
+    for name, data in staged.items():
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = '        observe_qsa("raw-qkv", qkv)\n'
+    edit("target/qsa.py", anchor, anchor + """        if ".layers.15." in self.layer_name:
+            from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+
+            qkv = intervene_panel_gdn2_producer(hidden_states, self.qkv_proj.weight, qkv, layer="qsa15")
+""")
+    anchor = '        if prefix.endswith(".layers.15.mlp"):\n'
+    edit("target/qwen4-model.py", anchor, """        if prefix.endswith(".layers.5.mlp") and self.shared_expert is not None:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            def shared5_stage(site):
+                def capture(_module, _inputs, output):
+                    observe_target_layer(site, output[0] if isinstance(output, tuple) else output)
+                return capture
+
+            self.shared_expert.gate_up_proj.register_forward_hook(shared5_stage("shared5.gate_up"))
+            self.shared_expert.down_proj.register_forward_pre_hook(
+                lambda _module, inputs: observe_target_layer("shared5.down_input", inputs[0])
+            )
+            self.shared_expert.down_proj.register_forward_hook(shared5_stage("shared5.down"))
+            self.shared_expert.expert_gate.register_forward_hook(shared5_stage("shared5.gate"))
+
+""" + anchor)
 elif sys.argv[3:4] == ["--trace-grouped-window-moe5-gdn18"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
