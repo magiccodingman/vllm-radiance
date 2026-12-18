@@ -845,6 +845,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += MOE30_OPERATOR_SITES
                         if (root / "first-decode-panel-qsa31-operators.json").is_file():
                             expected_sites += QSA31_GROUPED_SITES
+                        if (root / "qsa31-packed-causal-baseline.json").is_file():
+                            expected_sites += ("qsa31.effective_qkv_causal",)
                         if (root / "shared30-gate-up-causal-baseline.json").is_file():
                             expected_sites += ("mlp30.shared_gate_up_effective",)
                         if (root / "later-projections-causal-baseline.json").is_file():
@@ -1587,8 +1589,26 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
             for rank in ("0", "1")
         }
     qsa31_grouped = root / "first-decode-panel-qsa31-operators.json"
+    qsa31_causal = root / "qsa31-packed-causal-baseline.json"
+    qsa31_grouped_receipts = {}
+    if qsa31_causal.is_file():
+        if not qsa31_grouped.is_file() or not frozen_logits(focal_hashes, read(qsa31_causal)):
+            raise ValueError("Block 31 packed replay changed earlier frozen rows")
+        for rank in (0, 1):
+            marker = f"qsa31-packed-r{rank}-causal"
+            cell = read(root / f"{marker}-certificate.json")
+            reference = cell["payload"]["reference_sha256"]
+            for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+                receipt = read(root / f"{prefix}first-decode-panel-{marker}-position-50-rank-{rank}.json")
+                sites = panel[arm][50][str(rank)]
+                if (receipt != dict(position=50, rank=rank, rows=width, index=1, unchanged_rows=True,
+                                    coordinates=cell["stock_vs_reference_indices"][arm], effective_sha256=reference)
+                        or sites["qsa31.raw-qkv"]["sha256"] != cell["payload"]["stock_sha256"][arm]
+                        or sites["qsa31.effective_qkv_causal"]["sha256"] != reference):
+                    raise ValueError("Block 31 packed replay escaped its authenticated row")
+                qsa31_grouped_receipts[f"{rank}:{arm}"] = receipt
     if qsa31_grouped.is_file():
-        if len(shared30_receipts) != 2 or focal_hashes != read(qsa31_grouped):
+        if len(shared30_receipts) != 2 or (not qsa31_causal.is_file() and focal_hashes != read(qsa31_grouped)):
             raise ValueError("Block 31 QSA capture changed the verified Block 30 replay")
         window[50]["different_qsa31_operator_boundaries"] = {
             rank: [site for site in QSA31_GROUPED_SITES
@@ -1613,7 +1633,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 moe28_operators_frozen=moe28_operators.is_file() and not shared28_causal.is_file(),
                 shared28_receipts=shared28_receipts, gdn30_operators_frozen=gdn30_operators.is_file() and not gdn30_causal.is_file(),
                 gdn30_receipts=gdn30_receipts, moe30_operators_frozen=moe30_operators.is_file() and not shared30_causal.is_file(),
-                shared30_receipts=shared30_receipts,
+                shared30_receipts=shared30_receipts, qsa31_grouped_receipts=qsa31_grouped_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

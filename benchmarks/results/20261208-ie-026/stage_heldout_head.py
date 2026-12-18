@@ -5094,6 +5094,46 @@ elif sys.argv[3:4] == ["--trace-grouped-window-gdn30-operators"] and len(sys.arg
             if self.bias is None:
                 capture_panel_frontier_output(30, input_parallel, self.weight, output_parallel, position=50)
 """)
+elif sys.argv[3:4] == ["--apply-grouped-window-qsa31-packed"] and len(sys.argv) == 7:
+    worker, reference, grade = map(Path, sys.argv[4:7])
+    report = json.loads((reference / "certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or report["position"] != 50 or baseline["run"] != old.name
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16
+            or set(report["packed"]) != {"0", "1"}
+            or any(sites[0] != "qsa31.raw-qkv"
+                   for sites in baseline["score_window"]["50"]["different_qsa31_operator_boundaries"].values())):
+        raise ValueError("Block 31 packed replay requires the graded native QSA operands")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    staged = {"qsa31-packed-causal-baseline.json": json.dumps(baseline["focal_logit_sha256"]).encode()}
+    for rank, expected in ((0, {"solo": [], "grouped": [101]}), (1, {"solo": [3735], "grouped": []})):
+        cell = report["packed"][str(rank)]
+        payload = cell["payload"]
+        name = f"qsa31-packed-position-50-rank-{rank}.bf16"
+        if (not cell["input_exact"] or cell["reference_different_words"] or payload["name"] != name
+                or cell["stock_vs_reference_indices"] != expected):
+            raise ValueError("Block 31 packed certificate changed scope or coordinates")
+        raw = (reference / name).read_bytes()
+        if len(raw) != 9216 or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]:
+            raise ValueError("Block 31 packed reference is corrupt")
+        staged[name] = raw
+        marker = f"qsa31-packed-r{rank}-causal"
+        staged[f"{marker}-certificate.json"] = json.dumps(cell).encode()
+        staged[f"first-decode-panel-{marker}"] = b""
+    for name, data in staged.items():
+        item = new / "observer/forced-mode" / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = '            capture_panel_qsa15_packed(hidden_states, self.qkv_proj.weight, qkv, layer=31)\n'
+    edit("target/qsa.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            for scope in ("qsa31-packed-r0", "qsa31-packed-r1"):
+                qkv = intervene_panel_gdn2_producer(hidden_states, self.qkv_proj.weight, qkv, layer=scope)
+            observe_target_layer("qsa31.effective_qkv_causal", qkv)
+""")
 elif sys.argv[3:4] == ["--trace-grouped-window-qsa31-operators"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     baseline = json.loads(grade.read_bytes())
