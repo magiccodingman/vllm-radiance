@@ -8,7 +8,7 @@ from assess_first_decode_boundaries import read
 from qwen_r9700_lab.qwen4_forced_worker import BLOCK3_DECODE_SITES, BLOCK4_DECODE_SITES
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -40,8 +40,12 @@ def assess(run, mixed, decoder, block3, certificate, previous=None):
     block4 = (root / "first-decode-block4-enabled").is_file()
     if block4 != (previous is not None):
         raise ValueError("Block 4 tracing requires the earlier causal receipt")
+    applying_gdn4 = (root / "first-decode-qkvz-causal").is_file()
+    if applying_gdn4 != (gdn4 is not None):
+        raise ValueError("Block 4 substitution requires the independent QKVZ certificate")
     traces = {}
     receipts = {}
+    gdn4_receipts = {}
     sites = ["embedding", *(f"exit.{i:02d}" for i in range(3)), *BLOCK3_DECODE_SITES,
              *(f"exit.{i:02d}" for i in range(3, 40)), "final.multistream", "final.sample",
              "head.input", "head.local"]
@@ -56,6 +60,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None):
             raise ValueError("Canonical per-placement receipt differs from the scoped certificate")
         receipts[placement] = observed
         traces[placement] = {}
+        gdn4_receipts[placement] = {}
         for rank in (0, 1):
             key = str(rank)
             boundaries = {}
@@ -74,6 +79,25 @@ def assess(run, mixed, decoder, block3, certificate, previous=None):
                     or boundaries["qsa.raw-qkv"] != block["qsa.raw-qkv"]
                     or boundaries["qsa.effective-qkv"]["sha256"] != certificate["ranks"][key]["reference_sha256"]):
                 raise ValueError("Canonical trace changed an upstream boundary or missed the QKV reference")
+            if applying_gdn4:
+                receipt = read(root / f"qkvz-causal-{placement}-rank-{rank}.json")
+                cell = gdn4["ranks"][key]
+                prior = previous["block4_boundaries"][placement][key]
+                affected = cell["reference_changed_indices"]
+                solo_indices, grouped_indices = set(affected["solo"]), set(affected["grouped"])
+                applied = sorted((solo_indices ^ grouped_indices) & set(affected[placement]))
+                retained = sorted(solo_indices & grouped_indices)
+                if (gdn4["position"] != position
+                        or (receipt["rank"], receipt["position"], receipt["rows"], receipt["index"]) != (
+                            rank, position, rows, 0)
+                        or receipt["applied"] != applied or receipt["retained"] != retained
+                        or not receipt["peer_rows_exact"]
+                        or receipt["effective_sha256"] != boundaries["gdn4.qkvz_replayed"]["sha256"]
+                        or boundaries["gdn4.qkvz_raw"]["sha256"] != cell["stock_sha256"][placement]
+                        or any(boundaries[site] != prior[site] for site in
+                               ("layer4.attention_input", "gdn4.qkvz_raw"))):
+                    raise ValueError("GDN QKVZ intervention changed the certified operation scope")
+                gdn4_receipts[placement][key] = receipt
             traces[placement][key] = boundaries
     unequal = {
         rank: [site for site in sites if traces["solo"][rank][site] != traces["grouped"][rank][site]]
@@ -83,14 +107,21 @@ def assess(run, mixed, decoder, block3, certificate, previous=None):
                    if a["sha256"] != b["sha256"]]
     focal_hashes = {name: {str(row["position"]): row["sha256"] for row in arm["rows"]}
                     for name, arm in (("solo", solo), ("grouped", grouped))}
-    if previous is not None:
+    if applying_gdn4:
+        if (any("gdn4.qkvz_replayed" in values for values in unequal.values())
+                or any(site in values for values in unequal.values()
+                       for site in ("exit.03", "layer4.attention_input"))
+                or previous["receipts"] != receipts):
+            raise ValueError("Block 4 substitution did not preserve the established QKV frontier")
+    elif previous is not None:
         if (previous["focal_logit_sha256"] != focal_hashes or previous["receipts"] != receipts or previous["focal_logit_differences"] != differences
                 or any([site for site in unequal[rank] if site not in BLOCK4_DECODE_SITES]
                        != previous["remaining_boundaries"][rank] for rank in unequal)):
             raise ValueError("Block 4 observer changed the prior causal result")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 stock_bracket_exact=True, peer_full_logit_rows_exact=16,
-                first_remaining={rank: next((site for site in values if site != "qsa.raw-qkv"), None)
+                gdn4_receipts=gdn4_receipts if applying_gdn4 else None,
+                first_remaining={rank: next((site for site in values if site != "qsa.raw-qkv" and (not applying_gdn4 or site != "gdn4.qkvz_raw")), None)
                                  for rank, values in unequal.items()},
                 remaining_boundaries=unequal,
                 focal_logit_differences=differences, focal_logit_sha256=focal_hashes,
@@ -106,7 +137,8 @@ if __name__ == "__main__":
     for arg in ("run", "mixed", "decoder", "block3", "certificate"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--previous", type=Path)
+    parser.add_argument("--gdn4", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
-                            read(args.certificate), previous), indent=2))
+                            read(args.certificate), previous, read(args.gdn4) if args.gdn4 else None), indent=2))

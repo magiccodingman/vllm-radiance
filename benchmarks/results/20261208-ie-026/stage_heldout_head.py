@@ -4551,7 +4551,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         package, shared = map(Path, sys.argv[6:8])
         trace_pair = len(sys.argv) == 10 and sys.argv[8] in (
             "--trace-pair", "--trace-pair-block3", "--capture-pair-qkv", "--causal-pair-qkv",
-            "--causal-pair-qkv-trace-block4", "--causal-pair-qkv-capture-block4",
+            "--causal-pair-qkv-trace-block4", "--causal-pair-qkv-capture-block4", "--causal-pair-qkv-apply-block4",
         )
         head_trace = trace_pair or sys.argv[8:] in (
             ["--trace-first-decode-head"], ["--trace-first-decode-operands"],
@@ -4632,6 +4632,14 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
                     hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, output_width=6144,
                 )
 """)
+            if sys.argv[8] == "--causal-pair-qkv-apply-block4":
+                anchor = '                observe_target_layer("gdn4.qkvz_replayed", projected_states_qkvz)\n'
+                edit("target/qwen_gdn_linear_attn.py", anchor, """                from qwen_r9700_lab.qwen4_forced_worker import intervene_first_decode_gdn4
+
+                projected_states_qkvz = intervene_first_decode_gdn4(
+                    hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz,
+                )
+""" + anchor)
             admission = package.parents[1] / "native/stock_order/paired_admission.py"
             shutil.copyfile(admission, new / "target/paired_admission.py")
             pair_id, = re.findall(r'^PAIR_ID = "(ie004-pair-[a-f0-9]{16})"$', module.read_text(), re.M)

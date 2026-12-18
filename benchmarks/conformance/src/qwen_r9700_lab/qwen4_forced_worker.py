@@ -390,6 +390,64 @@ def intervene_first_decode_qkv(inputs, weight, stock):
     return candidate
 
 
+def intervene_first_decode_gdn4(inputs, weight, stock):
+    if _first_decode is None or not _first_decode[7]:
+        return stock
+    import hashlib
+    import json
+    import torch
+    import torch.distributed as dist
+
+    from .diagnostic_contract import write_private
+
+    index, total, _, _, _, _, root, _ = _first_decode
+    if not (root / "first-decode-qkvz-causal").is_file():
+        return stock
+    rank = dist.get_rank()
+    placement = {4: "solo", 8: "grouped"}.get(total)
+    if (placement is None or index != 0 or inputs.shape != (total, 2048)
+            or stock.shape != (total, 6144) or weight.shape != (6144, 2048)
+            or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, stock))):
+        raise DiagnosticError("GDN QKVZ intervention lost the sealed geometry")
+
+    def digest(tensor):
+        return hashlib.sha256(tensor.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+
+    certificate = json.loads((root / "qkvz-causal-certificate.json").read_text())
+    cell = certificate["ranks"][str(rank)]
+    if (certificate["position"] != 49 or digest(inputs[index]) != cell["input_sha256"]
+            or digest(stock[index]) != cell["stock_sha256"][placement]
+            or digest(weight) != cell["weight_sha256"]):
+        raise DiagnosticError("GDN QKVZ intervention operands differ from its certificate")
+    raw = (root / f"qkvz-rank-{rank}.bf16").read_bytes()
+    if len(raw) != 12288 or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"]:
+        raise DiagnosticError("GDN QKVZ intervention reference failed authentication")
+    reference = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).to(stock.device)
+    plan = cell["reference_changed_indices"]
+    solo, grouped = set(plan["solo"]), set(plan["grouped"])
+    geometry_drift = sorted(solo ^ grouped)
+    if (cell["stock_solo_to_grouped"] != 2 or len(geometry_drift) != 2
+            or not 2048 <= geometry_drift[0] < 4096 <= geometry_drift[1] < 6144):
+        raise DiagnosticError("GDN QKVZ intervention requires the witnessed V and Z differences")
+    raw_changed, = torch.nonzero(stock[index].view(torch.int16) != reference.view(torch.int16), as_tuple=True)
+    if raw_changed.tolist() != plan[placement]:
+        raise DiagnosticError("GDN QKVZ intervention changed its certified discrepancy")
+    selected = sorted(set(geometry_drift) & set(plan[placement]))
+    candidate = stock.clone()
+    indices = torch.tensor(selected, dtype=torch.long, device=stock.device)
+    candidate[index, indices] = reference[indices]
+    residual, = torch.nonzero(candidate[index].view(torch.int16) != reference.view(torch.int16), as_tuple=True)
+    if residual.tolist() != sorted(solo & grouped) or not torch.equal(
+        candidate[1:].view(torch.int16), stock[1:].view(torch.int16)
+    ):
+        raise DiagnosticError("GDN QKVZ intervention changed a shared or peer value")
+    write_private(root / f"qkvz-causal-{placement}-rank-{rank}.json", dict(
+        position=49, rank=rank, rows=total, index=index, applied=selected, retained=residual.tolist(),
+        effective_sha256=digest(candidate[index]), peer_rows_exact=True,
+    ))
+    return candidate
+
+
 def authenticate_first_decode_head_weight(weight):
     if _first_decode is None or _first_decode[3] is None:
         return

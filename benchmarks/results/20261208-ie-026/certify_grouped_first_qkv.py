@@ -17,7 +17,7 @@ from replay_qsa3_qkv import checkpoint_qkv, differing, digest
 from replay_qkvz_family import checkpoint_weight
 
 
-def certify(run, solo, mixed, decoder, block3, checkpoint, payload=None, *, causal=None, block4=None, qkv=None):
+def certify(run, solo, mixed, decoder, block3, checkpoint, payload=None, *, causal=None, block4=None, qkv=None, payload_dir=None):
     if block4 is None:
         replay = grade(run, solo, mixed, decoder)
         weight_reader = checkpoint_qkv
@@ -67,8 +67,11 @@ def certify(run, solo, mixed, decoder, block3, checkpoint, payload=None, *, caus
         certified = sum(tile["fp64_interval_certified"] + tile["exact_rational_checks"] for tile in proof)
         if certified != oracle.numel():
             raise ValueError(f"Rank {rank} certificate did not cover its full output shard")
-        if rank == 0 and payload is not None:
-            fd = os.open(payload, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        output = payload if rank == 0 and block4 is None else None
+        if block4 is not None and payload_dir is not None:
+            output = payload_dir / f"qkvz-rank-{rank}.bf16"
+        if output is not None:
+            fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
             with os.fdopen(fd, "wb") as out:
                 out.write(oracle.contiguous().view(torch.uint8).numpy().tobytes())
         results[key] = dict(
@@ -99,8 +102,9 @@ if __name__ == "__main__":
     parser.add_argument("--payload", type=Path)
     for arg in ("causal", "block4", "qkv"):
         parser.add_argument(f"--{arg}", type=Path)
+    parser.add_argument("--payload-dir", type=Path)
     args = parser.parse_args()
     receipts = {arg: read(getattr(args, arg)) for arg in ("causal", "block4", "qkv") if getattr(args, arg)}
     torch.set_num_threads(2)
     print(json.dumps(certify(args.run, read(args.solo), read(args.mixed), read(args.decoder),
-                            read(args.block3), args.checkpoint, args.payload, **receipts), indent=2))
+                            read(args.block3), args.checkpoint, args.payload, payload_dir=args.payload_dir, **receipts), indent=2))
