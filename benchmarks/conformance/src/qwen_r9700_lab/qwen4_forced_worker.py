@@ -359,6 +359,10 @@ COMBINED_FRONTIER_SITES = (
 MOE5_FRONTIER_SITES = tuple(
     f"mlp5.{name}" for name in ("routed_input", "router_logits", "routed_output", "shared_output")
 )
+GDN28_TRACE_SITES = (
+    "layer28.attention_input", "gdn28.qkvz_raw", "gdn28.qkv", "gdn28.conv", "gdn28.recurrent",
+    "gdn28.normalized", "gdn28.out_local", "gdn28.out_reduced", "layer28.mlp_result",
+)
 QSA27_GDN21_TRACE_SITES = (
     "layer27.attention_input", "qsa27.raw-qkv", "qsa27.projection-input",
     "qsa27.out_local", "qsa27.out_reduced", "layer21.attention_input", "gdn21.qkvz_raw",
@@ -487,6 +491,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += ("gdn25.qkvz_raw",)
         if (root / "first-decode-panel-qsa27-gdn21.json").is_file():
             sites += QSA27_GDN21_TRACE_SITES
+        if (root / "first-decode-panel-gdn21-gdn28.json").is_file():
+            sites += GDN28_TRACE_SITES
         if (root / "later-projections-causal-baseline.json").is_file():
             sites += ("qsa27.effective_qkv_causal", "qsa27.effective_out_causal", "gdn21.effective_qkvz_causal")
         if (root / "successor-projections-causal-baseline.json").is_file():
@@ -523,6 +529,10 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
                           and (root / "first-decode-panel-successor-state.json").is_file())
     if capture_gdn6_entry:
         state_entries[6] = None
+    capture_gdn21_entry = (state_scope is not None and state_scope[2] == 49
+                           and (root / "first-decode-panel-gdn21-gdn28.json").is_file())
+    if capture_gdn21_entry:
+        state_entries[21] = None
     _decode_panel = (width, indices, sites, frames, state_scope, state_entries)
     try:
         yield
@@ -558,6 +568,13 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
                 raise DiagnosticError("Focal Block 6 state read was not observed")
             write_private(root / f"first-decode-panel-gdn6-state-position-49-rank-{rank}.json", dict(
                 rank=rank, position=49, history_sha256=history.sha256, state=layer6,
+            ))
+        if capture_gdn21_entry:
+            layer21 = state_entries.pop(21)
+            if layer21 is None:
+                raise DiagnosticError("Focal Block 21 state read was not observed")
+            write_private(root / f"first-decode-panel-gdn21-state-position-49-rank-{rank}.json", dict(
+                rank=rank, position=49, history_sha256=history.sha256, state=layer21,
             ))
         if state_entries.keys() != {0, 2}:
             raise DiagnosticError("Score-window state capture did not cover both selected GDN layers")
@@ -1133,6 +1150,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
             (19, 51): "first-decode-panel-successor-operands.json",
             (27, 50): "first-decode-panel-qsa27-gdn21.json",
             (21, 51): "first-decode-panel-qsa27-gdn21.json",
+            (28, 50): "first-decode-panel-gdn21-gdn28.json",
         }[layer, position]
         if not (root / marker).is_file():
             return
@@ -1173,6 +1191,8 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
         layers += (25,)
     if (root / "first-decode-panel-qsa27-gdn21.json").is_file():
         layers += (21,)
+    if (root / "first-decode-panel-gdn21-gdn28.json").is_file():
+        layers += (28,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     if scope is None or scope[2] != 49 or name is None:
         return
@@ -1278,6 +1298,8 @@ def capture_panel_convolution(run, native, layer, inputs, state, weight, bias, a
         return run(native, layer, inputs, state, weight, bias, activation, **kwargs)
     scope = _decode_panel[4]
     layers = (2, 14, 6) if (root / "first-decode-panel-successor-operands.json").is_file() else (2, 14)
+    if (root / "first-decode-panel-gdn21-gdn28.json").is_file():
+        layers += (21,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     if scope is None or scope[2] != 49 or name is None:
         return run(native, layer, inputs, state, weight, bias, activation, **kwargs)
@@ -1392,7 +1414,7 @@ def observe_panel_gdn_state(layer, metadata, convolution, recurrent):
     if _decode_panel is None or _decode_panel[4] is None:
         return
     entries = _decode_panel[5]
-    selected = (0, 2, *(index for index in (6, 14) if index in entries))
+    selected = (0, 2, *(index for index in (6, 14, 21) if index in entries))
     layer_index = next((index for index in selected
                         if layer.prefix.endswith(f".layers.{index}.linear_attn")), None)
     if layer_index is None:

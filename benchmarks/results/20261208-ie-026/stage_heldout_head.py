@@ -4911,6 +4911,30 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-window-gdn21-gdn28"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or len(baseline["later_projection_receipts"]) != 6
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("Block 21 and 28 trace requires the graded three-site replay")
+    marker = new / "observer/forced-mode/first-decode-panel-gdn21-gdn28.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    anchor = "            capture_panel_gdn_projection(self, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz)\n"
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """            if self.prefix.endswith(".layers.28.linear_attn"):
+                from qwen_r9700_lab.qwen4_forced_worker import observe_decode_panel
+
+                observe_decode_panel("gdn28.qkvz_raw", projected_states_qkvz)
+""")
+    anchor = '            observe_target_layer("gdn28.out_local", output_parallel)\n'
+    edit("target/linear.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_frontier_output
+
+            if self.bias is None:
+                capture_panel_frontier_output(28, input_parallel, self.weight, output_parallel, position=50)
+""")
 elif sys.argv[3:4] == ["--apply-grouped-window-qsa27-gdn21"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

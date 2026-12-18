@@ -10,7 +10,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
     BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE, BLOCK23_24_DECODE_SITES, BLOCK24_RAW_SITE, TAIL_CARRY_DECODE_SITES, BLOCK31_DECODE_SITES, EARLY_GDN_PANEL_SITES, ATTN_HC0_PANEL_SITES, HC0_OPERAND_POSITIONS, EARLY_CARRY_PLE_PANEL_SITES,
     QSA7_PANEL_SITES, QSA7_LOCAL_PANEL_SITES, GDN_FAMILY_PANEL_SITES, LAYER2_CARRY_PANEL_SITES,
-    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES, MOE5_FRONTIER_SITES, SHARED5_INTERNAL_SITES, GDN20_FRONTIER_SITES, SUCCESSOR_OUTPUT_TRACE_SITES, SUCCESSOR_STATE_TRACE_SITES, QSA27_GDN21_TRACE_SITES,
+    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES, MOE5_FRONTIER_SITES, SHARED5_INTERNAL_SITES, GDN20_FRONTIER_SITES, SUCCESSOR_OUTPUT_TRACE_SITES, SUCCESSOR_STATE_TRACE_SITES, QSA27_GDN21_TRACE_SITES, GDN28_TRACE_SITES,
 )
 
 
@@ -827,6 +827,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += ("gdn25.qkvz_raw",)
                         if (root / "first-decode-panel-qsa27-gdn21.json").is_file():
                             expected_sites += QSA27_GDN21_TRACE_SITES
+                        if (root / "first-decode-panel-gdn21-gdn28.json").is_file():
+                            expected_sites += GDN28_TRACE_SITES
                         if (root / "later-projections-causal-baseline.json").is_file():
                             expected_sites += ("qsa27.effective_qkv_causal", "qsa27.effective_out_causal",
                                                "gdn21.effective_qkvz_causal")
@@ -1428,6 +1430,30 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or sites[effective_site]["sha256"] != reference):
                     raise ValueError("Later projection escaped its authenticated row")
                 later_receipts[f"{marker}:{arm}"] = receipt
+    gdn21_gdn28 = root / "first-decode-panel-gdn21-gdn28.json"
+    gdn21_entry_state = {}
+    if gdn21_gdn28.is_file():
+        if focal_hashes != read(gdn21_gdn28) or len(later_receipts) != 6:
+            raise ValueError("Block 21 and 28 probe changed the preceding guarded replay")
+        for rank in (0, 1):
+            arms = {}
+            for arm, prefix in (("solo", "solo-"), ("grouped", "")):
+                receipt = read(root / f"{prefix}first-decode-panel-gdn21-state-position-49-rank-{rank}.json")
+                state = receipt["state"]
+                geometry = state_entries[49]["states"][arm][rank]["2"]
+                if ((receipt["position"], receipt["rank"], receipt["history_sha256"])
+                        != (49, rank, mixed["history_sha256"])
+                        or any(state[field] != geometry[field] for field in ("accepted", "history_window"))):
+                    raise ValueError("Block 21 state lost its authenticated owner")
+                arms[arm] = state
+            gdn21_entry_state[rank] = dict(arms=arms, comparisons={
+                name: arms["solo"][name] == arms["grouped"][name] for name in ("convolution", "recurrent")
+            })
+        window[50]["different_gdn28_boundaries"] = {
+            rank: [site for site in GDN28_TRACE_SITES
+                   if panel["solo"][50][rank][site] != panel["grouped"][50][rank][site]]
+            for rank in ("0", "1")
+        }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1441,7 +1467,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 successor_projection_receipts=successor_projection_receipts,
                 gdn6_recurrence_frozen=gdn6_recurrence.is_file(),
                 later_projections_frozen=later_projections.is_file() and not later_causal.is_file(),
-                later_projection_receipts=later_receipts,
+                later_projection_receipts=later_receipts, gdn21_entry_state=gdn21_entry_state,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
