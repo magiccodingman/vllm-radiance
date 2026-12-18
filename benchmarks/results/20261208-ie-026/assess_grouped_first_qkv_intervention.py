@@ -851,6 +851,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += HC35_GROUPED_SITES
                         if (root / "first-decode-panel-hc35-packed.json").is_file():
                             expected_sites += ("layer35.mlp_hc_down_packed",)
+                        if (root / "hc35-packed-causal-baseline.json").is_file():
+                            expected_sites += ("layer35.mlp_hc_down_effective",)
                         if (root / "qsa31-packed-causal-baseline.json").is_file():
                             expected_sites += ("qsa31.effective_qkv_causal",)
                         if (root / "shared30-gate-up-causal-baseline.json").is_file():
@@ -1621,9 +1623,10 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                    if panel["solo"][50][rank][site] != panel["grouped"][50][rank][site]]
             for rank in ("0", "1")
         }
+    hc35_causal = root / "hc35-packed-causal-baseline.json"
     qsa35_grouped = root / "first-decode-panel-qsa35-operators.json"
     if qsa35_grouped.is_file():
-        if len(qsa31_grouped_receipts) != 4 or focal_hashes != read(qsa35_grouped):
+        if len(qsa31_grouped_receipts) != 4 or (not hc35_causal.is_file() and focal_hashes != read(qsa35_grouped)):
             raise ValueError("Block 35 QSA capture changed the verified Block 31 replay")
         window[50]["different_qsa35_operator_boundaries"] = {
             rank: [site for site in grouped_qsa_sites(35)
@@ -1632,7 +1635,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         }
     moe35_operators = root / "first-decode-panel-moe35-operators.json"
     if moe35_operators.is_file():
-        if not qsa35_grouped.is_file() or focal_hashes != read(moe35_operators):
+        if not qsa35_grouped.is_file() or (not hc35_causal.is_file() and focal_hashes != read(moe35_operators)):
             raise ValueError("Block 35 MoE capture changed the verified QSA comparison")
         window[50]["different_moe35_operator_boundaries"] = {
             rank: [site for site in grouped_moe_sites(35)
@@ -1641,7 +1644,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         }
     hc35_grouped = root / "first-decode-panel-hc35-operators.json"
     if hc35_grouped.is_file():
-        if not moe35_operators.is_file() or focal_hashes != read(hc35_grouped):
+        if not moe35_operators.is_file() or (not hc35_causal.is_file() and focal_hashes != read(hc35_grouped)):
             raise ValueError("Block 35 HyperConnection observer changed the verified MoE comparison")
         window[50]["different_hc35_operator_boundaries"] = {
             rank: [site for site in HC35_GROUPED_SITES
@@ -1649,8 +1652,25 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
             for rank in ("0", "1")
         }
     hc35_packed = root / "first-decode-panel-hc35-packed.json"
-    if hc35_packed.is_file() and (not hc35_grouped.is_file() or focal_hashes != read(hc35_packed)):
+    if hc35_packed.is_file() and (not hc35_grouped.is_file() or (not hc35_causal.is_file() and focal_hashes != read(hc35_packed))):
         raise ValueError("Block 35 packed operand capture changed the verified HC comparison")
+    hc35_receipts = {}
+    if hc35_causal.is_file():
+        if not hc35_packed.is_file() or not frozen_logits(focal_hashes, read(hc35_causal)):
+            raise ValueError("Block 35 packed replay changed earlier frozen rows")
+        for rank in (0, 1):
+            marker = f"hc35-packed-r{rank}-causal"
+            cell = read(root / f"{marker}-certificate.json")
+            reference = cell["payload"]["reference_sha256"]
+            for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+                receipt = read(root / f"{prefix}first-decode-panel-{marker}-position-50-rank-{rank}.json")
+                sites = panel[arm][50][str(rank)]
+                if (receipt != dict(position=50, rank=rank, rows=width, index=1, unchanged_rows=True,
+                                    coordinates=[] if arm == "solo" else [104], effective_sha256=reference)
+                        or sites["layer35.mlp_hc_down_packed"]["sha256"] != cell["payload"]["stock_sha256"][arm]
+                        or sites["layer35.mlp_hc_down_effective"]["sha256"] != reference):
+                    raise ValueError("Block 35 packed replay escaped the authenticated low-rank word")
+                hc35_receipts[f"{rank}:{arm}"] = receipt
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1670,7 +1690,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 shared28_receipts=shared28_receipts, gdn30_operators_frozen=gdn30_operators.is_file() and not gdn30_causal.is_file(),
                 gdn30_receipts=gdn30_receipts, moe30_operators_frozen=moe30_operators.is_file() and not shared30_causal.is_file(),
                 shared30_receipts=shared30_receipts, qsa31_grouped_receipts=qsa31_grouped_receipts,
-                moe35_operators_frozen=moe35_operators.is_file(), hc35_packed_frozen=hc35_packed.is_file(),
+                moe35_operators_frozen=moe35_operators.is_file(), hc35_packed_frozen=hc35_packed.is_file() and not hc35_causal.is_file(),
+                hc35_receipts=hc35_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

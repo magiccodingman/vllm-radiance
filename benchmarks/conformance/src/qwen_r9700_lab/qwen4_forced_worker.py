@@ -550,6 +550,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += HC35_GROUPED_SITES
         if (root / "first-decode-panel-hc35-packed.json").is_file():
             sites += ("layer35.mlp_hc_down_packed",)
+        if (root / "hc35-packed-causal-baseline.json").is_file():
+            sites += ("layer35.mlp_hc_down_effective",)
         if (root / "qsa31-packed-causal-baseline.json").is_file():
             sites += ("qsa31.effective_qkv_causal",)
         if (root / "shared30-gate-up-causal-baseline.json").is_file():
@@ -1062,6 +1064,8 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "gdn30-packed": ("gdn30-packed-causal", 0, 50),
         "gdn30-out": ("gdn30-out-causal", 1, 50),
         "gdn30-out-rank0": ("gdn30-out-rank0-causal", 0, 50),
+        "hc35-packed-r0": ("hc35-packed-r0-causal", 0, 50),
+        "hc35-packed-r1": ("hc35-packed-r1-causal", 1, 50),
         "shared5": ("shared5-gate-up-causal", 1, 52),
         "shared30": ("shared30-gate-up-causal", 0, 50),
         "shared28": ("shared28-gate-up-causal", 1, 50),
@@ -1085,12 +1089,14 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
     rank = dist.get_rank()
     if rank != target_rank:
         return output
+    input_width = 8192 if layer in ("hc35-packed-r0", "hc35-packed-r1") else 2048
     output_width = {"qsa15": 4608, "qsa23-packed": 4608, "qsa19-packed": 4608, "qsa27-packed": 4608, "shared5": 512, "shared28": 512, "shared30": 512,
                     "gdn25-rank0": 6144, "gdn25-rank1": 6144, "gdn21-packed": 6144, "gdn30-packed": 6144,
-                    "qsa31-packed-r0": 4608, "qsa31-packed-r1": 4608}.get(layer, 2048)
+                    "qsa31-packed-r0": 4608, "qsa31-packed-r1": 4608,
+                    "hc35-packed-r0": 272, "hc35-packed-r1": 272}.get(layer, 2048)
     if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
-            or inputs.shape != (width, 2048) or output.shape != (width, output_width)
-            or weight.shape != (output_width, 2048)
+            or inputs.shape != (width, input_width) or output.shape != (width, output_width)
+            or weight.shape != (output_width, input_width)
             or any(value.dtype != torch.bfloat16 or value.device != inputs.device
                    for value in (inputs, weight, output))):
         raise DiagnosticError("Projection output intervention changed its descriptor")

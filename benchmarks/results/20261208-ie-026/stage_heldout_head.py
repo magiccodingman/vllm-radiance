@@ -4966,6 +4966,45 @@ elif sys.argv[3:4] == ["--trace-grouped-window-moe30-operators"] and len(sys.arg
                 ),
             )
 """+anchor)
+elif sys.argv[3:4] == ["--apply-grouped-window-hc35-packed"] and len(sys.argv) == 7:
+    worker, reference, grade = map(Path, sys.argv[4:7])
+    report = json.loads((reference / "certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or baseline["run"] != old.name or report["position"] != 50
+            or not baseline["hc35_packed_frozen"] or not baseline["stock_bracket_exact"]
+            or baseline["peer_full_logit_rows_exact"] != 16 or set(report["ranks"]) != {"0", "1"}):
+        raise ValueError("Block 35 packed replay requires the graded native operands")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    staged = {"hc35-packed-causal-baseline.json": json.dumps(baseline["focal_logit_sha256"]).encode()}
+    for rank, cell in report["ranks"].items():
+        payload = cell["payload"]
+        name = f"hc35-packed-position-50-rank-{rank}.bf16"
+        if (not cell["input_exact"] or cell["certified_words_per_arm"] != 272 or payload["name"] != name
+                or cell["stock_placement_indices"] != [104]
+                or cell["stock_vs_reference_indices"] != {"solo": [], "grouped": [104]}):
+            raise ValueError("Block 35 packed certificate changed the authorized low-rank word")
+        raw = (reference / name).read_bytes()
+        if len(raw) != 544 or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]:
+            raise ValueError("Block 35 packed reference is corrupt")
+        staged[name] = raw
+        marker = f"hc35-packed-r{rank}-causal"
+        staged[f"{marker}-certificate.json"] = json.dumps(cell).encode()
+        staged[f"first-decode-panel-{marker}"] = b""
+    for name, data in staged.items():
+        item = new / "observer/forced-mode" / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = '                capture_panel_hc35_packed(xn, self.input_mix_weight_down_block_inject.weight, down_and_injection)\n'
+    edit("target/hyperconnection.py", anchor, anchor + """                from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+
+                for scope in ("hc35-packed-r0", "hc35-packed-r1"):
+                    down_and_injection = intervene_panel_gdn2_producer(
+                        xn, self.input_mix_weight_down_block_inject.weight, down_and_injection, layer=scope,
+                    )
+                observe_target_layer(hc22_site + "down_effective", down_and_injection)
+""")
 elif sys.argv[3:4] == ["--capture-grouped-window-hc35-packed"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     baseline = json.loads(grade.read_bytes())
