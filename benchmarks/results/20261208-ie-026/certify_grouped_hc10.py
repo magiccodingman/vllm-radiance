@@ -81,9 +81,9 @@ def certify(run, trace, model, down_payload=None):
                 projections=result, restored_stream=trace["restored_stream"])
 
 
-def certify_block0_window(run, trace, model):
+def certify_block0_window(run, trace, model, payload_dir=None):
     """Classify packed-down and up arithmetic on matched native position pairs."""
-    from certify_grouped_qsa15 import exact_projection
+    from qwen_r9700_lab.dense_bf16_certificate import certified_tiles
 
     if trace["run"] != run.name or not trace["stock_bracket_exact"] or not trace["restored_stream"]["done"]:
         raise ValueError("Block 0 operand capture is not the verified live run")
@@ -120,8 +120,13 @@ def certify_block0_window(run, trace, model):
                             or digest(inputs[arm]) != fingerprints[f"successor.layer0.{site_in}"]["sha256"]
                             or digest(outputs[arm]) != fingerprints[f"successor.layer0.{site_out}"]["sha256"]):
                         raise ValueError("Block 0 retained operand lost checkpoint or live identity")
-                    exact[arm] = (exact["solo"] if arm == "grouped" and not differing(inputs["solo"], inputs[arm])
-                                  else exact_projection(inputs[arm], weight))
+                    if arm == "grouped" and not differing(inputs["solo"], inputs[arm]):
+                        exact[arm] = exact["solo"]
+                    else:
+                        lhs = inputs[arm].contiguous().view(torch.uint16).numpy().reshape(1, -1)
+                        rhs = weight.contiguous().view(torch.uint16).numpy()
+                        _, words, _ = next(certified_tiles(lhs, rhs))
+                        exact[arm] = torch.from_numpy(words[0]).view(torch.bfloat16)
 
                 def indices(a, b):
                     return (a.view(torch.int16) != b.view(torch.int16)).nonzero().flatten().tolist()
@@ -129,10 +134,19 @@ def certify_block0_window(run, trace, model):
                 ranks[rank][kind] = dict(
                     same_input=not differing(inputs["solo"], inputs["grouped"]),
                     certified_words_per_arm=weight.shape[0],
+                    input_sha256={arm: digest(value) for arm, value in inputs.items()},
+                    stock_sha256={arm: digest(value) for arm, value in outputs.items()},
+                    reference_sha256={arm: digest(value) for arm, value in exact.items()},
                     stock_placement_indices=indices(outputs["solo"], outputs["grouped"]),
                     reference_placement_indices=indices(exact["solo"], exact["grouped"]),
                     stock_vs_reference_indices={arm: indices(outputs[arm], exact[arm]) for arm in outputs},
                 )
+                if payload_dir is not None and pos == 53 and kind == "down":
+                    for label, tensor in (("stock-solo", outputs["solo"]), ("exact", exact["solo"])):
+                        target = payload_dir / f"hc0-down-{label}-position-{pos}-rank-{rank}.bf16"
+                        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+                        with os.fdopen(fd, "wb") as stream:
+                            stream.write(tensor.contiguous().view(torch.uint8).numpy().tobytes())
         positions[pos] = ranks
     return dict(run=run.name, weight_sha256=weight_hashes, positions=positions,
                 restored_stream=trace["restored_stream"])
@@ -144,9 +158,10 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     parser.add_argument("--down-payload", type=Path)
     parser.add_argument("--block0-window", action="store_true")
+    parser.add_argument("--block0-payload-dir", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(2)
     trace = read(args.trace)
-    result = (certify_block0_window(args.run, trace, args.checkpoint) if args.block0_window else
+    result = (certify_block0_window(args.run, trace, args.checkpoint, args.block0_payload_dir) if args.block0_window else
               certify(args.run, trace, args.checkpoint, args.down_payload))
     print(json.dumps(result, indent=2))

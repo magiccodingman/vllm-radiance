@@ -4911,6 +4911,36 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-score-window-hc0"] and len(sys.argv) == 7:
+    worker, certificate_file, payload_dir = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    anchor = '                capture_panel_hc0_projection("down", xn, self.input_mix_weight_down_block_inject.weight, down_and_injection)\n'
+    edit("target/hyperconnection.py", anchor, anchor + """                from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_hc0_down
+
+                down_and_injection = intervene_panel_hc0_down(
+                    xn, self.input_mix_weight_down_block_inject.weight, down_and_injection,
+                )
+""")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    report = json.loads(certificate_file.read_text())
+    if report["run"] != old.name:
+        raise ValueError("Block 0 packed certificate belongs to another replay")
+    staged = {"hc0-window-causal-certificate.json": certificate_file.read_bytes(),
+              "first-decode-panel-hc0-causal": b""}
+    for rank in (0, 1):
+        name = f"hc0-down-exact-position-53-rank-{rank}.bf16"
+        data = (payload_dir / name).read_bytes()
+        cell = report["positions"]["53"][str(rank)]["down"]
+        if len(data) != 544 or hashlib.sha256(data).hexdigest() != cell["reference_sha256"]["solo"]:
+            raise ValueError("Block 0 packed reference failed staging authentication")
+        staged[name] = data
+    for name, data in staged.items():
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
 elif sys.argv[3:4] == ["--capture-grouped-score-window-hc0-operands"] and len(sys.argv) == 5:
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
     for part, key, inputs, weight, output in (

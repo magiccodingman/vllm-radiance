@@ -733,3 +733,16 @@ at neighboring row 54 and the remaining observed decode positions.
 The next capture pairs fitted rows 52/53 with unchanged row 54 for an
 independent checkpoint reference, recording both packed down and up
 operands in one lease. Restored streaming and peer score guards passed.
+
+The checkpoint reference reproduced the one-word packed down discrepancy
+on both ranks: low-rank coordinate 151 at position 52, and 85 at 53.
+Position 54 is exact in the packed down projection. At 53 the entire
+up projection is exact for both of its respective inputs, and the 92
+stock differences are the 92 exact-reference differences. At 52 there
+are three placement differences and a local off-reference word per arm;
+at 54 both placements agree but each differs from exact rounding at
+two shared words. The screened FP32-exponent certificate rejected these
+operands. The existing finite-BF16 interval certificate with exact integer
+fallback certified them offline from the original capture with no GPU
+rerun. The next intervention changes only coordinate 85 at position 53
+and compares complete scores and GDN state on entry to later waves.

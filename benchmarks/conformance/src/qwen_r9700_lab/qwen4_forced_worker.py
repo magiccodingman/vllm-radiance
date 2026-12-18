@@ -381,7 +381,7 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
         for slot, index in zip(selected, indices, strict=True)
         if rows.positions[slot] in HC0_OPERAND_POSITIONS
     } if phase == "decoder" and (root / "first-decode-panel-hc0-operands").is_file() else {}
-    _hc0_panel_operands = (width, operand_frames) if operand_frames else None
+    _hc0_panel_operands = (width, operand_frames, root) if operand_frames else None
     _decode_panel = (width, indices, sites, frames, state_scope, state_entries)
     try:
         yield
@@ -693,7 +693,7 @@ def capture_panel_hc0_projection(part, inputs, weight, output):
     import hashlib
     import torch
 
-    width, frames = _hc0_panel_operands
+    width, frames, _ = _hc0_panel_operands
     in_width, out_width = {"down": (8192, 272), "up": (256, 8192)}[part]
     if (inputs.shape != (width, in_width) or output.shape != (width, out_width)
             or weight.shape != (out_width, in_width)
@@ -705,6 +705,58 @@ def capture_panel_hc0_projection(part, inputs, weight, output):
             raise DiagnosticError("Block 0 HyperConnection projection was captured twice")
         projections[part] = dict(input=inputs[index].detach().cpu().contiguous(),
                                  output=output[index].detach().cpu().contiguous(), weight_sha256=weight_hash)
+
+
+def intervene_panel_hc0_down(inputs, weight, output):
+    if _hc0_panel_operands is None:
+        return output
+    width, frames, root = _hc0_panel_operands
+    if 53 not in frames or not (root / "first-decode-panel-hc0-causal").is_file():
+        return output
+    import hashlib
+    import json
+    import torch
+    import torch.distributed as dist
+
+    from .diagnostic_contract import write_private
+
+    rank = dist.get_rank()
+    index, projections = frames[53]
+    arm = {4: "solo", 8: "grouped"}.get(width)
+    if rank not in (0, 1) or arm is None or index != 0 or "down" not in projections:
+        raise DiagnosticError("Block 0 intervention lost its captured physical row")
+    certificate = json.loads((root / "hc0-window-causal-certificate.json").read_text())
+    cell = certificate["positions"]["53"][str(rank)]["down"]
+
+    def digest(value):
+        return hashlib.sha256(value.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
+
+    if (not cell["same_input"] or cell["stock_placement_indices"] != [85]
+            or cell["stock_vs_reference_indices"] != {"solo": [], "grouped": [85]}
+            or projections["down"]["weight_sha256"] != certificate["weight_sha256"]["down"]
+            or digest(inputs[index]) != cell["input_sha256"][arm]
+            or digest(output[index]) != cell["stock_sha256"][arm]):
+        raise DiagnosticError("Block 0 intervention does not match the certified packed operands")
+    raw = (root / f"hc0-down-exact-position-53-rank-{rank}.bf16").read_bytes()
+    if len(raw) != 544 or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"][arm]:
+        raise DiagnosticError("Block 0 exact packed reference failed authentication")
+    reference = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).to(output.device)
+    selected, = torch.nonzero(output[index].view(torch.int16) != reference.view(torch.int16), as_tuple=True)
+    expected = [85] if arm == "grouped" else []
+    if selected.tolist() != expected:
+        raise DiagnosticError("Block 0 intervention escaped its low-rank coordinate")
+    effective = output
+    if expected:
+        effective = output.clone()
+        effective[index, 85] = reference[85]
+    if (digest(effective[index]) != cell["reference_sha256"][arm]
+            or not torch.equal(effective[1:].view(torch.int16), output[1:].view(torch.int16))):
+        raise DiagnosticError("Block 0 intervention changed an unselected row")
+    write_private(root / f"first-decode-panel-hc0-causal-rank-{rank}.json", dict(
+        position=53, rank=rank, index=index, rows=width, coordinates=expected,
+        effective_sha256=cell["reference_sha256"][arm], peer_rows_exact=True,
+    ))
+    return effective
 
 
 def captures_panel_early_gdn():
