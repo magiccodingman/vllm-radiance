@@ -1212,6 +1212,12 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     shared5_causal_receipts = {}
     if (root / "first-decode-panel-shared5-gate-up-causal").is_file():
         cell = read(root / "shared5-gate-up-causal-certificate.json")
+        source = root / "shared5-gdn20-causal-baseline.json"
+        baseline = read(source) if source.is_file() else read(shared5_gdn20_baseline)["focal_logit_sha256"]
+        if (focal_hashes["solo"] != baseline["solo"]
+                or any(value != baseline["grouped"][pos] for pos, value in focal_hashes["grouped"].items()
+                       if int(pos) < 50)):
+            raise ValueError("Shared and Block 20 interventions changed frozen focal controls")
         for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
             report = read(root / f"{prefix}first-decode-panel-shared5-gate-up-causal-position-52-rank-1.json")
             observed = panel[arm][52]["1"]
@@ -1227,6 +1233,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         if (not packed_followup_baseline.is_file() or focal_hashes != expected["focal_logit_sha256"]
                 or window != {int(pos): cell for pos, cell in expected["score_window"].items()}):
             raise ValueError("Shared and Block 20 capture changed the verified packed follow-up")
+    if shared5_gdn20_baseline.is_file():
         for pos in score_positions:
             if pos >= position:
                 window[pos]["different_gdn20_boundaries"] = {

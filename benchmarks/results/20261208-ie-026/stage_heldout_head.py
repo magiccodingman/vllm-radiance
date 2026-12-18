@@ -4928,7 +4928,8 @@ elif sys.argv[3:4] == ["--apply-grouped-window-shared5-gdn20"] and len(sys.argv)
         raise ValueError("Block 5 shared gate-up certificate changed")
     staged = {"first-decode-panel-shared5-gate-up-causal": b"",
               "first-decode-panel-gdn20-packed-causal": b"",
-              "shared5-gate-up-causal-certificate.json": json.dumps(shared).encode()}
+              "shared5-gate-up-causal-certificate.json": json.dumps(shared).encode(),
+              "shared5-gdn20-causal-baseline.json": json.dumps(baseline["focal_logit_sha256"]).encode()}
 
     def stage_row(name, digest, size):
         raw = (reference / name).read_bytes()
