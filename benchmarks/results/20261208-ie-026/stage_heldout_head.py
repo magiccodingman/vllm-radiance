@@ -4911,6 +4911,38 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-first-decode-gdn22-stock-solo"] and len(sys.argv) == 7:
+    worker, certificate_file, payload_dir = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    anchor = ('            if self.prefix.endswith(".layers.22.linear_attn"):\n'
+              '                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands\n'
+              '\n                capture_gdn_operands(22,')
+    edit("target/qwen_gdn_linear_attn.py", anchor, """            if self.prefix.endswith(".layers.22.linear_attn"):
+                from qwen_r9700_lab.qwen4_forced_worker import intervene_first_decode_output
+
+                projected_states_qkvz = intervene_first_decode_output(
+                    hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, layer=22,
+                )
+""" + anchor)
+    evidence = new / "observer/forced-mode"
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    report = json.loads(certificate_file.read_text())
+    if report["run"] != old.name or report["position"] != 49:
+        raise ValueError("Block 22 stock solo certificate belongs to another replay")
+    staged = {"gdn22-qkvz-causal-certificate.json": certificate_file.read_bytes(),
+              "first-decode-gdn22-qkvz-solo-causal": b""}
+    for rank in (0, 1):
+        name = f"gdn22-qkvz-stock-solo-rank-{rank}.bf16"
+        raw = (payload_dir / name).read_bytes()
+        if len(raw) != 12288 or hashlib.sha256(raw).hexdigest() != report["ranks"][str(rank)]["stock_output_sha256"]["solo"]:
+            raise ValueError("Block 22 stock solo payload failed staging authentication")
+        staged[name] = raw
+    for name, content in staged.items():
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(content)
+        records.append(item)
 elif sys.argv[3:4] == ["--apply-first-decode-gdn21"] and len(sys.argv) == 7:
     worker, certificate_file, payload = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
