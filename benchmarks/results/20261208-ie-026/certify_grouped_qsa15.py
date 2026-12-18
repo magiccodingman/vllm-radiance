@@ -186,9 +186,9 @@ def certify_qsa7_window(run, trace, checkpoint, *, payload_dir=None):
     return dict(run=run.name, position=50, ranks=ranks, native_reduction_matches_rounded_sum=reduced_exact)
 
 
-def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None, gdn30_after=False, qsa31_after=False, gdn38_output=False, qsa31_successor_output=False):
+def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None, gdn30_after=False, qsa31_after=False, gdn38_output=False, qsa31_successor_output=False, gdn36_successor=False):
     """Certify the three rank-local output projections captured after joint QKV correction."""
-    expected_receipts = 24 if successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa31_successor_output else 20 if successor or qsa23_gdn6 else 12 if combined else 8
+    expected_receipts = 24 if successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa31_successor_output or gdn36_successor else 20 if successor or qsa23_gdn6 else 12 if combined else 8
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
             or len(trace["packed_causal_receipts"]) != expected_receipts):
@@ -237,6 +237,12 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
         frontiers = (
             (21, 51, "linear_attn.out_proj", "gdn21.normalized", "gdn21.out_local", "gdn21.out_reduced"),
             (27, 50, "self_attn.o_proj", "qsa27.projection-input", "qsa27.out_local", "qsa27.out_reduced"),
+        )
+    if gdn36_successor:
+        if not trace["block36_successor_frozen"]:
+            raise ValueError("Block 36 output certification requires the graded successor trace")
+        frontiers = (
+            (36, 51, "linear_attn.out_proj", "gdn36.normalized", "gdn36.out_local", "gdn36.out_reduced"),
         )
     if gdn38_output:
         if not trace["block38_residual_frozen"]:
@@ -314,7 +320,7 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             if (payload_dir is not None and not (gdn30_after and rank == 1) and ranks[str(rank)]["input_exact"]
                     and ranks[str(rank)]["stock_different_words"]):
                 exact = refs["solo"].contiguous()
-                if differing(refs["solo"], refs["grouped"]) or (not (residual or combined or successor or qsa23_gdn6 or successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa31_successor_output) and differing(a["output"], exact)):
+                if differing(refs["solo"], refs["grouped"]) or (not (residual or combined or successor or qsa23_gdn6 or successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa31_successor_output or gdn36_successor) and differing(a["output"], exact)):
                     raise ValueError("Output repair requires one exact reference for matched inputs")
                 name = f"post-packed-out-layer-{layer}-position-{pos}-rank-{rank}.bf16"
                 path = payload_dir / name
@@ -358,6 +364,10 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             packed_qsa27=certify_combined_qsa15(root, checkpoint, payload_dir=payload_dir,
                                                  layer=27, position=50),
         )
+    if gdn36_successor:
+        return dict(run=run.name, results=result,
+                    packed=certify_residual_packed(root, checkpoint, layer=36,
+                                                  selected_positions=(51,), full_packed=True, payload_dir=payload_dir))
     if gdn30_after or qsa31_after or gdn38_output or qsa31_successor_output:
         return dict(run=run.name, results=result, after_packed=True)
     if late_gdn:
@@ -423,6 +433,7 @@ def certify_combined_qsa15(root, checkpoint, *, payload_dir=None, layer=15, posi
 
 def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17, selected_positions=(49, 50),
                             full_packed=False, selected_ranks=(0, 1)):
+    input_site = "layer36.attn_hc_mixed" if layer == 36 else f"layer{layer}.attention_input"
     ranks = {}
     for rank in selected_ranks:
         weight = checkpoint_weight(checkpoint, rank, layer)
@@ -439,7 +450,7 @@ def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17, sel
                 receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{pos}-rank-{rank}.json")
                 sites = receipt["boundaries"]
                 packed_site = "gdn18.qkvz_stock" if layer == 18 else f"gdn{layer}.qkvz_raw"
-                if (digest(frame["input"][pos - 49]) != sites[f"layer{layer}.attention_input"]["sha256"]
+                if (digest(frame["input"][pos - 49]) != sites[input_site]["sha256"]
                         or digest(frame["output"][pos - 49]) != sites[packed_site]["sha256"]
                         or digest(frame["output"][pos - 49, :4096]) != sites[f"gdn{layer}.qkv"]["sha256"]):
                     raise ValueError(f"Block {layer} packed projection does not bind the observed convolution input")
@@ -678,6 +689,7 @@ if __name__ == "__main__":
         fixture.add_argument(f"--moe{layer}", dest="moe", action="store_const", const=layer)
     fixture.add_argument("--gdn30-output-after-packed", action="store_true")
     fixture.add_argument("--gdn38-output", action="store_true")
+    fixture.add_argument("--gdn36-successor-output", action="store_true")
     parser.add_argument("--payload-dir", type=Path)
     parser.add_argument("--stock-solo-dir", type=Path)
     group = parser.add_mutually_exclusive_group()
@@ -689,7 +701,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     torch.set_num_threads(2)
     trace = read(args.trace)
-    if args.qsa31_successor_output:
+    if args.gdn36_successor_output:
+        result = certify_post_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir,
+                                     gdn36_successor=True)
+    elif args.qsa31_successor_output:
         result = certify_post_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir,
                                      qsa31_successor_output=True)
     elif args.qsa31_successor:

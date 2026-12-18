@@ -1,0 +1,122 @@
+{
+  "run": "ie026-a12-block36-successor.bZTn6WOK",
+  "results": [
+    {
+      "layer": 36,
+      "position": 51,
+      "ranks": {
+        "0": {
+          "input_exact": true,
+          "weight_sha256": "06c8ca2d17be475bbb2fc614643bcb5ea29af432f29dbd2460b1044fafb8e434",
+          "stock_different_words": 2,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [
+              1637,
+              1863
+            ],
+            "grouped": []
+          },
+          "payload": {
+            "name": "post-packed-out-layer-36-position-51-rank-0.bf16",
+            "reference_sha256": "170356048061476b954b9167b24d8b7d342c8999c8a2daeffb3647af62516963",
+            "input_sha256": "9587b61ec072517b1eff2c6ffb0a99387cbe585769dc80c53f9685b610954785",
+            "stock_sha256": {
+              "solo": "dd8c7bb5205daea4ea9b95e186ac964fb42dff93b843c4d9ea9bacaaeadc5270",
+              "grouped": "170356048061476b954b9167b24d8b7d342c8999c8a2daeffb3647af62516963"
+            }
+          }
+        },
+        "1": {
+          "input_exact": true,
+          "weight_sha256": "e9183a73a98f83582a5bc8adaceca99ea0c8447fa999a79f9cd8648e12ee1a4d",
+          "stock_different_words": 2,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [
+              584,
+              1049,
+              1372
+            ],
+            "grouped": [
+              584
+            ]
+          },
+          "payload": {
+            "name": "post-packed-out-layer-36-position-51-rank-1.bf16",
+            "reference_sha256": "aa1bf28c5d734e83205d7df61ff7c828e9f117579264f8214316e74fac420bab",
+            "input_sha256": "0f6de350e452e0bd168d237a35dcc3e5d793991022577d0d3b23e5d75e8edd66",
+            "stock_sha256": {
+              "solo": "77610e49d0b0907d19b9a67519c754137fc1a14a9ed4799def0fad056fbcd699",
+              "grouped": "06bffef45347d5ff26e35cb337d51846d2d00df1b1b4e35fc950e867e3deef32"
+            }
+          }
+        }
+      },
+      "reduced_equals_rounded_stock_sum": {
+        "solo": true,
+        "grouped": true
+      }
+    }
+  ],
+  "packed": {
+    "0": {
+      "weight_sha256": "ae96ead6505b6a8d9f3bdc5813ad1e948070a00dfce754bf7140240227011348",
+      "positions": {
+        "51": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              4075
+            ]
+          },
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "payload": {
+            "name": "gdn-qkvz-layer-36-position-51-rank-0.bf16",
+            "reference_sha256": "d9d1872c39634aca527366233f5a33b8ef679f07966c5e308646b4efe8fb5e42",
+            "input_sha256": "f4fe317296b16e06b32780bb91911a5eae4ae441f7482759e973d5358aac7162",
+            "stock_sha256": {
+              "solo": "d9d1872c39634aca527366233f5a33b8ef679f07966c5e308646b4efe8fb5e42",
+              "grouped": "a719ae6d2cad2ce418fd425a6e6ad6bf8af2f0cdce2cfa0f1a25159b0d7547bd"
+            }
+          }
+        }
+      },
+      "causal_rows": []
+    },
+    "1": {
+      "weight_sha256": "326e1d3f92d98372fdc2a27e724b1a524093c2524835927425e6d9f2b7cd5325",
+      "positions": {
+        "51": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              4066
+            ]
+          },
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "payload": {
+            "name": "gdn-qkvz-layer-36-position-51-rank-1.bf16",
+            "reference_sha256": "f2121d63d30582af7f990ceada5f6e0bf815b41a892930dbe4a2532a4e549fbf",
+            "input_sha256": "f4fe317296b16e06b32780bb91911a5eae4ae441f7482759e973d5358aac7162",
+            "stock_sha256": {
+              "solo": "f2121d63d30582af7f990ceada5f6e0bf815b41a892930dbe4a2532a4e549fbf",
+              "grouped": "11ecf126be8861f861f5e8ba0f9b57c0af76a5a35f29d21e8e9175340ace5cb0"
+            }
+          }
+        }
+      },
+      "causal_rows": []
+    }
+  }
+}
