@@ -206,3 +206,14 @@ tail after the focal request finished. The experimental endpoint restored
 successfully. The observer now leaves peer-only waves untouched, and the
 grader requires both stock brackets and the certified placement before
 attributing a boundary difference.
+
+The corrected observer reproduced the frozen solo and grouped logits with
+the certified four-row solo and eight-row grouped placement. At position
+49, the embedding and the first three block exits were byte-identical on
+both ranks. The first unequal measured boundary was the Block 3 exit on
+both ranks. This narrows the next trace to the Block 3 attention and MLP
+boundaries. Earlier trials identified multiple Block 3 mechanisms under
+other fixtures, so the exit mismatch alone does not select a repair.
+The experimental endpoint passed the restored stream and the lease was free.
+
+[Matched solo/grouped decoder trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-first-decode.json)
