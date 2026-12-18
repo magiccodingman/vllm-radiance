@@ -4356,6 +4356,49 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--refresh-next-wire-replay-diagnosti
     module = new / "gate/successor_gdn_staged_holdout.py"
     shutil.copyfile(sys.argv[4], module)
     compile(module.read_text(), str(module), "exec")
+elif sys.argv[3:] == ["--trace-next-wire-gdn37"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "_NEXT_WIRE_GDN29 = {}\n", "_NEXT_WIRE_GDN29 = {}\n_NEXT_WIRE_GDN37 = {}\n")
+    edit(path, '"_NEXT_WIRE_GDN29", "_SUCCESSOR_QKVZ_FRAME"',
+         '"_NEXT_WIRE_GDN29", "_NEXT_WIRE_GDN37", "_SUCCESSOR_QKVZ_FRAME"')
+    observer = (new / path).read_text()
+    start = observer.index("def observe_next_wire_gdn29(")
+    end = observer.index("def observe_next_wire_block2(", start)
+    hooks = observer[start:end]
+    edit(path, hooks, hooks + hooks.replace("gdn29", "gdn37").replace("GDN29", "GDN37")
+         .replace(".layers.29.linear_attn", ".layers.37.linear_attn"))
+    observer = (new / path).read_text()
+    start = observer.index("        trace = _NEXT_WIRE_GDN29\n")
+    end = observer.index("conv_index=conv_index, recurrent_index=recurrent_index, stages=data), stream)", start)
+    end = observer.index("\n", end) + 1
+    drain = observer[start:end]
+    edit(path, drain, drain + drain.replace("gdn29", "gdn37").replace("GDN29", "GDN37"))
+    edit(path, "next-wire-block29-rank-", "next-wire-block37-rank-")
+
+    path = "target/qwen4-model.py"
+    for call in (
+        "from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_block2",
+        "observe_next_wire_block2('attention_residual', hidden_states)",
+        "observe_next_wire_block2('attention_result', attn_out)",
+        "observe_next_wire_block2('mlp_residual', hidden_states)",
+    ):
+        anchor = "        if self.layer_idx == 29:\n            " + call
+        edit(path, anchor, anchor.replace("== 29:", "== 37:"))
+    path = "target/linear.py"
+    anchor = '        if self.prefix.endswith(".layers.19.self_attn.o_proj"):'
+    edit(path, anchor, """        if self.prefix.endswith(".layers.37.linear_attn.out_proj"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_gdn37
+
+            observe_next_wire_gdn37(self, "local_output", inputs=input_parallel, values=output_parallel)
+""" + anchor)
+    path = "target/qwen_gdn_linear_attn.py"
+    for line in (new / path).read_text().splitlines():
+        if line.lstrip().startswith(("observe_next_wire_gdn29(", "observe_next_wire_gdn29_state(")):
+            extra = line.replace("gdn29", "gdn37")
+            name = "observe_next_wire_gdn37_state" if "_state(" in extra else "observe_next_wire_gdn37"
+            indent = line[:len(line) - len(line.lstrip())]
+            edit(path, "\n" + line + "\n", "\n" + line + "\n" + indent +
+                 "from vllm.v1.worker.gpu.radiance_grouped_observer import " + name + "\n" + extra + "\n")
 elif sys.argv[3:] == ["--trace-next-wire-gdn29"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "_NEXT_WIRE_GDN25 = {}\n", "_NEXT_WIRE_GDN25 = {}\n_NEXT_WIRE_GDN29 = {}\n")
