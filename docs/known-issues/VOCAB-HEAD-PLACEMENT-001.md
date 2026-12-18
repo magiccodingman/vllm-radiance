@@ -482,3 +482,12 @@ the independent reference throughout. The experimental endpoint restarted
 and passed a streaming smoke test. The offline certificate reused the
 original captures with a 160 KiB byte cap for Block 19's larger multi-frame
 bundle and retained the private-file and operand identity gates.
+
+The live one-word intervention changed only grouped rank 1 coordinate 793
+and preserved shared coordinate 469. Both rank-local effective outputs,
+the reduced output, and the block exits through Block 21 matched. Block 22
+is the first unequal exit on both ranks. Sixteen peer logits and the stock
+bracket stayed exact. The focal raw logits still differed at positions
+48–63. The experimental endpoint passed streaming after restoration and
+the exclusive lease was reacquired and released. See
+[a12-heldout-peer-grouped-block19-causal.json](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block19-causal.json).
