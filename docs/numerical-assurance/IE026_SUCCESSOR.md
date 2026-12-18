@@ -5788,3 +5788,13 @@ The sampled position-56 token agrees, and raw logits still differ.
 Both arms restored streaming and released the lease.
 
 [Certified Block 20 replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn20-causal.json)
+
+The rank 0 Block 20 output replay matched the independent CPU
+checkpoint reference. Stock solo already matched and stock mixed
+differed by two BF16 words. The corrected rank-local row and reduced
+attention output are bit-exact across the pair. The first unequal
+decoder exit remains Block 22, so the Block 20 output difference
+does not explain that remaining frontier on this witness.
+Both arms restored streaming and released the lease.
+
+[Certified Block 20 output replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn20-out-causal.json)
