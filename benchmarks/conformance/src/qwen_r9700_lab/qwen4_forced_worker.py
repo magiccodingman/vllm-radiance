@@ -1194,6 +1194,8 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "gdn38-out-r0": ("gdn38-out-r0-causal", 0, 50),
         "gdn38-out-r1": ("gdn38-out-r1-causal", 1, 50),
         "gdn30-out-rank0": ("gdn30-out-rank0-causal", 0, 50),
+        "hc19-packed-r0": ("hc19-packed-r0-causal", 0, 52),
+        "hc19-packed-r1": ("hc19-packed-r1-causal", 1, 52),
         "hc35-packed-r0": ("hc35-packed-r0-causal", 0, 50),
         "hc35-packed-r1": ("hc35-packed-r1-causal", 1, 50),
         "shared5": ("shared5-gate-up-causal", 1, 52),
@@ -1223,12 +1225,13 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
     rank = dist.get_rank()
     if rank != target_rank:
         return output
-    input_width = 8192 if layer in ("hc35-packed-r0", "hc35-packed-r1") else 2048
+    input_width = 8192 if layer in ("hc19-packed-r0", "hc19-packed-r1", "hc35-packed-r0", "hc35-packed-r1") else 2048
     output_width = {"qsa15": 4608, "qsa23-packed": 4608, "qsa19-packed": 4608, "qsa27-packed": 4608, "shared5": 512, "shared14": 512, "shared28": 512, "shared30": 512, "shared21": 512, "shared36-r0": 512, "shared36-r1": 512,
                     "gdn25-rank0": 6144, "gdn25-rank1": 6144, "gdn25-successor-z": 6144, "gdn21-packed": 6144, "gdn28-successor": 6144, "gdn30-packed": 6144,
                     "qsa31-packed-r0": 4608, "qsa31-packed-r1": 4608,
                     "qsa31-successor-r0": 4608, "qsa31-successor-r1": 4608,
                     "qsa39-successor-r0": 4608, "qsa39-successor-r1": 4608,
+                    "hc19-packed-r0": 272, "hc19-packed-r1": 272,
                     "hc35-packed-r0": 272, "hc35-packed-r1": 272}.get(layer, 2048)
     if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
             or inputs.shape != (width, input_width) or output.shape != (width, output_width)

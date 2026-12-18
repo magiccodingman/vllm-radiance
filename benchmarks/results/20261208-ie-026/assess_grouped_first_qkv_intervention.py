@@ -170,7 +170,11 @@ def assess_mlp14_causal(run, original, block10_before, passive):
             name = f"{prefix}first-decode-panel-decoder-position-52-rank-{rank}.json"
             new, old = [read(path / name) for path in (root, prior)]
             if (any(new["boundaries"][site] != old["boundaries"][site] for site in frozen_sites)
-                    or (arm == "solo" and new != old)
+                    or (arm == "solo" and (
+                        {k: v for k, v in new.items() if k != "boundaries"}
+                        != {k: v for k, v in old.items() if k != "boundaries"}
+                        or any(new["boundaries"].get(site) != value
+                               for site, value in old["boundaries"].items())))
                     or (rank == 1 and new["boundaries"]["mlp14.shared_gate_up"]["sha256"]
                         != cell["payload"]["stock_sha256"][arm])):
                 raise ValueError("Block 14 intervention changed the passive controls")
