@@ -1019,19 +1019,19 @@ def replay_block21_history_factors(run, trace, checkpoint):
 
 
 
-def replay_block32_history_factor(run, trace, checkpoint):
-    """Test the lone independently localized Block 32 K input word with native recurrence."""
+def replay_single_recurrent_operand_factor(run, trace, checkpoint, *, layer):
+    """Test one isolated convolution output word in the reproduced native recurrence."""
     rank = 1
-    layer = 32
+    operand, coordinate = {32: ("k", 18), 36: ("q", 755)}[layer]
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
             or torch.cuda.device_count() != 1):
-        raise ValueError("Block 32 recurrence requires the graded witness and one pinned GPU")
-    evidence = trace["gdn32_recurrence"]["49"]["1"]["exact"]
+        raise ValueError(f"Block {layer} recurrence requires the graded witness and one pinned GPU")
+    evidence = trace[f"gdn{layer}_recurrence"]["49"]["1"]["exact"]
     if not (evidence["entry_recurrent"] and all(evidence["output"][:3]) and not evidence["output"][3]
-            and evidence["operands"]["k"] == [True, True, True, False]
-            and all(all(rows) for key, rows in evidence["operands"].items() if key != "k")):
-        raise ValueError("Block 32 does not have an isolated current K operand difference")
+            and evidence["operands"][operand] == [True, True, True, False]
+            and all(all(rows) for key, rows in evidence["operands"].items() if key != operand)):
+        raise ValueError(f"Block {layer} does not have an isolated {operand} operand difference")
     root = run / "observer/forced-mode"
     weight = convolution_weight(checkpoint, rank, layer)
     frames = {arm: capture(root, layer, rank, arm, weight, with_frame=True) for arm in ("solo", "grouped")}
@@ -1039,19 +1039,21 @@ def replay_block32_history_factor(run, trace, checkpoint):
     changes = [(a.view(torch.int16) != b.view(torch.int16)).nonzero().flatten().tolist()
                for a, b in zip(solo, grouped, strict=True)]
     packet = torch.load(BytesIO(private_bytes(
-        root / "first-decode-panel-gdn32-recurrence-position-49-rank-1.pt", 18 * 1024**2,
+        root / f"first-decode-panel-gdn{layer}-recurrence-position-49-rank-{rank}.pt", 18 * 1024**2,
     )), weights_only=True)
     query_width = packet["operands"]["q"][0, 0].numel()
-    if changes != [[], [], [], [query_width + 18]]:
-        raise ValueError("Block 32 convolution output changed outside the isolated K coordinate")
+    packed_coordinate = coordinate + (query_width if operand == "k" else 0)
+    if changes != [[], [], [], [packed_coordinate]]:
+        raise ValueError(f"Block {layer} convolution output changed outside the isolated {operand} coordinate")
     negative = replay_panel_recurrence(root, rank, frames, {"solo": solo, "grouped": grouped}, layer=layer)
     if negative["stock_different_words"] != negative["corrected_different_words"]:
-        raise ValueError("Block 32 native no-op replay failed")
+        raise ValueError(f"Block {layer} native no-op replay failed")
     replacement = grouped.clone()
-    replacement[3, query_width + 18] = solo[3, query_width + 18]
+    replacement[3, packed_coordinate] = solo[3, packed_coordinate]
     corrected = replay_panel_recurrence(root, rank, frames, {"solo": solo, "grouped": replacement}, layer=layer)
-    return dict(run=run.name, layer=layer, rank=rank, position=52, k_coordinate=18,
-                packed_coordinate=query_width + 18, controls={"unchanged": negative, "matched_k": corrected})
+    return dict(run=run.name, layer=layer, rank=rank, position=52, packed_coordinate=packed_coordinate,
+                operand=operand, **{f"{operand}_coordinate": coordinate},
+                controls={"unchanged": negative, f"matched_{operand}": corrected})
 
 
 def bind_block21_history_replay(run, proof, payload_dir):
@@ -1121,6 +1123,7 @@ if __name__ == "__main__":
     mode.add_argument("--packed", action="store_true")
     mode.add_argument("--block21-history-factors", action="store_true")
     mode.add_argument("--block32-history-factor", action="store_true")
+    mode.add_argument("--block36-history-factor", action="store_true")
     mode.add_argument("--bind-block21-successor", nargs=2, type=Path, metavar=("NATIVE_RUN", "NATIVE_PROOF"))
     mode.add_argument("--bind-block6-position52", nargs=2, type=Path, metavar=("NATIVE_RUN", "NATIVE_PROOF"))
     parser.add_argument("--payload-dir", type=Path)
@@ -1133,8 +1136,10 @@ if __name__ == "__main__":
     trace = json.loads(args.trace.read_text())
     if args.block21_history_factors:
         result = replay_block21_history_factors(args.run, trace, args.checkpoint)
-    elif args.block32_history_factor:
-        result = replay_block32_history_factor(args.run, trace, args.checkpoint)
+    elif args.block32_history_factor or args.block36_history_factor:
+        result = replay_single_recurrent_operand_factor(
+            args.run, trace, args.checkpoint, layer=32 if args.block32_history_factor else 36,
+        )
     elif args.bind_block6_position52:
         native_run, proof = args.bind_block6_position52
         result = bind_block6_position52(args.run, trace, native_run, read(proof), args.payload_dir)
