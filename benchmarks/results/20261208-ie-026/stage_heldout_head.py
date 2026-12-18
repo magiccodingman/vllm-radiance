@@ -4941,9 +4941,12 @@ elif sys.argv[3:4] == ["--apply-first-decode-gdn21"] and len(sys.argv) == 7:
         with os.fdopen(fd, "wb") as stream:
             stream.write(content)
         records.append(item)
-elif sys.argv[3:4] == ["--capture-first-decode-gdn20-21"] and len(sys.argv) == 5:
+elif len(sys.argv) == 5 and sys.argv[3] in (
+    "--capture-first-decode-gdn20-21", "--capture-first-decode-gdn22",
+):
+    block22 = sys.argv[3] == "--capture-first-decode-gdn22"
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
-    for layer in (20, 21):
+    for layer in ((22,) if block22 else (20, 21)):
         anchor = ('            if self.prefix.endswith(".layers.21.linear_attn"):\n'
                   '                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands\n'
                   '\n                capture_gdn_operands(21,')
@@ -4965,7 +4968,9 @@ elif sys.argv[3:4] == ["--capture-first-decode-gdn20-21"] and len(sys.argv) == 5
             )
 """)
     (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
-    marker = new / "observer/forced-mode/first-decode-gdn20-21-operands"
+    marker = new / "observer/forced-mode" / (
+        "first-decode-gdn22-operands" if block22 else "first-decode-gdn20-21-operands"
+    )
     marker.touch(exist_ok=False)
     records.append(marker)
 elif sys.argv[3:4] == ["--trace-first-decode-carry20-21"] and len(sys.argv) == 5:

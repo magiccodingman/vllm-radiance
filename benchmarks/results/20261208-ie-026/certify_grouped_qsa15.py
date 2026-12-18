@@ -33,7 +33,7 @@ def certify(run, trace, checkpoint, *, output=False, payload_dir=None, layer=15)
     reader = out_weight if output else checkpoint_qkv
     input_site, output_site = ((f"qsa{layer}.projection-input", f"qsa{layer}.out_local") if output else
                                (f"layer{layer}.attention_input", f"qsa{layer}.raw-qkv"))
-    gdn = layer in (16, 17, 20, 21)
+    gdn = layer in (16, 17, 20, 21, 22)
     if gdn:
         kind = f"gdn{layer}-out" if output else f"gdn{layer}-qkvz"
         reader = out_weight if output else checkpoint_weight
@@ -47,7 +47,7 @@ def certify(run, trace, checkpoint, *, output=False, payload_dir=None, layer=15)
             input_site, output_site = ((f"gdn{layer}.normalized", f"gdn{layer}.out_local") if output else
                                        (f"layer{layer}.attention_input", f"gdn{layer}.qkvz_raw"))
     scopes = "carry20_21_boundaries" if layer in (20, 21) else f"block{layer}_boundaries"
-    byte_cap = {19: 160, 20: 224, 21: 224}.get(layer, 128) * 1024
+    byte_cap = {19: 160, 20: 224, 21: 224, 22: 224}.get(layer, 128) * 1024
     for rank in (0, 1):
         options = {"projection": "linear_attn.out_proj"} if gdn and output else {}
         weight = reader(checkpoint, rank, layer=layer, **options)
@@ -90,7 +90,7 @@ def certify(run, trace, checkpoint, *, output=False, payload_dir=None, layer=15)
                 fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
                 with os.fdopen(fd, "wb") as stream:
                     stream.write(exact.contiguous().view(torch.uint8).numpy().tobytes())
-        elif layer in (20, 21):
+        elif layer in (20, 21, 22):
             references = {arm: exact_projection(frame["input"], weight) for arm, frame in packed.items()}
             result.update(
                 reference_different_words=differing(references["solo"], references["grouped"]),
@@ -121,7 +121,7 @@ if __name__ == "__main__":
     group.add_argument("--block17", dest="layer", action="store_const", const=17, default=15)
     group.add_argument("--block16", dest="layer", action="store_const", const=16)
     group.add_argument("--block19", dest="layer", action="store_const", const=19)
-    for layer in (20, 21):
+    for layer in (20, 21, 22):
         group.add_argument(f"--block{layer}", dest="layer", action="store_const", const=layer)
     args = parser.parse_args()
     torch.set_num_threads(2)

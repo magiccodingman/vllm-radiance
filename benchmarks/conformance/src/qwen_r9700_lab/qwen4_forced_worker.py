@@ -256,6 +256,8 @@ BLOCK20_21_CARRY_SITES = tuple(
 BLOCK20_21_PROJECTIONS = tuple(
     f"gdn{layer}-{part}" for layer in (20, 21) for part in ("qkvz", "out")
 )
+BLOCK22_PROJECTIONS = ("gdn22-qkvz", "gdn22-out")
+BLOCK22_RAW_SITE = "gdn22.qkvz_raw"
 BLOCK20_21_RAW_SITES = ("gdn20.qkvz_raw", "gdn21.qkvz_raw")
 BLOCK22_DECODE_SITES = (
     "carry.21.residual", "carry.21.injection", "layer22.input", "layer22.after_ple",
@@ -364,6 +366,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
             additional += ("qsa19.out_effective",)
     if block19 and (root / "first-decode-block22-enabled").is_file():
         additional += BLOCK22_DECODE_SITES
+        if (root / "first-decode-gdn22-operands").is_file():
+            additional += (BLOCK22_RAW_SITE,)
         if (root / "first-decode-carry20-21-enabled").is_file():
             additional += BLOCK20_21_CARRY_SITES
             if (root / "first-decode-gdn20-21-operands").is_file():
@@ -414,6 +418,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
                 expected_capture.update(("qsa19", "qsa19-out"))
             if BLOCK20_21_RAW_SITES[0] in additional:
                 expected_capture.update(BLOCK20_21_PROJECTIONS)
+            if BLOCK22_RAW_SITE in additional:
+                expected_capture.update(BLOCK22_PROJECTIONS)
         if projection.keys() != expected_capture:
             raise DiagnosticError("first-decode projection capture is incomplete")
         fd = os.open(root / f"first-decode-{capture_kind}-rank-{rank}.pt",
@@ -496,10 +502,13 @@ def capture_first_decode_qkv(inputs, weight, output, *, output_width=4608, input
         elif part in BLOCK20_21_PROJECTIONS:
             if BLOCK20_21_RAW_SITES[0] not in _first_decode[7]:
                 return
+        elif part in BLOCK22_PROJECTIONS:
+            if BLOCK22_RAW_SITE not in _first_decode[7]:
+                return
         elif HC10_DECODE_SITES[0] not in _first_decode[7] or capture.get("route") != "decomposed":
             return
         if part in capture or part not in ("down", "up", "qsa15", "qsa15-out", "gdn17-qkvz", "gdn17-out",
-                                                   "gdn16-qkvz", "gdn16-out", "qsa19", "qsa19-out", *BLOCK20_21_PROJECTIONS):
+                                                   "gdn16-qkvz", "gdn16-out", "qsa19", "qsa19-out", *BLOCK20_21_PROJECTIONS, *BLOCK22_PROJECTIONS):
             raise DiagnosticError("invalid or duplicate scoped HC projection")
         capture[part] = {}
         capture = capture[part]

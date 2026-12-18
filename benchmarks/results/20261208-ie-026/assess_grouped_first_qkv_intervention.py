@@ -8,11 +8,11 @@ from assess_first_decode_boundaries import read
 from qwen_r9700_lab.qwen4_forced_worker import (
     BLOCK3_DECODE_SITES, BLOCK4_DECODE_SITES, BLOCK10_DECODE_SITES, BLOCK10_HC_SITES,
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
-    BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES,
+    BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE,
 )
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -96,6 +96,10 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     if applying_gdn21 != (gdn21_certificate is not None and gdn21_baseline is not None) or (
             applying_gdn21 and not capture20_21):
         raise ValueError("Block 21 intervention requires frozen operands and their certificate")
+    capture22 = (root / "first-decode-gdn22-operands").is_file()
+    if capture22 != (gdn22_frontier is not None) or (capture22 and not applying_gdn21):
+        raise ValueError("Block 22 projection capture requires the verified Block 21 correction")
+    block22_sites = (*BLOCK22_DECODE_SITES[:-2], BLOCK22_RAW_SITE, *BLOCK22_DECODE_SITES[-2:]) if capture22 else BLOCK22_DECODE_SITES
     gdn21_receipts = {"solo": {}, "grouped": {}}
     carry_sites = BLOCK20_21_CARRY_SITES + (BLOCK20_21_RAW_SITES if capture20_21 else ())
     if applying_gdn21:
@@ -162,9 +166,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
             sites.insert(sites.index("qsa19.out_local") + 1, "qsa19.out_effective")
     if block22:
         offset = sites.index("exit.21") + 1
-        sites[offset:offset] = BLOCK22_DECODE_SITES[:-2]
+        sites[offset:offset] = block22_sites[:-2]
         offset = sites.index("exit.22") + 1
-        sites[offset:offset] = BLOCK22_DECODE_SITES[-2:]
+        sites[offset:offset] = block22_sites[-2:]
     if carry20_21:
         sites.extend(carry_sites)
     for placement, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
@@ -465,6 +469,15 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        gdn21_baseline["carry20_21_boundaries"]["solo"][rank].items())
                    for rank, cells in traces["solo"].items())):
         raise ValueError("Block 21 correction changed frozen solo control")
+    if capture22 and (
+            gdn22_frontier["focal_logit_sha256"] != focal_hashes
+            or gdn22_frontier["gdn21_receipts"] != gdn21_receipts
+            or any([site for site in values if site != BLOCK22_RAW_SITE]
+                   != gdn22_frontier["remaining_boundaries"][rank] for rank, values in unequal.items())
+            or any(any(cells[site] != frozen for site, frozen in
+                       gdn22_frontier["block22_boundaries"][placement][rank].items())
+                   for placement, ranks in traces.items() for rank, cells in ranks.items())):
+        raise ValueError("Block 22 operand capture changed the verified causal frontier")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 gdn21_receipts=gdn21_receipts if applying_gdn21 else None,
                 carry20_21_boundaries={
@@ -473,7 +486,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     for placement, ranks in traces.items()
                 } if carry20_21 else None,
                 block22_boundaries={
-                    placement: {rank: {site: cells[site] for site in BLOCK22_DECODE_SITES}
+                    placement: {rank: {site: cells[site] for site in block22_sites}
                                 for rank, cells in ranks.items()}
                     for placement, ranks in traces.items()
                 } if block22 else None,
@@ -560,6 +573,7 @@ if __name__ == "__main__":
     parser.add_argument("--capture-frontier", type=Path)
     parser.add_argument("--gdn21-certificate", type=Path)
     parser.add_argument("--gdn21-baseline", type=Path)
+    parser.add_argument("--gdn22-frontier", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
@@ -583,5 +597,6 @@ if __name__ == "__main__":
                             carry20_21_frontier=read(args.carry20_21_frontier) if args.carry20_21_frontier else None,
                             capture_frontier=read(args.capture_frontier) if args.capture_frontier else None,
                             gdn21_certificate=read(args.gdn21_certificate) if args.gdn21_certificate else None,
-                            gdn21_baseline=read(args.gdn21_baseline) if args.gdn21_baseline else None),
+                            gdn21_baseline=read(args.gdn21_baseline) if args.gdn21_baseline else None,
+                            gdn22_frontier=read(args.gdn22_frontier) if args.gdn22_frontier else None),
                      indent=2))
