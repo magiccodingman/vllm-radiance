@@ -496,6 +496,42 @@ def assess_qsa27_mlp0_outputs(run, trace):
     return trace
 
 
+
+def assess_later_shared_corrections(run, trace):
+    """Bind the certified shared-expert substitutions and compare live downstream rows."""
+    if (trace["run"] != run.name or not trace["stock_bracket_exact"]
+            or trace["peer_full_logit_rows_exact"] != 16 or not trace["restored_stream"]["done"]):
+        raise ValueError("Later shared-expert replay lacks the frozen peer, stock or restoration controls")
+    root = run / "observer/forced-mode"
+    report = {}
+    for layer, position in ((1, 58), (3, 53)):
+        marker = f"shared{layer}-gate-up-pos{position}-rank0"
+        cell = read(root / f"{marker}-certificate.json")
+        receipts, placement = {}, {}
+        for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+            receipt = read(root / f"{prefix}first-decode-panel-{marker}-position-{position}-rank-0.json")
+            if receipt != dict(position=position, index=(position-49) % 4, rank=0, rows=width, unchanged_rows=True,
+                               coordinates=cell["stock_vs_reference_indices"][arm],
+                               effective_sha256=cell["payload"]["reference_sha256"]):
+                raise ValueError(f"Block {layer} shared gate/up escaped the certified row")
+            receipts[arm] = receipt
+            placement[arm] = {}
+            for rank in (0, 1):
+                name = f"{prefix}first-decode-panel-decoder-position-{position}-rank-{rank}.json"
+                boundaries = read(root / name)["boundaries"]
+                sites = tuple(f"later_mlp{layer}.{part}" for part in
+                              ("router", "routed_input", "routed_output", "shared_down_input",
+                               "shared_down", "shared_result")) + (f"exit.{layer:02d}",)
+                placement[arm][rank] = {site: boundaries[site] for site in sites}
+        report[position] = {
+            "layer": layer, "receipts": receipts,
+            "effective_exact": {rank: {site: value == placement["solo"][rank][site]
+                                        for site, value in sites.items()}
+                                for rank, sites in placement["grouped"].items()},
+        }
+    return report
+
+
 def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None, gdn_state_baseline=None, hc0_window_baseline=None, hc0_operand_baseline=None, hc0_causal_certificate=None, hc0_causal_baseline=None, early_carry_ple_baseline=None, ple_causal_certificate=None, ple_causal_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")

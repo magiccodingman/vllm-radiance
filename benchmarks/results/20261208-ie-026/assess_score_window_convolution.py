@@ -199,14 +199,14 @@ def certify_packed(run, trace, checkpoint, *, payload_dir=None, layers=(2, 14)):
 
 
 
-def certify_later_gdn1_convolution(run, trace, checkpoint):
-    """Factor the observed Block 1 output differences into entry history and current input."""
+def certify_later_gdn_convolution(run, trace, checkpoint, *, layer=1, positions=(53, 57)):
+    """Factor the observed GDN output differences into entry history and current input."""
     if trace["run"] != run.name or not trace["stock_bracket_exact"] or not trace["restored_stream"]["done"]:
-        raise ValueError("Block 1 convolution requires the graded frozen score window")
+        raise ValueError(f"Block {layer} convolution requires the graded frozen score window")
     root = run / "observer/forced-mode"
     result = {}
     for rank in (0, 1):
-        weight = convolution_weight(checkpoint, rank, 1)
+        weight = convolution_weight(checkpoint, rank, layer)
         weights = weight.double().numpy()
 
         def reference(window):
@@ -214,9 +214,9 @@ def certify_later_gdn1_convolution(run, trace, checkpoint):
             return arithmetic(values, weights, np.zeros(values.shape[0]))["fp64_division"]
 
         result[rank] = {}
-        for position in (53, 57):
-            solo, solo_out, solo_state = capture(root, 1, rank, "solo", weight, position=position)
-            grouped, grouped_out, grouped_state = capture(root, 1, rank, "grouped", weight, position=position)
+        for position in positions:
+            solo, solo_out, solo_state = capture(root, layer, rank, "solo", weight, position=position)
+            grouped, grouped_out, grouped_state = capture(root, layer, rank, "grouped", weight, position=position)
             rows = {}
             for i in range(4):
                 left, right = solo[i:i + 4], grouped[i:i + 4]
@@ -239,7 +239,16 @@ def certify_later_gdn1_convolution(run, trace, checkpoint):
     return result
 
 
+def certify_later_gdn1_convolution(run, trace, checkpoint):
+    return certify_later_gdn_convolution(run, trace, checkpoint)
+
+
 def compare_later_gdn1_waves(run, trace, *, include_tail=False):
+    positions = (53, 57, 61) if include_tail else (53, 57)
+    return compare_gdn_waves(run, trace, layer=1, positions=positions)
+
+
+def compare_gdn_waves(run, trace, *, layer, positions):
     """Bind native GDN entry and output packets before comparing focal state and operands."""
     root = run / "observer/forced-mode"
     if (trace["run"] != run.name or not trace["stock_bracket_exact"]
@@ -247,16 +256,15 @@ def compare_later_gdn1_waves(run, trace, *, include_tail=False):
             or len(trace["combined_projection_receipts"]) != 2):
         raise ValueError("Later GDN waves require the graded combined replay")
     result = {}
-    positions = (53, 57, 61) if include_tail else (53, 57)
     for position in positions:
-        scored = 3 if position == 61 else 4
+        scored = 3 if (layer, position) == (1, 61) else 4
         result[position] = {}
         for rank in (0, 1):
             arms, entries = {}, {}
             for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
-                capture = root / f"{prefix}first-decode-panel-gdn1-recurrence-position-{position}-rank-{rank}.pt"
+                capture = root / f"{prefix}first-decode-panel-gdn{layer}-recurrence-position-{position}-rank-{rank}.pt"
                 packet = torch.load(BytesIO(private_bytes(capture, 18 * 1024**2)), weights_only=True)
-                state_path = root / f"{prefix}first-decode-panel-gdn1-state-position-{position}-rank-{rank}.json"
+                state_path = root / f"{prefix}first-decode-panel-gdn{layer}-state-position-{position}-rank-{rank}.json"
                 state = read(state_path)
                 entry = state["state"]
                 slots, index_rows, counts = (packet[key] for key in ("slots", "indices", "counts"))
@@ -271,18 +279,18 @@ def compare_later_gdn1_waves(run, trace, *, include_tail=False):
                         or packet["output"].shape[:2] != (1, rows)
                         or set(operands) != {"q", "k", "v", "a", "b", "A_log", "dt_bias"}
                         or any(operands[key].shape[:2] != (1, rows) for key in ("q", "k", "v"))):
-                    raise ValueError("Block 1 native recurrence descriptor changed")
+                    raise ValueError(f"Block {layer} native recurrence descriptor changed")
                 selected = [slots.index(slot) for slot in index_rows[0]]
                 before = packet["initial"][selected[counts[0] - 1]]
                 if (index_rows[0][counts[0] - 1] != entry["recurrent_slot"] or counts[0] != entry["accepted"]
                         or digest(before) != entry["recurrent"]["sha256"]):
-                    raise ValueError("Block 1 recurrence packet does not bind to the focal entry read")
+                    raise ValueError(f"Block {layer} recurrence packet does not bind to the focal entry read")
                 out = packet["output"][0, :4]
                 for offset in range(scored):
                     row = read(root / f"{prefix}first-decode-panel-decoder-position-{position+offset}-rank-{rank}.json")
                     if (row["history_sha256"] != state["history_sha256"]
-                            or digest(out[offset]) != row["boundaries"]["gdn1.recurrent"]["sha256"]):
-                        raise ValueError("Block 1 recurrence packet does not bind to the focal output")
+                            or digest(out[offset]) != row["boundaries"][f"gdn{layer}.recurrent"]["sha256"]):
+                        raise ValueError(f"Block {layer} recurrence packet does not bind to the focal output")
                 written = packet["written"][selected]
                 arms[arm] = dict(initial=digest(before), written=[digest(t) for t in written[:scored]],
                                  output=[digest(t) for t in out[:scored]],

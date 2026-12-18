@@ -712,6 +712,10 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
                           and (root / "first-decode-panel-gdn1-recurrence.json").is_file())
     if capture_gdn1_entry:
         state_entries[1] = None
+    capture_gdn32_entry = (state_scope is not None and state_scope[2] == 49
+                           and (root / "first-decode-panel-gdn32-recurrence.json").is_file())
+    if capture_gdn32_entry:
+        state_entries[32] = None
     if phase == "head":
         plans = {48: "head48-canonical", 50: "successor-head-canonical", 51: "head51-canonical"}
         corrections = []
@@ -787,6 +791,13 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             if entry is None:
                 raise DiagnosticError("Focal Block 1 state read was not observed")
             write_private(root / f"first-decode-panel-gdn1-state-position-{state_scope[2]}-rank-{rank}.json", dict(
+                rank=rank, position=state_scope[2], history_sha256=history.sha256, state=entry,
+            ))
+        if capture_gdn32_entry:
+            entry = state_entries.pop(32)
+            if entry is None:
+                raise DiagnosticError("Focal Block 32 state read was not observed")
+            write_private(root / f"first-decode-panel-gdn32-state-position-{state_scope[2]}-rank-{rank}.json", dict(
                 rank=rank, position=state_scope[2], history_sha256=history.sha256, state=entry,
             ))
         if state_entries.keys() != {0, 2}:
@@ -1347,6 +1358,8 @@ def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="g
         position = default_position
     elif (layer, position) == (21, 52):
         marker = "first-decode-panel-block21-position52-outputs"
+    elif (layer, position) == (1, 61):
+        marker = "first-decode-panel-shared13-later"
     else:
         raise DiagnosticError("Unexpected shared expert projection witness")
     if root is None or not (root / marker).is_file():
@@ -1363,7 +1376,8 @@ def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="g
     import torch.distributed as dist
 
     in_width, out_width = {"gate-up": (2048, 512), "down": (256, 2048)}[kind]
-    if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
+    scored_indices = (0, 1, 2) if (layer, position) == (1, 61) else (0, 1, 2, 3)
+    if width not in (4, 8) or (indices != scored_indices
             or inputs.shape != (width, in_width) or output.shape != (width, out_width)
             or weight.shape != (out_width, in_width)
             or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, output))):
@@ -1639,6 +1653,8 @@ def capture_panel_convolution(run, native, layer, inputs, state, weight, bias, a
         layers += (21,)
     if (root / "first-decode-panel-gdn1-convolution").is_file():
         layers += (1,)
+    if (root / "first-decode-panel-gdn32-recurrence.json").is_file():
+        layers += (32,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     waves = (53, 57, 61) if name == 1 else (49,)
     if scope is None or scope[2] not in waves or name is None:
@@ -1692,7 +1708,7 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
     root = _qsa7_panel_root
     if root is None:
         return native(**kwargs)
-    block = next((number for number in (1, 6, 10, 20, 21)
+    block = next((number for number in (1, 6, 10, 20, 21, 32)
                   if layer.prefix.endswith(f".layers.{number}.linear_attn")
                   and (root / f"first-decode-panel-gdn{number}-recurrence.json").is_file()), None)
     if block is None:
@@ -1800,7 +1816,7 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
             position51_sha256=digest(frame["output"][0, 2]), position52_sha256=digest(frame["output"][0, 3]),
         ))
         return output, last
-    if block in (1, 20):
+    if block in (1, 20, 32):
         return output, last
     target_position, target_rank, changed_arm = {
         6: (52, 0, "solo"),
@@ -1900,7 +1916,7 @@ def observe_panel_gdn_state(layer, metadata, convolution, recurrent):
     if _decode_panel is None or _decode_panel[4] is None:
         return
     entries = _decode_panel[5]
-    selected = (0, 2, *(index for index in (1, 6, 10, 14, 20, 21) if index in entries))
+    selected = (0, 2, *(index for index in (1, 6, 10, 14, 20, 21, 32) if index in entries))
     layer_index = next((index for index in selected
                         if layer.prefix.endswith(f".layers.{index}.linear_attn")), None)
     if layer_index is None:
