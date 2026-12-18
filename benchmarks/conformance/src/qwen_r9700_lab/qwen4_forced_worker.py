@@ -2282,9 +2282,23 @@ def intervene_first_decode_qkv(inputs, weight, stock):
 
     receipt = json.loads((root / "qkv-causal-certificate.json").read_text())
     cell = receipt["ranks"]["0"]
-    if (receipt["position"] != 49 or digest(inputs[index]) != cell["input_sha256"]
-            or digest(stock[index]) != cell["stock_sha256"][placement]
-            or digest(weight) != cell["weight_sha256"]):
+    expected = {"position": 49, "input": cell["input_sha256"],
+                "stock": cell["stock_sha256"][placement], "weight": cell["weight_sha256"]}
+    observed = {"position": receipt["position"], "input": digest(inputs[index]),
+                "stock": digest(stock[index]), "weight": digest(weight)}
+    if observed != expected:
+        mismatch = root / "first-decode-qkv-rejected-operands.json"
+        if not mismatch.is_file():
+            boundaries = {}
+            if _decode_panel is not None:
+                _, indices, _, frames, _, _ = _decode_panel
+                if index in indices:
+                    ordinal = indices.index(index)
+                    boundaries = {site: digest(values[ordinal]) for site, values in frames.items()
+                                  if site.startswith(("gdn.", "layer2.", "layer3.", "successor.layer3.", "carry.02"))
+                                  or site in ("embedding", "exit.00", "exit.01", "exit.02")}
+            write_private(mismatch, dict(rank=rank, rows=total, index=index, placement=placement,
+                                         observed=observed, expected=expected, upstream_boundaries=boundaries))
         raise DiagnosticError("QKV intervention operands differ from checkpoint certificate")
     raw = (root / "qkv-causal-reference.bf16").read_bytes()
     if len(raw) != 9216 or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"]:
