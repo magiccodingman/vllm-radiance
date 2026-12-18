@@ -919,3 +919,16 @@ check to both arms only in this explicitly certified experiment.
 Original position-49 controls, certified coordinates, unchanged Z,
 stock brackets, all 16 peer scores, endpoint restoration and lease
 release passed.
+
+The combined frontier trace and checkpoint comparison separate three
+remaining mechanisms. At position 51, Block 2 rank 1 rounded one
+grouped output word differently despite matching normalized inputs.
+At position 50, Block 17 rank 0 likewise had one grouped-only output
+rounding difference. Block 17 rank 1 already differed at packed QKV
+and inherited 113 output differences in the independent reference.
+At position 52, Block 3 first differed inside QSA attention, before
+the output projection. Both stock projections there matched the
+checkpoint reference for their own inputs. All native reductions
+matched the rounded sums of their captured rank outputs. The passive
+trace reproduced every focal and peer score. Endpoint streaming and
+lease release passed.
