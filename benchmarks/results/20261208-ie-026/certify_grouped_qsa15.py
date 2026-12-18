@@ -504,13 +504,14 @@ def certify_moe5_gdn18(run, trace, checkpoint, *, payload_dir=None):
 
 
 def certify_shared_projection(root, checkpoint, *, layer, position, kind, payload_dir=None):
-    input_site, output_site, stem = {
-        (5, "gate-up"): ("layer5.mlp_input", "shared5.gate_up", "shared5-projection"),
-        (28, "gate-up"): ("mlp28.input", "mlp28.shared_gate_up", "shared28-gate-up-projection"),
-        (28, "down"): ("mlp28.shared_down_input", "mlp28.shared_down", "shared28-down-projection"),
-        (30, "gate-up"): ("mlp30.input", "mlp30.shared_gate_up", "shared30-gate-up-projection"),
-        (30, "down"): ("mlp30.shared_down_input", "mlp30.shared_down", "shared30-down-projection"),
-    }[layer, kind]
+    if (layer, kind) == (5, "gate-up"):
+        input_site, output_site, stem = "layer5.mlp_input", "shared5.gate_up", "shared5-projection"
+    elif layer in (28, 30, 35) and kind in ("gate-up", "down"):
+        input_site = f"mlp{layer}.input" if kind == "gate-up" else f"mlp{layer}.shared_down_input"
+        output_site = f"mlp{layer}.shared_{kind.replace('-', '_')}"
+        stem = f"shared{layer}-{kind}-projection"
+    else:
+        raise ValueError(f"Unsupported shared projection witness: {layer}, {kind}")
     results = {}
     for rank in (0, 1):
         weight = shared_checkpoint_weight(checkpoint, rank, kind, layer=layer)
