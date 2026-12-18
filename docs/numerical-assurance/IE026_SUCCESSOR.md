@@ -5864,3 +5864,13 @@ and geometry controls reproduced. Both arms restored streaming
 and released the lease.
 
 [Paired Block 37 shared-projection receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-shared37-paired.json)
+
+The rank 0 shared gate-up replay matched the independent rounded BF16
+checkpoint reference. Stock solo differed by one word and stock mixed
+was exact. The substitution moved the first unequal decoder exit from
+Block 37 to Block 38 on both ranks. Position 56 still emits the same
+token with unequal raw logits. The frozen geometry, peer wire and
+earlier exits reproduced. Both arms restored streaming and released
+the lease.
+
+[Certified Block 37 shared gate-up replay](../../benchmarks/results/20261208-ie-026/a12-next-wire-shared37-causal.json)
