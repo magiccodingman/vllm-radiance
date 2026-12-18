@@ -1017,3 +1017,15 @@ missing ID and weight taps. The original endpoint was restored. The
 repeat measures the router inputs and routed/shared outputs common to
 both paths. It leaves internal expert selection unobserved until the
 active kernel exposes it through a verified diagnostic.
+
+The combined packed corrections closed the measured Blocks 18 and 15
+exits on their respective witnesses. Position 50 first differed at
+Block 20 and position 51 at Block 17. At position 52, shared expert
+gate-up is the first unequal measured tensor on rank 1. Down input
+and output differ downstream; the separate expert gate and the
+rank-0 shared path match. The trace therefore identifies a
+certifiable shared-expert projection boundary. It does not establish
+a kernel-level explanation or generalize to all positions.
+Position 49 remains the sole exact full-logit row. Both packed
+receipts, 16 peer scores, frozen prefixes, streaming and lease
+release passed.
