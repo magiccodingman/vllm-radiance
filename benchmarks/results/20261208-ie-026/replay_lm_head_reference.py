@@ -196,15 +196,17 @@ def next_wire_score_effects(solo, mixed, plan):
     return vocabulary_score_effects(torch.cat(canonical), {arm: torch.cat(rows) for arm, rows in stock.items()})
 
 
-def vocabulary_score_effects(exact, stock):
-    scores = exact.double()
+def vocabulary_score_effects(exact, stock, *, temperature=1.0):
+    if not 0 < temperature <= 1:
+        raise ValueError("Expected a positive temperature no greater than one")
+    scores = exact.double() / temperature
     exact_top = scores.topk(20).indices
     log_exact = scores.log_softmax(dim=0)
     effects = {}
     for arm, native in stock.items():
         if not (torch.isfinite(exact).all() and torch.isfinite(native).all()):
             raise ValueError("Score comparison requires finite vocabulary values")
-        native_scores = native.double()
+        native_scores = native.double() / temperature
         log_native = native_scores.log_softmax(dim=0)
         native_top = native_scores.topk(20).indices
         # Relative entropy via the stable pointwise deviance, with the zero-sum
