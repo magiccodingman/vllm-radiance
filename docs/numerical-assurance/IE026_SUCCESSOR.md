@@ -5846,3 +5846,12 @@ as a separate operation-family witness. Both arms restored streaming
 and released the lease.
 
 [Paired Block 37 trace receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn37-paired.json)
+
+The position-56 MLP trace preserved the frozen Block 37 evidence.
+MoE inputs, router logits, and routed-expert outputs match on both
+ranks. The rank 0 shared-expert output differs, and the final MLP
+output differs on both ranks. This identifies the rank 0 shared
+path for the next checkpoint-backed replay. Both arms restored
+streaming and released the lease.
+
+[Paired Block 37 MLP trace receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-mlp37-paired.json)
