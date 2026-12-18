@@ -4911,6 +4911,54 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-window-moe28-operators"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or not baseline["gdn21_recurrence_frozen"]
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("MoE operator capture requires the graded recurrent bracket")
+    marker = new / "observer/forced-mode/first-decode-panel-moe28-operators.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    anchor = '            observe_target_layer("mlp5.routed_output", fused_output)\n'
+    target = '        if self.layer_name.endswith(".layers.5.mlp.experts"):\n            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer\n\n' + anchor
+    edit("target/moe_runner.py", target, """        if self.layer_name.endswith(".layers.28.mlp.experts"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            observe_target_layer("mlp28.routed_output", fused_output)
+""" + target)
+    anchor = """                self.shared_expert.register_forward_hook(
+                    lambda _module, _inputs, output: observe_target_layer("mlp28.shared_output", output)
+                )
+"""
+    edit("target/qwen4-model.py", anchor, anchor + """
+                def observe_shared_projection(kind, site):
+                    def capture(module, inputs, output):
+                        from qwen_r9700_lab.qwen4_forced_worker import capture_panel_shared5_projection
+
+                        value = output[0] if isinstance(output, tuple) else output
+                        observe_target_layer(site, value)
+                        if kind == "down":
+                            observe_target_layer("mlp28.shared_down_input", inputs[0])
+                        capture_panel_shared5_projection(inputs[0], module.weight, value, layer=28, kind=kind)
+
+                    return capture
+
+                self.shared_expert.gate_up_proj.register_forward_hook(
+                    observe_shared_projection("gate-up", "mlp28.shared_gate_up"),
+                )
+                self.shared_expert.down_proj.register_forward_hook(
+                    observe_shared_projection("down", "mlp28.shared_down"),
+                )
+                self.shared_expert.expert_gate.register_forward_hook(
+                    lambda _module, _inputs, output: observe_target_layer(
+                        "mlp28.shared_gate", output[0] if isinstance(output, tuple) else output,
+                    ),
+                )
+""")
 elif sys.argv[3:4] == ["--trace-grouped-window-gdn21-recurrence"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

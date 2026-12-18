@@ -359,6 +359,10 @@ COMBINED_FRONTIER_SITES = (
 MOE5_FRONTIER_SITES = tuple(
     f"mlp5.{name}" for name in ("routed_input", "router_logits", "routed_output", "shared_output")
 )
+MOE28_OPERATOR_SITES = (
+    "mlp28.routed_output", "mlp28.shared_gate_up", "mlp28.shared_down_input",
+    "mlp28.shared_down", "mlp28.shared_gate",
+)
 MOE28_TRACE_SITES = (
     "mlp28.input", "mlp28.router_logits", "mlp28.shared_output",
     "mlp28.experts_input", "mlp28.experts_output",
@@ -501,6 +505,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += ("gdn28.effective_out_causal",)
         if (root / "first-decode-panel-gdn21-recurrence.json").is_file():
             sites += MOE28_TRACE_SITES
+        if (root / "first-decode-panel-moe28-operators.json").is_file():
+            sites += MOE28_OPERATOR_SITES
         if (root / "later-projections-causal-baseline.json").is_file():
             sites += ("qsa27.effective_qkv_causal", "qsa27.effective_out_causal", "gdn21.effective_qkvz_causal")
         if (root / "successor-projections-causal-baseline.json").is_file():
@@ -1067,10 +1073,14 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
 
 
 
-def capture_panel_shared5_projection(inputs, weight, output):
+def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="gate-up"):
     """Capture the exact shared gate-up descriptor at the remaining Block 5 focal row."""
     root = _qsa7_panel_root
-    if root is None or not (root / "first-decode-panel-shared5-gdn20.json").is_file():
+    position, marker = {
+        5: (52, "first-decode-panel-shared5-gdn20.json"),
+        28: (50, "first-decode-panel-moe28-operators.json"),
+    }[layer]
+    if root is None or not (root / marker).is_file():
         return
     width, indices, _, _, scope, _ = _decode_panel
     if scope is None or scope[2] != 49:
@@ -1082,17 +1092,19 @@ def capture_panel_shared5_projection(inputs, weight, output):
     import torch
     import torch.distributed as dist
 
+    in_width, out_width = {"gate-up": (2048, 512), "down": (256, 2048)}[kind]
     if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
-            or inputs.shape != (width, 2048) or output.shape != (width, 512)
-            or weight.shape != (512, 2048)
+            or inputs.shape != (width, in_width) or output.shape != (width, out_width)
+            or weight.shape != (out_width, in_width)
             or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, output))):
-        raise DiagnosticError("Block 5 shared gate-up capture changed the exact descriptor")
+        raise DiagnosticError("Shared expert projection capture changed its exact descriptor")
     rank = dist.get_rank()
-    index = indices[3]
-    frame = dict(rank=rank, position=52, rows=width, index=index,
+    index = indices[position - 49]
+    frame = dict(rank=rank, position=position, rows=width, index=index,
                  input=inputs[index].detach().cpu().contiguous(), output=output[index].detach().cpu().contiguous(),
                  weight_sha256=hashlib.sha256(weight.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest())
-    path = root / f"first-decode-panel-shared5-projection-position-52-rank-{rank}.pt"
+    stem = "shared5-projection" if layer == 5 else f"shared{layer}-{kind}-projection"
+    path = root / f"first-decode-panel-{stem}-position-{position}-rank-{rank}.pt"
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "wb") as stream:
         torch.save(frame, stream)
