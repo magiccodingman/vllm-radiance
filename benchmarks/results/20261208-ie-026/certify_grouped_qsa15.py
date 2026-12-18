@@ -644,7 +644,7 @@ if __name__ == "__main__":
         parser.add_argument(arg, type=Path)
     parser.add_argument("--out", action="store_true")
     fixture = parser.add_mutually_exclusive_group()
-    for layer in (31, 35):
+    for layer in (31, 35, 39):
         fixture.add_argument(f"--qsa{layer}-window", dest="qsa_window", action="store_const", const=layer)
     fixture.add_argument("--qsa31-output-after-packed", action="store_true")
     fixture.add_argument("--qsa7-window", action="store_true")
@@ -678,9 +678,11 @@ if __name__ == "__main__":
         result = certify_post_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir,
                                      qsa31_after=True)
     elif args.qsa_window:
+        boundary = ("different_block39_operator_boundaries" if args.qsa_window == 39
+                    else f"different_qsa{args.qsa_window}_operator_boundaries")
         if (trace["run"] != args.run.name or not trace["restored_stream"]["done"]
                 or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16
-                or f"different_qsa{args.qsa_window}_operator_boundaries" not in trace["score_window"]["50"]):
+                or boundary not in trace["score_window"]["50"]):
             raise ValueError("QSA checkpoint replay requires the graded passive trace")
         result = dict(
             run=args.run.name, position=50,
