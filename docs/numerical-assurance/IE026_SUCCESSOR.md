@@ -6026,3 +6026,34 @@ both geometries, with the runtime weight fingerprints bound to the
 checkpoint shards.
 
 [Final mixer and local vocabulary head receipt](../../benchmarks/results/20261208-ie-026/a12-first-decode-head.json)
+
+### Exact scores and seeded sampling are separate gates
+
+The pinned GPU worker's ordinary sampled path uses Gumbel noise keyed
+by request seed, logical position and token index. Standard
+speculative verification instead tests an acceptance draw against the
+proposal's target probability and resamples a residual distribution
+after rejection. With a one-hot draft, the rejected token is removed
+from that residual. The equal seed is reproducible within each path.
+It does not specify a shared draw across the ordinary and speculative
+algorithms, even if their target logits are equal.
+
+The installed sources read from the ai-deploy image for this probe were:
+
+| Pinned worker file under `vllm/v1/worker/gpu/` | SHA-256 |
+| --- | --- |
+| `sample/sampler.py` | `c50478df49c67ce4fd761ed9fa2b5285757daa1c4696991d8d12ba2073a7858a` |
+| `sample/gumbel.py` | `820184641a0e4ea48bd837d66724a85f1f6fc2edc3bc1354577e2d635c0a68f1` |
+| `spec_decode/rejection_sampler.py` | `65a0596c5f4d84730e01f7218f67fdcf0618ff1fcd380be66ab5653123d61cb4` |
+| `spec_decode/rejection_sampler_utils.py` | `bf1f3bdc9c9b9d6ff76b9fd5dd8127d54ad6a82e4ecfb10ba963b5dddb9f7b78` |
+
+This source check explains why a cross-mode seeded token hash alone
+cannot distinguish changed logits from changed sampling coupling.
+It does not attribute the observed natural token differences to a
+specific acceptance or rejection draw. Preserve native greedy and
+within-mode exactness requirements and the strict matched-history
+pre-sampling logit gate. Demonstrate sampled correctness by comparing
+conditional distributions and verifying proposal, acceptance and
+resampling behavior independently.
+
+[Exact-head probability measurement](../../benchmarks/results/20261208-ie-026/a12-first-decode-head-reference.json)
