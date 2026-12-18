@@ -2881,3 +2881,21 @@ projection makes fixed-four-row a poor candidate at higher concurrency.
 
 - [Operator screen and exact implementation revision](../../benchmarks/results/20261208-ie-026/a12-first-decode-head-geometry.json)
 - [Checkpoint arithmetic and distribution measurements](../../benchmarks/results/20261208-ie-026/a12-first-decode-head-reference.json)
+
+Warming all exact vocabulary tiles together reproduced the independent
+position-58 and held-out position-56 vectors in eager execution and
+in graph replay after replacing and restoring the focal inputs. The
+screen held one shape at a time on each rank. For M1, M2 and M4,
+declared scratch and output took approximately 732–737 MiB per GPU.
+Observed warmed eager intervals including all tile output copies were
+2.41–2.72 ms and graph intervals were 2.30–2.36 ms. Setup took
+2.4–6.1 ms. Unlike the previous tile-sum result, the warmed intervals
+cover the full rank-local vocabulary output. They exclude startup
+weight authentication, TP gather and the rest of target inference.
+Retaining all three shape-specific plans would require about 2.15 GiB
+per GPU before graph or model overhead. Test one fixed M4 plan for
+smaller admitted shapes to share that residency. Treat this as an
+isolated exact candidate, with no throughput, capacity or serving
+qualification inferred from the operator measurements.
+
+[Prepared exact head and graph relocation receipt](../../benchmarks/results/20261208-ie-026/a12-first-decode-head-prepared.json)
