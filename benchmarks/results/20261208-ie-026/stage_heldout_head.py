@@ -4936,6 +4936,12 @@ elif sys.argv[3:4] == ["--trace-grouped-window-qsa23-gdn6-operands"] and len(sys
             if self.bias is None:
                 capture_panel_frontier_output(23, input_parallel, self.weight, output_parallel, position=50)
 """)
+    anchor = "            capture_panel_gdn_projection(self, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz)\n"
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """            if self.prefix.endswith(".layers.6.linear_attn"):
+                from qwen_r9700_lab.qwen4_forced_worker import observe_decode_panel
+
+                observe_decode_panel("gdn6.qkvz_raw", projected_states_qkvz)
+""")
 elif sys.argv[3:4] == ["--apply-grouped-window-gdn17-output"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

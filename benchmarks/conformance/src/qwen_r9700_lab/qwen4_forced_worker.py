@@ -1134,8 +1134,6 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
             or weight.shape != (6144, 2048)
             or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, packed))):
         raise DiagnosticError("GDN packed projection capture lost its first-wave descriptor")
-    if name == 6:
-        observe_decode_panel("gdn6.qkvz_raw", packed)
     rank = dist.get_rank()
     rows = list(indices)
     frame = dict(
