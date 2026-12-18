@@ -166,3 +166,12 @@ A passive paired capture must establish the real mixed operand
 before a separate mixed reference can be certified.
 
 [Two-request solo-reference rejection](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-solo-reference-rejection.json)
+
+A passive trial with separately submitted requests captured the focal rows in
+an eight-row native wave starting at offset four on both ranks. The surrounding
+unmodified stock arms produced different raw logits despite matching per-owner
+verification widths. This invalidates the trial as an operand-reference
+source. The next control submits the two prompts together and compares measured
+physical row placement across all stock and passive arms.
+
+[Passive threaded control receipt](../../benchmarks/results/20261208-ie-026/a12-threaded-peer-passive-rejection.json)

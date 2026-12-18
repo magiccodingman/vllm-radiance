@@ -1,0 +1,22 @@
+{
+  "run": "ie026-a12-head-peer-capture.zDOfZHMA",
+  "status": "rejected_unstable_stock_brackets",
+  "capture": "Passive, separate HTTP requests, held-out transaction focal and C# peer.",
+  "witness": {
+    "focal_positions": [49, 50, 51, 52],
+    "physical_wave_rows": 8,
+    "focal_row_start": 4,
+    "verified_on_both_ranks": true
+  },
+  "stock_before_vs_stock_after": {
+    "focal_unequal_rows": 16,
+    "peer_unequal_positions": [57]
+  },
+  "passive_vs_stock_before": {
+    "focal_unequal_positions": [48],
+    "peer_unequal_rows": 16
+  },
+  "runtime_arithmetic_changed": false,
+  "mixed_reference_certified": false,
+  "restored_stream": {"done": true, "chunks": 4, "content_chunks": 2, "finish_events": 1}
+}
