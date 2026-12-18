@@ -5959,3 +5959,24 @@ long-context cache restoration, and sampled distribution parity.
 The matched-history stock mode comparison separately tests whether
 raw target scores differ before sampling when its input tokens are held
 fixed.
+
+### Matched native target scores across decoding modes
+
+On one authenticated C# completion, target-only, DFlash2 and native
+MTP consumed the same forced token history for 16 output positions.
+The worker hashed the full post-reduction logits before applying the
+sampler mask. All three agreed at position 57, when each scheduled one
+row. DFlash2 and MTP remained bit-identical through positions 58–72.
+Each used four-row verification at those positions and differed from
+one-row target-only on all 15.
+
+The divergence survives fixed token history and a change of drafter
+at matched verification width. The experiment does not distinguish
+geometry-dependent target arithmetic from state or cache differences
+shared by both verification paths. It also does not measure the
+magnitude of score changes or qualify the sampled distribution.
+The next isolating comparison is within a single speculative mode
+with changed verification width, followed by a first-boundary trace
+with identical token, rank, and state lineage.
+
+[Forced-history mode receipt](../../benchmarks/results/20261208-ie-026/a12-forced-stock-mode-capture.json)
