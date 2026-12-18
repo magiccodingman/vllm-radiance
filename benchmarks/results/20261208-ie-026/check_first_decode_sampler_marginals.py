@@ -56,8 +56,11 @@ def screen(device):
 
         tokens, counts = speculative()
         repeated, repeated_counts = speculative()
-        if not torch.equal(tokens, repeated) or not torch.equal(counts, repeated_counts):
-            raise ValueError("Speculative sampling did not repeat with frozen seeds and positions")
+        if not torch.equal(counts, repeated_counts):
+            raise ValueError("Speculative acceptance counts did not repeat")
+        committed = torch.arange(tokens.shape[1], device=device)[None, :] < counts[:, None]
+        if not torch.equal(tokens[committed], repeated[committed]):
+            raise ValueError("Speculative committed tokens did not repeat with frozen seeds and positions")
         first = tokens[:, 0]
         if not bool((((counts == 2) & (first == proposal)) | ((counts == 1) & (first != proposal))).all()):
             raise ValueError("One-hot rejection did not respect the accept/residual partition")
