@@ -368,6 +368,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
             additional += BLOCK20_21_CARRY_SITES
             if (root / "first-decode-gdn20-21-operands").is_file():
                 additional += BLOCK20_21_RAW_SITES
+                if (root / "first-decode-gdn21-qkvz-causal").is_file():
+                    additional += ("gdn21.qkvz_canonical",)
     projection = {} if capture_kind else None
     _first_decode = (index, physical_rows, frames, weights, block3, projection,
                      root if causal else None, additional)
@@ -674,10 +676,11 @@ def intervene_first_decode_hc10(inputs, weight, stock):
 
 
 def intervene_first_decode_output(inputs, weight, stock, *, layer=15):
-    site, family = {
-        15: ("qsa15.out_effective", "qsa15"),
-        16: ("gdn16.out_canonical", "gdn16"),
-        19: ("qsa19.out_effective", "qsa19"),
+    site, projection, width = {
+        15: ("qsa15.out_effective", "qsa15-out", 2048),
+        16: ("gdn16.out_canonical", "gdn16-out", 2048),
+        19: ("qsa19.out_effective", "qsa19-out", 2048),
+        21: ("gdn21.qkvz_canonical", "gdn21-qkvz", 6144),
     }[layer]
     if _first_decode is None or site not in _first_decode[7]:
         return stock
@@ -692,15 +695,15 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15):
     rank = dist.get_rank()
     placement = {4: "solo", 8: "grouped"}.get(total)
     if (placement is None or rank not in (0, 1) or index != 0
-            or inputs.shape != (total, 2048) or stock.shape != (total, 2048)
-            or weight.shape != (2048, 2048)
+            or inputs.shape != (total, 2048) or stock.shape != (total, width)
+            or weight.shape != (width, 2048)
             or any(t.dtype != torch.bfloat16 or t.device != inputs.device for t in (inputs, weight, stock))):
         raise DiagnosticError("Output projection intervention lost its sealed geometry")
 
     def digest(tensor):
         return hashlib.sha256(tensor.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
 
-    certificate = json.loads((root / f"{family}-out-causal-certificate.json").read_text())
+    certificate = json.loads((root / f"{projection}-causal-certificate.json").read_text())
     cell = certificate["ranks"][str(rank)]
     plan = cell["stock_vs_reference_indices"]
     if layer == 15:
@@ -709,8 +712,12 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15):
         expected_stock = {"solo": [1687], "grouped": [762, 1291, 1687]} if rank == 0 else {
             "solo": [], "grouped": [],
         }
-    else:
+    elif layer == 19:
         expected_stock = {"solo": [469], "grouped": [469, 793]} if rank == 1 else {
+            "solo": [], "grouped": [],
+        }
+    else:
+        expected_stock = {"solo": [1226], "grouped": [18, 1048, 1226, 2252, 3617, 5952]} if rank == 0 else {
             "solo": [], "grouped": [],
         }
     if (certificate["position"] != 49 or plan != expected_stock
@@ -722,8 +729,8 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15):
     selected = sorted(set(plan[placement]) - set(shared))
     effective = stock
     if cell["stock_different_words"]:
-        raw = (root / f"{family}-out-rank-{rank}.bf16").read_bytes()
-        if len(raw) != 4096 or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"]:
+        raw = (root / f"{projection}-rank-{rank}.bf16").read_bytes()
+        if len(raw) != width * 2 or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"]:
             raise DiagnosticError("Output projection reference failed authentication")
         canonical = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).to(stock.device)
         changed, = torch.nonzero(stock[index].view(torch.int16) != canonical.view(torch.int16), as_tuple=True)
@@ -742,10 +749,10 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15):
 
     receipt = dict(position=49, rank=rank, rows=total, index=index, applied=selected,
                    effective_sha256=digest(effective[index]), peer_rows_exact=True)
-    if layer in (16, 19):
+    if layer in (16, 19, 21):
         receipt["retained"] = shared
-    write_private(root / f"{family}-out-causal-{placement}-rank-{rank}.json", receipt)
-    if layer == 19:
+    write_private(root / f"{projection}-causal-{placement}-rank-{rank}.json", receipt)
+    if layer in (19, 21):
         observe_first_decode(site, effective)
     return effective
 

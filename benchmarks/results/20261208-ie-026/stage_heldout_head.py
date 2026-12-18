@@ -4911,6 +4911,36 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-first-decode-gdn21"] and len(sys.argv) == 7:
+    worker, certificate_file, payload = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    anchor = ('            if self.prefix.endswith(".layers.21.linear_attn"):\n'
+              '                from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands\n'
+              '\n                capture_gdn_operands(21,')
+    edit("target/qwen_gdn_linear_attn.py", anchor, """            if self.prefix.endswith(".layers.21.linear_attn"):
+                from qwen_r9700_lab.qwen4_forced_worker import intervene_first_decode_output
+
+                projected_states_qkvz = intervene_first_decode_output(
+                    hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, layer=21,
+                )
+""" + anchor)
+    evidence = new / "observer/forced-mode"
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    report = json.loads(certificate_file.read_text())
+    reference = payload.read_bytes()
+    if (report["run"] != old.name or report["position"] != 49 or len(reference) != 12288
+            or hashlib.sha256(reference).hexdigest() != report["ranks"]["0"]["reference_sha256"]):
+        raise ValueError("Block 21 reference failed staging authentication")
+    for name, content in (
+        ("gdn21-qkvz-causal-certificate.json", certificate_file.read_bytes()),
+        ("gdn21-qkvz-rank-0.bf16", reference),
+        ("first-decode-gdn21-qkvz-causal", b""),
+    ):
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(content)
+        records.append(item)
 elif sys.argv[3:4] == ["--capture-first-decode-gdn20-21"] and len(sys.argv) == 5:
     shutil.copyfile(Path(sys.argv[4]), new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
     for layer in (20, 21):

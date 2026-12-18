@@ -12,7 +12,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
 )
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -92,7 +92,14 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     capture20_21 = (root / "first-decode-gdn20-21-operands").is_file()
     if capture20_21 != (capture_frontier is not None) or (capture20_21 and not carry20_21):
         raise ValueError("Projection capture requires the verified carry trace")
+    applying_gdn21 = (root / "first-decode-gdn21-qkvz-causal").is_file()
+    if applying_gdn21 != (gdn21_certificate is not None and gdn21_baseline is not None) or (
+            applying_gdn21 and not capture20_21):
+        raise ValueError("Block 21 intervention requires frozen operands and their certificate")
+    gdn21_receipts = {"solo": {}, "grouped": {}}
     carry_sites = BLOCK20_21_CARRY_SITES + (BLOCK20_21_RAW_SITES if capture20_21 else ())
+    if applying_gdn21:
+        carry_sites += ("gdn21.qkvz_canonical",)
     qsa19_receipts = {"solo": {}, "grouped": {}}
     traces = {}
     gdn16_receipts = {}
@@ -282,6 +289,24 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or any(boundaries[site] != prior[site] for site in upstream)):
                     raise ValueError("Block 19 intervention escaped the frozen projection")
                 qsa19_receipts[placement][key] = receipt
+            if applying_gdn21:
+                receipt = read(root / f"gdn21-qkvz-causal-{placement}-rank-{rank}.json")
+                cell = gdn21_certificate["ranks"][key]
+                prior = gdn21_baseline["carry20_21_boundaries"][placement][key]
+                upstream = ("layer21.input", "layer21.attention_input", *BLOCK20_21_RAW_SITES,
+                            "carry.20.residual", "carry.20.injection")
+                if (gdn21_certificate["position"] != position
+                        or (receipt["position"], receipt["rank"], receipt["rows"], receipt["index"])
+                        != (position, rank, rows, 0)
+                        or receipt["applied"] != ([18, 1048, 2252, 3617, 5952]
+                                                   if placement == "grouped" and rank == 0 else [])
+                        or receipt["retained"] != ([1226] if rank == 0 else [])
+                        or not receipt["peer_rows_exact"]
+                        or receipt["effective_sha256"] != cell["stock_output_sha256"]["solo"]
+                        or receipt["effective_sha256"] != boundaries["gdn21.qkvz_canonical"]["sha256"]
+                        or any(boundaries[site] != prior[site] for site in upstream)):
+                    raise ValueError("Block 21 correction escaped the certified operands")
+                gdn21_receipts[placement][key] = receipt
             traces[placement][key] = boundaries
     unequal = {
         rank: [site for site in sites if site in traces["solo"][rank] and site in traces["grouped"][rank]
@@ -412,7 +437,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        or cells["qsa19.out_reduced"] != cells["qsa19.projection-output"]
                        for placement, ranks in traces.items() for rank, cells in ranks.items())):
             raise ValueError("Block 19 observer changed the preceding causal control")
-    if block22:
+    if block22 and not applying_gdn21:
         if (block22_frontier["focal_logit_sha256"] != focal_hashes
                 or block22_frontier["qsa19_receipts"] != qsa19_receipts
                 or any([site for site in values if site not in (*BLOCK22_DECODE_SITES, *carry_sites)]
@@ -422,19 +447,26 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                            block22_frontier["block19_boundaries"][placement][rank].items())
                        for placement, ranks in traces.items() for rank, cells in ranks.items())):
             raise ValueError("Block 22 observer changed the frozen causal controls")
-    if carry20_21 and (
+    if carry20_21 and not applying_gdn21 and (
             carry20_21_frontier["focal_logit_sha256"] != focal_hashes
             or any(any(cells[site] != frozen for site, frozen in
                        carry20_21_frontier["block22_boundaries"][placement][rank].items())
                    for placement, ranks in traces.items() for rank, cells in ranks.items())):
         raise ValueError("Carry observer changed the verified Block 22 frontier")
-    if capture20_21 and (
+    if capture20_21 and not applying_gdn21 and (
             capture_frontier["focal_logit_sha256"] != focal_hashes
             or any({site: cells[site] for site in BLOCK20_21_CARRY_SITES}
                    != capture_frontier["carry20_21_boundaries"][placement][rank]
                    for placement, ranks in traces.items() for rank, cells in ranks.items())):
         raise ValueError("Projection capture changed the verified carry trace")
+    if applying_gdn21 and (
+            gdn21_baseline["focal_logit_sha256"]["solo"] != focal_hashes["solo"]
+            or any(any(cells[site] != frozen for site, frozen in
+                       gdn21_baseline["carry20_21_boundaries"]["solo"][rank].items())
+                   for rank, cells in traces["solo"].items())):
+        raise ValueError("Block 21 correction changed frozen solo control")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
+                gdn21_receipts=gdn21_receipts if applying_gdn21 else None,
                 carry20_21_boundaries={
                     placement: {rank: {site: cells[site] for site in carry_sites}
                                 for rank, cells in ranks.items()}
@@ -526,6 +558,8 @@ if __name__ == "__main__":
     parser.add_argument("--block22-frontier", type=Path)
     parser.add_argument("--carry20-21-frontier", type=Path)
     parser.add_argument("--capture-frontier", type=Path)
+    parser.add_argument("--gdn21-certificate", type=Path)
+    parser.add_argument("--gdn21-baseline", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
@@ -547,5 +581,7 @@ if __name__ == "__main__":
                             qsa19_baseline=read(args.qsa19_baseline) if args.qsa19_baseline else None,
                             block22_frontier=read(args.block22_frontier) if args.block22_frontier else None,
                             carry20_21_frontier=read(args.carry20_21_frontier) if args.carry20_21_frontier else None,
-                            capture_frontier=read(args.capture_frontier) if args.capture_frontier else None),
+                            capture_frontier=read(args.capture_frontier) if args.capture_frontier else None,
+                            gdn21_certificate=read(args.gdn21_certificate) if args.gdn21_certificate else None,
+                            gdn21_baseline=read(args.gdn21_baseline) if args.gdn21_baseline else None),
                      indent=2))
