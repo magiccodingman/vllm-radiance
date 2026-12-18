@@ -125,3 +125,14 @@ history and the eager widths examined.
 It does not establish unrestricted serving or exact stock compatibility.
 
 [Live prepared-head parity and lifecycle receipt](../../benchmarks/results/20261208-ie-026/a12-live-prepared-head-mtp.json)
+
+On the corrected live trial, zero-draft MTP, width-three MTP and
+width-three DFlash2 matched every full pre-sampling logit row across
+16 committed positions. The two speculative arms reused one plan
+per rank over the committed window. Both matched the independent
+position-58 reference and restored streaming. This extends the
+causal head correction to native DFlash2 on the original forced
+history. Exactness on another prompt and unrestricted concurrent
+serving remain open.
+
+[Corrected three-mode live receipt](../../benchmarks/results/20261208-ie-026/a12-live-prepared-head-three-mode.json)
