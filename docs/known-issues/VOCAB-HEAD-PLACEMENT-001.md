@@ -413,3 +413,20 @@ focal raw-logit rows still differed. Restored streaming and lease release
 passed.
 
 [Block 15 local output intervention](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block15-causal.json)
+
+The Block 17 trace reproduced all four interventions and the exact frozen
+focal and peer score records. At position 49, the Block 16 measured
+block output and injection agree, while the carried residual already
+differs on both ranks. Block 17 therefore reaches its packed GDN
+projection and its post-recurrent output projection with unequal inputs.
+The capture authenticated both loaded checkpoint shards for each
+operation. The arithmetic comparison was gated on identical operands
+and did not attribute a new local projection error. This makes the
+Block 16 residual producer the next discriminator. The earlier Block 17
+same-input reader case remains useful as a method but does not explain
+this placement. The endpoint passed restored streaming and the lease
+was free.
+
+- [Block 17 carry and operation trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block17-trace.json)
+- [Packed QKVZ operand comparison](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block17-qkvz-certificate.json)
+- [Post-recurrent output operand comparison](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block17-out-certificate.json)
