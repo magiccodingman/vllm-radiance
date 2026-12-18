@@ -186,3 +186,35 @@ Each arm ran in one process launch, fused first. The earlier ordered
 arm reached only 105.83 C1. Launch variability remains a confound,
 and the fused candidate has no demonstrated speed benefit. GPU metrics
 include the entire wave window sampled roughly every 250 ms.
+
+### Reproduce the experimental reference configuration
+
+[IE-027 override](../../upstream/vllm-qwen4-engram/compose.ie027.yml)
+pins the measured local image. This is a guarded research profile,
+not a production default. Set QWEN4_IMAGE to the override digest for
+base interpolation. Point QWEN4_MODEL_DIR at the verified stock AMD
+Quark MXFP4 checkpoint (3a6923b99623cdad0d42ad68935a7fbc7d85cce5)
+and QWEN4_DFLASH2_DRAFT_DIR at the RadixArk draft
+(cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7). Set QWEN4_RENDER0 and
+QWEN4_RENDER1 from the live PCI mappings for 03:00.0 and 06:00.0,
+QWEN4_SECCOMP_PROFILE to the scoped io_uring profile, and
+QWEN4_ENGRAM_CONFIG to the JSON from the override for base interpolation.
+
+```bash
+docker compose --env-file "$VERIFIED_ENV" -p ie027-review \
+  -f docker-compose.qwen4.example.yml \
+  -f docker-compose.qwen4.dflash2.example.yml \
+  -f upstream/vllm-qwen4-engram/compose.ie027.yml config --quiet
+```
+
+Rendering on ai-deploy matched the measured reference service command,
+environment, image, limits, device mapping, security profile and mount
+sources, destinations and access modes. The example uses project-local
+network and container naming and prevents creation of a missing draft
+directory. The measured run reused an external experiment network.
+
+The reference and fused launch each passed 40/40 client-tool checks
+but failed the unchanged sampled gate at 28/30, identical results SHA-256
+`fbeee47b8ad9000974815353c6da24c4e6e4fd4a37337e6232dc15ce5fb9a11f`.
+Attempt 3 selected assert. Attempt 26 clicked e12 but emitted reason
+instead of reasoning. Parameter strictness is a separate experiment.
