@@ -10,7 +10,11 @@ from .forced_history import ForcedHistory, force_sampler_logits, forced_draft_ro
 
 
 def diagnostic_request_key(request: str):
-    # OpenAI completions append a prompt index and the engine adds an ID suffix.
+    # Explicit paired requests bind two prompt indices under their own namespace.
+    pair = re.fullmatch(r"cmpl-ie004-(pair-[a-f0-9]{16}-[01])-[a-f0-9]{8}", request)
+    if pair:
+        return pair[1]
+    # Single histories accept only the engine's index zero and request suffix.
     match = re.fullmatch(r"cmpl-ie004-([a-f0-9]{16})-0-[a-f0-9]{8}", request)
     if match:
         return match[1]
@@ -137,6 +141,7 @@ def capture_raw_logits(logits, rows, histories, destination):
                     "request": request, "history_sha256": histories[request].sha256,
                     "position": rows.positions[row], "consumed": rows.consumed[row],
                     "native_rows_for_request": end - start,
+                    "native_batch_rows": len(rows.positions), "native_row_index": row,
                     "dtype": str(value.dtype), "sha256": hashlib.sha256(raw).hexdigest(),
                 }), file=stream)
 

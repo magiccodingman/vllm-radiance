@@ -30,7 +30,8 @@ def assess(run, solo):
     if len(positions) != 16:
         raise ValueError("Incomplete prepared focal history")
     for a, b in zip(official["rows"], stock["rows"], strict=True):
-        if any(a[key] != b[key] for key in ("position", "native_rows_for_request", "dtype")):
+        fields = ("position", "native_rows_for_request", "native_batch_rows", "native_row_index", "dtype")
+        if any(a.get(key) != b.get(key) for key in fields):
             raise ValueError("Prepared focal sampler row geometry changed")
 
     mixed = {}

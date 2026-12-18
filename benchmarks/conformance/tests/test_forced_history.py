@@ -227,3 +227,16 @@ def test_prepared_head_selects_only_the_sealed_focal_span(tmp_path, monkeypatch)
     with pytest.raises(DiagnosticError, match="sealed history"):
         with prepared.prepared_head_scope(None, plan, tmp_path, tmp_path):
             pytest.fail("unsealed peer entered focal prepared scope")
+
+
+def test_explicit_pair_keeps_two_prompt_indices_in_separate_sealed_plans():
+    from qwen_r9700_lab.qwen4_forced_worker import diagnostic_request_key
+
+    for index in (0, 1):
+        assert diagnostic_request_key(f"cmpl-ie004-pair-0c19a607b1f247a2-{index}-deadbeef") == (
+            f"pair-0c19a607b1f247a2-{index}"
+        )
+    with pytest.raises(DiagnosticError):
+        diagnostic_request_key("cmpl-ie004-pair-0c19a607b1f247a2-2-deadbeef")
+    with pytest.raises(DiagnosticError):
+        diagnostic_request_key("cmpl-ie004-0c19a607b1f247a2-1-deadbeef")

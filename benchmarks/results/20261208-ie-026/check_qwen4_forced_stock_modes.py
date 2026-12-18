@@ -1,13 +1,11 @@
 """Compare native raw logits over a shared sealed token trajectory."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import json
 import re
 import subprocess
 import time
 from pathlib import Path
-from threading import Barrier
 from urllib.request import urlopen
 
 from check_qwen4_packaged_natural import BASE, MODEL, TASKS, request
@@ -16,7 +14,7 @@ from qwen_r9700_lab.forced_history import ForcedHistory
 from qwen_r9700_lab.qwen4_forced_worker import diagnostic_request_key, native_logit_observations
 
 REQUEST_ID = "ie004-5f83058d17d141d1"
-PEER_ID = "ie004-0c19a607b1f247a2"
+PAIR_ID = "ie004-pair-0c19a607b1f247a2"
 LENGTH = 16
 
 
@@ -59,27 +57,31 @@ def install_worker_plan(source, evidence, request_id):
                     "--", str(source), str(worker_plan)], check=True)
 
 
-def capture_peer_bracket(mode, history, peer_plan, evidence, *, capture_mixed=False):
+def capture_peer_bracket(mode, history, focal_plan, peer_plan, evidence, *, capture_mixed=False):
     stored = private_json(peer_plan)
     authenticate(stored)
     peer = ForcedHistory(tuple(stored["prefix"]), tuple(stored["suffix"]))
     if peer.sha256 == history.sha256:
         raise ValueError("Paired prepared head requires a disjoint peer history")
-    install_worker_plan(peer_plan, evidence, PEER_ID)
-    plans = {REQUEST_ID: history, PEER_ID: peer}
+    focal_id, peer_id = (f"{PAIR_ID}-{i}" for i in (0, 1))
+    install_worker_plan(focal_plan, evidence, focal_id)
+    install_worker_plan(peer_plan, evidence, peer_id)
+    plans = {focal_id: history, peer_id: peer}
     raw = evidence / "raw-logits.jsonl"
 
     def pair():
-        barrier = Barrier(2, timeout=5)
-
-        def launch(item):
-            request_id, plan = item
-            barrier.wait()
-            if complete(list(plan.prefix), request_id=request_id) != list(plan.suffix[:LENGTH]):
+        payload = dict(model=MODEL, prompt=[list(plan.prefix) for plan in plans.values()],
+                       temperature=0, max_tokens=LENGTH, ignore_eos=True,
+                       return_token_ids=True, request_id=PAIR_ID)
+        with request("/v1/completions", payload) as reply:
+            options = json.load(reply)["choices"]
+        choices = {choice["index"]: choice for choice in options}
+        if len(options) != 2 or set(choices) != {0, 1}:
+            raise ValueError("Paired completion did not return both prompt indices")
+        for index, plan in enumerate(plans.values()):
+            choice = choices[index]
+            if choice["token_ids"] != list(plan.suffix[:LENGTH]) or choice["finish_reason"] != "length":
                 raise ValueError("Paired verifier changed the committed token history")
-
-        with ThreadPoolExecutor(max_workers=2) as executor:
-            list(executor.map(launch, plans.items()))
         await_drained_scores(raw)
         events = {key: [] for key in plans}
         for line in raw.read_text().splitlines():
@@ -111,12 +113,12 @@ def capture_peer_bracket(mode, history, peer_plan, evidence, *, capture_mixed=Fa
     raw.rename(evidence / "raw-stock-after.jsonl")
     if before != after:
         raise ValueError("Paired stock phase did not reproduce both owners and geometries")
-    if candidate[PEER_ID] != before[PEER_ID]:
+    if candidate[peer_id] != before[peer_id]:
         raise ValueError("Prepared focal intervention changed the live peer scores or geometry")
     if capture_mixed and candidate != before:
         raise ValueError("The passive mixed operand capture changed the stock scores")
     write_private(evidence / "peer-bracket.json", dict(before=before, prepared=candidate, after=after))
-    return candidate[REQUEST_ID]
+    return candidate[focal_id]
 
 
 def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, capture_operands=False,
@@ -151,7 +153,7 @@ def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, c
         (evidence / "score-window-enabled").touch(exist_ok=False)
 
     if peer_plan is not None:
-        return capture_peer_bracket(mode, history, peer_plan, evidence, capture_mixed=capture_mixed)
+        return capture_peer_bracket(mode, history, plan_path, peer_plan, evidence, capture_mixed=capture_mixed)
 
     def capture():
         started = time.perf_counter()
@@ -208,9 +210,11 @@ def assess_records(mode, history, records, request_id):
         raise ValueError("Width-one MTP did not execute exactly two verification rows")
     observations = native_logit_observations(records, history, LENGTH)
     by_position = {row["position"]: row for row in records}
+    fields = ("position", "native_rows_for_request", "dtype", "sha256")
+    if request_id.startswith("ie004-pair-"):
+        fields += ("native_batch_rows", "native_row_index")
     return dict(mode=mode, history_sha256=history.sha256, committed=LENGTH,
-                rows=[{key: by_position[row.position][key] for key in
-                       ("position", "native_rows_for_request", "dtype", "sha256")} for row in observations])
+                rows=[{key: by_position[row.position][key] for key in fields} for row in observations])
 
 
 if __name__ == "__main__":
