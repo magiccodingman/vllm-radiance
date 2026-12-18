@@ -154,3 +154,15 @@ transfer remain separate gates.
 
 - [Independent held-out reference](../../benchmarks/results/20261208-ie-026/a12-heldout-transaction-head-reference.json)
 - [Resident stock–prepared–stock receipt](../../benchmarks/results/20261208-ie-026/a12-heldout-transaction-head-live.json)
+
+When the held-out prompt ran beside a separately sealed C# peer, the
+prepared-head guard rejected the independently certified solo input
+at position 49 on both TP ranks. The candidate did not substitute
+that row, and streaming was restored. The result establishes that
+the solo input reference cannot be carried into this two-request
+execution. The rejection alone does not establish the exact wave
+geometry or locate the upstream operation that changed the input.
+A passive paired capture must establish the real mixed operand
+before a separate mixed reference can be certified.
+
+[Two-request solo-reference rejection](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-solo-reference-rejection.json)
