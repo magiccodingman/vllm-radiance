@@ -4549,7 +4549,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
     runner = '  timeout -k 10 720 python3 "$r/gate/run_resident_panels.py" "$r" --stock-holdout'
     if sys.argv[3] == "--forced-stock-mode-bracket":
         package, shared = map(Path, sys.argv[6:8])
-        trace_pair = len(sys.argv) == 10 and sys.argv[8] in ("--trace-pair", "--trace-pair-block3")
+        trace_pair = len(sys.argv) == 10 and sys.argv[8] in ("--trace-pair", "--trace-pair-block3", "--capture-pair-qkv")
         head_trace = trace_pair or sys.argv[8:] in (
             ["--trace-first-decode-head"], ["--trace-first-decode-operands"],
         )
@@ -4598,13 +4598,20 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
             anchor = "            if captures_decoder_exit(layer_idx):\n"
             edit(model, anchor, """            observe_first_decode(f"exit.{layer_idx:02d}", block_output)
 """ + anchor)
-        if trace_pair and sys.argv[8] == "--trace-pair-block3":
+        if trace_pair and sys.argv[8] != "--trace-pair":
             observer = "gate/radiance_grouped_observer.py"
             anchor = '    """Fingerprint focal target decoder rows after the measured waves."""\n'
             edit(observer, anchor, anchor + """    if site.startswith(("layer3.", "qsa.")):
         from qwen_r9700_lab.qwen4_forced_worker import observe_first_decode_block3
 
         observe_first_decode_block3(site, tensor)
+""")
+        if trace_pair and sys.argv[8] == "--capture-pair-qkv":
+            anchor = "def capture_successor_qsa3(inputs, weight, output, *, kind):\n"
+            edit(observer, anchor, anchor + """    if kind == "qkv":
+        from qwen_r9700_lab.qwen4_forced_worker import capture_first_decode_qkv
+
+        capture_first_decode_qkv(inputs, weight, output)
 """)
         if head_trace:
             anchor = "        if captures_final_mixer_boundary():\n            observe_target_layer(\"final.multistream\", multi_hidden)"

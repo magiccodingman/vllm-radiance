@@ -108,8 +108,9 @@ def capture_peer_bracket(mode, history, focal_plan, peer_plan, evidence, *, capt
             solo = assess_capture(mode, history, evidence)
             raw.rename(evidence / "raw-solo.jsonl")
             # Worker-owned receipts are atomically renamed by the directory owner.
-            for file in evidence.glob("first-decode*-rank-*.json"):
-                file.rename(file.with_name("solo-" + file.name))
+            for pattern in ("first-decode*-rank-*.json", "first-decode-qkv-rank-*.pt"):
+                for file in evidence.glob(pattern):
+                    file.rename(file.with_name("solo-" + file.name))
         finally:
             trace_marker.unlink()
         before = pair()
@@ -267,14 +268,17 @@ if __name__ == "__main__":
     trace = parser.add_mutually_exclusive_group()
     trace.add_argument("--trace-pair", action="store_true")
     trace.add_argument("--trace-pair-block3", action="store_true")
+    trace.add_argument("--capture-pair-qkv", action="store_true")
     args = parser.parse_args()
-    if args.trace_pair_block3:
+    if args.trace_pair_block3 or args.capture_pair_qkv:
         (args.evidence / "first-decode-block3-enabled").touch(exist_ok=False)
+    if args.capture_pair_qkv:
+        (args.evidence / "first-decode-qkv-enabled").touch(exist_ok=False)
     report = run(args.mode, args.shared, args.evidence,
                  trace_first_decode=args.trace_first_decode, trace_head=args.trace_first_decode_head,
                  capture_operands=args.trace_first_decode_operands, score_window=args.capture_score_window,
                  prepared_head=args.prepared_exact_head, prepared_bracket=args.prepared_exact_bracket,
                  seed_task=args.seed_task, peer_plan=args.peer_plan, capture_mixed=args.capture_mixed_operands,
-                 trace_pair=args.trace_pair or args.trace_pair_block3)
+                 trace_pair=args.trace_pair or args.trace_pair_block3 or args.capture_pair_qkv)
     with args.output.open("x") as stream:
         json.dump(report, stream, indent=2)
