@@ -4553,7 +4553,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
             ["--trace-first-decode-head"], ["--trace-first-decode-operands"],
         )
         trace = head_trace or sys.argv[8:] == ["--trace-first-decode"]
-        prepared = len(sys.argv) == 10 and sys.argv[8] == "--prepared-exact-head"
+        prepared = len(sys.argv) == 10 and sys.argv[8] in ("--prepared-exact-head", "--prepared-exact-bracket")
         if sys.argv[8:] and not trace and not prepared and sys.argv[8:] != ["--capture-score-window"]:
             raise ValueError("unknown forced-history trace option")
         imports = new / "gate/forced-tools"
@@ -4565,6 +4565,8 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         worker.write_text(build(worker.read_bytes(), trace_first_decode=trace, trace_head=head_trace,
                                prepared_head=prepared))
         if prepared:
+            if sys.argv[8] == "--prepared-exact-bracket" and "--no-enable-prefix-caching" not in command:
+                raise ValueError("matched stock brackets require the staged prefix cache to be disabled")
             reference = imports / "prepared-head-reference.json"
             shutil.copyfile(sys.argv[9], reference)
             records.append(reference)

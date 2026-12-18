@@ -2,10 +2,13 @@
 
 import argparse
 import json
+import re
 import subprocess
+import time
 from pathlib import Path
+from urllib.request import urlopen
 
-from check_qwen4_packaged_natural import MODEL, TASKS, request
+from check_qwen4_packaged_natural import BASE, MODEL, TASKS, request
 from qwen_r9700_lab.diagnostic_contract import authenticate, private_json, seal, write_private
 from qwen_r9700_lab.forced_history import ForcedHistory
 from qwen_r9700_lab.qwen4_forced_worker import diagnostic_request_key, native_logit_observations
@@ -25,7 +28,30 @@ def complete(prefix, **options):
     return choice["token_ids"]
 
 
-def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, capture_operands=False, score_window=False, prepared_head=False, seed_task=None):
+def await_drained_scores(path):
+    pattern = re.compile(r"^vllm:num_requests_(running|waiting)(?:\{[^}]*\})? (\S+)")
+    deadline = time.monotonic() + 25
+    previous = None
+    while time.monotonic() < deadline:
+        with urlopen(f"{BASE}/metrics", timeout=3) as response:
+            metrics = [m.groups() for line in response.read().decode().splitlines()
+                       if (m := pattern.match(line))]
+        stat = path.stat()
+        signature = (stat.st_size, stat.st_mtime_ns)
+        if {name for name, _ in metrics} == {"running", "waiting"} and all(
+            float(value) == 0.0 for _, value in metrics
+        ):
+            if signature == previous:
+                return
+            previous = signature
+        else:
+            previous = None
+        time.sleep(0.2)
+    raise ValueError("Prepared-head bracket did not reach a drained request boundary")
+
+
+def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, capture_operands=False,
+        score_window=False, prepared_head=False, prepared_bracket=False, seed_task=None):
     plan_path = shared / "5f83058d17d141d1.json"
     if seed_task is not None and mode != "target-only":
         raise ValueError("Only the target-only control may seed a new held-out history")
@@ -54,13 +80,38 @@ def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False, c
         (evidence / "first-decode-head-enabled").touch(exist_ok=False)
     if capture_operands:
         (evidence / "first-decode-operands-enabled").touch(exist_ok=False)
-    if prepared_head:
-        (evidence / "prepared-head-enabled").touch(exist_ok=False)
     if score_window:
         (evidence / "score-window-enabled").touch(exist_ok=False)
-    if complete(list(history.prefix), request_id=REQUEST_ID) != list(history.suffix[:LENGTH]):
-        raise ValueError("Native commit diverged from the fixed token history")
-    return assess_capture(mode, history, evidence)
+
+    def capture():
+        if complete(list(history.prefix), request_id=REQUEST_ID) != list(history.suffix[:LENGTH]):
+            raise ValueError("Native commit diverged from the fixed token history")
+        if prepared_bracket:
+            await_drained_scores(evidence / "raw-logits.jsonl")
+        return assess_capture(mode, history, evidence)
+
+    if prepared_bracket:
+        if trace_first_decode or trace_head or capture_operands or score_window or prepared_head:
+            raise ValueError("Stock bracket requires its exclusive prepared-head mode")
+        raw = evidence / "raw-logits.jsonl"
+        stock_before = capture()
+        raw.rename(evidence / "raw-stock-before.jsonl")
+        marker = evidence / "prepared-head-enabled"
+        marker.touch(exist_ok=False)
+        try:
+            candidate = capture()
+        finally:
+            marker.unlink()
+        raw.rename(evidence / "raw-prepared.jsonl")
+        stock_after = capture()
+        raw.rename(evidence / "raw-stock-after.jsonl")
+        if stock_after != stock_before:
+            raise ValueError("Stock scores did not repeat around the prepared-head trial")
+        write_private(evidence / "stock-bracket.json", dict(before=stock_before, after=stock_after))
+        return candidate
+    if prepared_head:
+        (evidence / "prepared-head-enabled").touch(exist_ok=False)
+    return capture()
 
 
 def assess_capture(mode, history, evidence):
@@ -92,11 +143,13 @@ if __name__ == "__main__":
     parser.add_argument("--trace-first-decode-operands", action="store_true")
     parser.add_argument("--capture-score-window", action="store_true")
     parser.add_argument("--prepared-exact-head", action="store_true")
+    parser.add_argument("--prepared-exact-bracket", action="store_true")
     parser.add_argument("--seed-task", choices=tuple(TASKS))
     args = parser.parse_args()
     report = run(args.mode, args.shared, args.evidence,
                  trace_first_decode=args.trace_first_decode, trace_head=args.trace_first_decode_head,
                  capture_operands=args.trace_first_decode_operands, score_window=args.capture_score_window,
-                 prepared_head=args.prepared_exact_head, seed_task=args.seed_task)
+                 prepared_head=args.prepared_exact_head, prepared_bracket=args.prepared_exact_bracket,
+                 seed_task=args.seed_task)
     with args.output.open("x") as stream:
         json.dump(report, stream, indent=2)
