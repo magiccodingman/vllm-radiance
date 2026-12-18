@@ -331,6 +331,17 @@ GDN_FAMILY_PANEL_SITES = tuple(
         f"layer{layer}.attention_result", f"layer{layer}.mlp_input", f"layer{layer}.mlp_result",
     )
 )
+POST_PACKED_FRONTIER_SITES = (
+    "layer3.input", "successor.layer3.carried_block", "successor.layer3.carried_injection",
+    "layer3.attention_input",
+    *(f"qsa.{stage}" for stage in ("input", "raw-qkv", "effective-qkv", "attention-result",
+                                   "projection-input", "out_local", "out_reduced", "projection-output")),
+    "layer3.attention_result", "layer3.mlp_input", "layer3.mlp_result",
+    "layer17.attention_input",
+    *(f"gdn17.{stage}" for stage in ("qkv", "a", "b", "conv", "recurrent", "z",
+                                     "normalized", "out_local", "out_reduced")),
+    "layer17.attention_result", "layer17.mlp_input", "layer17.mlp_result",
+)
 LAYER2_CARRY_PANEL_SITES = ("layer2.input", "layer2.prior_block", "layer2.prior_injection")
 GDN_FAMILY_STATE_SITE = "gdn14.entry_state"
 QSA7_LOCAL_PANEL_SITES = ("qsa7.out_local", "qsa7.out_effective")
@@ -407,6 +418,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
                 sites += QSA7_LOCAL_PANEL_SITES
         if (root / "first-decode-panel-gdn-family.json").is_file():
             sites += GDN_FAMILY_PANEL_SITES + LAYER2_CARRY_PANEL_SITES
+        if (root / "first-decode-panel-post-packed.json").is_file():
+            sites += POST_PACKED_FRONTIER_SITES
     frames = {}
     state_entries = {}
     state_scope = None
@@ -812,6 +825,40 @@ def intervene_panel_qsa7_output(inputs, weight, output):
         effective_sha256=cell["reference_sha256"], peer_rows_exact=peer_rows_exact,
     ))
     return effective
+
+
+def capture_panel_frontier_output(layer, inputs, weight, output):
+    """Capture the rank-local output projection at each observed failing frontier."""
+    root = _qsa7_panel_root
+    if root is None or not (root / "first-decode-panel-post-packed.json").is_file():
+        return
+    width, indices, _, _, scope, _ = _decode_panel
+    if scope is None or scope[2] != 49:
+        return
+
+    import hashlib
+    import os
+
+    import torch
+    import torch.distributed as dist
+
+    position = {2: 51, 3: 52, 17: 50}[layer]
+    if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
+            or inputs.shape != (width, 2048) or output.shape != (width, 2048)
+            or weight.shape != (2048, 2048)
+            or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, output))):
+        raise DiagnosticError("Output frontier capture changed the sealed descriptor")
+    rank = dist.get_rank()
+    index = indices[position - 49]
+    frame = dict(
+        layer=layer, rank=rank, position=position, rows=width, index=index,
+        input=inputs[index].detach().cpu().contiguous(), output=output[index].detach().cpu().contiguous(),
+        weight_sha256=hashlib.sha256(weight.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest(),
+    )
+    path = root / f"first-decode-panel-post-packed-layer-{layer}-position-{position}-rank-{rank}.pt"
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        torch.save(frame, stream)
 
 
 def capture_panel_gdn_projection(layer, inputs, weight, packed):

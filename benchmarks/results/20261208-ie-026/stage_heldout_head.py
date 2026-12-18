@@ -4911,6 +4911,25 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-window-post-packed"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    report = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or len(report["packed_causal_receipts"]) != 8
+            or not report["stock_bracket_exact"] or report["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("Post-packed trace requires the graded joint intervention")
+    marker = new / "observer/forced-mode/first-decode-panel-post-packed.json"
+    with marker.open("x") as stream:
+        json.dump({key: report[key] for key in ("focal_logit_sha256", "score_window")}, stream)
+    records.append(marker)
+    for layer, site in ((2, "gdn"), (3, "qsa"), (17, "gdn17")):
+        anchor = f'            observe_target_layer("{site}.out_local", output_parallel)\n'
+        edit("target/linear.py", anchor, anchor + f"""            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_frontier_output
+
+            if self.bias is None:
+                capture_panel_frontier_output({layer}, input_parallel, self.weight, output_parallel)
+""")
 elif sys.argv[3:4] == ["--apply-grouped-window-gdn-packed"] and len(sys.argv) == 6:
     worker, reference = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

@@ -9,7 +9,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
     BLOCK3_DECODE_SITES, BLOCK4_DECODE_SITES, BLOCK10_DECODE_SITES, BLOCK10_HC_SITES,
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
     BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE, BLOCK23_24_DECODE_SITES, BLOCK24_RAW_SITE, TAIL_CARRY_DECODE_SITES, BLOCK31_DECODE_SITES, EARLY_GDN_PANEL_SITES, ATTN_HC0_PANEL_SITES, HC0_OPERAND_POSITIONS, EARLY_CARRY_PLE_PANEL_SITES,
-    QSA7_PANEL_SITES, QSA7_LOCAL_PANEL_SITES, GDN_FAMILY_PANEL_SITES, LAYER2_CARRY_PANEL_SITES,
+    QSA7_PANEL_SITES, QSA7_LOCAL_PANEL_SITES, GDN_FAMILY_PANEL_SITES, LAYER2_CARRY_PANEL_SITES, POST_PACKED_FRONTIER_SITES,
 )
 
 
@@ -156,6 +156,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     qsa7_causal = (root / "first-decode-panel-qsa7-causal").is_file()
     packed_causal = (root / "first-decode-panel-gdn-packed-causal").is_file()
     gdn_family_baseline = root / "first-decode-panel-gdn-family.json"
+    post_packed_baseline = root / "first-decode-panel-post-packed.json"
     if (root / "first-decode-panel-qsa7-local").is_file() and not qsa7_panel:
         raise ValueError("QSA7 local trace requires the parent observation panel")
     qsa7_sites = QSA7_PANEL_SITES
@@ -764,6 +765,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += qsa7_sites
                         if gdn_family_baseline.is_file():
                             expected_sites += GDN_FAMILY_PANEL_SITES + LAYER2_CARRY_PANEL_SITES
+                        if post_packed_baseline.is_file():
+                            expected_sites += POST_PACKED_FRONTIER_SITES
                     for rank in (0, 1):
                         meta = read(root / f"{prefix}first-decode-panel-{phase}-position-{focal_position}-rank-{rank}.json")
                         if (meta["history_sha256"] != arm["history_sha256"] or meta["rank"] != rank
@@ -1026,6 +1029,18 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                                for row in expected_rows)):
                     raise ValueError("Packed GDN replay failed the certified output or unselected rows gate")
                 packed_causal_receipts.append(report)
+    if post_packed_baseline.is_file():
+        expected = read(post_packed_baseline)
+        if (not packed_causal or focal_hashes != expected["focal_logit_sha256"]
+                or window != {int(pos): cell for pos, cell in expected["score_window"].items()}):
+            raise ValueError("Additional frontier observation changed the frozen joint intervention")
+        for pos in score_positions:
+            if pos >= position:
+                window[pos]["different_post_packed_boundaries"] = {
+                    rank: [site for site in POST_PACKED_FRONTIER_SITES
+                           if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
+                    for rank in ("0", "1")
+                }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
