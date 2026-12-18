@@ -2855,3 +2855,29 @@ Retain this for the sealed immutable-weight diagnostic. It uses closing
 authentication and detects some changes only at bracket completion.
 
 - [Bracket-scoped hash comparison](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-head-bracket.json)
+
+### First verification vocabulary projection with fixed four-row geometry
+
+On the authenticated position-58 BF16 head operand and stock checkpoint
+shards, padding or splitting into groups of four produced one bitwise
+result across six isolated layouts spanning M1, M2, M4, M8 and M16.
+The stock route reproduced both captured live M1 and M4 outputs. The
+fixed-four-row route matched the historical M4 output, including its
+23 and 40 disagreements with the independent canonical reference on
+ranks 0 and 1, respectively. The batch-invariant library route also
+held across the layouts but had 29 and 33 disagreements with the
+canonical reference. Both alternatives need a declared numerical
+contract before applying them to serving.
+
+Isolated warmed GPU event averages for fixed-four-row were
+0.83–0.84 ms through M4, 1.66 ms at M8 and 3.31–3.32 ms at M16.
+Native stock was 0.82–0.91 ms across these layouts. The library
+batch-invariant route took 1.74–1.86 ms. The independent exact GPU
+route matched every word in the focal row and summed to
+1.19–1.27 ms across warmed tiles. These averages use synthetic
+peers, exclude collectives and scheduling, and do not include
+prepare or copy costs for the exact route. The repeated full weight
+projection makes fixed-four-row a poor candidate at higher concurrency.
+
+- [Operator screen and exact implementation revision](../../benchmarks/results/20261208-ie-026/a12-first-decode-head-geometry.json)
+- [Checkpoint arithmetic and distribution measurements](../../benchmarks/results/20261208-ie-026/a12-first-decode-head-reference.json)
