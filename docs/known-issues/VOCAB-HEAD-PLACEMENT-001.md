@@ -254,3 +254,16 @@ two sealed prompt indices together in manifest order. The same frozen
 score, geometry, and peer checks still apply.
 
 [Rejected intervention bracket](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-qkv-rejected-bracket.json)
+
+The repeat with matched admission passed both frozen stock brackets and
+preserved all 16 peer full-logit rows. Canonical rank-0 Q at position 49
+made the effective QKV, every measured downstream Block 3 boundary and
+the Block 3 exit exact across placements on both ranks. The first
+remaining measured divergence at that position moved to Block 4 on both
+ranks. All 16 committed focal logit rows still differ across placements,
+including position 48 outside the intervention. This establishes
+causality for the measured Block 3 divergence and leaves integrated
+focal parity open. The original experimental endpoint passed streaming
+after restoration and the lease was free.
+
+[Canonical query intervention](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-qkv-causal.json)
