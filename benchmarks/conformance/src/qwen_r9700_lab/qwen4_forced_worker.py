@@ -342,6 +342,12 @@ POST_PACKED_FRONTIER_SITES = (
                                      "normalized", "out_local", "out_reduced")),
     "layer17.attention_result", "layer17.mlp_input", "layer17.mlp_result",
 )
+RESIDUAL_FRONTIER_SITES = (
+    "layer15.input", "layer15.attention_input", "qsa15.selected", "qsa15.main-query",
+    *(f"qsa15.{stage}" for stage in ("input", "raw-qkv", "effective-qkv", "attention-result",
+                                     "projection-input", "out_local", "out_reduced", "projection-output")),
+    "layer15.attention_result", "layer15.mlp_input", "layer15.mlp_result", "gdn17.qkvz_raw",
+)
 LAYER2_CARRY_PANEL_SITES = ("layer2.input", "layer2.prior_block", "layer2.prior_injection")
 GDN_FAMILY_STATE_SITE = "gdn14.entry_state"
 QSA7_LOCAL_PANEL_SITES = ("qsa7.out_local", "qsa7.out_effective")
@@ -420,6 +426,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += GDN_FAMILY_PANEL_SITES + LAYER2_CARRY_PANEL_SITES
         if (root / "first-decode-panel-post-packed.json").is_file():
             sites += POST_PACKED_FRONTIER_SITES
+        if (root / "first-decode-panel-residual-frontiers.json").is_file():
+            sites += RESIDUAL_FRONTIER_SITES
     frames = {}
     state_entries = {}
     state_scope = None
@@ -956,7 +964,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output):
     import torch
     import torch.distributed as dist
 
-    position = {2: 51, 3: 52, 17: 50}[layer]
+    position = {2: 51, 3: 52, 5: 52, 15: 51, 17: 50}[layer]
     if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
             or inputs.shape != (width, 2048) or output.shape != (width, 2048)
             or weight.shape != (2048, 2048)
@@ -981,7 +989,8 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
     if root is None or not (root / "first-decode-panel-gdn-packed-operands").is_file():
         return
     width, indices, _, _, scope, _ = _decode_panel
-    name = next((i for i in (2, 14) if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
+    layers = (2, 14, 17) if (root / "first-decode-panel-residual-frontiers.json").is_file() else (2, 14)
+    name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     if scope is None or scope[2] != 49 or name is None:
         return
 
