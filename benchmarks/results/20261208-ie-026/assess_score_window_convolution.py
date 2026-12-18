@@ -193,6 +193,95 @@ def certify_packed(run, trace, checkpoint, *, payload_dir=None):
 
 
 
+def replay_block6_recurrence(root, rank, frames, canonical_conv):
+    """Reproduce the native recurrence before substituting the matched convolution wave."""
+    from vllm.third_party.flash_linear_attention.ops import fused_sigmoid_gating_delta_rule_update
+
+    captures = {}
+    results = {}
+    for arm, prefix in (("solo", "solo-"), ("grouped", "")):
+        path = root / f"{prefix}first-decode-panel-gdn6-recurrence-position-49-rank-{rank}.pt"
+        packet = torch.load(BytesIO(private_bytes(path, 18 * 1024**2)), weights_only=True)
+        frame = frames[arm]
+        owners = len(frame["accepted"])
+        rows = 4 * owners
+        physical = packet["slots"]
+        operands = packet["operands"]
+        if ((packet["position"], packet["rank"], packet["rows"], packet["counts"])
+                != (49, rank, rows, frame["accepted"]) or sorted({i for row in packet["indices"] for i in row}) != physical
+                or len(physical) != rows or len(packet["indices"]) != owners
+                or any(len(row) != 4 for row in packet["indices"])
+                or set(operands) != {"q", "k", "v", "a", "b", "A_log", "dt_bias"}
+                or packet["initial"].shape != packet["written"].shape or packet["initial"].shape[0] != rows
+                or packet["initial"].dtype != torch.float32 or packet["written"].dtype != torch.float32
+                or packet["output"].shape[:2] != (1, rows)
+                or any(operands[name].shape[:2] != (1, rows) for name in ("q", "k", "v"))):
+            raise ValueError("Block 6 recurrence packet changed the native descriptor")
+        entry = read(root / f"{prefix}first-decode-panel-gdn6-state-position-49-rank-{rank}.json")["state"]
+        read_slot = packet["indices"][0][packet["counts"][0] - 1]
+        if read_slot != entry["recurrent_slot"] or digest(packet["initial"][physical.index(read_slot)]) != entry["recurrent"]["sha256"]:
+            raise ValueError("Block 6 recurrence packet lost the authenticated initial state")
+        for offset in range(4):
+            receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{49+offset}-rank-{rank}.json")
+            if digest(packet["output"][0, offset]) != receipt["boundaries"]["gdn6.recurrent"]["sha256"]:
+                raise ValueError("Block 6 recurrence output lost its focal row identity")
+        widths = [operands[name][0, 0].numel() for name in ("q", "k", "v")]
+        packed = torch.cat([operands[name].reshape(rows, width) for name, width in
+                            zip(("q", "k", "v"), widths, strict=True)], dim=1)
+        if mismatch(packed, frame["output"]):
+            raise ValueError("Captured recurrence operands do not match the native convolution output")
+
+        def copy_strided(value, strides, shape=None):
+            shape = value.shape if shape is None else shape
+            span = 1 + sum((length - 1) * step for length, step in zip(shape, strides, strict=True))
+            if not 0 < span * value.element_size() <= 32 * 1024**2:
+                raise ValueError("Block 6 recurrent operand exceeds compact scratch allocation")
+            out = torch.empty_strided(shape, strides, device="cuda", dtype=value.dtype)
+            if shape == value.shape:
+                out.copy_(value)
+            return out
+
+        def replay(overrides):
+            state = copy_strided(packet["initial"], packet["state_stride"], (rows + 1, *packet["initial"].shape[1:]))
+            state[0].zero_()
+            state[1:].copy_(packet["initial"])
+            compact = {slot: index + 1 for index, slot in enumerate(physical)}
+            idx = torch.tensor([[compact[slot] for slot in row] for row in packet["indices"]],
+                               dtype=torch.int32, device="cuda")
+            args = {name: copy_strided(overrides.get(name, value), packet["strides"][name])
+                    for name, value in operands.items()}
+            out, _ = fused_sigmoid_gating_delta_rule_update(
+                **args, initial_state=state, inplace_final_state=True,
+                cu_seqlens=torch.tensor(frame["starts"], dtype=torch.int32, device="cuda"),
+                ssm_state_indices=idx, num_accepted_tokens=torch.tensor(packet["counts"], dtype=torch.int32, device="cuda"),
+                use_qk_l2norm_in_kernel=True, beta_scale=packet["beta_scale"],
+            )
+            if torch.count_nonzero(state[0]):
+                raise ValueError("Block 6 recurrence changed the unused compact state slot")
+            return out.cpu().contiguous(), state[1:].cpu().contiguous()
+
+        output, written = replay({})
+        if not torch.equal(output, packet["output"]) or not torch.equal(written, packet["written"]):
+            raise ValueError("Block 6 uninjected native recurrence did not reproduce the capture")
+        matched = packed.clone()
+        matched[:4].copy_(canonical_conv[arm])
+        replacement = {name: section.reshape(operands[name].shape).contiguous()
+                       for name, section in zip(("q", "k", "v"), matched.split(widths, dim=1), strict=True)}
+        corrected, state = replay(replacement)
+        peer_slots = [physical.index(slot) for row in packet["indices"][1:] for slot in row]
+        if not torch.equal(corrected[:, 4:], output[:, 4:]) or not torch.equal(state[peer_slots], written[peer_slots]):
+            raise ValueError("Block 6 recurrence replay changed unrelated peer outputs or state")
+        captures[arm] = output[0, :4]
+        results[arm] = (corrected[0, :4], state[[physical.index(slot) for slot in packet["indices"][0]]])
+    return dict(
+        stock_reproduced=True, peers_exact=True,
+        stock_different_words=[mismatch(a, b) for a, b in zip(captures["solo"], captures["grouped"], strict=True)],
+        corrected_different_words=[mismatch(a, b) for a, b in zip(results["solo"][0], results["grouped"][0], strict=True)],
+        corrected_state_different_words=int((results["solo"][1].view(torch.int32)
+                                             != results["grouped"][1].view(torch.int32)).sum()),
+    )
+
+
 def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None):
     """Reproduce both native arms, then change one focal operand factor at a time."""
     from vllm.model_executor.layers.mamba.ops.causal_conv1d import causal_conv1d_update
@@ -269,7 +358,10 @@ def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None):
             results[arm] = (output[:4], written[0])
         if mismatch(corrected_inputs["solo"], corrected_inputs["grouped"]):
             raise ValueError("Exact Block 6 QKV references did not converge")
+        recurrence = replay_block6_recurrence(root, rank, frames, {arm: value[0] for arm, value in results.items()}
+                                            ) if trace.get("gdn6_recurrence_frozen") else None
         return dict(run=run.name, layer=6, rank=rank, native_stock_reproduced=True, peers_exact=True,
+                    recurrence=recurrence,
                     stock_output_differences_by_position={49+i: mismatch(a, b)
                         for i, (a, b) in enumerate(zip(stock["solo"], stock["grouped"], strict=True))},
                     canonical_output_differences_by_position={49+i: mismatch(a, b)
