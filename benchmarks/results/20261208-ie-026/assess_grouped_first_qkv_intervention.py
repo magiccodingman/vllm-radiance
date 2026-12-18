@@ -12,7 +12,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
 )
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -113,7 +113,14 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     capture24 = (root / "first-decode-gdn24-operands").is_file()
     if capture24 != (gdn24_frontier is not None) or (capture24 and not block23_24):
         raise ValueError("Block 24 operands require the verified Blocks 23/24 trace")
+    applying_gdn24 = (root / "first-decode-gdn24-qkvz-causal").is_file()
+    if applying_gdn24 != (gdn24_certificate is not None and gdn24_baseline is not None) or (
+            applying_gdn24 and not capture24):
+        raise ValueError("Block 24 intervention requires the verified projection capture")
+    gdn24_receipts = {"solo": {}, "grouped": {}}
     block23_24_sites = BLOCK23_24_DECODE_SITES + ((BLOCK24_RAW_SITE,) if capture24 else ())
+    if applying_gdn24:
+        block23_24_sites += ("gdn24.qkvz_canonical",)
     gdn22_out_receipts = {"solo": {}, "grouped": {}}
     gdn22_receipts = {"solo": {}, "grouped": {}}
     block22_sites = (*BLOCK22_DECODE_SITES[:-2], BLOCK22_RAW_SITE, *BLOCK22_DECODE_SITES[-2:]) if capture22 else BLOCK22_DECODE_SITES
@@ -365,6 +372,21 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or any(boundaries[site] != prior[site] for site in upstream)):
                     raise ValueError("Block 22 output correction escaped the matched projection contract")
                 gdn22_out_receipts[placement][key] = receipt
+            if applying_gdn24:
+                receipt = read(root / f"gdn24-qkvz-causal-{placement}-rank-{rank}.json")
+                cell = gdn24_certificate["ranks"][key]
+                prior = gdn24_baseline["block23_24_boundaries"][placement][key]
+                upstream = (*BLOCK23_24_DECODE_SITES[:16], BLOCK24_RAW_SITE)
+                if (gdn24_certificate["position"] != position or not cell["same_input"]
+                        or (receipt["position"], receipt["rank"], receipt["rows"], receipt["index"])
+                        != (position, rank, rows, 0)
+                        or receipt["applied"] != ([5456] if placement == "grouped" and rank == 0 else [])
+                        or not receipt["peer_rows_exact"]
+                        or receipt["effective_sha256"] != cell["reference_sha256"]
+                        or receipt["effective_sha256"] != boundaries["gdn24.qkvz_canonical"]["sha256"]
+                        or any(boundaries[site] != prior[site] for site in upstream)):
+                    raise ValueError("Block 24 intervention escaped its certified Z coordinate")
+                gdn24_receipts[placement][key] = receipt
             traces[placement][key] = boundaries
     unequal = {
         rank: [site for site in sites if site in traces["solo"][rank] and site in traces["grouped"][rank]
@@ -546,7 +568,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        gdn22_out_baseline["block22_boundaries"]["solo"][rank].items())
                    for rank, cells in traces["solo"].items())):
         raise ValueError("Block 22 output correction changed solo or its QKVZ receipts")
-    if block23_24 and (
+    if block23_24 and not applying_gdn24 and (
             block23_24_frontier["focal_logit_sha256"] != focal_hashes
             or block23_24_frontier["gdn22_out_receipts"] != gdn22_out_receipts
             or any([site for site in values if site not in block23_24_sites]
@@ -555,13 +577,21 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        block23_24_frontier["block22_boundaries"][placement][rank].items())
                    for placement, ranks in traces.items() for rank, cells in ranks.items())):
         raise ValueError("Block 23/24 trace changed the verified Block 22 frontier")
-    if capture24 and (
+    if capture24 and not applying_gdn24 and (
             gdn24_frontier["focal_logit_sha256"] != focal_hashes
             or any(any(cells[site] != frozen for site, frozen in
                        gdn24_frontier["block23_24_boundaries"][placement][rank].items())
                    for placement, ranks in traces.items() for rank, cells in ranks.items())):
         raise ValueError("Block 24 operand capture changed the verified Blocks 23/24 trace")
+    if applying_gdn24 and (
+            gdn24_baseline["focal_logit_sha256"]["solo"] != focal_hashes["solo"]
+            or gdn24_baseline["gdn22_out_receipts"] != gdn22_out_receipts
+            or any(any(cells[site] != frozen for site, frozen in
+                       gdn24_baseline["block23_24_boundaries"]["solo"][rank].items())
+                   for rank, cells in traces["solo"].items())):
+        raise ValueError("Block 24 correction changed frozen solo or Block 22 receipts")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
+                gdn24_receipts=gdn24_receipts if applying_gdn24 else None,
                 block23_24_boundaries={
                     placement: {rank: {site: cells[site] for site in block23_24_sites}
                                 for rank, cells in ranks.items()}
@@ -670,6 +700,8 @@ if __name__ == "__main__":
     parser.add_argument("--gdn22-out-baseline", type=Path)
     parser.add_argument("--block23-24-frontier", type=Path)
     parser.add_argument("--gdn24-frontier", type=Path)
+    parser.add_argument("--gdn24-certificate", type=Path)
+    parser.add_argument("--gdn24-baseline", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
@@ -700,5 +732,7 @@ if __name__ == "__main__":
                             gdn22_out_certificate=read(args.gdn22_out_certificate) if args.gdn22_out_certificate else None,
                             gdn22_out_baseline=read(args.gdn22_out_baseline) if args.gdn22_out_baseline else None,
                             block23_24_frontier=read(args.block23_24_frontier) if args.block23_24_frontier else None,
-                            gdn24_frontier=read(args.gdn24_frontier) if args.gdn24_frontier else None),
+                            gdn24_frontier=read(args.gdn24_frontier) if args.gdn24_frontier else None,
+                            gdn24_certificate=read(args.gdn24_certificate) if args.gdn24_certificate else None,
+                            gdn24_baseline=read(args.gdn24_baseline) if args.gdn24_baseline else None),
                      indent=2))

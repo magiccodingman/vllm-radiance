@@ -590,3 +590,16 @@ the pinned checkpoint, preserving the distinction between a masked local
 difference and one that propagates to the residual. Frozen peer and stock
 controls, restored streaming and lease release passed. See
 [a12-heldout-peer-grouped-block23-24-trace.json](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block23-24-trace.json).
+
+Checkpoint certification found identical Block 23 output inputs and three
+grouped-only local output words (rank 0 coordinate 908; rank 1 coordinates
+948 and 1598). The reduced result and outgoing carry were exact. Block 24
+rank 0 has one grouped-only Z coordinate (5456) with identical packed
+projection input. At the output projection, rank 0 has 161 stock
+differences while the two operand-matched exact references differ at 160
+coordinates. Solo and grouped each deviate from their own references at
+one coordinate. Rank 1 has identical normalized inputs but two
+grouped-only output coordinates (236 and 1234). The next replay changes
+only Z coordinate 5456, then re-certifies the local output projections
+against the resulting operands. The capture preserved frozen peer and
+stock controls and restored endpoint streaming and lease ownership.

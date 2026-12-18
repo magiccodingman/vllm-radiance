@@ -387,6 +387,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
                         additional += BLOCK23_24_DECODE_SITES
                         if (root / "first-decode-gdn24-operands").is_file():
                             additional += (BLOCK24_RAW_SITE,)
+                            if (root / "first-decode-gdn24-qkvz-causal").is_file():
+                                additional += ("gdn24.qkvz_canonical",)
         if (root / "first-decode-carry20-21-enabled").is_file():
             additional += BLOCK20_21_CARRY_SITES
             if (root / "first-decode-gdn20-21-operands").is_file():
@@ -715,6 +717,7 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15, block22_ou
         19: ("qsa19.out_effective", "qsa19-out", 2048),
         21: ("gdn21.qkvz_canonical", "gdn21-qkvz", 6144),
         22: ("gdn22.qkvz_stock_solo", "gdn22-qkvz", 6144),
+        24: ("gdn24.qkvz_canonical", "gdn24-qkvz", 6144),
         (22, "out"): ("gdn22.out_canonical", "gdn22-out", 2048),
     }[(22, "out") if block22_output else layer]
     if _first_decode is None or site not in _first_decode[7]:
@@ -755,6 +758,8 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15, block22_ou
         expected_stock = {"solo": [1226], "grouped": [18, 1048, 1226, 2252, 3617, 5952]} if rank == 0 else {
             "solo": [], "grouped": [],
         }
+    elif layer == 24:
+        expected_stock = {"solo": [], "grouped": [5456] if rank == 0 else []}
     elif block22_output:
         expected_stock = {"solo": [], "grouped": [[1263, 1758], [466]][rank]}
     else:
@@ -807,7 +812,7 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15, block22_ou
     if layer in (16, 19, 21):
         receipt["retained"] = shared
     write_private(root / f"{projection}-causal-{placement}-rank-{rank}.json", receipt)
-    if layer in (19, 21, 22):
+    if layer in (19, 21, 22, 24):
         observe_first_decode(site, effective)
     return effective
 
