@@ -291,8 +291,91 @@ BLOCK17_CARRY_SITES = ("carry.16.residual", "carry.16.injection", "carry.17.resi
 _first_decode = None
 
 
+_decode_panel = None
+_DECODER_PANEL_SITES = ("embedding", *(f"exit.{layer:02d}" for layer in range(40)),
+                        "final.multistream", "final.sample")
+_HEAD_PANEL_SITES = ("head.input", "head.local")
+
+
+@contextmanager
+def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
+    """Capture every scored focal row with the existing decoder and vocabulary taps."""
+    global _decode_panel
+    if not ((root / "first-decode-enabled").is_file() and (root / "first-decode-panel-enabled").is_file()):
+        yield
+        return
+    import hashlib
+    import torch
+    import torch.distributed as dist
+
+    from .diagnostic_contract import write_private
+
+    forced = diagnostic_batch(batch, history_directory)
+    if forced is None:
+        yield
+        return
+    rows, histories = forced
+    digest = (root / "first-decode-history").read_text().strip()
+    if not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise DiagnosticError("Invalid score-window history selector")
+    spans = [(histories[owner], start, end) for owner, start, end in rows.spans()
+             if owner in histories and histories[owner].sha256 == digest]
+    if not spans:
+        yield
+        return
+    if len(spans) != 1 or len(histories) != len(rows.request_ids) or _decode_panel is not None:
+        raise DiagnosticError("Score-window trace lost authenticated request ownership")
+    history, start, end = spans[0]
+    selected = [slot for slot in range(start, end)
+                if len(history.prefix) - 1 <= rows.positions[slot] < len(history.prefix) + 15]
+    if not selected:
+        yield
+        return
+    if graph_mode != "NONE" or batch.num_tokens != batch.num_tokens_after_padding or dist.get_world_size() != 2:
+        raise DiagnosticError("Score-window trace requires two unpadded eager ranks")
+    indices = tuple(slot if phase == "head" else int(batch.logits_indices[slot]) for slot in selected)
+    width = len(rows.positions) if phase == "head" else batch.num_tokens
+    if len(set(indices)) != len(indices) or any(not 0 <= idx < width for idx in indices):
+        raise DiagnosticError("Score-window trace has invalid physical coordinates")
+    for slot in selected:
+        history.decision(rows.positions[slot], rows.consumed[slot], max(history.suffix) + 1)
+    sites = _HEAD_PANEL_SITES if phase == "head" else _DECODER_PANEL_SITES
+    frames = {}
+    _decode_panel = (width, indices, sites, frames)
+    try:
+        yield
+    finally:
+        _decode_panel = None
+    if frames.keys() != set(sites):
+        raise DiagnosticError(f"Score-window trace missing sites: {sorted(set(sites) - frames.keys())}")
+    rank = dist.get_rank()
+    for ordinal, slot in enumerate(selected):
+        position = rows.positions[slot]
+        fingerprints = {}
+        for site, values in frames.items():
+            value = values[ordinal].cpu()
+            fingerprints[site] = dict(
+                dtype=str(value.dtype), shape=list(value.shape),
+                sha256=hashlib.sha256(value.view(torch.uint8).numpy()).hexdigest(),
+            )
+        write_private(root / f"first-decode-panel-{phase}-position-{position}-rank-{rank}.json", dict(
+            rank=rank, history_sha256=history.sha256, position=position, request_rows=end - start,
+            native_rows=width, index=indices[ordinal], boundaries=fingerprints,
+        ))
+
+
 @contextmanager
 def first_decode_trace(batch, graph_mode, history_directory, evidence_directory, *, phase="decoder"):
+    from pathlib import Path
+
+    root = Path(evidence_directory)
+    with decode_panel_trace(batch, graph_mode, history_directory, root, phase):
+        with first_decode_row_trace(batch, graph_mode, history_directory, evidence_directory, phase=phase):
+            yield
+
+
+@contextmanager
+def first_decode_row_trace(batch, graph_mode, history_directory, evidence_directory, *, phase="decoder"):
     """Capture one authenticated row on the first decode wave, outside graphs."""
     from pathlib import Path
     from .diagnostic_contract import write_private
@@ -491,6 +574,12 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
 
 
 def observe_first_decode(site, tensor, *, allow_nonmatrix=False):
+    if _decode_panel is not None:
+        width, indices, sites, frames = _decode_panel
+        if site in sites:
+            if site in frames or tensor is None or tensor.ndim < 2 or tensor.shape[0] != width:
+                raise DiagnosticError(f"Score-window boundary {site} lost physical row identity")
+            frames[site] = tensor.detach()[list(indices)].contiguous()
     if _first_decode is None:
         return
     index, total, frames, *_ = _first_decode

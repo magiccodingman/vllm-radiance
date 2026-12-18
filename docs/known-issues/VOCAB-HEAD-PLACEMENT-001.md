@@ -670,3 +670,13 @@ unchanged on this row. These counts are per-witness evidence. The top score
 is tied, and the measured ordering is not a general guarantee for ties
 or other prompts. The subsequent stock-solo causality test is distinct
 from canonical exact rounding and targets only the fitted position-49 row.
+
+The sealed stock-solo vocabulary intervention changed 38 grouped words
+on rank 0 and 48 on rank 1. The assembled pre-sampling logits became
+bitwise equal at position 49. All other focal scores, all sixteen peer
+scores, the solo arm, and the stock bracket retained their exact hashes.
+Endpoint streaming and lease release passed. The result closes the fitted
+position only. The next trace records both decoder and vocabulary
+boundaries for every scored position in one replay, including final
+prefill at 48 and the later native verification waves, to distinguish
+upstream decoder drift from isolated head drift across the full window.
