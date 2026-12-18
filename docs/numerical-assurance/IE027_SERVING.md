@@ -289,3 +289,36 @@ scores did not match exactly. C1 median decode was 100.64 TPS with
 339 ms median TTFT. C2 aggregate median was 149.31 TPS. These are
 completion waves without chat rendering. The C1 gap to the 154.07 TPS
 reference launch needs a matched dispatch and telemetry comparison.
+
+### CPU placement crossover
+
+[24 measured waves](../../benchmarks/results/20261218-ie027/placement.json)
+on the high-effort profile, one resident launch, constant Docker quota
+400000 us per 100000 us period. Change only the experimental container's
+allowed logical CPUs between phases. Wide means 0-11 on the Ryzen 9600X.
+Narrow means 1-4, four distinct physical cores. Do not copy the IDs to
+another machine without checking sibling topology.
+
+| Phase | C1 decode TPS | C2 aggregate TPS | C1 throttled periods | C2 throttled periods |
+|---|---:|---:|---:|---:|
+| Wide | 110.90 | 110.12 | 16 | 24 |
+| Narrow | 117.22 | 133.07 | 2 | 2 |
+| Narrow repeat | 119.50 | 136.08 | 3 | 2 |
+| Wide restored | 105.89 | 113.15 | 16 | 23 |
+
+Each cell is a median of three after one warmup. Run C1 then C2 per
+phase with run_serving_capacity.py, 2048 input, 128 output, fresh salts.
+Save each wave under parameter/ as PHASE-C-TRIAL.json (wide, narrow,
+narrow2, wide2, numeric C, measured/second/third). Sample cpu.stat and
+io.stat before and after as PHASE-C-TRIAL-{before,after}.{cpu,io} with
+the same timing markers and telemetry as summarize_wire.py. Run
+summarize_placement.py with the session root. Counters cover the whole
+client invocation. Throttled microseconds are accumulated across CPUs,
+not elapsed stall time. Read bytes are cgroup totals, not Engram attribution.
+
+C1 acceptance stayed 96/99. C2 reached two active requests in every
+wave, accepting 192/195 or 192/198. No preemptions. After restoring
+wide placement, 12/12 greedy outputs matched the prior high-effort run.
+This does not establish parity under narrow placement. The reversal
+supports placement as a contributor to this launch's throughput. It
+does not explain the full 154 TPS launch or establish a new default.
