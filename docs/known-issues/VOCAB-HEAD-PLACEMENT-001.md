@@ -890,3 +890,18 @@ and peer writes preserved. They isolate upstream operand drift for
 these witnesses and leave independent packed-projection certification
 and integrated effects open. The original endpoint streamed after
 restoration and the lease was free.
+
+The checkpoint comparison certified 196,608 packed QKVZ words across
+both placements, both ranks and both layers. All first-wave Block 2
+inputs matched. Their differing stock QKV words had a single exact
+reference, and either stock placement could be the one that missed
+it. Block 14 positions 49 and 50 also had identical inputs and one
+exact reference. At position 49 on rank 1, both stock placements
+missed the reference at one or more QKV words. Positions 51 and 52 at
+Block 14 already had different incoming operands and produced
+different exact reference values. Do not substitute those outputs
+across histories. The joint causal check should apply independently
+certified QKV words in both arms at matched positions, then measure
+what survives at the convolution, recurrent state and raw logits.
+The frozen score panel, original endpoint streaming and lease release
+passed.
