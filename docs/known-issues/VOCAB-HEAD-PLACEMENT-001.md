@@ -837,3 +837,18 @@ streamed after restoration and the lease was reacquirable. This
 isolates the local cause of the Block 7 carry difference. An independent
 mechanism or a later geometry-sensitive operation still affects the
 same position.
+
+The passive GDN sweep preserved every raw-logit fingerprint and all
+16 peer scores from the QSA7 causal panel. At Block 14, position 49
+had different packed QKV on both ranks despite identical attention
+inputs. Its observed convolution and recurrence outputs were exact.
+At position 50, Block 14 convolution differed on both ranks despite
+matching focal QKV on rank 0, and rank 1 already differed at focal
+QKV. This makes an earlier within-wave convolution input a testable
+hypothesis on rank 0. At Block 2, positions 51 and 52 entered attention
+with identical inputs. Position 51 had unequal QKV on both ranks.
+Position 52 had unequal convolution on both ranks despite matching
+focal QKV on rank 1. The earlier QKV and state history must be separated
+before attributing a convolution-kernel defect. Several GDN blocks also
+showed rank-local differences at equal attention inputs that did not
+propagate to the block exit. Streaming restoration and lease release passed.
