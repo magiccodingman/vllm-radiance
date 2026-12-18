@@ -4911,6 +4911,43 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-window-gdn30-operators"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or set(baseline["shared28_receipts"]) != {"solo", "grouped"}
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("Block 30 trace requires the graded Block 28 closure")
+    marker = new / "observer/forced-mode/first-decode-panel-gdn30-operators.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    for site, value in (("attention_input", "block_input"), ("attention_result", "attn_out"),
+                        ("mlp_input", "block_input")):
+        anchor = f"""        if self.layer_idx == 30:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import captures_layer30_boundary
+            if captures_layer30_boundary():
+                observe_target_layer("layer30.{site}", {value})
+"""
+        edit("target/qwen4-model.py", anchor,
+             f'        if self.layer_idx == 30:\n            observe_target_layer("layer30.{site}", {value})\n')
+    anchor = '        if self.layer_idx == 28:\n            observe_target_layer("layer28.mlp_result", mlp_out)\n'
+    edit("target/qwen4-model.py", anchor, anchor + (
+        '        if self.layer_idx == 30:\n            observe_target_layer("layer30.mlp_result", mlp_out)\n'
+    ))
+    anchor = "            capture_panel_gdn_projection(self, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz)\n"
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """            if self.prefix.endswith(".layers.30.linear_attn"):
+                from qwen_r9700_lab.qwen4_forced_worker import observe_decode_panel
+
+                observe_decode_panel("gdn30.qkvz_raw", projected_states_qkvz)
+""")
+    anchor = '            observe_target_layer("gdn30.out_local", output_parallel)\n'
+    edit("target/linear.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_frontier_output
+
+            if self.bias is None:
+                capture_panel_frontier_output(30, input_parallel, self.weight, output_parallel, position=50)
+""")
 elif sys.argv[3:4] == ["--apply-grouped-window-shared28-gate-up"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

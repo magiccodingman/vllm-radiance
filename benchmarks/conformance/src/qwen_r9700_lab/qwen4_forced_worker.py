@@ -367,6 +367,11 @@ MOE28_TRACE_SITES = (
     "mlp28.input", "mlp28.router_logits", "mlp28.shared_output",
     "mlp28.experts_input", "mlp28.experts_output",
 )
+GDN30_TRACE_SITES = (
+    "layer30.attention_input", "gdn30.qkvz_raw", "gdn30.qkv", "gdn30.a", "gdn30.b",
+    "gdn30.conv", "gdn30.recurrent", "gdn30.z", "gdn30.normalized", "gdn30.out_local",
+    "gdn30.out_reduced", "layer30.attention_result", "layer30.mlp_input", "layer30.mlp_result",
+)
 GDN28_TRACE_SITES = (
     "layer28.attention_input", "gdn28.qkvz_raw", "gdn28.qkv", "gdn28.conv", "gdn28.recurrent",
     "gdn28.normalized", "gdn28.out_local", "gdn28.out_reduced", "layer28.mlp_result",
@@ -509,6 +514,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += MOE28_OPERATOR_SITES
         if (root / "shared28-gate-up-causal-baseline.json").is_file():
             sites += ("mlp28.shared_gate_up_effective",)
+        if (root / "first-decode-panel-gdn30-operators.json").is_file():
+            sites += GDN30_TRACE_SITES
         if (root / "later-projections-causal-baseline.json").is_file():
             sites += ("qsa27.effective_qkv_causal", "qsa27.effective_out_causal", "gdn21.effective_qkvz_causal")
         if (root / "successor-projections-causal-baseline.json").is_file():
@@ -1175,6 +1182,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
             (27, 50): "first-decode-panel-qsa27-gdn21.json",
             (21, 51): "first-decode-panel-qsa27-gdn21.json",
             (28, 50): "first-decode-panel-gdn21-gdn28.json",
+            (30, 50): "first-decode-panel-gdn30-operators.json",
         }[layer, position]
         if not (root / marker).is_file():
             return
@@ -1217,6 +1225,8 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
         layers += (21,)
     if (root / "first-decode-panel-gdn21-gdn28.json").is_file():
         layers += (28,)
+    if (root / "first-decode-panel-gdn30-operators.json").is_file():
+        layers += (30,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     if scope is None or scope[2] != 49 or name is None:
         return
