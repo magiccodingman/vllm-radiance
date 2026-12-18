@@ -123,3 +123,40 @@ def test_chunked_prefill_placeholder_logits_are_not_forced():
         apply_native_history(logits, NativeRows(("a",), (0, 1), (1,), (9,)), {"a": h})
     assert apply_native_history(logits, NativeRows(("a",), (0, 1), (3,), (5,)), {"a": h}) == 1
     assert logits.argmax().item() == 6
+
+
+def test_first_decode_trace_inactive_without_marker(tmp_path, monkeypatch):
+    from qwen_r9700_lab import qwen4_forced_worker as worker
+
+    def lookup(*args):
+        pytest.fail("ordinary requests must not read diagnostic history")
+
+    monkeypatch.setattr(worker, "diagnostic_batch", lookup)
+    with worker.first_decode_trace(None, "FULL", tmp_path, tmp_path):
+        worker.observe_first_decode("embedding", None)
+
+
+@pytest.mark.parametrize(
+    ("graph_mode", "padded", "physical_row", "consumed", "message"),
+    [
+        ("FULL", 1, 0, 4, "exact eager row"),
+        ("NONE", 4, 0, 4, "exact eager row"),
+        ("NONE", 1, 1, 4, "outside the physical geometry"),
+        ("NONE", 1, 0, 7, "history"),
+    ],
+)
+def test_first_decode_trace_rejects_untrusted_rows(
+    tmp_path, monkeypatch, graph_mode, padded, physical_row, consumed, message
+):
+    from types import SimpleNamespace
+
+    from qwen_r9700_lab import qwen4_forced_worker as worker
+
+    (tmp_path / "first-decode-enabled").touch()
+    rows = worker.NativeRows(("forced",), (0, 1), (2,), (consumed,))
+    history = ForcedHistory((2, 3), (4, 5, 6))
+    monkeypatch.setattr(worker, "diagnostic_batch", lambda *_: (rows, {"forced": history}))
+    batch = SimpleNamespace(num_tokens=1, num_tokens_after_padding=padded, logits_indices=(physical_row,))
+    with pytest.raises(DiagnosticError, match=message):
+        with worker.first_decode_trace(batch, graph_mode, tmp_path, tmp_path):
+            pytest.fail("invalid focal row reached the model")
