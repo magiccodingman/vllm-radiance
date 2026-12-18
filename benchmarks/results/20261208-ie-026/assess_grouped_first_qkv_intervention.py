@@ -1682,6 +1682,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     raise ValueError("Block 35 packed replay escaped the authenticated low-rank word")
                 hc35_receipts[f"{rank}:{arm}"] = receipt
     head50_causal = root / "successor-head-canonical.json"
+    gdn21_successor = root / "gdn21-successor-recurrent-causal.json"
     gdn38_causal = root / "gdn38-output-causal-baseline.json"
     block39_grouped = root / "first-decode-panel-block39-operators.json"
     if block39_grouped.is_file():
@@ -1742,7 +1743,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         baseline = read(root / "successor-head-baseline.json")
         expected = {arm: dict(rows, **{"50": plan["assembled_reference_sha256"]})
                     for arm, rows in baseline.items()}
-        if len(gdn38_receipts) != 4 or focal_hashes != expected or not window[50]["full_logits_exact"]:
+        if (len(gdn38_receipts) != 4 or not window[50]["full_logits_exact"]
+                or (not gdn21_successor.is_file() and focal_hashes != expected)):
             raise ValueError("Vocabulary replay failed exact full-vocabulary or frozen-window checks")
         for rank in (0, 1):
             cell = plan["ranks"][str(rank)]
@@ -1755,6 +1757,22 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or panel[arm][50][str(rank)]["head.local"]["sha256"] != stock["stock_sha256"]):
                     raise ValueError("Vocabulary replay escaped the frozen rank and row")
                 head50_receipts[f"{rank}:{arm}"] = result
+    gdn21_successor_receipts = {}
+    if gdn21_successor.is_file():
+        plan = read(gdn21_successor)
+        baseline = read(root / "gdn21-successor-baseline.json")
+        if (len(head50_receipts) != 4 or focal_hashes["solo"] != baseline["solo"]
+                or any(focal_hashes["grouped"][pos] != baseline["grouped"][pos] for pos in ("48", "49", "50"))):
+            raise ValueError("Block 21 successor replay changed the solo or earlier grouped raw scores")
+        for arm, rows in (("solo", 4), ("grouped", 8)):
+            receipt = read(root / f"gdn21-successor-recurrent-{arm}.json")
+            if (receipt != dict(position=51, index=2, rank=1, rows=rows,
+                                coordinates=[] if arm == "solo" else plan["coordinate"],
+                                output_sha256=plan["reference_sha256"],
+                                state_writes_sha256=plan["packet_sha256"][arm]["written"])
+                    or panel[arm][51]["1"]["gdn21.recurrent"]["sha256"] != plan["reference_sha256"]):
+                raise ValueError("Block 21 successor recurrence failed state-preserving live replay")
+            gdn21_successor_receipts[arm] = receipt
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1777,7 +1795,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 moe35_operators_frozen=moe35_operators.is_file(), hc35_packed_frozen=hc35_packed.is_file() and not hc35_causal.is_file(),
                 hc35_receipts=hc35_receipts, attn_hc39_frozen=hc39_attention.is_file(),
                 block38_residual_frozen=block38_residual.is_file() and not gdn38_causal.is_file(),
-                gdn38_receipts=gdn38_receipts, head50_receipts=head50_receipts,
+                gdn38_receipts=gdn38_receipts, head50_receipts=head50_receipts, gdn21_successor_receipts=gdn21_successor_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

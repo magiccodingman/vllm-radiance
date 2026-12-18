@@ -5091,6 +5091,30 @@ elif sys.argv[3:4] == ["--apply-grouped-window-gdn38-output"] and len(sys.argv) 
                         )
                     observe_target_layer("gdn38.out_effective", output_parallel)
 """)
+elif sys.argv[3:4] == ["--apply-grouped-window-gdn21-successor"] and len(sys.argv) == 7:
+    worker, reference, grade = map(Path, sys.argv[4:7])
+    report = json.loads((reference / "certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or baseline["run"] != old.name
+            or (report["layer"], report["position"], report["rank"], report["coordinate"]) != (21, 51, 1, [1607])
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16
+            or len(baseline["head50_receipts"]) != 4):
+        raise ValueError("Block 21 successor replay requires the bound native witness and exact prior row")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    name = "gdn21-recurrent-position-51-rank-1.bf16"
+    raw = (reference / name).read_bytes()
+    if report["payload"] != name or len(raw) != 4096 or hashlib.sha256(raw).hexdigest() != report["reference_sha256"]:
+        raise ValueError("Block 21 successor reference changed")
+    for name, data in (
+        (name, raw),
+        ("gdn21-successor-recurrent-causal.json", json.dumps(report).encode()),
+        ("gdn21-successor-baseline.json", json.dumps(baseline["focal_logit_sha256"]).encode()),
+    ):
+        item = new / "observer/forced-mode" / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
 elif sys.argv[3:4] == ["--apply-grouped-window-successor-head"] and len(sys.argv) == 8:
     worker, certificate, payload_dir, grade = map(Path, sys.argv[4:8])
     report = json.loads(certificate.read_bytes())
