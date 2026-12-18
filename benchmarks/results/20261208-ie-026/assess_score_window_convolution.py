@@ -291,7 +291,7 @@ def replay_block6_recurrence(root, rank, frames, canonical_conv):
     )
 
 
-def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None):
+def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None, block21_reference=None):
     """Reproduce both native arms, then change one focal operand factor at a time."""
     from vllm.model_executor.layers.mamba.ops.causal_conv1d import causal_conv1d_update
 
@@ -330,6 +330,45 @@ def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None):
         return result.cpu(), state[1:owners + 1].cpu().contiguous()
 
     root = run / "observer/forced-mode"
+    if block21_reference is not None:
+        if rank != 1 or len(trace["gdn21_entry_state"]) != 2 or len(trace["later_projection_receipts"]) != 6:
+            raise ValueError("Block 21 replay requires the graded native state capture and rank 1")
+        certificate = json.loads((block21_reference / "certificate.json").read_text())
+        row, = certificate["ranks"]["1"]["causal_rows"]
+        if (row["position"] != 50 or row["arms"]["solo"]["coordinates"]
+                or row["arms"]["grouped"]["coordinates"] != [1910]):
+            raise ValueError("Block 21 reference changed the observed predecessor word")
+        raw = private_bytes(block21_reference / row["payload"], 8192)
+        reference = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16)
+        if reference.shape != (4096,) or digest(reference) != row["reference_sha256"]:
+            raise ValueError("Block 21 predecessor payload changed")
+        weight = convolution_weight(checkpoint, rank, 21)
+        frames = {arm: capture(root, 21, rank, arm, weight, with_frame=True) for arm in ("solo", "grouped")}
+        solo, grouped = frames.values()
+        for frame in frames.values():
+            stock, written = replay(frame, frame["input"][:4], frame["state"][0])
+            if mismatch(stock, frame["output"]) or mismatch(written, frame["written_state"]):
+                raise ValueError("Uninjected Block 21 replay differs from live output or writes")
+        if mismatch(reference, solo["input"][1]):
+            raise ValueError("The Block 21 solo convolution operand no longer matches its certificate")
+        grouped_tokens = grouped["input"][:4].clone()
+        changed = (grouped_tokens[1].view(torch.int16) != reference.view(torch.int16)).nonzero().flatten().tolist()
+        if changed != [1910]:
+            raise ValueError("Block 21 grouped convolution operand escaped the certified coordinate")
+        grouped_tokens[1].copy_(reference)
+        output, written = replay(grouped, grouped_tokens, grouped["state"][0])
+        if mismatch(output[4:], grouped["output"][4:]) or mismatch(written[1:], grouped["written_state"][1:]):
+            raise ValueError("Block 21 predecessor replay changed a peer output or state")
+        return dict(
+            run=run.name, layer=21, rank=rank, changed_position=50, coordinates=changed,
+            native_stock_reproduced=True, peers_exact=True,
+            entry_state=trace["gdn21_entry_state"]["1"]["comparisons"],
+            stock_cross_arm_output_differences={49+i: mismatch(solo["output"][i], grouped["output"][i])
+                                                for i in range(4)},
+            corrected_cross_arm_output_differences={49+i: mismatch(solo["output"][i], output[i])
+                                                    for i in range(4)},
+        )
+
     if block6_reference is not None:
         if (not (trace["successor_operands_frozen"] or trace.get("gdn6_recurrence_frozen"))
                 or len(trace["gdn6_entry_state"]) != 2
@@ -427,13 +466,16 @@ if __name__ == "__main__":
     mode.add_argument("--native-rank", type=int, choices=(0, 1))
     mode.add_argument("--packed", action="store_true")
     parser.add_argument("--payload-dir", type=Path)
-    parser.add_argument("--block6-reference", type=Path)
+    block_reference = parser.add_mutually_exclusive_group()
+    block_reference.add_argument("--block6-reference", type=Path)
+    block_reference.add_argument("--block21-reference", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(2)
     trace = json.loads(args.trace.read_text())
     if args.native_rank is not None:
         result = native_factorial(args.run, trace, args.checkpoint, args.native_rank,
-                                  block6_reference=args.block6_reference)
+                                  block6_reference=args.block6_reference,
+                                  block21_reference=args.block21_reference)
     elif args.packed:
         result = certify_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     else:
