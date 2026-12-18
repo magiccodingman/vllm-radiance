@@ -1,0 +1,84 @@
+{
+  "run": "ie026-a12-gdn21-gdn28.ekDXQGvu",
+  "results": [
+    {
+      "layer": 28,
+      "position": 50,
+      "ranks": {
+        "0": {
+          "input_exact": true,
+          "weight_sha256": "0b2a60a082ac25c9507c4a579b1727ab90609e89e7eaad726e927bc25cc9ece0",
+          "stock_different_words": 0,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          }
+        },
+        "1": {
+          "input_exact": true,
+          "weight_sha256": "e7a576f0bbe217f8835cffeed6c70b28fe29d619a570b62308e768ac811bdc45",
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              2038
+            ]
+          },
+          "payload": {
+            "name": "post-packed-out-layer-28-position-50-rank-1.bf16",
+            "reference_sha256": "16ac5867f54631bf6f719b192462f57c8555990846a07d3682b14e561db76488",
+            "input_sha256": "77950078497e6b47b338d88c4c754a5ddc2d0c8ed229d4467446b4788c8a4685",
+            "stock_sha256": {
+              "solo": "16ac5867f54631bf6f719b192462f57c8555990846a07d3682b14e561db76488",
+              "grouped": "ca81544c21203e6fe61470d434eafd542747a5877c0a65b7763cfec45df41a1e"
+            }
+          }
+        }
+      },
+      "reduced_equals_rounded_stock_sum": {
+        "solo": true,
+        "grouped": true
+      }
+    }
+  ],
+  "packed_gdn28": {
+    "0": {
+      "weight_sha256": "c02a11813358dcc4f590895cbe4b9184e6cc3b9659ea53d7376818726cf49950",
+      "positions": {
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 0,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          },
+          "stock_different_words": 0,
+          "reference_different_words": 0
+        }
+      },
+      "causal_rows": []
+    },
+    "1": {
+      "weight_sha256": "d2b7c4f4e203cb50598a8bc55dd4e3109ad4210bbc6a25ad7801b4a1285a9b54",
+      "positions": {
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 0,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          },
+          "stock_different_words": 0,
+          "reference_different_words": 0
+        }
+      },
+      "causal_rows": []
+    }
+  }
+}
