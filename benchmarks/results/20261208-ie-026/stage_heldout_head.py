@@ -4911,6 +4911,74 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-window-qsa23-gdn6"] and len(sys.argv) == 7:
+    worker, reference, grade = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    report = json.loads((reference / "certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or baseline["run"] != old.name or not baseline["qsa23_gdn6_frozen"]
+            or baseline["peer_full_logit_rows_exact"] != 16 or not baseline["stock_bracket_exact"]):
+        raise ValueError("Replay requires the graded QSA23 and GDN6 capture")
+    staged = {"qsa23-gdn6-causal-baseline.json": json.dumps(baseline["focal_logit_sha256"]).encode()}
+
+    def stage_row(name, digest, size):
+        raw = (reference / name).read_bytes()
+        if len(raw) != size or hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError("Certified projection payload changed")
+        staged[name] = raw
+
+    output, = report["results"]
+    if ((output["layer"], output["position"]) != (23, 50)
+            or not all(output["reduced_equals_rounded_stock_sum"].values())):
+        raise ValueError("Block 23 output certificate changed position or reduction")
+    for marker, cell, name, size, expected in (
+        ("qsa23-packed-causal", report["packed_qsa23"]["1"], "qsa23-packed-position-50-rank-1.bf16", 9216,
+         {"solo": [1082], "grouped": [1082, 3753, 4183]}),
+        ("qsa23-out-causal", output["ranks"]["0"], "post-packed-out-layer-23-position-50-rank-0.bf16", 4096,
+         {"solo": [], "grouped": [969]}),
+    ):
+        payload = cell["payload"]
+        if (not cell["input_exact"] or cell["reference_different_words"] or payload["name"] != name
+                or cell["stock_vs_reference_indices"] != expected):
+            raise ValueError("Block 23 certificate changed inputs or exact coordinates")
+        stage_row(name, payload["reference_sha256"], size)
+        staged[f"first-decode-panel-{marker}"] = b""
+        staged[f"{marker}-certificate.json"] = json.dumps(cell).encode()
+    packed = evidence / "gdn-packed-causal-certificate.json"
+    combined = json.loads(packed.read_bytes())
+    for rank, expected in ((0, ([590, 1756], [3231])), (1, ([4022], [4022]))):
+        cell = report["packed_gdn6"][str(rank)]
+        row, = cell["causal_rows"]
+        name = f"gdn-qkv-layer-6-position-52-rank-{rank}.bf16"
+        if ((row["position"], row["payload"]) != (52, name)
+                or tuple(row["arms"][arm]["coordinates"] for arm in ("solo", "grouped")) != expected):
+            raise ValueError("Block 6 certificate changed the guarded row")
+        stage_row(name, row["reference_sha256"], 8192)
+        combined["results"].append(dict(layer=6, rank=rank, weight_sha256=cell["weight_sha256"], causal_rows=[row]))
+    packed.write_text(json.dumps(combined))
+    for name, data in staged.items():
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = '            capture_panel_qsa15_packed(hidden_states, self.qkv_proj.weight, qkv, layer=23)\n'
+    edit("target/qsa.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+
+            qkv = intervene_panel_gdn2_producer(hidden_states, self.qkv_proj.weight, qkv, layer="qsa23-packed")
+            observe_target_layer("qsa23.effective_qkv_causal", qkv)
+""")
+    anchor = '                capture_panel_frontier_output(23, input_parallel, self.weight, output_parallel, position=50)\n'
+    edit("target/linear.py", anchor, anchor + """                from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+
+                output_parallel = intervene_panel_gdn2_producer(
+                    input_parallel, self.weight, output_parallel, layer="qsa23-out",
+                )
+                observe_target_layer("qsa23.effective_out_causal", output_parallel)
+""")
 elif sys.argv[3:4] == ["--trace-grouped-window-qsa23-gdn6-operands"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

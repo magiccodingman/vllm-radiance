@@ -167,7 +167,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     gdn17_pos51_baseline = root / "gdn17-pos51-causal-baseline.json"
     successor_outputs = root / "first-decode-panel-successor-outputs.json"
     gdn17_out_baseline = root / "gdn17-out-pos51-baseline.json"
-    solo_change_position = 51 if gdn17_pos51_baseline.is_file() else 52
+    qsa23_gdn6_causal = root / "qsa23-gdn6-causal-baseline.json"
+    solo_change_position = 50 if qsa23_gdn6_causal.is_file() else 51 if gdn17_pos51_baseline.is_file() else 52
 
     def frozen_solo_before_gdn17(observed, frozen):
         if not gdn17_pos51_baseline.is_file():
@@ -818,6 +819,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += SUCCESSOR_OUTPUT_TRACE_SITES
                         if (root / "first-decode-panel-qsa23-gdn6-operands.json").is_file():
                             expected_sites += ("gdn6.qkvz_raw",)
+                        if qsa23_gdn6_causal.is_file():
+                            expected_sites += ("qsa23.effective_qkv_causal", "qsa23.effective_out_causal")
                         if gdn17_out_baseline.is_file():
                             expected_sites += ("gdn17.out_pos51_effective",)
                     for rank in (0, 1):
@@ -1203,6 +1206,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     qsa15_packed_causal_receipts = None
     if packed_followup_baseline.is_file():
         expected_packed = 20 if (root / "first-decode-panel-gdn20-packed-causal").is_file() else 16
+        if qsa23_gdn6_causal.is_file():
+            expected_packed += 4
         if not moe5_gdn18_baseline.is_file() or len(packed_causal_receipts) != expected_packed:
             raise ValueError("Packed follow-up requires the entire guarded GDN family")
         cell = read(root / "qsa15-packed-causal-certificate.json")
@@ -1260,7 +1265,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         baseline = read(gdn17_pos51_baseline)
         if not shared5_causal_receipts or any(
             value != baseline[arm][pos] for arm, rows in focal_hashes.items()
-            for pos, value in rows.items() if int(pos) < 51
+            for pos, value in rows.items() if int(pos) < min(51, solo_change_position)
         ):
             raise ValueError("Block 17 replay changed a position before its certified causal scope")
     if successor_outputs.is_file():
@@ -1277,7 +1282,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         baseline = read(gdn17_out_baseline)
         if not successor_outputs.is_file() or any(
             value != baseline[arm][pos] for arm, rows in focal_hashes.items()
-            for pos, value in rows.items() if int(pos) < 51
+            for pos, value in rows.items() if int(pos) < min(51, solo_change_position)
         ):
             raise ValueError("Block 17 output replay changed an earlier focal row")
         for rank in (0, 1):
@@ -1294,8 +1299,32 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     raise ValueError("Block 17 output replay escaped its certified coordinates")
                 gdn17_out_receipts[f"{arm}:{rank}"] = report
     qsa23_gdn6 = root / "first-decode-panel-qsa23-gdn6-operands.json"
-    if qsa23_gdn6.is_file() and (len(gdn17_out_receipts) != 4 or focal_hashes != read(qsa23_gdn6)):
+    if qsa23_gdn6.is_file() and (
+        len(gdn17_out_receipts) != 4
+        or (not qsa23_gdn6_causal.is_file() and focal_hashes != read(qsa23_gdn6))
+    ):
         raise ValueError("QSA23 and GDN6 operand capture changed the verified full logits")
+    qsa23_receipts = {}
+    if qsa23_gdn6_causal.is_file():
+        baseline = read(qsa23_gdn6_causal)
+        if not qsa23_gdn6.is_file() or not frozen_logits(focal_hashes, baseline):
+            raise ValueError("QSA23 and GDN6 intervention changed earlier focal logits")
+        for marker, rank, stock_site, effective_site in (
+            ("qsa23-packed-causal", 1, "qsa23.raw-qkv", "qsa23.effective_qkv_causal"),
+            ("qsa23-out-causal", 0, "qsa23.out_local", "qsa23.effective_out_causal"),
+        ):
+            cell = read(root / f"{marker}-certificate.json")
+            for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+                receipt = read(root / f"{prefix}first-decode-panel-{marker}-position-50-rank-{rank}.json")
+                sites = panel[arm][50][str(rank)]
+                reference = cell["payload"]["reference_sha256"]
+                if (receipt != dict(position=50, rank=rank, rows=width, index=1, unchanged_rows=True,
+                                    coordinates=cell["stock_vs_reference_indices"][arm],
+                                    effective_sha256=reference)
+                        or sites[stock_site]["sha256"] != cell["payload"]["stock_sha256"][arm]
+                        or sites[effective_site]["sha256"] != reference):
+                    raise ValueError("Block 23 replay escaped its authenticated output")
+                qsa23_receipts[f"{marker}:{arm}"] = receipt
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1303,7 +1332,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 qsa15_packed_causal_receipts=qsa15_packed_causal_receipts,
                 shared5_causal_receipts=shared5_causal_receipts,
                 gdn17_out_receipts=gdn17_out_receipts,
-                qsa23_gdn6_frozen=qsa23_gdn6.is_file(),
+                qsa23_gdn6_frozen=qsa23_gdn6.is_file() and not qsa23_gdn6_causal.is_file(),
+                qsa23_receipts=qsa23_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

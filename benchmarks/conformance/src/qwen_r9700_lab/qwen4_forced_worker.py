@@ -467,6 +467,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += SUCCESSOR_OUTPUT_TRACE_SITES
         if (root / "first-decode-panel-qsa23-gdn6-operands.json").is_file():
             sites += ("gdn6.qkvz_raw",)
+        if (root / "qsa23-gdn6-causal-baseline.json").is_file():
+            sites += ("qsa23.effective_qkv_causal", "qsa23.effective_out_causal")
         if (root / "gdn17-out-pos51-baseline.json").is_file():
             sites += ("gdn17.out_pos51_effective",)
     frames = {}
@@ -934,6 +936,8 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         2: ("gdn2-producer", 1, 51), 3: ("frontier-output-3", 0, 52), 5: ("frontier-output-5", 0, 52),
         15: ("frontier-output-15", 0, 51), 17: ("frontier-output-17", 0, 50),
         "qsa15": ("qsa15-packed-causal", 1, 51),
+        "qsa23-packed": ("qsa23-packed-causal", 1, 50),
+        "qsa23-out": ("qsa23-out-causal", 0, 50),
         "shared5": ("shared5-gate-up-causal", 1, 52),
         "gdn17-out-rank0": ("gdn17-out-pos51-rank0", 0, 51),
         "gdn17-out-rank1": ("gdn17-out-pos51-rank1", 1, 51),
@@ -955,7 +959,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
     rank = dist.get_rank()
     if rank != target_rank:
         return output
-    output_width = {"qsa15": 4608, "shared5": 512}.get(layer, 2048)
+    output_width = {"qsa15": 4608, "qsa23-packed": 4608, "shared5": 512}.get(layer, 2048)
     if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
             or inputs.shape != (width, 2048) or output.shape != (width, output_width)
             or weight.shape != (output_width, 2048)
@@ -1158,6 +1162,8 @@ def intervene_panel_gdn_qkv(layer, inputs, weight, packed):
         layers += (18,)
     if (root / "first-decode-panel-gdn20-packed-causal").is_file():
         layers += (20,)
+    if (root / "qsa23-gdn6-causal-baseline.json").is_file():
+        layers += (6,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     if scope is None or scope[2] != 49 or name is None:
         return packed
