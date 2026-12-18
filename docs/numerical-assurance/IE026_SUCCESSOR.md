@@ -5990,3 +5990,14 @@ reserved. This separates the effect of enabling the speculative
 configuration from the effect of actually scheduling verification.
 
 [Within-MTP width receipt](../../benchmarks/results/20261208-ie-026/a12-forced-stock-width-capture.json)
+
+Keeping MTP configured with its three-token maximum and setting the
+stock dynamic schedule to zero produced one row at every measured
+position. All 16 full raw-logit rows matched target-only. The two-
+and four-row verification arms still differed at 15 positions.
+Thus enabling MTP and reserving its configured lookahead are
+insufficient to reproduce the difference on this history. Compare
+the first actual verification row with zero-draft MTP at the same
+configured maximum to locate the first unequal target boundary.
+
+[Zero-draft MTP receipt](../../benchmarks/results/20261208-ie-026/a12-forced-stock-mtp0-capture.json)
