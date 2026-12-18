@@ -338,3 +338,18 @@ GDN QKVZ discrepancy remains separately documented. Restoration and
 streaming passed and the lease was free.
 
 [Residual and injection carry trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-carry.json)
+
+Both placements used the decomposed Block 10 MLP HyperConnection route.
+The normalized input matched on both ranks. The first unequal measured
+stage was the packed down projection. Its loaded replicated weight
+matched the checkpoint, and all 272 output words per rank were independently
+certified. The solo output matched the reference. The grouped output
+differed only at low-rank coordinate 255, with injection and padding
+preserved. The up projection saw different inputs and returned 678
+different words per rank, so this comparison cannot attribute a separate
+up-projection error. The observed down discrepancy is a separate case in
+the packed HyperConnection family. A scoped next intervention can use
+the certified value at coordinate 255 alone and test downstream parity.
+
+- [HyperConnection operation and route trace](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-hc10.json)
+- [HyperConnection packed down certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-hc10-certificate.json)

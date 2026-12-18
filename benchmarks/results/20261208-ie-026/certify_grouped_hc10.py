@@ -3,6 +3,7 @@
 import argparse
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 
 from safetensors import safe_open
@@ -22,7 +23,7 @@ def checkpoint_up(model):
         return source.get_tensor(name)
 
 
-def certify(run, trace, model):
+def certify(run, trace, model, down_payload=None):
     root = run / "observer/forced-mode"
     if trace["run"] != run.name or not trace["stock_bracket_exact"]:
         raise ValueError("The HC capture does not match the frozen live trace")
@@ -65,7 +66,15 @@ def certify(run, trace, model):
                     certified_words=certified,
                     stock_vs_reference={p: differing(row["output"], reference) for p, row in frames.items()},
                     stock_sha256={p: digest(row["output"]) for p, row in frames.items()},
+                    stock_vs_reference_indices={
+                        p: (row["output"].view(torch.int16) != reference.view(torch.int16)).nonzero().flatten().tolist()
+                        for p, row in frames.items()
+                    },
                 )
+                if kind == "down" and rank == 0 and down_payload is not None:
+                    fd = os.open(down_payload, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+                    with os.fdopen(fd, "wb") as stream:
+                        stream.write(reference.contiguous().view(torch.uint8).numpy().tobytes())
             ranks[str(rank)] = receipt
         result[kind] = dict(weight_sha256=weight_hash, ranks=ranks)
     return dict(run=run.name, routes=trace["hc10_routes"], packed_projections_screened=True,
@@ -76,6 +85,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("run", "trace", "checkpoint"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--down-payload", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(2)
-    print(json.dumps(certify(args.run, read(args.trace), args.checkpoint), indent=2))
+    print(json.dumps(certify(args.run, read(args.trace), args.checkpoint, args.down_payload), indent=2))
