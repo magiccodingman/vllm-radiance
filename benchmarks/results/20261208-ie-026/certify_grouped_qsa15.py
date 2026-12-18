@@ -270,11 +270,11 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             },
         ))
     packed = certify_residual_packed(root, checkpoint, payload_dir=payload_dir) if residual else None
-    qsa_packed = certify_combined_qsa15(root, checkpoint) if combined else None
+    qsa_packed = certify_combined_qsa15(root, checkpoint, payload_dir=payload_dir) if combined else None
     return dict(run=run.name, results=result, packed_gdn17=packed, packed_qsa15=qsa_packed)
 
 
-def certify_combined_qsa15(root, checkpoint):
+def certify_combined_qsa15(root, checkpoint, *, payload_dir=None):
     ranks = {}
     for rank in (0, 1):
         weight = checkpoint_qkv(checkpoint, rank, layer=15)
@@ -306,6 +306,20 @@ def certify_combined_qsa15(root, checkpoint):
                 for arm, frame in frames.items()
             },
         )
+        cell = ranks[str(rank)]
+        if payload_dir is not None and cell["input_exact"] and cell["stock_different_words"]:
+            exact = refs["solo"].contiguous()
+            if differing(exact, refs["grouped"]) or differing(solo["output"], exact):
+                raise ValueError("Block 15 packed intervention requires an exact stock-solo reference")
+            name = f"qsa15-packed-position-51-rank-{rank}.bf16"
+            path = payload_dir / name
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(exact.view(torch.uint8).numpy().tobytes())
+            cell["payload"] = dict(
+                name=name, reference_sha256=digest(exact), input_sha256=digest(solo["input"]),
+                stock_sha256={arm: digest(frame["output"]) for arm, frame in frames.items()},
+            )
     return ranks
 
 
