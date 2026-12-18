@@ -5706,3 +5706,13 @@ or enters through an operand outside that capture. Both arms restored
 streaming and released the lease.
 
 [Certified Block 18 replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn18-causal.json)
+
+The paired output trace reproduced the three certified replays and
+the position-56 raw-logit fingerprints. Block 18's gated normalization
+inputs and output agree on both ranks. The first unequal downstream
+value is the returned output projection on both ranks. This identifies
+the boundary encompassing rank-local GEMM and TP reduction. Further
+localization requires a comparison before the reduction. Both runs
+restored streaming and released the lease.
+
+[Paired Block 18 output trace](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn18-output.json)
