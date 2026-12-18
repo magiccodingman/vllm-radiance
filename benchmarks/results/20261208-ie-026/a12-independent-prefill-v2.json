@@ -1,0 +1,178 @@
+{
+  "run": "ie026-a12-independent-prefill-v2.lF5o2l2B",
+  "independent_focal_prompt": true,
+  "observer_preserved_wire": true,
+  "original_physical_geometry_preserved": true,
+  "ranks": {
+    "0": {
+      "layouts": [
+        {
+          "step": 3,
+          "slot": 0,
+          "query_starts": [
+            0,
+            32
+          ]
+        },
+        {
+          "step": 6,
+          "slot": 0,
+          "query_starts": [
+            0,
+            32,
+            66
+          ]
+        },
+        {
+          "step": 12,
+          "slot": 0,
+          "query_starts": [
+            0,
+            32,
+            66
+          ]
+        },
+        {
+          "step": 21,
+          "slot": 0,
+          "query_starts": [
+            0,
+            32
+          ]
+        }
+      ],
+      "first_unequal_block": {
+        "3": null,
+        "6": 0,
+        "12": 0,
+        "21": null
+      },
+      "score_changes": {
+        "3": {
+          "hidden": 0,
+          "logits": 0,
+          "argmax_agrees": true
+        },
+        "6": {
+          "hidden": 2036,
+          "logits": 246484,
+          "argmax_agrees": true
+        },
+        "12": {
+          "hidden": 2036,
+          "logits": 246484,
+          "argmax_agrees": true
+        },
+        "21": {
+          "hidden": 0,
+          "logits": 0,
+          "argmax_agrees": true
+        }
+      }
+    },
+    "1": {
+      "layouts": [
+        {
+          "step": 3,
+          "slot": 0,
+          "query_starts": [
+            0,
+            32
+          ]
+        },
+        {
+          "step": 6,
+          "slot": 0,
+          "query_starts": [
+            0,
+            32,
+            66
+          ]
+        },
+        {
+          "step": 12,
+          "slot": 0,
+          "query_starts": [
+            0,
+            32,
+            66
+          ]
+        },
+        {
+          "step": 21,
+          "slot": 0,
+          "query_starts": [
+            0,
+            32
+          ]
+        }
+      ],
+      "first_unequal_block": {
+        "3": null,
+        "6": 0,
+        "12": 0,
+        "21": null
+      },
+      "score_changes": {
+        "3": {
+          "hidden": 0,
+          "logits": 0,
+          "argmax_agrees": true
+        },
+        "6": {
+          "hidden": 2036,
+          "logits": 246484,
+          "argmax_agrees": true
+        },
+        "12": {
+          "hidden": 2036,
+          "logits": 246484,
+          "argmax_agrees": true
+        },
+        "21": {
+          "hidden": 0,
+          "logits": 0,
+          "argmax_agrees": true
+        }
+      }
+    }
+  },
+  "wire_comparisons": {
+    "paired_first": {
+      "csharp-checked": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": true
+      },
+      "python-arithmetic-v2": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": false
+      }
+    },
+    "paired_reversed": {
+      "python-arithmetic-v2": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": false
+      },
+      "csharp-checked": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": true
+      }
+    }
+  },
+  "endpoint_restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "block0_operand_changes": {},
+  "cross_schedule_stock_evidence": {}
+}

@@ -45,12 +45,16 @@ def assess(run, previous, *, block0=False, orthogonal=False):
         elif {entry["input_hmac"] for entry in admitted} & {entry["input_hmac"] for entry in earlier}:
             raise ValueError("independent prompt reused the original focal history")
         layouts = []
-        for step, row in zip(STEPS, admitted, strict=True):
+        for step, row, prior in zip(STEPS, admitted, earlier, strict=True):
             bounds, slot = row["query_starts"], row["slot"]
             widths = [hi - lo for lo, hi in zip(bounds, bounds[1:])]
+            prior_bounds = prior["query_starts"]
+            expected_widths = sorted(hi - lo for lo, hi in zip(prior_bounds, prior_bounds[1:]))
+            if orthogonal:
+                expected_widths = [32] if step in (3, 21) else [32, 34]
             if (row["step"] != step or row["positions"] != list(range(32))
                     or row["graph_mode"] != "NONE" or widths[slot] != 32
-                    or sorted(widths) != ([32] if step in (3, 21) else ([32, 34] if orthogonal else [31, 32]))):
+                    or sorted(widths) != expected_widths):
                 raise ValueError("independent prompt geometry changed")
             layouts.append(dict(step=step, slot=slot, query_starts=bounds))
         earlier_layouts = [{k: entry[k] for k in ("step", "slot", "query_starts")} for entry in earlier]
