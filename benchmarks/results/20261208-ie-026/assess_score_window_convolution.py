@@ -65,20 +65,21 @@ def capture(root, layer, rank, arm, weight, *, with_frame=False):
     return packets[0], frame["output"][:4], mismatch(expected, frame["written_state"])
 
 
-def certify(run, trace, checkpoint):
+def certify(run, trace, checkpoint, *, layers=(2, 14)):
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
-            or not trace["gdn14_entry_state"]):
+            or (14 in layers and not trace["gdn14_entry_state"])):
         raise ValueError("Convolution operands require the graded frozen state panel")
     root = run / "observer/forced-mode"
     results = []
-    for layer in (2, 14):
+    for layer in layers:
         for rank in (0, 1):
             weight = convolution_weight(checkpoint, rank, layer)
             a, b = [capture(root, layer, rank, arm, weight) for arm in ("solo", "grouped")]
             solo, solo_out, solo_state_delta = a
             grouped, grouped_out, grouped_state_delta = b
-            if mismatch(solo[:3], grouped[:3]):
+            entry_history_words = mismatch(solo[:3], grouped[:3])
+            if entry_history_words and layer != 10:
                 raise ValueError("First-wave control does not have matching entry history")
 
             def model(window):
@@ -110,19 +111,22 @@ def certify(run, trace, checkpoint):
                         "grouped": {name: mismatch(grouped_out[row], out) for name, out in right_ref.items()},
                     },
                 ))
-            results.append(dict(layer=layer, rank=rank, weight_sha256=digest(weight), rows=rows,
-                                written_state_mismatch_words=dict(solo=solo_state_delta, grouped=grouped_state_delta)))
+            result = dict(layer=layer, rank=rank, weight_sha256=digest(weight), rows=rows,
+                          written_state_mismatch_words=dict(solo=solo_state_delta, grouped=grouped_state_delta))
+            if layer == 10:
+                result["entry_history_words"] = entry_history_words
+            results.append(result)
     return dict(run=run.name, reference="Bounded CPU arithmetic models", results=results)
 
 
-def certify_packed(run, trace, checkpoint, *, payload_dir=None):
+def certify_packed(run, trace, checkpoint, *, payload_dir=None, layers=(2, 14)):
     """Bind packed QKVZ to the live convolution and independently round both arms."""
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16):
         raise ValueError("Packed projection requires the graded first-wave packet")
     root = run / "observer/forced-mode"
     results = []
-    for layer in (2, 14):
+    for layer in layers:
         for rank in (0, 1):
             weight = checkpoint_weight(checkpoint, rank, layer)
             expected_weight = digest(weight)
@@ -289,14 +293,21 @@ def replay_panel_recurrence(root, rank, frames, canonical_conv, *, layer=6, payl
         corrected_state_different_words=int((results["solo"][1].view(torch.int32)
                                              != results["grouped"][1].view(torch.int32)).sum()),
     )
+    if layer == 10:
+        receipt["position52_different_stock_words"] = {
+            arm: mismatch(captures[arm][3], results[arm][0][3]) for arm in captures
+        }
+        receipt["position52_canonical_sha256"] = {
+            arm: digest(results[arm][0][3]) for arm in results
+        }
     if payload_dir is not None:
-        if (layer != 6 or any(receipt["corrected_different_words"])
+        if (layer not in (6, 10) or any(receipt["corrected_different_words"])
                 or receipt["corrected_state_different_words"]):
             raise ValueError("Block 6 export requires exact recurrence outputs and written state")
         focal = results["solo"][0][3].contiguous()
         if focal.dtype != torch.bfloat16 or focal.numel() != 2048:
             raise ValueError("Unexpected Block 6 position 52 descriptor")
-        name = f"gdn6-recurrent-position-52-rank-{rank}.bf16"
+        name = f"gdn{layer}-recurrent-position-52-rank-{rank}.bf16"
         fd = os.open(payload_dir / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, "wb") as stream:
             stream.write(focal.view(torch.uint8).numpy().tobytes())
@@ -309,15 +320,17 @@ def replay_panel_recurrence(root, rank, frames, canonical_conv, *, layer=6, payl
     return receipt
 
 
-def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None, block21_reference=None, payload_dir=None):
+def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None, block10_reference=None, block21_reference=None, payload_dir=None):
     """Reproduce both native arms, then change one focal operand factor at a time."""
     from vllm.model_executor.layers.mamba.ops.causal_conv1d import causal_conv1d_update
 
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16):
         raise ValueError("Native replay requires the graded first-wave packet")
-    if payload_dir is not None and (block6_reference is None or not trace.get("gdn6_recurrence_frozen")):
-        raise ValueError("Export requires the certified Block 6 reference and frozen native packet")
+    if payload_dir is not None and not (
+            (block6_reference is not None and trace.get("gdn6_recurrence_frozen"))
+            or (block10_reference is not None and trace.get("block10_native_packet_frozen"))):
+        raise ValueError("Export requires certified projection operands and a frozen native packet")
     if torch.cuda.device_count() != 1:
         raise ValueError("Native replay requires one explicitly pinned physical device")
 
@@ -392,15 +405,28 @@ def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None, blo
                                                     for i in range(4)},
         )
 
-    if block6_reference is not None:
-        if (not (trace["successor_operands_frozen"] or trace.get("gdn6_recurrence_frozen"))
+    if block6_reference is not None or block10_reference is not None:
+        block = 6 if block10_reference is None else 10
+        reference_dir = block6_reference if block == 6 else block10_reference
+        if block == 6 and (not (trace["successor_operands_frozen"] or trace.get("gdn6_recurrence_frozen"))
                 or len(trace["gdn6_entry_state"]) != 2
                 or not all(trace["gdn6_entry_state"][str(rank)]["comparisons"].values())):
             raise ValueError("Block 6 requires the graded capture and equivalent entry state")
-        certificate = json.loads((block6_reference / "certificate.json").read_text())
-        cell = certificate["ranks"][str(rank)]
-        weight = convolution_weight(checkpoint, rank, 6)
-        frames = {arm: capture(root, 6, rank, arm, weight, with_frame=True) for arm in ("solo", "grouped")}
+        certificate = json.loads((reference_dir / "certificate.json").read_text())
+        if block == 10:
+            if not trace.get("block10_native_packet_frozen") or certificate["run"] != run.name:
+                raise ValueError("Block 10 replay requires a certified and graded observation")
+            cell = next(result for result in certificate["results"]
+                        if (result["layer"], result["rank"]) == (block, rank))
+        else:
+            cell = certificate["ranks"][str(rank)]
+        weight = convolution_weight(checkpoint, rank, block)
+        frames = {arm: capture(root, block, rank, arm, weight, with_frame=True) for arm in ("solo", "grouped")}
+        if block == 10:
+            histories = [frame["state"][0, :, frame["accepted"][0] - 1:frame["accepted"][0] + 2]
+                         for frame in frames.values()]
+            if mismatch(*histories):
+                raise ValueError("Block 10 replay requires equivalent first-wave convolution history")
         results = {}
         stock = {}
         corrected_inputs = {}
@@ -408,34 +434,34 @@ def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None, blo
             tokens = frame["input"][:4].clone()
             output, written = replay(frame, tokens, frame["state"][0])
             if mismatch(output, frame["output"]) or mismatch(written, frame["written_state"]):
-                raise ValueError("Block 6 uninjected native replay differs from capture")
+                raise ValueError(f"Block {block} uninjected native replay differs from capture")
             stock[arm] = output[:4]
             for row in cell["causal_rows"]:
                 index = row["position"] - 49
                 if not 0 <= index < 4:
-                    raise ValueError("Certified Block 6 row falls outside the authenticated wave")
-                raw = private_bytes(block6_reference / row["payload"], 8192)
+                    raise ValueError(f"Certified Block {block} row falls outside the authenticated wave")
+                raw = private_bytes(reference_dir / row["payload"], 8192)
                 target = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16)
                 if target.shape != (4096,) or digest(target) != row["reference_sha256"]:
-                    raise ValueError("Block 6 reference payload changed")
+                    raise ValueError(f"Block {block} reference payload changed")
                 changed = (tokens[index].view(torch.int16) != target.view(torch.int16)).nonzero().flatten().tolist()
-                expected = [] if index == 3 else row["arms"][arm]["coordinates"]
+                expected = [] if block == 6 and index == 3 else row["arms"][arm]["coordinates"]
                 if changed != expected:
-                    raise ValueError("Block 6 injection escaped its certified coordinates")
+                    raise ValueError(f"Block {block} injection escaped its certified coordinates")
                 tokens[index].copy_(target)
             corrected_inputs[arm] = tokens
             output, written = replay(frame, tokens, frame["state"][0])
             if mismatch(output[4:], frame["output"][4:]) or mismatch(written[1:], frame["written_state"][1:]):
-                raise ValueError("Block 6 replay modified peer outputs or state")
+                raise ValueError(f"Block {block} replay modified peer outputs or state")
             results[arm] = (output[:4], written[0])
         if mismatch(corrected_inputs["solo"], corrected_inputs["grouped"]):
-            raise ValueError("Exact Block 6 QKV references did not converge")
+            raise ValueError(f"Exact Block {block} QKV references did not converge")
         recurrence = None
-        if trace.get("gdn6_recurrence_frozen"):
+        if block == 10 or trace.get("gdn6_recurrence_frozen"):
             recurrence = replay_panel_recurrence(
-                root, rank, frames, {arm: value[0] for arm, value in results.items()}, payload_dir=payload_dir,
+                root, rank, frames, {arm: value[0] for arm, value in results.items()}, layer=block, payload_dir=payload_dir,
             )
-        return dict(run=run.name, layer=6, rank=rank, native_stock_reproduced=True, peers_exact=True,
+        return dict(run=run.name, layer=block, rank=rank, native_stock_reproduced=True, peers_exact=True,
                     recurrence=recurrence,
                     stock_output_differences_by_position={49+i: mismatch(a, b)
                         for i, (a, b) in enumerate(zip(stock["solo"], stock["grouped"], strict=True))},
@@ -656,6 +682,29 @@ def seal_block21_after_block6(before, after, grouped_run=None):
     return seal
 
 
+def certify_block10_capture(run, predecessor, original, checkpoint, *, payload_dir=None):
+    from assess_grouped_first_qkv_intervention import assess_block6_position52
+
+    trace = assess_block6_position52(run, original)
+    prior = assess_block6_position52(predecessor, original)
+    if any(trace[key] != prior[key] for key in (
+            "recurrence_receipts", "position52_full_logits_exact", "different_logit_positions",
+            "changed_solo_logit_positions", "position52_decoder_differences")):
+        raise ValueError("Passive Block 10 capture altered the graded Block 6 replay")
+    for relative in ("solo-trace-score.json", "peer-bracket.json"):
+        if (read(run / "observer/forced-mode" / relative)
+                != read(predecessor / "observer/forced-mode" / relative)):
+            raise ValueError("Passive Block 10 capture changed a full-logit hash or the stock bracket")
+    packed = certify_packed(run, trace, checkpoint, layers=(10,), payload_dir=payload_dir)
+    if payload_dir is not None:
+        with (payload_dir / "certificate.json").open("x") as stream:
+            json.dump(packed, stream)
+    return dict(run=run.name, predecessor=predecessor.name, restored_stream=trace["restored_stream"],
+                stock_bracket_exact=True, peer_full_logit_rows_exact=16, block10_native_packet_frozen=True,
+                packed=packed["results"],
+                convolution=certify(run, trace, checkpoint, layers=(10,))["results"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("run", "trace", "checkpoint"):
@@ -668,6 +717,7 @@ if __name__ == "__main__":
     parser.add_argument("--payload-dir", type=Path)
     block_reference = parser.add_mutually_exclusive_group()
     block_reference.add_argument("--block6-reference", type=Path)
+    block_reference.add_argument("--block10-reference", type=Path)
     block_reference.add_argument("--block21-reference", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(2)
@@ -680,7 +730,7 @@ if __name__ == "__main__":
         result = bind_block21_successor(args.run, trace, native_run, read(proof), args.payload_dir)
     elif args.native_rank is not None:
         result = native_factorial(args.run, trace, args.checkpoint, args.native_rank,
-                                  block6_reference=args.block6_reference,
+                                  block6_reference=args.block6_reference, block10_reference=args.block10_reference,
                                   block21_reference=args.block21_reference, payload_dir=args.payload_dir)
     elif args.packed:
         result = certify_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
