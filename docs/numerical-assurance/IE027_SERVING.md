@@ -560,3 +560,10 @@ TTFT ranged from 132.5 to 165.6 ms. Session counters including smoke and
 warmups reported 2526 accepted of 3873 proposed tokens (1036/827/663
 by position across 1291 proposals). No paired speed claim, task grading
 or standard qualification. Keep separate from token-ID throughput.
+
+All four samples flagged chunk/token count mismatch. BetterBench client.py
+uses (completion_tokens - 1) / decode_wall for decode TPS. Chunk timing
+cannot establish per-token latency here. Code and reasoning hit 600 tokens,
+file editing hit 500, and JSON stopped at 98. Only transport success was
+measured. The original endpoint restored with exit 0, HTTP 200 and one
+stream finish event. The experimental lock was independently reacquired.
