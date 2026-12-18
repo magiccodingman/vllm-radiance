@@ -212,7 +212,7 @@ def assess_gdn14_causal(solo, mixed, checkpoint, causal, baseline):
     return dict(causal=causal, certified_gdn14=ranks)
 
 
-def assess_block18(solo, mixed, report, baseline):
+def assess_block18(solo, mixed, report, baseline, *, native=False):
     keys = {"solo", "mixed"}
     if (report["certified_gdn14"] != baseline["certified_gdn14"]
             or {k: v for k, v in report["causal"].items() if k not in keys}
@@ -234,7 +234,30 @@ def assess_block18(solo, mixed, report, baseline):
         differences = [site for site in sites if boundaries[0][site] != boundaries[1][site]]
         ranks[rank] = dict(first_unequal_boundary=next(iter(differences), None),
                            differences=differences, solo=boundaries[0], mixed=boundaries[1])
-    return dict(combined=report, frozen_combined_exact=True, block18=ranks)
+    result = dict(combined=report, frozen_combined_exact=True, block18=ranks)
+    if native:
+        cells = {}
+        for rank in (0, 1):
+            frames = []
+            for panel in (solo, mixed):
+                observer = panel / "observer"
+                frame = read(observer / f"next-wire-gdn18-rank-{rank}.json")
+                boundary = read(observer / f"next-wire-block18-rank-{rank}.json")
+                if frame["rank"] != rank or frame["step"] != boundary["step"]:
+                    raise ValueError("misattributed native Block 18 receipt")
+                frames.append(frame)
+            left, right = (frame["stages"] for frame in frames)
+            expected = {"projection", "state", "core_input", "post_conv", "core_output"}
+            if set(left) != expected or set(right) != expected:
+                raise ValueError("incomplete native Block 18 stages")
+            differences = {}
+            for site, fields in left.items():
+                if fields.keys() != right[site].keys():
+                    raise ValueError("native Block 18 operand inventory differs")
+                differences[site] = sorted(k for k, digest in fields.items() if digest != right[site][k])
+            cells[rank] = dict(differences=differences, solo=frames[0], mixed=frames[1])
+        result["native_gdn18"] = cells
+    return result
 
 
 if __name__ == "__main__":
@@ -245,7 +268,9 @@ if __name__ == "__main__":
     parser.add_argument("--native-gdn14", action="store_true")
     parser.add_argument("--gdn14-causal-baseline", type=Path)
     parser.add_argument("--block18-baseline", type=Path)
+    parser.add_argument("--native-gdn18", action="store_true")
     args = parser.parse_args()
+    native18 = vars(args).pop("native_gdn18")
     block18_baseline = vars(args).pop("block18_baseline")
     causal_baseline = vars(args).pop("gdn14_causal_baseline")
     native = vars(args).pop("native_gdn14")
@@ -265,5 +290,5 @@ if __name__ == "__main__":
         previous["causal"]["first_unequal_exit"] = {
             int(k): v for k, v in previous["causal"]["first_unequal_exit"].items()}
         previous["certified_gdn14"] = {int(k): v for k, v in previous["certified_gdn14"].items()}
-        report = assess_block18(args.solo, args.mixed, report, previous)
+        report = assess_block18(args.solo, args.mixed, report, previous, native=native18)
     print(json.dumps(report, indent=2))
