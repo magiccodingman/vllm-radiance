@@ -500,3 +500,13 @@ the row guard rejected the duplicate Block 22 attention-input tap.
 Both failures are preserved in ai-deploy scratch. Commits `17b0e595`
 and `707696ce` preserve the original branch and reuse the existing tap.
 These failures provide no Block 22 numerical attribution.
+
+The verified Block 22 trace shows the unequal residual **entering** Block 22
+on both ranks. Block 19 outgoing carry and Block 20/21 returned block outputs
+are exact, but the Block 21 outgoing residual is already unequal despite exact
+carried injection. Block 22 GDN differences therefore do not establish an
+independent local defect on this witness. The next discriminator observes
+Block 20/21 carry and the existing Block 21 HyperConnection stages together.
+The frozen peer and focal logit controls reproduced and the endpoint passed
+restored streaming. See
+[a12-heldout-peer-grouped-block22-trace.json](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-block22-trace.json).
