@@ -7996,3 +7996,19 @@ still differ, as do the boundary score at 48 and later waves. The two-arm,
 two-rank results identify numerical causes under the observed geometry.
 Serving and operation-family qualification require broader held-outs and
 matched performance evidence.
+
+### Independent final-prefill score boundary
+
+Position 48 has the same solo and grouped full-logit hashes in the
+[later projection capture](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-qsa27-gdn21.json)
+as in the
+[original final-prefill operand capture](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-score-window-ple-head-operands.json).
+In both ranks the sole reported unequal boundary at this position is
+`head.local`. The [independent certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-score-window-prefill-head-certificate.json)
+reconstructed the complete score and found 49 differing words across
+placements despite identical head inputs. The stock solo outputs also
+differ from the canonical reference, by eight words on each rank. An
+integrated causal replay therefore needs to authenticate both arms and
+apply the same reference to both at position 48, preserving the
+first-decode position 49 and peer rows separately. The existing
+decoder interventions continue to use position 48 as a frozen control.
