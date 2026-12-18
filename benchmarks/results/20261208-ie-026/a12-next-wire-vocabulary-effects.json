@@ -1,0 +1,22 @@
+{
+  "solo": {
+    "changed_bf16_words": 129,
+    "max_absolute_logit_delta": 0.03125,
+    "top1_agrees": true,
+    "top20_order_agrees": true,
+    "canonical_top1_margin": 0.25,
+    "stock_top1_margin": 0.25,
+    "kl_canonical_to_stock": 2.433500771241415e-10,
+    "total_variation": 1.607722153181949e-08
+  },
+  "mixed": {
+    "changed_bf16_words": 66,
+    "max_absolute_logit_delta": 0.03125,
+    "top1_agrees": true,
+    "top20_order_agrees": true,
+    "canonical_top1_margin": 0.25,
+    "stock_top1_margin": 0.25,
+    "kl_canonical_to_stock": 9.83062457810018e-11,
+    "total_variation": 6.574346373280633e-09
+  }
+}

@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 from io import BytesIO
 from pathlib import Path
 
@@ -151,7 +152,8 @@ def evaluate_next_wire(solo, mixed, frozen_solo, frozen_mixed, checkpoint, desti
                 exact[:, start:stop] = reference
             if any(frame["weight_sha256"] != digest.hexdigest() for frame in frames):
                 raise ValueError("Runtime vocabulary weight does not match checkpoint")
-            with (destination / f"rank-{rank}.raw").open("xb") as out:
+            fd = os.open(destination / f"rank-{rank}.raw", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "wb") as out:
                 out.write(exact.view(torch.uint8).numpy().tobytes())
             results[rank] = {
                 "weight_sha256": digest.hexdigest(), "input_sha256": sha(left["hidden"]),
@@ -161,6 +163,51 @@ def evaluate_next_wire(solo, mixed, frozen_solo, frozen_mixed, checkpoint, desti
                 "mixed": {"stock_sha256": sha(right["local"]), "differences_vs_reference": differing(right["local"], exact)},
             }
     return {"ranks": results}
+
+
+def next_wire_score_effects(solo, mixed, plan):
+    """Compare the sealed full-vocabulary row with stock on each geometry."""
+    cells = json.loads((plan / "receipt.json").read_text())["ranks"]
+    canonical, stock = [], {"solo": [], "mixed": []}
+    for rank in (0, 1):
+        cell = cells[str(rank)]
+        raw = private_bytes(plan / f"rank-{rank}.raw", 124160 * 2, size=124160 * 2)
+        exact = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16)
+        if sha(exact) != cell["reference_sha256"]:
+            raise ValueError("Vocabulary reference changed")
+        canonical.append(exact)
+        for arm, panel in (("solo", solo), ("mixed", mixed)):
+            path = panel / "observer" / f"next-wire-vocabulary-rank-{rank}.pt"
+            frame = torch.load(BytesIO(private_bytes(path, 512 * 1024)), weights_only=True, map_location="cpu")
+            if sha(frame["local"]) != cell[arm]["stock_sha256"]:
+                raise ValueError("Stock vocabulary frame changed")
+            stock[arm].append(frame["local"].flatten())
+    exact = torch.cat(canonical)
+    scores = exact.double()
+    exact_top = scores.topk(20).indices
+    log_exact = scores.log_softmax(dim=0)
+    effects = {}
+    for arm, rows in stock.items():
+        native = torch.cat(rows)
+        if not (torch.isfinite(exact).all() and torch.isfinite(native).all()):
+            raise ValueError("Score comparison requires finite vocabulary values")
+        native_scores = native.double()
+        log_native = native_scores.log_softmax(dim=0)
+        native_top = native_scores.topk(20).indices
+        # Relative entropy via the stable pointwise deviance, with the zero-sum
+        # first-order probability term removed.
+        delta = log_native - log_exact
+        effects[arm] = {
+            "changed_bf16_words": differing(exact, native),
+            "max_absolute_logit_delta": float((scores - native_scores).abs().max()),
+            "top1_agrees": bool(exact_top[0] == native_top[0]),
+            "top20_order_agrees": torch.equal(exact_top, native_top),
+            "canonical_top1_margin": float(scores[exact_top[0]] - scores[exact_top[1]]),
+            "stock_top1_margin": float(native_scores[native_top[0]] - native_scores[native_top[1]]),
+            "kl_canonical_to_stock": float((log_exact.exp() * (delta.expm1() - delta)).sum()),
+            "total_variation": float((log_exact.exp() * delta.expm1().abs()).sum() / 2),
+        }
+    return effects
 
 
 def main():
