@@ -821,6 +821,45 @@ def seal_block21_outside_position52(run, trace):
     return dict(run=run.name, position=52, layer=21, rank=1, arms=arms)
 
 
+def certify_block21_raw_projection(run, trace, checkpoint):
+    """Compare raw packed projection with its reference before existing replay hooks."""
+    if (trace["run"] != run.name or not trace["restored_stream"]["done"]
+            or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16
+            or len(trace["block20_receipts"]) != 2):
+        raise ValueError("Block 21 projection requires the graded Block 20 intervention")
+    root = run / "observer/forced-mode"
+    ranks = {}
+    for rank in (0, 1):
+        weight = checkpoint_weight(checkpoint, rank, 21)
+        arms = {}
+        frames = {}
+        for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+            name = f"{prefix}first-decode-panel-gdn-packed-operands-layer-21-position-49-rank-{rank}.pt"
+            frame = torch.load(BytesIO(private_bytes(root / name, 128 * 1024)), weights_only=True)
+            if ((frame["layer"], frame["rank"], frame["rows"], frame["position"]) != (21, rank, rows, 49)
+                    or frame["weight_sha256"] != digest(weight)):
+                raise ValueError("Block 21 projection frame changed its live identity")
+            for i in range(4):
+                row = read(root / f"{prefix}first-decode-panel-decoder-position-{49+i}-rank-{rank}.json")
+                if (digest(frame["input"][i]) != row["boundaries"]["layer21.attention_input"]["sha256"]
+                        or digest(frame["output"][i]) != row["boundaries"]["gdn21.qkvz_raw"]["sha256"]):
+                    raise ValueError("Block 21 raw projection no longer matches the live trace")
+            reference, proof = certify_tiled_fp64_bf16_projection(frame["input"], weight)
+            words = sum(tile["fp64_interval_certified"] + tile["exact_rational_checks"] for tile in proof)
+            if words != reference.numel():
+                raise ValueError("Block 21 projection certificate did not cover the entire wave")
+            frames[arm] = frame["input"]
+            arms[arm] = dict(certified_words=words, rows=[
+                dict(position=49+i, raw_sha256=digest(raw), reference_sha256=digest(exact),
+                     stock_vs_reference=(raw.view(torch.int16) != exact.view(torch.int16)).nonzero().flatten().tolist())
+                for i, (raw, exact) in enumerate(zip(frame["output"], reference, strict=True))
+            ])
+        ranks[rank] = dict(inputs_exact=not mismatch(frames["solo"], frames["grouped"]),
+                           weight_sha256=digest(weight), **arms)
+    return dict(run=run.name, restored_stream=trace["restored_stream"], ranks=ranks,
+                stock_bracket_exact=True, peer_full_logit_rows_exact=16)
+
+
 def replay_block21_history_factors(run, trace, checkpoint):
     """Test position 50 and 51 convolution history contributions independently."""
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
