@@ -507,3 +507,34 @@ against candidate solo. Focal C# stayed exact. Current target short
 greedy matches fell to 6/12. C2 median aggregate was 101.03 TPS.
 Keep [1,2,4,8]. These observations implicate physical graph geometry
 without identifying a specific operator or proving a cache defect.
+
+### Integrated gate ledger at 32K
+
+[Receipts](../../benchmarks/results/20261218-ie027/integrated.json)
+for ie027-integrated-tQ7crWft on the four-row image with FP8 draft,
+high-effort mapping, parameter validation and normal [1,2,4,8] capture.
+Release decision remains **hold**. Order after startup was smoke, whitespace,
+sampled tool, client, open objects, buffered and streamed retrieval, GDN.
+The earlier 30/30 was on a different image and request sequence.
+
+| Check | Status | Evidence |
+|---|---|---|
+| Chat, reasoning, tool, streaming | Pass | All five stages including model identity |
+| xgrammar-request-whitespace-live | Pass | 4/4 |
+| tool-schema-live | Fail | 29/30, attempt 2 chose keypress rather than click |
+| client-tool-live | Pass | 40/40 |
+| open-object-tool-live | Pass | 40/40 |
+| gdn-prefix-resume-live | Pass | 3/3, each reused 4352 tokens |
+| Retrieval | Fail | Both 8192 plain first lines failed. JSON 4/4. Neither plain length returned only the code. |
+| correctness-equivalence | Fail | Same-image saved direct and FP8 order sessions, nine differing requests of 24 |
+| Original owner harness | Unconfirmed | Original C# token IDs retained. Complete owner suite, invocation and threshold file have not been located. |
+| betterbench-standard, full capacity and sustained stability | Not run on this image | Scoped waves cannot substitute for final qualification |
+
+For the equivalence check, run export_order.py ROOT OUTPUT for each
+of ie027-directpair-cdzjAm8N and ie027-orderpair-dZ4zVj6p in separate
+empty destinations. The adapter pins the short natural capture client
+to recover its temperature and seed. Run benchmarks/bin/verify_outputs.py
+on the two destinations. This preserves every observed prompt ID, text
+and length. All 15 case files were present. See direct-order.json for
+the separate token and finish comparison. These controls use the same
+image and profile but were captured in earlier sessions.
