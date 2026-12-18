@@ -7969,3 +7969,30 @@ diagnostic prefix ended at the corrected witness. Capture the next
 native verifier packet through sampler/output score materialization
 on identical history, with the verified prefix left intact. Do not
 carry checkpoint-53 projection operands forward into that packet.
+
+### Held-out grouped score window after the Block 17 output intervention
+
+The [three-site passive capture](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-successor-outputs.json)
+preserved every focal hash and all 16 peer rows. At position 51, Block 17
+output projection inputs matched on both ranks. The [independent checkpoint
+certificate](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-successor-outputs-certificate.json)
+found three grouped-only BF16 words on rank 0 and two solo-only words on
+rank 1. The rank-local stock results reproduced the live rounded TP sum
+for each arm. The [five-word causal replay](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-gdn17-out-pos51-causal.json)
+restored the Block 17 return and shifted the first unequal return to
+Block 19. Both endpoint streaming and experimental lease release were
+verified after each session.
+
+Earlier guarded replays restored the Block 20 return at position 50 and
+the Block 5 shared-expert return at position 52. Their successor traces
+show equal operands with unequal local projection at Block 23 on rank 0,
+different packed QKV on rank 1 at that block, and different packed QKV on
+both Block 6 ranks. The Block 23 rank-1 output projection receives unequal
+inputs. Its output difference cannot establish its own arithmetic defect.
+These independent sites can share an authenticated capture session.
+
+Position 49 retains exact full logits in this window. Positions 50–52
+still differ, as do the boundary score at 48 and later waves. The two-arm,
+two-rank results identify numerical causes under the observed geometry.
+Serving and operation-family qualification require broader held-outs and
+matched performance evidence.
