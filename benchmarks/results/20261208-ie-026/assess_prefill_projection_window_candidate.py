@@ -355,7 +355,7 @@ def assess_final_head(run, checkpoint, applied_report):
     return dict(run=run.name, hidden_sha256=digest(hidden), ranks=rank_cells)
 
 
-def assess_final_head_apply(run, control, certificate):
+def assess_final_head_apply(run, control, certificate, *, fresh_prefill=False):
     obs, prior = (root / "panel-1" / "observer" for root in (run, control))
     reference = json.loads(certificate.read_text())
     if reference["run"] != control.name:
@@ -364,7 +364,10 @@ def assess_final_head_apply(run, control, certificate):
         for suffix in (".json", "-positions.json"):
             if read(obs.parent, wave + suffix) != read(prior.parent, wave + suffix):
                 raise ValueError("head candidate changed observer-off wire")
-    for pattern, count in (("prefill-*-rank-*-step-*.json", 320), ("final-down-apply-rank-*-step-*.json", 8)):
+    upstream = [("prefill-*-rank-*-step-*.json", 320)]
+    if not fresh_prefill:
+        upstream.append(("final-down-apply-rank-*-step-*.json", 8))
+    for pattern, count in upstream:
         paths = list(prior.glob(pattern))
         if len(paths) != count:
             raise ValueError(f"missing upstream {pattern} control evidence")
@@ -411,10 +414,19 @@ def assess_final_head_apply(run, control, certificate):
         raise ValueError("head candidate changed C# positional wire control")
     comparisons = read(obs.parent, "on.json")["comparisons"]
     expected_fields = dict.fromkeys(("token_ids", "text", "finish_reason", "logprobs"), True)
-    expected_cases = dict.fromkeys(("csharp-checked", "python-arithmetic"), expected_fields)
+    focal_task = "python-arithmetic-v2" if fresh_prefill else "python-arithmetic"
+    expected_cases = dict.fromkeys(("csharp-checked", focal_task), expected_fields)
     if comparisons != dict.fromkeys(("paired_first", "paired_reversed"), expected_cases):
         raise ValueError("head candidate lost paired versus solo wire parity")
-    return dict(run=run.name, control=control.name, frozen_projection_receipts_exact=328,
+    stream = read(run, "restored-stream.json")
+    if not all(stream[key] for key in ("done", "content_chunks", "finish_events")):
+        raise ValueError("Head candidate did not restore the original stream")
+    if fresh_prefill:
+        reports = [read(root / "panel-1", "on.json") for root in (run, control)]
+        if any(any(cell["counters"].values()) for report in reports for cell in report["cases"].values()):
+            raise ValueError("Fresh prefill vocabulary panel issued drafts")
+    return dict(run=run.name, control=control.name, frozen_projection_receipts_exact=sum(n for _, n in upstream),
+                endpoint_restoration=stream,
                 raw_all_steps_exact_to_reference=True, stock_observer_off_and_peer_wire_exact=True,
                 wire_comparisons=comparisons, receipts=receipts)
 
@@ -462,12 +474,13 @@ if __name__ == "__main__":
     mode.add_argument("--final-head", type=Path)
     mode.add_argument("--final-head-apply", action="store_true")
     mode.add_argument("--final-head-effects", action="store_true")
+    parser.add_argument("--fresh-prefill", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(2)
     if args.final_head_effects:
         result = assess_final_head_effects(args.run, args.frozen, args.checkpoint)
     elif args.final_head_apply:
-        result = assess_final_head_apply(args.run, args.frozen, args.checkpoint)
+        result = assess_final_head_apply(args.run, args.frozen, args.checkpoint, fresh_prefill=args.fresh_prefill)
     elif args.final_head:
         result = assess_final_head(args.run, args.checkpoint, args.final_head)
     elif args.final_apply:
