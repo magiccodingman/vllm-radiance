@@ -852,3 +852,16 @@ focal QKV on rank 1. The earlier QKV and state history must be separated
 before attributing a convolution-kernel defect. Several GDN blocks also
 showed rank-local differences at equal attention inputs that did not
 propagate to the block exit. Streaming restoration and lease release passed.
+
+Block 14 entered the first verification wave at position 49 with
+byte-identical convolution history and recurrent state on both
+ranks. Both states differed at the following wave starts (53, 57,
+61), while accepted width and history offsets remained matched.
+Block 2 showed the same wave-level pattern. This rules out carried
+entry-state mismatch as an explanation for the first-wave difference
+in either block. It leaves current or earlier within-wave projection
+operands and geometry-sensitive convolution arithmetic as distinct
+possibilities. Determine the contribution of each by replaying
+the entire first-wave convolution packet with matched entry history.
+The complete frozen family panel, endpoint streaming and lease release
+passed.
