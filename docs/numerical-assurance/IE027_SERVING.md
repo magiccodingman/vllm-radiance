@@ -121,3 +121,32 @@ DFlash2 run directory and --target and --decode directories on ai-deploy.
 The latter expects fused and reference subdirectories, each with three
 measured waves per concurrency. Preserve individual trials and compare
 the live wire captures before interpreting throughput.
+
+### Required tool selection
+
+Both target-only arms passed 30/30 with identical results.jsonl SHA-256
+`39bdf3bee59749c2dce4fde39600e8e3ee26449acb91e0fb03c2bd29ab23f9a7`.
+The ordered DFlash2 and both target requests hashed to
+`d8b8f6a470479410d9f34b09a64819d9ccf37acfbb10f8e63acb9074edd417a6`.
+The returned reasoning for DFlash2 attempt nine indicated an intentional
+assertion, consistent with its parsed action. No evidence supports
+rewriting parser output or constraining the allowable tool names.
+
+In image bc04b1d0947b the API carries tool_choice into renderer parameters
+(entrypoints/openai/chat_completion/protocol.py:711). The Qwen4 renderer
+filters arguments against explicit tokenizer parameters
+(renderers/qwen4.py:113–122, SHA-256
+`8339cd4926e53da414f9ffa7de714e9d49a2f8c1a80f69003cb3e26d3e4b4081`).
+The AMD 3a6923b9 tokenizer has no explicit tool_choice parameter
+(tokenization_qwen4.py:302–322). The native encoder describes calling
+functions as optional (encoding_qwen4.py:640). Required output grammar
+can enforce calling a tool without enforcing the intended action.
+This source observation alone does not explain a specific sampled choice.
+Preserve the native template and original gate. No prompt edits or seed
+selection are included in this result.
+
+An omitted request seed is assigned by the runtime in
+v1/worker/gpu/sample/states.py:54–58. The speculative path draws for
+acceptance in v1/worker/gpu/spec_decode/rejection_sampler_utils.py:623–624.
+Identical requests do not guarantee identical random draws across modes.
+Separate sampled task accuracy from deterministic parity.
