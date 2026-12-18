@@ -1535,6 +1535,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
     else:
         marker = {
             (3, 53): "first-decode-panel-qsa3-position53",
+            (6, 53): "first-decode-panel-gdn6-later",
             **{(2, pos): "first-decode-panel-gdn2-later" for pos in (55, 56, 60, 62, 63)},
             (1, 58): "first-decode-panel-gdn1-later-outputs",
             (1, 61): "first-decode-panel-gdn1-later-outputs",
@@ -1620,6 +1621,8 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
         layers += tuple(later)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     waves = later.get(name, (49,))
+    if name == 6 and (root / "first-decode-panel-gdn6-later").is_file():
+        waves = (49, 53)
     if name == 2 and (root / "first-decode-panel-gdn2-later").is_file():
         waves = (49, 53, 57, 61)
     if scope is None or scope[2] not in waves or name is None:
