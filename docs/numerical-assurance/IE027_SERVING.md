@@ -293,7 +293,7 @@ python3 benchmarks/bin/check_gdn_prefix_resume_live.py \
 
 [All three cases](../../benchmarks/results/20261218-ie027/gdn-prefix-resume.json)
 reused 4352 tokens of 8715 after a 4353-token primer and completed
-the suffix in one multi-block step. All 32 output IDs, text and length
+the suffix with one matching histogram observation. All 32 output IDs, text and length
 termination matched each cold control. This does not qualify host KV
 restoration, concurrent resume or full 16K capacity.
 
@@ -560,7 +560,7 @@ The earlier 30/30 was on a different image and request sequence.
 | tool-schema-live | Fail | 29/30, attempt 2 chose keypress rather than click |
 | client-tool-live | Pass | 40/40 |
 | open-object-tool-live | Pass | 40/40 |
-| gdn-prefix-resume-live | Pass | 3/3, each reused 4352 tokens |
+| gdn-prefix-resume-live | Script passed, step geometry unverified | 3/3, each reused 4352 tokens |
 | Retrieval | Fail | Both 8192 plain first lines failed. JSON 4/4. Neither plain length returned only the code. |
 | correctness-equivalence | Fail | Same-image saved direct and FP8 order sessions, nine differing requests of 24 |
 | Original owner harness | Unconfirmed | Original C# token IDs retained. Complete owner suite, invocation and threshold file have not been located. |
@@ -701,3 +701,33 @@ session-timing.tsv with uptime seconds and NAME-start/NAME-end around each
 wave, and boundary-vram.tsv containing uptime seconds and mem_info_vram_used
 bytes for PCI 03:00.0 and 06:00.0 in that order. Original endpoint restored
 with exit 0, HTTP 200, one streaming finish and lease verified free.
+
+### Prefill budget comparison and GDN evidence correction
+
+[4608 screen](../../benchmarks/results/20261218-ie027/budget.json)
+ie027-budget-5jkqBKDK repeated the boundary sequence with only the
+prefill budget and corresponding upper iteration histogram bucket
+changed from 6144 to 4608. Same group-four image and synthetic prompts.
+All seven calls completed without preemptions. Solo decode 148.26 TPS
+versus 93.80 in the other launch is a single observation per configuration.
+Warmed paired aggregate was 28.60 and 28.61 TPS versus 30.24 and 29.88.
+Worst first-pair chunk gap was 5.482 vs 5.446 s. Both warm pairs in both
+launches still reached 1.001 s gaps. Both server logs recorded first-pair
+JIT for state gather/scatter, top-k, PLE convolution and checkpoint storage.
+This is temporal association only. Keep 6144. Restoration exited 0,
+HTTP 200, stream finished, lock free.
+
+[Resume receipts](../../benchmarks/results/20261218-ie027/budget-gdn.json)
+used --cache-block-tokens 2176 --prefill-budget 4608 after these waves.
+The script passed 3/3 including exact cold/resumed outputs and 4352
+cached tokens. **Single-step execution is unverified for both profiles.**
+At 6144 the seven 32512-token requests produced seven observations
+above 6144. At 4608 the same requests plus three cold 8715-token GDN
+requests produced ten above 4608. Thus a large observation need not
+represent one scheduler step. See pinned vLLM 937ab3837,
+vllm/v1/core/sched/scheduler.py:2635, metrics/stats.py:348-349,481,547
+and metrics/loggers.py:1287. Output accounting adds the computed prompt
+total to generation tokens. The same histogram cannot distinguish a
+split suffix from one dispatch. Preserve the original thresholds and
+receipts. Require actual scheduled-token evidence before claiming the
+multi-block step. No evidence here establishes a state corruption.
