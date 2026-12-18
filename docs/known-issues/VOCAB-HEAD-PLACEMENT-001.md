@@ -542,3 +542,17 @@ reduction. Its returned output agrees but its residual differs; the first
 unequal returned output moved to Block 24. Focal raw-logit parity remains
 open. Streaming was restored and the lease released. See
 [a12-heldout-peer-grouped-gdn21-causal.json](../../benchmarks/results/20261208-ie-026/a12-heldout-peer-grouped-gdn21-causal.json).
+
+Block 22 matched capture separates two independent projection mechanisms.
+With identical QKVZ inputs, rank 0 differs at two grouped-only Q words
+(677 and 926) and one solo-only V word (4077). Rank 1 differs at one
+grouped-only V word (3246). Direct checkpoint rounding and frozen solo
+therefore disagree at 4077. An exact stock-solo causal substitution must
+preserve that distinction and leave the solo arm intact. It carries no
+canonical-accuracy claim for 4077. The output projection also has an
+independent placement discrepancy. Rank 0's two distinct normalized
+operands round to the same full exact output, but grouped stock differs
+at 1945. Rank 1's normalized operands match and grouped stock differs
+at 466. Preserve both reference contracts and distinguish a QKVZ
+intervention from an output intervention. Frozen raw-logit controls,
+endpoint streaming and lease release passed.
