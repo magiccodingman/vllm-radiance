@@ -4911,6 +4911,29 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-window-gdn6-recurrence"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or not baseline["stock_bracket_exact"]
+            or baseline["peer_full_logit_rows_exact"] != 16 or len(baseline["successor_projection_receipts"]) != 8
+            or len(baseline["gdn6_entry_state"]) != 2):
+        raise ValueError("Recurrent capture requires the graded successor projection replay")
+    marker = new / "observer/forced-mode/first-decode-panel-gdn6-recurrence.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    anchor = """        if spec_sequence_masks is not None:
+            core_attn_out_spec, last_recurrent_state = (
+                fused_sigmoid_gating_delta_rule_update(
+"""
+    edit("target/qwen_gdn_linear_attn.py", anchor, """        if spec_sequence_masks is not None:
+            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_gdn6_recurrence
+
+            core_attn_out_spec, last_recurrent_state = (
+                capture_panel_gdn6_recurrence(fused_sigmoid_gating_delta_rule_update, self,
+""")
 elif sys.argv[3:4] == ["--apply-grouped-window-successor-projections"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

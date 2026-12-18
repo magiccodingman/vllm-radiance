@@ -1384,6 +1384,13 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or sites[effective_site]["sha256"] != reference):
                     raise ValueError("Successor projection escaped its authenticated row")
                 successor_projection_receipts[f"{marker}:{arm}"] = receipt
+    gdn6_recurrence = root / "first-decode-panel-gdn6-recurrence.json"
+    if gdn6_recurrence.is_file() and (
+        focal_hashes != read(gdn6_recurrence) or len(successor_projection_receipts) != 8
+        or not all((root / f"{prefix}first-decode-panel-gdn6-recurrence-position-49-rank-{rank}.pt").is_file()
+                   for prefix in ("solo-", "") for rank in (0, 1))
+    ):
+        raise ValueError("Recurrent capture changed the verified wire or omitted a native packet")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1395,6 +1402,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 qsa23_receipts=qsa23_receipts, gdn6_entry_state=gdn6_entry_state,
                 successor_operands_frozen=successor_operands.is_file() and not successor_causal.is_file(),
                 successor_projection_receipts=successor_projection_receipts,
+                gdn6_recurrence_frozen=gdn6_recurrence.is_file(),
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
