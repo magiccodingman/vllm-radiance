@@ -5049,6 +5049,28 @@ elif sys.argv[3:4] == ["--trace-grouped-window-hc35-operators"] and len(sys.argv
         if trace_hc10:
 """)
 
+elif sys.argv[3:4] == ["--trace-grouped-window-block38-residual"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16
+            or any(sites != ["carry.38.residual"]
+                   for sites in baseline["score_window"]["50"]["different_tail_residual_boundaries"].values())):
+        raise ValueError("Block 38 trace requires the graded residual-only tail divergence")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    marker = new / "observer/forced-mode/first-decode-panel-block38-residual.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    anchor = '            for layer in (22, 23, 24, 25, 26, 27, 28, 31, 35, 37, 39) for branch in ("attn", "mlp")\n'
+    edit("target/hyperconnection.py", anchor, anchor.replace("37, 39", "37, 38, 39"))
+    anchor = '        if hc22_site in ("layer35.mlp_hc_", "layer39.attn_hc_"):\n'
+    edit("target/hyperconnection.py", anchor, anchor.replace('"layer39.attn_hc_"', '"layer38.attn_hc_", "layer38.mlp_hc_", "layer39.attn_hc_"'))
+    anchor = '                observe_target_layer(f"gdn{tail_layer}.out_local", output_parallel)\n'
+    edit("target/linear.py", anchor, anchor + """                if tail_layer == 38 and self.bias is None:
+                    from qwen_r9700_lab.qwen4_forced_worker import capture_panel_frontier_output
+
+                    capture_panel_frontier_output(38, input_parallel, self.weight, output_parallel, position=50)
+""")
 elif sys.argv[3:4] == ["--trace-grouped-window-tail-residual"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     baseline = json.loads(grade.read_bytes())
