@@ -84,6 +84,41 @@ def evaluate(archive, checkpoint):
     return {"rank_shards": output}
 
 
+def certify_head_pair(weight, rank, left, right):
+    """Certify one matched vocabulary input across authenticated native geometries."""
+    if rank not in (0, 1) or weight.get_shape() != [248320, 2048]:
+        raise ValueError("Unexpected vocabulary shard layout")
+    if any(frame[key].shape != shape or frame[key].dtype != torch.bfloat16
+           for frame in (left, right)
+           for key, shape in (("hidden", (1, 2048)), ("local", (1, 124160)))):
+        raise ValueError("Vocabulary pair has an unexpected dtype or row layout")
+    if differing(left["hidden"], right["hidden"]):
+        raise ValueError("Vocabulary input differs across geometry")
+
+    digest = hashlib.sha256()
+    exact = torch.empty_like(left["local"])
+    offset = rank * 124160
+    for start in range(0, 124160, 512):
+        stop = min(start + 512, 124160)
+        tile = weight[offset + start:offset + stop].contiguous()
+        if tile.dtype != torch.bfloat16:
+            raise ValueError("Vocabulary checkpoint weight is not BF16")
+        digest.update(tile.view(torch.uint8).numpy())
+        reference, proof = certify_fp64_bf16_projection(left["hidden"], tile)
+        if proof["failed_coordinates"]:
+            raise ValueError("Vocabulary CPU rounding could not be certified")
+        exact[:, start:stop] = reference
+    if any(frame["weight_sha256"] != digest.hexdigest() for frame in (left, right)):
+        raise ValueError("Runtime vocabulary weight does not match checkpoint")
+    return exact, {
+        "weight_sha256": digest.hexdigest(), "input_sha256": sha(left["hidden"]),
+        "reference_sha256": sha(exact), "certified_words": exact.numel(),
+        "stock_words_different": differing(left["local"], right["local"]),
+        "solo": {"stock_sha256": sha(left["local"]), "differences_vs_reference": differing(left["local"], exact)},
+        "mixed": {"stock_sha256": sha(right["local"]), "differences_vs_reference": differing(right["local"], exact)},
+    }
+
+
 def evaluate_next_wire(solo, mixed, frozen_solo, frozen_mixed, checkpoint, destination):
     arms = ((solo, frozen_solo, 6), (mixed, frozen_mixed, 9))
     name = "lm_head.weight"
@@ -134,34 +169,10 @@ def evaluate_next_wire(solo, mixed, frozen_solo, frozen_mixed, checkpoint, desti
                         or sha(frame["hidden"]) != verifier["first_query_hashes"]["hidden"]):
                     raise ValueError("Vocabulary capture failed verifier binding")
                 frames.append(frame)
-            left, right = frames
-            if differing(left["hidden"], right["hidden"]):
-                raise ValueError("Vocabulary input differs across geometry")
-            digest = hashlib.sha256()
-            exact = torch.empty_like(left["local"])
-            offset = rank * 124160
-            for start in range(0, 124160, 512):
-                stop = min(start + 512, 124160)
-                tile = weight[offset + start:offset + stop].contiguous()
-                if tile.dtype != torch.bfloat16:
-                    raise ValueError("Vocabulary checkpoint weight is not BF16")
-                digest.update(tile.view(torch.uint8).numpy())
-                reference, proof = certify_fp64_bf16_projection(left["hidden"], tile)
-                if proof["failed_coordinates"]:
-                    raise ValueError("Vocabulary CPU rounding could not be certified")
-                exact[:, start:stop] = reference
-            if any(frame["weight_sha256"] != digest.hexdigest() for frame in frames):
-                raise ValueError("Runtime vocabulary weight does not match checkpoint")
+            exact, results[rank] = certify_head_pair(weight, rank, *frames)
             fd = os.open(destination / f"rank-{rank}.raw", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             with os.fdopen(fd, "wb") as out:
                 out.write(exact.view(torch.uint8).numpy().tobytes())
-            results[rank] = {
-                "weight_sha256": digest.hexdigest(), "input_sha256": sha(left["hidden"]),
-                "reference_sha256": sha(exact), "certified_words": exact.numel(),
-                "stock_words_different": differing(left["local"], right["local"]),
-                "solo": {"stock_sha256": sha(left["local"]), "differences_vs_reference": differing(left["local"], exact)},
-                "mixed": {"stock_sha256": sha(right["local"]), "differences_vs_reference": differing(right["local"], exact)},
-            }
     return {"ranks": results}
 
 
