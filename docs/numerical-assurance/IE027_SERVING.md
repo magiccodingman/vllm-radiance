@@ -165,3 +165,24 @@ if needed. Preserve the original per-request limits and lease bounds.
 The target-only wrapper exited zero after control restoration and a
 stream with two content chunks and one finish event. Wrapper success
 only records safe session completion.
+
+### Decode kernel decision
+
+[Three measured waves per concurrency](../../benchmarks/results/20261218-ie027/decode-pair.json)
+on 0d3133c, image
+`sha256:ad72d5ba9606d4d630059afbae0de32cc08a2e35d3aaa720e429c11d881aacb5`.
+Keep the torch ordering reference. The opt-in Triton path matched
+graph replay on each GPU at 1/4/8 rows and all 12 greedy outputs
+against the same-image reference. Only 6/12 matched the older
+target archive. Short C# and compact JSON differed and both reached
+the generation limit in this run. The archive is a historical comparator.
+
+| Implementation | Median C1 decode TPS | Median C2 aggregate TPS |
+|---|---:|---:|
+| Fused | 102.43 | 146.08 |
+| Torch reference | 154.07 | 164.40 |
+
+Each arm ran in one process launch, fused first. The earlier ordered
+arm reached only 105.83 C1. Launch variability remains a confound,
+and the fused candidate has no demonstrated speed benefit. GPU metrics
+include the entire wave window sampled roughly every 250 ms.

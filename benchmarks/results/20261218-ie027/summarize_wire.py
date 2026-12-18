@@ -4,6 +4,7 @@ from itertools import product
 import json
 from pathlib import Path
 import sys
+from statistics import median
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "20261208-ie-026"))
 from assess_grouped_wire import assess_grouped, comparisons
@@ -29,6 +30,36 @@ def wave(path, concurrency):
         "median_ttft_s", "server_metric_error", "server_metric_deltas", "sampling_errors")}
 
 
+def sampled_gpu(folder, wave_id):
+    """Summarize wall-window samples, not continuous hardware peaks."""
+    stamps = {}
+    for line in (folder.parent / "session-timing.tsv").read_text().splitlines():
+        t, name = line.split()
+        if name in stamps:
+            raise ValueError(f"ambiguous timing marker {name}")
+        stamps[name] = float(t)
+    start, end = (stamps[f"{folder.name}-{wave_id}-{edge}"] for edge in ("begin", "end"))
+    if not start < end:
+        raise ValueError("invalid wave span")
+    samples = {"0000:03:00.0": [], "0000:06:00.0": []}
+    for line in (folder / "telemetry.tsv").read_text().splitlines():
+        t, pci, busy, vram, power, temp, clock = line.split()
+        if start <= float(t) < end:
+            samples[pci].append((int(busy), int(vram), int(power), int(temp), clock))
+    result = {}
+    for pci, rows in samples.items():
+        if not rows:
+            result[pci] = {"samples": 0}
+            continue
+        clocks = [int(r[4].lower().removesuffix("mhz")) for r in rows if r[4] != "unknown"]
+        result[pci] = dict(samples=len(rows), median_busy_pct=median(r[0] for r in rows),
+                           max_vram_bytes=max(r[1] for r in rows),
+                           median_watts=median(r[2] for r in rows) / 1e6,
+                           max_junction_c=max(r[3] for r in rows) / 1000,
+                           median_mhz=median(clocks) if clocks else None)
+    return result
+
+
 def report(root, arms=("stock", "ordered"), trials=("measured",)):
     result = {}
     for arm in arms:
@@ -40,6 +71,8 @@ def report(root, arms=("stock", "ordered"), trials=("measured",)):
             for trial in trials:
                 suffix = "" if trial == "measured" else f"_{trial}"
                 result[arm][f"C{c}{suffix}"] = wave(folder / f"{c}-{trial}.json", c)
+                if (folder / "telemetry.tsv").exists():
+                    result[arm][f"C{c}{suffix}"]["gpu"] = sampled_gpu(folder, f"{c}-{trial}")
     return result
 
 
