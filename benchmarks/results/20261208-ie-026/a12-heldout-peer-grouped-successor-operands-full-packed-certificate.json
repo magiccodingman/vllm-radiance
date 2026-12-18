@@ -1,0 +1,149 @@
+{
+  "run": "ie026-a12-successor-operands.wAMRutAn",
+  "results": [
+    {
+      "layer": 19,
+      "position": 51,
+      "ranks": {
+        "0": {
+          "input_exact": true,
+          "weight_sha256": "833a7ce8e1b334ede0dc527fa13030b9b15708a2fae979415733d99dc634bb31",
+          "stock_different_words": 2,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              1419,
+              1554
+            ]
+          },
+          "payload": {
+            "name": "post-packed-out-layer-19-position-51-rank-0.bf16",
+            "reference_sha256": "7bf00d620cb2148f8c62cb0d0a7b5836c8a7b004a828a7e40e29d3144f7aa478",
+            "input_sha256": "461eba3409da34135165e6dec73a1bd23cf5e413f4ae4f4aae950405fb06f1c9",
+            "stock_sha256": {
+              "solo": "7bf00d620cb2148f8c62cb0d0a7b5836c8a7b004a828a7e40e29d3144f7aa478",
+              "grouped": "e18e17d2ec9a7fdaf58e6eb8c56dff7fd3df4e856d90375137d8327d8e8a66c4"
+            }
+          }
+        },
+        "1": {
+          "input_exact": false,
+          "weight_sha256": "4a60f50bb8c927d4e1d70b194f536314e674a0696a7b9b1f8272bf7850d80e2a",
+          "stock_different_words": 685,
+          "reference_different_words": 685,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          }
+        }
+      },
+      "reduced_equals_rounded_stock_sum": {
+        "solo": true,
+        "grouped": true
+      }
+    }
+  ],
+  "packed_gdn25": {
+    "0": {
+      "weight_sha256": "4981a7d197a9a56e99413f1c550d735a2260e26196e02e3b974aa47998bf97d2",
+      "positions": {
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 0,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [
+              2478,
+              4892
+            ],
+            "grouped": [
+              2478
+            ]
+          },
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "payload": {
+            "name": "gdn-qkvz-layer-25-position-50-rank-0.bf16",
+            "reference_sha256": "9ab6f1e4fdd7b19eb3fbc5e7ca7edb763caa99e62db241e8ecfa9ce2ccac6046",
+            "input_sha256": "f8cebe71237785c1063902e954848d02faa8048f1fd967719852e2450f70ab8b",
+            "stock_sha256": {
+              "solo": "8fc718bcbdb9b2a3f54d12a2bddb416a6b31f9b1a45a4add9cac37ced23c0195",
+              "grouped": "52dbb892fe13e83098ca80b0d83e1fb8f1d9365756344a66cd92cfa5b1ac25af"
+            }
+          }
+        }
+      },
+      "causal_rows": []
+    },
+    "1": {
+      "weight_sha256": "d02eed9b796febe0cf4413e43aaba5acc53d579dd36b2d492f1c00750105e8d0",
+      "positions": {
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [
+              5665
+            ],
+            "grouped": [
+              3813
+            ]
+          },
+          "stock_different_words": 2,
+          "reference_different_words": 0,
+          "payload": {
+            "name": "gdn-qkvz-layer-25-position-50-rank-1.bf16",
+            "reference_sha256": "20ffe6f8995205b4fda892b3759f2ce816cd1d269a92e156eb412ca2cc27cbca",
+            "input_sha256": "f8cebe71237785c1063902e954848d02faa8048f1fd967719852e2450f70ab8b",
+            "stock_sha256": {
+              "solo": "0c792268c12f3143d9b1739dbd98fad495abf6b01652566a05aa7986a932d352",
+              "grouped": "1d813bd1da4cd0bbcca024fefab91fca6c9326f32f4e7f6c8d9db35d4ed37643"
+            }
+          }
+        }
+      },
+      "causal_rows": []
+    }
+  },
+  "packed_qsa19": {
+    "0": {
+      "weight_sha256": "9d924bc1510698f3b4d7c26a61f5059fa2aec21ec7cda8c494171010cdc42f7a",
+      "input_exact": true,
+      "certified_words_per_arm": 4608,
+      "stock_different_words": 0,
+      "reference_different_words": 0,
+      "stock_vs_reference_indices": {
+        "solo": [],
+        "grouped": []
+      }
+    },
+    "1": {
+      "weight_sha256": "421e7576cc8e9a9148bbbded1a6c7dadf5b03a4b2f51b2ed07252ad423c01a26",
+      "input_exact": true,
+      "certified_words_per_arm": 4608,
+      "stock_different_words": 3,
+      "reference_different_words": 0,
+      "stock_vs_reference_indices": {
+        "solo": [],
+        "grouped": [
+          2711,
+          3067,
+          3243
+        ]
+      },
+      "payload": {
+        "name": "qsa19-packed-position-51-rank-1.bf16",
+        "reference_sha256": "240bd3aa8c969d2b53ce634d99bc5ca4128c561aa73ac4d789ad0a15f951b32a",
+        "input_sha256": "d0dc50dc6f7ef55904cd041ad6ab203b4baa3f716d26f9f8f2fddb142391a6b0",
+        "stock_sha256": {
+          "solo": "240bd3aa8c969d2b53ce634d99bc5ca4128c561aa73ac4d789ad0a15f951b32a",
+          "grouped": "f165357c8080b118c0b2c1fd0c6d224b7658021f54304f16dba9eff9f41f5ec6"
+        }
+      }
+    }
+  }
+}

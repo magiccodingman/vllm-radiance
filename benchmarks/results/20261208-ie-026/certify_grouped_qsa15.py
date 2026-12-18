@@ -304,7 +304,7 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
         return dict(
             run=run.name, results=result,
             packed_gdn25=certify_residual_packed(root, checkpoint, payload_dir=payload_dir,
-                                                layer=25, selected_positions=(50,)),
+                                                layer=25, selected_positions=(50,), full_packed=True),
             packed_qsa19=certify_combined_qsa15(root, checkpoint, payload_dir=payload_dir,
                                                  layer=19, position=51),
         )
@@ -361,7 +361,8 @@ def certify_combined_qsa15(root, checkpoint, *, payload_dir=None, layer=15, posi
     return ranks
 
 
-def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17, selected_positions=(49, 50)):
+def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17, selected_positions=(49, 50),
+                            full_packed=False):
     ranks = {}
     for rank in (0, 1):
         weight = checkpoint_weight(checkpoint, rank, layer)
@@ -399,7 +400,22 @@ def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17, sel
                 },
             )
             cell = positions[str(pos)]
-            if (payload_dir is not None and cell["input_exact"] and cell["stock_qkv_different_words"]):
+            if full_packed:
+                cell["stock_different_words"] = differing(a["output"][index], b["output"][index])
+                cell["reference_different_words"] = differing(refs["solo"], refs["grouped"])
+                if payload_dir is not None and cell["input_exact"] and cell["stock_different_words"]:
+                    if cell["reference_different_words"]:
+                        raise ValueError("Full packed projection lacks a common certified reference")
+                    name = f"gdn-qkvz-layer-{layer}-position-{pos}-rank-{rank}.bf16"
+                    exact = refs["solo"].contiguous()
+                    fd = os.open(payload_dir / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+                    with os.fdopen(fd, "wb") as stream:
+                        stream.write(exact.view(torch.uint8).numpy().tobytes())
+                    cell["payload"] = dict(
+                        name=name, reference_sha256=digest(exact), input_sha256=digest(a["input"][index]),
+                        stock_sha256={arm: digest(frame["output"][index]) for arm, frame in frames.items()},
+                    )
+            elif (payload_dir is not None and cell["input_exact"] and cell["stock_qkv_different_words"]):
                 exact = refs["solo"][:4096].contiguous()
                 if differing(exact, refs["grouped"][:4096]):
                     raise ValueError("Block 17 matched inputs disagree in the independent reference")
