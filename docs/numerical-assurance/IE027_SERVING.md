@@ -55,3 +55,17 @@ gave C1 decode 155.34 vs 105.83 TPS and C2 aggregate including prefill
 at C1. C2 reached two active requests. Separate launches and a single
 wave per cell leave the timing cause unresolved. The 15506 MB per GPU
 reading in each arm is a post-wave snapshot, not a peak. No release claim.
+
+### DFlash2 tool outcomes
+
+Both arms passed 40/40 open-object wire checks (five runs across four
+cases, streaming and non-streaming). Both **failed** the sampled 30/30
+tool-schema gate with 29 passes. The complete results.jsonl files had
+identical SHA-256
+`1d3a138d8974ebd9374a4bc4d624b4822b6762cba16cf58dc90b1bc28fd61a46`.
+On attempt nine both returned a single assert instead of the requested
+click on e12. The failure is action selection with parseable arguments.
+The shared failure does not establish whether speculation is involved.
+The gate uses the unchanged benchmarks/fixtures/tool-schema-multitool.json
+at temperature 1 and top-p 0.95. Preserve the full preceding request order
+for replay because this fixture supplies no explicit seed.
