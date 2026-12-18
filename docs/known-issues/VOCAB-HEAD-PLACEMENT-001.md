@@ -798,3 +798,15 @@ row, and every first unequal returned block stayed at the same position.
 The stock bracket, all 16 peer rows and restored inference streaming
 passed. This local PLE difference is insufficient to explain the
 remaining score-window failure.
+
+The follow-up score-window trace isolated position 50 independently of
+the vocabulary projection and PLE. Both ranks matched at Block 7's
+entry, QSA packed projection, attention result before output gating
+and gated output-projection input. The first unequal observed result was
+the QSA output projection. The inherited Block 8 attention-input
+difference remained. The tap is after the tensor-parallel reduction, so
+the trace leaves the rank-local GEMM and the reduction to be separated
+with pre-reduction operands. The same trace observed inherited
+differences already at Block 7 entry on the later rows. All focal
+logit fingerprints and all 16 frozen peer rows passed. The experimental
+endpoint streamed after restoration and the lease was reacquirable.
