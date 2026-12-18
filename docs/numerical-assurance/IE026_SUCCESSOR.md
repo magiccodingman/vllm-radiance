@@ -5980,3 +5980,13 @@ with changed verification width, followed by a first-boundary trace
 with identical token, rank, and state lineage.
 
 [Forced-history mode receipt](../../benchmarks/results/20261208-ie-026/a12-forced-stock-mode-capture.json)
+
+Width-one MTP, which schedules two rows, reproduced all 16 raw-logit
+rows from width-three MTP and DFlash2. The same 15 positions differed
+from serial target-only. A four-row-specific mechanism therefore
+cannot explain this witness. Use the upstream dynamic schedule to
+test zero drafts with MTP still configured and its cache layout
+reserved. This separates the effect of enabling the speculative
+configuration from the effect of actually scheduling verification.
+
+[Within-MTP width receipt](../../benchmarks/results/20261208-ie-026/a12-forced-stock-width-capture.json)
