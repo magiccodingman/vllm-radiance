@@ -4292,6 +4292,54 @@ elif sys.argv[3:] == ["--trace-next-wire-gdn18-output"]:
                 observe_next_wire_gdn18(self, "attention_output", values=output)
                 return output
             z_out""")
+elif sys.argv[3:] == ["--trace-next-wire-gdn20"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "_NEXT_WIRE_GDN18 = {}\n", "_NEXT_WIRE_GDN18 = {}\n_NEXT_WIRE_GDN20 = {}\n")
+    edit(path, '"_NEXT_WIRE_GDN18", "_SUCCESSOR_QKVZ_FRAME"',
+         '"_NEXT_WIRE_GDN18", "_NEXT_WIRE_GDN20", "_SUCCESSOR_QKVZ_FRAME"')
+    observer = (new / path).read_text()
+    start = observer.index("def observe_next_wire_gdn18(")
+    end = observer.index("def observe_next_wire_block2(", start)
+    native_hooks = observer[start:end]
+    # Reuse the proven native capture contract with independent state storage.
+    extra_hooks = native_hooks.replace("gdn18", "gdn20").replace("GDN18", "GDN20")
+    extra_hooks = extra_hooks.replace(".layers.18.linear_attn", ".layers.20.linear_attn")
+    edit(path, native_hooks, native_hooks + extra_hooks)
+    observer = (new / path).read_text()
+    start = observer.index("        trace = _NEXT_WIRE_GDN18\n")
+    end = observer.index("conv_index=conv_index, recurrent_index=recurrent_index, stages=data), stream)", start)
+    end = observer.index("\n", end) + 1
+    drain = observer[start:end]
+    edit(path, drain, drain + drain.replace("GDN18", "GDN20").replace("gdn18", "gdn20"))
+
+    # The Block 18 observer also captures the output path and local GEMM.
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "next-wire-block19-rank-", "next-wire-block20-rank-")
+    path = "target/qwen4-model.py"
+    for first in (
+        "from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_block2",
+        "observe_next_wire_block2('attention_residual', hidden_states)",
+        "observe_next_wire_block2('attention_result', attn_out)",
+        "observe_next_wire_block2('mlp_residual', hidden_states)",
+    ):
+        anchor = "        if self.layer_idx == 19:\n            " + first
+        edit(path, anchor, anchor.replace("== 19:", "== 20:"))
+    path = "target/linear.py"
+    anchor = '            observe_next_wire_gdn18(self, "local_output", inputs=input_parallel, values=output_parallel)'
+    edit(path, anchor, anchor + """
+        if self.prefix.endswith(".layers.20.linear_attn.out_proj"):
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_gdn20
+
+            observe_next_wire_gdn20(self, "local_output", inputs=input_parallel, values=output_parallel)""")
+    path = "target/qwen_gdn_linear_attn.py"
+    source = (new / path).read_text()
+    for line in source.splitlines():
+        if line.lstrip().startswith(("observe_next_wire_gdn18(", "observe_next_wire_gdn18_state(")):
+            extra = line.replace("gdn18", "gdn20")
+            names = "observe_next_wire_gdn20_state" if "_state(" in extra else "observe_next_wire_gdn20"
+            indent = line[:len(line) - len(line.lstrip())]
+            edit(path, "\n" + line + "\n", "\n" + line + "\n" + indent +
+                 "from vllm.v1.worker.gpu.radiance_grouped_observer import " + names + "\n" + extra + "\n")
 elif sys.argv[3:] == ["--trace-next-wire-gdn18"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "_NEXT_WIRE_GDN14 = {}\n", "_NEXT_WIRE_GDN14 = {}\n_NEXT_WIRE_GDN18 = {}\n")
