@@ -549,13 +549,14 @@ def certify_shared5_gdn20(run, trace, checkpoint, *, payload_dir=None):
 def certify_moe28(run, trace, checkpoint, *, payload_dir=None):
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16
-            or not trace["moe28_operators_frozen"]):
-        raise ValueError("Block 28 shared certificate requires the graded operator probe")
+            or not (trace["moe28_operators_frozen"] or set(trace["shared28_receipts"]) == {"solo", "grouped"})):
+        raise ValueError("Block 28 shared certificate requires the graded operator probe or gate-up replay")
     root = run / "observer/forced-mode"
-    return dict(run=run.name, position=50, shared={
+    after_gate_up = set(trace["shared28_receipts"]) == {"solo", "grouped"}
+    return dict(run=run.name, position=50, after_gate_up=after_gate_up, shared={
         kind: certify_shared_projection(root, checkpoint, layer=28, position=50, kind=kind,
                                         payload_dir=payload_dir)
-        for kind in ("gate-up", "down")
+        for kind in (("down",) if after_gate_up else ("gate-up", "down"))
     })
 
 
