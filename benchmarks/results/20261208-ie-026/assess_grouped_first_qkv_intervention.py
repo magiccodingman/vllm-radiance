@@ -8,11 +8,11 @@ from assess_first_decode_boundaries import read
 from qwen_r9700_lab.qwen4_forced_worker import (
     BLOCK3_DECODE_SITES, BLOCK4_DECODE_SITES, BLOCK10_DECODE_SITES, BLOCK10_HC_SITES,
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
-    BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES,
+    BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES,
 )
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -71,6 +71,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     block17 = (root / "first-decode-block17-enabled").is_file()
     if block17 != (block17_frontier is not None) or (block17 and not applying_qsa15):
         raise ValueError("The Block 17 trace requires the validated Block 15 intervention")
+    block16 = (root / "first-decode-block16-enabled").is_file()
+    if block16 != (block16_frontier is not None) or (block16 and not block17):
+        raise ValueError("Block 16 tracing requires the verified Block 17 capture")
     traces = {}
     qsa15_receipts = {}
     hc_receipts = {}
@@ -117,6 +120,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         sites[offset:offset] = BLOCK17_CARRY_SITES[:2] + BLOCK17_DECODE_SITES
         offset = sites.index("exit.17") + 1
         sites[offset:offset] = BLOCK17_CARRY_SITES[2:]
+    if block16:
+        offset = sites.index("exit.16")
+        sites[offset:offset] = BLOCK16_DECODE_SITES
     for placement, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
         observed = read(root / f"qkv-causal-{placement}.json")
         reference = certificate["ranks"]["0"]["reference_sha256"]
@@ -293,7 +299,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        for placement, ranks in traces.items() for rank, cells in ranks.items())):
             raise ValueError("The projection tap changed the frozen Block 15 boundary")
     if block17:
-        added = {*BLOCK17_DECODE_SITES, *BLOCK17_CARRY_SITES}
+        added = {*BLOCK17_DECODE_SITES, *BLOCK17_CARRY_SITES, *BLOCK16_DECODE_SITES}
         if (block17_frontier["focal_logit_sha256"] != focal_hashes
                 or block17_frontier["qsa15_receipts"] != qsa15_receipts
                 or any([site for site in unequal[rank] if site not in added]
@@ -302,6 +308,14 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                            block17_frontier["block15_boundaries"][placement][rank].items())
                        for placement, ranks in traces.items() for rank, cells in ranks.items())):
             raise ValueError("Block 17 observer changed a frozen Block 15 control")
+    if block16:
+        if (block16_frontier["focal_logit_sha256"] != focal_hashes
+                or any([site for site in unequal[rank] if site not in BLOCK16_DECODE_SITES]
+                       != block16_frontier["remaining_boundaries"][rank] for rank in unequal)
+                or any(any(cells[site] != frozen for site, frozen in
+                           block16_frontier["block17_boundaries"][placement][rank].items())
+                       for placement, ranks in traces.items() for rank, cells in ranks.items())):
+            raise ValueError("Block 16 observer changed the prior Block 17 evidence")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 stock_bracket_exact=True, peer_full_logit_rows_exact=16,
                 gdn4_receipts=gdn4_receipts if applying_gdn4 else None,
@@ -345,7 +359,12 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     placement: {rank: {site: cells[site] for site in (*BLOCK17_DECODE_SITES, *BLOCK17_CARRY_SITES)}
                                 for rank, cells in ranks.items()}
                     for placement, ranks in traces.items()
-                } if block17 else None)
+                } if block17 else None,
+                block16_boundaries={
+                    placement: {rank: {site: cells[site] for site in BLOCK16_DECODE_SITES}
+                                for rank, cells in ranks.items()}
+                    for placement, ranks in traces.items()
+                } if block16 else None)
 
 
 if __name__ == "__main__":
@@ -363,6 +382,7 @@ if __name__ == "__main__":
     parser.add_argument("--qsa15-out-frontier", type=Path)
     parser.add_argument("--qsa15-out-certificate", type=Path)
     parser.add_argument("--block17-frontier", type=Path)
+    parser.add_argument("--block16-frontier", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
@@ -375,4 +395,5 @@ if __name__ == "__main__":
                             read(args.block15_frontier) if args.block15_frontier else None,
                             read(args.qsa15_out_frontier) if args.qsa15_out_frontier else None,
                             read(args.qsa15_out_certificate) if args.qsa15_out_certificate else None,
-                            read(args.block17_frontier) if args.block17_frontier else None), indent=2))
+                            read(args.block17_frontier) if args.block17_frontier else None,
+                            read(args.block16_frontier) if args.block16_frontier else None), indent=2))
