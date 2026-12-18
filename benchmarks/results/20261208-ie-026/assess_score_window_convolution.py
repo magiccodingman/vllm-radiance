@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 from assess_grouped_hc_down_exact import private_bytes
-from assess_qwen38_conv_arithmetic import arithmetic, digest
+from assess_qwen38_conv_arithmetic import arithmetic, digest, round_finite_bf16
 from screen_gdn30_convolution import convolution_weight
 
 
@@ -77,7 +77,13 @@ def certify(run, trace, checkpoint):
                 raise ValueError("First-wave control does not have matching entry history")
 
             def model(window):
-                return arithmetic(window.double().numpy(), weight.double().numpy(), np.zeros(4096))
+                values, weights = window.double().numpy(), weight.double().numpy()
+                result = arithmetic(values, weights, np.zeros(values.shape[0]))
+                preactivation = round_finite_bf16((values * weights).sum(axis=1)).float().numpy()
+                result["bf16_preactivation_fp32_silu"] = round_finite_bf16(
+                    preactivation / (np.float32(1) + np.exp(-preactivation))
+                )
+                return result
 
             rows = []
             for row in range(4):

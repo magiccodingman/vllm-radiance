@@ -865,3 +865,16 @@ possibilities. Determine the contribution of each by replaying
 the entire first-wave convolution packet with matched entry history.
 The complete frozen family panel, endpoint streaming and lease release
 passed.
+
+The first-wave convolution packets matched the live QKV, output and
+entry-history fingerprints and the checkpoint weight on both ranks of
+Blocks 2 and 14. The shift-and-write reference reproduced the complete
+written state for both placements. Retained CPU output models differed
+from roughly half of native BF16 output words, including in the equal
+input controls. The high-precision comparison predicted a one-word
+difference from history alone at Block 2 position 52 rank 1 and from
+the current row alone at Block 14 position 50 rank 1. These are
+arithmetic leads. An authenticated native factorial is needed for
+causal attribution, particularly on rank 0 where the CPU comparison
+did not reproduce the observed one-word deltas. The frozen family
+panel, streaming restoration and lease check passed.
