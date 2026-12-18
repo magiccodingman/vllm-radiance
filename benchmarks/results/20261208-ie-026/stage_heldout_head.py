@@ -3929,7 +3929,8 @@ elif len(sys.argv) == 6 and sys.argv[3] == "--orthogonal-prefill-final-mixer-app
 
             lowrank = replay_final_mixer_down(self.input_mix_weight_down.weight, xn, lowrank)
             observe_early_prefill_residual("frontier.final.down_effective", lowrank=lowrank)''')
-elif len(sys.argv) == 6 and sys.argv[3] == "--orthogonal-prefill-final-head-apply":
+elif len(sys.argv) == 6 and sys.argv[3] in ("--orthogonal-prefill-final-head-apply",
+                                           "--independent-prefill-final-head-apply"):
     plan = json.loads(Path(sys.argv[4]).read_text())
     observer = new / "observer/panel-1"
     window = json.loads((observer / "prefill-window.manifest").read_bytes())
@@ -3946,10 +3947,11 @@ elif len(sys.argv) == 6 and sys.argv[3] == "--orthogonal-prefill-final-head-appl
     path = "gate/successor_vocabulary_staged.py"
     edit(path, "hidden.shape != (4, 2048)", "hidden.shape not in ((1, 2048), (4, 2048))")
     path = "gate/run_resident_panels.py"
-    edit(path, '"final-down.manifest", "final-down.seal"}',
-         '"final-down.manifest", "final-down.seal", "final-head.manifest", "final-head.seal"}')
+    end = ('"prefill-window.manifest", "prefill-window.seal"}' if sys.argv[3] == "--independent-prefill-final-head-apply"
+           else '"final-down.manifest", "final-down.seal"}')
+    edit(path, end, end[:-1] + ', "final-head.manifest", "final-head.seal"}')
     path = "gate/radiance_grouped_observer.py"
-    anchor = 'def replay_final_mixer_down(weight, normalized, lowrank):'
+    anchor = 'def observe_local_target_logits(hidden, logits, weight):'
     edit(path, anchor, '''def replay_final_prefill_head(weight, hidden, logits):
     directory = _observer_directory()
     if not directory or _PREFILL_PRODUCER_STEP not in (3, 6, 12, 21):
