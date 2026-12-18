@@ -4356,6 +4356,31 @@ elif len(sys.argv) == 5 and sys.argv[3] == "--refresh-next-wire-replay-diagnosti
     module = new / "gate/successor_gdn_staged_holdout.py"
     shutil.copyfile(sys.argv[4], module)
     compile(module.read_text(), str(module), "exec")
+elif sys.argv[3:] == ["--trace-next-wire-shared37"]:
+    path = "gate/radiance_grouped_observer.py"
+    edit(path, "len(_NEXT_WIRE_BLOCK2) >= 13", "len(_NEXT_WIRE_BLOCK2) >= 19")
+    edit(path, '"mlp_result", "moe_input", "router_logits", "routed", "shared"}',
+         '"mlp_result", "moe_input", "router_logits", "routed", "shared",\n'
+         '                    "shared_gate_up_input", "shared_gate_up_output",\n'
+         '                    "shared_down_input", "shared_down_output",\n'
+         '                    "shared_gate_input", "shared_gate_output"}')
+    path = "target/qwen4-model.py"
+    anchor = '        if prefix.endswith(".layers.18.mlp") and self.shared_expert is not None:'
+    edit(path, anchor, """        if prefix.endswith(".layers.37.mlp") and self.shared_expert is not None:
+            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_next_wire_block2
+
+            def observe_shared37(site):
+                def observe(_module, inputs, output):
+                    result = output[0] if isinstance(output, tuple) else output
+                    observe_next_wire_block2(f"shared_{site}_input", inputs[0])
+                    observe_next_wire_block2(f"shared_{site}_output", result)
+                return observe
+
+            self.shared_expert.gate_up_proj.register_forward_hook(observe_shared37("gate_up"))
+            self.shared_expert.down_proj.register_forward_hook(observe_shared37("down"))
+            self.shared_expert.expert_gate.register_forward_hook(observe_shared37("gate"))
+
+""" + anchor)
 elif sys.argv[3:] == ["--trace-next-wire-mlp37"]:
     path = "gate/radiance_grouped_observer.py"
     edit(path, "len(_NEXT_WIRE_BLOCK2) >= 8", "len(_NEXT_WIRE_BLOCK2) >= 13")
