@@ -84,3 +84,16 @@ for a CPU check. Without that variable the same command requires an
 exclusive hardware lane and checks graph replay against torch.sort
 while changing counts and row contents. The interpreter matched at
 1, 4 and 8 rows. Hardware correctness and benefit remain untested.
+
+### Stock target-only control
+
+[Target-only results](../../benchmarks/results/20261218-ie027/target-stock.json)
+on the first image passed 30/30 sampled tool requests. DFlash2's
+29/30 remains a failure. An unseeded comparison cannot isolate the
+cause of one different action. The same 1 GiB KV budget produced
+2112-token hybrid blocks without speculation versus 2176 with it.
+All 27 pairwise cross-mode comparisons of the short generated
+sequences matched tokens, text and termination. None matched exact
+top scores. Score drift also occurred within target-only repetitions.
+C1 decode was 30.06 TPS and C2 aggregate was 52.37 TPS. These are
+single warm observations with different effective cache geometry.
