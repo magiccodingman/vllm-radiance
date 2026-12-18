@@ -1,0 +1,246 @@
+{
+  "archive_sha256": "124884bd039e758cc27094619e83c0fbfb464e11d67a7c0f8bf6dc4fe60176c7",
+  "target_sha256": "0eafaea516a59fb7df3229ebdfab0f016ad5f850dd5663ebb4815a07bcb7bd67",
+  "dflash_sha256": "71e96d03a47e56dc08c56dca02bb976ae73a61636fe22292fb82516b3d4b6eb3",
+  "archive": {
+    "compared": 12,
+    "matched": 6,
+    "differences": [
+      {
+        "case": "short_csharp",
+        "trial": 0,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "short_csharp",
+        "trial": 1,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "short_csharp",
+        "trial": 2,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 0,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 1,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 2,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      }
+    ]
+  },
+  "dflash": {
+    "compared": 12,
+    "matched": 12,
+    "differences": []
+  },
+  "cases": [
+    {
+      "case": "original_csharp",
+      "trial": 0,
+      "first_archive_difference": null,
+      "finish": [
+        "stop",
+        "stop",
+        "stop"
+      ]
+    },
+    {
+      "case": "original_csharp",
+      "trial": 1,
+      "first_archive_difference": null,
+      "finish": [
+        "stop",
+        "stop",
+        "stop"
+      ]
+    },
+    {
+      "case": "original_csharp",
+      "trial": 2,
+      "first_archive_difference": null,
+      "finish": [
+        "stop",
+        "stop",
+        "stop"
+      ]
+    },
+    {
+      "case": "short_csharp",
+      "trial": 0,
+      "first_archive_difference": 0,
+      "finish": [
+        "length",
+        "length",
+        "length"
+      ],
+      "token_ids": [
+        71093,
+        1460,
+        1460
+      ],
+      "top_two_margins": [
+        0.875,
+        0.1875,
+        0.1875
+      ]
+    },
+    {
+      "case": "short_csharp",
+      "trial": 1,
+      "first_archive_difference": 0,
+      "finish": [
+        "length",
+        "length",
+        "length"
+      ],
+      "token_ids": [
+        71093,
+        1460,
+        1460
+      ],
+      "top_two_margins": [
+        0.875,
+        0.1875,
+        0.1875
+      ]
+    },
+    {
+      "case": "short_csharp",
+      "trial": 2,
+      "first_archive_difference": 0,
+      "finish": [
+        "length",
+        "length",
+        "length"
+      ],
+      "token_ids": [
+        71093,
+        1460,
+        1460
+      ],
+      "top_two_margins": [
+        0.875,
+        0.1875,
+        0.1875
+      ]
+    },
+    {
+      "case": "compact_json",
+      "trial": 0,
+      "first_archive_difference": 16,
+      "finish": [
+        "length",
+        "length",
+        "length"
+      ],
+      "token_ids": [
+        1965,
+        328,
+        328
+      ],
+      "top_two_margins": [
+        0.125,
+        0.125,
+        0.125
+      ]
+    },
+    {
+      "case": "compact_json",
+      "trial": 1,
+      "first_archive_difference": 16,
+      "finish": [
+        "length",
+        "length",
+        "length"
+      ],
+      "token_ids": [
+        1965,
+        328,
+        328
+      ],
+      "top_two_margins": [
+        0.125,
+        0.125,
+        0.125
+      ]
+    },
+    {
+      "case": "compact_json",
+      "trial": 2,
+      "first_archive_difference": 16,
+      "finish": [
+        "length",
+        "length",
+        "length"
+      ],
+      "token_ids": [
+        1965,
+        328,
+        328
+      ],
+      "top_two_margins": [
+        0.125,
+        0.125,
+        0.125
+      ]
+    },
+    {
+      "case": "language_neutral",
+      "trial": 0,
+      "first_archive_difference": null,
+      "finish": [
+        "stop",
+        "stop",
+        "stop"
+      ]
+    },
+    {
+      "case": "language_neutral",
+      "trial": 1,
+      "first_archive_difference": null,
+      "finish": [
+        "stop",
+        "stop",
+        "stop"
+      ]
+    },
+    {
+      "case": "language_neutral",
+      "trial": 2,
+      "first_archive_difference": null,
+      "finish": [
+        "stop",
+        "stop",
+        "stop"
+      ]
+    }
+  ]
+}

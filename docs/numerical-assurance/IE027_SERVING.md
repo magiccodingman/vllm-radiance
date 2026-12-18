@@ -322,3 +322,37 @@ wide placement, 12/12 greedy outputs matched the prior high-effort run.
 This does not establish parity under narrow placement. The reversal
 supports placement as a contributor to this launch's throughput. It
 does not explain the full 154 TPS launch or establish a new default.
+
+### Historical and same-image target controls
+
+[Strict comparison](../../benchmarks/results/20261218-ie027/greedy.json)
+uses array order historical target, current target, current DFlash2.
+The archived target SHA-256 matches the Dec 5 capture in
+qwen4-phase2-9hTy70hW/amd-mxfp4-dflash-precision-3zl7jTVP/tp2-direct/parity.jsonl.
+Same AMD checkpoint, eager image
+`sha256:cf476bed24357598ee2396811dfe8029053cab49c12b074b07eae082b073f0e8`,
+2048 prefill budget. The older capture utility added request IDs.
+All tokenized prompts match. Temperature zero, seed 20260823, five
+logprobs, 96 output limit, three trials per prompt in both versions.
+
+Run ie027-greedy-RvIUCpvI used the high-effort command with only
+--speculative-config removed. Against ie027-effort-kxgCLFdX the registry
+check_qwen4_mtp_parity.py compare command passed 12/12 on prompt IDs,
+output IDs, text and finish. Effective hybrid blocks were 2112 vs 2176.
+Both current modes still failed historical equivalence 6/12. Short C#
+first changed at zero-based position 0, compact JSON at 16, across
+all trials. Both prompts hit length in all three modes. Their raw outputs
+do not establish task quality. The archive difference exists without
+DFlash2. No historical reference or threshold has been replaced.
+
+[Same-image eager control](../../benchmarks/results/20261218-ie027/eager-check.json)
+ie027-eager-p3787KAc replaced compilation and graph metrics with
+--enforce-eager on the current target-only command. Witness SHA-256
+`56afc36a836a30e306a380e06622392a93b173fdf731c9361e788df0c3882b4c`.
+All 12 outputs matched the current graph target. The same six differed
+from the archive. Both eager logs report 40 RadianceQuarkW4A16Experts
+layers and 2112-token hybrid blocks. This rules out graph replay as a
+necessary cause on these prompts. The image and prefill budget still
+differ from the archive. Chat effort and tool flags are outside these
+raw completions. Keep the historical failure visible when evaluating
+task quality and any proposed reference decision.
