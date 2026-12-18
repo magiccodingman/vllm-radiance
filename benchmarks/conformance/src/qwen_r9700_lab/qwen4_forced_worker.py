@@ -613,6 +613,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += block21_successor_sites()
         if (root / "shared21-gate-up-causal-baseline.json").is_file():
             sites += ("mlp21.shared_gate_up_effective",)
+        if (root / "gdn25-successor-z-baseline.json").is_file():
+            sites += ("gdn25.successor_z_effective",)
         if (root / "gdn38-output-causal-baseline.json").is_file():
             sites += ("gdn38.out_effective",)
         if (root / "qsa31-packed-causal-baseline.json").is_file():
@@ -1125,6 +1127,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "qsa19-out": ("qsa19-out-next-causal", 0, 51),
         "gdn25-rank0": ("gdn25-packed-rank0-causal", 0, 50),
         "gdn25-rank1": ("gdn25-packed-rank1-causal", 1, 50),
+        "gdn25-successor-z": ("gdn25-successor-z-causal", 1, 51),
         "qsa27-packed": ("qsa27-packed-next-causal", 1, 50),
         "qsa31-packed-r0": ("qsa31-packed-r0-causal", 0, 50),
         "qsa31-packed-r1": ("qsa31-packed-r1-causal", 1, 50),
@@ -1164,7 +1167,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         return output
     input_width = 8192 if layer in ("hc35-packed-r0", "hc35-packed-r1") else 2048
     output_width = {"qsa15": 4608, "qsa23-packed": 4608, "qsa19-packed": 4608, "qsa27-packed": 4608, "shared5": 512, "shared28": 512, "shared30": 512, "shared21": 512,
-                    "gdn25-rank0": 6144, "gdn25-rank1": 6144, "gdn21-packed": 6144, "gdn30-packed": 6144,
+                    "gdn25-rank0": 6144, "gdn25-rank1": 6144, "gdn25-successor-z": 6144, "gdn21-packed": 6144, "gdn30-packed": 6144,
                     "qsa31-packed-r0": 4608, "qsa31-packed-r1": 4608,
                     "hc35-packed-r0": 272, "hc35-packed-r1": 272}.get(layer, 2048)
     if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
@@ -1180,7 +1183,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
     arm = "solo" if width == 4 else "grouped"
     index = indices[position - 49]
     cell = json.loads((root / f"{marker}-certificate.json").read_text())
-    payload = cell["payload"]
+    payload = cell["arm_payloads"][arm] if layer == "gdn25-successor-z" else cell["payload"]
     raw = (root / payload["name"]).read_bytes()
     if (len(raw) != output_width * 2 or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]
             or digest(inputs[index]) != payload["input_sha256"] or digest(weight) != cell["weight_sha256"]

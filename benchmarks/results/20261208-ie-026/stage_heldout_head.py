@@ -5091,6 +5091,43 @@ elif sys.argv[3:4] == ["--apply-grouped-window-gdn38-output"] and len(sys.argv) 
                         )
                     observe_target_layer("gdn38.out_effective", output_parallel)
 """)
+elif sys.argv[3:4] == ["--apply-grouped-window-gdn25-successor-z"] and len(sys.argv) == 7:
+    worker, reference, grade = map(Path, sys.argv[4:7])
+    report = json.loads((reference / "z-certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or baseline["run"] != old.name
+            or (report["position"], report["rank"], report["coordinate"]) != (51, 1, 5805)
+            or report["stock_vs_reference_indices"] != {"solo": [5805], "grouped": []}
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16
+            or len(baseline["shared21_receipts"]) != 2):
+        raise ValueError("Block 25 output-gate replay requires the graded position 51 scope")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    staged = {
+        "gdn25-successor-z-baseline.json": json.dumps(baseline["focal_logit_sha256"]).encode(),
+        "gdn25-successor-z-causal-certificate.json": json.dumps(report).encode(),
+        "first-decode-panel-gdn25-successor-z-causal": b"",
+    }
+    for arm in ("solo", "grouped"):
+        cell = report["arm_payloads"][arm]
+        name = f"gdn25-successor-z-{arm}.bf16"
+        raw = (reference / name).read_bytes()
+        if cell["name"] != name or len(raw) != 12288 or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"]:
+            raise ValueError("Block 25 output-gate replay payload changed")
+        staged[name] = raw
+    for name, data in staged.items():
+        item = new / "observer/forced-mode" / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = '                observe_decode_panel("gdn25.effective_qkvz_causal", projected_states_qkvz)\n'
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """                if self.gqa_interleaved_layout or (self.key_dim * 2 + self.value_dim) // self.tp_size != 4096:
+                    raise ValueError("Block 25 diagnostic requires the verified non-interleaved QKV/Z split")
+                projected_states_qkvz = intervene_panel_gdn2_producer(
+                    hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, layer="gdn25-successor-z",
+                )
+                observe_decode_panel("gdn25.successor_z_effective", projected_states_qkvz)
+""")
 elif sys.argv[3:4] == ["--apply-grouped-window-shared21-gate-up"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     report = json.loads((reference / "moe-certificate.json").read_bytes())

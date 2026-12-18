@@ -865,6 +865,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += block21_successor_sites()
                         if (root / "shared21-gate-up-causal-baseline.json").is_file():
                             expected_sites += ("mlp21.shared_gate_up_effective",)
+                        if (root / "gdn25-successor-z-baseline.json").is_file():
+                            expected_sites += ("gdn25.successor_z_effective",)
                         if (root / "gdn38-output-causal-baseline.json").is_file():
                             expected_sites += ("gdn38.out_effective",)
                         if (root / "qsa31-packed-causal-baseline.json").is_file():
@@ -1687,6 +1689,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 hc35_receipts[f"{rank}:{arm}"] = receipt
     head50_causal = root / "successor-head-canonical.json"
     gdn21_successor = root / "gdn21-successor-recurrent-causal.json"
+    gdn25_z = root / "gdn25-successor-z-baseline.json"
     gdn38_causal = root / "gdn38-output-causal-baseline.json"
     block39_grouped = root / "first-decode-panel-block39-operators.json"
     if block39_grouped.is_file():
@@ -1765,7 +1768,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     if gdn21_successor.is_file():
         plan = read(gdn21_successor)
         baseline = read(root / "gdn21-successor-baseline.json")
-        if (len(head50_receipts) != 4 or focal_hashes["solo"] != baseline["solo"]
+        if (len(head50_receipts) != 4 or (not gdn25_z.is_file() and focal_hashes["solo"] != baseline["solo"])
                 or any(focal_hashes["grouped"][pos] != baseline["grouped"][pos] for pos in ("48", "49", "50"))):
             raise ValueError("Block 21 successor replay changed the solo or earlier grouped raw scores")
         for arm, rows in (("solo", 4), ("grouped", 8)):
@@ -1790,7 +1793,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     shared21_receipts = {}
     if shared21_causal.is_file():
         baseline = read(shared21_causal)
-        if (not block21_successor.is_file() or focal_hashes["solo"] != baseline["solo"]
+        if (not block21_successor.is_file() or (not gdn25_z.is_file() and focal_hashes["solo"] != baseline["solo"])
                 or any(focal_hashes["grouped"][pos] != baseline["grouped"][pos] for pos in ("48", "49", "50"))):
             raise ValueError("Block 21 shared gate-up replay changed frozen earlier scores")
         cell = read(root / "shared21-gate-up-causal-certificate.json")
@@ -1804,6 +1807,23 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     or sites["mlp21.shared_gate_up_effective"]["sha256"] != reference):
                 raise ValueError("Block 21 shared replay escaped its certified coordinate")
             shared21_receipts[arm] = receipt
+    gdn25_z_receipts = {}
+    if gdn25_z.is_file():
+        baseline = read(gdn25_z)
+        if (len(shared21_receipts) != 2 or focal_hashes["grouped"] != baseline["grouped"]
+                or any(focal_hashes["solo"][pos] != baseline["solo"][pos] for pos in ("48", "49", "50"))):
+            raise ValueError("Block 25 gate replay changed grouped or earlier solo scores")
+        cell = read(root / "gdn25-successor-z-causal-certificate.json")
+        for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+            receipt = read(root / f"{prefix}first-decode-panel-gdn25-successor-z-causal-position-51-rank-1.json")
+            sites = panel[arm][51]["1"]
+            payload = cell["arm_payloads"][arm]
+            if (receipt != dict(position=51, rank=1, rows=width, index=2, unchanged_rows=True,
+                                coordinates=[5805] if arm == "solo" else [], effective_sha256=payload["reference_sha256"])
+                    or sites["gdn25.qkvz_raw"]["sha256"] != payload["stock_sha256"][arm]
+                    or sites["gdn25.successor_z_effective"]["sha256"] != payload["reference_sha256"]):
+                raise ValueError("Block 25 gate replay escaped its certified coordinate")
+            gdn25_z_receipts[arm] = receipt
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1828,7 +1848,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 block38_residual_frozen=block38_residual.is_file() and not gdn38_causal.is_file(),
                 gdn38_receipts=gdn38_receipts, head50_receipts=head50_receipts, gdn21_successor_receipts=gdn21_successor_receipts,
                 block21_successor_frozen=block21_successor.is_file() and not shared21_causal.is_file(),
-                shared21_receipts=shared21_receipts,
+                shared21_receipts=shared21_receipts, gdn25_z_receipts=gdn25_z_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
