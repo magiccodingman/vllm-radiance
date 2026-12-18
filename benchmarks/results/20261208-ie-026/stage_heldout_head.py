@@ -4551,7 +4551,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         package, shared = map(Path, sys.argv[6:8])
         trace_pair = len(sys.argv) == 10 and sys.argv[8] in (
             "--trace-pair", "--trace-pair-block3", "--capture-pair-qkv", "--causal-pair-qkv",
-            "--causal-pair-qkv-trace-block4", "--causal-pair-qkv-capture-block4", "--causal-pair-qkv-apply-block4", "--causal-pair-qkv-trace-block10", "--causal-pair-qkv-carry-block10", "--causal-pair-qkv-hc-block10", "--causal-pair-qkv-apply-hc-block10",
+            "--causal-pair-qkv-trace-block4", "--causal-pair-qkv-capture-block4", "--causal-pair-qkv-apply-block4", "--causal-pair-qkv-trace-block10", "--causal-pair-qkv-carry-block10", "--causal-pair-qkv-hc-block10", "--causal-pair-qkv-apply-hc-block10", "--causal-pair-qkv-trace-block15",
         )
         head_trace = trace_pair or sys.argv[8:] in (
             ["--trace-first-decode-head"], ["--trace-first-decode-operands"],
@@ -4617,9 +4617,9 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         capture_first_decode_qkv(inputs, weight, output)
 """)
         if trace_pair and sys.argv[8].startswith("--causal-pair-qkv"):
-            if sys.argv[8].endswith(("-block4", "-block10")):
+            if sys.argv[8].endswith(("-block4", "-block10", "-block15")):
                 anchor = '        observe_first_decode_block3(site, tensor)\n'
-                edit(observer, anchor, anchor + """    if site.startswith(("layer4.", "gdn4.", "layer10.", "gdn10.", "successor.layer10.", "carry.")):
+                edit(observer, anchor, anchor + """    if site.startswith(("layer4.", "gdn4.", "layer10.", "gdn10.", "successor.layer10.", "carry.", "layer15.", "qsa15.")):
         from qwen_r9700_lab.qwen4_forced_worker import observe_first_decode_gdn
 
         observe_first_decode_gdn(site, tensor)
@@ -4634,7 +4634,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
 """)
             if sys.argv[8] in ("--causal-pair-qkv-apply-block4", "--causal-pair-qkv-trace-block10",
                                 "--causal-pair-qkv-carry-block10", "--causal-pair-qkv-hc-block10",
-                                "--causal-pair-qkv-apply-hc-block10"):
+                                "--causal-pair-qkv-apply-hc-block10", "--causal-pair-qkv-trace-block15"):
                 anchor = '                observe_target_layer("gdn4.qkvz_replayed", projected_states_qkvz)\n'
                 edit("target/qwen_gdn_linear_attn.py", anchor, """                from qwen_r9700_lab.qwen4_forced_worker import intervene_first_decode_gdn4
 
@@ -4651,7 +4651,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
                 )
 """)
             if sys.argv[8] in ("--causal-pair-qkv-carry-block10", "--causal-pair-qkv-hc-block10",
-                                "--causal-pair-qkv-apply-hc-block10"):
+                                "--causal-pair-qkv-apply-hc-block10", "--causal-pair-qkv-trace-block15"):
                 model = "target/qwen4-model.py"
                 anchor = '            observe_target_layer("layer10.attention_input", block_input)\n'
                 edit(model, anchor, anchor + """            observe_target_layer("layer10.attention_hc.residual", hidden_states)
@@ -4674,7 +4674,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
                 observe_target_layer(f"carry.{layer_idx:02d}.residual", hidden_states)
                 observe_target_layer(f"carry.{layer_idx:02d}.injection", injection)
 """)
-            if sys.argv[8] in ("--causal-pair-qkv-hc-block10", "--causal-pair-qkv-apply-hc-block10"):
+            if sys.argv[8] in ("--causal-pair-qkv-hc-block10", "--causal-pair-qkv-apply-hc-block10", "--causal-pair-qkv-trace-block15"):
                 path_hc = "target/hyperconnection.py"
                 anchor = '        trace_successor_mlp = successor_mlp_layer is not None\n'
                 edit(path_hc, anchor, anchor + """        trace_hc10 = self.input_mix_weight_up.prefix.endswith(
@@ -4721,7 +4721,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
                 edit(path_hc, anchor, """        if trace_hc10:
             observe_target_layer("layer10.hc_mix.mixed", block_input)
 """ + anchor)
-            if sys.argv[8] == "--causal-pair-qkv-apply-hc-block10":
+            if sys.argv[8] in ("--causal-pair-qkv-apply-hc-block10", "--causal-pair-qkv-trace-block15"):
                 anchor = '            if block2_site:\n                observe_target_layer(block2_site + "down_packed", down_and_injection)'
                 edit(path_hc, anchor, """            if trace_hc10:
                 from qwen_r9700_lab.qwen4_forced_worker import intervene_first_decode_hc10
@@ -4730,6 +4730,15 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
                     xn, self.input_mix_weight_down_block_inject.weight, down_and_injection,
                 )
                 observe_target_layer("layer10.hc_mix.down_effective", down_and_injection)
+""" + anchor)
+            if sys.argv[8] == "--causal-pair-qkv-trace-block15":
+                anchor = "            if layer_idx <= 10:\n"
+                edit("target/qwen4-model.py", anchor, "            if layer_idx <= 15:\n")
+                anchor = '    _capture_successor_dense(inputs, weight, output, kind, {"qkv": 4608, "out": 2048}[kind],\n                             "qsa15", _SUCCESSOR_QSA15_FRAMES)'
+                edit(observer, anchor, """    if kind == "qkv":
+        from qwen_r9700_lab.qwen4_forced_worker import capture_first_decode_qkv
+
+        capture_first_decode_qkv(inputs, weight, output, part="qsa15")
 """ + anchor)
             admission = package.parents[1] / "native/stock_order/paired_admission.py"
             shutil.copyfile(admission, new / "target/paired_admission.py")

@@ -1,0 +1,67 @@
+"""Grade rank-local QSA15 projection capture against the pinned checkpoint."""
+
+import argparse
+from io import BytesIO
+import json
+from pathlib import Path
+
+import torch
+
+from assess_first_decode_boundaries import read
+from assess_grouped_hc_down_exact import private_bytes
+from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
+from replay_qsa3_qkv import checkpoint_qkv, differing, digest
+
+
+def certify(run, trace, checkpoint):
+    if trace["run"] != run.name or not trace["stock_bracket_exact"]:
+        raise ValueError("QSA capture does not match the frozen live trace")
+    root = run / "observer/forced-mode"
+    ranks = {}
+    for rank in (0, 1):
+        weight = checkpoint_qkv(checkpoint, rank, layer=15)
+        packed = {}
+        for placement, prefix in (("solo", "solo-"), ("grouped", "")):
+            path = root / f"{prefix}first-decode-hc10-rank-{rank}.pt"
+            frame = torch.load(BytesIO(private_bytes(path, 128 * 1024)), weights_only=True)["qsa15"]
+            scope = trace["block15_boundaries"][placement][str(rank)]
+            if (frame["input"].shape != (2048,) or frame["output"].shape != (4608,)
+                    or frame["input"].dtype != torch.bfloat16 or frame["output"].dtype != torch.bfloat16
+                    or digest(frame["input"]) != scope["layer15.attention_input"]["sha256"]
+                    or digest(frame["output"]) != scope["qsa15.raw-qkv"]["sha256"]
+                    or frame["weight_sha256"] != digest(weight)):
+                raise ValueError("QSA15 operand identity or live checkpoint shard changed")
+            packed[placement] = frame
+        solo, grouped = packed.values()
+        same_input = not differing(solo["input"], grouped["input"])
+        result = dict(same_input=same_input, weight_sha256=digest(weight),
+                      stock_different_words=differing(solo["output"], grouped["output"]))
+        if same_input:
+            value, proof = certify_tiled_fp64_bf16_projection(solo["input"].unsqueeze(0), weight)
+            exact = value[0]
+            cert = sum(t["fp64_interval_certified"] + t["exact_rational_checks"] for t in proof)
+            if cert != 4608:
+                raise ValueError("QSA15 reference did not cover the complete rank-local shard")
+            result.update(
+                certified_words=cert, input_sha256=digest(solo["input"]), reference_sha256=digest(exact),
+                stock_output_sha256={arm: digest(frame["output"]) for arm, frame in packed.items()},
+                stock_vs_reference_indices={
+                    arm: (frame["output"].view(torch.int16) != exact.view(torch.int16)).nonzero().flatten().tolist()
+                    for arm, frame in packed.items()
+                },
+                stock_changes_by_section={
+                    key: differing(solo["output"][lo:hi], grouped["output"][lo:hi])
+                    for key, lo, hi in (("q", 0, 4096), ("k", 4096, 4352), ("v", 4352, 4608))
+                },
+            )
+        ranks[str(rank)] = result
+    return dict(run=run.name, position=trace["position"], restored_stream=trace["restored_stream"], ranks=ranks)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for arg in ("run", "trace", "checkpoint"):
+        parser.add_argument(arg, type=Path)
+    args = parser.parse_args()
+    torch.set_num_threads(2)
+    print(json.dumps(certify(args.run, read(args.trace), args.checkpoint), indent=2))

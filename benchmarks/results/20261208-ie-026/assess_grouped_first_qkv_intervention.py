@@ -7,11 +7,11 @@ from pathlib import Path
 from assess_first_decode_boundaries import read
 from qwen_r9700_lab.qwen4_forced_worker import (
     BLOCK3_DECODE_SITES, BLOCK4_DECODE_SITES, BLOCK10_DECODE_SITES, BLOCK10_HC_SITES,
-    CARRY_DECODE_SITES, HC10_DECODE_SITES,
+    CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES,
 )
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -58,6 +58,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     applying_hc10 = (root / "first-decode-hc10-causal").is_file()
     if applying_hc10 != (hc_causal_frontier is not None and hc_certificate is not None):
         raise ValueError("The HC10 correction requires its matched operation trace and certificate")
+    block15 = (root / "first-decode-block15-enabled").is_file()
+    if block15 != (block15_frontier is not None) or (block15 and not applying_hc10):
+        raise ValueError("Block 15 tracing requires the frozen Block 10 correction")
     traces = {}
     hc_receipts = {}
     hc_routes = {}
@@ -86,6 +89,13 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         sites[offset:offset] = HC10_DECODE_SITES
         if applying_hc10:
             sites.insert(sites.index("layer10.hc_mix.down_packed") + 1, "layer10.hc_mix.down_effective")
+    if block15:
+        for layer in range(11, 16):
+            offset = sites.index(f"exit.{layer:02d}") + 1
+            index = 2 * (layer - 11)
+            sites[offset:offset] = LATE_CARRY_DECODE_SITES[index:index + 2]
+        offset = sites.index("exit.15")
+        sites[offset:offset] = BLOCK15_DECODE_SITES
     for placement, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
         observed = read(root / f"qkv-causal-{placement}.json")
         reference = certificate["ranks"]["0"]["reference_sha256"]
@@ -216,6 +226,17 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        != hc_frontier["carry_boundaries"][placement][rank]
                        for placement, ranks in traces.items() for rank, cells in ranks.items())):
             raise ValueError("HC observer changed the carry control")
+    if block15:
+        added = {*BLOCK15_DECODE_SITES, *LATE_CARRY_DECODE_SITES}
+        if (block15_frontier["focal_logit_sha256"] != focal_hashes
+                or block15_frontier["hc10_receipts"] != hc_receipts
+                or any([site for site in unequal[rank] if site not in added]
+                       != block15_frontier["remaining_boundaries"][rank] for rank in unequal)
+                or any({site: cells[site] for site in HC10_DECODE_SITES}
+                       != {site: block15_frontier["hc10_boundaries"][placement][rank][site]
+                           for site in HC10_DECODE_SITES}
+                       for placement, ranks in traces.items() for rank, cells in ranks.items())):
+            raise ValueError("Block 15 observer changed the three-intervention control")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 stock_bracket_exact=True, peer_full_logit_rows_exact=16,
                 gdn4_receipts=gdn4_receipts if applying_gdn4 else None,
@@ -246,7 +267,12 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     placement: {rank: {site: cells[site] for site in (*HC10_DECODE_SITES, "layer10.hc_mix.down_effective") if site in cells}
                                 for rank, cells in ranks.items()}
                     for placement, ranks in traces.items()
-                } if hc10 else None)
+                } if hc10 else None,
+                block15_boundaries={
+                    placement: {rank: {site: cells[site] for site in (*LATE_CARRY_DECODE_SITES, *BLOCK15_DECODE_SITES)}
+                                for rank, cells in ranks.items()}
+                    for placement, ranks in traces.items()
+                } if block15 else None)
 
 
 if __name__ == "__main__":
@@ -260,6 +286,7 @@ if __name__ == "__main__":
     parser.add_argument("--hc-frontier", type=Path)
     parser.add_argument("--hc-causal-frontier", type=Path)
     parser.add_argument("--hc-certificate", type=Path)
+    parser.add_argument("--block15-frontier", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
@@ -268,4 +295,5 @@ if __name__ == "__main__":
                             read(args.carry_frontier) if args.carry_frontier else None,
                             read(args.hc_frontier) if args.hc_frontier else None,
                             read(args.hc_causal_frontier) if args.hc_causal_frontier else None,
-                            read(args.hc_certificate) if args.hc_certificate else None), indent=2))
+                            read(args.hc_certificate) if args.hc_certificate else None,
+                            read(args.block15_frontier) if args.block15_frontier else None), indent=2))

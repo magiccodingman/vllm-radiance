@@ -206,6 +206,15 @@ HC10_DECODE_SITES = (
     "layer10.hc_mix.up", "layer10.hc_mix.mixed",
 )
 
+BLOCK15_DECODE_SITES = (
+    "layer15.attention_input", "qsa15.raw-qkv", "qsa15.effective-qkv", "qsa15.main-query",
+    "qsa15.selected", "qsa15.attention-result", "qsa15.projection-input", "qsa15.projection-output",
+    "layer15.attention_result", "layer15.mlp_input", "layer15.mlp_result",
+)
+LATE_CARRY_DECODE_SITES = tuple(
+    f"carry.{layer:02d}.{field}" for layer in range(11, 16) for field in ("residual", "injection")
+)
+
 _first_decode = None
 
 
@@ -281,6 +290,9 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
         if (root / "first-decode-hc10-causal").is_file():
             additional += ("layer10.hc_mix.down_effective",)
         capture_kind = "hc10"
+    block15 = block4 and (root / "first-decode-block15-enabled").is_file()
+    if block15:
+        additional += BLOCK15_DECODE_SITES + LATE_CARRY_DECODE_SITES
     projection = {} if capture_kind else None
     _first_decode = (index, physical_rows, frames, weights, block3, projection,
                      root if causal else None, additional)
@@ -310,6 +322,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
         expected_capture = {"input", "output", "weight_sha256"}
         if capture_kind == "hc10":
             expected_capture = {"route"} if projection.get("route") == "fused" else {"route", "down", "up"}
+            if block15:
+                expected_capture.add("qsa15")
         if projection.keys() != expected_capture:
             raise DiagnosticError("first-decode projection capture is incomplete")
         fd = os.open(root / f"first-decode-{capture_kind}-rank-{rank}.pt",
@@ -374,9 +388,12 @@ def capture_first_decode_qkv(inputs, weight, output, *, output_width=4608, input
 
     index, total, _, _, _, capture, *_ = _first_decode
     if part is not None:
-        if HC10_DECODE_SITES[0] not in _first_decode[7] or capture.get("route") != "decomposed":
+        if part == "qsa15":
+            if BLOCK15_DECODE_SITES[0] not in _first_decode[7]:
+                return
+        elif HC10_DECODE_SITES[0] not in _first_decode[7] or capture.get("route") != "decomposed":
             return
-        if part in capture or part not in ("down", "up"):
+        if part in capture or part not in ("down", "up", "qsa15"):
             raise DiagnosticError("invalid or duplicate scoped HC projection")
         capture[part] = {}
         capture = capture[part]
