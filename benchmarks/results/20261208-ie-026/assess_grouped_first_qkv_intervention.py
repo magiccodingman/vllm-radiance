@@ -1534,10 +1534,16 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     if gdn30_causal.is_file():
         if not gdn30_operators.is_file() or not frozen_logits(focal_hashes, read(gdn30_causal)):
             raise ValueError("Block 30 replay changed earlier frozen rows")
-        for marker, rank, stock_site, effective_site in (
+        sites_to_check = (
             ("gdn30-packed-causal", 0, "gdn30.qkvz_raw", "gdn30.effective_qkvz_causal"),
             ("gdn30-out-causal", 1, "gdn30.out_local", "gdn30.effective_out_causal"),
-        ):
+        )
+        rank0_baseline = root / "gdn30-rank0-baseline.json"
+        if rank0_baseline.is_file():
+            if not frozen_logits(focal_hashes, read(rank0_baseline)):
+                raise ValueError("Block 30 rank-zero correction changed the earlier frozen rows")
+            sites_to_check += (("gdn30-out-rank0-causal", 0, "gdn30.out_local", "gdn30.effective_out_causal"),)
+        for marker, rank, stock_site, effective_site in sites_to_check:
             cell = read(root / f"{marker}-certificate.json")
             for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
                 receipt = read(root / f"{prefix}first-decode-panel-{marker}-position-50-rank-{rank}.json")

@@ -1023,6 +1023,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "gdn28-out": ("gdn28-out-causal", 1, 50),
         "gdn30-packed": ("gdn30-packed-causal", 0, 50),
         "gdn30-out": ("gdn30-out-causal", 1, 50),
+        "gdn30-out-rank0": ("gdn30-out-rank0-causal", 0, 50),
         "shared5": ("shared5-gate-up-causal", 1, 52),
         "shared28": ("shared28-gate-up-causal", 1, 50),
         "gdn17-out-rank0": ("gdn17-out-pos51-rank0", 0, 51),

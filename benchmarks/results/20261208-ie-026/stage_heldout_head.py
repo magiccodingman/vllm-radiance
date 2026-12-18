@@ -4911,6 +4911,43 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-window-gdn30-rank0"] and len(sys.argv) == 7:
+    worker, reference, grade = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    report = json.loads((reference / "certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or baseline["run"] != old.name or not report["after_packed"]
+            or len(baseline["gdn30_receipts"]) != 4 or not baseline["stock_bracket_exact"]
+            or baseline["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("Block 30 rank-zero replay requires the graded packed correction")
+    output, = report["results"]
+    cell = output["ranks"]["0"]
+    payload = cell["payload"]
+    name = "post-packed-out-layer-30-position-50-rank-0.bf16"
+    if ((output["layer"], output["position"]) != (30, 50)
+            or not all(output["reduced_equals_rounded_stock_sum"].values())
+            or not cell["input_exact"] or cell["reference_different_words"] or payload["name"] != name
+            or cell["stock_vs_reference_indices"] != {"solo": [], "grouped": [1219]}):
+        raise ValueError("Block 30 rank-zero certificate changed its authenticated row")
+    raw = (reference / name).read_bytes()
+    if len(raw) != 4096 or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]:
+        raise ValueError("Block 30 rank-zero reference is corrupt")
+    for filename, data in (
+        (name, raw), ("gdn30-rank0-baseline.json", json.dumps(baseline["focal_logit_sha256"]).encode()),
+        ("gdn30-out-rank0-causal-certificate.json", json.dumps(cell).encode()), ("first-decode-panel-gdn30-out-rank0-causal", b""),
+    ):
+        item = evidence / filename
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = '                observe_target_layer("gdn30.effective_out_causal", output_parallel)\n'
+    edit("target/linear.py", anchor, """                output_parallel = intervene_panel_gdn2_producer(
+                    input_parallel, self.weight, output_parallel, layer="gdn30-out-rank0",
+                )
+""" + anchor)
 elif sys.argv[3:4] == ["--apply-grouped-window-gdn30-operators"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
