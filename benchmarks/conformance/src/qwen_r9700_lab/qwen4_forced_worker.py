@@ -550,6 +550,11 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += tuple(f"later_mlp{layer}.{part}" for layer in (1, 3) for part in
                            ("router", "routed_input", "routed_output", "shared_input", "shared_gate_up",
                             "shared_down_input", "shared_down", "shared_gate", "shared_result"))
+        if (root / "first-decode-panel-gdn37-position52").is_file():
+            sites += tuple(f"frontier37.{part}" for part in
+                           ("residual", "block", "injection", "attention_input", "attention_return", "mlp_input"))
+            sites += tuple(f"gdn37.{part}" for part in
+                           ("qkvz_raw", "qkv", "a", "b", "conv", "recurrent", "normalized", "out_local", "out_reduced"))
         if (root / "first-decode-panel-gdn32-position52").is_file():
             sites += tuple(f"frontier32.{part}" for part in
                            ("residual", "block", "injection", "attention_input", "attention_return", "mlp_input"))
@@ -1245,6 +1250,8 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "shared21-pos52": ("shared21-gate-up-pos52-rank1", 1, 52),
         "shared1-pos58-r0": ("shared1-gate-up-pos58-rank0", 0, 58),
         "shared1-pos58-r1": ("shared1-gate-up-pos58-rank1", 1, 58),
+        "shared1-pos61-r0": ("shared1-gate-up-pos61-rank0", 0, 61),
+        "shared1-pos61-r1": ("shared1-gate-up-pos61-rank1", 1, 61),
         "shared3-pos53-r0": ("shared3-gate-up-pos53-rank0", 0, 53),
         "shared3-pos53-r1": ("shared3-gate-up-pos53-rank1", 1, 53),
         "gdn28-out": ("gdn28-out-causal", 1, 50),
@@ -1290,15 +1297,16 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         return output
     input_width = 8192 if layer in ("hc19-packed-r0", "hc19-packed-r1", "hc35-packed-r0", "hc35-packed-r1") else 2048
     output_width = {"qsa15": 4608, "qsa23-packed": 4608, "qsa19-packed": 4608, "qsa27-packed": 4608, "qsa27-packed52-r0": 4608, "qsa27-packed52-r1": 4608, "qsa3-packed53-r1": 4608, "shared5": 512, "shared14": 512, "shared28": 512, "shared30": 512, "shared21": 512, "shared21-pos52": 512, "shared36-r0": 512, "shared36-r1": 512,
+                    "shared1-pos58-r0": 512, "shared1-pos58-r1": 512,
+                    "shared1-pos61-r0": 512, "shared1-pos61-r1": 512,
+                    "shared3-pos53-r0": 512, "shared3-pos53-r1": 512,
                     "gdn25-rank0": 6144, "gdn25-rank1": 6144, "gdn25-successor-z": 6144, "gdn21-packed": 6144, "gdn28-successor": 6144, "gdn30-packed": 6144,
                     "qsa31-packed-r0": 4608, "qsa31-packed-r1": 4608,
                     "qsa31-successor-r0": 4608, "qsa31-successor-r1": 4608,
                     "qsa39-successor-r0": 4608, "qsa39-successor-r1": 4608,
                     "hc19-packed-r0": 272, "hc19-packed-r1": 272,
                     "hc35-packed-r0": 272, "hc35-packed-r1": 272}.get(layer, 2048)
-    scored_indices = (0, 1, 2) if layer == "gdn1-out61-r0" else (0, 1, 2, 3)
-    if layer in ("shared1-pos58-r0", "shared1-pos58-r1", "shared3-pos53-r0", "shared3-pos53-r1"):
-        output_width = 512
+    scored_indices = (0, 1, 2) if position == 61 else (0, 1, 2, 3)
     if width not in (4, 8) or (indices != scored_indices
             or inputs.shape != (width, input_width) or output.shape != (width, output_width)
             or weight.shape != (output_width, input_width)
@@ -1414,13 +1422,15 @@ def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15, successor=Fa
         position = default_position
     elif (layer, position, successor) == (27, 52, False):
         marker = "first-decode-panel-qsa27-position52"
+    elif layer == 3 and position in (54, 57, 59) and not successor:
+        marker = "first-decode-panel-qsa3-later"
     else:
         raise DiagnosticError("Unsupported explicit QSA packed capture position")
     root = _qsa7_panel_root
     if root is None or not (root / marker).is_file():
         return
     width, indices, _, _, scope, _ = _decode_panel
-    wave = 53 if layer == 3 else 49
+    wave = position - (position - 49) % 4 if layer == 3 else 49
     if scope is None or scope[2] != wave:
         return
 
@@ -1452,7 +1462,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
     if root is None or not (root / "first-decode-panel-post-packed.json").is_file():
         return
     width, indices, _, _, scope, _ = _decode_panel
-    wave = {(0, 58): 57, (0, 60): 57, (1, 58): 57, (1, 61): 61, (3, 53): 53}.get((layer, position), 49)
+    wave = 49 if position is None else position - (position - 49) % 4
     if scope is None or scope[2] != wave:
         return
 
@@ -1467,6 +1477,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
     else:
         marker = {
             (3, 53): "first-decode-panel-qsa3-position53",
+            **{(2, pos): "first-decode-panel-gdn2-later" for pos in (55, 56, 60, 62, 63)},
             (1, 58): "first-decode-panel-gdn1-later-outputs",
             (1, 61): "first-decode-panel-gdn1-later-outputs",
             (10, 52): "first-decode-panel-gdn10-recurrence.json",
@@ -1481,6 +1492,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
             (28, 50): "first-decode-panel-gdn21-gdn28.json",
             (28, 52): "first-decode-panel-gdn28-position52-output",
             (32, 52): "first-decode-panel-gdn32-position52",
+            (37, 52): "first-decode-panel-gdn37-position52",
             (0, 58): "first-decode-panel-gdn0-later-outputs",
             (0, 60): "first-decode-panel-gdn0-later-outputs",
             (30, 50): "first-decode-panel-gdn30-operators.json",
@@ -1494,7 +1506,7 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
         }[layer, position]
         if not (root / marker).is_file():
             return
-    scored_indices = (0, 1, 2) if (layer, position) == (1, 61) else (0, 1, 2, 3)
+    scored_indices = (0, 1, 2) if wave == 61 else (0, 1, 2, 3)
     if width not in (4, 8) or (indices != scored_indices
             or inputs.shape != (width, 2048) or output.shape != (width, 2048)
             or weight.shape != (2048, 2048)
@@ -1540,11 +1552,15 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
         layers += (30,)
     if (root / "first-decode-panel-gdn32-position52").is_file():
         layers += (32,)
+    if (root / "first-decode-panel-gdn37-position52").is_file():
+        layers += (37,)
     if (root / "first-decode-panel-block36-successor.json").is_file():
         layers += (36,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
-    if scope is None or scope[2] != 49 or name is None:
+    waves = (49, 53, 57, 61) if name == 2 and (root / "first-decode-panel-gdn2-later").is_file() else (49,)
+    if scope is None or scope[2] not in waves or name is None:
         return
+    wave = scope[2]
 
     import hashlib
     import os
@@ -1552,7 +1568,8 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
     import torch
     import torch.distributed as dist
 
-    if ((width, indices) not in ((4, (0, 1, 2, 3)), (8, (0, 1, 2, 3)))
+    scored_indices = (0, 1, 2) if wave == 61 else (0, 1, 2, 3)
+    if width not in (4, 8) or (indices != scored_indices
             or inputs.shape != (width, 2048) or packed.shape != (width, 6144)
             or weight.shape != (6144, 2048)
             or any(x.dtype != torch.bfloat16 or x.device != inputs.device for x in (inputs, weight, packed))):
@@ -1560,11 +1577,11 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
     rank = dist.get_rank()
     rows = list(indices)
     frame = dict(
-        layer=name, rank=rank, position=49, rows=width,
+        layer=name, rank=rank, position=wave, rows=width,
         input=inputs[rows].detach().cpu().contiguous(), output=packed[rows].detach().cpu().contiguous(),
         weight_sha256=hashlib.sha256(weight.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest(),
     )
-    path = root / f"first-decode-panel-gdn-packed-operands-layer-{name}-position-49-rank-{rank}.pt"
+    path = root / f"first-decode-panel-gdn-packed-operands-layer-{name}-position-{wave}-rank-{rank}.pt"
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "wb") as stream:
         torch.save(frame, stream)

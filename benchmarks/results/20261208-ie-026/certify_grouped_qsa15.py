@@ -186,10 +186,10 @@ def certify_qsa7_window(run, trace, checkpoint, *, payload_dir=None):
     return dict(run=run.name, position=50, ranks=ranks, native_reduction_matches_rounded_sum=reduced_exact)
 
 
-def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None, gdn30_after=False, qsa31_after=False, gdn38_output=False, qsa_successor_output=None, gdn36_successor=False, gdn10_position52=False, gdn20_position52=False, gdn21_position52=False, gdn25_position52=False, later_gdn_family=False, gdn1_later_output=False, gdn32_output=False):
+def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None, gdn30_after=False, qsa31_after=False, gdn38_output=False, qsa_successor_output=None, gdn36_successor=False, gdn10_position52=False, gdn20_position52=False, gdn21_position52=False, gdn25_position52=False, later_gdn_family=False, gdn1_later_output=False, gdn32_output=False, tail_family_output=False):
     """Certify the three rank-local output projections captured after joint QKV correction."""
     heldout_gdn = gdn10_position52 or gdn20_position52 or gdn21_position52 or gdn25_position52
-    heldout = heldout_gdn or later_gdn_family or gdn1_later_output or gdn32_output
+    heldout = heldout_gdn or later_gdn_family or gdn1_later_output or gdn32_output or tail_family_output
     expected_receipts = 24 if successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa_successor_output or gdn36_successor else 20 if successor or qsa23_gdn6 else 12 if combined else 8
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
@@ -313,6 +313,15 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             raise ValueError("Block 32 output certificate requires the graded position 52 frontier")
         frontiers = ((32, 52, "linear_attn.out_proj", "gdn32.normalized",
                       "gdn32.out_local", "gdn32.out_reduced"),)
+    if tail_family_output:
+        if len(trace["gdn32_k_receipts"]) != 2 or len(trace["shared_causal"]) != 2:
+            raise ValueError("Tail family output certificate requires the graded recurrent and shared controls")
+        frontiers = tuple(
+            (2, pos, "linear_attn.out_proj", "gdn.normalized", "gdn.out_local", "gdn.out_reduced")
+            for pos in (55, 56, 60, 62, 63)
+        )
+        if (root / "first-decode-panel-gdn37-position52").is_file():
+            frontiers += ((37, 52, "linear_attn.out_proj", "gdn37.normalized", "gdn37.out_local", "gdn37.out_reduced"),)
     result = []
     for layer, pos, projection, input_site, stock_site, reduced_site in frontiers:
         ranks = {}
@@ -326,7 +335,7 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
                 receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{pos}-rank-{rank}.json")
                 frame = torch.load(BytesIO(private_bytes(root / base, 24 * 1024)), weights_only=True)
                 sites = receipt["boundaries"]
-                index = (pos - 49) % 4 if (later_gdn_family or gdn1_later_output) else pos - 49
+                index = (pos - 49) % 4 if (later_gdn_family or gdn1_later_output or tail_family_output) else pos - 49
                 if ((frame["layer"], frame["rank"], frame["position"], frame["rows"], frame["index"])
                         != (layer, rank, pos, width, index)
                         or (receipt["rank"], receipt["position"], receipt["native_rows"], receipt["index"],
@@ -534,35 +543,41 @@ def certify_combined_qsa15(root, checkpoint, *, payload_dir=None, layer=15, posi
 
 
 def certify_residual_packed(root, checkpoint, *, payload_dir=None, layer=17, selected_positions=(49, 50),
-                            full_packed=False, selected_ranks=(0, 1)):
-    input_site = {32: "frontier32.attention_input", 36: "layer36.attn_hc_mixed"}.get(
+                            full_packed=False, selected_ranks=(0, 1), wave=49):
+    input_site = {32: "frontier32.attention_input", 36: "layer36.attn_hc_mixed", 37: "frontier37.attention_input"}.get(
         layer, f"layer{layer}.attention_input",
     )
+    scored = 3 if wave == 61 else 4
+    if not all(wave <= pos < wave + scored for pos in selected_positions):
+        raise ValueError("Packed projection positions escape the scored wave")
     ranks = {}
     for rank in selected_ranks:
         weight = checkpoint_weight(checkpoint, rank, layer)
         frames = {}
         for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
-            name = f"{prefix}first-decode-panel-gdn-packed-operands-layer-{layer}-position-49-rank-{rank}.pt"
+            name = f"{prefix}first-decode-panel-gdn-packed-operands-layer-{layer}-position-{wave}-rank-{rank}.pt"
             frame = torch.load(BytesIO(private_bytes(root / name, 128 * 1024)), weights_only=True)
-            if ((frame["layer"], frame["position"], frame["rank"], frame["rows"]) != (layer, 49, rank, width)
+            if ((frame["layer"], frame["position"], frame["rank"], frame["rows"]) != (layer, wave, rank, width)
                     or frame["weight_sha256"] != digest(weight)
-                    or frame["input"].shape != (4, 2048) or frame["output"].shape != (4, 6144)
+                    or frame["input"].shape != (scored, 2048) or frame["output"].shape != (scored, 6144)
                     or any(frame[part].dtype != torch.bfloat16 for part in ("input", "output"))):
                 raise ValueError("Block 17 packed checkpoint descriptor changed")
             for pos in selected_positions:
                 receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{pos}-rank-{rank}.json")
                 sites = receipt["boundaries"]
                 packed_site = "gdn18.qkvz_stock" if layer == 18 else f"gdn{layer}.qkvz_raw"
-                if (digest(frame["input"][pos - 49]) != sites[input_site]["sha256"]
-                        or digest(frame["output"][pos - 49]) != sites[packed_site]["sha256"]
-                        or digest(frame["output"][pos - 49, :4096]) != sites[f"gdn{layer}.qkv"]["sha256"]):
+                qkv_site = "gdn.qkv" if layer == 2 else f"gdn{layer}.qkv"
+                captured = frame["output"][pos - wave]
+                packed_matches = (digest(captured[4096:]) == sites["gdn.z"]["sha256"] if layer == 2
+                                  else digest(captured) == sites[packed_site]["sha256"])
+                if (digest(frame["input"][pos - wave]) != sites[input_site]["sha256"]
+                        or not packed_matches or digest(captured[:4096]) != sites[qkv_site]["sha256"]):
                     raise ValueError(f"Block {layer} packed projection does not bind the observed convolution input")
             frames[arm] = frame
         positions = {}
         causal_rows = []
         for pos in selected_positions:
-            index = pos - 49
+            index = pos - wave
             a, b = frames["solo"], frames["grouped"]
             refs = {arm: exact_projection(frame["input"][index], weight) for arm, frame in frames.items()}
             positions[str(pos)] = dict(

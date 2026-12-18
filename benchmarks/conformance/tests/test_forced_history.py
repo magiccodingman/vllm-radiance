@@ -263,3 +263,55 @@ def test_explicit_pair_keeps_two_prompt_indices_in_separate_sealed_plans():
         diagnostic_request_key("cmpl-ie004-pair-0c19a607b1f247a2-2-deadbeef")
     with pytest.raises(DiagnosticError):
         diagnostic_request_key("cmpl-ie004-0c19a607b1f247a2-1-deadbeef")
+
+
+@pytest.mark.parametrize(
+    ("layer", "marker", "position", "wave", "width", "indices"),
+    [
+        (2, "gdn2-producer", 51, 49, 2048, (0, 1, 2, 3)),
+        ("shared1-pos61-r1", "shared1-gate-up-pos61-rank1", 61, 61, 512, (0, 1, 2)),
+    ],
+)
+def test_projection_replay_preserves_numeric_and_named_descriptors(
+    tmp_path, monkeypatch, layer, marker, position, wave, width, indices,
+):
+    import hashlib
+    import json
+
+    torch = pytest.importorskip("torch")
+    from qwen_r9700_lab import qwen4_forced_worker as worker
+
+    def payload(tensor):
+        return tensor.contiguous().view(torch.uint8).numpy().tobytes()
+
+    def sha(tensor):
+        return hashlib.sha256(payload(tensor)).hexdigest()
+
+    monkeypatch.setattr(torch.distributed, "get_rank", lambda: 1)
+    monkeypatch.setattr(worker, "_qsa7_panel_root", tmp_path)
+    monkeypatch.setattr(worker, "_decode_panel", (8, indices, (), {}, (2, 0, wave, 0, 4), {}))
+    inputs = torch.zeros((8, 2048), dtype=torch.bfloat16)
+    weights = torch.zeros((width, 2048), dtype=torch.bfloat16)
+    stock = torch.zeros((8, width), dtype=torch.bfloat16)
+    reference = torch.zeros(width, dtype=torch.bfloat16)
+    reference[1] = 1
+    raw = tmp_path / "reference.bf16"
+    raw.write_bytes(payload(reference))
+    (tmp_path / f"first-decode-panel-{marker}").touch()
+    (tmp_path / f"{marker}-certificate.json").write_text(json.dumps({
+        "weight_sha256": sha(weights),
+        "payload": {"name": raw.name, "input_sha256": sha(inputs[0]), "reference_sha256": sha(reference),
+                    "stock_sha256": {"grouped": sha(stock[0])}},
+        "stock_vs_reference_indices": {"grouped": [1]},
+    }))
+
+    corrected = worker.intervene_panel_gdn2_producer(inputs, weights, stock, layer=layer)
+
+    index = position - wave
+    assert torch.equal(corrected[index], reference)
+    assert torch.equal(corrected[:index], stock[:index])
+    assert torch.equal(corrected[index + 1:], stock[index + 1:])
+    assert not torch.count_nonzero(stock)
+    receipt = json.loads((tmp_path / f"first-decode-panel-{marker}-position-{position}-rank-1.json").read_text())
+    assert receipt["coordinates"] == [1]
+    assert receipt["unchanged_rows"]
