@@ -637,6 +637,7 @@ if __name__ == "__main__":
         parser.add_argument(arg, type=Path)
     parser.add_argument("--out", action="store_true")
     fixture = parser.add_mutually_exclusive_group()
+    fixture.add_argument("--qsa31-window", action="store_true")
     fixture.add_argument("--qsa7-window", action="store_true")
     fixture.add_argument("--post-packed", action="store_true")
     fixture.add_argument("--qsa-read", action="store_true")
@@ -664,7 +665,19 @@ if __name__ == "__main__":
     args = parser.parse_args()
     torch.set_num_threads(2)
     trace = read(args.trace)
-    if args.qsa_read:
+    if args.qsa31_window:
+        if (trace["run"] != args.run.name or not trace["restored_stream"]["done"]
+                or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16
+                or "different_qsa31_operator_boundaries" not in trace["score_window"]["50"]):
+            raise ValueError("Block 31 checkpoint replay requires the graded passive trace")
+        result = dict(
+            run=args.run.name, position=50,
+            packed=certify_combined_qsa15(
+                args.run / "observer/forced-mode", args.checkpoint,
+                payload_dir=args.payload_dir, layer=31, position=50,
+            ),
+        )
+    elif args.qsa_read:
         result = compare_qsa_read(args.run, trace)
     elif args.moe:
         result = certify_moe(args.run, trace, args.checkpoint, layer=args.moe, payload_dir=args.payload_dir)

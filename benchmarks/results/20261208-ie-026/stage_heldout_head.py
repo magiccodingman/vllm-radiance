@@ -5094,6 +5094,31 @@ elif sys.argv[3:4] == ["--trace-grouped-window-gdn30-operators"] and len(sys.arg
             if self.bias is None:
                 capture_panel_frontier_output(30, input_parallel, self.weight, output_parallel, position=50)
 """)
+elif sys.argv[3:4] == ["--trace-grouped-window-qsa31-operators"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or set(baseline["shared30_receipts"]) != {"solo", "grouped"}
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16
+            or any(sites[0] != "exit.31" for sites in baseline["score_window"]["50"]["different_boundaries"].values())):
+        raise ValueError("Block 31 QSA capture requires the graded Block 30 replay")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    marker = new / "observer/forced-mode/first-decode-panel-qsa31-operators.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    anchor = '                "raw-qkv", "effective-qkv", "projection-output", "attention-result", "projection-input",\n'
+    edit("target/qsa.py", anchor, anchor.replace('"raw-qkv"', '"input", "raw-qkv"'))
+    anchor = '            capture_first_decode_qkv(hidden_states, self.qkv_proj.weight, qkv, part="qsa31")\n'
+    edit("target/qsa.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_qsa15_packed
+
+            capture_panel_qsa15_packed(hidden_states, self.qkv_proj.weight, qkv, layer=31)
+""")
+    anchor = '            observe_target_layer("qsa31.out_local", output_parallel)\n'
+    edit("target/linear.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_frontier_output
+
+            if self.bias is None:
+                capture_panel_frontier_output(31, input_parallel, self.weight, output_parallel, position=50)
+""")
 elif sys.argv[3:4] == ["--apply-grouped-window-shared30-gate-up"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
