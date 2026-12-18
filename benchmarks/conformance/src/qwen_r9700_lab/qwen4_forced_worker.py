@@ -159,7 +159,7 @@ _first_decode = None
 
 
 @contextmanager
-def first_decode_trace(batch, graph_mode, history_directory, evidence_directory):
+def first_decode_trace(batch, graph_mode, history_directory, evidence_directory, *, phase="decoder"):
     """Capture one authenticated row on the first decode wave, outside graphs."""
     from pathlib import Path
     from .diagnostic_contract import write_private
@@ -185,7 +185,7 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory)
         raise DiagnosticError("nested first-decode trace")
     position = selected[0]
     history.decision(rows.positions[position], rows.consumed[position], max(history.suffix) + 1)
-    index = int(batch.logits_indices[position])
+    index = position if phase == "head" else int(batch.logits_indices[position])
     if not 0 <= index < batch.num_tokens:
         raise DiagnosticError("first-decode trace row is outside the physical geometry")
 
@@ -201,11 +201,17 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory)
         yield
     finally:
         _first_decode = None
-    expected = {"embedding", *(f"exit.{layer:02d}" for layer in range(40))}
+    if phase == "head":
+        expected = {"head.input", "head.local"}
+    else:
+        expected = {"embedding", *(f"exit.{layer:02d}" for layer in range(40))}
+        if (root / "first-decode-head-enabled").is_file():
+            expected.update(("final.multistream", "final.sample"))
+    filename = "first-decode-head" if phase == "head" else "first-decode"
     if frames.keys() != expected:
         raise DiagnosticError("first-decode trace did not cover the authenticated decoder")
     rank = dist.get_rank()
-    write_private(root / f"first-decode-rank-{rank}.json", dict(
+    write_private(root / f"{filename}-rank-{rank}.json", dict(
         history_sha256=history.sha256, rank=rank, position=rows.positions[position],
         native_rows=batch.num_tokens, index=index, boundaries={
             site: dict(dtype=str(value.dtype), shape=list(value.shape),

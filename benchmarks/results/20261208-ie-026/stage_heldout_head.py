@@ -4545,7 +4545,8 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
     runner = '  timeout -k 10 720 python3 "$r/gate/run_resident_panels.py" "$r" --stock-holdout'
     if sys.argv[3] == "--forced-stock-mode-bracket":
         package, shared = map(Path, sys.argv[6:8])
-        trace = sys.argv[8:] == ["--trace-first-decode"]
+        head_trace = sys.argv[8:] == ["--trace-first-decode-head"]
+        trace = head_trace or sys.argv[8:] == ["--trace-first-decode"]
         if sys.argv[8:] and not trace:
             raise ValueError("unknown forced-history trace option")
         imports = new / "gate/forced-tools"
@@ -4554,7 +4555,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         sys.path.insert(0, str(imports))
         from qwen_r9700_lab.qwen4_worker_overlay import build
         worker = new / "target/model_runner.py"
-        worker.write_text(build(worker.read_bytes(), trace_first_decode=trace))
+        worker.write_text(build(worker.read_bytes(), trace_first_decode=trace, trace_head=head_trace))
         if trace:
             model = "target/qwen4-model.py"
             anchor = "        full_num_tokens = positions.shape[-1]\n"
@@ -4565,6 +4566,18 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
             anchor = "            if captures_decoder_exit(layer_idx):\n"
             edit(model, anchor, """            observe_first_decode(f"exit.{layer_idx:02d}", block_output)
 """ + anchor)
+        if head_trace:
+            anchor = "        if captures_final_mixer_boundary():\n            observe_target_layer(\"final.multistream\", multi_hidden)"
+            edit(model, anchor, """        observe_first_decode("final.multistream", multi_hidden)
+        observe_first_decode("final.sample", sample_hidden_states)
+""" + anchor)
+            anchor = "        logits = self._apply_head(lm_head, hidden_states, embedding_bias)\n        from vllm.v1.worker.gpu.radiance_grouped_observer"
+            edit("target/logits_processor.py", anchor, """        from qwen_r9700_lab.qwen4_forced_worker import observe_first_decode
+
+        observe_first_decode("head.input", hidden_states)
+        logits = self._apply_head(lm_head, hidden_states, embedding_bias)
+        observe_first_decode("head.local", logits)
+        from vllm.v1.worker.gpu.radiance_grouped_observer""")
         evidence = new / "observer/forced-mode"
         evidence.mkdir(mode=0o700)
         os.chown(evidence, *owner)
@@ -4583,7 +4596,7 @@ elif ((len(sys.argv) == 6 and sys.argv[3] == "--stock-mode-bracket")
         edit("run.sh", runner,
              f'  PYTHONPATH="$r/gate/forced-tools" timeout -k 10 720 python3 "$r/gate/check_qwen4_stock_modes.py" '
              f'{mode} {quote(str(shared))} "$r/observer/forced-mode" "$r/mode-results.json"'
-             + (" --trace-first-decode" if trace else ""))
+             + (" " + sys.argv[8] if trace else ""))
     else:
         edit("run.sh", runner,
              f'  timeout -k 10 720 python3 "$r/gate/check_qwen4_stock_modes.py" {mode} "$r/mode-results.json"')

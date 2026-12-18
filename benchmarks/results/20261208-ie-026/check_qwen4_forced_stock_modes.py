@@ -25,7 +25,7 @@ def complete(prefix, **options):
     return choice["token_ids"]
 
 
-def run(mode, shared, evidence, *, trace_first_decode=False):
+def run(mode, shared, evidence, *, trace_first_decode=False, trace_head=False):
     plan_path = shared / "5f83058d17d141d1.json"
     if mode == "target-only" and not plan_path.exists():
         prompt = TASKS["csharp-first-duplicate"][0]
@@ -41,8 +41,10 @@ def run(mode, shared, evidence, *, trace_first_decode=False):
     subprocess.run(["sudo", "-n", "install", "-m", "0600", "-o", "0", "-g", "0",
                     "--", str(plan_path), str(worker_plan)], check=True)
     (evidence / "raw-enabled").touch(exist_ok=False)
-    if trace_first_decode:
+    if trace_first_decode or trace_head:
         (evidence / "first-decode-enabled").touch(exist_ok=False)
+    if trace_head:
+        (evidence / "first-decode-head-enabled").touch(exist_ok=False)
     if complete(list(history.prefix), request_id=REQUEST_ID) != list(history.suffix[:LENGTH]):
         raise ValueError("Native commit diverged from the fixed token history")
     return assess_capture(mode, history, evidence)
@@ -73,7 +75,9 @@ if __name__ == "__main__":
     for name in ("shared", "evidence", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--trace-first-decode", action="store_true")
+    parser.add_argument("--trace-first-decode-head", action="store_true")
     args = parser.parse_args()
-    report = run(args.mode, args.shared, args.evidence, trace_first_decode=args.trace_first_decode)
+    report = run(args.mode, args.shared, args.evidence,
+                 trace_first_decode=args.trace_first_decode, trace_head=args.trace_first_decode_head)
     with args.output.open("x") as stream:
         json.dump(report, stream, indent=2)

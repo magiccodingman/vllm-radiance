@@ -12,7 +12,7 @@ SOURCE = "24ef72d543ba26ed3ff52c9583e1da4cf2905e04542810bcef9be4906022f180"
 STOCK_A12_SOURCE = "e685c67666f2fd5b90f7264173fbabe6be42129730b15e45b8e6a224a5c41401"
 
 
-def build(source, *, trace_first_decode=False):
+def build(source, *, trace_first_decode=False, trace_head=False):
     if hashlib.sha256(source).hexdigest() not in (SOURCE, STOCK_A12_SOURCE):
         raise DiagnosticError("worker source differs from the qualified diagnostic anchor")
     text = source.decode()
@@ -54,6 +54,17 @@ def build(source, *, trace_first_decode=False):
                             input_batch, batch_desc.cg_mode.name,
                             "/ie004-history", "/ie004-evidence",
                         )):
+""")
+    if trace_head:
+        anchor = "            logits = self.model_state.compute_sample_logits(sample_hidden_states)\n"
+        if text.count(anchor) != 1:
+            raise DiagnosticError("target head trace site is ambiguous")
+        text = text.replace(anchor, """            from qwen_r9700_lab.qwen4_forced_worker import first_decode_trace
+
+            with first_decode_trace(
+                input_batch, "NONE", "/ie004-history", "/ie004-evidence", phase="head"
+            ):
+                logits = self.model_state.compute_sample_logits(sample_hidden_states)
 """)
     compile(text, "model_runner.py", "exec")
     return text
