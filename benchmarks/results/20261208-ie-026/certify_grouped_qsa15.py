@@ -186,9 +186,9 @@ def certify_qsa7_window(run, trace, checkpoint, *, payload_dir=None):
     return dict(run=run.name, position=50, ranks=ranks, native_reduction_matches_rounded_sum=reduced_exact)
 
 
-def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None, gdn30_after=False, qsa31_after=False, gdn38_output=False, qsa31_successor_output=False, gdn36_successor=False):
+def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=False, combined=False, successor=False, qsa23_gdn6=False, successor_operands=False, later=False, late_gdn=None, gdn30_after=False, qsa31_after=False, gdn38_output=False, qsa_successor_output=None, gdn36_successor=False):
     """Certify the three rank-local output projections captured after joint QKV correction."""
-    expected_receipts = 24 if successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa31_successor_output or gdn36_successor else 20 if successor or qsa23_gdn6 else 12 if combined else 8
+    expected_receipts = 24 if successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa_successor_output or gdn36_successor else 20 if successor or qsa23_gdn6 else 12 if combined else 8
     if (trace["run"] != run.name or not trace["restored_stream"]["done"]
             or trace["peer_full_logit_rows_exact"] != 16 or not trace["stock_bracket_exact"]
             or len(trace["packed_causal_receipts"]) != expected_receipts):
@@ -250,13 +250,14 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
         frontiers = (
             (38, 50, "linear_attn.out_proj", "gdn38.normalized", "gdn38.out_local", "gdn38.out_reduced"),
         )
-    if qsa31_after or qsa31_successor_output:
-        key = "qsa31_successor_receipts" if qsa31_successor_output else "qsa31_grouped_receipts"
-        position = 51 if qsa31_successor_output else 50
+    if qsa31_after or qsa_successor_output:
+        layer = qsa_successor_output or 31
+        key = f"qsa{layer}_successor_receipts" if qsa_successor_output else "qsa31_grouped_receipts"
+        position = 51 if qsa_successor_output else 50
         if len(trace[key]) != 4:
-            raise ValueError("Block 31 output certification requires the graded packed replay")
+            raise ValueError(f"Block {layer} output certification requires the graded packed replay")
         frontiers = (
-            (31, position, "self_attn.o_proj", "qsa31.projection-input", "qsa31.out_local", "qsa31.projection-output"),
+            (layer, position, "self_attn.o_proj", f"qsa{layer}.projection-input", f"qsa{layer}.out_local", f"qsa{layer}.projection-output"),
         )
     if late_gdn:
         if late_gdn == 28:
@@ -320,7 +321,7 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
             if (payload_dir is not None and not (gdn30_after and rank == 1) and ranks[str(rank)]["input_exact"]
                     and ranks[str(rank)]["stock_different_words"]):
                 exact = refs["solo"].contiguous()
-                if differing(refs["solo"], refs["grouped"]) or (not (residual or combined or successor or qsa23_gdn6 or successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa31_successor_output or gdn36_successor) and differing(a["output"], exact)):
+                if differing(refs["solo"], refs["grouped"]) or (not (residual or combined or successor or qsa23_gdn6 or successor_operands or later or late_gdn or qsa31_after or gdn38_output or qsa_successor_output or gdn36_successor) and differing(a["output"], exact)):
                     raise ValueError("Output repair requires one exact reference for matched inputs")
                 name = f"post-packed-out-layer-{layer}-position-{pos}-rank-{rank}.bf16"
                 path = payload_dir / name
@@ -368,7 +369,7 @@ def certify_post_packed(run, trace, checkpoint, *, payload_dir=None, residual=Fa
         return dict(run=run.name, results=result,
                     packed=certify_residual_packed(root, checkpoint, layer=36,
                                                   selected_positions=(51,), full_packed=True, payload_dir=payload_dir))
-    if gdn30_after or qsa31_after or gdn38_output or qsa31_successor_output:
+    if gdn30_after or qsa31_after or gdn38_output or qsa_successor_output:
         return dict(run=run.name, results=result, after_packed=True)
     if late_gdn:
         return {
@@ -673,7 +674,8 @@ if __name__ == "__main__":
     fixture.add_argument("--qsa31-output-after-packed", action="store_true")
     for layer in (31, 39):
         fixture.add_argument(f"--qsa{layer}-successor", dest="qsa_successor", action="store_const", const=layer)
-    fixture.add_argument("--qsa31-successor-output", action="store_true")
+    for layer in (31, 39):
+        fixture.add_argument(f"--qsa{layer}-successor-output", dest="qsa_successor_output", action="store_const", const=layer)
     fixture.add_argument("--qsa7-window", action="store_true")
     fixture.add_argument("--post-packed", action="store_true")
     fixture.add_argument("--qsa-read", action="store_true")
@@ -706,9 +708,9 @@ if __name__ == "__main__":
     if args.gdn36_successor_output:
         result = certify_post_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir,
                                      gdn36_successor=True)
-    elif args.qsa31_successor_output:
+    elif args.qsa_successor_output:
         result = certify_post_packed(args.run, trace, args.checkpoint, payload_dir=args.payload_dir,
-                                     qsa31_successor_output=True)
+                                     qsa_successor_output=args.qsa_successor_output)
     elif args.qsa_successor:
         layer = args.qsa_successor
         preceding_gate, count = {31: ("gdn28_successor_receipts", 2), 39: ("shared36_receipts", 4)}[layer]
