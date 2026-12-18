@@ -4911,6 +4911,37 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-first-decode-gdn22-out"] and len(sys.argv) == 7:
+    worker, certificate_file, payload_dir = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    anchor = ('            capture_first_decode_qkv(\n'
+              '                input_parallel, self.weight, output_parallel, output_width=2048, part="gdn22-out",\n'
+              '            )\n')
+    edit("target/linear.py", anchor, anchor + """            from qwen_r9700_lab.qwen4_forced_worker import intervene_first_decode_output
+
+            output_parallel = intervene_first_decode_output(
+                input_parallel, self.weight, output_parallel, layer=22, block22_output=True,
+            )
+""")
+    evidence = new / "observer/forced-mode"
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    report = json.loads(certificate_file.read_text())
+    if report["run"] != old.name or report["position"] != 49:
+        raise ValueError("Block 22 output certificate belongs to another replay")
+    staged = {"gdn22-out-causal-certificate.json": certificate_file.read_bytes(),
+              "first-decode-gdn22-out-causal": b""}
+    for rank in (0, 1):
+        name = f"gdn22-out-rank-{rank}.bf16"
+        raw = (payload_dir / name).read_bytes()
+        if len(raw) != 4096 or hashlib.sha256(raw).hexdigest() != report["ranks"][str(rank)]["reference_sha256"]:
+            raise ValueError("Block 22 output reference failed staging authentication")
+        staged[name] = raw
+    for name, content in staged.items():
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(content)
+        records.append(item)
 elif sys.argv[3:4] == ["--apply-first-decode-gdn22-stock-solo"] and len(sys.argv) == 7:
     worker, certificate_file, payload_dir = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

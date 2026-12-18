@@ -370,6 +370,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
             additional += (BLOCK22_RAW_SITE,)
             if (root / "first-decode-gdn22-qkvz-solo-causal").is_file():
                 additional += ("gdn22.qkvz_stock_solo",)
+                if (root / "first-decode-gdn22-out-causal").is_file():
+                    additional += ("gdn22.out_canonical",)
         if (root / "first-decode-carry20-21-enabled").is_file():
             additional += BLOCK20_21_CARRY_SITES
             if (root / "first-decode-gdn20-21-operands").is_file():
@@ -686,14 +688,15 @@ def intervene_first_decode_hc10(inputs, weight, stock):
     return effective
 
 
-def intervene_first_decode_output(inputs, weight, stock, *, layer=15):
+def intervene_first_decode_output(inputs, weight, stock, *, layer=15, block22_output=False):
     site, projection, width = {
         15: ("qsa15.out_effective", "qsa15-out", 2048),
         16: ("gdn16.out_canonical", "gdn16-out", 2048),
         19: ("qsa19.out_effective", "qsa19-out", 2048),
         21: ("gdn21.qkvz_canonical", "gdn21-qkvz", 6144),
         22: ("gdn22.qkvz_stock_solo", "gdn22-qkvz", 6144),
-    }[layer]
+        (22, "out"): ("gdn22.out_canonical", "gdn22-out", 2048),
+    }[(22, "out") if block22_output else layer]
     if _first_decode is None or site not in _first_decode[7]:
         return stock
     import hashlib
@@ -732,6 +735,8 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15):
         expected_stock = {"solo": [1226], "grouped": [18, 1048, 1226, 2252, 3617, 5952]} if rank == 0 else {
             "solo": [], "grouped": [],
         }
+    elif block22_output:
+        expected_stock = {"solo": [], "grouped": [[1263, 1758], [466]][rank]}
     else:
         expected_stock = {"solo": [4077], "grouped": [677, 926]} if rank == 0 else {
             "solo": [], "grouped": [3246],
@@ -744,7 +749,7 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15):
     shared = sorted(set(plan["solo"]) & set(plan["grouped"]))
     selected = sorted(set(plan[placement]) - set(shared))
     effective = stock
-    if layer == 22:
+    if layer == 22 and not block22_output:
         raw = (root / f"{projection}-stock-solo-rank-{rank}.bf16").read_bytes()
         if len(raw) != width * 2 or hashlib.sha256(raw).hexdigest() != cell["stock_output_sha256"]["solo"]:
             raise DiagnosticError("Block 22 stock solo payload failed authentication")

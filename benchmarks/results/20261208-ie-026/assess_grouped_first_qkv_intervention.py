@@ -12,7 +12,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
 )
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -103,10 +103,17 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     if applying_gdn22 != (gdn22_certificate is not None and gdn22_baseline is not None) or (
             applying_gdn22 and not capture22):
         raise ValueError("Block 22 stock solo probe requires frozen operands and their certificate")
+    applying_gdn22_out = (root / "first-decode-gdn22-out-causal").is_file()
+    if applying_gdn22_out != (gdn22_out_certificate is not None and gdn22_out_baseline is not None) or (
+            applying_gdn22_out and not applying_gdn22):
+        raise ValueError("Block 22 output correction requires frozen post-QKVZ operands")
+    gdn22_out_receipts = {"solo": {}, "grouped": {}}
     gdn22_receipts = {"solo": {}, "grouped": {}}
     block22_sites = (*BLOCK22_DECODE_SITES[:-2], BLOCK22_RAW_SITE, *BLOCK22_DECODE_SITES[-2:]) if capture22 else BLOCK22_DECODE_SITES
     if applying_gdn22:
         block22_sites = (*block22_sites[:-2], "gdn22.qkvz_stock_solo", *block22_sites[-2:])
+    if applying_gdn22_out:
+        block22_sites = (*block22_sites[:-2], "gdn22.out_canonical", *block22_sites[-2:])
     gdn21_receipts = {"solo": {}, "grouped": {}}
     carry_sites = BLOCK20_21_CARRY_SITES + (BLOCK20_21_RAW_SITES if capture20_21 else ())
     if applying_gdn21:
@@ -333,6 +340,22 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or any(boundaries[site] != prior[site] for site in upstream)):
                     raise ValueError("Block 22 intervention escaped the frozen stock solo contract")
                 gdn22_receipts[placement][key] = receipt
+            if applying_gdn22_out:
+                receipt = read(root / f"gdn22-out-causal-{placement}-rank-{rank}.json")
+                cell = gdn22_out_certificate["ranks"][key]
+                prior = gdn22_out_baseline["block22_boundaries"][placement][key]
+                expected = ([[1263, 1758], [466]][rank] if placement == "grouped" else [])
+                upstream = (*BLOCK22_DECODE_SITES[:BLOCK22_DECODE_SITES.index("gdn22.out_reduced")],
+                            BLOCK22_RAW_SITE, "gdn22.qkvz_stock_solo")
+                if (gdn22_out_certificate["position"] != position or not cell["same_input"]
+                        or (receipt["position"], receipt["rank"], receipt["rows"], receipt["index"])
+                        != (position, rank, rows, 0)
+                        or receipt["applied"] != expected or not receipt["peer_rows_exact"]
+                        or receipt["effective_sha256"] != cell["reference_sha256"]
+                        or receipt["effective_sha256"] != boundaries["gdn22.out_canonical"]["sha256"]
+                        or any(boundaries[site] != prior[site] for site in upstream)):
+                    raise ValueError("Block 22 output correction escaped the matched projection contract")
+                gdn22_out_receipts[placement][key] = receipt
             traces[placement][key] = boundaries
     unequal = {
         rank: [site for site in sites if site in traces["solo"][rank] and site in traces["grouped"][rank]
@@ -507,7 +530,15 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        gdn22_baseline["block22_boundaries"]["solo"][rank].items())
                    for rank, cells in traces["solo"].items())):
         raise ValueError("Block 22 substitution changed frozen solo or the Block 21 receipts")
+    if applying_gdn22_out and (
+            gdn22_out_baseline["focal_logit_sha256"]["solo"] != focal_hashes["solo"]
+            or gdn22_out_baseline["gdn22_receipts"] != gdn22_receipts
+            or any(any(cells[site] != frozen for site, frozen in
+                       gdn22_out_baseline["block22_boundaries"]["solo"][rank].items())
+                   for rank, cells in traces["solo"].items())):
+        raise ValueError("Block 22 output correction changed solo or its QKVZ receipts")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
+                gdn22_out_receipts=gdn22_out_receipts if applying_gdn22_out else None,
                 gdn22_receipts=gdn22_receipts if applying_gdn22 else None,
                 gdn21_receipts=gdn21_receipts if applying_gdn21 else None,
                 carry20_21_boundaries={
@@ -606,6 +637,8 @@ if __name__ == "__main__":
     parser.add_argument("--gdn22-frontier", type=Path)
     parser.add_argument("--gdn22-certificate", type=Path)
     parser.add_argument("--gdn22-baseline", type=Path)
+    parser.add_argument("--gdn22-out-certificate", type=Path)
+    parser.add_argument("--gdn22-out-baseline", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
@@ -632,5 +665,7 @@ if __name__ == "__main__":
                             gdn21_baseline=read(args.gdn21_baseline) if args.gdn21_baseline else None,
                             gdn22_frontier=read(args.gdn22_frontier) if args.gdn22_frontier else None,
                             gdn22_certificate=read(args.gdn22_certificate) if args.gdn22_certificate else None,
-                            gdn22_baseline=read(args.gdn22_baseline) if args.gdn22_baseline else None),
+                            gdn22_baseline=read(args.gdn22_baseline) if args.gdn22_baseline else None,
+                            gdn22_out_certificate=read(args.gdn22_out_certificate) if args.gdn22_out_certificate else None,
+                            gdn22_out_baseline=read(args.gdn22_out_baseline) if args.gdn22_out_baseline else None),
                      indent=2))
