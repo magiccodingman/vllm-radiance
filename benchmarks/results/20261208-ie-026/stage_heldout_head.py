@@ -7,7 +7,7 @@ import sys
 
 old, new = map(Path, sys.argv[1:3])
 heldout_task = None
-if sys.argv[3] == "--forced-stock-mode-bracket" and sys.argv[-2] == "--heldout-task":
+if sys.argv[3:4] == ["--forced-stock-mode-bracket"] and sys.argv[-2] == "--heldout-task":
     heldout_task = sys.argv[-1]
     del sys.argv[-2:]
 gdn_out = sys.argv[3:] == ["--stock-dictionary-gdn-out"]
