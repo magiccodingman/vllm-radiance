@@ -944,3 +944,14 @@ restores those cache bytes and the subsequent attention result.
 The selected-cache evidence by itself does not prove writer causality.
 The passive cache capture held all focal and peer scores. Endpoint
 streaming and lease release were verified.
+
+The producer-only correction of grouped rank 1 at Block 2, position
+51 restored the selected FP8 K/V bytes and the native Block 3
+attention output at position 52 on both ranks, without writing a
+cache row from the diagnostic. Position 51 now first diverges at
+Block 15. Position 52 still diverges at Block 3 after attention:
+identical output-projection inputs exposed one grouped rank-0
+rounding difference at coordinate 958. The independent checkpoint
+and rank-sum comparison verified this new projection result. The
+frozen solo arm, grouped prefix, all 16 peer scores, streaming
+restoration and lease release passed.
