@@ -478,30 +478,30 @@ def certify_moe5_gdn18(run, trace, checkpoint, *, payload_dir=None):
     )
 
 
-def certify_shared5_gdn20(run, trace, checkpoint, *, payload_dir=None):
-    if (trace["run"] != run.name or not trace["restored_stream"]["done"]
-            or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16
-            or set(trace["qsa15_packed_causal_receipts"]) != {"solo", "grouped"}):
-        raise ValueError("Shared and Block 20 certificates require the graded packed follow-up")
-    root = run / "observer/forced-mode"
+def certify_shared_projection(root, checkpoint, *, layer, position, kind, payload_dir=None):
+    input_site, output_site, stem = {
+        (5, "gate-up"): ("layer5.mlp_input", "shared5.gate_up", "shared5-projection"),
+        (28, "gate-up"): ("mlp28.input", "mlp28.shared_gate_up", "shared28-gate-up-projection"),
+        (28, "down"): ("mlp28.shared_down_input", "mlp28.shared_down", "shared28-down-projection"),
+    }[layer, kind]
     results = {}
     for rank in (0, 1):
-        weight = shared_checkpoint_weight(checkpoint, rank, "gate-up", layer=5)
+        weight = shared_checkpoint_weight(checkpoint, rank, kind, layer=layer)
         frames, refs = {}, {}
         for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
-            raw = root / f"{prefix}first-decode-panel-shared5-projection-position-52-rank-{rank}.pt"
+            raw = root / f"{prefix}first-decode-panel-{stem}-position-{position}-rank-{rank}.pt"
             frame = torch.load(BytesIO(private_bytes(raw, 16 * 1024)), weights_only=True)
-            receipt = read(root / f"{prefix}first-decode-panel-decoder-position-52-rank-{rank}.json")
+            receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{position}-rank-{rank}.json")
             sites = receipt["boundaries"]
-            if ((frame["rank"], frame["position"], frame["rows"], frame["index"]) != (rank, 52, width, 3)
+            if ((frame["rank"], frame["position"], frame["rows"], frame["index"]) != (rank, position, width, position - 49)
                     or (receipt["rank"], receipt["position"], receipt["native_rows"], receipt["index"])
-                    != (rank, 52, width, 3)
-                    or frame["input"].shape != (2048,) or frame["output"].shape != (512,)
+                    != (rank, position, width, position - 49)
+                    or frame["input"].shape != (weight.shape[1],) or frame["output"].shape != (weight.shape[0],)
                     or frame["input"].dtype != torch.bfloat16 or frame["output"].dtype != torch.bfloat16
                     or frame["weight_sha256"] != digest(weight)
-                    or digest(frame["input"]) != sites["layer5.mlp_input"]["sha256"]
-                    or digest(frame["output"]) != sites["shared5.gate_up"]["sha256"]):
-                raise ValueError("Block 5 shared gate-up capture changed its actual operands")
+                    or digest(frame["input"]) != sites[input_site]["sha256"]
+                    or digest(frame["output"]) != sites[output_site]["sha256"]):
+                raise ValueError("Shared projection capture changed its actual operands")
             frames[arm] = frame
             refs[arm] = exact_projection(frame["input"], weight)
         solo, grouped = frames.values()
@@ -516,10 +516,10 @@ def certify_shared5_gdn20(run, trace, checkpoint, *, payload_dir=None):
             },
         )
         cell = results[str(rank)]
-        if payload_dir is not None and cell["stock_different_words"]:
-            if not cell["input_exact"] or cell["reference_different_words"]:
+        if payload_dir is not None and cell["input_exact"] and cell["stock_different_words"]:
+            if cell["reference_different_words"]:
                 raise ValueError("Shared gate-up witness has no common certified row")
-            name = f"shared5-gate-up-position-52-rank-{rank}.bf16"
+            name = f"shared{layer}-{kind}-position-{position}-rank-{rank}.bf16"
             exact = refs["solo"].contiguous()
             fd = os.open(payload_dir / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
             with os.fdopen(fd, "wb") as stream:
@@ -528,9 +528,36 @@ def certify_shared5_gdn20(run, trace, checkpoint, *, payload_dir=None):
                 name=name, reference_sha256=digest(exact), input_sha256=digest(solo["input"]),
                 stock_sha256={arm: digest(frame["output"]) for arm, frame in frames.items()},
             )
+    return results
+
+
+def certify_shared5_gdn20(run, trace, checkpoint, *, payload_dir=None):
+    if (trace["run"] != run.name or not trace["restored_stream"]["done"]
+            or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16
+            or set(trace["qsa15_packed_causal_receipts"]) != {"solo", "grouped"}):
+        raise ValueError("Shared and Block 20 certificates require the graded packed follow-up")
+    root = run / "observer/forced-mode"
+    results = certify_shared_projection(root, checkpoint, layer=5, position=52, kind="gate-up",
+                                       payload_dir=payload_dir)
+    if payload_dir is not None and any(cell["stock_different_words"] and "payload" not in cell
+                                       for cell in results.values()):
+        raise ValueError("Shared gate-up witness has no common certified row")
     return dict(run=run.name, shared5_position=52, shared5=results,
                 packed_gdn20=certify_residual_packed(root, checkpoint, payload_dir=payload_dir,
                                                      layer=20, selected_positions=(50,)))
+
+def certify_moe28(run, trace, checkpoint, *, payload_dir=None):
+    if (trace["run"] != run.name or not trace["restored_stream"]["done"]
+            or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16
+            or not trace["moe28_operators_frozen"]):
+        raise ValueError("Block 28 shared certificate requires the graded operator probe")
+    root = run / "observer/forced-mode"
+    return dict(run=run.name, position=50, shared={
+        kind: certify_shared_projection(root, checkpoint, layer=28, position=50, kind=kind,
+                                        payload_dir=payload_dir)
+        for kind in ("gate-up", "down")
+    })
+
 
 
 def compare_qsa_read(run, trace):
@@ -600,6 +627,7 @@ if __name__ == "__main__":
     fixture.add_argument("--successor-operands", action="store_true")
     fixture.add_argument("--later-projections", action="store_true")
     fixture.add_argument("--gdn28-projections", action="store_true")
+    fixture.add_argument("--moe28", action="store_true")
     parser.add_argument("--payload-dir", type=Path)
     parser.add_argument("--stock-solo-dir", type=Path)
     group = parser.add_mutually_exclusive_group()
@@ -613,6 +641,8 @@ if __name__ == "__main__":
     trace = read(args.trace)
     if args.qsa_read:
         result = compare_qsa_read(args.run, trace)
+    elif args.moe28:
+        result = certify_moe28(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     elif args.shared5_gdn20:
         result = certify_shared5_gdn20(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
     elif args.moe5_gdn18:
