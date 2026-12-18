@@ -21,7 +21,7 @@ def mismatch(left, right):
     return int((left.view(torch.int16) != right.view(torch.int16)).sum())
 
 
-def capture(root, layer, rank, arm, weight):
+def capture(root, layer, rank, arm, weight, *, with_frame=False):
     prefix, rows = ("solo-", 4) if arm == "solo" else ("", 8)
     name = f"{prefix}first-decode-panel-gdn-conv-operands-layer-{layer}-position-49-rank-{rank}.pt"
     frame = torch.load(BytesIO(private_bytes(root / name, 512 * 1024)), weights_only=True)
@@ -57,6 +57,8 @@ def capture(root, layer, rank, arm, weight):
         offset = frame["accepted"][1] - 1
         packets.append(torch.cat((frame["state"][1, :, offset:offset + 3].T, frame["input"][4:])))
     expected = torch.stack([packet[-6:].T for packet in packets])
+    if with_frame:
+        return frame
     return packets[0], frame["output"][:4], mismatch(expected, frame["written_state"])
 
 
@@ -110,10 +112,94 @@ def certify(run, trace, checkpoint):
     return dict(run=run.name, reference="Bounded CPU arithmetic models", results=results)
 
 
+def native_factorial(run, trace, checkpoint, rank):
+    """Reproduce both native arms, then change one focal operand factor at a time."""
+    from vllm.model_executor.layers.mamba.ops.causal_conv1d import causal_conv1d_update
+
+    if (trace["run"] != run.name or not trace["restored_stream"]["done"]
+            or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("Native replay requires the graded first-wave packet")
+    if torch.cuda.device_count() != 1:
+        raise ValueError("Native replay requires one explicitly pinned physical device")
+
+    def empty(shape, stride):
+        span = 1 + sum((length - 1) * step for length, step in zip(shape, stride, strict=True))
+        if not 0 < span * 2 <= 32 * 1024**2:
+            raise ValueError("Native convolution replay exceeded its allocation envelope")
+        return torch.empty_strided(shape, stride, device="cuda", dtype=torch.bfloat16)
+
+    def replay(frame, tokens, focal_state):
+        owners = len(frame["accepted"])
+        qkv = empty(frame["input"].shape, frame["input_stride"])
+        qkv.copy_(frame["input"])
+        qkv[:4].copy_(tokens)
+        state = empty((owners + 1, 4096, 6), frame["state_stride"])
+        state[0].zero_()
+        state[1:owners + 1].copy_(frame["state"])
+        state[1].copy_(focal_state)
+        weight = empty(frame["weight"].shape, frame["weight_stride"])
+        weight.copy_(frame["weight"])
+        result = causal_conv1d_update(
+            qkv, state, weight, None, "silu",
+            conv_state_indices=torch.arange(1, owners + 1, device="cuda", dtype=torch.int32),
+            num_accepted_tokens=torch.tensor(frame["accepted"], device="cuda", dtype=torch.int32),
+            query_start_loc=torch.tensor(frame["starts"], device="cuda", dtype=torch.int32),
+            max_query_len=4, validate_data=False,
+        )
+        if torch.count_nonzero(state[0]):
+            raise ValueError("Native convolution modified the unused state slot")
+        return result.cpu(), state[1:owners + 1].cpu().contiguous()
+
+    root = run / "observer/forced-mode"
+    results = []
+    for layer, target_offset in ((2, 3), (14, 1)):
+        weight = convolution_weight(checkpoint, rank, layer)
+        frames = {arm: capture(root, layer, rank, arm, weight, with_frame=True) for arm in ("solo", "grouped")}
+        solo, grouped = frames.values()
+        a, b = solo["input"][:4], grouped["input"][:4]
+        accepted = solo["accepted"][0]
+        read_span = slice(accepted - 1, accepted + 2)
+        if (accepted != grouped["accepted"][0]
+                or mismatch(solo["state"][0, :, read_span], grouped["state"][0, :, read_span])):
+            raise ValueError("Native factorial requires matched readable focal slot bytes and count")
+        for frame in frames.values():
+            value, state = replay(frame, frame["input"][:4], frame["state"][0])
+            if mismatch(value, frame["output"]) or mismatch(state, frame["written_state"]):
+                raise ValueError("Compact native replay failed to reproduce the original output or state")
+
+        history_only = a.clone()
+        history_only[:target_offset].copy_(b[:target_offset])
+        current_only = a.clone()
+        current_only[target_offset].copy_(b[target_offset])
+        cases = dict(solo=a, grouped=b, history_only=history_only, current_only=current_only)
+        outputs = {}
+        for label, tokens in cases.items():
+            outputs[label] = {}
+            for arm, frame in frames.items():
+                value, state = replay(frame, tokens, frame["state"][0])
+                if mismatch(value[4:], frame["output"][4:]) or mismatch(state[1:], frame["written_state"][1:]):
+                    raise ValueError("Matched native replay changed a peer output or state")
+                outputs[label][arm] = value[:4]
+        results.append(dict(
+            layer=layer, rank=rank, position=49 + target_offset,
+            geometry_output_words={label: mismatch(value["solo"], value["grouped"])
+                                   for label, value in outputs.items()},
+            focal_output_words_against_solo={
+                label: mismatch(outputs["solo"]["solo"][target_offset], value["solo"][target_offset])
+                for label, value in outputs.items()
+            },
+        ))
+    return dict(run=run.name, rank=rank, results=results)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("run", "trace", "checkpoint"):
         parser.add_argument(argument, type=Path)
+    parser.add_argument("--native-rank", type=int, choices=(0, 1))
     args = parser.parse_args()
     torch.set_num_threads(2)
-    print(json.dumps(certify(args.run, json.loads(args.trace.read_text()), args.checkpoint), indent=2))
+    trace = json.loads(args.trace.read_text())
+    result = (certify(args.run, trace, args.checkpoint) if args.native_rank is None else
+              native_factorial(args.run, trace, args.checkpoint, args.native_rank))
+    print(json.dumps(result, indent=2))
