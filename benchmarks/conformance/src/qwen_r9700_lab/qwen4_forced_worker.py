@@ -241,11 +241,16 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
     frames = {}
     weights = {} if phase == "head" and (root / "first-decode-operands-enabled").is_file() else None
     block3 = phase == "decoder" and (root / "first-decode-block3-enabled").is_file()
-    capture_qkv = block3 and (root / "first-decode-qkv-enabled").is_file()
-    qkv = {} if capture_qkv else None
     causal = block3 and (root / "first-decode-qkv-causal").is_file()
     block4 = causal and (root / "first-decode-block4-enabled").is_file()
-    _first_decode = (index, physical_rows, frames, weights, block3, qkv, root if causal else None, block4)
+    capture_kind = None
+    if block3 and (root / "first-decode-qkv-enabled").is_file():
+        capture_kind = "qkv"
+    if block4 and (root / "first-decode-qkvz-enabled").is_file():
+        capture_kind = "qkvz"
+    projection = {} if capture_kind else None
+    _first_decode = (index, physical_rows, frames, weights, block3, projection,
+                     root if causal else None, block4)
     try:
         yield
     finally:
@@ -264,15 +269,15 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
     if frames.keys() != expected:
         raise DiagnosticError("first-decode trace did not cover the authenticated decoder")
     rank = dist.get_rank()
-    if qkv is not None:
+    if projection is not None:
         import os
 
-        if qkv.keys() != {"input", "output", "weight_sha256"}:
-            raise DiagnosticError("first-decode QKV capture is incomplete")
-        fd = os.open(root / f"first-decode-qkv-rank-{rank}.pt",
+        if projection.keys() != {"input", "output", "weight_sha256"}:
+            raise DiagnosticError("first-decode projection capture is incomplete")
+        fd = os.open(root / f"first-decode-{capture_kind}-rank-{rank}.pt",
                      os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, "wb") as out:
-            torch.save(qkv, out)
+            torch.save(projection, out)
     if weights is not None:
         import os
 
@@ -314,15 +319,15 @@ def observe_first_decode_block4(site, tensor):
         observe_first_decode(site, tensor, allow_nonmatrix=True)
 
 
-def capture_first_decode_qkv(inputs, weight, output):
+def capture_first_decode_qkv(inputs, weight, output, *, output_width=4608):
     if _first_decode is None or _first_decode[5] is None:
         return
     import hashlib
     import torch
 
     index, total, _, _, _, capture, *_ = _first_decode
-    if (capture or inputs.shape != (total, 2048) or output.shape != (total, 4608)
-            or weight.shape != (4608, 2048)
+    if (capture or inputs.shape != (total, 2048) or output.shape != (total, output_width)
+            or weight.shape != (output_width, 2048)
             or any(t.dtype != torch.bfloat16 or t.device != inputs.device
                    for t in (inputs, weight, output))):
         raise DiagnosticError("first-decode QKV descriptor or ownership changed")

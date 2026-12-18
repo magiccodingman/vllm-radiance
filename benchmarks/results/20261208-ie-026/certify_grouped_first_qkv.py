@@ -10,31 +10,52 @@ import torch
 
 from assess_first_decode_boundaries import read
 from assess_grouped_first_decode import grade
+from assess_grouped_first_qkv_intervention import assess as assess_intervention
 from assess_grouped_hc_down_exact import private_bytes
 from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
 from replay_qsa3_qkv import checkpoint_qkv, differing, digest
+from replay_qkvz_family import checkpoint_weight
 
 
-def certify(run, solo, mixed, decoder, block3, checkpoint, payload=None):
-    replay = grade(run, solo, mixed, decoder)
+def certify(run, solo, mixed, decoder, block3, checkpoint, payload=None, *, causal=None, block4=None, qkv=None):
+    if block4 is None:
+        replay = grade(run, solo, mixed, decoder)
+        weight_reader = checkpoint_qkv
+        kind, input_site, output_site = "qkv", "layer3.attention_input", "qsa.raw-qkv"
+        sections = (("q", 0, 4096), ("k", 4096, 4352), ("v", 4352, 4608))
+    else:
+        if causal is None or qkv is None or payload is not None:
+            raise ValueError("Block 4 certification requires frozen Block 3 receipts")
+        replay = assess_intervention(run, mixed, decoder, block3, qkv, previous=causal)
+
+        def weight_reader(source, rank):
+            return checkpoint_weight(source, rank, layer=4)
+
+        kind, input_site, output_site = "qkvz", "layer4.attention_input", "gdn4.qkvz_raw"
+        sections = (("q", 0, 1024), ("k", 1024, 2048), ("v", 2048, 4096), ("z", 4096, 6144))
     root = run / "observer/forced-mode"
     results = {}
     for rank in (0, 1):
         key = str(rank)
-        weight = checkpoint_qkv(checkpoint, rank)
+        weight = weight_reader(checkpoint, rank)
         weight_hash = digest(weight)
         frames = {}
         for placement, prefix in (("solo", "solo-"), ("grouped", "")):
-            capture = replay["rank_results"][key]["captures"][placement]
-            frozen = block3["rank_results"][key]["captures"][placement]
-            if any(capture[site] != record for site, record in frozen.items()):
-                raise ValueError(f"Rank {rank} {placement} changed a frozen Block 3 boundary")
-            path = root / f"{prefix}first-decode-qkv-rank-{rank}.pt"
+            if block4 is None:
+                capture = replay["rank_results"][key]["captures"][placement]
+                frozen = block3["rank_results"][key]["captures"][placement]
+                if any(capture[site] != record for site, record in frozen.items()):
+                    raise ValueError(f"Rank {rank} {placement} changed a frozen Block 3 boundary")
+            else:
+                capture = replay["block4_boundaries"][placement][key]
+                if capture != block4["block4_boundaries"][placement][key]:
+                    raise ValueError(f"Rank {rank} {placement} changed a frozen Block 4 boundary")
+            path = root / f"{prefix}first-decode-{kind}-rank-{rank}.pt"
             frame = torch.load(BytesIO(private_bytes(path, 64 * 1024)), weights_only=True)
-            if (frame["input"].shape != (2048,) or frame["output"].shape != (4608,)
+            if (frame["input"].shape != (2048,) or frame["output"].shape != (weight.shape[0],)
                     or frame["input"].dtype != torch.bfloat16 or frame["output"].dtype != torch.bfloat16
-                    or digest(frame["input"]) != capture["layer3.attention_input"]["sha256"]
-                    or digest(frame["output"]) != capture["qsa.raw-qkv"]["sha256"]
+                    or digest(frame["input"]) != capture[input_site]["sha256"]
+                    or digest(frame["output"]) != capture[output_site]["sha256"]
                     or frame["weight_sha256"] != weight_hash):
                 raise ValueError(f"Rank {rank} {placement} QKV operand or checkpoint authentication failed")
             frames[placement] = frame
@@ -59,9 +80,14 @@ def certify(run, solo, mixed, decoder, block3, checkpoint, payload=None):
             stock_solo_to_grouped=differing(a["output"], b["output"]),
             stock_changes_by_section={
                 section: differing(a["output"][start:end], b["output"][start:end])
-                for section, start, end in (("q", 0, 4096), ("k", 4096, 4352), ("v", 4352, 4608))
+                for section, start, end in sections
             },
         )
+        if block4 is not None:
+            results[key]["reference_changed_indices"] = {
+                arm: (frame["output"].view(torch.int16) != oracle.view(torch.int16)).nonzero().flatten().tolist()
+                for arm, frame in frames.items()
+            }
     return dict(run=run.name, position=replay["position"], frozen_stock_exact=True,
                 restored_stream=replay["restored_stream"], ranks=results)
 
@@ -71,7 +97,10 @@ if __name__ == "__main__":
     for arg in ("run", "solo", "mixed", "decoder", "block3", "checkpoint"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--payload", type=Path)
+    for arg in ("causal", "block4", "qkv"):
+        parser.add_argument(f"--{arg}", type=Path)
     args = parser.parse_args()
+    receipts = {arg: read(getattr(args, arg)) for arg in ("causal", "block4", "qkv") if getattr(args, arg)}
     torch.set_num_threads(2)
     print(json.dumps(certify(args.run, read(args.solo), read(args.mixed), read(args.decoder),
-                            read(args.block3), args.checkpoint, args.payload), indent=2))
+                            read(args.block3), args.checkpoint, args.payload, **receipts), indent=2))
