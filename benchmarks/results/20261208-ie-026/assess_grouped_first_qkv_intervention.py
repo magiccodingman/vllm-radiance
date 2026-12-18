@@ -10,7 +10,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
     BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE, BLOCK23_24_DECODE_SITES, BLOCK24_RAW_SITE, TAIL_CARRY_DECODE_SITES, BLOCK31_DECODE_SITES, EARLY_GDN_PANEL_SITES, ATTN_HC0_PANEL_SITES, HC0_OPERAND_POSITIONS, EARLY_CARRY_PLE_PANEL_SITES,
     QSA7_PANEL_SITES, QSA7_LOCAL_PANEL_SITES, GDN_FAMILY_PANEL_SITES, LAYER2_CARRY_PANEL_SITES,
-    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES, MOE5_FRONTIER_SITES, SHARED5_INTERNAL_SITES, GDN20_FRONTIER_SITES, SUCCESSOR_OUTPUT_TRACE_SITES, SUCCESSOR_STATE_TRACE_SITES,
+    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES, MOE5_FRONTIER_SITES, SHARED5_INTERNAL_SITES, GDN20_FRONTIER_SITES, SUCCESSOR_OUTPUT_TRACE_SITES, SUCCESSOR_STATE_TRACE_SITES, QSA27_GDN21_TRACE_SITES,
 )
 
 
@@ -825,6 +825,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += SUCCESSOR_STATE_TRACE_SITES
                         if (root / "first-decode-panel-successor-operands.json").is_file():
                             expected_sites += ("gdn25.qkvz_raw",)
+                        if (root / "first-decode-panel-qsa27-gdn21.json").is_file():
+                            expected_sites += QSA27_GDN21_TRACE_SITES
                         if (root / "successor-projections-causal-baseline.json").is_file():
                             expected_sites += ("qsa19.effective_qkv_causal", "qsa19.effective_out_causal",
                                                "gdn25.effective_qkvz_causal")
@@ -1391,6 +1393,16 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                    for prefix in ("solo-", "") for rank in (0, 1))
     ):
         raise ValueError("Recurrent capture changed the verified wire or omitted a native packet")
+    later_projections = root / "first-decode-panel-qsa27-gdn21.json"
+    if later_projections.is_file():
+        if not gdn6_recurrence.is_file() or focal_hashes != read(later_projections):
+            raise ValueError("Block 21 and 27 projection capture changed the guarded logits")
+        for pos in (50, 51):
+            window[pos]["different_later_projection_boundaries"] = {
+                rank: [site for site in QSA27_GDN21_TRACE_SITES
+                       if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
+                for rank in ("0", "1")
+            }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1403,6 +1415,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 successor_operands_frozen=successor_operands.is_file() and not successor_causal.is_file(),
                 successor_projection_receipts=successor_projection_receipts,
                 gdn6_recurrence_frozen=gdn6_recurrence.is_file(),
+                later_projections_frozen=later_projections.is_file(),
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

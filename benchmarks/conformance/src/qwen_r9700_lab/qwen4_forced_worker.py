@@ -359,6 +359,12 @@ COMBINED_FRONTIER_SITES = (
 MOE5_FRONTIER_SITES = tuple(
     f"mlp5.{name}" for name in ("routed_input", "router_logits", "routed_output", "shared_output")
 )
+QSA27_GDN21_TRACE_SITES = (
+    "layer27.attention_input", "qsa27.raw-qkv", "qsa27.projection-input",
+    "qsa27.out_local", "qsa27.out_reduced", "layer21.attention_input", "gdn21.qkvz_raw",
+    "gdn21.qkv", "gdn21.conv", "gdn21.recurrent", "gdn21.normalized",
+    "gdn21.out_local", "gdn21.out_reduced",
+)
 SUCCESSOR_STATE_TRACE_SITES = (
     "layer19.input", "layer19.attention_input", "qsa19.raw-qkv", "qsa19.projection-input",
     "qsa19.out_local", "qsa19.out_reduced", "layer19.mlp_result",
@@ -479,6 +485,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += SUCCESSOR_STATE_TRACE_SITES
         if (root / "first-decode-panel-successor-operands.json").is_file():
             sites += ("gdn25.qkvz_raw",)
+        if (root / "first-decode-panel-qsa27-gdn21.json").is_file():
+            sites += QSA27_GDN21_TRACE_SITES
         if (root / "successor-projections-causal-baseline.json").is_file():
             sites += ("qsa19.effective_qkv_causal", "qsa19.effective_out_causal", "gdn25.effective_qkvz_causal")
         if (root / "gdn17-out-pos51-baseline.json").is_file():
@@ -1065,6 +1073,7 @@ def capture_panel_qsa15_packed(inputs, weight, output, *, layer=15):
         15: (51, "first-decode-panel-combined-frontiers.json"),
         23: (50, "first-decode-panel-qsa23-gdn6-operands.json"),
         19: (51, "first-decode-panel-successor-operands.json"),
+        27: (50, "first-decode-panel-qsa27-gdn21.json"),
     }[layer]
     root = _qsa7_panel_root
     if root is None or not (root / marker).is_file():
@@ -1117,6 +1126,8 @@ def capture_panel_frontier_output(layer, inputs, weight, output, *, position=Non
             (17, 51): "first-decode-panel-successor-outputs.json",
             (23, 50): "first-decode-panel-qsa23-gdn6-operands.json",
             (19, 51): "first-decode-panel-successor-operands.json",
+            (27, 50): "first-decode-panel-qsa27-gdn21.json",
+            (21, 51): "first-decode-panel-qsa27-gdn21.json",
         }[layer, position]
         if not (root / marker).is_file():
             return
@@ -1155,6 +1166,8 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
         layers += (6,)
     if (root / "first-decode-panel-successor-operands.json").is_file():
         layers += (25,)
+    if (root / "first-decode-panel-qsa27-gdn21.json").is_file():
+        layers += (21,)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
     if scope is None or scope[2] != 49 or name is None:
         return

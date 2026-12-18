@@ -4911,6 +4911,31 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-window-qsa27-gdn21"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or not baseline["gdn6_recurrence_frozen"]
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("Later projection capture requires the graded recurrent packet")
+    marker = new / "observer/forced-mode/first-decode-panel-qsa27-gdn21.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
+    anchor = '        observe_qsa("raw-qkv", qkv)\n'
+    edit("target/qsa.py", anchor, anchor + """        if ".layers.27." in self.layer_name:
+            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_qsa15_packed
+
+            capture_panel_qsa15_packed(hidden_states, self.qkv_proj.weight, qkv, layer=27)
+""")
+    for layer, position, site in ((27, 50, "qsa27"), (21, 51, "gdn21")):
+        anchor = f'            observe_target_layer("{site}.out_local", output_parallel)\n'
+        edit("target/linear.py", anchor, anchor + f"""            from qwen_r9700_lab.qwen4_forced_worker import capture_panel_frontier_output
+
+            if self.bias is None:
+                capture_panel_frontier_output({layer}, input_parallel, self.weight, output_parallel, position={position})
+""")
 elif sys.argv[3:4] == ["--trace-grouped-window-gdn6-recurrence"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
