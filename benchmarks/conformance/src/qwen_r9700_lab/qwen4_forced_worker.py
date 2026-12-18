@@ -367,6 +367,10 @@ MOE28_TRACE_SITES = (
     "mlp28.input", "mlp28.router_logits", "mlp28.shared_output",
     "mlp28.experts_input", "mlp28.experts_output",
 )
+MOE30_OPERATOR_SITES = tuple(
+    f"mlp30.{site}" for site in ("input", "router_logits", "routed_output", "shared_output",
+                                "shared_gate_up", "shared_down_input", "shared_down", "shared_gate")
+)
 GDN30_TRACE_SITES = (
     "layer30.attention_input", "gdn30.qkvz_raw", "gdn30.qkv", "gdn30.a", "gdn30.b",
     "gdn30.conv", "gdn30.recurrent", "gdn30.z", "gdn30.normalized", "gdn30.out_local",
@@ -518,6 +522,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += GDN30_TRACE_SITES
         if (root / "gdn30-causal-baseline.json").is_file():
             sites += ("gdn30.effective_qkvz_causal", "gdn30.effective_out_causal")
+        if (root / "first-decode-panel-moe30-operators.json").is_file():
+            sites += MOE30_OPERATOR_SITES
         if (root / "later-projections-causal-baseline.json").is_file():
             sites += ("qsa27.effective_qkv_causal", "qsa27.effective_out_causal", "gdn21.effective_qkvz_causal")
         if (root / "successor-projections-causal-baseline.json").is_file():
@@ -1094,6 +1100,7 @@ def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="g
     position, marker = {
         5: (52, "first-decode-panel-shared5-gdn20.json"),
         28: (50, "first-decode-panel-moe28-operators.json"),
+        30: (50, "first-decode-panel-moe30-operators.json"),
     }[layer]
     if root is None or not (root / marker).is_file():
         return
