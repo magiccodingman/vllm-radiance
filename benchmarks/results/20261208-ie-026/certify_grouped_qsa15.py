@@ -12,10 +12,11 @@ from assess_first_decode_boundaries import read
 from assess_grouped_hc_down_exact import private_bytes
 from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
 from replay_qsa3_qkv import checkpoint_qkv, differing, digest
+from replay_qkvz_family import checkpoint_weight
 from assess_verifier_successor_qsa3_reference import out_weight
 
 
-def certify(run, trace, checkpoint, *, output=False, payload_dir=None):
+def certify(run, trace, checkpoint, *, output=False, payload_dir=None, block17=False):
     if trace["run"] != run.name or not trace["stock_bracket_exact"]:
         raise ValueError("QSA capture does not match the frozen live trace")
     root = run / "observer/forced-mode"
@@ -24,13 +25,20 @@ def certify(run, trace, checkpoint, *, output=False, payload_dir=None):
     reader = out_weight if output else checkpoint_qkv
     input_site, output_site = (("qsa15.projection-input", "qsa15.out_local") if output else
                                ("layer15.attention_input", "qsa15.raw-qkv"))
+    layer = 17 if block17 else 15
+    if block17:
+        kind = "gdn17-out" if output else "gdn17-qkvz"
+        reader = out_weight if output else checkpoint_weight
+        input_site, output_site = (("gdn17.projection_input", "gdn17.out_local") if output else
+                                   ("layer17.attention_input", "gdn17.qkvz_raw"))
     for rank in (0, 1):
-        weight = reader(checkpoint, rank, layer=15)
+        options = {"projection": "linear_attn.out_proj"} if block17 and output else {}
+        weight = reader(checkpoint, rank, layer=layer, **options)
         packed = {}
         for placement, prefix in (("solo", "solo-"), ("grouped", "")):
             path = root / f"{prefix}first-decode-hc10-rank-{rank}.pt"
             frame = torch.load(BytesIO(private_bytes(path, 128 * 1024)), weights_only=True)[kind]
-            scope = trace["block15_boundaries"][placement][str(rank)]
+            scope = trace[f"block{layer}_boundaries"][placement][str(rank)]
             if (frame["input"].shape != (2048,) or frame["output"].shape != (weight.shape[0],)
                     or frame["input"].dtype != torch.bfloat16 or frame["output"].dtype != torch.bfloat16
                     or digest(frame["input"]) != scope[input_site]["sha256"]
@@ -57,12 +65,15 @@ def certify(run, trace, checkpoint, *, output=False, payload_dir=None):
                 },
             )
             if not output:
+                sections = (("q", 0, 4096), ("k", 4096, 4352), ("v", 4352, 4608))
+                if block17:
+                    sections = (("q", 0, 1024), ("k", 1024, 2048), ("v", 2048, 4096), ("z", 4096, 6144))
                 result["stock_changes_by_section"] = {
                     key: differing(solo["output"][lo:hi], grouped["output"][lo:hi])
-                    for key, lo, hi in (("q", 0, 4096), ("k", 4096, 4352), ("v", 4352, 4608))
+                    for key, lo, hi in sections
                 }
-            elif payload_dir is not None and result["stock_different_words"]:
-                path = payload_dir / f"qsa15-out-rank-{rank}.bf16"
+            if payload_dir is not None and result["stock_different_words"]:
+                path = payload_dir / f"{kind}-rank-{rank}.bf16"
                 fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
                 with os.fdopen(fd, "wb") as stream:
                     stream.write(exact.contiguous().view(torch.uint8).numpy().tobytes())
@@ -76,7 +87,8 @@ if __name__ == "__main__":
         parser.add_argument(arg, type=Path)
     parser.add_argument("--out", action="store_true")
     parser.add_argument("--payload-dir", type=Path)
+    parser.add_argument("--block17", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(2)
     print(json.dumps(certify(args.run, read(args.trace), args.checkpoint,
-                            output=args.out, payload_dir=args.payload_dir), indent=2))
+                            output=args.out, payload_dir=args.payload_dir, block17=args.block17), indent=2))
