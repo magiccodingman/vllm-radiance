@@ -93,5 +93,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("solo", "mixed", "frozen_solo", "frozen_mixed", "checkpoint"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--gdn25-output-baseline", type=Path)
+    args = vars(parser.parse_args())
+    baseline = args.pop("gdn25_output_baseline")
     torch.set_num_threads(2)
-    print(json.dumps(assess(**vars(parser.parse_args())), indent=2))
+    report = assess(**args)
+    if baseline is not None:
+        from assess_next_wire_gdn2_causal import assess_gdn18_output
+
+        report = assess_gdn18_output(
+            args["solo"] / "panel-3", args["mixed"] / "panel-3", args["checkpoint"],
+            report, read(baseline), block=25,
+        )
+    print(json.dumps(report, indent=2))

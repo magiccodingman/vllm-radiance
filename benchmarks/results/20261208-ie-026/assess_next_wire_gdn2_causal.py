@@ -269,7 +269,7 @@ def assess_block18(solo, mixed, report, baseline, *, native=False):
 def assess_gdn18_output(solo, mixed, checkpoint, report, baseline, *, block=18):
     from safetensors import safe_open
 
-    selected_rank = {18: 1, 20: 0}[block]
+    selected_rank = {18: 1, 20: 0, 25: 1}[block]
     key = f"model.language_model.layers.{block}.linear_attn.out_proj.weight"
     shard_name = read(checkpoint / "model.safetensors.index.json")["weight_map"][key]
     with safe_open(checkpoint / shard_name, framework="pt", device="cpu") as shard:
@@ -277,7 +277,8 @@ def assess_gdn18_output(solo, mixed, checkpoint, report, baseline, *, block=18):
     if source.dtype != torch.bfloat16 or source.shape != (2048, 4096):
         raise ValueError("unexpected Block 18 output checkpoint descriptor")
     weight = source[:, selected_rank * 2048:(selected_rank + 1) * 2048].contiguous()
-    for name in ("certified_gdn14", "certified_gdn18") if block == 18 else ("certified_gdn20",):
+    previous_sections = {18: ("certified_gdn14", "certified_gdn18"), 20: ("certified_gdn20",), 25: ()}
+    for name in previous_sections[block]:
         if report[name] != {int(k): v for k, v in baseline[name].items()}:
             raise ValueError(f"output replay changed {name}")
     frames = {}
@@ -298,7 +299,9 @@ def assess_gdn18_output(solo, mixed, checkpoint, report, baseline, *, block=18):
                 or receipt["weight_sha256"] != guard["weight_sha256"]
                 or sha(frame["stock"]) != guard["stock_sha256"]):
             raise ValueError("Block 18 output checkpoint or replay guard failed")
-        old = baseline["native" if block == 18 else "native_gdn20"][arm]
+        old = {18: lambda: baseline["native"][arm],
+               20: lambda: baseline["native_gdn20"][arm],
+               25: lambda: baseline[arm]}[block]()
         reduced = {}
         for rank in (0, 1):
             native = read(root / f"next-wire-gdn{block}-rank-{rank}.json")
