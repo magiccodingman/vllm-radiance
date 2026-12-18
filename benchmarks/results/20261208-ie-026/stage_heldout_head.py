@@ -4911,6 +4911,60 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--apply-grouped-window-gdn30-operators"] and len(sys.argv) == 7:
+    worker, reference, grade = map(Path, sys.argv[4:7])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    evidence = new / "observer/forced-mode"
+    report = json.loads((reference / "certificate.json").read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or baseline["run"] != old.name or not baseline["gdn30_operators_frozen"]
+            or not baseline["stock_bracket_exact"] or baseline["peer_full_logit_rows_exact"] != 16):
+        raise ValueError("Block 30 replay requires the graded frozen projection capture")
+    output, = report["results"]
+    packed = report["packed_gdn30"]["0"]
+    if ((output["layer"], output["position"]) != (30, 50)
+            or not all(output["reduced_equals_rounded_stock_sum"].values())):
+        raise ValueError("Block 30 certificate changed the observed TP reduction")
+    staged = {"gdn30-causal-baseline.json": json.dumps(baseline["focal_logit_sha256"]).encode()}
+    for marker, cell, name, size, expected in (
+        ("gdn30-packed-causal", dict(packed["positions"]["50"], weight_sha256=packed["weight_sha256"]),
+         "gdn-qkvz-layer-30-position-50-rank-0.bf16", 12288, {"solo": [92], "grouped": [92, 215, 5405]}),
+        ("gdn30-out-causal", output["ranks"]["1"], "post-packed-out-layer-30-position-50-rank-1.bf16",
+         4096, {"solo": [1264], "grouped": [1132, 1283, 1456]}),
+    ):
+        payload = cell["payload"]
+        if (not cell["input_exact"] or cell["reference_different_words"] or payload["name"] != name
+                or cell["stock_vs_reference_indices"] != expected):
+            raise ValueError("Block 30 certificate changed its row or coordinates")
+        raw = (reference / name).read_bytes()
+        if len(raw) != size or hashlib.sha256(raw).hexdigest() != payload["reference_sha256"]:
+            raise ValueError("Block 30 projection payload is corrupt")
+        staged[name] = raw
+        staged[f"{marker}-certificate.json"] = json.dumps(cell).encode()
+        staged[f"first-decode-panel-{marker}"] = b""
+    for name, data in staged.items():
+        item = evidence / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
+    anchor = '                observe_decode_panel("gdn30.qkvz_raw", projected_states_qkvz)\n'
+    edit("target/qwen_gdn_linear_attn.py", anchor, anchor + """                from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+
+                projected_states_qkvz = intervene_panel_gdn2_producer(
+                    hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz, layer="gdn30-packed",
+                )
+                observe_decode_panel("gdn30.effective_qkvz_causal", projected_states_qkvz)
+""")
+    anchor = '                capture_panel_frontier_output(30, input_parallel, self.weight, output_parallel, position=50)\n'
+    edit("target/linear.py", anchor, anchor + """                from qwen_r9700_lab.qwen4_forced_worker import intervene_panel_gdn2_producer
+
+                output_parallel = intervene_panel_gdn2_producer(
+                    input_parallel, self.weight, output_parallel, layer="gdn30-out",
+                )
+                observe_target_layer("gdn30.effective_out_causal", output_parallel)
+""")
 elif sys.argv[3:4] == ["--trace-grouped-window-gdn30-operators"] and len(sys.argv) == 6:
     worker, grade = map(Path, sys.argv[4:6])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
