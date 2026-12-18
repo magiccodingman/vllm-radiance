@@ -5381,6 +5381,34 @@ elif sys.argv[3:4] == ["--apply-grouped-window-gdn21-successor"] and len(sys.arg
         with os.fdopen(fd, "wb") as stream:
             stream.write(data)
         records.append(item)
+elif sys.argv[3:4] == ["--apply-grouped-window-head51"] and len(sys.argv) == 8:
+    worker, certificate, payload_dir, grade = map(Path, sys.argv[4:8])
+    report = json.loads(certificate.read_bytes())
+    baseline = json.loads(grade.read_bytes())
+    if (report["run"] != old.name or baseline["run"] != old.name or report["position"] != 51
+            or report["vocab_size"] != 248320 or not report["rank_assembly_matches_raw_logits"]
+            or len(baseline["qsa39_successor_receipts"]) != 4 or not baseline["stock_bracket_exact"]
+            or baseline["peer_full_logit_rows_exact"] != 16 or set(report["ranks"]) != {"0", "1"}):
+        raise ValueError("Successor head replay requires the certified full-vocabulary comparison")
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    staged = {"head51-baseline.json": json.dumps(baseline["focal_logit_sha256"]).encode()}
+    assembled = hashlib.sha256()
+    for rank in (0, 1):
+        cell = report["ranks"][str(rank)]
+        raw = (payload_dir / f"rank-{rank}.raw").read_bytes()
+        if (len(raw) != 248320 or cell["certified_words"] != 124160
+                or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"]):
+            raise ValueError("Canonical vocabulary payload changed")
+        assembled.update(raw)
+        staged[f"canonical-head51-rank-{rank}.raw"] = raw
+    report["assembled_reference_sha256"] = assembled.hexdigest()
+    staged["head51-canonical.json"] = json.dumps(report).encode()
+    for name, data in staged.items():
+        item = new / "observer/forced-mode" / name
+        fd = os.open(item, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+        records.append(item)
 elif sys.argv[3:4] == ["--apply-grouped-window-successor-head"] and len(sys.argv) == 8:
     worker, certificate, payload_dir, grade = map(Path, sys.argv[4:8])
     report = json.loads(certificate.read_bytes())

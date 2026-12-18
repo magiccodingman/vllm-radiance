@@ -1973,6 +1973,27 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or sites["qsa39.successor_packed_effective"]["sha256"] != reference):
                     raise ValueError("Block 39 successor packed replay escaped its authenticated row")
                 qsa39_successor_receipts[f"{rank}:{arm}"] = receipt
+    head51_causal = root / "head51-canonical.json"
+    head51_receipts = {}
+    if head51_causal.is_file():
+        plan = read(head51_causal)
+        baseline = read(root / "head51-baseline.json")
+        expected = {arm: dict(rows, **{"51": plan["assembled_reference_sha256"]})
+                    for arm, rows in baseline.items()}
+        if (len(qsa39_successor_receipts) != 4 or not window[51]["full_logits_exact"]
+                or focal_hashes != expected):
+            raise ValueError("Vocabulary replay failed exact full-vocabulary or frozen-window checks")
+        for rank in (0, 1):
+            cell = plan["ranks"][str(rank)]
+            for arm, native_arm, rows in (("solo", "solo", 4), ("grouped", "mixed", 8)):
+                result = read(root / f"head51-canonical-{native_arm}-rank-{rank}.json")
+                stock = cell[native_arm]
+                if (result != dict(position=51, rank=rank, rows=rows, index=2,
+                                   changed=stock["differences_vs_reference"], peer_rows_exact=True,
+                                   effective_sha256=cell["reference_sha256"])
+                        or panel[arm][51][str(rank)]["head.local"]["sha256"] != stock["stock_sha256"]):
+                    raise ValueError("Vocabulary replay escaped the frozen rank and row")
+                head51_receipts[f"{rank}:{arm}"] = result
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -2002,7 +2023,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 qsa31_successor_receipts=qsa31_successor_receipts, block36_successor_frozen=block36_successor.is_file() and not gdn36_successor.is_file(),
                 gdn36_successor_receipts=gdn36_successor_receipts, moe36_operators_frozen=moe36_operators.is_file() and not shared36_causal.is_file(),
                 shared36_receipts=shared36_receipts, qsa39_successor_frozen=qsa39_successor.is_file() and not qsa39_successor_causal.is_file(),
-                qsa39_successor_receipts=qsa39_successor_receipts,
+                qsa39_successor_receipts=qsa39_successor_receipts, head51_receipts=head51_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
