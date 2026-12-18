@@ -10,6 +10,7 @@ import torch
 
 from assess_first_decode_boundaries import read
 from assess_grouped_hc_down_exact import private_bytes
+from qwen_r9700_lab.conformance_reference import dense_attention
 from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
 from replay_qsa3_qkv import checkpoint_qkv, differing, digest
 from replay_qkvz_family import checkpoint_weight
@@ -244,6 +245,55 @@ def certify_post_packed(run, trace, checkpoint):
     return dict(run=run.name, results=result)
 
 
+def compare_qsa_read(run, trace):
+    """Compare actual selected operands and a dense algebraic reference by logical position."""
+    if (trace["run"] != run.name or not trace["restored_stream"]["done"]
+            or not trace["stock_bracket_exact"] or trace["peer_full_logit_rows_exact"] != 16
+            or len(trace["packed_causal_receipts"]) != 8):
+        raise ValueError("QSA cache read requires the graded joint intervention")
+    root = run / "observer/forced-mode"
+    results = {}
+    for rank in (0, 1):
+        arms, refs = {}, {}
+        for arm, prefix, width in (("solo", "solo-", 4), ("grouped", "", 8)):
+            raw = root / f"{prefix}first-decode-panel-qsa-cache-position-52-rank-{rank}.pt"
+            frame = torch.load(BytesIO(private_bytes(raw, 2 * 1024**2)), weights_only=True)
+            receipt = read(root / f"{prefix}first-decode-panel-decoder-position-52-rank-{rank}.json")
+            logical = [n for n in frame["logical"] if n >= 0]
+            dtype = {"torch.float8_e4m3fn": torch.float8_e4m3fn,
+                     "torch.float8_e4m3fnuz": torch.float8_e4m3fnuz}.get(frame["cache_dtype"])
+            if ((frame["rank"], frame["position"], frame["rows"], frame["index"], frame["owner"])
+                    != (rank, 52, width, 3, 0)
+                    or (receipt["rank"], receipt["position"], receipt["native_rows"], receipt["index"])
+                    != (rank, 52, width, 3)
+                    or dtype is None or not logical or len(set(logical)) != len(logical) or max(logical) > 52
+                    or len(frame["physical_pages"]) != len(logical)
+                    or frame["key"].shape[0] != len(logical) or frame["key"].shape != frame["value"].shape
+                    or any(frame[key].dtype != torch.uint8 for key in ("key", "value"))
+                    or digest(frame["stock"]) != receipt["boundaries"]["qsa.attention-result"]["sha256"]):
+                raise ValueError("QSA cache operand receipt changed the selected owner or output")
+            decoded = [frame[key].view(dtype).float().numpy() for key in ("key", "value")]
+            refs[arm] = torch.from_numpy(dense_attention(frame["query"].float().numpy(), *decoded)).to(torch.bfloat16)
+            arms[arm] = frame, {token: i for i, token in enumerate(logical)}
+        solo, smap = arms["solo"]
+        grouped, gmap = arms["grouped"]
+        results[str(rank)] = dict(
+            same_selector_order=solo["logical"] == grouped["logical"],
+            solo_only_tokens=sorted(smap.keys() - gmap.keys()), grouped_only_tokens=sorted(gmap.keys() - smap.keys()),
+            query_different_words=differing(solo["query"], grouped["query"]),
+            shared_tokens_with_different_bytes={
+                kind: {str(pos): int(torch.count_nonzero(solo[kind][smap[pos]] != grouped[kind][gmap[pos]]))
+                       for pos in sorted(smap.keys() & gmap.keys())
+                       if not torch.equal(solo[kind][smap[pos]], grouped[kind][gmap[pos]])}
+                for kind in ("key", "value")
+            },
+            native_output_different_words=differing(solo["stock"], grouped["stock"]),
+            cpu_reference_different_words=differing(refs["solo"], refs["grouped"]),
+            native_vs_cpu_words={arm: differing(arms[arm][0]["stock"], ref) for arm, ref in refs.items()},
+        )
+    return dict(run=run.name, position=52, layer=3, ranks=results)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("run", "trace", "checkpoint"):
@@ -252,6 +302,7 @@ if __name__ == "__main__":
     fixture = parser.add_mutually_exclusive_group()
     fixture.add_argument("--qsa7-window", action="store_true")
     fixture.add_argument("--post-packed", action="store_true")
+    fixture.add_argument("--qsa-read", action="store_true")
     parser.add_argument("--payload-dir", type=Path)
     parser.add_argument("--stock-solo-dir", type=Path)
     group = parser.add_mutually_exclusive_group()
@@ -263,7 +314,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     torch.set_num_threads(2)
     trace = read(args.trace)
-    if args.post_packed:
+    if args.qsa_read:
+        result = compare_qsa_read(args.run, trace)
+    elif args.post_packed:
         result = certify_post_packed(args.run, trace, args.checkpoint)
     elif args.qsa7_window:
         result = certify_qsa7_window(args.run, trace, args.checkpoint, payload_dir=args.payload_dir)
