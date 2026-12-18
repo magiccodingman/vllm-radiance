@@ -102,17 +102,29 @@ def evaluate_next_wire(solo, mixed, frozen_solo, frozen_mixed, checkpoint, desti
                             raise ValueError(f"Vocabulary capture changed {wave} wire")
                 observer, frozen = panel / "observer", control / "observer"
                 for pattern in (f"next-wire-*-causal*-rank-{rank}.json",
-                                f"next-wire-decoder-rank-{rank}.json",
-                                f"target-verifier-rank-{rank}-*.json",
-                                f"packet-rank-{rank}-step-{step:03}.json"):
+                                f"next-wire-decoder-rank-{rank}.json"):
                     for path in frozen.glob(pattern):
                         if (observer / path.name).read_bytes() != path.read_bytes():
                             raise ValueError(f"Vocabulary capture changed {path.name}")
+                for path in frozen.glob(f"target-verifier-rank-{rank}-*.json"):
+                    now, before = (json.loads((root / path.name).read_text()) for root in (observer, frozen))
+                    # Request instances are rebound per run. Compare their evidence and
+                    # authenticate the new focal owner against its packet below.
+                    now.pop("owner")
+                    before.pop("owner")
+                    if now != before:
+                        raise ValueError(f"Vocabulary capture changed {path.name}")
+                name_at_step = f"packet-rank-{rank}-step-{step:03}.json"
+                packet, old_packet = (json.loads((root / name_at_step).read_text()) for root in (observer, frozen))
+                geometry = ("computed_tokens_host", "graph_mode", "logit_offsets", "padded_rows",
+                            "input_hmac", "proposal_hmac", "seed_hmac", "positions",
+                            "proposed_drafts", "query_starts", "real_rows", "next_wire_slot")
                 verifier = json.loads((observer / f"target-verifier-rank-{rank}-step-{step:03}.json").read_text())
-                packet = json.loads((observer / f"packet-rank-{rank}-step-{step:03}.json").read_text())
                 slot = packet["next_wire_slot"]
-                if packet["positions"][packet["query_starts"][slot]] != 56:
-                    raise ValueError("Unexpected vocabulary witness position")
+                if (any(packet[key] != old_packet[key] for key in geometry)
+                        or packet["positions"][packet["query_starts"][slot]] != 56
+                        or verifier["owner"] != packet["owners"][slot]):
+                    raise ValueError("Unexpected vocabulary witness geometry or owner")
                 frame = torch.load(BytesIO(private_bytes(observer / f"next-wire-vocabulary-rank-{rank}.pt",
                                                         512 * 1024)), weights_only=True, map_location="cpu")
                 if (set(frame) != {"hidden", "local", "weight_sha256"}

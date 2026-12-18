@@ -4487,6 +4487,11 @@ elif sys.argv[3:] == ["--trace-next-wire-mlp37"]:
 """ + anchor)
 elif sys.argv[3:] == ["--trace-next-wire-vocabulary"]:
     path = "gate/radiance_grouped_observer.py"
+    scope = '    if marker.is_file() and _SUCCESSOR_PACKET is not None and ('
+    edit(path, scope, """    if _NEXT_WIRE_PACKET is not None:
+        packet = _NEXT_WIRE_PACKET
+        enabled = True
+    elif marker.is_file() and _SUCCESSOR_PACKET is not None and (""")
     anchor = '    marker = directory / "target-verifier-successor-final-trace"'
     edit(path, anchor, """    packet = _NEXT_WIRE_PACKET
     if packet is not None:
