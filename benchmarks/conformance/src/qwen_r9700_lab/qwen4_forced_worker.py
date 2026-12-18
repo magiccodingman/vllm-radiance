@@ -1353,8 +1353,12 @@ def capture_panel_convolution(run, native, layer, inputs, state, weight, bias, a
 def capture_panel_gdn6_recurrence(native, layer, **kwargs):
     """Retain the bounded native recurrent read/write packet for the focal first wave."""
     root = _qsa7_panel_root
-    if (root is None or not (root / "first-decode-panel-gdn6-recurrence.json").is_file()
-            or not layer.prefix.endswith(".layers.6.linear_attn")):
+    if root is None:
+        return native(**kwargs)
+    block = next((number for number in (6, 21)
+                  if layer.prefix.endswith(f".layers.{number}.linear_attn")
+                  and (root / f"first-decode-panel-gdn{number}-recurrence.json").is_file()), None)
+    if block is None:
         return native(**kwargs)
     _, indices, _, _, scope, entries = _decode_panel
     if scope is None or scope[2] != 49:
@@ -1369,20 +1373,20 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
     owners, slot, position, start, end = scope
     indices_state = kwargs["ssm_state_indices"]
     state = kwargs["initial_state"]
-    entry = entries.get(6)
+    entry = entries.get(block)
     if ((owners, slot, start, end) not in ((1, 0, 0, 4), (2, 0, 0, 4)) or indices != (0, 1, 2, 3)
             or indices_state.shape != (owners, 4) or state.ndim != 4 or state.dtype != torch.float32
             or not kwargs["inplace_final_state"] or not kwargs["use_qk_l2norm_in_kernel"]
             or kwargs["cu_seqlens"].tolist() != list(range(0, 4 * (owners + 1), 4)) or entry is None):
-        raise DiagnosticError("Block 6 recurrence capture changed its native geometry")
+        raise DiagnosticError(f"Block {block} recurrence capture changed its native geometry")
     index_rows = indices_state.tolist()
     counts = kwargs["num_accepted_tokens"][:owners].tolist()
     if len(counts) != owners or any(not 1 <= count <= 4 for count in counts):
-        raise DiagnosticError("Block 6 recurrence capture changed accepted-token counts")
+        raise DiagnosticError(f"Block {block} recurrence capture changed accepted-token counts")
     physical = sorted({index for row in index_rows for index in row})
     if (len(physical) != owners * 4 or any(not 0 < index < state.shape[0] for index in physical)
             or len(physical) * state[0].numel() * state.element_size() > 8 * 1024 ** 2):
-        raise DiagnosticError("Block 6 recurrence capture exceeded its authenticated state span")
+        raise DiagnosticError(f"Block {block} recurrence capture exceeded its authenticated state span")
 
     def snapshot(value):
         return value.detach().cpu().contiguous()
@@ -1393,7 +1397,7 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
     read_slot = index_rows[slot][counts[slot] - 1]
     before = snapshot(state[physical])
     if read_slot != entry["recurrent_slot"] or digest(before[physical.index(read_slot)]) != entry["recurrent"]["sha256"]:
-        raise DiagnosticError("Block 6 recurrence input differs from the sealed entry read")
+        raise DiagnosticError(f"Block {block} recurrence input differs from the sealed entry read")
     names = ("q", "k", "v", "a", "b", "A_log", "dt_bias")
     tensors = {name: snapshot(kwargs[name]) for name in names}
     strides = {name: kwargs[name].stride() for name in names}
@@ -1405,7 +1409,7 @@ def capture_panel_gdn6_recurrence(native, layer, **kwargs):
         initial=before, written=snapshot(state[physical]), operands=tensors, strides=strides,
         output=snapshot(output),
     )
-    path = root / f"first-decode-panel-gdn6-recurrence-position-{position}-rank-{rank}.pt"
+    path = root / f"first-decode-panel-gdn{block}-recurrence-position-{position}-rank-{rank}.pt"
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "wb") as stream:
         torch.save(frame, stream)

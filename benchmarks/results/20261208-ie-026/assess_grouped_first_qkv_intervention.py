@@ -1472,6 +1472,13 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     or sites["gdn28.effective_out_causal"]["sha256"] != reference):
                 raise ValueError("Block 28 output replay escaped its authenticated coordinate")
             gdn28_receipts[arm] = receipt
+    gdn21_recurrence = root / "first-decode-panel-gdn21-recurrence.json"
+    if gdn21_recurrence.is_file() and (
+        focal_hashes != read(gdn21_recurrence) or len(gdn28_receipts) != 2
+        or not all((root / f"{prefix}first-decode-panel-gdn21-recurrence-position-49-rank-{rank}.pt").is_file()
+                   for prefix in ("solo-", "") for rank in (0, 1))
+    ):
+        raise ValueError("Block 21 recurrent capture changed the wire or omitted a native packet")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1486,7 +1493,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 gdn6_recurrence_frozen=gdn6_recurrence.is_file(),
                 later_projections_frozen=later_projections.is_file() and not later_causal.is_file(),
                 later_projection_receipts=later_receipts, gdn21_entry_state=gdn21_entry_state,
-                gdn28_receipts=gdn28_receipts,
+                gdn28_receipts=gdn28_receipts, gdn21_recurrence_frozen=gdn21_recurrence.is_file(),
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,

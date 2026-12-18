@@ -4911,6 +4911,19 @@ elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
     edit("gate/run_resident_panels.py",
          '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
          '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
+elif sys.argv[3:4] == ["--trace-grouped-window-gdn21-recurrence"] and len(sys.argv) == 6:
+    worker, grade = map(Path, sys.argv[4:6])
+    shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")
+    (new / "observer/forced-history").mkdir(mode=0o700, exist_ok=True)
+    baseline = json.loads(grade.read_bytes())
+    if (baseline["run"] != old.name or len(baseline["gdn28_receipts"]) != 2
+            or len(baseline["gdn21_entry_state"]) != 2
+            or baseline["peer_full_logit_rows_exact"] != 16 or not baseline["stock_bracket_exact"]):
+        raise ValueError("Block 21 recurrence capture requires the graded Block 28 replay")
+    marker = new / "observer/forced-mode/first-decode-panel-gdn21-recurrence.json"
+    with marker.open("x") as stream:
+        json.dump(baseline["focal_logit_sha256"], stream)
+    records.append(marker)
 elif sys.argv[3:4] == ["--apply-grouped-window-gdn28-output"] and len(sys.argv) == 7:
     worker, reference, grade = map(Path, sys.argv[4:7])
     shutil.copyfile(worker, new / "gate/forced-tools/qwen_r9700_lab/qwen4_forced_worker.py")

@@ -193,7 +193,7 @@ def certify_packed(run, trace, checkpoint, *, payload_dir=None):
 
 
 
-def replay_block6_recurrence(root, rank, frames, canonical_conv):
+def replay_panel_recurrence(root, rank, frames, canonical_conv, *, layer=6):
     """Reproduce the native recurrence before substituting the matched convolution wave."""
     from vllm.third_party.flash_linear_attention.ops import fused_sigmoid_gating_delta_rule_update
 
@@ -203,7 +203,7 @@ def replay_block6_recurrence(root, rank, frames, canonical_conv):
     captures = {}
     results = {}
     for arm, prefix in (("solo", "solo-"), ("grouped", "")):
-        path = root / f"{prefix}first-decode-panel-gdn6-recurrence-position-49-rank-{rank}.pt"
+        path = root / f"{prefix}first-decode-panel-gdn{layer}-recurrence-position-49-rank-{rank}.pt"
         packet = torch.load(BytesIO(private_bytes(path, 18 * 1024**2)), weights_only=True)
         frame = frames[arm]
         owners = len(frame["accepted"])
@@ -219,15 +219,15 @@ def replay_block6_recurrence(root, rank, frames, canonical_conv):
                 or packet["initial"].dtype != torch.float32 or packet["written"].dtype != torch.float32
                 or packet["output"].shape[:2] != (1, rows)
                 or any(operands[name].shape[:2] != (1, rows) for name in ("q", "k", "v"))):
-            raise ValueError("Block 6 recurrence packet changed the native descriptor")
-        entry = read(root / f"{prefix}first-decode-panel-gdn6-state-position-49-rank-{rank}.json")["state"]
+            raise ValueError(f"Block {layer} recurrence packet changed the native descriptor")
+        entry = read(root / f"{prefix}first-decode-panel-gdn{layer}-state-position-49-rank-{rank}.json")["state"]
         read_slot = packet["indices"][0][packet["counts"][0] - 1]
         if read_slot != entry["recurrent_slot"] or digest(packet["initial"][physical.index(read_slot)]) != entry["recurrent"]["sha256"]:
-            raise ValueError("Block 6 recurrence packet lost the authenticated initial state")
+            raise ValueError(f"Block {layer} recurrence packet lost the authenticated initial state")
         for offset in range(4):
             receipt = read(root / f"{prefix}first-decode-panel-decoder-position-{49+offset}-rank-{rank}.json")
-            if digest(packet["output"][0, offset]) != receipt["boundaries"]["gdn6.recurrent"]["sha256"]:
-                raise ValueError("Block 6 recurrence output lost its focal row identity")
+            if digest(packet["output"][0, offset]) != receipt["boundaries"][f"gdn{layer}.recurrent"]["sha256"]:
+                raise ValueError(f"Block {layer} recurrence output lost its focal row identity")
         widths = [operands[name][0, 0].numel() for name in ("q", "k", "v")]
         packed = torch.cat([operands[name].reshape(rows, width) for name, width in
                             zip(("q", "k", "v"), widths, strict=True)], dim=1)
@@ -238,7 +238,7 @@ def replay_block6_recurrence(root, rank, frames, canonical_conv):
             shape = value.shape if shape is None else shape
             span = 1 + sum((length - 1) * step for length, step in zip(shape, strides, strict=True))
             if not 0 < span * value.element_size() <= 32 * 1024**2:
-                raise ValueError("Block 6 recurrent operand exceeds compact scratch allocation")
+                raise ValueError(f"Block {layer} recurrent operand exceeds compact scratch allocation")
             out = torch.empty_strided(shape, strides, device="cuda", dtype=value.dtype)
             if shape == value.shape:
                 out.copy_(value)
@@ -248,7 +248,7 @@ def replay_block6_recurrence(root, rank, frames, canonical_conv):
             inner_shape, inner_strides = packet["initial"].shape[1:], packet["state_stride"][1:]
             slot_span = 1 + sum((length - 1) * step for length, step in zip(inner_shape, inner_strides, strict=True))
             if any(step <= 0 for step in inner_strides) or packet["state_stride"][0] < slot_span:
-                raise ValueError("Block 6 recurrent slots overlap or have invalid inner strides")
+                raise ValueError(f"Block {layer} recurrent slots overlap or have invalid inner strides")
             # Compact only the outer slot stride. The native layout inside each slot is unchanged.
             state = copy_strided(packet["initial"], (slot_span, *inner_strides), (rows + 1, *inner_shape))
             state[0].zero_()
@@ -265,12 +265,12 @@ def replay_block6_recurrence(root, rank, frames, canonical_conv):
                 use_qk_l2norm_in_kernel=True, beta_scale=packet["beta_scale"],
             )
             if torch.count_nonzero(state[0]):
-                raise ValueError("Block 6 recurrence changed the unused compact state slot")
+                raise ValueError(f"Block {layer} recurrence changed the unused compact state slot")
             return out.cpu().contiguous(), state[1:].cpu().contiguous()
 
         output, written = replay({})
         if not exact(output, packet["output"]) or not exact(written, packet["written"]):
-            raise ValueError("Block 6 uninjected native recurrence did not reproduce the capture")
+            raise ValueError(f"Block {layer} uninjected native recurrence did not reproduce the capture")
         matched = packed.clone()
         matched[:4].copy_(canonical_conv[arm])
         replacement = {name: section.reshape(operands[name].shape).contiguous()
@@ -279,7 +279,7 @@ def replay_block6_recurrence(root, rank, frames, canonical_conv):
         peer_slots = [physical.index(slot) for row in packet["indices"][1:] for slot in row]
         if peer_slots and (not exact(corrected[:, 4:], output[:, 4:])
                            or not exact(state[peer_slots], written[peer_slots])):
-            raise ValueError("Block 6 recurrence replay changed unrelated peer outputs or state")
+            raise ValueError(f"Block {layer} recurrence replay changed unrelated peer outputs or state")
         captures[arm] = output[0, :4]
         results[arm] = (corrected[0, :4], state[[physical.index(slot) for slot in packet["indices"][0]]])
     return dict(
@@ -359,8 +359,11 @@ def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None, blo
         output, written = replay(grouped, grouped_tokens, grouped["state"][0])
         if mismatch(output[4:], grouped["output"][4:]) or mismatch(written[1:], grouped["written_state"][1:]):
             raise ValueError("Block 21 predecessor replay changed a peer output or state")
+        recurrence = replay_panel_recurrence(
+            root, rank, frames, {"solo": solo["output"][:4], "grouped": output[:4]}, layer=21,
+        ) if trace.get("gdn21_recurrence_frozen") else None
         return dict(
-            run=run.name, layer=21, rank=rank, changed_position=50, coordinates=changed,
+            run=run.name, layer=21, rank=rank, changed_position=50, coordinates=changed, recurrence=recurrence,
             native_stock_reproduced=True, peers_exact=True,
             entry_state=trace["gdn21_entry_state"]["1"]["comparisons"],
             stock_cross_arm_output_differences={49+i: mismatch(solo["output"][i], grouped["output"][i])
@@ -407,7 +410,7 @@ def native_factorial(run, trace, checkpoint, rank, *, block6_reference=None, blo
             results[arm] = (output[:4], written[0])
         if mismatch(corrected_inputs["solo"], corrected_inputs["grouped"]):
             raise ValueError("Exact Block 6 QKV references did not converge")
-        recurrence = replay_block6_recurrence(root, rank, frames, {arm: value[0] for arm, value in results.items()}
+        recurrence = replay_panel_recurrence(root, rank, frames, {arm: value[0] for arm, value in results.items()}
                                             ) if trace.get("gdn6_recurrence_frozen") else None
         return dict(run=run.name, layer=6, rank=rank, native_stock_reproduced=True, peers_exact=True,
                     recurrence=recurrence,
