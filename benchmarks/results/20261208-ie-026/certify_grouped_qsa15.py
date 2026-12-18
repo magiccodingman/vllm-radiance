@@ -21,10 +21,10 @@ def certify(run, trace, checkpoint, *, output=False, payload_dir=None, layer=15)
         raise ValueError("QSA capture does not match the frozen live trace")
     root = run / "observer/forced-mode"
     ranks = {}
-    kind = "qsa15-out" if output else "qsa15"
+    kind = f"qsa{layer}-out" if output else f"qsa{layer}"
     reader = out_weight if output else checkpoint_qkv
-    input_site, output_site = (("qsa15.projection-input", "qsa15.out_local") if output else
-                               ("layer15.attention_input", "qsa15.raw-qkv"))
+    input_site, output_site = ((f"qsa{layer}.projection-input", f"qsa{layer}.out_local") if output else
+                               (f"layer{layer}.attention_input", f"qsa{layer}.raw-qkv"))
     gdn = layer in (16, 17)
     if gdn:
         kind = f"gdn{layer}-out" if output else f"gdn{layer}-qkvz"
@@ -94,6 +94,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--block17", dest="layer", action="store_const", const=17, default=15)
     group.add_argument("--block16", dest="layer", action="store_const", const=16)
+    group.add_argument("--block19", dest="layer", action="store_const", const=19)
     args = parser.parse_args()
     torch.set_num_threads(2)
     print(json.dumps(certify(args.run, read(args.trace), args.checkpoint,

@@ -232,6 +232,14 @@ BLOCK17_DECODE_SITES = (
     "gdn17.normalized", "gdn17.projection_input", "gdn17.out_local", "gdn17.out_reduced",
     "layer17.attention_result", "layer17.mlp_input", "layer17.mlp_result",
 )
+BLOCK19_DECODE_SITES = (
+    "carry.18.residual", "carry.18.injection", "layer19.input", "layer19.after_ple",
+    "layer19.attention_residual", "layer19.attention_injection", "layer19.attention_input",
+    "qsa19.raw-qkv", "qsa19.effective-qkv", "qsa19.main-query", "qsa19.selected",
+    "qsa19.attention-result", "qsa19.projection-input", "qsa19.out_local", "qsa19.out_reduced",
+    "qsa19.projection-output", "layer19.attention_result", "layer19.mlp_input", "layer19.mlp_result",
+    "carry.19.residual", "carry.19.injection",
+)
 BLOCK17_CARRY_SITES = ("carry.16.residual", "carry.16.injection", "carry.17.residual", "carry.17.injection")
 
 _first_decode = None
@@ -325,6 +333,9 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
         additional += BLOCK16_DECODE_SITES
         if (root / "first-decode-gdn16-out-causal").is_file():
             additional += ("gdn16.out_canonical",)
+    block19 = block16 and (root / "first-decode-block19-enabled").is_file()
+    if block19:
+        additional += BLOCK19_DECODE_SITES
     projection = {} if capture_kind else None
     _first_decode = (index, physical_rows, frames, weights, block3, projection,
                      root if causal else None, additional)
@@ -365,6 +376,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
                 expected_capture.update(("gdn17-qkvz", "gdn17-out"))
             if block16:
                 expected_capture.update(("gdn16-qkvz", "gdn16-out"))
+            if block19:
+                expected_capture.update(("qsa19", "qsa19-out"))
         if projection.keys() != expected_capture:
             raise DiagnosticError("first-decode projection capture is incomplete")
         fd = os.open(root / f"first-decode-{capture_kind}-rank-{rank}.pt",
@@ -441,10 +454,13 @@ def capture_first_decode_qkv(inputs, weight, output, *, output_width=4608, input
         elif part in ("gdn16-qkvz", "gdn16-out"):
             if BLOCK16_DECODE_SITES[0] not in _first_decode[7]:
                 return
+        elif part in ("qsa19", "qsa19-out"):
+            if BLOCK19_DECODE_SITES[0] not in _first_decode[7]:
+                return
         elif HC10_DECODE_SITES[0] not in _first_decode[7] or capture.get("route") != "decomposed":
             return
         if part in capture or part not in ("down", "up", "qsa15", "qsa15-out", "gdn17-qkvz", "gdn17-out",
-                                                   "gdn16-qkvz", "gdn16-out"):
+                                                   "gdn16-qkvz", "gdn16-out", "qsa19", "qsa19-out"):
             raise DiagnosticError("invalid or duplicate scoped HC projection")
         capture[part] = {}
         capture = capture[part]

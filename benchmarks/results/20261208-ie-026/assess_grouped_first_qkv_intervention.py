@@ -8,11 +8,11 @@ from assess_first_decode_boundaries import read
 from qwen_r9700_lab.qwen4_forced_worker import (
     BLOCK3_DECODE_SITES, BLOCK4_DECODE_SITES, BLOCK10_DECODE_SITES, BLOCK10_HC_SITES,
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
-    BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES,
+    BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES,
 )
 
 
-def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None):
+def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
     stream = read(run / "restored-stream.json")
@@ -77,6 +77,9 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
     applying_gdn16 = (root / "first-decode-gdn16-out-causal").is_file()
     if applying_gdn16 != (gdn16_frontier is not None and gdn16_certificate is not None):
         raise ValueError("Block 16 correction requires its frozen trace and local certificate")
+    block19 = (root / "first-decode-block19-enabled").is_file()
+    if block19 != (block19_frontier is not None) or (block19 and not applying_gdn16):
+        raise ValueError("Block 19 tracing requires the validated Block 16 intervention")
     traces = {}
     gdn16_receipts = {}
     qsa15_receipts = {}
@@ -129,6 +132,11 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         sites[offset:offset] = BLOCK16_DECODE_SITES
         if applying_gdn16:
             sites.insert(sites.index("successor.layer16.out_effective") + 1, "gdn16.out_canonical")
+    if block19:
+        offset = sites.index("exit.18") + 1
+        sites[offset:offset] = BLOCK19_DECODE_SITES[:-2]
+        offset = sites.index("exit.19") + 1
+        sites[offset:offset] = BLOCK19_DECODE_SITES[-2:]
     for placement, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
         observed = read(root / f"qkv-causal-{placement}.json")
         reference = certificate["ranks"]["0"]["reference_sha256"]
@@ -350,6 +358,16 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                        for placement, ranks in traces.items() for rank, cells in ranks.items())
                 or any("gdn16.out_canonical" in values for values in unequal.values())):
             raise ValueError("The GDN16 correction changed an earlier frontier or the solo control")
+    if block19:
+        if (block19_frontier["focal_logit_sha256"] != focal_hashes
+                or block19_frontier["gdn16_receipts"] != gdn16_receipts
+                or any([site for site in unequal[rank] if site not in BLOCK19_DECODE_SITES]
+                       != block19_frontier["remaining_boundaries"][rank] for rank in unequal)
+                or any(any(cells[site] != frozen for site, frozen in
+                           block19_frontier["block17_boundaries"][placement][rank].items())
+                       or cells["qsa19.out_reduced"] != cells["qsa19.projection-output"]
+                       for placement, ranks in traces.items() for rank, cells in ranks.items())):
+            raise ValueError("Block 19 observer changed the preceding causal control")
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 stock_bracket_exact=True, peer_full_logit_rows_exact=16,
                 gdn4_receipts=gdn4_receipts if applying_gdn4 else None,
@@ -399,7 +417,12 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                     placement: {rank: {site: cells[site] for site in (*BLOCK16_DECODE_SITES, "gdn16.out_canonical") if site in cells}
                                 for rank, cells in ranks.items()}
                     for placement, ranks in traces.items()
-                } if block16 else None)
+                } if block16 else None,
+                block19_boundaries={
+                    placement: {rank: {site: cells[site] for site in BLOCK19_DECODE_SITES}
+                                for rank, cells in ranks.items()}
+                    for placement, ranks in traces.items()
+                } if block19 else None)
 
 
 if __name__ == "__main__":
@@ -420,6 +443,7 @@ if __name__ == "__main__":
     parser.add_argument("--block16-frontier", type=Path)
     parser.add_argument("--gdn16-frontier", type=Path)
     parser.add_argument("--gdn16-certificate", type=Path)
+    parser.add_argument("--block19-frontier", type=Path)
     args = parser.parse_args()
     previous = read(args.previous) if args.previous else None
     print(json.dumps(assess(args.run, read(args.mixed), read(args.decoder), read(args.block3),
@@ -435,4 +459,5 @@ if __name__ == "__main__":
                             read(args.block17_frontier) if args.block17_frontier else None,
                             read(args.block16_frontier) if args.block16_frontier else None,
                             read(args.gdn16_frontier) if args.gdn16_frontier else None,
-                            read(args.gdn16_certificate) if args.gdn16_certificate else None), indent=2))
+                            read(args.gdn16_certificate) if args.gdn16_certificate else None,
+                            read(args.block19_frontier) if args.block19_frontier else None), indent=2))
