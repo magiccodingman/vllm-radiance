@@ -14,6 +14,89 @@ from qwen_r9700_lab.qwen4_forced_worker import (
 )
 
 
+def assess_block6_position52(run, before):
+    """Grade the new causal row against its fully graded predecessor."""
+    if (run / "exit-status.txt").read_text().strip() != "0":
+        raise ValueError("Position 52 replay did not close cleanly")
+    stream = read(run / "restored-stream.json")
+    if not stream["done"] or not stream["content_chunks"] or stream["finish_events"] != 1:
+        raise ValueError("Position 52 replay did not restore the streaming endpoint")
+    root = run / "observer/forced-mode"
+    plan = read(root / "gdn6-successor-recurrent-causal.json")
+    if (plan["run"], plan["position"], plan["rank"], plan["coordinate"]) != (before.name, 52, 0, [813]):
+        raise ValueError("Position 52 causal plan changed")
+    prior = before / "observer/forced-mode"
+    bracket, frozen = [read(path / "peer-bracket.json") for path in (root, prior)]
+    solo, old_solo = [read(path / "solo-trace-score.json") for path in (root, prior)]
+    if bracket["before"] != bracket["after"] or bracket["before"] != frozen["before"]:
+        raise ValueError("Position 52 replay changed the bracket")
+    focal, = [key for key, value in bracket["before"].items() if value["history_sha256"] == solo["history_sha256"]]
+    peer, = set(bracket["before"]) - {focal}
+    if (bracket["prepared"][peer] != frozen["prepared"][peer]
+            or bracket["prepared"][focal] != frozen["prepared"][focal]):
+        raise ValueError("Position 52 solo intervention changed grouped scores or peers")
+
+    def indexed(rows):
+        result = {row["position"]: row for row in rows}
+        if list(result) != list(range(48, 64)) or len(rows) != 16:
+            raise ValueError("Position 52 replay changed the score span")
+        return result
+
+    current_solo = indexed(solo["rows"])
+    prior_solo = indexed(old_solo["rows"])
+    grouped = indexed(bracket["prepared"][focal]["rows"])
+    if ({key: value for key, value in solo.items() if key != "rows"}
+            != {key: value for key, value in old_solo.items() if key != "rows"}
+            or any({k: v for k, v in current_solo[pos].items() if k != "sha256"}
+                   != {k: v for k, v in row.items() if k != "sha256"} for pos, row in prior_solo.items())
+            or any(current_solo[pos] != row for pos, row in prior_solo.items() if pos < 52)):
+        raise ValueError("Position 52 replay changed the earlier solo scores or row geometry")
+
+    receipts = {}
+    decoder = {}
+    for filename, scores in (("raw-solo.jsonl", current_solo), ("raw-traced.jsonl", grouped)):
+        rows = {}
+        for line in (root / filename).read_text().splitlines():
+            row = json.loads(line)
+            if row["history_sha256"] == solo["history_sha256"] and row["position"] in scores:
+                if row["position"] in rows:
+                    raise ValueError("Position 52 replay emitted duplicate focal raw-logit rows")
+                rows[row["position"]] = row["sha256"]
+        if rows != {pos: row["sha256"] for pos, row in scores.items()}:
+            raise ValueError("Position 52 causal grade disagrees with the raw-logit observer")
+    ordered = ("embedding", *(f"exit.{layer:02d}" for layer in range(40)), "final.multistream", "final.sample")
+    for arm, prefix, rows in (("solo", "solo-", 4), ("grouped", "", 8)):
+        receipt = read(root / f"gdn6-successor-recurrent-{arm}.json")
+        if receipt != dict(position=52, index=3, rank=0, rows=rows,
+                           coordinates=plan["coordinate"] if arm == "solo" else [],
+                           output_sha256=plan["reference_sha256"],
+                           state_writes_sha256=plan["packet_sha256"][arm]["written"]):
+            raise ValueError("Position 52 substitution failed its state-preserving replay")
+        receipts[arm] = receipt
+        decoder[arm] = {}
+        for rank in (0, 1):
+            filename = f"{prefix}first-decode-panel-decoder-position-52-rank-{rank}.json"
+            frame, previous = [read(path / filename) for path in (root, prior)]
+            if ((frame["position"], frame["index"], frame["native_rows"], frame["rank"]) != (52, 3, rows, rank)
+                    or frame["history_sha256"] != previous["history_sha256"]
+                    or any(frame["boundaries"][site] != previous["boundaries"][site]
+                           for site in ("embedding", *(f"exit.{layer:02d}" for layer in range(6))))
+                    or (rank == 0 and frame["boundaries"]["gdn6.recurrent"]["sha256"] != plan["reference_sha256"])
+                    or (arm == "grouped" and frame != previous)):
+                raise ValueError("Position 52 replay changed the authenticated decoder placement or prefix")
+            decoder[arm][rank] = frame["boundaries"]
+    return dict(run=run.name, predecessor=before.name, restored_stream=stream,
+                stock_bracket_exact=True, peer_full_logit_rows_exact=16, recurrence_receipts=receipts,
+                position52_full_logits_exact=current_solo[52]["sha256"] == grouped[52]["sha256"],
+                different_logit_positions=[pos for pos in grouped if current_solo[pos]["sha256"] != grouped[pos]["sha256"]],
+                changed_solo_logit_positions=[pos for pos in prior_solo
+                                             if current_solo[pos]["sha256"] != prior_solo[pos]["sha256"]],
+                position52_decoder_differences={
+                    rank: [site for site in ordered if decoder["solo"][rank][site] != decoder["grouped"][rank][site]]
+                    for rank in (0, 1)
+                })
+
+
 def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, frontier=None, carry_frontier=None, hc_frontier=None, hc_causal_frontier=None, hc_certificate=None, block15_frontier=None, qsa15_out_frontier=None, qsa15_out_certificate=None, block17_frontier=None, block16_frontier=None, gdn16_frontier=None, gdn16_certificate=None, block19_frontier=None, *, qsa19_certificate=None, qsa19_baseline=None, block22_frontier=None, carry20_21_frontier=None, capture_frontier=None, gdn21_certificate=None, gdn21_baseline=None, gdn22_frontier=None, gdn22_certificate=None, gdn22_baseline=None, gdn22_out_certificate=None, gdn22_out_baseline=None, block23_24_frontier=None, gdn24_frontier=None, gdn24_certificate=None, gdn24_baseline=None, tail_carry_frontier=None, qsa31_frontier=None, qsa31_certificate=None, qsa31_baseline=None, head_certificate=None, head_baseline=None, score_window_baseline=None, early_gdn_baseline=None, gdn_state_baseline=None, hc0_window_baseline=None, hc0_operand_baseline=None, hc0_causal_certificate=None, hc0_causal_baseline=None, early_carry_ple_baseline=None, ple_causal_certificate=None, ple_causal_baseline=None):
     if (run / "exit-status.txt").read_text().strip() != "0":
         raise ValueError("Experiment did not close cleanly")
