@@ -5716,3 +5716,12 @@ localization requires a comparison before the reduction. Both runs
 restored streaming and released the lease.
 
 [Paired Block 18 output trace](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn18-output.json)
+
+The pre-reduction trace reproduced the prior output-stage evidence.
+Both rank-local input rows agree across the paired runs. Rank 0's
+local output agrees and rank 1's differs before the tensor-parallel
+reduction. The rank 1 projection is therefore a direct candidate for
+an independent checkpoint-backed replay on the focal row. Both arms
+restored streaming and released the lease.
+
+[Paired rank-local Block 18 projection receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn18-local.json)
