@@ -633,3 +633,17 @@ from that run. Commit `88fc52c7` keeps the live attention-input and
 projection requirements and leaves the frozen Block 30 carry as the
 upstream control. The corrected capture uses a fresh guarded lease after
 restoration.
+
+The corrected Block 31 capture reproduced the frozen controls. The selected
+indices agree while main query differs on both ranks. Identical projection
+inputs yield one rank-0 grouped-only Q discrepancy at 3666 and one rank-1
+solo-only Q discrepancy at 1627. The rank-0 attention result and output
+operand differ, while rank 1 has an identical output operand and two local
+output differences (solo-only 268, grouped-only 1119). The rank-0 output
+references for its two operands differ by 755 words, while stock differs
+by 754 and the grouped arm differs from its own exact reference at 1302.
+The next causal replay reproduces frozen stock solo at the two Q
+coordinates and re-certifies the resulting output inputs while retaining
+the exact-rounding reference separately. This is a diagnosis, with no
+change to canonical acceptance. Streaming restoration and lease release
+passed.

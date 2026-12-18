@@ -402,6 +402,8 @@ def first_decode_trace(batch, graph_mode, history_directory, evidence_directory,
                                     additional += TAIL_CARRY_DECODE_SITES
                                     if (root / "first-decode-qsa31-operands").is_file():
                                         additional += BLOCK31_DECODE_SITES
+                                        if (root / "first-decode-qsa31-qkv-solo-causal").is_file():
+                                            additional += ("qsa31.qkv_stock_solo",)
         if (root / "first-decode-carry20-21-enabled").is_file():
             additional += BLOCK20_21_CARRY_SITES
             if (root / "first-decode-gdn20-21-operands").is_file():
@@ -740,6 +742,7 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15, block22_ou
         21: ("gdn21.qkvz_canonical", "gdn21-qkvz", 6144),
         22: ("gdn22.qkvz_stock_solo", "gdn22-qkvz", 6144),
         24: ("gdn24.qkvz_canonical", "gdn24-qkvz", 6144),
+        31: ("qsa31.qkv_stock_solo", "qsa31", 4608),
         (22, "out"): ("gdn22.out_canonical", "gdn22-out", 2048),
     }[(22, "out") if block22_output else layer]
     if _first_decode is None or site not in _first_decode[7]:
@@ -782,6 +785,8 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15, block22_ou
         }
     elif layer == 24:
         expected_stock = {"solo": [], "grouped": [5456] if rank == 0 else []}
+    elif layer == 31:
+        expected_stock = {"solo": [] if rank == 0 else [1627], "grouped": [3666] if rank == 0 else []}
     elif block22_output:
         expected_stock = {"solo": [], "grouped": [[1263, 1758], [466]][rank]}
     else:
@@ -796,20 +801,20 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15, block22_ou
     shared = sorted(set(plan["solo"]) & set(plan["grouped"]))
     selected = sorted(set(plan[placement]) - set(shared))
     effective = stock
-    if layer == 22 and not block22_output:
+    if layer == 31 or (layer == 22 and not block22_output):
         raw = (root / f"{projection}-stock-solo-rank-{rank}.bf16").read_bytes()
         if len(raw) != width * 2 or hashlib.sha256(raw).hexdigest() != cell["stock_output_sha256"]["solo"]:
-            raise DiagnosticError("Block 22 stock solo payload failed authentication")
+            raise DiagnosticError("Stock solo payload failed authentication")
         frozen_solo = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).to(stock.device)
         changed, = torch.nonzero(stock[index].view(torch.int16) != frozen_solo.view(torch.int16), as_tuple=True)
         selected = sorted(set(plan["solo"]) ^ set(plan["grouped"])) if placement == "grouped" else []
-        if changed.tolist() != selected or cell["stock_different_words"] != (3 if rank == 0 else 1):
-            raise DiagnosticError("Block 22 stock solo discrepancy changed")
+        if changed.tolist() != selected or cell["stock_different_words"] != len(set(plan["solo"]) ^ set(plan["grouped"])):
+            raise DiagnosticError("Stock solo discrepancy changed")
         if selected:
             effective = stock.clone()
             effective[index, selected] = frozen_solo[selected]
         if digest(effective[index]) != cell["stock_output_sha256"]["solo"]:
-            raise DiagnosticError("Block 22 output did not reproduce stock solo")
+            raise DiagnosticError("Projection did not reproduce stock solo")
     elif cell["stock_different_words"]:
         raw = (root / f"{projection}-rank-{rank}.bf16").read_bytes()
         if len(raw) != width * 2 or hashlib.sha256(raw).hexdigest() != cell["reference_sha256"]:
@@ -834,7 +839,7 @@ def intervene_first_decode_output(inputs, weight, stock, *, layer=15, block22_ou
     if layer in (16, 19, 21):
         receipt["retained"] = shared
     write_private(root / f"{projection}-causal-{placement}-rank-{rank}.json", receipt)
-    if layer in (19, 21, 22, 24):
+    if layer in (19, 21, 22, 24, 31):
         observe_first_decode(site, effective)
     return effective
 

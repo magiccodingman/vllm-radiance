@@ -25,8 +25,8 @@ def exact_projection(inputs, weight):
 
 
 def certify(run, trace, checkpoint, *, output=False, payload_dir=None, layer=15, stock_solo_dir=None):
-    if stock_solo_dir is not None and (layer != 22 or output):
-        raise ValueError("Stock solo payload export is scoped to the Block 22 QKVZ probe")
+    if stock_solo_dir is not None and (layer not in (22, 31) or output):
+        raise ValueError("Stock solo payload export is scoped to the Block 22 and 31 input projection probes")
     if trace["run"] != run.name or not trace["stock_bracket_exact"]:
         raise ValueError("QSA capture does not match the frozen live trace")
     root = run / "observer/forced-mode"
