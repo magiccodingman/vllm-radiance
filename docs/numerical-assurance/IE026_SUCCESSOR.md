@@ -5736,3 +5736,12 @@ identical to that arm's previous trace, so the wire divergence persists.
 Both runs restored streaming and released the lease.
 
 [Certified Block 18 output replay receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-gdn18-out-causal.json)
+
+The Block 19 full-attention trace first differs at the attention result
+on both ranks. The wire, verifier raw-score digests, decoder census,
+and native replay receipts match the preceding certified combined run.
+The queued verifier could not reread the older passive Block 2 control
+directory, so verification used the retained combined run as its
+control. Both arms restored streaming and released the lease.
+
+[Paired Block 19 boundary receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-block19-paired.json)
