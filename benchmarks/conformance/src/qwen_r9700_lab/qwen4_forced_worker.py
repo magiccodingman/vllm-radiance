@@ -359,6 +359,12 @@ COMBINED_FRONTIER_SITES = (
 MOE5_FRONTIER_SITES = tuple(
     f"mlp5.{name}" for name in ("routed_input", "router_logits", "routed_output", "shared_output")
 )
+SUCCESSOR_STATE_TRACE_SITES = (
+    "layer19.input", "layer19.attention_input", "qsa19.raw-qkv", "qsa19.projection-input",
+    "qsa19.out_local", "qsa19.out_reduced", "layer19.mlp_result",
+    "layer25.input", "layer25.attention_input", "gdn25.qkv", "gdn25.conv", "gdn25.recurrent",
+    "gdn25.normalized", "gdn25.out_local", "gdn25.out_reduced",
+)
 SUCCESSOR_OUTPUT_TRACE_SITES = (
     "gdn17.projection_input", "layer6.input", "layer6.attention_input",
     "layer6.attention_result", "layer6.mlp_input", "layer6.mlp_result",
@@ -469,6 +475,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += ("gdn6.qkvz_raw",)
         if (root / "qsa23-gdn6-causal-baseline.json").is_file():
             sites += ("qsa23.effective_qkv_causal", "qsa23.effective_out_causal")
+        if (root / "first-decode-panel-successor-state.json").is_file():
+            sites += SUCCESSOR_STATE_TRACE_SITES
         if (root / "gdn17-out-pos51-baseline.json").is_file():
             sites += ("gdn17.out_pos51_effective",)
     frames = {}
@@ -497,6 +505,10 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
     family_state = state_scope is not None and (root / "first-decode-panel-gdn14-state").is_file()
     if family_state:
         state_entries[14] = None
+    capture_gdn6_entry = (state_scope is not None and state_scope[2] == 49
+                          and (root / "first-decode-panel-successor-state.json").is_file())
+    if capture_gdn6_entry:
+        state_entries[6] = None
     _decode_panel = (width, indices, sites, frames, state_scope, state_entries)
     try:
         yield
@@ -525,6 +537,13 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
                 raise DiagnosticError(f"Score-window GDN observer missed {GDN_FAMILY_STATE_SITE}")
             write_private(root / f"first-decode-panel-gdn14-state-position-{state_scope[2]}-rank-{rank}.json", dict(
                 rank=rank, position=state_scope[2], history_sha256=history.sha256, state=layer14,
+            ))
+        if capture_gdn6_entry:
+            layer6 = state_entries.pop(6)
+            if layer6 is None:
+                raise DiagnosticError("Focal Block 6 state read was not observed")
+            write_private(root / f"first-decode-panel-gdn6-state-position-49-rank-{rank}.json", dict(
+                rank=rank, position=49, history_sha256=history.sha256, state=layer6,
             ))
         if state_entries.keys() != {0, 2}:
             raise DiagnosticError("Score-window state capture did not cover both selected GDN layers")
@@ -1279,7 +1298,7 @@ def observe_panel_gdn_state(layer, metadata, convolution, recurrent):
     if _decode_panel is None or _decode_panel[4] is None:
         return
     entries = _decode_panel[5]
-    selected = (0, 2, 14) if 14 in entries else (0, 2)
+    selected = (0, 2, *(index for index in (6, 14) if index in entries))
     layer_index = next((index for index in selected
                         if layer.prefix.endswith(f".layers.{index}.linear_attn")), None)
     if layer_index is None:

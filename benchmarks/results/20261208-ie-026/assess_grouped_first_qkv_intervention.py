@@ -10,7 +10,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
     BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE, BLOCK23_24_DECODE_SITES, BLOCK24_RAW_SITE, TAIL_CARRY_DECODE_SITES, BLOCK31_DECODE_SITES, EARLY_GDN_PANEL_SITES, ATTN_HC0_PANEL_SITES, HC0_OPERAND_POSITIONS, EARLY_CARRY_PLE_PANEL_SITES,
     QSA7_PANEL_SITES, QSA7_LOCAL_PANEL_SITES, GDN_FAMILY_PANEL_SITES, LAYER2_CARRY_PANEL_SITES,
-    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES, MOE5_FRONTIER_SITES, SHARED5_INTERNAL_SITES, GDN20_FRONTIER_SITES, SUCCESSOR_OUTPUT_TRACE_SITES,
+    POST_PACKED_FRONTIER_SITES, RESIDUAL_FRONTIER_SITES, COMBINED_FRONTIER_SITES, MOE5_FRONTIER_SITES, SHARED5_INTERNAL_SITES, GDN20_FRONTIER_SITES, SUCCESSOR_OUTPUT_TRACE_SITES, SUCCESSOR_STATE_TRACE_SITES,
 )
 
 
@@ -821,6 +821,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += ("gdn6.qkvz_raw",)
                         if qsa23_gdn6_causal.is_file():
                             expected_sites += ("qsa23.effective_qkv_causal", "qsa23.effective_out_causal")
+                        if (root / "first-decode-panel-successor-state.json").is_file():
+                            expected_sites += SUCCESSOR_STATE_TRACE_SITES
                         if gdn17_out_baseline.is_file():
                             expected_sites += ("gdn17.out_pos51_effective",)
                     for rank in (0, 1):
@@ -1325,6 +1327,31 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                         or sites[effective_site]["sha256"] != reference):
                     raise ValueError("Block 23 replay escaped its authenticated output")
                 qsa23_receipts[f"{marker}:{arm}"] = receipt
+    successor_state = root / "first-decode-panel-successor-state.json"
+    gdn6_entry_state = {}
+    if successor_state.is_file():
+        if focal_hashes != read(successor_state) or len(qsa23_receipts) != 4:
+            raise ValueError("Successor state probe changed the prior replay")
+        for rank in (0, 1):
+            arms = {}
+            for arm, prefix in (("solo", "solo-"), ("grouped", "")):
+                receipt = read(root / f"{prefix}first-decode-panel-gdn6-state-position-49-rank-{rank}.json")
+                state = receipt["state"]
+                geometry = state_entries[49]["states"][arm][rank]["2"]
+                if ((receipt["position"], receipt["rank"], receipt["history_sha256"])
+                        != (49, rank, mixed["history_sha256"])
+                        or any(state[field] != geometry[field] for field in ("accepted", "history_window"))):
+                    raise ValueError("Block 6 state probe changed its focal ownership or geometry")
+                arms[arm] = state
+            gdn6_entry_state[rank] = dict(arms=arms, comparisons={
+                name: arms["solo"][name] == arms["grouped"][name] for name in ("convolution", "recurrent")
+            })
+        for pos in (50, 51, 52):
+            window[pos]["different_successor_state_boundaries"] = {
+                rank: [site for site in SUCCESSOR_STATE_TRACE_SITES
+                       if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
+                for rank in ("0", "1")
+            }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 qsa7_causal_receipts=qsa7_causal_receipts, packed_causal_receipts=packed_causal_receipts,
@@ -1333,7 +1360,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                 shared5_causal_receipts=shared5_causal_receipts,
                 gdn17_out_receipts=gdn17_out_receipts,
                 qsa23_gdn6_frozen=qsa23_gdn6.is_file() and not qsa23_gdn6_causal.is_file(),
-                qsa23_receipts=qsa23_receipts,
+                qsa23_receipts=qsa23_receipts, gdn6_entry_state=gdn6_entry_state,
                 ple_operand_fingerprints=ple_operand_fingerprints,
                 hc0_causal_receipts=hc0_causal_receipts,
                 hc0_operand_fingerprints=operand_fingerprints,
