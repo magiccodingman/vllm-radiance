@@ -4485,6 +4485,13 @@ elif sys.argv[3:] == ["--trace-next-wire-mlp37"]:
             observe_next_wire_block2("shared", shared_output if shared_output is not None else fused_output[:, :0])
 
 """ + anchor)
+elif sys.argv[3:] == ["--stock-independent-prefill-v2"]:
+    edit("gate/check_qwen4_packaged_answer_holdouts.py", "TASKS = {", """TASKS = {
+    "python-arithmetic-v2": ("Evaluate Python code. x = 7; y = 4; print(x * y + 6)", "34"),
+""".rstrip())
+    edit("gate/run_resident_panels.py",
+         '"--holdout-tasks", "csharp-checked", "python-arithmetic"',
+         '"--holdout-tasks", "csharp-checked", "python-arithmetic-v2"')
 elif sys.argv[3:] == ["--trace-next-wire-vocabulary"]:
     path = "gate/radiance_grouped_observer.py"
     scope = '    if marker.is_file() and _SUCCESSOR_PACKET is not None and ('
