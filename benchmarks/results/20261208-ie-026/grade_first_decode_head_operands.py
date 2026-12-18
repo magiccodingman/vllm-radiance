@@ -82,7 +82,8 @@ def capture_grouped(run, baseline_run, current, baseline, checkpoint, out, *, ta
     final_prefill = int(position) == focal_position - 1
     successor = int(position) == focal_position + 1
     second_successor = int(position) == focal_position + 2
-    panel_capture = final_prefill or successor or second_successor
+    third_successor = target_position == focal_position + 3
+    panel_capture = final_prefill or successor or second_successor or third_successor
     if int(position) != focal_position and not panel_capture:
         raise ValueError("Vocabulary capture is scoped to the focal score and adjacent held-out positions")
     if successor and (len(current["gdn38_receipts"]) != 4
@@ -102,12 +103,12 @@ def certify_captured_panel_head(run, baseline_run, focal_logit_sha256, checkpoin
                                 focal_position, target_position):
     """Authenticate the selected score row and independently certify every vocabulary word."""
     position = str(target_position)
-    final_prefill = target_position == focal_position - 1
-    successor = target_position == focal_position + 1
-    second_successor = target_position == focal_position + 2
-    panel_capture = final_prefill or successor or second_successor
-    if target_position != focal_position and not panel_capture:
+    offset = target_position - focal_position
+    if offset not in (-1, 0, 1, 2, 3):
         raise ValueError("Unsupported vocabulary score position")
+    final_prefill = offset == -1
+    panel_capture = offset != 0
+    index_in_wave = max(0, offset)
     name = "lm_head.weight"
     index = read(checkpoint / "model.safetensors.index.json")
     config = read(checkpoint / "config.json")
@@ -128,7 +129,7 @@ def certify_captured_panel_head(run, baseline_run, focal_logit_sha256, checkpoin
                 receipt = read(root / receipt_name)
                 if (receipt != read(previous / receipt_name)
                         or (receipt["rank"], receipt["native_rows"], receipt["index"], str(receipt["position"]))
-                        != (rank, rows, 2 if second_successor else int(successor), position)):
+                        != (rank, rows, index_in_wave, position)):
                     raise ValueError("Vocabulary capture changed the frozen rank and physical row")
                 blob = private_bytes(root / f"{prefix}first-decode-operands-rank-{rank}.pt", 512 * 1024)
                 frame = torch.load(BytesIO(blob), weights_only=True, map_location="cpu")

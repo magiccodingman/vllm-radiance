@@ -845,7 +845,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
         prefill_head = position == len(history.prefix) - 1 and (root / "first-decode-panel-prefill-head").is_file()
         successor_head = position == len(history.prefix) + 1 and (root / "first-decode-panel-successor-head").is_file()
         second_head = position == len(history.prefix) + 2 and (root / "first-decode-panel-head51").is_file()
-        if phase == "head" and (prefill_head or successor_head or second_head):
+        third_head = position == len(history.prefix) + 3 and (root / "first-decode-panel-head52").is_file()
+        if phase == "head" and (prefill_head or successor_head or second_head or third_head):
             import os
 
             hidden = frames["head.input"][ordinal:ordinal + 1].cpu().contiguous()
@@ -1276,6 +1277,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
         "shared1-pos61-r1": ("shared1-gate-up-pos61-rank1", 1, 61),
         "shared3-pos53-r0": ("shared3-gate-up-pos53-rank0", 0, 53),
         "shared3-pos53-r1": ("shared3-gate-up-pos53-rank1", 1, 53),
+        "shared39-pos52-r1": ("shared39-gate-up-pos52-rank1", 1, 52),
         "gdn28-out": ("gdn28-out-causal", 1, 50),
         "gdn28-successor": ("gdn28-successor-packed-causal", 1, 51),
         "gdn30-packed": ("gdn30-packed-causal", 0, 50),
@@ -1322,6 +1324,7 @@ def intervene_panel_gdn2_producer(inputs, weight, output, *, layer=2):
                     "shared1-pos58-r0": 512, "shared1-pos58-r1": 512,
                     "shared1-pos61-r0": 512, "shared1-pos61-r1": 512,
                     "shared3-pos53-r0": 512, "shared3-pos53-r1": 512,
+                    "shared39-pos52-r1": 512,
                     "qsa3-packed54-r0": 4608,
                     "qsa3-packed54-r1": 4608,
                     "qsa3-packed57-r0": 4608,
@@ -1399,6 +1402,8 @@ def capture_panel_shared5_projection(inputs, weight, output, *, layer=5, kind="g
         position = default_position
     elif (layer, position) == (21, 52):
         marker = "first-decode-panel-block21-position52-outputs"
+    elif (layer, position) == (39, 52):
+        marker = "first-decode-panel-shared39-position52"
     elif (layer, position) == (1, 61):
         marker = "first-decode-panel-shared13-later"
     else:
@@ -1590,8 +1595,13 @@ def capture_panel_gdn_projection(layer, inputs, weight, packed):
         layers += (37,)
     if (root / "first-decode-panel-block36-successor.json").is_file():
         layers += (36,)
+    later = {4: (53, 57, 61), 5: (53,)}
+    if (root / "first-decode-panel-gdn45-later").is_file():
+        layers += tuple(later)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
-    waves = (49, 53, 57, 61) if name == 2 and (root / "first-decode-panel-gdn2-later").is_file() else (49,)
+    waves = later.get(name, (49,))
+    if name == 2 and (root / "first-decode-panel-gdn2-later").is_file():
+        waves = (49, 53, 57, 61)
     if scope is None or scope[2] not in waves or name is None:
         return
     wave = scope[2]
@@ -1708,8 +1718,13 @@ def capture_panel_convolution(run, native, layer, inputs, state, weight, bias, a
         layers += (32,)
     if (root / "first-decode-panel-gdn36-recurrence.json").is_file():
         layers += (36,)
+    later = {4: (53, 57, 61), 5: (53,)}
+    if (root / "first-decode-panel-gdn45-later").is_file():
+        layers += tuple(later)
     name = next((i for i in layers if layer.prefix.endswith(f".layers.{i}.linear_attn")), None)
-    waves = (53, 57, 61) if name == 1 else (49,)
+    waves = (53, 57, 61) if name == 1 else later.get(name, (49,))
+    if name == 2 and (root / "first-decode-panel-gdn45-later").is_file():
+        waves = (49, 61)
     if scope is None or scope[2] not in waves or name is None:
         return run(native, layer, inputs, state, weight, bias, activation, **kwargs)
 

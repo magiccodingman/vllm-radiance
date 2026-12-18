@@ -109,7 +109,24 @@
   "combined_attempt": {
     "result": "rejected",
     "reason": "Block 32 history replay lost its authenticated operands or state",
-    "restored_stream": true
+    "restored_stream": true,
+    "reproducer": "ie026-a12-tail-qsa3-gdn36-auth-fields.ZemVWaGI",
+    "reproducer_exit_status": 1,
+    "authentication_failure": {
+      "block": 32,
+      "arm": "grouped",
+      "rank": 1,
+      "fields": [
+        "initial_state"
+      ]
+    }
   },
-  "forced_history_cpu_tests": 31
+  "forced_history_cpu_tests": 31,
+  "position52_block39_boundary": {
+    "attention_path_exact_both_ranks": true,
+    "shared_expert_input_exact_both_ranks": true,
+    "shared_gate_up_exact_rank_0": true,
+    "shared_gate_up_exact_rank_1": false,
+    "routed_expert_output_exact_both_ranks": true
+  }
 }

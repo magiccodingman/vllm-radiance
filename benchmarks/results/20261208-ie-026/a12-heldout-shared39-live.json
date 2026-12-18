@@ -1,0 +1,111 @@
+{
+  "run": "ie026-a12-tail-shared39-causal.07JDbuwj",
+  "predecessor": "ie026-a12-head51-causal.WNkzMbA4",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "stock_bracket_exact": true,
+  "peer_full_logit_rows_exact": 16,
+  "position52_full_logits_exact": false,
+  "position52_decoder_differences": {
+    "0": [],
+    "1": []
+  },
+  "position52_focal_logit_sha256": {
+    "solo": "7a2beefd9726319b2bb4d3fd77d5b5be4d8a28e1891b828cc58b5caef5d24123",
+    "grouped": "c54fb5cfdd1b846a7fa80a6251463243224b7ccb179b399fc68e833a649b0a83"
+  },
+  "different_logit_positions": [
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63
+  ],
+  "first_mismatched_block_exits": {
+    "52": {
+      "0": null,
+      "1": null
+    },
+    "53": {
+      "0": 5,
+      "1": 5
+    },
+    "54": {
+      "0": 3,
+      "1": 3
+    },
+    "55": {
+      "0": 4,
+      "1": 4
+    },
+    "56": {
+      "0": 4,
+      "1": 4
+    },
+    "57": {
+      "0": 3,
+      "1": 3
+    },
+    "58": {
+      "0": 3,
+      "1": 3
+    },
+    "59": {
+      "0": 4,
+      "1": 4
+    },
+    "60": {
+      "0": 3,
+      "1": 3
+    },
+    "61": {
+      "0": 4,
+      "1": 4
+    },
+    "62": {
+      "0": 4,
+      "1": 4
+    },
+    "63": {
+      "0": 2,
+      "1": 2
+    }
+  },
+  "shared39_gate_up_receipts": {
+    "solo": {
+      "coordinates": [],
+      "effective_sha256": "bde0da0c9019270ea719ce53276c8046fc15bd6d65cc021c890bc041a208f921",
+      "index": 3,
+      "position": 52,
+      "rank": 1,
+      "rows": 4,
+      "unchanged_rows": true
+    },
+    "grouped": {
+      "coordinates": [
+        347
+      ],
+      "effective_sha256": "bde0da0c9019270ea719ce53276c8046fc15bd6d65cc021c890bc041a208f921",
+      "index": 3,
+      "position": 52,
+      "rank": 1,
+      "rows": 8,
+      "unchanged_rows": true
+    }
+  },
+  "head_boundary": {
+    "input_exact_both_ranks": true,
+    "local_projection_exact_both_ranks": false
+  }
+}

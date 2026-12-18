@@ -1,0 +1,67 @@
+{
+  "run": "ie026-a12-tail-shared39-probes.URaVffJh",
+  "stock_bracket_exact": true,
+  "peer_full_logit_rows_exact": 16,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "shared39": {
+    "gate-up": {
+      "0": {
+        "input_exact": true,
+        "stock_different_words": 0,
+        "reference_different_words": 0,
+        "weight_sha256": "16adc1201c6fbb3d92afa386a282fc5fded25282cf7954a5525d78e8701a5537",
+        "stock_vs_reference_indices": {
+          "solo": [],
+          "grouped": []
+        }
+      },
+      "1": {
+        "input_exact": true,
+        "stock_different_words": 1,
+        "reference_different_words": 0,
+        "weight_sha256": "c0fe409b5f1f4c65d7de7e8a44520beed34b844a425c2b6e00136bf17799cdea",
+        "stock_vs_reference_indices": {
+          "solo": [],
+          "grouped": [
+            347
+          ]
+        },
+        "payload": {
+          "reference_sha256": "bde0da0c9019270ea719ce53276c8046fc15bd6d65cc021c890bc041a208f921",
+          "input_sha256": "dc9441249b8ad8f82ab96adae2b3c5be4debaa5bcfe17b01865598caad0270d1",
+          "stock_sha256": {
+            "solo": "bde0da0c9019270ea719ce53276c8046fc15bd6d65cc021c890bc041a208f921",
+            "grouped": "77e084aaf004a334fc8c30b528e391d880bc3c20338ab6741f0c709e08f82218"
+          }
+        }
+      }
+    },
+    "down": {
+      "0": {
+        "input_exact": true,
+        "stock_different_words": 0,
+        "reference_different_words": 0,
+        "weight_sha256": "7e0356b1a0bd7859f7e7970fec277e4c6423146fab10f4fc9ae1a3d81216930b",
+        "stock_vs_reference_indices": {
+          "solo": [],
+          "grouped": []
+        }
+      },
+      "1": {
+        "input_exact": false,
+        "stock_different_words": 140,
+        "reference_different_words": 140,
+        "weight_sha256": "9fbf4e132d6182c70517c9aec6c1e472ea988d82e4b94da1d48c916e45f4db15",
+        "stock_vs_reference_indices": {
+          "solo": [],
+          "grouped": []
+        }
+      }
+    }
+  }
+}
