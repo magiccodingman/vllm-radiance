@@ -314,6 +314,13 @@ EARLY_CARRY_PLE_PANEL_SITES = (
     "layer1.attention_result", "layer1.mlp_input", "layer1.mlp_result",
     *(f"carry.{layer:02d}.{field}" for layer in range(1, 9) for field in ("residual", "injection")),
 )
+QSA7_PANEL_SITES = (
+    "layer7.input", "successor.layer7.carried_block", "successor.layer7.carried_injection",
+    "layer7.attention_input",
+    *(f"qsa7.{stage}" for stage in ("input", "raw-qkv", "effective-qkv",
+                                    "attention-result", "projection-input", "projection-output")),
+    "layer7.attention_result", "layer7.mlp_input", "layer7.mlp_result",
+)
 EARLY_GDN_PANEL_SITES = (
     "successor.layer0.attention_input", "gdn0.qkvz_raw", "gdn0.ba_raw",
     *(f"gdn0.{stage}" for stage in ("qkv", "a", "b", "conv", "recurrent", "z", "normalized",
@@ -381,6 +388,8 @@ def decode_panel_trace(batch, graph_mode, history_directory, root, phase):
             sites += ATTN_HC0_PANEL_SITES
         if (root / "first-decode-panel-early-carry-ple").is_file():
             sites += EARLY_CARRY_PLE_PANEL_SITES
+        if (root / "first-decode-panel-qsa7").is_file():
+            sites += QSA7_PANEL_SITES
     frames = {}
     state_entries = {}
     state_scope = None

@@ -9,6 +9,7 @@ from qwen_r9700_lab.qwen4_forced_worker import (
     BLOCK3_DECODE_SITES, BLOCK4_DECODE_SITES, BLOCK10_DECODE_SITES, BLOCK10_HC_SITES,
     CARRY_DECODE_SITES, HC10_DECODE_SITES, BLOCK15_DECODE_SITES, LATE_CARRY_DECODE_SITES, QSA15_OUT_DECODE_SITES,
     BLOCK16_DECODE_SITES, BLOCK17_DECODE_SITES, BLOCK17_CARRY_SITES, BLOCK19_DECODE_SITES, BLOCK20_21_CARRY_SITES, BLOCK20_21_RAW_SITES, BLOCK22_DECODE_SITES, BLOCK22_RAW_SITE, BLOCK23_24_DECODE_SITES, BLOCK24_RAW_SITE, TAIL_CARRY_DECODE_SITES, BLOCK31_DECODE_SITES, EARLY_GDN_PANEL_SITES, ATTN_HC0_PANEL_SITES, HC0_OPERAND_POSITIONS, EARLY_CARRY_PLE_PANEL_SITES,
+    QSA7_PANEL_SITES,
 )
 
 
@@ -151,6 +152,7 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
         raise ValueError("Block 0 causal replay requires its verified native operand panel")
 
     ple_operands = (root / "first-decode-panel-ple-operands").is_file()
+    qsa7_panel = (root / "first-decode-panel-qsa7").is_file()
     early_carry_ple = (root / "first-decode-panel-early-carry-ple").is_file()
     if early_carry_ple != (early_carry_ple_baseline is not None) or (early_carry_ple and not applying_hc0):
         raise ValueError("Early carry and PLE trace requires the verified Block 0 correction")
@@ -747,6 +749,8 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             expected_sites += ATTN_HC0_PANEL_SITES
                         if early_carry_ple:
                             expected_sites += EARLY_CARRY_PLE_PANEL_SITES
+                        if qsa7_panel:
+                            expected_sites += QSA7_PANEL_SITES
                     for rank in (0, 1):
                         meta = read(root / f"{prefix}first-decode-panel-{phase}-position-{focal_position}-rank-{rank}.json")
                         if (meta["history_sha256"] != arm["history_sha256"] or meta["rank"] != rank
@@ -910,6 +914,17 @@ def assess(run, mixed, decoder, block3, certificate, previous=None, gdn4=None, f
                             or report["effective_sha256"] != cell["stock_sha256"]["solo"]):
                         raise ValueError("PLE causal receipt changed the certified row or stock-solo value")
                     ple_causal_receipts[pos][arm][rank] = report
+    if qsa7_panel:
+        if not applying_ple or focal_hashes != ple_causal_baseline["focal_logit_sha256"]:
+            raise ValueError("QSA7 observation changed frozen PLE causal logits")
+        for pos in score_positions:
+            if pos < position:
+                continue
+            window[pos]["different_qsa7_boundaries"] = {
+                rank: [site for site in QSA7_PANEL_SITES
+                       if panel["solo"][pos][rank][site] != panel["grouped"][pos][rank][site]]
+                for rank in ("0", "1")
+            }
     return dict(run=run.name, position=position, restored_stream=stream, receipts=receipts,
                 ple_causal_receipts=ple_causal_receipts,
                 ple_operand_fingerprints=ple_operand_fingerprints,
