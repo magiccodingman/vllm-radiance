@@ -1,0 +1,40 @@
+{
+  "direct": {
+    "panel_seconds": {
+      "depth": 67.29734007098887,
+      "application": 461.64275277301203,
+      "EF": 128.56451721800113,
+      "Razor": 15.092719082997064
+    },
+    "summed_client_seconds": 672.5973291449991,
+    "generated_tokens": 50704,
+    "tokens_per_client_second": 75.3853722024953,
+    "failed_cutoff_count": 3,
+    "failed_cutoff_seconds": 323.8183902669989,
+    "failed_cutoff_time_percent": 48.144465675865014,
+    "failed_cutoff_tokens": 24576,
+    "passed": 37,
+    "seconds_per_pass_including_failures": 18.178306193108085
+  },
+  "draft": {
+    "panel_seconds": {
+      "depth": 43.25536424398888,
+      "application": 282.02373339900805,
+      "EF": 83.95561004399497,
+      "Razor": 9.008486878999975
+    },
+    "summed_client_seconds": 418.24319456599187,
+    "generated_tokens": 50704,
+    "tokens_per_client_second": 121.23090263934886,
+    "failed_cutoff_count": 3,
+    "failed_cutoff_seconds": 211.86728570199193,
+    "failed_cutoff_time_percent": 50.65648131390283,
+    "failed_cutoff_tokens": 24576,
+    "passed": 37,
+    "seconds_per_pass_including_failures": 11.303870123405186
+  },
+  "tasks": 42,
+  "time_saved_percent": 37.81670303424195,
+  "observed_speedup": 1.608148890128263,
+  "scope": "Summed client times over separate starts. Includes reasoning, failures and prefill. Excludes grading and startup."
+}

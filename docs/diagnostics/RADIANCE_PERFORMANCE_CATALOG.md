@@ -3157,3 +3157,15 @@ at 9aac95ef5bfc3599e608da70be8bb73e13127d79 reduced generated tokens
 Grades fell from 19/22 to 14/22. This changes the model request and
 does not accelerate individual kernels. Preserve high reasoning and
 separate transport success from task correctness.
+
+### R-P90 · IE027 owner benchmark client time
+
+[R121](../numerical-assurance/IE027_SERVING.md#r121--time-to-complete-the-owner-workload)
+uses R61 image 5f00c2afaadc on dual R9700, two-slot four-core configuration,
+serial requests. Application receipts c7987ccd48f1494659ba7285c7efffda461403db,
+combined grades 82871cfa1f7f71a63b3bd8e2fcdfaccbe6187b53. FP8 DFlash2 width
+three reduced summed client time 37.82% against experimental target-only.
+Same final text and grades across 42 tasks. Three failed cutoffs accounted
+for 211.87 of 418.24 speculative seconds. See R121 for reproduction.
+Keep the fast-start limitation and failed tasks in subsequent comparisons.
+No stock, kernel-only or sustained-rate claim.

@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R120
+## Current decision at R121
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3947,3 +3947,34 @@ did not. Do not discard, restart or grade a run from this signal.
 Only a matched workload can establish the actual throughput.
 Run python3 -B "$d/test_startup_report.py" offline for the warning
 boundary, wrong profile, repeated stages and bad counts.
+
+### R121 · Time to complete the owner workload
+
+[Timing summary](../../benchmarks/results/20261218-ie027/draw/owner-timing.json)
+joins the R113 grades to client request durations, including prefill,
+transport, reasoning and failed responses. These sums exclude container
+startup, inter-request gaps and grading. They combine separate launches.
+No regeneration, new grading or workload changes.
+
+| 42 tasks | Target | DFlash2 |
+|---|---:|---:|
+| Passed | 37 | 37 |
+| Generated tokens | 50704 | 50704 |
+| Summed client seconds | 672.60 | 418.24 |
+| Output tokens per client second | 75.39 | 121.23 |
+| Seconds consumed by three failed cutoffs | 323.82 | 211.87 |
+| Total client time divided by passes, seconds | 18.18 | 11.30 |
+
+Application indices 3 and 14 and EF index 1 consumed 24576 tokens in
+each mode. Together they account for 50.66% of speculative client time.
+R113 found different compiler errors after limiting reasoning for the
+application pair. Do not assume these seconds are safely recoverable.
+R102 places the four draft panels in the faster startup group. This
+1.61× observation cannot establish repeatable throughput across starts
+or substitute for R66 weighted decode. No production default change.
+
+From the draw directory run python3 -B owner_quality.py and compare
+with owner-quality.json, then python3 -B owner_timing.py. Recreate
+application-seconds.json privately from R81 application-results.jsonl
+by retaining only the raw file SHA-256 and the ordered seconds field
+per arm. The reader verifies receipt identity and the panel time sums.
