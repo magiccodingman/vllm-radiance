@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R107
+## Current decision at R108
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3536,3 +3536,38 @@ chat. Do not reinterpret the raw prompt or truncate its response.
 Observed smoke decode 2.221 s, zero preemptions. Candidate stopped,
 original d08e2271326f restored with smoke, stream DONE and health 200.
 Lease free, production remained stopped. Session exit zero.
+
+### R108 · Historical parity versus instruction compliance
+
+[Diagnostic](../../benchmarks/results/20261218-ie027/draw/answer_control.py)
+and [per-trial receipts](../../benchmarks/results/20261218-ie027/draw/answer-control.json).
+Use PYTHONPATH=benchmarks/bin and run answer_control.py raw FILE for
+the R63 gate/archive-target-only.jsonl, direct/witness.jsonl and
+draft/witness.jsonl. The maintained loader validates all four cases.
+Evaluate the three literal prompts only. The original token-only input
+has no assigned answer criterion. For chat run answer_control.py chat
+in the R106 guarded session in place of the retrieval client. Session
+ie027-answercontrol-6VHxOHyh ran R61 on ai-deploy with no schema,
+no thinking, the same literal strings, temperature zero, seed 20260823,
+96 output tokens and fresh cache salts. No changes to the raw comparator.
+
+| Source | Simple output matches | Normal stops |
+| --- | ---: | ---: |
+| December raw | 0/9 | 3/9 |
+| R63 direct raw | 0/9 | 3/9 |
+| R63 DFlash2 raw | 0/9 | 3/9 |
+| R108 DFlash2 chat | 3/9 | 9/9 |
+
+The C# check recognizes a simple sealed positional record declaration,
+not arbitrary valid C#. The archive repeats fenced declarations and
+the R63 response describes the type in prose. Both raw JSON responses
+are prose. Both raw arithmetic answers include multiple choices.
+Chat returns 41 alone and puts the requested declaration and compact
+JSON inside Markdown fences. Retain those six format misses. This
+comparison changes prompt rendering as well as endpoint. It cannot
+isolate a parser defect or justify an oracle replacement. Preserve
+historical parity at 6/12 and the deployed model's actual responses.
+Use explicit structured output for machine-consumed JSON.
+
+Smoke decode 2.202 s. Zero preemptions. Experimental candidate stopped,
+prior endpoint restored with smoke, stream DONE and HTTP 200, lease free.
