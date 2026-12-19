@@ -1982,3 +1982,29 @@ from the session root with the runner on PYTHONPATH. Preserve the
 missing-answer and reasoning-only failures. The replay logs no response
 text. Next isolate mixed prefill during direct decode using a fixed
 generation position and actual row metadata before assigning a kernel cause.
+
+### R45 — direct decode at peer admission
+
+[Focused receipts and diagnostic scripts](../../benchmarks/results/20261218-ie027/draw/focal/)
+for ie027-focal-dhSZjVK1, R44 direct only. The R26 image runner differs
+from the old graph timing copy. Extract the installed vllm/v1/worker/gpu/model_runner.py
+as original.py and run prepare.py to check the pin and build the
+diagnostic runner.py. Bind it read-only at that path and bind a private
+writable trace directory at /ie027-trace. Use R44 replay instructions
+with focal/replay.py, omit the two speculation counters and run
+analyze.py in scratch after the panel. No output text or token IDs
+exported. This observer synchronizes GPU results and cannot measure speed.
+
+All 16 requests completed, peak two running and zero preemptions.
+The client invited the peer at 24 nonempty deltas. Both traced repeats
+per case first changed hidden bytes and full logit bytes at output
+index 26 (zero based, position 119), exactly the first mixed step.
+Before that, both matched solo. Case 204 had widths [1,55] and
+first changed raw top token at 49 (solo margin 0.625, mixed tie).
+Solo 390 tokens and late 287 matched their respective untraced
+channel hashes. Case 156 had widths [1,57] and first changed raw
+winner at 90. Both traced runs gave 340 tokens vs 221 untraced late
+and 254 solo. Keep 156 as timing-sensitive evidence only. Untraced
+arrival positions are unknown. These are pre-mask winners, not a
+claim of sampled IDs or proof of a specific kernel mechanism.
+Use 204 as the primary repair check and retain uninstrumented controls.
