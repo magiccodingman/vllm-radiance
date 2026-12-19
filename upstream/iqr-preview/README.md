@@ -147,3 +147,14 @@ Check prefix reuse, especially repeated warmups. Submitted concurrency alone
 does not establish active concurrency. Use BETTERBENCH_PROFILE=iqr-screen
 with benchmarks/bin/run_betterbench.sh for a short workload screen on the
 pinned BetterBench checkout. A single run per category cannot estimate tails.
+
+## Stage 1 exit
+
+[CPU receipt](cpu-receipt.json) records the local binary digests, inventory
+and selected host checks. The native build finished and rad-info found
+646 libr4d kernels for gfx1201 and the Qwen4 architecture. The config check
+and PLE inspection passed. A synthetic, network-isolated streaming server
+exercised the client with the local tokenizer. No GPU was exposed. The next
+action after assignment is a TP1 native IQ5R startup and short generation
+before timing. The model server, actual KV allocation, speculative acceptance
+and hardware kernel selection have not been tested.

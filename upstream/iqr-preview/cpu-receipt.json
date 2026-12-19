@@ -1,0 +1,83 @@
+{
+  "tensors": 21685,
+  "encodings": {
+    "0": 1052,
+    "1": 3,
+    "2": 1,
+    "3": 1,
+    "4": 31,
+    "5": 1,
+    "6": 180,
+    "7": 20416
+  },
+  "expert_pairs": {
+    "7": 10208,
+    "0": 32
+  },
+  "draft": 77,
+  "vision": 333,
+  "disk_tables": {
+    "blk.1.ple_ngram.weight": [
+      [
+        82186240,
+        20480458752
+      ],
+      [
+        20562644992,
+        2
+      ]
+    ]
+  },
+  "draft_config": {
+    "architecture": "DFlash2DraftModel",
+    "layers": 5,
+    "block_size": 8,
+    "target_layer_ids": [
+      19,
+      23,
+      27,
+      31,
+      35
+    ],
+    "selector_rank": 256,
+    "selector_top_k": 16
+  },
+  "scope": "workstation CPU and offline gfx1201 compilation only",
+  "gpu_executed": false,
+  "verified_lfs_sha256": "d48a182a1ac7d37fa9f31e5588839794c742d21daead681effb4d3267cc5e094",
+  "reference_source": "127f164786e107d2c93c7021d9711db1c06a4a43",
+  "binary_sha256": {
+    "bin/radiance": "1d26f0772df4abb18dc310fb185db8e5f75b6f9f1ee6b5015e764220879e31aa",
+    "radiance_home/kernels/libr4d.so": "5c14e0881b64d4f09ae2b94b0814b9a8a612270fcc9a284d4e7d223833645c7d",
+    "radiance_home/architectures/qwen4exp_fp8.so": "fc936b4bb57a2b644b45cbde97d8ea47976351019d5b6b7334fa7366f4752b84"
+  },
+  "host_checks": [
+    "TP reconstruction passed 0 0",
+    "TP reconstruction passed 22 107",
+    "TP reconstruction passed 39 255",
+    "Packed rank planes and lane order passed",
+    "gate_up 0 mismatches 0 max 0.0",
+    "gate_up 896 mismatches 0 max 0.0",
+    "down 0 mismatches 0 max 0.0",
+    "down 1920 mismatches 0 max 0.0",
+    "gate_up 1 0 {'weight': (1106313302, 1311232), 'scale': (1374748758, 4352)}",
+    "gate_up 2 0 {'weight': (1106313302, 655872), 'scale': (1374748758, 2304)}",
+    "gate_up 2 1 {'weight': (1106313302, 655872), 'scale': (1374748758, 2304)}",
+    "down 1 0 {'weight': (1106313302, 655872), 'scale': (1374748758, 8448)}",
+    "down 2 0 {'weight': (1106313302, 328192), 'scale': (1374748758, 8448)}",
+    "down 2 1 {'weight': (1106313302, 328192), 'scale': (1374748758, 8448)}",
+    "{'architecture': 'DFlash2DraftModel', 'layers': 5, 'block_size': 8, 'target_layer_ids': [19, 23, 27, 31, 35], 'selector_rank': 256, 'selector_top_k': 16}",
+    "Engram first, last, adjacent and duplicate reads passed",
+    "Draft boundary reads finite"
+  ],
+  "offline_check": [
+    "82186240 20480458752 blk.1.ple_ngram.weight",
+    "20562644992 2 blk.1.ple_ngram.weight",
+    "I /preview/iq5r.yaml: model qwen4-35b-a3b = /models/qwen4-35b-a3b-iq5r-v4-df2-1215.rad, tp 1"
+  ],
+  "kernel_inventory": [
+    "2 libr4d           0.5.0    kernels        646 kernel(s), 204 schema(s), built for gfx1201",
+    "57 qwen4exp_fp8     0.1.0    architecture  qwen4exp @ (unquantised), qwen4exp @ gguf_ftype_15"
+  ],
+  "benchmark_client": "synthetic local stream passed, no performance result"
+}
