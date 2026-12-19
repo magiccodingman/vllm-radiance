@@ -1,0 +1,21 @@
+--- a/betterbench/client.py
++++ b/betterbench/client.py
+@@ -118,2 +118,5 @@
+                              seed=seed, extra_body=extra_body)
++    ids = []
++    if prompt_id == 'code-gen-medium':
++        payload['return_token_ids'] = True
+     res = RunResult(ok=False, category=category, prompt_id=prompt_id)
+@@ -151,2 +154,3 @@
+             ch = choices[0]
++            ids.extend(ch.get('token_ids') or [])
+             if ch.get("finish_reason"):
+@@ -163,2 +167,8 @@
+             pass
++    if prompt_id == 'code-gen-medium':
++        assert usage and len(ids) == usage['completion_tokens'] and all(type(i)==int for i in ids)
++        from pathlib import Path
++        import sys
++        with (Path(sys.argv[1]).parent/'focus.jsonl').open('a') as f:
++            print(json.dumps(ids), file=f)
+     return _finalize(res, chunk_times, t0, time.perf_counter(), usage)

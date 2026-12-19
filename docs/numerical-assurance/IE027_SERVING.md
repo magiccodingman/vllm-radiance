@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R132
+## Current decision at R134
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -22,6 +22,7 @@ R126 passed the legacy checks on the legacy package and the native registry chec
 R101 reproduced 128.74 and 78.02 output TPS on identical application outputs. Startup variability remains open.
 R130 improves short synthetic medians against R65 in one launch. Keep the HSA override experimental.
 R131 repeated the synthetic rate and matched all 24 mixed responses. R132 rejects promotion after a slow full workload and a reasoning mismatch on request 166.
+R133–134 isolated a reproducible concurrent DFlash2 mismatch on coding request 163 at generated index 406. Hold for repair.
 
 ### R113 · Owner quality decision
 
@@ -3356,6 +3357,7 @@ lengths and streamed at 8192 and 130048. R87 confirmed the actual resume
 R101 reproduced 128.74 and 78.02 output TPS on identical application outputs. Startup variability remains open.
 R130 improves short synthetic medians against R65 in one launch. Keep the HSA override experimental.
 R131 repeated the synthetic rate and matched all 24 mixed responses. R132 rejects promotion after a slow full workload and a reasoning mismatch on request 166.
+R133–134 isolated a reproducible concurrent DFlash2 mismatch on coding request 163 at generated index 406. Hold for repair.
 schedule. R73 unseeded results apply to the invariant pair. Preserve the
 failed stock ablations separately.
 
@@ -4259,3 +4261,29 @@ both arms. Target-only returned reasoning alone. DFlash2 returned
 reasoning and content matching R66. Retain both as a live parity failure
 until isolated. Endpoint restored with smoke, HTTP 200 and stream DONE,
 lease released. Session ie027-rust-OYj0u3Rv.
+
+### R134 · Code generation changes before parsing
+
+[Receipts](../../benchmarks/results/20261218-ie027/draw/codegen-r134.json)
+and [replay files](../../benchmarks/results/20261218-ie027/draw/codegen/).
+Use R133 settings on both arms. Apply client.patch to a scratch copy
+of BetterBench client.py (c7b6991622caf5e8c1c28064c37947baab0000f866df1999a86c10661f709d6e)
+named wire_client.py beside replay.py. No benchmark installation change.
+The only extra request field is return_token_ids on code-gen-medium.
+Keep focus.jsonl private in each arm. Run compare.py from the session
+root using the R62 receipt runner. Session ie027-codegen-OzfXDYPD.
+A staging syntax error stopped initial preflight before any GPU launch.
+
+All six target-only responses and DFlash2 solo, repeat solo and paired
+with 161 matched the same 600 generated IDs. DFlash2 paired with 162
+and both four-submission queue replays (160–165) agreed with each
+other and first changed at zero-based generated token 406, ID 11 to
+1892. Those three cases had the R133 draft channel hashes. Both modes
+hit the 600-token cap. All other peer channel hashes matched between
+arms. The difference precedes output parsing and occurs with the HSA
+override absent. Client overlap alone cannot prove the exact verification
+batch shape. Next compare the token margin at 406 with the same history,
+preserving these unobserved controls. Do not change the grader or caps.
+
+No preemptions, two active at peak. Control endpoint restored and
+verified by smoke, stream DONE and HTTP 200. Lease released.
