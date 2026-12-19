@@ -157,3 +157,53 @@ only. No stock vLLM IQ5R or end-to-end speedup measured. Before serving,
 resolve other projection encodings and shared expert ownership, register
 the complete model loader and test real router integration and graph
 lifetime. Keep the adapter unregistered until that work is complete.
+
+## Integrated IQ5R TP1 engine preview
+
+Use the [preview loader](../../../upstream/iqr-preview/README.md) smoke
+mounts, no IQR_TRACE, VLLM_GDN_DECODE_KERNEL=cuda and
+VLLM_ENABLE_FLA_PACKED_RECURRENT_DECODE=1. Run python /preview/screen_model.py
+with IQR_GRAPH=0 then 1. Use the same writable TRITON_CACHE_DIR across
+runs. First pass uses seed base 360000, second 350000, reversing the HTTP
+screen order. Compare each seed across the two in-process arms only.
+The first pass includes JIT effects. The second pass is below.
+
+| Target only | 1K C1 decode TPS | 1K C4 wall TPS | 8K C1 TTFT s | 8K C1 decode TPS |
+|---|---:|---:|---:|---:|
+| [Eager](iqr-eager.rows) | 14.57 | 51.57 | 2.96 | 11.21 |
+| [Decode graph](iqr-graph.rows) | 24.91 | 70.44 | 2.98 | 25.07 |
+
+Each request row contains first and final engine output times in seconds
+from batch submission, initial token count, remaining decode tokens per
+second and cached tokens. Peak is process peak PyTorch allocation in bytes.
+Each wave reserves 128 output tokens and reports wall TPS including prefill.
+No transport or client text chunking is involved. Timing excludes model
+load. One sample per warmed cell. In-process step timestamps include host
+scheduling. Graph capture reported 0.15 GiB and completed both short
+[continuation checks](iqr-graph.txt). These establish neither parity nor
+production readiness. The original eager run omitted the graph field and
+the two post-measurement text prompts.
+
+### External BF16 DFlash2 width three
+
+Set IQR_GRAPH=1 and IQR_DFLASH=1, mount the same RadixArk directory
+as v13 at /draft:ro. Use explicit safetensors draft loading alongside
+the target RAD loader. Verification graph sizes 4,8,16 correspond to
+1,2,4 sequences. [Raw measurements](iqr-dflash.rows) and
+[model and text checks](iqr-dflash.txt) used the same engine interface.
+
+| Seed base | 1K C1 decode TPS | 1K C4 wall TPS | 8K C1 TTFT s | 8K C1 decode TPS |
+|---|---:|---:|---:|---:|
+| 360000 first | 88.87 | 38.03 | 8.10 | 33.3 |
+| 350000 warmed | 49.72 | 122.13 | 3.67 | 142.54 |
+
+The warmed 8K wave completed in 4.56 seconds (28.06 wall TPS). The
+large spread across different token prompts and first-use compilation
+makes peak decode a poor planning figure. The ratio to target-only
+exceeds the four-token verification width. Acceptance alone cannot
+explain it. Measure actual verification steps and compare graph costs
+on identical realistic inputs before selecting a width. No prefix hits
+were reported in these synthetic waves. The C# continuation matched
+the graph-only text. The geography continuation changed from Lyon to
+London after the same initial Paris response. Greedy parity is open.
+No release or default change.

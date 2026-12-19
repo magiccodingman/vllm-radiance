@@ -107,9 +107,18 @@ class Loader(BaseModelLoader):
             or not vllm_config.engram_config.disk_offload
             or model_config.dtype != torch.bfloat16
             or not model_config.multimodal_config.language_model_only
-            or not model_config.enforce_eager
+            or (
+                not model_config.enforce_eager
+                and (
+                    vllm_config.compilation_config.mode.value != 0
+                    or vllm_config.compilation_config.cudagraph_mode.name
+                    != "FULL_DECODE_ONLY"
+                )
+            )
         ):
-            raise ValueError("requires eager TP1 BF16 text-only disk preview")
+            raise ValueError(
+                "requires eager or decode graph TP1 BF16 text-only disk preview"
+            )
         original = impl.Qwen4ExpDecoderLayer.__init__
 
         def construct(layer, *args, **kwargs):
