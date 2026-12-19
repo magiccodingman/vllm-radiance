@@ -220,9 +220,35 @@ docker run --rm --runtime=runc --network none --cpus=2 \
 
 ## Deferred experiment — MoE expert weight offloading
 
-After GPU access returns and the resident baseline is stable, test Qwen4
-Quark MXFP4 on R9700 TP1 first, then TP2. Keep zero weight offload as the
-default. Compare [v0.35 parameter selection](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/offload.py)
+Backlog only. Finish the IQ5R and resident performance comparisons first.
+Wait for explicit access to two workstation R9700s and a later offload
+campaign before preparing profiles, downloading models or running tests.
+A single GPU opening does not trigger this work. Keep the current serving
+defaults and MXFP4 support intact.
+
+1. Start with [Qwen3.8 Flash-Next IQR-V4](https://huggingface.co/StillDeadcode/qwen3.8-next-flash-iqr-v4)
+   on TP2. Recheck the model revision, host headroom and published recipe
+   before staging. Track Qwen4 Air as a possible follow-up only if released
+   with a compatible architecture and weights.
+2. Use the separately compiled [StillDeadcode reference](https://codeberg.org/StillDeadcode/radiance/src/commit/127f164786e107d2c93c7021d9711db1c06a4a43/docs/GUIDE.md)
+   first. Its tiered implementation has no local hardware result yet.
+   Reproduce the published settings, then compare dynamic hot-expert
+   migration with profile-guided pinning under the same memory budget.
+   Start with `placement: expert_tiered` and `host-pool-mib: 12288` total
+   across ranks. Verify actual residency and transfers. Use a resident
+   control only where the weights fit.
+3. Prioritize pinned RAM. Test `weights-disk-tier` separately as optional
+   overflow, verifying physical reads independently of disk Engram and KV.
+   CPU execution is a separate experiment restricted to compatible rotated
+   INT8 experts and supported CPUs. Do not assume IQ5R eligibility.
+4. Screen short and long prompts at C1, C4 and C8. Record active requests,
+   TTFT, per-request and aggregate output TPS, draft acceptance, expert
+   migration, PCIe traffic, host pressure and usable KV capacity. Hold KV,
+   Engram and speculation fixed within each comparison. Use the measured
+   tradeoffs to decide which mechanisms merit a vLLM port.
+
+For a separate Qwen4 Quark MXFP4 control in that later window, keep
+zero weight offload as the default. Compare [v0.35 parameter selection](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/offload.py)
 using a small per-GPU UVA budget with `--cpu-offload-params experts` and,
 where supported, grouped asynchronous prefetch with `--offload-params experts`.
 Verify actual selected tensors, packed weights and scales, ROCm support and
