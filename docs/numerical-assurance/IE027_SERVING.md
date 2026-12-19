@@ -2036,3 +2036,21 @@ counters advanced by 3537 drafted and 1476 accepted. No throughput
 claim. This alters both geometry and timing. It isolates a sufficient
 intervention for these two cases without identifying a kernel or
 qualifying a serving repair. Continue in mixed4 with stock scheduling.
+
+### R47 — reject mixed GDN normalization split alone
+
+[Diagnostic patch and receipts](../../benchmarks/results/20261218-ie027/draw/admission/mixed-norm/)
+for ie027-mixnorm-a9AIMAOs. Stock scheduler, R44 direct configuration.
+Extract the pinned image's vllm/model_executor/layers/layernorm.py as
+original.py, run prepare.py and bind layernorm.py read-only at that
+module. Use R46 replay.py and compare.py with R45 controls. Existing
+mixed4 metadata scopes the native norm split to the leading decode
+group and prefill tail under the R23 operand checks.
+
+TP0 logged both linear and norm splits at 58 and 56 rows, width one.
+Both solo controls and four peers passed, but **0/4 late targets**
+matched. Case 156 returned 340 twice vs 254 solo. Case 204 returned
+399 and 287 vs 390. Peak two running, zero preemptions. First peer
+TTFT 2908 ms vs 151 ms on repeat. No matched speed conclusion.
+Keep this out of the serving profile. The result rules out sufficiency
+of this normalization split, not an interaction with earlier operations.
