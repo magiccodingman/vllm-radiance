@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R30
+## Decision at R32
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
@@ -1430,7 +1430,7 @@ feasibility. Sustained load and owner workload acceptance remain open.
 
 [Performance catalog R-P80](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md#r-p80--ie027-r29-reader-crossover-and-fast-launch)
 records measured throughput and reproduction. Retain the existing
-16-thread reader. The current candidate achieved 151.91 median decode
+16-thread reader. The R26 candidate achieved 151.91 median decode
 TPS on one launch and 92.51 on another. Reliable recovery remains open.
 
 ## R30 · Target execution dominates one slow launch
@@ -1458,3 +1458,30 @@ At four emitted tokens per step, 150 TPS permits 26.67 ms including all
 overheads. Even replay alone exceeded this budget at the median here.
 Focus on the existing target graph paths and host contention first.
 This diagnostic does not identify why the other launch was faster.
+
+## R31–32 · Shared-expert stream experiment
+
+[Fresh R31 launches](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md#r-p81--ie027-r31-shared-expert-stream-selection)
+used the R26 image and compose.ie027-shared-stream.yml as the last
+override. In ie027-shared-OabQGTvh the only service definition
+difference from R31 A1 was the container name. Repeat the R26 natural
+panel, tool gate, seeded actions and capacity commands, followed by
+the R27 client and open-object runners and the R28 GDN check.
+
+[Order comparison](../../benchmarks/results/20261218-ie027/draw/shared-order.json)
+against the earlier R25 direct control passed all repeats and both
+paired placements. That reference uses 2112-token blocks and the original
+stream policy. The candidate uses 2176-token blocks. The separate
+[verification and live gate receipt](../../benchmarks/results/20261218-ie027/draw/shared-integrated.json)
+shows 24/24 across 15 cases, 30/30 unseeded tool actions, all 33
+seeded records including three repeats identical to R26, 40/40 client,
+40/40 open-object, four whitespace passes and three exact device
+prefix resumes with 4352 cached tokens each.
+
+After the functional requests and one warmup per concurrency, median C1
+decode was 115.52 TPS and C2 aggregate was 100.92 TPS across three
+measured waves each. R31 alternated concurrency and measured earlier
+in each session. This third observation means the switch is insufficient
+to guarantee the R31 speeds. Workload history and process identity both
+changed. Retain the override as experimental. No general throughput gain
+or default change follows from this panel.
