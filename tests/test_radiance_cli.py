@@ -92,6 +92,16 @@ class ChangedFilesTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             radiance.changed_files("missing-ref")
 
+    def test_qwen4_resume_requires_independent_schedule_receipt(self):
+        registry = radiance.load()
+        plan = radiance.select_profile(registry, "qwen4")
+        ids = [entry["id"] for entry in plan]
+        step = ids.index("gdn-prefix-resume-scheduled-steps")
+        self.assertEqual(step, ids.index("gdn-prefix-resume-live") + 1)
+        self.assertFalse(plan[step]["automatic"])
+        self.assertIn("gdn-prefix-resume.json", plan[step]["command"])
+        self.assertIn("gdn-iterations.log", plan[step]["command"])
+
     def test_dense_qkvz_sources_select_registered_capture_gate(self):
         registry = radiance.load()
         for name in ("assess_dense_run_disposition", "replay_dense_qkvz_frames",

@@ -4,6 +4,27 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
+## Release decision at R10 plus instruction screen
+
+Hold. Preserve A12, the historical oracle and the experimental control.
+The integrated ledger below describes one earlier session. These are
+the latest dispositions across sessions for the group-four candidate.
+
+| Requirement | Evidence and decision |
+|---|---|
+| Original owner workload | Blocked on the original runner, suite revision, invocation and grading thresholds. Do not substitute the MTP prompts. |
+| Concurrent and speculative parity | Fail. Nine of 24 differing outputs. Focal C# is stable but the peer is order sensitive. Standalone follow-up requested in R05. |
+| Tool action | Fail. 29/30 with native and experimental renderers. R08 requests review. Client and open-object checks passed 40/40 each. |
+| Instruction screen | Bare output 3/9 chat and 0/9 raw. Three prompts, not independent suite scores. |
+| Structured retrieval | Pass within the 32K screen. Longer registered lengths and long-tool gate unqualified. Plain raw failures retained. |
+| GDN device resume | Pass on the 6144 profile including native scheduled steps. Host KV is outside this profile. |
+| Release and Qwen4 suites | Partial. See installed image contracts and manual entries in both qualification plans. Full standard benchmark, sustained stability and final restart qualification remain open. |
+| Speed | One short C1 reference reached 154.07 TPS on an earlier profile. No repeatable 150–157 TPS claim for the packaged candidate. |
+
+Do not promote rejected alternatives, widen score tolerances or infer
+task correctness from identical token sequences. Resolve the two failed
+families and recover the original suite before full candidate sweeps.
+
 ## Reproduce the current experimental profile
 
 **Hold for peer parity and sampled tool failures.** The group-four
