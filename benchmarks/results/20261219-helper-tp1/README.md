@@ -272,3 +272,25 @@ there. Random prompts, first-use compilation, short generation, host I/O
 and different drafts limit comparisons. These are one-wave observations,
 not sustainable maxima or retrieval tests. Start with four at 8K, one
 or two at 32K and one at longer lengths for fresh prompt latency.
+
+### Prefill budget comparison
+
+On the assigned workstation after checking available memory, run
+`bash upstream/iqr-preview/run-tp1.sh prefill 3 2048` followed by
+`bash upstream/iqr-preview/run-tp1.sh prefill 3 4096`. Use the Stage 2
+artifacts described in the preview runbook. Width 3, 32K ceiling,
+3 GiB FP8 KV, one request per wave, same five seeds, no prefix hits
+or preemptions. TTFT measured at the first in-process token output.
+
+| Total context | [2048 TTFT seconds](pf2048.rows) | [4096 TTFT seconds](pf4096.rows) |
+|---|---|---|
+| 8K | 4.834, 5.013, 4.923 | 5.453, 4.634, 3.144 |
+| 32K | 18.303, 17.149 | 15.085, 14.713 |
+
+Both 32K pairs improved. Mean TTFT fell 16% at a cost of 0.63 GiB
+additional peak PyTorch allocation (27.87 to 28.50 GiB). The 32K
+process read_bytes deltas stayed within 255.1–255.6 MiB per request.
+This is Linux process I/O accounting across prefill and generation,
+not a device-wide NVMe measurement. First-shape JIT and changing host
+load affect timing. Retain 4096 for further long-prompt tests. No
+concurrency, sustained or universal improvement established.

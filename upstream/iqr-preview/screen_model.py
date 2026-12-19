@@ -15,6 +15,10 @@ graph = os.environ.get("IQR_GRAPH") == "1"
 draft = os.environ.get("IQR_DFLASH") == "1"
 width = int(os.getenv("IQR_WIDTH", "3"))
 panel = os.getenv("IQR_PANEL") == "1"
+prefill = os.getenv("IQR_PREFILL") == "1"
+budget = int(os.getenv("IQR_BATCH", "2048"))
+if budget not in (2048, 4096):
+    raise ValueError("unsupported prefill budget")
 capacity = os.getenv("IQR_CAPACITY") == "1"
 long_run = capacity and os.getenv("IQR_LONG") == "1"
 if capacity and not (graph and draft and panel):
@@ -49,11 +53,15 @@ llm = LLM(
     }
     if graph
     else {},
-    max_model_len=-1 if long_run else 32768 if capacity else 8192,
+    max_model_len=-1 if long_run else 32768 if capacity or prefill else 8192,
     max_num_seqs=max(sizes),
-    max_num_batched_tokens=2048,
+    max_num_batched_tokens=budget,
     kv_cache_dtype="fp8",
-    kv_cache_memory_bytes=4294967296 if capacity else 2684354560,
+    kv_cache_memory_bytes=4294967296
+    if capacity
+    else 3221225472
+    if prefill
+    else 2684354560,
     attention_backend="TRITON_ATTN",
     engram_config={
         "cpu_offload": True,
@@ -62,6 +70,13 @@ llm = LLM(
     },
     hf_overrides={"text_config": {"ple_embedding_dtype": "float8_e4m3fn"}},
 )
+
+
+def reads():
+    with open("/proc/self/io") as src:
+        return int(
+            next(line.split()[1] for line in src if line.startswith("read_bytes:"))
+        )
 
 
 def run(length, c, seed):
@@ -90,6 +105,7 @@ def run(length, c, seed):
     first = {}
     results = {}
     before = metrics()
+    io_start = reads()
     start = time.perf_counter()
     for i, prompt in enumerate(prompts):
         engine.add_request(f"{seed}-{length}-{c}-{i}", prompt, params)
@@ -129,6 +145,8 @@ def run(length, c, seed):
         json.dumps(
             {
                 "seed": seed,
+                "batch": budget,
+                "read_bytes": reads() - io_start,
                 "sampled": samples,
                 "stats": delta(before),
                 "width": width if draft else 0,
@@ -199,6 +217,17 @@ def chat(name, prompt, limit, tools=None):
         flush=True,
     )
 
+
+if prefill:
+    for seed, length in [
+        (390000, 8192),
+        (391000, 32768),
+        (392000, 8192),
+        (393000, 32768),
+        (394000, 8192),
+    ]:
+        run(length, 1, seed)
+    raise SystemExit(0)
 
 if long_run:
     limit = llm.llm_engine.model_config.max_model_len

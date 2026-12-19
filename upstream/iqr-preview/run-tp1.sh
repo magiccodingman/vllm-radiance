@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Workstation-specific, explicit GPU 1 research runs only.
+set -euo pipefail
+case "${1:-}" in
+    prefill) mode=(-e IQR_PREFILL=1) ;;
+    panel) mode=() ;;
+    capacity) mode=(-e IQR_CAPACITY=1) ;;
+    long) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1) ;;
+    *) echo 'usage: run-tp1.sh {prefill|panel|capacity|long} [3|7] [2048|4096]' >&2; exit 2 ;;
+esac
+width=${2:-3}
+batch=${3:-2048}
+[[ $width == 3 || $width == 7 ]]
+[[ $batch == 2048 || $batch == 4096 ]]
+preview=$(cd "$(dirname "$0")" && pwd)
+models=/mnt/world7/AI/Models
+scratch=/mnt/world7/Scratch/radiance-helper-v035-01
+run=$scratch/tp1
+image=sha256:45227477f526e555e94bffcaef85ed13ef624dd414d0255da29b9cc8aa7e42ef
+docker image inspect "$image" >/dev/null
+echo "229d60195cccdee8eddfd16d11449e07d409194af33c56111fcf78d83313a6d0  $run/ring.json" | sha256sum -c -
+mountpoint -q /mnt/world7
+exec 9>"$XDG_RUNTIME_DIR/gpu-0000-18-00-0-research.lock"
+flock -n 9
+amd-smi list -g 1 | grep -F 'BDF: 0000:18:00.0'
+amd-smi process -g 1 | grep -F 'No running processes detected'
+node=$(readlink -f /dev/dri/by-path/pci-0000:18:00.0-render)
+[[ $node == /dev/dri/renderD129 ]]
+free -h
+cat /proc/pressure/memory
+exec docker run --rm --pull never --name rh-iqr-native --network none --shm-size 4g \
+    --security-opt "seccomp=$run/ring.json" --device /dev/kfd --device "$node" \
+    --group-add "$(stat -c %g "$node")" --user "$(id -u):$(id -g)" \
+    -e ROCR_VISIBLE_DEVICES=GPU-41c69e5013beb777 -e HOME=/tmp \
+    -e HF_HUB_OFFLINE=1 -e VLLM_ENABLE_V1_MULTIPROCESSING=0 -e VLLM_ROCM_USE_AITER=1 \
+    -e VLLM_GDN_DECODE_KERNEL=cuda -e VLLM_ENABLE_FLA_PACKED_RECURRENT_DECODE=1 \
+    -e IQR_PANEL=1 -e IQR_GRAPH=1 -e IQR_DFLASH=1 "${mode[@]}" \
+    -e IQR_BATCH="$batch" -e IQR_WIDTH="$width" \
+    -v "$run/iqcache:/icache" -e TRITON_CACHE_DIR=/icache/triton \
+    -v "$run/cache/aiter:/tmp/aiter" -e AITER_JIT_DIR=/tmp/aiter \
+    -v "$models/Qwen4-35B-A3B-Dflash2-RadixArk:/draft:ro" \
+    -v "$models/Qwen4-35B-A3B-Qwen:/model:ro" \
+    -v "$models/Qwen4-35B-A3B-IQ5R-V4-StillDeadcode:/models:ro" \
+    -v "$scratch/sdbuild:/build:ro" -v "$scratch/bridge.so:/oracle.so:ro" \
+    -v "$scratch/combined.so:/routed.so:ro" -v "$preview:/preview:ro" \
+    --entrypoint python "$image" /preview/screen_model.py

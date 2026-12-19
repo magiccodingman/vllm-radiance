@@ -1,7 +1,8 @@
 # Qwen4 IQ5R workstation preview
 
 See the [approved sequence](../../docs/maintenance/V035_UPGRADE.md#approved-campaign-and-authorization-boundaries).
-Only CPU preparation is authorized. The experimental Dockerfile patches
+Stage 2 trials are restricted to the explicitly assigned workstation GPU 1.
+The experimental Dockerfile patches
 vLLM 0.35 for comparisons on its supported checkpoints. It does **not**
 register a .rad serving backend. The separate reference runtime is the
 first IQ5R performance target. No service or job starts automatically.
@@ -309,3 +310,16 @@ loaded all layers and generated 16 tokens on GPU 1 with direct FP8 Engram.
 The 22.98 GiB model measurement excludes the 1.5 GiB KV budget and other
 runtime allocations. Per-layer synchronization invalidates throughput
 comparisons. This single prompt establishes execution only.
+
+### Reproducing the integrated TP1 screen
+
+The [workstation launcher](run-tp1.sh) uses the exact control image ID,
+GPU 1 lock, PCI address, ROCr UUID, and previously generated scoped
+seccomp profile at $W/tp1/ring.json. Check current authorization and
+resource availability before use. It expects the host bridge and combined
+adapter built above, the World7 originals, and private tp1/cache/aiter
+and tp1/iqcache directories. No network or service listener is needed.
+From the repository root use bash upstream/iqr-preview/run-tp1.sh with
+arguments panel 3, panel 7, capacity 3, long 3, prefill 3 2048 or
+prefill 3 4096. Save IQRESULT and IQCHAT lines to World7. The long run
+uses automatic context sizing. The launcher never selects a second GPU.
