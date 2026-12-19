@@ -2249,3 +2249,34 @@ prompt and on both response channels. The single joint prefill was
 responses matched the differing paired results from R56 in direct and
 draft. The client cannot force the server to co-batch. Do not infer
 a joint prefill for cases without matching worker evidence.
+
+### R58 — deterministic joint prefill fixture and first candidate
+
+[Scripts and receipts](../../benchmarks/results/20261218-ie027/draw/package/pairgeom/joint/)
+from ie027-pairtest-yDB42NFE, ie027-pairbarrier-5c5sKbOs and
+ie027-joint-GALBgx1M. R57 plus a diagnostic extension of mixed4
+to exactly two unpadded full prompts longer than eight tokens each
+in NONE mode. Split compatible linear, gated norm and QSA calls by
+the actual first prompt length. No production activation. Both
+six-round client attempts (ordinary and HTTP body barrier) yielded
+18 separately admitted pairs each. All 36 matched on both owners
+but none exercised the candidate branch.
+
+For reliable coverage extract installed radiance_mixed4.py, layernorm.py
+and AMD qsa.py as mixed.orig, norm.orig and qsa.orig, run prepare.py
+and mount generated files read-only at original module paths. For
+this isolated test only extract vllm/v1/engine/async_llm.py as
+async.orig and use queue_pair.py to mount generated async_llm.py.
+The R57 pair marker gates the existing engine keep mode without
+cache clearing. Resume after both inputs are enqueued, with a five
+second wait bound and finally cleanup. Do not package this fixture
+or measure throughput from it. Run R57 replay and analysis unchanged.
+Check worker offsets for both owners before interpreting outcomes.
+
+All nine pairs shared one prompt step. Both owners matched solo
+hidden hashes and full responses for 172 and 180 across three rounds.
+The 172 offsets match R57 exactly. For 156, offsets [0,57,151],
+the 57-token peer matched but the 94-token target differed at prefill
+and returned 294 tokens vs solo 254 in every round. This differs
+from R56's 242-token result. Keep the candidate experimental and
+localize the remaining 156 boundary under verified shared prefill.
