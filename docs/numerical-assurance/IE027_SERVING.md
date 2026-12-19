@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R70
+## Current decision at R73
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -2619,3 +2619,16 @@ FP8 KV layers. Quark selected AITER_TRITON_MXFP4_BF16. Installing an
 alternate backend to run those three tests would change the tested stack.
 These isolated passes cannot certify end-to-end sampling or TP2 reduction.
 Restored d08e2271326f, smoke passed and lease free.
+
+### R73 current four-core tool equivalence
+
+[Session and fingerprints](../../benchmarks/results/20261218-ie027/draw/four-seeded.json)
+from ie027-fourseed-ELwvkwLv. Start R63 direct then draft with the
+R69 four-core and joint overrides. After smoke run the original 30-attempt
+tool-schema gate, then R20 seeded_actions.py for seeds 0–29 and repeats
+0–2 on each arm. Both passed 30/30 unseeded with identical results.jsonl
+hashes. Both 33-row action files matched the
+[preserved direct records](../../benchmarks/results/20261218-ie027/seeded/direct/actions.jsonl)
+byte for byte including ordered function payload hashes. All repeated
+seeds agreed. This checks the sampled action fixture, not arbitrary
+sampled responses. Original endpoint restored with smoke, lease free.
