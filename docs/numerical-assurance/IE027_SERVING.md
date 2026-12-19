@@ -2317,3 +2317,25 @@ and combined expert outputs. This does not establish routed expert
 parity. R18 tested four plus four decode rows, a different geometry.
 The existing mixed linear path excludes output width one. Test only
 the K2048 scalar gate when splitting two complete prompts.
+
+### R61 — controlled dual prompt recovery
+
+[Direct](../../benchmarks/results/20261218-ie027/draw/package/pairgeom/joint/gate.json)
+and [DFlash2](../../benchmarks/results/20261218-ie027/draw/package/pairgeom/joint/gate-draft.json)
+in ie027-jointgate-tVPWbsKD and ie027-joint3-hf5AWdzI. Repeat R58
+adding install_gate.py on the installed layers/utils.py (utils.orig).
+Direct used binds. For DFlash2 build 4e5b89b mixed_qsa/Dockerfile.joint
+from the mixed_qsa directory with BASE set to the R56 tag. The installer
+checks all four resulting modules against the direct hashes. Image
+sha256:5f00c2afaadcc445990fa47dc6e6452c9f40029b0c060adb5425eec14b4498ec.
+Run check_joint.py inside that image on CPU (passed). Use R58's queue
+fixture externally, restrict the R57 probe to all-prefill batches and
+point analysis to draft/receipts. Neither probe nor fixture is packaged.
+
+Both modes produced nine verified joint batches with full solo parity
+for both owners, including TP0 final prompt hidden hashes. All 24
+ordered direct vs draft records matched messages, both text channels,
+prompt and output counts and finish. Accepted draft token delta 3293.
+The gate logged 151/57, 188/88 and 152/57 total/leading rows. The
+change is limited to contiguous compatible BF16 K2048 N1 in the dual
+full-prompt scope. No throughput claim or ordinary serving acceptance.
