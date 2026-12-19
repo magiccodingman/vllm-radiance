@@ -2100,3 +2100,22 @@ on both ranks in both repeats. Position stamps passed. Installed
 dispatch identified layer 3 as QWEN4_EXP_QSA_TRITON with FP8 KV.
 This locates a boundary, not a specific kernel or cache cause. Compare
 projection and attention-core outputs there before changing dispatch.
+
+### R50 — QSA boundary within layer 3
+
+[Capture and comparison](../../benchmarks/results/20261218-ie027/draw/admission/qsa/)
+from ie027-qmarks-URjsrLny. Repeat R49 with the installed AMD
+qsa.py as qsa.orig instead of model.py, substituting the generated
+qsa.py and runner.py only. Reuse R49 replay.py and the R45 controls.
+All eight request fingerprints matched. Both ranks on both repeats
+matched at position 118. At 119 the input, projected QKV, attention
+query and indexer selection matched. The first differing sampled
+output was attention before sigmoid gating. Gated and projected
+outputs also differed. The buffers store FP32 copies of the focal row.
+This does not compare historical FP8 KV bytes.
+
+Installed amd/ops/qsa.py SHA256
+7a3891822f9121ef188ab3d080665b0fa8ef435b94bc96bbaa7ccac3f7831708
+selects the tile width and target split count using query rows times
+local KV heads. Test the existing mixed4 boundary at this call while
+preserving the block table, request mappings and native cache writes.
