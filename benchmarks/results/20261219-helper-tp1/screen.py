@@ -1,10 +1,15 @@
-import concurrent.futures as cf, json, sys, urllib.request as u, time, random
+import concurrent.futures as cf
+import json
+import random
+import sys
+import time
+import urllib.request as u
 
 url = "http://127.0.0.1:18085/v1/completions"
 
 
 def one(i):
-    r = random.Random(350000 + c * 100 + i + length)
+    r = random.Random((360000 if "--warm" in sys.argv else 350000) + c * 100 + i + length)
     p = [r.randrange(1000, 30000) for _ in range(length - 128)]
     data = dict(
         model="qwen4-35b-a3b",
@@ -41,7 +46,7 @@ def one(i):
     )
 
 
-for a in sys.argv[1:]:
+for a in [s for s in sys.argv[1:] if s != "--warm"]:
     length, c = map(int, a.split("x"))
     t = time.monotonic()
     with cf.ThreadPoolExecutor(c) as e:

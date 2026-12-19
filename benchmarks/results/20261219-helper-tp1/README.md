@@ -40,3 +40,58 @@ c at 8K C1/2/4/8 delivered 95/123/94/92 aggregate wall TPS. C8 last
 first-token arrival was about 9.9 s. C2 leads this small screen.
 The Seattle tool call and arithmetic response passed spot checks.
 The C# chat exhausted 256 tokens during reasoning, so that check is open.
+
+## vLLM 0.35.0 controls
+
+Image radiance-helper:pr52-9648aa9d (45227477f526), gfx1201,
+AMD 3a6923b99623cdad0d42ad68935a7fbc7d85cce5 from the local
+checkpoint metadata. RadixArk/Qwen4-35B-A3B-Dflash2 revision
+cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7 verified against LFS SHA256.
+
+The first digit after v is RADIANCE_QUARK_MXFP4_MOE (0 stock emulated
+W4A4, 1 native W4A16). Second digit is DFlash2 width (0 omits speculative
+config). Use vLLM serve with the model and draft mounted read-only at
+/model and /draft, scoped Docker profile as in d and the image entrypoint.
+Set VLLM_ROCM_USE_AITER=1, VLLM_GDN_DECODE_KERNEL=cuda,
+VLLM_ENABLE_FLA_PACKED_RECURRENT_DECODE=1. Arguments follow.
+
+```sh
+/model --served-model-name qwen4-35b-a3b --host 127.0.0.1 --port 18085 \
+ --trust-remote-code --tokenizer-mode qwen4 --language-model-only \
+ --tensor-parallel-size=1 --cpu-offload-gb=0 \
+ '--engram-config={"cpu_offload":true,"disk_offload":true,"disk_offload_reader":"io_uring"}' \
+ --kv-cache-dtype=fp8 --kv-cache-memory-bytes=2684354560 \
+ --max-model-len=8192 --max-num-seqs=4 --max-num-batched-tokens=2048 \
+ '--compilation-config={"cudagraph_capture_sizes":[1,2,4]}' \
+ --attention-backend=TRITON_ATTN --reasoning-parser=qwen4 \
+ --enable-auto-tool-choice --tool-call-parser=qwen4
+# Add only for width 3
+'--speculative-config={"method":"dflash","model":"/draft","num_speculative_tokens":3,"draft_tensor_parallel_size":1,"attention_backend":"TRITON_ATTN"}'
+```
+
+Run screen.py 1024x1 1024x4 8192x1 (.rows), chat.py, then
+screen.py --warm 1024x1 1024x4 8192x1 (.warm, different seed).
+Warm means prior shape exposure, not a guarantee of no compilation.
+C1 client decode estimate = 127 / (last - first) using nonempty text
+chunks. Bundled tokens can bias this estimate. Aggregate wall TPS =
+128 × submitted requests / wall. Each observation is a quick screen.
+The C# prompt ran with default thinking and 256 tokens for v00 and c,
+1024 for v10, then with thinking disabled at 1024 for the speculative runs.
+Do not compare these chat timings as matched trials.
+
+| Warm control | 1K C1 decode TPS | 1K C4 aggregate wall TPS | 8K C1 TTFT s | 8K C1 decode TPS | 8K C1 wall TPS |
+|---|---:|---:|---:|---:|---:|
+| v00 | 41.6 | 59.0 | 4.69 | 32.3 | 14.8 |
+| v10 | 44.7 | 87.8 | 3.86 | 44.8 | 19.1 |
+| v03 | 42.2 | 76.1 | 4.37 | 53.2 | 18.9 |
+| v13 | 69.2 | 55.8 | 3.74 | 109.2 | 26.1 |
+
+Stock loaded OCP_MXQuantizationEmulationTritonExperts, native loaded
+RadianceQuarkW4A16Experts on all 40 layers. This changes activation
+precision. Native width 3 led at C1, but trailed native target-only
+in the four-request wave. Recheck on real tasks before selecting a default.
+Server counters through initial waves and chat (before warm comparison)
+showed 1278/1926 accepted draft tokens on v13 and 1281/1863 on v03.
+All four returned the Seattle tool call and arithmetic result. Thinking
+disabled produced code on the speculative runs but both exhausted their
+output allowance. No compiled code or numerical equivalence claim.
