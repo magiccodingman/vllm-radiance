@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R103
+## Current decision at R104
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3443,3 +3443,22 @@ as a readiness gate.** R95 used a different smoke script and reached
 [historical image audit](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md#cached-code-audit-of-matched-fast-and-slow-sessions)
 also found mixed outcomes. Rounded memory cannot identify an allocation
 or justify changing allocator settings. Keep measuring actual decode.
+
+### R104 · Executable grading preflight
+
+[Offline preflight](../../benchmarks/results/20261218-ie027/draw/prepare_application.py)
+and [workspace receipts](../../benchmarks/results/20261218-ie027/draw/application-preflight.json).
+Use the R94 command with prepare_application.py instead of inspect_application.py.
+The C# suite tree eb307d4e32e7a0facd748d10d3e57b7b3f6d5d5b
+at 1ae7fddafeaa6d9d17b32aaf96ae0faef8940158 resolves all 20 distinct
+tasks. Both saved arms match the R94 source extraction. The preflight
+binds the original response target, grader settings and relative file
+hashes across 61 workspace files. Index 19 alone triggers the original
+trusted restore before generated code is placed. No empty cutoff skipped.
+Retain the R94 boundary warnings even if a code grade passes.
+
+The pinned 10.0.111 SDK config remains absent from ai-deploy including
+the moby and moby_history content stores. Local Docker reports a different
+SDK digest. No dependency downloads or submission execution. Compare
+preflight output byte for byte before grading. Keep the original Docker
+isolation and distinguish infrastructure errors from failed tasks.
