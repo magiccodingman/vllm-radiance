@@ -27,7 +27,46 @@ The release registry has Qwen4Exp only for this family. Preserve the separate
 (#69479 and #66464). Require real model registration, processor, QSA/GDN,
 reasoning and tool paths before switching that image. Never alias Exp to MoE.
 
-## GPU backlog, pending workstation release
+## GPU priorities — IQR first
+
+This order supersedes the older backlog and PR #52 sequence below.
+Wait for explicit workstation GPU access. Leave ai-deploy untouched.
+Make IQR the main performance track and **Qwen4 IQ5R-V4** the primary
+benchmark and prospective production candidate. Keep MXFP4 supported
+with #52 as a control, retain official FP8 and preserve release gates
+and production defaults.
+
+[StillDeadcode’s Qwen4 evaluation](https://huggingface.co/StillDeadcode/qwen4-35b-a3b-iqr-v4/blob/55a158458c48806f745b01dc5112ec418991bf88/README.md)
+reports these results against BF16. Runtime capacity remains unmeasured here.
+
+| Format | File GiB | Estimated VRAM GiB | Mean KL | p99 KL | Top-1 agreement | PPL change |
+|---|---:|---:|---:|---:|---:|---:|
+| IQ5R-V4 | 44.26 | 25.2 | 0.01498 | 0.1929 | 95.94% | +0.008% |
+| IQ4R-V4 | 40.52 | 21.5 | 0.02164 | 0.2844 | 95.12% | +0.035% |
+
+1. Stage only `qwen4-35b-a3b-iq5r-v4-df2-1215.rad` initially on World7.
+   Pin file hash and compatible StillDeadcode runtime. Benchmark there
+   before deciding how to integrate .rad loading, rotations, expert
+   kernels, sharding and graph support into vLLM.
+2. Start TP1 with disk Engram, INT8 KV and bundled DFlash2 width 3.
+   Smoke coding and tools, check dispatch and compare draft off if supported.
+   Run warm 8K at concurrency 1 and 4, then 8 if useful. Extend finalists
+   to 32K and 128K and TP2 when available. Record active versus queued
+   requests, individual and aggregate TPS, TTFT, inter-token latency,
+   acceptance, VRAM, usable KV capacity and host RAM.
+3. Use the upgrade smoke and #52 control below for matched MXFP4 requests.
+   Report engine, KV, Engram and draft differences. This compares whole
+   systems and cannot isolate the effect of weight format.
+4. Prioritize StillDeadcode GDN and QSA work below, then DFlash2 width
+   and graph geometry, HyperConnection kernels, TP collectives and KV
+   options including rotated 6/4-bit caches where supported. Bring over
+   transferable improvements with matched controls. Keep the wider
+   upstream list, expert offload and Muse queued.
+5. Defer IQ4R, IQ4R-S and IQ4R-L to occasional speed or capacity checks,
+   especially if IQ5R constrains TP1 context or concurrency. IQ5R-S is
+   optional. Avoid a full format sweep.
+
+## Earlier GPU backlog, pending workstation release
 
 1. Compare original and upgraded images under identical launch conditions.
    Smoke existing Qwen3.8, then World7 AMD Qwen4 Quark MXFP4 W4A16 with
@@ -357,7 +396,7 @@ draft backend, then run the installed oracle and matched tool and decode
 checks. TP1 and TP2 in the dispatch test are mocked. No GPU result from
 the contributor transfers automatically to this build.
 
-## GPU resume checkpoint — helper branch after PR #52
+## PR #52 checkpoint — retained MXFP4 control and kernel tests
 
 Stopped at GitLab `codex/radiance-upgrade-performance` runtime commit
 `a31d3fdb03e9ef4aecca884a7c63f76626f7a00f`. Goal cleared. No jobs queued.
