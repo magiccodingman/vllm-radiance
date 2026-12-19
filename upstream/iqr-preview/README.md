@@ -281,3 +281,31 @@ positions reduced the combined pack time from 13.118 to 1.661 seconds
 in one serial-then-parallel observation. File cache state can affect
 timings. This excludes stacking, GPU copies and inference. The default
 remains serial for individual diagnostic calls.
+
+### Experimental vLLM target smoke
+
+Use the check_ple.py container plus 4 GiB shared memory and the original
+Qwen4-35B-A3B-Qwen directory at /model:ro for metadata and tokenizer.
+Use a writable private AITER cache. Set HF_HUB_OFFLINE=1,
+VLLM_ENABLE_V1_MULTIPROCESSING=0, VLLM_ROCM_USE_AITER=1 and IQR_TRACE=1.
+Run python /preview/check_model.py. Run python /preview/check_padding.py
+in the same image without devices for the mixed-row regression.
+
+The opt-in iq5r_preview loader is restricted to an isolated single-process
+experiment. During construction it temporarily substitutes Identity for
+stock MoE allocation. After restoring the constructor it fills all 40
+layers with packed blocks. Never use this hook in a shared interpreter.
+Only text-only TP1 eager target inference with the pinned file is tested.
+No bundled draft, graph compilation, distributed expert metadata, reload
+or service support is implied.
+
+The first mapping attempt double-mapped in_proj_ba. Supply separate B and A
+to vLLM's own mapper. A later warmup exited 139 with an HSA exception.
+Serialized diagnostics caught all minus-one expert IDs for a two-row
+warmup at layer zero before scatter. vLLM uses that sentinel for padding.
+Mask only declared padding before indexing and zero its routed result.
+The [guarded rerun](../../benchmarks/results/20261219-helper-tp1/loader.txt)
+loaded all layers and generated 16 tokens on GPU 1 with direct FP8 Engram.
+The 22.98 GiB model measurement excludes the 1.5 GiB KV budget and other
+runtime allocations. Per-layer synchronization invalidates throughput
+comparisons. This single prompt establishes execution only.

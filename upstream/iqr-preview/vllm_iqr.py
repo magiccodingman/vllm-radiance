@@ -121,7 +121,19 @@ class IQ5RBlock(torch.nn.Module):
     def forward(self, x):
         logits = torch.nn.functional.linear(x, self.ffn_gate_inp)
         probs, ids = self.router.select_experts(hidden_states=x, router_logits=logits)
+        from vllm.model_executor.layers.fused_moe.router.base_router import (
+            get_moe_padding_mask,
+        )
+
+        # vLLM uses -1 on padded rows. Keep fixed-size dispatch buffers,
+        # but never use the sentinel as a scatter index or count its result.
+        padding = get_moe_padding_mask(x.size(0))
+        if padding is not None:
+            ids = ids.masked_fill(padding[:, None], 0)
+            probs = probs.masked_fill(padding[:, None], 0)
         routed = self.experts.forward_modular(x, probs, ids)
+        if padding is not None:
+            routed = routed.masked_fill(padding[:, None], 0)
         gate, up = self.gate_up(x).chunk(2, -1)
         shared = self.down(torch.nn.functional.silu(gate) * up)
         return (
