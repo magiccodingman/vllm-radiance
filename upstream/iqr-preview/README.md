@@ -1,0 +1,149 @@
+# Qwen4 IQ5R workstation preview
+
+See the [approved sequence](../../docs/maintenance/V035_UPGRADE.md#approved-campaign-and-authorization-boundaries).
+Only CPU preparation is authorized. The experimental Dockerfile patches
+vLLM 0.35 for comparisons on its supported checkpoints. It does **not**
+register a .rad serving backend. The separate reference runtime is the
+first IQ5R performance target. No service or job starts automatically.
+
+## Pins and reproduction
+
+- [StillDeadcode v2.11.0](https://codeberg.org/StillDeadcode/radiance/commit/127f164786e107d2c93c7021d9711db1c06a4a43)
+  supplies the standalone runtime, ABI and layout implementation. Keep
+  its LICENSE and NOTICE. The host bridge includes its source at build time.
+- [IQ5R DF2 1215](https://huggingface.co/StillDeadcode/qwen4-35b-a3b-iqr-v4/tree/55a158458c48806f745b01dc5112ec418991bf88)
+  is 47,526,395,904 bytes. Verified LFS SHA-256
+  d48a182a1ac7d37fa9f31e5588839794c742d21daead681effb4d3267cc5e094.
+  Keep README and corresponding recipe beside it. Never treat an index
+  check alone as a full payload checksum. Recheck after acquisition or mutation.
+- Compiler base radiance-helper:verified035-a48b6e6a
+  sha256:023237005112cfa97ab067462c69ac0b72a4c68112d3d0045b317c66deabf2e8.
+  Local image identities are recorded below. Inspect the base before rebuilding.
+  No container registry publication.
+
+From the helper repository root, set paths and inspect the staged file.
+
+```bash
+W=/mnt/world7/Scratch/radiance-helper-v035-01
+M=/mnt/world7/AI/Models/Qwen4-35B-A3B-IQ5R-V4-StillDeadcode
+D=upstream/iqr-preview
+F=qwen4-35b-a3b-iq5r-v4-df2-1215.rad
+python3 "$D/radiance_iqr.py" "$M/$F"
+python3 -m unittest discover -s "$D" -p test_preview.py
+```
+
+Build only when missing or changed. Each reference build uses its own
+World7 directory, with no GPU devices, explicit gfx1201, CMake 3.31.6,
+ROCm 10.0 clang 23 and no multimedia or PDF input libraries. The upstream
+checkout can report five LFS filter changes on this workstation. The raw
+bytes matched the pinned Git blobs. Do not rewrite them.
+
+```bash
+test -d "$W/sd211" || git clone --branch v2.11.0 --depth 1 https://codeberg.org/StillDeadcode/radiance.git "$W/sd211"
+docker build -f Dockerfile.patch --build-arg BASE_IMAGE=radiance-helper:verified035-a48b6e6a \
+  --label org.opencontainers.image.revision=9648aa9d3413999d3ccc1d58202b02683ee62dcc \
+  -t radiance-helper:pr52-9648aa9d .
+bash "$D/build-reference.sh" "$W/sd211" "$W/sdbuild"
+bash "$D/check-reference.sh" "$W/sdbuild" "$M"
+bash "$D/build-oracle.sh" "$W/sd211" "$W/bridge.so"
+docker run --rm --network none --memory 3g --cpus 2 \
+  -v "$W/bridge.so:/oracle.so:ro" -v "$M:/models:ro" -v "$PWD/$D:/preview:ro" \
+  --entrypoint python radiance-helper:pr52-9648aa9d /preview/check_expert.py "/models/$F" /oracle.so
+```
+
+## Host adapter and remaining integration
+
+The pinned RAD1 v2 header and metadata are checked against the SHA of the
+14 MiB prefix before interpreting any plane. The format is mixed. Of 21,685
+tensors, 20,416 use the five-plane expert encoding. All 40 layers have 256
+expert pairs. 10,208 pairs use IQ5R, 32 retain BF16. Names identify protected
+experts even where the directory's expert field is -1. Never treat this as
+one uniform-stride bank. Keep BF16 outliers on a separate route.
+
+- iq5r_experts.py splits gate and up rows separately and down columns on
+  128-wide boundaries. pack_native supplies unsigned packed byte buffers and
+  private layout dtype IDs through libr4d's shared host layout hooks. Retain
+  their lifetime through device copies. The PyTorch decoded floats are for
+  offline comparison only. Never inflate all experts for serving.
+- Layer 0 expert 0 produced exact CPU equality with libquant grid_tcq_decode
+  for the first and last 128-row runs of both projections (655,360 floats).
+  TP2 reassembly matched TP1 at (layer, expert) (0,0), (22,107), (39,255).
+  The first packed 16x128 tile agreed with native relayout on both projection
+  types at TP1 and both TP2 ranks. Other tiles and GPU arithmetic are untested.
+- The 20,480,458,752-byte PLE data plane starts at 82,186,240. A BF16 scalar
+  follows at 20,562,644,992. The reference exercised first, last, adjacent
+  and duplicate rows. Bind this offset to the existing reader, preserving
+  alignment and the 128-byte E4M3 rows. Never reuse AMD BF16 offsets.
+- 77 draft tensors include 31 MXFP4 projections and an affine U2 head.
+  Boundary reads were finite. Five draft layers tap 19/23/27/31/35, block
+  size 8, selector rank 256, selector top-k 16. Verify hidden-state semantics,
+  selector and convolution state before connecting the vLLM DFlash2 loader.
+  Preserve the 333 vision tensors. The initial screen is text only.
+- kv_pair models libgeneric/gen_model_kv_rope.hip. A head record uses
+  256 signed K bytes, 256 V bytes and two FP16 scales. Four-token QSA pages
+  are distinct from the FP8 attention ABI. Preserve the latter.
+- The next vLLM implementation step is a gated FusedMoE method for
+  Qwen4ExpSparseMoeBlock. It needs per-rank expert pointer tables, sorted
+  routes, FWHT activation scales, protected BF16 routing, workspace sizing,
+  stream and graph lifetime. Wire nonexpert projections, PLE and the drafter
+  separately. Verify the single-layer result before enabling a full model.
+  No fallback from an unknown encoding. Use native StillDeadcode first to
+  establish the performance value before committing to runtime coupling.
+
+## Selectable experiments
+
+The four vLLM source patches are Apache-2.0 adaptations of upstream changes
+for the installed 0.35 tree. Their SHA256SUMS and CPU checks are tracked.
+Build one at a time for comparisons. The combined image is for import smoke.
+
+| Source | Author and pin | Scope and reconciliation |
+|---|---|---|
+| [74287](https://github.com/vllm-project/vllm/pull/74287) | tanpinsiang fa924e24409059895050d67510ab0f84111e5391 | HC kernels, preserve existing registered ops and workspace gate |
+| [74920](https://github.com/vllm-project/vllm/pull/74920) | tanpinsiang c11e9846bf601657932796762fe2f8f17e3fd7a1 | Short causal QSA, retain 0.35 BF16 checks and sparse fallback |
+| [75580](https://github.com/vllm-project/vllm/pull/75580) | pbhfcycssjlmm 03986cd915b213aec506b317cee3ed54c5b75761 | Draft-only graph cap, skip PCP, keep target config independent |
+| [75796](https://github.com/vllm-project/vllm/pull/75796) | klin-amd 3e379f9f0ceaf220442a750f11c3310ae3530eef | Strided Triton gates with contiguous fallback |
+| StillDeadcode 2.11 | 127f164786e107d2c93c7021d9711db1c06a4a43 | Scan only, local vector alias and occupancy hint on top of 451b136, no attention replacement |
+
+```bash
+docker build --build-arg TRIALS=74920 -t radiance-helper:qsa74920 "$D"
+docker build --build-arg 'TRIALS=74287 74920 75580 75796' -t radiance-helper:preview-035-four "$D"
+python3 "$D/build-scan.py" | docker build -f - --build-arg BASE_IMAGE=radiance-helper:verified035-a48b6e6a \
+  --build-arg R4D_VERSION=0.5.0+rdna4.451b136.scan211 --label radiance.experimental.scan=127f1647 \
+  -t radiance-helper:scan211 .
+```
+
+Control image sha256:45227477f526e555e94bffcaef85ed13ef624dd414d0255da29b9cc8aa7e42ef.
+Combined image sha256:1e00c0ee0415078424bb11b0cd8eff69be6910ddd0aae58d14348e3e2497d4f4.
+Scan image sha256:7613daa5d57c26f045696dec68cafc120abcb5d2856cd4acc3989bf2b8ddfe77.
+The combined image imported AMD model, MTP, draft speculator and fused
+gating on CPU. Directly importing qsa before model failed a circular import.
+Use the normal model entry point. Optional torchcodec was absent.
+Verify actual dispatch on hardware. Do not infer stacked performance.
+
+## Hardware handoff
+
+After explicit authorization, use only assigned PCI devices. Bind the
+reference model directory read-only at /models and the build at /build.
+Set RADIANCE_HOME=/build/radiance_home. Use iq5r.yaml with the standalone
+binary. The three-token proposal is the initial configuration, zero disables
+drafting. Start TP1 and verify tools, chat, decoding and real disk placement.
+Increase max-model-len only when advancing the grid. During TP2 compare width
+3 and auto separately. Record memory, active requests, graph and kernel
+selection, draft acceptance, prefill and storage counters alongside responses.
+
+Use the same Qwen tokenizer-compat folder for both servers. In a pinned
+vLLM client environment print the 8K C1 command without sending requests.
+
+```bash
+python benchmarks/bin/iqr_screen.py --tokenizer /mnt/world7/AI/Models/Qwen4-35B-A3B-Qwen/tokenizer-compat \
+  --context 8 --concurrency 1 --out "$W/runs/iq5-c1"
+```
+
+Add --identity FILE and --run only for an authorized live endpoint. Supply a
+JSON object with runtime, checkpoint, tp, draft, kv, engram and sanitized
+launch command. Use a fresh directory each time. The client uses two waves,
+fixed seed, warmup and 128 output tokens. Reject mismatched actual lengths.
+Check prefix reuse, especially repeated warmups. Submitted concurrency alone
+does not establish active concurrency. Use BETTERBENCH_PROFILE=iqr-screen
+with benchmarks/bin/run_betterbench.sh for a short workload screen on the
+pinned BetterBench checkout. A single run per category cannot estimate tails.

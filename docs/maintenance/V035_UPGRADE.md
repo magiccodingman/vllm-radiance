@@ -490,3 +490,32 @@ Extend through C16 and 256K or beyond where useful. Identify sustainable
 active capacity, latency and throughput choices. Keep hardware claims
 separate from projections. Defer expert offloading and Muse until core
 comparisons are available. No automatic promotion.
+
+### Stage 1 source reconciliation and handoff
+
+Use the [IQ5R preview runbook](../../upstream/iqr-preview/README.md)
+for immutable identities, CPU results, build instructions and GPU entry
+points. Initial code ad3cec34. CPU-only PR plan passed 34 checks.
+
+At vLLM comparison head f943c94721223f4f11613370a8c01f832943f471,
+the 0.35 image already contains both #62675 query-start tail fills and
+the pinned allocation work. The current #69479 head
+428137d634f5bd2858dd2c000721768b5b87213d diverged from the imported
+7bbf3d4b and includes a main merge. Device support, staging, staged reads
+and sequence-parallel embedding slices are already present. Preserve the
+local integration and its tests. #66464 still points at the imported
+4b93f3bd425e6e021250644e66deeaca50709812. #66941 at
+781b1a7880c5ff62db0ff0cc49a4b27a161acb55 modifies NVIDIA paths. The
+[previous comparison](../../benchmarks/results/20261204-qwen4-candidate/engram-prefill-overlap-comparison.json)
+saw under 100 ms TTFT change with 35–50% extra storage reads on one
+pair per prompt length. Defer another port pending a relevant change.
+
+#72063 at 95684d0e03b4586d8f8ed7c617bf50bc27006e34 is a default
+change. Compare explicit VLLM_ROCM_USE_SKINNY_GEMM=0 against stock
+instead. #75354 at 44bbe087c47f1c3c622c80becb9ef65c619ba7b7 conflicts
+with the existing communicator. Reserve for TP2 and measure small BF16
+reductions before a compiled extension change. GGZ14/vllm-mxfp4,
+machddev/radiance-r9700-qwen4 and AITER heads matched the earlier audit.
+The standalone QSA key fusion has a ring-tail store dependency. Compare
+its native paths with the existing vLLM ops/qsa_prepare.py before
+porting. The optional short causal QSA patch is a separate experiment.
