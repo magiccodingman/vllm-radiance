@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R80
+## Current decision at R81
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -14,7 +14,7 @@ harness, historical 6/12, raw formatting and current-image
 quality qualification remain open. R69 passed the mixed-context soak.
 R70 scored 15/16 in both modes on the archived C# exact subset.
 R79 scored 1/3 on EF in both modes. R80 scored 3/3 on Razor in both modes.
-The 20 application tasks remain ungraded on this candidate.
+R81 captured all 20 application tasks in both modes. Grading remains pending.
 
 For the opt-in ai-deploy candidate set IE027_RESEARCH_CONTEXT=131072.
 Use docker-compose.qwen4.example.yml and docker-compose.qwen4.dflash2.example.yml
@@ -2815,3 +2815,50 @@ tokens accepted. Zero preemptions. Original endpoint restored and smoke
 tested, stream and HTTP 200 verified, candidates stopped, lease released.
 Together with R79 this gives 4/6 framework tasks per mode across two
 sessions. Both EF failures stand. This does not identify the owner suite.
+
+### R81 application capture, grading deferred
+
+[Comparison](../../benchmarks/results/20261218-ie027/draw/application.json)
+and [offline summarizer](../../benchmarks/results/20261218-ie027/draw/compare_application.py).
+Use R79 serving and the pinned December bench.py application branch
+from fresh per-arm working directories. Import run_openai_baseline first
+and defer only grade_code by returning status pending-grade, passed null
+and the required image. Never score pending entries. Verify task order,
+application-scope.json and clarified-contracts.json byte for byte against
+the archive. Use compare_application.py ARCHIVE DIRECT DRAFT. The runner
+is unchanged on disk, but grading was deliberately separated, so this
+is not a full invocation of the owner gate.
+
+Session ie027-app-KeR9s71Y hit the 400 s client bound after 15 direct
+records. Server wrapper exited 124 after restoration. Verify prefix SHA
+c946d8813d9b290411ea028f60de74fe1252644b9ccee294d2c628f693338a6d
+before resuming via the original task-ID skip logic. Session
+ie027-appresume-SkM6pYgS finished five remaining tasks then all 20
+draft tasks, 600 s client bound with the original 1500 s watchdog.
+Both restored d08e2271326f with smoke, HTTP 200 and stream checks,
+and released the lease. No driver hang.
+
+All 20 recorded response strings and finish reasons matched. Both arms
+generated 34698 tokens. Draft accepted 20552/42429 proposed tokens.
+Summed completed request times were 461.64 s direct and 282.02 s draft.
+Exclude interrupted work and startup. Different restart histories prevent
+a matched performance claim. Only two strings match the 18 available
+historical responses. No grade transfer.
+
+**Client limitation.** Zero-based indices 3 and 14 reached length at
+8192 tokens in both arms. The archived client tests opener membership
+in prompt[-4:] on a nested single-prompt batch. Both prompts contain
+the opener in prompt[0][-4:] but the original test returns false.
+With the FP8 tokenizer encoding_qwen4.py SHA-256
+65b904c1196040fce39387469b9c94a80d005a031eef441fdcdc282f2ee50ad7,
+a synthetic unfinished reasoning body became content with the nested
+test. The flattened test restored the opener and the parser rejected
+the incomplete block. With a closer and answer, both paths agreed.
+No raw generated token IDs were saved, so the precise boundary on the
+two capped responses is unknown. Keep these private and flag them for
+review. Do not rewrite the historical grades or infer a server defect.
+Future clients should check single-batch shape and preserve boundary
+metadata before parsing.
+
+All 20 grades still need the pinned SDK identified at R79. One workspace
+also contains a PackageReference requiring the original restore procedure.
