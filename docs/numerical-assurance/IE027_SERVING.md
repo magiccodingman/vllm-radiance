@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R100
+## Current decision at R101
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -18,6 +18,7 @@ R81 captured all 20 application tasks in both modes. Grading remains pending.
 R82 confirmed two unfinished thinking blocks in the DFlash2 replay.
 R85 retained high reasoning for coding after off scored 14/22 versus 19/22.
 R87 confirmed three scheduled resumes and corrected two legacy image gate failures in the ledger.
+R101 reproduced 128.74 and 78.02 output TPS on identical application outputs. Startup variability remains open.
 
 For the opt-in ai-deploy candidate set IE027_RESEARCH_CONTEXT=131072.
 Use docker-compose.qwen4.example.yml and docker-compose.qwen4.dflash2.example.yml
@@ -3168,6 +3169,7 @@ The remaining 27 passes use prior installed-image, hardware and live
 receipts. R71 labels for the native open-object and grammar checks refer
 to the --native-registry invocations only. R68 used the default JSON
 lengths and streamed at 8192 and 130048. R87 confirmed the actual resume
+R101 reproduced 128.74 and 78.02 output TPS on identical application outputs. Startup variability remains open.
 schedule. R73 unseeded results apply to the invariant pair. Preserve the
 failed stock ablations separately.
 
@@ -3374,3 +3376,27 @@ the same tasks with nearly identical acceptance. Graph fallback and
 lower acceptance do not explain the observed gap. The logs do not
 identify device kernel timings, collective transport, or GPU clock
 behavior on the fast run. No change to PCIe or driver settings.
+
+### R101 · RCCL initialization and application decode
+
+[Matched startup observations](../../benchmarks/results/20261218-ie027/draw/rccl-pair.json)
+from ie027-rcclpair-EyQfPX2Z. Repeat R99 with NCCL_DEBUG=INFO and
+NCCL_DEBUG_SUBSYS=INIT,GRAPH,TUNING in both containers. Set
+NCCL_MAX_NCHANNELS=1 only in the second. Keep P2P disabled.
+Record each coll channels count from server.log and the unique channel
+IDs using SHM/direct/direct. Divide 7860 generated tokens by the delta
+in summed server decode seconds. This excludes prefill and includes reasoning.
+
+| Requested maximum | Reported collective channels | Decode s | Output TPS | ms/round |
+| --- | ---: | ---: | ---: | ---: |
+| Default | 2 | 61.055 | 128.74 | 19.20 |
+| 1 | 2 | 100.748 | 78.02 | 31.68 |
+
+Both reproduced R96 IDs and text, 4682 accepted of 9540 proposals and
+3180 rounds with no preemption. Both initialized channels 00 and 01 over
+shared memory. Initialization does not identify per-operation channel use.
+Reject the override. The requested one-channel configuration was never
+confirmed. Neither the reported channel count nor a higher median GPU
+clock distinguishes the faster start. The earlier smoke decode sums were
+1.78 and 2.52 s respectively. Treat this as a possible early warning,
+not a restart policy. No change to deployment defaults.
