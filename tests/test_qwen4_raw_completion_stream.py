@@ -2,7 +2,7 @@ import io
 import json
 import unittest
 
-from benchmarks.bin.run_qwen4_retrieval_gate import collect_stream
+from benchmarks.bin.run_qwen4_retrieval_gate import checked_choice, collect_stream
 
 
 class RawCompletionStreamTest(unittest.TestCase):
@@ -28,6 +28,31 @@ class RawCompletionStreamTest(unittest.TestCase):
         for options in ({"done": False}, {"total": 4}, {"finish": None}):
             with self.subTest(options=options), self.assertRaises(ValueError):
                 collect_stream(self.stream(**options))
+
+    def test_rejects_spliced_or_invalid_streams(self):
+        first = {"index": 0, "text": "ANCHOR-", "token_ids": [1]}
+        last = {"index": 0, "text": "38172", "token_ids": [2], "finish_reason": "stop"}
+        for chunks in (
+            [[first], [dict(last, index=1)]],
+            [[first, last]],
+            [[dict(first, finish_reason="stop")], [last]],
+            [[dict(first, finish_reason="stop")], [dict(last, finish_reason=None)]],
+            [[first], [dict(last, token_ids=[True])]],
+            [[first], [dict(last, token_ids=[-1])]],
+        ):
+            events = [{"choices": choices} for choices in chunks]
+            events.append({"choices": [], "usage": {"completion_tokens": 2}})
+            wire = b"".join(b"data: " + json.dumps(row).encode() + b"\n\n" for row in events)
+            with self.subTest(chunks=chunks), self.assertRaises(ValueError):
+                collect_stream(io.BytesIO(wire + b"data: [DONE]\n\n"))
+
+    def test_single_response_ownership(self):
+        choice = {"index": 0, "token_ids": [1]}
+        usage = {"completion_tokens": 1}
+        self.assertIs(checked_choice({"choices": [choice], "usage": usage}), choice)
+        for choices in ([], [choice, choice], [dict(choice, index=1)], [dict(choice, token_ids=[False])]):
+            with self.subTest(choices=choices), self.assertRaises(ValueError):
+                checked_choice({"choices": choices, "usage": usage})
 
     def test_chat_uses_visible_content_only(self):
         events = [

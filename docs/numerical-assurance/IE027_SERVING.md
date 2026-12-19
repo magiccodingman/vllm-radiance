@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R104
+## Current decision at R105
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3462,3 +3462,20 @@ the moby and moby_history content stores. Local Docker reports a different
 SDK digest. No dependency downloads or submission execution. Compare
 preflight output byte for byte before grading. Keep the original Docker
 isolation and distinguish infrastructure errors from failed tasks.
+
+### R105 · Retrieval receipt ownership
+
+The original single-answer SSE collector accepted six malformed CPU
+fixtures, including a valid-looking answer assembled from choice 0
+and choice 1 with a matching usage total. It also accepted data after
+finish. The retrieval gate now rejects extra choices, nonzero indices,
+post-finish choices and invalid token IDs. Usage-only trailers remain
+valid. The non-streamed gate uses the same ownership and ID checks.
+The raw first-line, chat exactness and JSON criteria are unchanged.
+
+Run python3 -m unittest discover -s tests -p test_qwen4_raw_completion_stream.py.
+All nine tests passed, including the six formerly accepted streams.
+The changed CPU plan and control-plane validation passed. Changes to
+qwen4_completion.py now select this suite. No live malformed stream
+was established. Existing aggregate records cannot prove the original
+choice indices. Apply this check during the next integrated run.

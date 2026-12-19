@@ -16,6 +16,26 @@ def arguments():
     parser.add_argument("--length", type=int, nargs="+", choices=(8192, 32512, 65024, 130048))
     return parser.parse_args()
 
+def single_choice(choices):
+    if len(choices) != 1:
+        raise ValueError("Expected one retrieval choice")
+    choice = choices[0]
+    index = choice.get("index", 0)
+    if type(index) is not int or index != 0:
+        raise ValueError("Unexpected retrieval choice index")
+    return choice
+
+
+def checked_choice(response):
+    choice = single_choice(response["choices"])
+    ids = choice.get("token_ids")
+    total = response["usage"]["completion_tokens"]
+    if (not isinstance(ids, list) or type(total) is not int or len(ids) != total
+            or any(type(i) is not int or i < 0 for i in ids)):
+        raise ValueError("Invalid completion token accounting")
+    return choice
+
+
 def collect_stream(response, chat=False):
     text_parts = []
     ids = []
@@ -31,15 +51,24 @@ def collect_stream(response, chat=False):
             break
         event = json.loads(data)
         usage = event.get("usage") or usage
-        for choice in event["choices"]:
+        if event["choices"]:
+            if finish is not None:
+                raise ValueError("Choice received after stream finish")
+            choice = single_choice(event["choices"])
             content = choice.get("delta", {}).get("content") if chat else choice.get("text")
             text_parts.append(content or "")
-            ids.extend(choice.get("token_ids") or [])
+            tokens = choice.get("token_ids")
+            if tokens is not None:
+                if not isinstance(tokens, list):
+                    raise ValueError("Expected a list of completion IDs")
+                ids.extend(tokens)
             finish = choice.get("finish_reason") or finish
-    if not done or usage is None or finish is None or len(ids) != usage["completion_tokens"]:
+    if not done or usage is None or finish is None:
         raise ValueError("Incomplete completion stream or token accounting")
-    return {"choices": [{"text": "".join(text_parts), "token_ids": ids, "finish_reason": finish}],
-            "usage": usage}
+    result = {"choices": [{"text": "".join(text_parts), "token_ids": ids, "finish_reason": finish}],
+              "usage": usage}
+    checked_choice(result)
+    return result
 
 
 def main():
@@ -108,7 +137,7 @@ def main():
                                chat_template_kwargs={"enable_thinking": False})
             began = time.monotonic()
             response = post(path, payload)
-            choice = response["choices"][0]
+            choice = checked_choice(response)
             if args.chat and not args.stream:
                 answer = (choice["message"]["content"] or "").strip()
             else:
@@ -116,8 +145,6 @@ def main():
             prompt_tokens = response["usage"]["prompt_tokens"]
             if not args.chat:
                 assert prompt_tokens == length
-            if len(choice["token_ids"]) != response["usage"]["completion_tokens"]:
-                raise ValueError("Completion token count mismatch")
             if mode == "plain":
                 passed = answer.splitlines()[:1] == [expected]
                 if args.chat:

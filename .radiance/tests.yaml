@@ -55,7 +55,7 @@ change_map:
   areas: [qwen4, conformance]
 - pattern: '^benchmarks/conformance/.*(?:qsa_reference_bundle|qsa_bundled_reference)\.py$'
   areas: [conformance, qwen4]
-- pattern: '^(patch_completion_structured_reasoning\.py|benchmarks/bin/check_completion_structured_reasoning\.py|benchmarks/bin/run_qwen4_retrieval_gate\.py|tests/test_qwen4_raw_completion_stream\.py)$'
+- pattern: '^(patch_completion_structured_reasoning\.py|benchmarks/bin/check_completion_structured_reasoning\.py|benchmarks/bin/run_qwen4_retrieval_gate\.py|benchmarks/bin/qwen4_completion\.py|tests/test_qwen4_raw_completion_stream\.py)$'
   areas: [qwen4, parser, structured-output]
 - pattern: '^(upstream/vllm-qwen4-engram/|docker-compose\.qwen4\.example\.yml$)'
   areas: [qwen4]
