@@ -1150,3 +1150,29 @@ shows peer matches stayed 0/9 per placement. Peer-second first score/token
 differences stayed at 2/16 in all three repeats. C1 median decode was
 103 TPS and C2 aggregate 101 TPS versus R14 101 and 132 respectively
 on separate launches. Drop this candidate. No serving change.
+
+### December 4 token-ID workload recovered
+
+The [archived report](https://drive.google.com/file/d/1TqpVoIuYHp3_rgY6Omv0Z4U_XrkgtG6U/view)
+identifies csharpbenchmark 1ae7fddafeaa6d9d17b32aaf96ae0faef8940158.
+The corresponding private qwen4-csharp-20261203 experiment contains
+the native token-ID clients and all three task scopes. Verify these
+SHA-256 pins before use. Preserve the archive and run only in fresh
+scratch, as the clients resume existing files. No prompts or answers
+are included here.
+
+| Artifact | SHA-256 |
+|---|---|
+| bench-depth.py | 434af13e02ea78008d2e38ca83601c7274fe012c3fd9c139f36be3b44d942060 |
+| bench.py | 22923a60c678c6176ad744d79848d17e607412f2d33271d2b69fe06160a7b7e5 |
+| scope.json (16) | 0d50a6ee997e6269aeae13c871c37ab70307f5d2aa59c451be5220520a798908 |
+| application-scope.json (20) | 8403ee653301fbab2acd6c1f768c44a65001f079d09a8b26750238c06d9c8343 |
+| framework-scope.json (6) | df6eb05289eebc4cf55290f5981db3ef2e5cefffc8ef7173825841660b0014d2 |
+
+The clients use the FP8 tokenizer, seed 3437, qwen4-dev, localhost
+18746 and an 8192-token budget. The framework scope requires the
+original isolated grading setup including the EF Core socket relay
+from csharp-substantive-20261202. The socket is absent. Verify grader
+availability and source alignment before running. These are historical
+artifacts only. Identity with the owner detection workload and a new
+integrated run remain unconfirmed.
