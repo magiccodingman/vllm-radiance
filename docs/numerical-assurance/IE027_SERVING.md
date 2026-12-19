@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R101
+## Current decision at R102
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3400,3 +3400,27 @@ confirmed. Neither the reported channel count nor a higher median GPU
 clock distinguishes the faster start. The earlier smoke decode sums were
 1.78 and 2.52 s respectively. Treat this as a possible early warning,
 not a restart policy. No change to deployment defaults.
+
+### R102 · Detecting slow starts without an extra request
+
+[Reader](../../benchmarks/results/20261218-ie027/draw/startup_signal.py)
+and [eleven historical observations](../../benchmarks/results/20261218-ie027/draw/startup-signal.json).
+From the qualification scratch parent run the reader with the run paths
+in the JSON as arguments. Use only serial application windows on this
+TP2 profile. Each starts with the identical smoke script digest, four
+requests, 269 input and 191 generated tokens, 64 speculative rounds,
+192 draft tokens and 132 acceptances. Different smoke scripts, direct
+runs and mixed-concurrency workloads are outside this comparison.
+
+| Initial summed server decode | Starts | Subsequent ms per speculative round |
+| --- | ---: | ---: |
+| 1.524–1.782 s | 5 | 19.20–19.43 |
+| 2.248–2.542 s | 6 | 31.68–32.31 |
+
+For the next integrated run record the reader's two-second warning
+from the before snapshot prior to client load. Retain both outcomes.
+This retrospective split is descriptive. It cannot authorize rejecting
+runs, restarting until fast, adjusting reported throughput or changing
+production readiness. It indicates the slower regime is observable
+before long application prompts arrive. Compare like startup regimes
+when interpreting a change and separately report all starts.
