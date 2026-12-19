@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R92
+## Current decision at R93
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3177,3 +3177,26 @@ cannot qualify native MTP. The December comparison remains failed on
 the invariant candidate. The Qwen4 and release registries overlap and
 must not be summed. Neither covers every owner acceptance condition.
 Keep the draft on hold.
+
+### R93 reject three-block prefill for plain retrieval
+
+[Matched receipts and recorded schedule](../../benchmarks/results/20261218-ie027/draw/prefill-three-blocks.json).
+Repeat R77 with QWEN4_PREFILL_BUDGET=6528, upper histogram bucket
+6528 and --enable-logging-iteration-details. Keep width three, 2176
+blocks and the R61 image. After four smoke prefills the raw 8192
+schedule was 6528 + 1664. The 32512 schedule used four 6528 chunks
+and 6400. Chat suffixes were 1687 and 6422 respectively.
+
+Across R76, R93 and R77 the original prompt ID hashes and per-endpoint
+user ID hashes matched. Raw first-line scores were 1/2, 0/2 and 0/2.
+All six included the requested code. None returned only that code.
+The two R93 raw outputs reached length. All six chat outputs matched
+the R76 direct chat control in IDs and stopped with the exact code.
+For each output concatenate the AMD tiktoken.model bytes by ID using
+tokenizer_config.json added tokens. Remove only the observed terminal
+control on stop (248044 raw, 248046 chat) and strip outer whitespace
+as in the gate. All twelve texts matched. Extra prose was generated
+before detokenization. Do not truncate answers or add a hidden chat
+template to raw requests. Retain 6144. No timing claim with logging.
+The draft stopped, d08e2271326f returned HTTP 200 and passed smoke
+and stream checks, and the lease was free.
