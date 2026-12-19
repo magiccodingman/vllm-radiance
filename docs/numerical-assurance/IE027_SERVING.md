@@ -4378,3 +4378,26 @@ All 12 receipts per panel matched, including eight focal ID sequences
 and available scores through index 406. No repair or serving speed claim.
 Supervisor exit 0, original d08e2271326f restored, smoke passed, HTTP 200,
 four stream chunks including two content and one finish event, lock free.
+
+### IE-027 R139–140 · concurrent scalar expert gate
+
+Under benchmarks/results/20261218-ie027/draw/codegen apply expert_hooks.py
+after sites.py with package/pairgeom/joint/mlp27/prepare.py as mlp27.orig.
+Run the R138 scored panel, then unmarked reverse 163/162, alternate
+164/163 and 163/164, reverse again. Feed both ranks to assess_experts.py.
+See experts-r139.json. At position 442 the first sampled difference is
+layer 2 MLP output with equal input. Both peer slots and ranks show the
+scalar gate, shared and combined outputs differing. Router, shared
+gate/up and down matched. The combined hook cannot isolate routed output.
+
+R140 removed all probes and applied gate8.py to R61 layers/utils.py
+in fresh scratch, bound read-only over the installed module. Run
+check_gate8.py there. The existing opt-in RDNA4 BF16 GROUP4 eight-row
+dispatch now also splits K2048 N1 into two stock four-row operations.
+This is experimental, with no change to other small widths or defaults.
+Run compare_gate8.py from each session root. See gate8-control.json
+and gate8-r140.json. All eight concurrent failures cleared, including
+both orders and an alternate peer. All 20 responses matched R134 direct
+text hashes, lengths and finish. The eight recorded target sequences
+matched the old 600-token solo IDs. Both panels had real overlap.
+No independent throughput or integrated release claim.
