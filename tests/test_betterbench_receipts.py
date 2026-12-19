@@ -7,7 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks/bin"))
-from run_betterbench_receipted import Receipts, summarize
+from run_betterbench_receipted import Receipts, measured_outcomes, summarize
 
 
 class BetterBenchReceiptsTest(unittest.TestCase):
@@ -87,3 +87,46 @@ class BetterBenchReceiptsTest(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "missing BetterBench"):
             asyncio.run(self.journal.observe_requests(request, fingerprints=True)())
+
+    def measured_fixture(self, *, fingerprints=True, ok=2):
+        sample = dict(category="chat", prompt_id="a", completion_tokens=8,
+                      finish_reason="length", ttft_ms=2.1, ok=True)
+        for i, (ttft, key, finish) in enumerate([
+            (1.0, "content", "stop"),  # warmup
+            (2.1, "reasoning_content", "length"),
+            (3.2, "content", "stop"),
+            (4.3, "content", "length"),
+        ]):
+            row = dict(sample, ttft_ms=ttft, finish_reason=finish)
+            if fingerprints:
+                row["text_sha256"] = {key: "a" * 64}
+            self.journal.write(f"request-{i}", row)
+        self.journal.write("single_stream.result", {"result": {"chat": [sample]}})
+        self.journal.write("concurrency_sweep.result", {"result": [
+            dict(level=2, requests=2, ok=ok, ttft_ms=[4.3, 3.2])
+        ]})
+        self.journal.write("run.complete", {})
+
+    def test_outcomes_separate_transport_and_content(self):
+        self.measured_fixture()
+        self.assertEqual(summarize(self.root)["requests"], {"ok": 4})
+        self.assertEqual(measured_outcomes(self.root), {
+            "single_stream": {"chat": {"reasoning_only_length": 1}},
+            "concurrency_sweep": {"2": {"content_length": 1, "content_stop": 1}},
+        })
+
+    def test_outcomes_reject_duplicate_timing(self):
+        self.measured_fixture()
+        self.journal.write("request-duplicate", {"ttft_ms": 3.2})
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            measured_outcomes(self.root)
+
+    def test_outcomes_require_fingerprints(self):
+        self.measured_fixture(fingerprints=False)
+        with self.assertRaisesRegex(ValueError, "fingerprinted"):
+            measured_outcomes(self.root)
+
+    def test_outcomes_reject_partial_concurrency(self):
+        self.measured_fixture(ok=1)
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            measured_outcomes(self.root)

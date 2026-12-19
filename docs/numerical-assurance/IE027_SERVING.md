@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R82
+## Current decision at R83
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -2892,3 +2892,29 @@ rules remain unchanged. The registered qwen4-raw-completion-stream-cpu
 suite covers singleton and flat shapes, invalid batches, disabled
 thinking, empty reasoning and malformed stops. Seven tests passed.
 Original service restored with smoke, stream, HTTP 200 and lease free.
+
+### R83 separate transport success from answer completion
+
+[Measured outcomes](../../benchmarks/results/20261218-ie027/draw/four-outcomes.json)
+from the existing R66 session. No new inference. For a completed
+fingerprinted standard run use
+`python3 benchmarks/bin/run_betterbench_receipted.py RECEIPT_DIR outcomes`.
+Keep the original summarize command for transport and stage status.
+The new report verifies receipt hashes and joins measured results to
+requests by exact unrounded TTFT. It rejects ambiguous matches, missing
+fingerprints and incomplete concurrency levels. Single-stream matches
+also check prompt ID, category, finish and completion count. The phase
+results select measured requests, excluding warmups and prefill probes.
+
+| Measured panel | Reasoning only at cap | Content at cap | Content and normal stop |
+|---|---:|---:|---:|
+| Single-stream categories | 41 | 25 | 14 |
+| Concurrency sweep | 54 | 31 | 11 |
+
+All ten chat and six of ten code samples were reasoning-only at length.
+The other four code samples emitted content and reached length. None of
+these 20 finished normally. This is separate from R82. The pinned client
+observed chat delta channels directly. A content hash establishes at
+least one nonempty string, not nonblank text, quality or task success.
+The unchanged weighted 152.37 TPS includes reasoning and partial answers.
+See R67 for the independent budget comparison.

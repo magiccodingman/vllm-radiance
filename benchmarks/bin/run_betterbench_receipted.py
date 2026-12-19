@@ -114,7 +114,7 @@ class Receipts:
         return wrapped
 
 
-def summarize(root):
+def read_records(root):
     records = {}
     for path in sorted(Path(root).glob("*.json")):
         envelope = json.loads(path.read_text())
@@ -125,6 +125,61 @@ def summarize(root):
         records[path.stem] = record
     if "run.start" not in records:
         raise ValueError("missing start receipt")
+    return records
+
+
+def measured_outcomes(root):
+    """Join measured results to unrounded receipt times, excluding warmups.
+
+    Channel presence does not establish nonblank content or task quality.
+    Fail closed on ambiguous joins instead of guessing the request order.
+    """
+    records = read_records(root)
+    if "run.complete" not in records:
+        raise ValueError("Expected a completed run")
+    requests = {}
+    for name, row in records.items():
+        if not name.startswith("request-"):
+            continue
+        requests.setdefault(row["ttft_ms"], []).append(row)
+
+    def outcome(ttft, sample=None):
+        matches = requests.pop(ttft, [])
+        if ttft is None or len(matches) != 1:
+            raise ValueError("Missing or ambiguous request receipt")
+        row = matches[0]
+        if sample is not None:
+            for key in ("prompt_id", "category", "completion_tokens", "finish_reason"):
+                if sample[key] != row.get(key):
+                    raise ValueError(f"Measured request mismatch: {key}")
+        if not row["ok"] or not row.get("text_sha256"):
+            raise ValueError("Expected successful fingerprinted request")
+        channels = row["text_sha256"]
+        if "content" in channels:
+            kind = "content"
+        elif "reasoning" in channels or "reasoning_content" in channels:
+            kind = "reasoning_only"
+        else:
+            raise ValueError("Unknown channel")
+        finish = row.get("finish_reason")
+        if finish not in ("stop", "length"):
+            raise ValueError("Unexpected finish reason")
+        return f"{kind}_{finish}"
+
+    single = {}
+    for category, rows in records["single_stream.result"]["result"].items():
+        single[category] = dict(Counter(outcome(r["ttft_ms"], r) for r in rows))
+    concurrent = {}
+    for wave in records["concurrency_sweep.result"]["result"]:
+        level = str(wave["level"])
+        if level in concurrent or wave["requests"] != len(wave["ttft_ms"]) or wave["ok"] != wave["requests"]:
+            raise ValueError("Incomplete or duplicate concurrency level")
+        concurrent[level] = dict(Counter(outcome(t) for t in wave["ttft_ms"]))
+    return {"single_stream": single, "concurrency_sweep": concurrent}
+
+
+def summarize(root):
+    records = read_records(root)
     counts = Counter("ok" if record["ok"] else "failed"
                      for name, record in records.items() if name.startswith("request-"))
     phases = {}
@@ -142,6 +197,9 @@ def summarize(root):
 
 def main():
     receipt_dir, *args = sys.argv[1:]
+    if args == ["outcomes"]:
+        print(json.dumps(measured_outcomes(receipt_dir), indent=2))
+        return
     if args == ["summarize"]:
         print(json.dumps(summarize(receipt_dir), indent=2))
         return
