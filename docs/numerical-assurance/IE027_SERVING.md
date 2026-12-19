@@ -4109,3 +4109,24 @@ chat or JSON defaults. Preserve the separate plain control with
 R118 supplied the physical evidence in split invocations. R127 ran the
 11 CPU stream and format tests and checked the expanded plan only.
 The R109 counts apply exclusively to the earlier registry.
+
+### R128 · Decode-only graph capture
+
+[Paired records](../../benchmarks/results/20261218-ie027/draw/decode-only-r128.json).
+At 69d55cbc518e27974a2477682e75495c0a1edf9a reproduce R118 with
+only the compilation config mode changed from FULL_AND_PIECEWISE
+to FULL_DECODE_ONLY. Keep sizes 1/2/4/8. After the same four smoke
+requests, save metrics and run only the first plain 8192 request.
+Compare to the original R118 first request, before its regex checks.
+
+The server reported FULL_DECODE_ONLY and omitted piecewise capture.
+Both arms generated 191 smoke tokens in 64 rounds with 132 acceptances.
+Smoke decode time summed to 2.575 s versus 1.698 s in R118. This
+refutes elimination of the slow warning by skipping piecewise capture.
+One start per configuration cannot estimate a causal slowdown or
+frequency. See R-P91 for the smaller reported capture footprint.
+
+The same raw input reproduced all 48 output IDs, including the unwanted
+sentence, and finished by length. No change to the original score.
+Retain FULL_AND_PIECEWISE. No timing-based retry or mixed-serving claim.
+Original experimental service restored with smoke, HTTP 200 and stream DONE. Lease released.

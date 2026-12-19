@@ -3169,3 +3169,14 @@ Same final text and grades across 42 tasks. Three failed cutoffs accounted
 for 211.87 of 418.24 speculative seconds. See R121 for reproduction.
 Keep the fast-start limitation and failed tasks in subsequent comparisons.
 No stock, kernel-only or sustained-rate claim.
+
+### R-P91 · Decode-only capture memory lead
+
+[R128 trial](../numerical-assurance/IE027_SERVING.md#r128--decode-only-graph-capture)
+on experimental R61, TP2 MXFP4 with FP8 width-three DFlash2, capture
+sizes 1/2/4/8. Against the experimental R118 profile the two ranks
+reported 0.28/0.28 GiB of capture memory instead of 0.61/0.67 GiB.
+This is a rounded capture measurement, not verified spare KV capacity
+or a stock comparison. Four-request smoke reached the slow timing range
+and the raw formatting failure persisted. Retain only for future
+memory-limited experiments with fresh mixed prefill and concurrency gates.
