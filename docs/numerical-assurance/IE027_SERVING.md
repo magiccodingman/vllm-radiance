@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R131
+## Current decision at R132
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -21,7 +21,7 @@ R87 confirmed three scheduled resumes and corrected two legacy image gate failur
 R126 passed the legacy checks on the legacy package and the native registry checks on R61. See the package boundary below.
 R101 reproduced 128.74 and 78.02 output TPS on identical application outputs. Startup variability remains open.
 R130 improves short synthetic medians against R65 in one launch. Keep the HSA override experimental.
-R131 repeated the synthetic rate and matched all 24 mixed responses. The full workload remains to be tested with this override.
+R131 repeated the synthetic rate and matched all 24 mixed responses. R132 rejects promotion after a slow full workload and a reasoning mismatch on request 166.
 
 ### R113 · Owner quality decision
 
@@ -3355,7 +3355,7 @@ to the --native-registry invocations only. R68 used the default JSON
 lengths and streamed at 8192 and 130048. R87 confirmed the actual resume
 R101 reproduced 128.74 and 78.02 output TPS on identical application outputs. Startup variability remains open.
 R130 improves short synthetic medians against R65 in one launch. Keep the HSA override experimental.
-R131 repeated the synthetic rate and matched all 24 mixed responses. The full workload remains to be tested with this override.
+R131 repeated the synthetic rate and matched all 24 mixed responses. R132 rejects promotion after a slow full workload and a reasoning mismatch on request 166.
 schedule. R73 unseeded results apply to the invariant pair. Preserve the
 failed stock ablations separately.
 
@@ -4203,3 +4203,36 @@ Scheduling and prior requests differ. No inference of identical internal
 draft trajectories or guarantee of a stable 150 TPS on ordinary requests.
 The original endpoint passed restoration smoke, stream and HTTP 200.
 The lease was independently checked free.
+
+### R132 · Standard HSA panel and request 166
+
+[Standard report](../../benchmarks/results/20261218-ie027/draw/hsa-standard-r132.json)
+and [ordered comparison](../../benchmarks/results/20261218-ie027/draw/hsa-standard-match-r132.json).
+Repeat R66 at 6f8c0374a05a5c4194524f9e5f30e7b84e6ba6f1 with only
+HSA_TOOLS_DISABLE_REGISTER=1 added inline as in R130. Use session
+ie027-hsastandard-QeiDXavy, report.py and the original receipt runner.
+The profile, runner SHA and full config match R66. The smoke sum was
+2.175 s. Zero queue-interception warnings. All 207 completed, zero
+preemptions. Server accepted 50657/89664 proposals. Weighted single
+decode fell from 152.37 to 94.85 TPS. Different starts prevent causal
+attribution. The override does not prevent the slow regime.
+
+| Submitted | Peak active | Peak queued | Aggregate TPS | TTFT median / p95 ms |
+|---|---:|---:|---:|---:|
+| 1 | 1 | 0 | 90.41 | 92 / 103 |
+| 2 | 2 | 1 | 164.15 | 134 / 3606 |
+| 4 | 2 | 2 | 183.27 | 4044 / 7240 |
+| 8 | 2 | 6 | 187.40 | 11755 / 17367 |
+
+For both runs read request-000001.json through request-000207.json in
+order. Take the record values in matched_fields order, missing as null.
+Hash the full list of lists with Python json.dumps(sort_keys=True).
+Only request 166 (code-rust-long, submitted four) changed reasoning.
+Both greedily generated 800 tokens and ended by length with no content.
+Message hash 40911b4131e3b25c80d7bbc56ffcc8b854a921067892903243eacba7b860520a.
+R66 reasoning f0388fa8a9fd3cc7cbe9d52e878a772ee8f01b38e66bda754f5643e3d72243ae.
+R132 reasoning 04f4a2ccded36dadba98c72422732b5efa9a663aa80f6d4ce2b840b020f6c854.
+Older standard runs retained counts only. No direct oracle for this
+specific request yet. Preserve the discrepancy and isolate by replay
+before considering adoption. The original endpoint passed smoke,
+stream and HTTP 200. Lease released.

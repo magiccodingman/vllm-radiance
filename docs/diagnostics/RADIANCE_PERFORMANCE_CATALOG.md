@@ -3197,3 +3197,9 @@ at bc64cc043a10e31cef0bf169f4871856770f4df6 reproduced 211.09 C1 decode
 and 147.87 C2 aggregate. The 24-request mixed replay reached 134.20
 aggregate versus R65 122.19 TPS, identical recorded outputs and lengths.
 Session warmup history differed. Retain for integrated standard evaluation.
+
+[R132 standard panel](../numerical-assurance/IE027_SERVING.md#r132--standard-hsa-panel-and-request-166)
+at 6f8c0374a05a5c4194524f9e5f30e7b84e6ba6f1 rules out relying on this
+override for stable speed. Weighted C1 decode 94.85 vs 152.37 TPS.
+Aggregate at eight submitted and two active rose to 187.40 from 167.29,
+with six queued. One capped reasoning hash differed. Do not promote.
