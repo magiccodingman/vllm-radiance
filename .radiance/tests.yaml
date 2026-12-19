@@ -13,6 +13,8 @@ qualification_levels:
 - performance-qualified
 - release-qualified
 change_map:
+- pattern: '^upstream/vllm-qwen4-engram/(?:ie027/.*|compose\.ie027-mixed\.yml)$'
+  areas: [qwen4, conformance]
 - pattern: '^benchmarks/results/20261218-ie027/(?:early_peer|assess_early|discard|assess_discard|assess_flip|assess_peer_head|test_peer_head|peer_head)\.py$'
   areas: [qwen4, conformance]
 - pattern: '^benchmarks/results/20261214-ie026-a14/(?:run_resident_panels|test_resident_rejected_drain)\.py$'
@@ -1067,6 +1069,14 @@ tests:
   automatic: false
   ci: false
   description: Require correctly terminated raw JSON retrieval at 8K, 32K, 64K, and 128K without revealing the expected code in the schema.
+- id: qwen4-mixed-owner-cpu
+  class: contract
+  hardware: cpu
+  areas: [qwen4, conformance]
+  command: python upstream/vllm-qwen4-engram/ie027/mixed4/test_mixed4.py
+  automatic: true
+  ci: true
+  description: Verify target and speculative projection ownership, prefill exclusions and scope cleanup.
 - id: qwen4-peer-head-cpu
   class: contract
   hardware: cpu

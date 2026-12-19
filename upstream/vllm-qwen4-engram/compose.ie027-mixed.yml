@@ -1,0 +1,7 @@
+# Experimental only. Apply after group4 + grammar with IE027_RESEARCH_CONTEXT=131072.
+services:
+  qwen4:
+    image: sha256:04d072795901af0d4548453c1d1e526c88913daea657d729b7f3e2461bf82e29
+    environment:
+      RADIANCE_GDN_NORM4: "1"
+      RADIANCE_MIXED4: "1"

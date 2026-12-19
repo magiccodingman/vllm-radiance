@@ -58,6 +58,12 @@ class ProfileTest(unittest.TestCase):
         args[args.index("--max-model-len=32768")] = "--max-model-len=131072"
         self.assertEqual(long_service, service)
 
+        cmd.extend(["-f", str(HERE / "compose.ie027-mixed.yml")])
+        out = subprocess.check_output(cmd + ["config", "--format", "json"], env=env)
+        service["image"] = "sha256:04d072795901af0d4548453c1d1e526c88913daea657d729b7f3e2461bf82e29"
+        service["environment"].update(RADIANCE_GDN_NORM4="1", RADIANCE_MIXED4="1")
+        self.assertEqual(json.loads(out)["services"]["qwen4"], service)
+
 
 if __name__ == "__main__":
     unittest.main()

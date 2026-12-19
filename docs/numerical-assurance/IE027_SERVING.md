@@ -1292,3 +1292,29 @@ and independent peers went from 3/9 to 9/9 each. Median C1 decode
 performance from the median. The [strict gate](../../benchmarks/results/20261218-ie027/mixed4/order.json)
 still fails against the historical target-only run, which is itself
 unstable. Preserve this result apart from matched modified target controls.
+
+### Rebuilding the R25 experimental profile
+
+At 35fe036 the source adds width one to the same mixed projection
+boundary. The package now lives under upstream/vllm-qwen4-engram/ie027.
+Raw experiment receipts remain under benchmarks/results. With the R14
+image locally tagged and its identity verified on the qualification host:
+
+```bash
+set -eu
+p=upstream/vllm-qwen4-engram
+base=radiance-local:ie027-grammar-pvpcnlid
+test "$(docker image inspect "$base" --format '{{.Id}}')" = sha256:ff59bd7576ae7edf0c722c441f4a344735599c2dd8e59277c92418ad6200c97e
+docker build --network none --pull=false --build-arg BASE="$base" -t radiance-local:ie027-norm4 "$p/ie027/norm4"
+docker build --network none --pull=false --build-arg BASE=radiance-local:ie027-norm4 -t radiance-local:ie027-mixed "$p/ie027/mixed4"
+python3 "$p/ie027/mixed4/test_mixed4.py"
+python3 "$p/test_ie027_profile.py"
+```
+
+The measured override compose.ie027-mixed.yml goes last after the grammar
+override, with IE027_RESEARCH_CONTEXT=131072. It pins the measured image
+rather than a mutable tag. A new build needs its own digest and admission.
+For the matched target remove only the speculative configuration from
+the final command. Confirm 2112 vs 2176 cache blocks respectively.
+Keep the R14 image and override for rollback. Omit the mixed override
+to revert. No probe modules, stored activations or scheduler changes.
