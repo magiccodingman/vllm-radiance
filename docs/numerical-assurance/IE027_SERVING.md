@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R35
+## Decision at R36
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
@@ -1625,3 +1625,25 @@ The 20 executable and six framework tasks remain unscored on this image.
 The pinned SDK digest 548d93f8… is absent locally, the available SDK
 digest aff8e563… differs, and the original private EF relay is absent.
 No alternate grader image, network install or host execution was used.
+
+## R36 installed contracts on the target-draw image
+
+[Exit codes, exact commands and fingerprints](../../benchmarks/results/20261218-ie027/draw/installed.json)
+cover the immutable 69627fa234b6 image used by both R26 and R31.
+All 14 commands passed with networking disabled and no GPU devices.
+The Quark command checks dispatch selection only. Use the native registry
+for open-object and tool grammar, with a separate native int64 check.
+The ten selected upstream cache manager tests cover free-pool accounting
+and DFlash window retention. They do not establish live host KV restoration.
+
+To reproduce, mount the recorded Radiance checkout read-only at /case,
+the pinned AMD model at /model and the pinned vLLM tests at /upstream/tests.
+From /case run each recorded command without its first two fields
+(the gate helper and label), with RADIANCE_QWEN_INT64_BOUND_COMPAT=1,
+HF_HUB_OFFLINE=1, TRANSFORMERS_OFFLINE=1, PYTHONDONTWRITEBYTECODE=1
+and OMP_NUM_THREADS=OPENBLAS_NUM_THREADS=1. Require ten KV passes.
+Repeat the earlier Engram reader procedure with this same image.
+The reader returned the requested backend in each container and passed
+26/26 tests under both default pread and scoped io_uring.
+The original endpoint stayed healthy throughout the offline checks at
+the measured boundaries. No production configuration changed.
