@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R38
+## Decision at R39
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
@@ -1725,3 +1725,39 @@ startup and restoration, with the existing pressure checks. Exit zero.
 Candidate stopped, original experimental d08e2271326f restored with
 HTTP 200, chat, reasoning, tool and streaming smoke and one finish.
 Lease reacquired and released. Production remained stopped.
+
+## R39 historical direct-output boundary
+
+[Seven saved runs](../../benchmarks/results/20261218-ie027/draw/lineage.json)
+with the same checkpoint and prompt IDs. Reproduce from the ai-deploy
+qualification scratch root with PYTHONPATH set to the checkout's
+benchmarks/bin and run benchmarks/results/20261218-ie027/draw/lineage.py
+by absolute path. The archived capture helper and current registered
+comparator produced identical summaries. The script checks three
+within-arm repeats per prompt and invokes the strict comparator for each
+pair. No serving calls.
+
+| Capture | Exact vs Dec 5 eager | Exact vs A07 direct | Exact vs R33 direct |
+|---|---:|---:|---:|
+| Dec 5 eager and separate 128K graph control | 12/12 each | 6/12 each | 6/12 each |
+| Dec 9 A07 direct and width-three | 6/12 each | 12/12 each | 12/12 each |
+| R33 direct, aligned direct and width-three | 6/12 each | 12/12 each | 12/12 each |
+
+The Dec 5 and A07 eager direct compose files differ only in container
+naming. Their candidate environment files differ only in image identity
+(cf476bed2435 versus ca1a3709ce92). Both used 8192 context, 2048
+prefill and effective block 2112. They ran on different dates, so this
+brackets the discrepancy without proving a specific image layer caused it.
+A07 already included the [early GDN invariant path](IE026_A08_INTEGRATION.md).
+The later IE027 changes and speculative verification are unnecessary
+to reproduce the historical difference.
+
+At the first unequal token with identical history, the top-two logprob
+gap for short C# changed from 0.875 to 0.1875 at position zero. Compact
+JSON changed winner at position 16 with gap 0.125 in both arms. All
+three trials agreed. Both tasks reached the length limit on both images.
+Neither outcome establishes a superior answer or a defective baseline.
+Keep the Dec 5 failure visible. Use A07 as a separate pre-IE027 regression
+control. No oracle change. If isolating the historical difference, compare
+the two eager image paths first, without adding DFlash2 or changing KV
+geometry. This result does not explain the separate raw formatting issue.
