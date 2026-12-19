@@ -1024,3 +1024,31 @@ explain the remaining gap to the single-request speed target. To reproduce
 the sanitized receipt, run summarize_acceptance.py CURRENT_ROOT PRIOR_ROOT
 from the results directory against this session and ie027-integrated-tQ7crWft.
 Original endpoint restored, smoke and stream passed, HTTP 200, wrapper exit 0 and lease free.
+
+## IE-027-A02 matched target and speculative control
+
+[Authorization](https://docs.google.com/document/d/1QX06xKamBdg3QvUljOwebuIcY7lR-eu-BW4C-jxlGKw/edit).
+Use the R14 image ff59bd7576ae and profile. Remove only the
+speculative configuration for the target arm. Both sessions start
+with smoke, whitespace and the unchanged tool-schema-live gate.
+The target-only run ie027-a02direct-ukhMoCxY then ran the ordered
+panel directly. R14 ie027-accept-3opObXzc ran client and open-object
+gates in between. Block geometry differs, 2112 direct vs 2176 speculative.
+
+[Sampled result](../../benchmarks/results/20261218-ie027/a02-sampled.json).
+All 30 argument predicates passed per arm. Direct selected the requested
+action 30/30 in 123 seconds. Speculative scored 29/30 in 67 seconds,
+selecting keypress at attempt two. The fixture and request digests match.
+This rules out an argument grammar failure in these runs. The unseeded
+samplers need not consume equal draws. A single miss cannot establish a
+distribution defect or a general action error rate. R08 stops inconclusive
+on causation. Preserve the failed gate. No seed changes, action filtering
+or renderer workaround. For reproduction use compare_sampled.py DIRECT
+SPECULATIVE in the receipt directory with the original per-run gate scripts.
+
+[Ordered result](../../benchmarks/results/20261218-ie027/a02-order.json)
+from check_order.py DIRECT SPECULATIVE (expected exit 1). Both modes
+preserved the focal C# continuation. Direct peer matched solo 3/9 grouped,
+3/9 peer-first and 9/9 peer-second. Speculative peer matched 0/9 in each.
+These are Cartesian comparisons of three captures per mode, not nine
+independent trials. The peer-second case gives a repeatable discriminator.
