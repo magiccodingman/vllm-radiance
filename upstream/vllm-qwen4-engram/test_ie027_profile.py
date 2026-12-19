@@ -26,6 +26,26 @@ def fingerprint(service):
 
 
 class ProfileTest(unittest.TestCase):
+    def test_archived_client_profile(self):
+        # R106 includes the actual host paths and mount flags. Render only.
+        cmd = ["docker", "compose", "--env-file", str(HERE / "ie027/ai-deploy.env.example"),
+               "-p", "ie027-review"]
+        for path in FILES + [HERE / f"compose.ie027-{name}.yml" for name in (
+                "grammar", "mixed", "target-draw", "shared-stream", "period", "four-core", "joint")]:
+            cmd.extend(["-f", str(path)])
+        env = {k: os.environ[k] for k in ("PATH", "HOME")}
+        out = subprocess.check_output(cmd + ["config", "--format", "json"], env=env)
+        service = json.loads(out)["services"]["qwen4"]
+        self.assertIn("--served-model-name=qwen4-dev", service["command"])
+        service.pop("container_name", None)
+        service["volumes"].sort(key=lambda v: v["target"])
+        for mount in service["volumes"]:
+            # Compose versions omit or serialize the explicit false value.
+            if mount["type"] == "bind":
+                self.assertIs(mount["bind"].pop("create_host_path", False), False)
+        digest = hashlib.sha256(json.dumps(service, sort_keys=True).encode()).hexdigest()
+        self.assertEqual(digest, "96e4ee315376ced12b317cd1765034ae34deef3c4280b24392415d0ac88618bc")
+
     def test_measured_profile(self):
         env = dict(PATH=os.environ["PATH"], HOME=os.environ["HOME"],
                    QWEN4_RENDER0="/dev/dri/renderD128", QWEN4_RENDER1="/dev/dri/renderD129",

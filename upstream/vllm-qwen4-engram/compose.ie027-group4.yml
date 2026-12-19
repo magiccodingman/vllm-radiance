@@ -15,7 +15,7 @@ services:
       RADIANCE_RDNA4_BF16_GROUP4: "1"
     command:
       - /model
-      - --served-model-name=qwen4-amd-mxfp4-smoke
+      - --served-model-name=${IE027_SERVED_MODEL_NAME:-qwen4-amd-mxfp4-smoke}
       - --trust-remote-code
       - --tokenizer-mode=qwen4
       - --language-model-only

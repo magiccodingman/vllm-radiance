@@ -57,7 +57,7 @@ change_map:
   areas: [conformance, qwen4]
 - pattern: '^(patch_completion_structured_reasoning\.py|benchmarks/bin/check_completion_structured_reasoning\.py|benchmarks/bin/run_qwen4_retrieval_gate\.py|benchmarks/bin/qwen4_completion\.py|tests/test_qwen4_raw_completion_stream\.py)$'
   areas: [qwen4, parser, structured-output]
-- pattern: '^(upstream/vllm-qwen4-engram/|docker-compose\.qwen4\.example\.yml$)'
+- pattern: '^(upstream/vllm-qwen4-engram/|docker-compose\.qwen4(?:\.dflash2)?\.example\.yml$)'
   areas: [qwen4]
 - pattern: '^(radiance_draft_gpu\.py$|radiance_draft\.py$|benchmarks/bin/check_draft_confidence\.py$)'
   areas: [draft-confidence, dflash, speculative]
@@ -1093,6 +1093,14 @@ tests:
   automatic: true
   ci: false
   description: Distinguish queued submissions from overlapping token streams on a common wave clock.
+- id: qwen4-ie027-profile-render
+  class: contract
+  hardware: cpu
+  areas: [qwen4]
+  command: python upstream/vllm-qwen4-engram/test_ie027_profile.py
+  automatic: false
+  ci: false
+  description: Docker Compose render only. Check the original IE027 profile and archived client against R106 including host paths.
 - id: qwen4-raw-completion-stream-cpu
   class: contract
   hardware: cpu

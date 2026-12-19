@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R106
+## Current decision at R107
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -42,6 +42,34 @@ ID and four distinct cores before use. Run test_ie027_profile.py for a
 render-only configuration comparison. Live R68 used the same R61 image
 by environment substitution in the scratch compose file. Restore the
 preserved experimental service after removing candidate workloads.
+
+### R107 · Reproduce the archived client profile
+
+The [environment example](../../upstream/vllm-qwen4-engram/ie027/ai-deploy.env.example)
+sets IE027_SERVED_MODEL_NAME=qwen4-dev for the archived client.
+Omit that variable for the original qwen4-amd-mxfp4-smoke profile.
+Render from the repository root using Bash. This does not launch anything.
+
+```bash
+d=upstream/vllm-qwen4-engram
+python3 "$d/test_ie027_profile.py"
+files=(docker-compose.qwen4{,.dflash2}.example.yml "$d"/compose.ie027{,-group4,-grammar,-mixed,-target-draw,-shared-stream,-period,-four-core,-joint}.yml)
+args=()
+for file in "${files[@]}"; do args+=(-f "$file"); done
+env -i PATH="$PATH" HOME="$HOME" docker compose -p ie027-review \
+  --env-file "$d/ie027/ai-deploy.env.example" "${args[@]}" config --quiet
+```
+
+The second profile fingerprint uses the retained R106 Compose render
+from ie027-retrieval-m4DCYnXD/first under project name ie027-review.
+It removes the temporary container name, orders volumes by target and
+normalizes omitted versus explicit false create_host_path. It retains
+source paths, read-only flags, service arguments, port and resource limits.
+The default fingerprint stays unchanged. Render success does not verify
+host assets. Require the existing guarded lease and physical preflight
+including renderD128 at 0000:03:00.0 and renderD129 at 0000:06:00.0,
+the R61 image ID and the [live seccomp hash](../../benchmarks/results/20261204-qwen4-candidate/engram-seccomp-profile.json)
+before any replay. Keep the experimental endpoint restoration plan.
 
 ## Historical decision at R44
 
