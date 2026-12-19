@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+from unittest.mock import patch
 import xgrammar as xgr
 
 from vllm.entrypoints.openai.chat_completion.protocol import (
@@ -91,7 +93,47 @@ def main() -> None:
         check_wire({"type": "object", "properties": {"ref": {"type": "string"}},
                     "required": ["ref"]},
                    (('{"ref":"e12"}', True), ("{}", False), ('{"ref":2}', False)), native=True)
+        check_integer_wire()
     print("qwen open nested-object structural-tag regression check: PASS")
+
+
+def check_integer_wire():
+    from vllm.exceptions import VLLMValidationError
+    from vllm.sampling_params import SamplingParams, StructuredOutputsParams
+    from vllm.v1.structured_output.backend_xgrammar import validate_xgrammar_grammar
+
+    # A rounded floating export and the exact integer must accept identical
+    # wire values. Only the former requires the explicit compatibility flag.
+    limit = 2**63 - 1
+    for maximum, setting in ((limit, "0"), (float(2**63), "1"), (limit, "1")):
+        schema = {"type": "object", "properties": {
+            "version": {"type": "integer", "minimum": 0, "maximum": maximum},
+        }, "required": ["version"]}
+        cases = [(json.dumps({"version": value}, separators=(",", ":")), expected)
+                 for value, expected in ((-1, False), (0, True), (limit, True),
+                                         (limit + 1, False), (str(limit), False))]
+        with patch.dict(os.environ, {"RADIANCE_QWEN_INT64_BOUND_COMPAT": setting}):
+            check_wire(schema, cases, native=True)
+
+    # The same spelling as an exact integer expresses a different contract.
+    # Preserve it through tag construction and reject it at validation.
+    supplied = bridge_tool({"type": "object", "properties": {
+        "version": {"type": "integer", "maximum": limit + 1},
+    }, "required": ["version"]})
+    supplied["function"]["strict"] = True
+    tool = ChatCompletionToolsParam.model_validate(supplied)
+    before = tool.model_dump()
+    with patch.dict(os.environ, {"RADIANCE_QWEN_INT64_BOUND_COMPAT": "1"}):
+        tag = get_model_structural_tag("qwen_3_coder", [tool], "auto", False)
+        raw = tag.model_dump_json()
+        assert str(limit + 1) in raw and tool.model_dump() == before
+        params = SamplingParams(structured_outputs=StructuredOutputsParams(structural_tag=raw))
+        try:
+            validate_xgrammar_grammar(params)
+        except VLLMValidationError as exc:
+            assert "precision loss at 64-bit boundary" in str(exc.__cause__), exc
+        else:
+            raise AssertionError("Exact out-of-range integer was silently accepted")
 
 
 def check_wire(schema, cases, *, native):

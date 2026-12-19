@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R121
+## Current decision at R122
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3978,3 +3978,25 @@ with owner-quality.json, then python3 -B owner_timing.py. Recreate
 application-seconds.json privately from R81 application-results.jsonl
 by retaining only the raw file SHA-256 and the ordered seconds field
 per arm. The reader verifies receipt identity and the panel time sums.
+
+### R122 · Installed native Int64 wire boundary
+
+The R61 installed-image command below passed offline on ai-deploy without
+GPU devices or networking, two CPU quota, 6 GiB memory and no scope swap.
+Test file SHA-256 f39b077a3c16fc135ca5c6a3c2cf26732710fb3dafcc3ca8cc3c1fa1045460e5.
+
+```bash
+python benchmarks/bin/check_qwen_open_object_schema.py --native-registry
+```
+
+The 20 existing named-tool checks and 30 new integer wire checks passed
+using the actual XGrammar matcher. For explicit strict and parameter-level
+strictness, test the exact Int64 maximum with compatibility off and on,
+and its rounded floating export with compatibility on. Require zero and
+9223372036854775807 to complete. Reject minus one, the next integer above
+the maximum and a quoted maximum. Separately, a schema explicitly asking
+for the integer 9223372036854775808 retained that literal through native
+tag construction and failed grammar validation even with compatibility
+enabled. Request unchanged. This covers compiler and matcher behavior,
+not sampled selection. The R87 legacy failure at tag construction remains
+recorded. Do not insert a private legacy normalizer into the Qwen4 path.
