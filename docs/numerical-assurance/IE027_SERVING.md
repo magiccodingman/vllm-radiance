@@ -2148,3 +2148,27 @@ peer TTFT 3132 ms direct and 2491 ms speculative, subsequent 136–154
 and 160–175 ms respectively. Investigate first-use costs separately.
 Limited to two cases, two repeats and bind-mounted code. Recheck
 the broader replay and integrated gates on a built image.
+
+### R52 — packaged replay fails broader concurrency panel
+
+[Comparison](../../benchmarks/results/20261218-ie027/draw/package/comparison.json)
+and [channel receipts](../../benchmarks/results/20261218-ie027/draw/package/package.json)
+from ie027-packreplay-na4cNII6. The R51 build from ce393e3 on R26
+produced sha256:e0545b47edc51c5886cda1663fef352e738d9878d0d0a9cf35fcbe4688e43f1d.
+Run R44 with that image and the R45 non-speculative counter subset.
+Run replay_summary.py into package.json, then package/compare_package.py
+with the saved R44 replay.json and package.json from the session root.
+Both checks exit 1. The latter additionally requires historical direct
+solo agreement and both clients receiving a first token before either
+finishes in each pair.
+
+48 requests completed. All 16 pairs overlapped with peak two running
+and zero preemptions. All solo and solo-repeat targets matched R44.
+Of eight concurrent targets per mode, direct matched seven and DFlash2
+five. Late 180 returned 316 direct and 309 speculative tokens instead
+of the 400-token length-limited solo, changing both channels. Paired
+156 and 204 changed both channels on DFlash2. Peer reasoning differed
+across modes for paired 156, 180 and 204. JSON 172 matched this time.
+Client submission order does not identify actual mixed geometry.
+Retain the focused R51 finding but reject integrated readiness. Next
+localize the shared 180 failure under measured arrival geometry.
