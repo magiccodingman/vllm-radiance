@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R90
+## Current decision at R91
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3129,3 +3129,26 @@ The helper reproduced R89's receipt byte for byte. Injected temperature
 drift, changed IDs and a missing score were each rejected. The replay
 is diagnostic only. Original endpoint restored with smoke, stream DONE,
 HTTP 200 and free lease. No additional hardware remains allocated.
+
+### R91 stock projection with the original medium mapping
+
+[Matched direct controls](../../benchmarks/results/20261218-ie027/draw/stock-effort.json).
+Repeat R88 from a fresh container with only medium mapped to low instead
+of high in --reasoning-effort-map. Keep parameter strictness, the original
+request, smoke and December capture order. The R88 and R91 manifests
+matched on model.py, environment, overrides and request bytes. Both
+prompts counted 484 tokens. Their reasoning instructions differ.
+
+| Medium maps to | December exact | Sampled pass | Mean completion tokens |
+|---|---:|---:|---:|
+| high | 12/12 | 27/30 | 118.1 |
+| low | 12/12 | 28/30 | 99.2 |
+
+Low selected keypress on attempts 10 and 25. Reject for this candidate.
+A single unseeded panel per setting cannot establish a reliability gain.
+The raw greedy suite never requests medium effort. Keep the R61 invariant
+pair and high mapping under review. Neither supported adjacent reasoning
+level resolved both gates with stock. Avoid seed selection, silent
+temperature changes, or routing by request type to recover historical
+outputs. Session exit zero, draft control stopped, d08e2271326f restored
+with HTTP 200, smoke and completed stream. Lease released.
