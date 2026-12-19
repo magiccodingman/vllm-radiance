@@ -3,6 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from assess_flip import select
 from assess_peer_head import assess, check_owner
 
 
@@ -65,6 +66,18 @@ class PeerHistory(unittest.TestCase):
         self.rows.pop()
         with self.assertRaisesRegex(ValueError, "ambiguous"):
             self.run_check()
+
+    def test_rejected_draft_cannot_rejoin_history(self):
+        rows = [dict(call=c, rank=0, mode="peeronly", owners=["peer-0"],
+                     offsets=[0, n], rows=n, row=i, position=p, consumed=t)
+                for c, n, i, p, t in [(0, 3, 0, 10, 13), (0, 3, 1, 11, 999),
+                                     (0, 3, 2, 12, 760), (1, 2, 0, 11, 198),
+                                     (1, 2, 1, 12, 760)]]
+        history = [13, 198, 760]
+        self.assertIs(select(rows, "peeronly", 0, history), rows[-1])
+        rows[3]["consumed"] = 999
+        with self.assertRaisesRegex(ValueError, "unmatched"):
+            select(rows, "peeronly", 0, history)
 
     def test_probe_drift_rejected(self):
         (self.root / "parameter/on/second.json").write_text("{}")

@@ -1120,3 +1120,17 @@ C1 measured 155.25, 151.41 and 155.15 after warmup. The changed branch
 requires two requests, so it cannot explain the C1 improvement. Launch
 variability and warm history limit attribution. The split adds a second
 projection and gather for C2. No preemptions. Keep R14 as the control.
+
+### R17 — actual token decision under A03
+
+Use the R16 observer with IE027_PEER_FLIP=1. Run assess_flip.py RUN R14
+where RUN holds private rank-local captures. Keep those on the server.
+The sanitized a03-flip.json records the verified history, including
+discarded draft branches. Both ranks reproduced the frozen responses
+before, during and after observation. At generated index 16 (position 26)
+the same committed input selected row 3 of 4 alone and 7 of 8 paired.
+The BF16 head inputs differed in 2023/2048 words, relative L2 0.08126.
+Scores for 4752 and 803 went from (20.625, 20.5) to (20.5, 20.625).
+This rules out fixing the head alone as a way to restore feature parity.
+The source of the upstream difference is still open. The original endpoint
+passed the restored stream check and the experimental lease was released.

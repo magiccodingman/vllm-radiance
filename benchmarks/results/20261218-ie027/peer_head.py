@@ -8,6 +8,7 @@ import re
 PIN = "b5bde6b2a7f3db9bc9be6b8406907bd5c95d092d9a585c62cdb61c58fcf15a57"
 ROOT = Path("/ie027-trace")
 CALLS = {}
+FLIP = os.getenv("IE027_PEER_FLIP") == "1"
 
 
 def install(path):
@@ -30,7 +31,7 @@ def observe(batch, logits, hidden, sharded):
     if not marker.is_file():
         return
     mode = marker.read_text().strip()
-    if mode not in ("peeronly", "second") or CALLS.get(mode, 0) >= 3:
+    if mode not in ("peeronly", "second") or CALLS.get(mode, 0) >= (17 if FLIP else 3):
         return
     import torch
     rank = torch.distributed.get_rank()
@@ -64,15 +65,24 @@ def observe(batch, logits, hidden, sharded):
     for j in range(lo, hi):
         index = int(batch.logits_indices[j])
         pos = int(batch.positions[index])
-        if not 10 <= pos <= 12:
+        if not 10 <= pos <= (26 if FLIP else 12):
             continue
         record = dict(mode=mode, rank=rank, call=call, position=pos, row=j,
                       rows=rows, owners=owners, offsets=offsets,
                       consumed=int(batch.input_ids[index]))
+        if FLIP and pos == 26:
+            record["scores"] = [float(logits[j, tid]) for tid in (4752, 803)]
         for name, value in (("head", hidden[j]), ("logits", logits[j])):
+            if FLIP and pos != 26:
+                continue
             data = value.detach().contiguous().view(torch.uint8).cpu().numpy().tobytes()
             if len(data) > 1024**2:
                 raise ValueError("row exceeds byte cap")
+            if FLIP and name == "head":
+                path = ROOT / f"{mode}-{rank}-{call}-{j}.bf16"
+                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                with os.fdopen(fd, "wb") as out:
+                    out.write(data)
             record[name] = dict(dtype=str(value.dtype), words=value.numel(),
                                 sha256=sha256(data).hexdigest())
         fd = os.open(ROOT / f"rank{rank}.jsonl", os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
