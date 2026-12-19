@@ -1,0 +1,4 @@
+ARG BASE
+FROM ${BASE}
+RUN --mount=type=bind,source=install_mixed_gate.py,target=/tmp/install_mixed_gate.py,readonly \
+    PYTHONDONTWRITEBYTECODE=1 python3 /tmp/install_mixed_gate.py

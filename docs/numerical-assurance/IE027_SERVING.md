@@ -4522,3 +4522,35 @@ R147 control and candidate are both speculative. This is evidence of
 a schedule-sensitive comparison gap, not proof of a new regression from
 the gate change. Exit zero, d08e2271326f restored, HTTP 200, smoke,
 stream and independent lock check passed.
+
+### R148–149 · Solo versus late admission in target-only execution
+
+[Offsets](../../benchmarks/results/20261218-ie027/draw/witness-r148.json)
+and [scalar comparison](../../benchmarks/results/20261218-ie027/draw/witness-r149.json).
+In ie027-offset-fPwzQ9oO use R145 lane configurations with the R146
+candidate utils.py bound on both. Apply codegen/offsets.py to the
+R147 client. Compare with assess_witness.py --offsets. The 142 solo
+ID sequence (reasoning hash 070d7131 prefix) agrees with R147 but
+differs from both earlier standard runs. Joint submission on direct
+reproduced the other sequence (8800ba63) at index 6. DFlash2 matched
+all 13 focal traces against solo. HTTP order does not establish server
+order. Direct logged width one and 91 total rows.
+
+For ie027-scalar1-ro4f3K4J use two copies of R148 direct, retaining
+the existing module on control. Apply scalar.py on R148 replay and
+utils.py, binding changed utils only in candidate. Run check_scalar.py
+in candidate scratch, then assess_witness.py --scalar from session root.
+Three delayed entries of 142 behind two distinct peers differed at
+token 6 in control. All 12 focal traces in candidate matched the R148
+solo IDs. Only those three of 20 responses changed. TP0 logged width
+one with totals 91, 118, 65 and 90. This completes the mixed scalar
+guard for both eligible decode widths. Original request 154 remains
+unresolved. Both sessions restored d08e2271326f with exit zero, smoke,
+HTTP 200, stream and lease verification.
+
+R150 packaging uses mixed_qsa/Dockerfile.mixed_gate with local BASE
+radiance-local:ie027-gate8-b7ff9ae pinned to R141, network none and
+pull disabled. Image sha256:261e427d618b8ec7315b0818110f734b84d53b92bc50db37e3430e21863f21a6
+returned installed utils.py digest
+5053489c250f2db64d4a6c00b9a691c6897bf2ee9bebb1449525182a3ed28ac0,
+identical to the tested candidate. Research image only.
