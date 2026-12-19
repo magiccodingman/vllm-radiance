@@ -28,7 +28,7 @@ def check(d, solo, baseline, plan):
     journal=summarize(d/"receipts")
     assert journal["status"]=="complete" and journal["requests"]=={"ok":sum(map(len,plan))}
     ids=[json.loads(x) for x in (d/"focus.jsonl").read_text().splitlines()]
-    assert len(ids)==len(plan)
+    assert len(ids)==sum(i in (147,154) for wave in plan for i in wave)
     result={"manifest":sha256((d/"inputs.sha256").read_bytes()).hexdigest(),
             "different_from_baseline":[],"focus":[]}
     n=0
@@ -39,6 +39,8 @@ def check(d, solo, baseline, plan):
             if not equal(r,read(baseline,n)):
                 result["different_from_baseline"].append([n,idx])
             refs=[equal(r,read(path,idx)) for path in ORIGINAL]
+            if wave and n<=24 and not refs[0]:
+                result.setdefault("wave_different_from_target",[]).append(idx)
             if idx not in (147,154):
                 continue
             seq=ids.pop(0)
@@ -56,8 +58,11 @@ def check(d, solo, baseline, plan):
 
 
 if __name__=="__main__":
-    mixed = sys.argv[1:] == ["--mixed"]
+    wave = sys.argv[1:] == ["--wave"]
+    mixed = wave or sys.argv[1:] == ["--mixed"]
     plan = PLAN[:2]+[[145,147],[153,154]]*2+[[147,148],[154,155]]+PLAN[2:] if mixed else PLAN
+    if wave:
+        plan=[list(range(136,160))]+[[153,154,155]]*4
     lanes = ("control","candidate") if mixed else ("direct","draft")
     direct=Path("../ie027-witness-GRQLWcaT/direct") if mixed else Path("direct")
     solo=dict(zip((147,154),map(json.loads,(direct/"focus.jsonl").read_text().splitlines()[:2])))

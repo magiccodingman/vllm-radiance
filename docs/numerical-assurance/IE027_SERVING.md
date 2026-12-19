@@ -4508,3 +4508,17 @@ Only those three responses changed among 34. TP0 logged width four
 at 90 and 68 total rows. No mechanism claim for 154. Both sessions
 exited zero, d08e2271326f restored with smoke, HTTP 200, stream and
 independent lease checks.
+
+### R147 · Full concurrency-two sequence
+
+[Evidence](../../benchmarks/results/20261218-ie027/draw/witness-r147.json)
+in ie027-wave8-6BNo1mJ0. Repeat R146 after applying codegen/wave.py
+to replay.py in scratch. Compare with assess_witness.py --wave.
+The 24-request sequence changed only request 147 between arms, restoring
+direct parity at token 43. Both arms differed from R144 at 142 on
+reasoning (800 tokens, length). Both matched R144 at 154 including four
+staggered trials with 153 and 155, so the R142 discrepancy remains open.
+R147 control and candidate are both speculative. This is evidence of
+a schedule-sensitive comparison gap, not proof of a new regression from
+the gate change. Exit zero, d08e2271326f restored, HTTP 200, smoke,
+stream and independent lock check passed.
