@@ -1252,3 +1252,26 @@ Layer 7 entry already differs at position 14 on both ranks. Within the
 run all responses were identical off/on/off. Compared with a separate
 R21 launch the companion logprobs differ, while all response tokens,
 text, finish reasons and the complete peer response match.
+
+### R23 — retain four-row GDN normalization for further testing
+
+The [failed probe](../../benchmarks/results/20261218-ie027/failed-gap.json)
+used early_peer.install(gap=True) for layers 4–6. Within-run companion
+logprob drift failed the observer gate. The earliest recorded rank-zero
+difference was layer 5 gated norm output. Its second argument was not
+directly captured. This suggested an intervention only.
+
+[Observer-free comparison](../../benchmarks/results/20261218-ie027/norm4/compare.json)
+and [strict order gate](../../benchmarks/results/20261218-ie027/norm4/order.json)
+for ie027-norm4-7JDcRPXA. Build norm4/Dockerfile from R14 and enable
+RADIANCE_GDN_NORM4=1 alongside group-four. Image
+sha256:b34d3dffb5afe85dbf3d489348835549bf7c3b167c8f5c9798eeb6fc5a5e2a6f.
+The installed CPU test passed and TP0 logged norm4 dispatch. This splits
+only contiguous eight-token BF16 16x128 sigmoid GDN normalization with
+the declared strided Z, epsilon and weight contract into two native calls.
+Peer second went from 0/9 to 9/9 vs solo. Focal retained 9/9 in all
+placements. Peer first and grouped each passed only 3/9. Index 12 still
+fails intermittently, including on direct control. No general parity.
+Median C1 decode 107.6 TPS and C2 aggregate 131.0 TPS over three warm
+2048+128 trials. C2 median request decode 100.0 TPS. Preserve this as
+a correctness lead, with no speedup claim against separate launches.
