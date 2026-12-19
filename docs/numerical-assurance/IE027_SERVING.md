@@ -1052,3 +1052,38 @@ preserved the focal C# continuation. Direct peer matched solo 3/9 grouped,
 3/9 peer-first and 9/9 peer-second. Speculative peer matched 0/9 in each.
 These are Cartesian comparisons of three captures per mode, not nine
 independent trials. The peer-second case gives a repeatable discriminator.
+
+### A02 peer-second boundary
+
+[Rank receipts](../../benchmarks/results/20261218-ie027/a02-head.json)
+from ie027-a02rows-CDFAJz6m on R14. At the first unequal reported top
+score, output index two, both ranks had identical 2048-word BF16 inputs
+to compute_sample_logits and different 248320-word BF16 output hashes
+before masking. The same pattern held at indices zero and one even though
+their reported top scores matched. Solo logits were computed at M1, M4,
+M4 and the peer in the ordered pair at M5, M8, M8. This identifies the
+projection and gathering boundary. It does not assign a device kernel or
+prove that this difference alone causes the later token flip.
+
+The first diagnostic ie027-a02head-j8qE76vP raised unexpected peers on
+both ranks, HTTP 500, wrapper exit 1. It wrongly required both owners on
+every iteration. Keep that run excluded. The corrected observer ignores
+focal-only iterations and records real owners. Position 12 occurred with
+a rejected draft token and then the actual committed token. The assessor
+retains both and requires a unique committed match. In the corrected
+session the complete responses matched across off/on/off. The historical
+peer matched including logprobs. Historical focal tokens, text and finish
+matched, but the focal scores can vary across launches. Both sessions
+restored the original endpoint with stream completion and released the lock.
+
+To reproduce in a disposable guarded session, copy the installed
+vllm/v1/worker/gpu/model_runner.py to runner.orig. In the receipt
+directory run python3 peer_head.py PATH/runner.orig. Mount the generated
+model_runner.py and peer_head.py read-only into the same installed package
+and a private writable /ie027-trace. After smoke, use the R14 capture
+client with --peer-solo then --paired-order focal, writing peeronly.json
+and second.json under parameter/{before,on,after}. Only during on, place
+the mode name peeronly or second in /ie027-trace/enabled immediately
+before each call and remove it after. Run assess_peer_head.py RUN R14
+with trace/ under RUN. Four CPU fixture tests in test_peer_head.py.
+Never use the observer in the candidate image.
