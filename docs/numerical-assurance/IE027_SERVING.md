@@ -4,21 +4,66 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R111
+## Current decision at R113
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
 152.37 TPS including reasoning. R67 shows why speed alone cannot establish
-answer completion. See R68 for the two-slot envelope. The original owner
-harness, historical 6/12, raw formatting and current-image
-quality qualification remain open. R69 passed the mixed-context soak.
+answer completion. See R68 for the two-slot envelope. Historical 6/12 and raw formatting remain open.
+R113 passes the owner-designated paired quality comparison. R69 passed the mixed-context soak.
 R70 scored 15/16 in both modes on the archived C# exact subset.
 R79 scored 1/3 on EF in both modes. R80 scored 3/3 on Razor in both modes.
-R81 captured all 20 application tasks in both modes. Grading remains pending.
+R81 captured all 20 application tasks in both modes. R113 grades the saved pairs.
 R82 confirmed two unfinished thinking blocks in the DFlash2 replay.
 R85 retained high reasoning for coding after off scored 14/22 versus 19/22.
 R87 confirmed three scheduled resumes and corrected two legacy image gate failures in the ledger.
 R101 reproduced 128.74 and 78.02 output TPS on identical application outputs. Startup variability remains open.
+
+### R113 · Owner quality decision
+
+The owner designated the recovered December 42-task C# suite as the
+official quality benchmark with no material target-to-speculative
+regression. This supersedes earlier workload identification and SDK
+blockers. Preserve every other gate. The owner authorized the pinned
+image and trusted restore. No application response was regenerated.
+
+[Paired results](../../benchmarks/results/20261218-ie027/draw/owner-quality.json)
+show **37/42 direct and 37/42 FP8 DFlash2 width three**. All 42 final
+answers and grades agree. This measures one frozen workload, without
+claiming identical internal reasoning, general quality or release approval.
+
+| Panel | Direct | DFlash2 | Shared failing indices, zero-based |
+| --- | ---: | ---: | --- |
+| R70 depth | 15/16 | 15/16 | 12 |
+| R81 application | 18/20 | 18/20 | 3, 14 |
+| R79 EF | 1/3 | 1/3 | 1, 2 |
+| R80 Razor | 3/3 | 3/3 | none |
+
+On ai-deploy in ie027-grade-G6RLKrou, the suite's immutable Docker
+index 548d93f8… resolved to Linux amd64 manifest
+46a703da08438d0b2cf11a1898ed81b9fc28c83787b25e5220dc47c43bb90aa3
+and config 25885524… as recorded in R79. Both dotnet --version and
+--list-sdks showed **10.0.301**, despite the suite documentation naming
+10.0.111. The standalone 10.0.111 tag lookup returned not found. Use
+the suite digest exactly. Do not claim a 10.0.111 execution.
+
+Use R104 inputs, the existing unprivileged account, NVMe temporary
+directory and approved Docker access. From the draw directory run
+python3 -B grade_application.py SUITE_ROOT DIRECT DRAFT NEW_PRIVATE_DIR.
+The preflight requires matching response pairs and all contract hashes.
+The original grade_code runs once per identical pair. Only index 19
+restores Microsoft.EntityFrameworkCore.Sqlite 10.0.11 from the trusted
+workspace before source insertion. All generated code runs offline
+in isolated containers. Keep stdout and stderr private. Compare the
+[grades](../../benchmarks/results/20261218-ie027/draw/application-grades.jsonl)
+excluding timings on rerun. Run python3 owner_quality.py to reproduce
+the aggregate from the frozen receipts.
+
+Both length cutoffs yielded CS1519 using the archived extraction.
+The [separate R96 controls](../../benchmarks/results/20261218-ie027/draw/application-budget-grades.jsonl)
+also failed compilation under the same grader after verifying the
+saved answer and source hashes. The 2048 reasoning budget recovered
+final text but did not recover task correctness. Keep it out of defaults.
 
 For the opt-in ai-deploy candidate set IE027_RESEARCH_CONTEXT=131072.
 Use docker-compose.qwen4.example.yml and docker-compose.qwen4.dflash2.example.yml
@@ -43,7 +88,7 @@ render-only configuration comparison. Live R68 used the same R61 image
 by environment substitution in the scratch compose file. Restore the
 preserved experimental service after removing candidate workloads.
 
-### R109 · Operating limits and review decision
+### R109 · Operating limits and review decision (quality items superseded by R113)
 
 Keep the R61 image experimental. Use one active request for interactive
 coding and at most two for concurrent evaluation. For short structured
@@ -94,7 +139,7 @@ were not run in this profile. The separate
 [release plan](../../benchmarks/results/20261218-ie027/draw/review-gates.json)
 retains its failed and partial checks. Neither count grants acceptance.
 
-**Outstanding decisions and inputs**
+**R109 decisions and inputs (first two resolved by R113)**
 
 * Recover the original owner runner, exact invocation, suite revision
   and thresholds. No substitute is authorized. R104 covers only the
