@@ -1,0 +1,57 @@
+{
+  "session": "ie027-stockjoint-MEZiZbdN",
+  "image": "sha256:5f00c2afaadcc445990fa47dc6e6452c9f40029b0c060adb5425eec14b4498ec",
+  "mode": "direct, stock QKVZ at layers 0 and 1",
+  "archive": {
+    "compared": 12,
+    "matched": 12,
+    "differences": []
+  },
+  "tools": {
+    "run_id": "20261219T141709Z_tool-schema-gate",
+    "completed_utc": "2026-12-19T14:18:04Z",
+    "attempts": 30,
+    "passes": 27,
+    "failures": 3,
+    "pass": false
+  },
+  "misses": [
+    {
+      "attempt": 1,
+      "action": "keypress",
+      "keys": [
+        "Tab"
+      ]
+    },
+    {
+      "attempt": 11,
+      "action": "keypress",
+      "keys": [
+        "enter"
+      ]
+    },
+    {
+      "attempt": 14,
+      "action": "keypress",
+      "keys": [
+        "None"
+      ]
+    }
+  ],
+  "sha256": {
+    "direct/model.py": "4096644b859de643f75d23846eef095c51762ffe2914d80878dc8830cc0a0f15",
+    "direct/compose.yml": "b8a2dff59fda5dc3901dbb8922b2253d3398f8a9e558de4ff0330ae636a5a2da",
+    "direct/witness.jsonl": "3a0b23b1c967ba550b3fcece5d955e1dde1803bb27b6c4a0634f75d35e82594d",
+    "gate/archive-target-only.jsonl": "124884bd039e758cc27094619e83c0fbfb464e11d67a7c0f8bf6dc4fe60176c7",
+    "direct/tool/request.json": "d8b8f6a470479410d9f34b09a64819d9ccf37acfbb10f8e63acb9074edd417a6",
+    "direct/tool/results.jsonl": "68726313f56e510735a218f5bd58f3db46ec8bf18b70397b8c13364de2eab358",
+    "run.sh": "5fde75940483a239a9bd2c272139891a324a3002252a607a209f22d77d5b662c"
+  },
+  "exit_status": 0,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

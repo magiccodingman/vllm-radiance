@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R87
+## Current decision at R88
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3049,3 +3049,22 @@ instead. This distinction explains why the two results can coexist.
 The [release ledger](../../benchmarks/results/20261218-ie027/draw/review-gates.json)
 now records 32 passes, four import failures, one contract failure,
 three related checks and two unrun gates. No release criteria changed.
+
+### R88 reject both stock QKVZ projections on the current image
+
+[Direct control](../../benchmarks/results/20261218-ie027/draw/four-stock-joint.json)
+closes the version gap between R41 and R74. Repeat R74's inv0 arm on R61
+with only the assignment to projection.quant_method.apply removed.
+Verify the mounted file digest inside the container. Use smoke, December
+capture and comparison, then the original 30 unseeded tool calls in order.
+
+The historical comparison recovered 12/12. Tools passed 27/30. Attempts
+1, 11 and 14 selected keypress instead of click on e12. R41 had the same
+request hash but different preceding workloads and failed attempts 2 and
+21. Do not infer a change in failure probability from these samples.
+The R74 layer-zero-only miss was a click on e33. These are wrong actions
+even when valid JSON. A syntax-only repair cannot guarantee correct
+selection. Reject the stock pair for this package without spending a
+second run on speculation. Retain the historical failure on the invariant
+pair. No preemptions. The original endpoint passed restoration smoke,
+streaming and HTTP 200. The test container stopped and the lease was free.
