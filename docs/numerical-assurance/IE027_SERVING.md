@@ -760,3 +760,24 @@ d=benchmarks/results/20261218-ie027
 python3 benchmarks/bin/check_gdn_prefix_resume_live_steps.py \
   "$d/gdn-steps.json" "$d/gdn-iterations.log.txt" | diff - "$d/gdn-verified.json"
 ```
+
+### Installed image checks on group-four
+
+[Input and log hashes](../../benchmarks/results/20261218-ie027/image-contracts.json)
+for ie027-image-rHiawOYD. CPU only, offline, no GPU devices or model
+generation. On the exact 16c00b7ded72 image run the registry commands
+for xgrammar-spec-image, qwen4-chat-stream-tool-finish-image (7 cases),
+raw-completion-structured-reasoning-image, qwen4-empty-tool-envelope-image
+(12 cases with the read-only AMD tokenizer) and qwen4-native-int64-image.
+All five exited zero with RADIANCE_QWEN_INT64_BOUND_COMPAT=1, two CPUs
+and a 6 GiB memory limit, no swap allowance.
+
+For qwen4-engram-reader-image use the same test_ple_disk_reader.py
+as qwen4-final-image-reader-kv-GZszxpkU, SHA-256
+700ca71f3189f36dbca2b164d24438e374b2fd498015072758c1ec60b392f62c.
+Run the backend assertion and isolated pytest with --noconftest and a
+writable NVMe basetemp. Each invocation used 0.5 CPU, 1500 MiB and no
+swap allowance. Default container security reported pread, 26 passed.
+The scoped Engram seccomp profile reported io_uring, 26 passed. This
+does not establish GPU staging parity or sampled tool selection. Service
+remained online and returned HTTP 200. The lease was independently free.
