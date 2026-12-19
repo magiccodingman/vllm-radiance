@@ -235,3 +235,40 @@ respectively. At width seven, 35/637 proposals were accepted on the slow
 repeat and 106/140 on the fast one. Acceptance tracks much of this spread
 but does not establish a cause for all of it. Prefer testing seven for
 coding, keep three for low-acceptance controls. Neither is a new default.
+
+### Integrated capacity screen on one R9700
+
+From the graph + DFlash2 panel above set IQR_WIDTH=3 and IQR_CAPACITY=1.
+Run once with IQR_LONG unset ([32K ceiling](cap3.rows)), then with
+IQR_LONG=1 ([automatic ceiling](long3.rows)). Both use 4 GiB FP8 KV,
+8 sequences, 2048 batched tokens and verification graph sizes 4/8/16/32.
+[Engine allocations](capacity3.txt) show 24.05 GiB for the loaded model
+and draft. Peak PyTorch allocation was 28.88 GiB. The auto-selected
+328576-token ceiling was not tested to its limit.
+
+| Context | Submitted | Peak running | Peak decoding | Peak KV % | Last first token s | Aggregate wall TPS |
+|---|---:|---:|---:|---:|---:|---:|
+| 8K | 1 | 1 | 1 | 15.6 | 15.14 | 7.37 |
+| 8K | 2 | 2 | 2 | 30.0 | 18.15 | 12.86 |
+| 8K | 4 | 4 | 4 | 55.6 | 14.89 | 30.82 |
+| 8K | 8 | 7 | 7 | 92.8 | 39.09 | 24.27 |
+| 32K | 1 | 1 | 1 | 22.2 | 15.65 | 7.55 |
+| 32K | 2 | 2 | 2 | 41.7 | 30.90 | 7.68 |
+| 32K | 4 | 4 | 3 | 79.4 | 64.80 | 7.79 |
+| 64K | 1 | 1 | 1 | 30.6 | 28.39 | 4.39 |
+| 64K | 2 | 2 | 2 | 58.3 | 76.32 | 3.31 |
+| 128K | 1 | 1 | 1 | 47.2 | 68.60 | 1.83 |
+| 256K | 1 | 1 | 1 | 80.6 | 139.25 | 0.91 |
+
+Each K is 1024 total tokens including 128 forced output tokens. All 27
+requests completed without measured preemptions or prefix hits. Sample
+the scheduler after each engine step. Running includes prefill, decoding
+counts running requests with output, and queue_seconds is the last sample
+with any waiting request. The last first token is the slowest TTFT in
+the wave. Each peak is independent. Request rows use the timing layout
+above. Wall TPS includes prompt processing. For example 256K generated
+137.5 tokens/s after the first token but spent 139.25 seconds getting
+there. Random prompts, first-use compilation, short generation, host I/O
+and different drafts limit comparisons. These are one-wave observations,
+not sustainable maxima or retrieval tests. Start with four at 8K, one
+or two at 32K and one at longer lengths for fresh prompt latency.

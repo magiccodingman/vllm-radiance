@@ -15,6 +15,11 @@ graph = os.environ.get("IQR_GRAPH") == "1"
 draft = os.environ.get("IQR_DFLASH") == "1"
 width = int(os.getenv("IQR_WIDTH", "3"))
 panel = os.getenv("IQR_PANEL") == "1"
+capacity = os.getenv("IQR_CAPACITY") == "1"
+long_run = capacity and os.getenv("IQR_LONG") == "1"
+if capacity and not (graph and draft and panel):
+    raise ValueError("capacity screen requires draft, graph and panel")
+sizes = (1, 2, 4, 8) if capacity else (1, 2, 4)
 llm = LLM(
     block_size=2304 if draft and width == 7 else None,
     disable_log_stats=not panel,
@@ -38,17 +43,17 @@ llm = LLM(
     compilation_config={
         "mode": 0,
         "cudagraph_mode": "FULL_DECODE_ONLY",
-        "cudagraph_capture_sizes": [(width + 1) * n for n in (1, 2, 4)]
+        "cudagraph_capture_sizes": [(width + 1) * n for n in sizes]
         if draft
         else [1, 2, 4],
     }
     if graph
     else {},
-    max_model_len=8192,
-    max_num_seqs=4,
+    max_model_len=-1 if long_run else 32768 if capacity else 8192,
+    max_num_seqs=max(sizes),
     max_num_batched_tokens=2048,
     kv_cache_dtype="fp8",
-    kv_cache_memory_bytes=2684354560,
+    kv_cache_memory_bytes=4294967296 if capacity else 2684354560,
     attention_backend="TRITON_ATTN",
     engram_config={
         "cpu_offload": True,
@@ -71,6 +76,16 @@ def run(length, c, seed):
             }
         )
     engine = llm.llm_engine
+    samples = {}
+    if capacity:
+        sched = engine.engine_core.engine_core.scheduler
+        queues = [
+            sched.waiting,
+            sched.kv_holding_waiting,
+            sched.async_kv_waiting,
+            sched.deferred_waiting,
+        ]
+        samples = {"running": 0, "waiting": 0, "decode": 0, "kv": 0, "queue_seconds": 0}
     params = SamplingParams(temperature=0, ignore_eos=True, max_tokens=128)
     first = {}
     results = {}
@@ -81,6 +96,16 @@ def run(length, c, seed):
     while engine.has_unfinished_requests():
         outputs = engine.step()
         now = time.perf_counter() - start
+        if capacity:
+            waiting = sum(map(len, queues))
+            samples["waiting"] = max(samples["waiting"], waiting)
+            if waiting:
+                samples["queue_seconds"] = now
+            samples["running"] = max(samples["running"], len(sched.running))
+            samples["decode"] = max(
+                samples["decode"], sum(r.num_output_tokens > 0 for r in sched.running)
+            )
+            samples["kv"] = max(samples["kv"], sched.kv_cache_manager.usage)
         for output in outputs:
             if not output.outputs or not output.outputs[0].token_ids:
                 continue
@@ -104,6 +129,7 @@ def run(length, c, seed):
         json.dumps(
             {
                 "seed": seed,
+                "sampled": samples,
                 "stats": delta(before),
                 "width": width if draft else 0,
                 "graph": graph,
@@ -125,6 +151,8 @@ def metrics():
         return {}
     result = {}
     for metric in llm.get_metrics():
+        if metric.name == "vllm:num_preemptions":
+            result["preemptions"] = int(metric.value)
         if metric.name.startswith("vllm:spec_decode_num_"):
             name = metric.name.split("_num_")[-1]
             if name == "verified_tokens_per_pos":
@@ -171,6 +199,26 @@ def chat(name, prompt, limit, tools=None):
         flush=True,
     )
 
+
+if long_run:
+    limit = llm.llm_engine.model_config.max_model_len
+    print("IQLIMIT", limit, flush=True)
+    for length, c in [(32768, 4), (65536, 1), (65536, 2), (131072, 1), (262144, 1)]:
+        if length <= limit:
+            run(length, c, 380000)
+    raise SystemExit(0)
+
+if capacity:
+    for length, c in (
+        (8192, 1),
+        (8192, 2),
+        (8192, 4),
+        (8192, 8),
+        (32768, 1),
+        (32768, 2),
+    ):
+        run(length, c, 370000)
+    raise SystemExit(0)
 
 if panel:
     for seed in (360000, 350000, 360000, 350000):
