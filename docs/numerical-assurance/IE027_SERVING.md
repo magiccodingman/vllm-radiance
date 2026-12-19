@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R113
+## Current decision at R114
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3744,3 +3744,22 @@ positive prompt counts and none of those counts was 11. Exclude
 missing usage from that observation. Shared prompt wording cannot
 establish the original owner invocation. Preserve the separate BetterBench
 concurrency, C# grading and historical parity decisions until clarified.
+
+### R114 · Native tool dispatch and argument constraints
+
+The R87 legacy normalizer is absent. Its failure remains recorded.
+The installed Qwen4 parser routes named tools through the qwen_3_coder
+structural tag. The native open-object test now resolves that key via
+ToolParserManager instead of assuming registration. Require stable
+repeated tag construction, preservation of the caller's request and
+complete wire acceptance or rejection with XGrammar. The original ten
+wire cases pass with explicit strict tools and again with strict omitted
+and the candidate's parameter-level policy. This includes closed and
+declared schemas as negative controls for unwanted broadening.
+
+Run check_qwen_open_object_schema.py --native-registry in the R61
+image on ai-deploy under the experimental lease, no network or devices,
+two CPUs, 6 GiB memory and swap limit equal to memory. Set
+RADIANCE_QWEN_INT64_BOUND_COMPAT=1. Exit 0. In a separate CPU
+container setting VLLM_ENFORCE_STRICT_TOOL_CALLING=0 failed the new
+dispatch assertion as expected. No live service changes or legacy waiver.

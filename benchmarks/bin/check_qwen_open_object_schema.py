@@ -95,29 +95,56 @@ def main() -> None:
 
 
 def check_wire(schema, cases, *, native):
+    check_contract(schema, cases, native=native, parameter=False)
+    if native:
+        check_contract(schema, cases, native=True, parameter=True)
+
+
+def check_contract(schema, cases, *, native, parameter):
+    options = {}
+    if parameter:
+        from vllm.tool_parsers.tool_strict_level import ToolStrictLevel
+
+        options["strict_level"] = ToolStrictLevel.PARAMETER
+    model = "qwen_3_coder"
+    if native:
+        from vllm.tool_parsers import ToolParserManager
+
+        parser = ToolParserManager.get_tool_parser("qwen4")
+        model = parser.structural_tag_model
+        if model != "qwen_3_coder" or parser.supports_required_and_named:
+            raise AssertionError(f"Unexpected Qwen4 named tool dispatch: {parser}, {model}")
     supplied = bridge_tool(schema)
-    supplied["function"]["strict"] = True
+    if not parameter:
+        supplied["function"]["strict"] = True
     tool = ChatCompletionToolsParam.model_validate(supplied)
     choice = ChatCompletionNamedToolChoiceParam.model_validate(
         {"type": "function", "function": {"name": "tool_call"}}
     )
     original = tool.model_dump()
     tag = get_model_structural_tag(
-        model="qwen_3_coder",
+        model=model,
         tools=[tool],
         tool_choice=choice,
         reasoning=True,
+        **options,
     )
     assert tag is not None
     serialized = tag.model_dump_json()
-    if not native:
+    if native:
+        # Reuse the same typed request. The registry must not leak schema
+        # changes or generate a different grammar on repeated construction.
+        repeated = get_model_structural_tag(model, [tool], choice, True, **options)
+        assert repeated is not None and repeated.model_dump_json() == serialized
+        assert tool.model_dump() == original
+    else:
         assert '"additionalProperties":true' in serialized, serialized
     xgr.Grammar.from_structural_tag(serialized)
 
     # Use the supported compiler/matcher API rather than a removed testing-only
     # EBNF converter. Check the actual wire representation, independent of rule
     # names: nested objects stay JSON-braced; nested XML and wrong types reject.
-    plain_tag = get_model_structural_tag("qwen_3_coder", [tool], choice, False)
+    plain_tag = get_model_structural_tag(model, [tool], choice, False, **options)
     assert plain_tag is not None
     tokenizer = xgr.TokenizerInfo(
         [bytes([index]) for index in range(256)] + [b"<eos>"], stop_token_ids=[256]

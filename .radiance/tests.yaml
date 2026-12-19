@@ -55,7 +55,7 @@ change_map:
   areas: [qwen4, conformance]
 - pattern: '^benchmarks/conformance/.*(?:qsa_reference_bundle|qsa_bundled_reference)\.py$'
   areas: [conformance, qwen4]
-- pattern: '^(patch_completion_structured_reasoning\.py|benchmarks/bin/check_completion_structured_reasoning\.py|benchmarks/bin/run_qwen4_retrieval_gate\.py|benchmarks/bin/qwen4_completion\.py|tests/test_qwen4_raw_completion_stream\.py)$'
+- pattern: '^(patch_completion_structured_reasoning\.py|benchmarks/bin/check_completion_structured_reasoning\.py|benchmarks/bin/check_qwen_(?:open_object_schema|tool_grammar_image)\.py|benchmarks/bin/run_qwen4_retrieval_gate\.py|benchmarks/bin/qwen4_completion\.py|tests/test_qwen4_raw_completion_stream\.py)$'
   areas: [qwen4, parser, structured-output]
 - pattern: '^(upstream/vllm-qwen4-engram/|docker-compose\.qwen4(?:\.dflash2)?\.example\.yml$)'
   areas: [qwen4]
@@ -1141,7 +1141,7 @@ tests:
   command: python benchmarks/bin/check_qwen_open_object_schema.py --native-registry
   automatic: false
   ci: false
-  description: Match open and closed object wire controls through the installed native registry.
+  description: Resolve Qwen4 parser dispatch and match open, closed and declared objects for explicit strict and parameter-level tools.
 - id: qwen4-xgrammar-live
   class: correctness
   hardware: r9700-tp2
