@@ -2303,3 +2303,17 @@ the narrower trace matched through layer 27 MLP input, then changed
 at its output on both ranks, three times each. This locates a shared
 boundary but cannot distinguish routing, shared expert, routed expert
 and reduction. No performance claim for instrumented runs.
+
+### R60 — layer 27 shared gate
+
+[Capture and checks](../../benchmarks/results/20261218-ie027/draw/package/pairgeom/joint/mlp27/)
+on ie027-mlp27-ubEKLuTn. Repeat R59 token 35 with these scripts, the
+same replay and R58 receipts. All eight historical checks passed. The
+94-row solo and 151-row joint hooks recorded expected row counts and
+the target position stamp on both ranks for all three pairs. Router
+outputs (256), shared gate/up features (512) and down projection
+(2048) matched. The separate scalar shared gate changed, as did shared
+and combined expert outputs. This does not establish routed expert
+parity. R18 tested four plus four decode rows, a different geometry.
+The existing mixed linear path excludes output width one. Test only
+the K2048 scalar gate when splitting two complete prompts.
