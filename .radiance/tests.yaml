@@ -1100,7 +1100,7 @@ tests:
   command: python -m unittest discover -s tests -p test_qwen4_raw_completion_stream.py
   automatic: true
   ci: false
-  description: Verify SSE reassembly and reject missing finish, missing DONE, and inconsistent output token counts.
+  description: Verify SSE finish, DONE and token accounting plus single-prompt reasoning boundaries for raw Qwen4 clients.
 - id: qwen4-raw-json-retrieval-stream-live
   class: correctness
   hardware: r9700-tp2

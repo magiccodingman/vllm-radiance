@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R81
+## Current decision at R82
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -15,6 +15,7 @@ quality qualification remain open. R69 passed the mixed-context soak.
 R70 scored 15/16 in both modes on the archived C# exact subset.
 R79 scored 1/3 on EF in both modes. R80 scored 3/3 on Razor in both modes.
 R81 captured all 20 application tasks in both modes. Grading remains pending.
+R82 confirmed two unfinished thinking blocks in the DFlash2 replay.
 
 For the opt-in ai-deploy candidate set IE027_RESEARCH_CONTEXT=131072.
 Use docker-compose.qwen4.example.yml and docker-compose.qwen4.dflash2.example.yml
@@ -2862,3 +2863,32 @@ metadata before parsing.
 
 All 20 grades still need the pinned SDK identified at R79. One workspace
 also contains a PackageReference requiring the original restore procedure.
+
+### R82 native reasoning cutoff replay
+
+[Boundary metadata](../../benchmarks/results/20261218-ie027/draw/boundary-summary.json)
+from ie027-boundary-UVElQczj on R81 draft. Replay application indices
+19, 3 and 14 in that order with the unchanged bench.py completion
+function, prompt construction and settings. Save the returned token_ids
+before parsing in private scratch. Require the original parsed string,
+finish and token count to match R81 draft. The receipt's archive field
+refers to this R81 snapshot. All three matched.
+
+All prompts were singleton batches with a thinking opener at the end
+of the inner list. Index 19 closed the block and stopped normally at
+247 tokens. Both 8192-token outputs had zero closer IDs. Their decoded
+bodies matched the strings that the archived client treated as answers.
+These two replays contain no completed answer to compile. Do not publish
+the bodies or inject a closing tag. The evidence applies to this raw
+completion client, not native chat or an unobserved target-only ID trace.
+
+Use [parse_completion](../../benchmarks/bin/qwen4_completion.py) with
+the original input_ids, raw choice, tokenizer and encoding_qwen4
+protocol for independent checks. It returns None for length inside an
+unclosed reasoning block and propagates other parser errors. Never
+fall back to decoding the raw body as content. This helper preserved
+index 19 and reported both cutoffs. The archived client and grading
+rules remain unchanged. The registered qwen4-raw-completion-stream-cpu
+suite covers singleton and flat shapes, invalid batches, disabled
+thinking, empty reasoning and malformed stops. Seven tests passed.
+Original service restored with smoke, stream, HTTP 200 and lease free.

@@ -40,3 +40,45 @@ class RawCompletionStreamTest(unittest.TestCase):
         response = collect_stream(io.BytesIO(wire + b"data: [DONE]\n\n"), chat=True)
         self.assertEqual(response["choices"][0]["text"], "right")
         self.assertEqual(response["choices"][0]["token_ids"], [1, 2])
+
+
+class AssistantBodyTest(unittest.TestCase):
+    def body(self, prompt, generated):
+        from benchmarks.bin.qwen4_completion import assistant_body_ids
+        return assistant_body_ids(prompt, generated, opener=10, closer=11)
+
+    def test_capped_thinking_preserves_missing_closer(self):
+        for prompt in ([7, 10], [[7, 10]]):
+            generated = [20, 21]
+            self.assertEqual(self.body(prompt, generated), [10, 20, 21])
+            self.assertEqual(generated, [20, 21])
+            self.assertEqual(self.body(prompt, []), [10])
+
+    def test_complete_empty_and_disabled_thinking(self):
+        self.assertEqual(self.body([[10]], [20, 11, 30]), [10, 20, 11, 30])
+        self.assertEqual(self.body([[10]], [11, 30]), [10, 11, 30])
+        self.assertEqual(self.body([[10, 11]], [30]), [30])
+        self.assertEqual(self.body([10], [10, 11, 30]), [10, 11, 30])
+        self.assertEqual(self.body([10, 11, 7], [30]), [30])
+
+    def test_refuse_ambiguous_owner(self):
+        for prompt in ([], [[]], [[10], [11]], [1, [10]], [[[10]]]):
+            with self.subTest(prompt=prompt), self.assertRaises(ValueError):
+                self.body(prompt, [20])
+        with self.assertRaises(ValueError):
+            self.body([10], [[20]])
+
+    def test_only_incomplete_thinking_at_length_is_a_cutoff(self):
+        from unittest.mock import Mock
+        from benchmarks.bin.qwen4_completion import parse_completion
+        tokenizer = Mock()
+        tokenizer.tokenize_segment.side_effect = lambda tag, **kw: [10 if tag == "<think>" else 11]
+        protocol = Mock()
+        protocol.parse_assistant_response_ids.side_effect = ValueError("invalid block")
+        choice = {"finish_reason": "length", "token_ids": [20]}
+        self.assertIsNone(parse_completion([[10]], choice, tokenizer=tokenizer, protocol=protocol))
+        protocol.parse_assistant_response_ids.assert_not_called()
+        for finish, ids in (("stop", [20]), ("length", [11, 30])):
+            with self.assertRaisesRegex(ValueError, "invalid block"):
+                parse_completion([[10]], {"finish_reason": finish, "token_ids": ids},
+                                 tokenizer=tokenizer, protocol=protocol)
