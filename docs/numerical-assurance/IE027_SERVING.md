@@ -2351,3 +2351,25 @@ overlapping pairs, peak two running and zero preemptions. Four joint
 gate log entries in draft, none in direct. A direct pass does not prove
 joint dispatch. Original d08e2271326f restored, smoke passed, lease free.
 This covers the four replay cases only. Wider serving gates remain open.
+
+### R63 integrated serving
+
+[Sanitized measurements](../../benchmarks/results/20261218-ie027/draw/joint-integrated.json)
+from ie027-jointaccept-l4RpfhaX. Repeat R41 invariant on R62 image and
+25 ms period, aligned 2176 blocks. After draft chat run R32 whitespace,
+client and open-object (five repeats), then device GDN resume. The
+original experimental endpoint passed restoration smoke and the lease
+was released.
+
+Both modes matched R41 direct 12/12 short and passed the 24-request
+order panel and 30/30 sampled tools. Draft client and open-object each
+passed 40/40, whitespace passed and device resume passed 3/3. Both
+returned exact chat answers at 8192 and 32512. Both raw lengths contained
+the code but ran to length with extra text. Only 32512 passed first-line
+matching. December 5 still matches 6/12 each. Preserve both failures.
+
+Median of three warm 2048 input / 128 output trials after one warmup,
+synthetic C# declarations. Direct vs draft single-request decode was
+79.39 vs 116.97 TPS. Two active aggregate including prefill was 81.89
+vs 102.10 TPS. Draft C1 median TTFT 395 ms. Single-stream speed remains
+below target. These are short waves, not the owner benchmark.
