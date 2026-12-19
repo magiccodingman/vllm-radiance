@@ -3,12 +3,12 @@
 import ctypes as ct
 
 import torch
-from iq5r_experts import pack_native
+from iq5r_experts import pack_bank
 from protected import replace
 
 
 class Routed:
-    def __init__(self, plugin, adapter, host, f, weights, layer, ids):
+    def __init__(self, plugin, adapter, host, f, weights, layer, ids, workers=1):
         self.plugin = ct.CDLL(plugin)
         self.lib = ct.CDLL(adapter)
         self.fn = self.lib.routed
@@ -30,7 +30,7 @@ class Routed:
         self.protected = {}
         self.tables = {}
         for k, kind in [(2048, "gate_up"), (512, "down")]:
-            tensors = [pack_native(host, f, weights, layer, i, kind, 1, 0) for i in ids]
+            tensors = pack_bank(host, f, weights, layer, ids, kind, workers)
             # Keep a valid dummy slot so parity tables stay indexed by expert
             # ID during graph replay. Replace its result before weighting.
             protected = {i for i, t in enumerate(tensors) if "bf16" in t}

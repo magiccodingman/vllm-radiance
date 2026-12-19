@@ -268,3 +268,16 @@ This fixture initializes only the disk reader fields, bypassing distributed
 initialization. Full model loading, live n-gram IDs, scheduling and graph
 staging remain to be checked. Use bind_ple only with the authenticated
 IQ5R index and an empty FP8 disk layer before model state initialization.
+
+### TP1 host packing
+
+Run python /preview/check_pack.py without GPU devices. Bind the pinned
+checkpoint directory at /models and the host bridge at /oracle.so as
+above. Set PyTorch CPU threads to one to avoid nested parallelism.
+The [CPU comparison](../../benchmarks/results/20261219-helper-tp1/pack.txt)
+covers both layer 22 banks in expert order, including protected BF16
+entries, all packed bytes and scale buffers. Eight independent file
+positions reduced the combined pack time from 13.118 to 1.661 seconds
+in one serial-then-parallel observation. File cache state can affect
+timings. This excludes stacking, GPU copies and inference. The default
+remains serial for individual diagnostic calls.
