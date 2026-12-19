@@ -11,7 +11,7 @@ CALLS = {}
 FLIP = os.getenv("IE027_PEER_FLIP") == "1"
 
 
-def install(path):
+def install(path, taps=False):
     data = path.read_bytes()
     if sha256(data).hexdigest() != PIN:
         raise ValueError("unexpected runner")
@@ -22,11 +22,20 @@ def install(path):
     text = text.replace(anchor, """        from .peer_head import observe
         observe(input_batch, logits, sample_hidden_states, shard_metadata is not None)
 """ + anchor)
+    if taps:
+        sig = "        grammar_output: GrammarOutput | None,\n    ) -> tuple[SamplerOutput, torch.Tensor, torch.Tensor]:"
+        call = "            hidden_states, input_batch, grammar_output\n        )"
+        if text.count(sig) != 1 or text.count(call) != 1:
+            raise ValueError("unexpected aux boundary")
+        text = text.replace(sig, sig.replace("None,", "None,\n        peer_aux=None,"))
+        text = text.replace(call, call.replace("grammar_output", "grammar_output, peer_aux=aux_hidden_states"))
+        text = text.replace("sample_hidden_states, shard_metadata is not None)",
+                            "sample_hidden_states, shard_metadata is not None, peer_aux)")
     compile(text, "model_runner.py", "exec")
     path.with_name("model_runner.py").write_text(text)
 
 
-def observe(batch, logits, hidden, sharded):
+def observe(batch, logits, hidden, sharded, aux=None):
     marker = ROOT / "enabled"
     if not marker.is_file():
         return
@@ -70,6 +79,16 @@ def observe(batch, logits, hidden, sharded):
         record = dict(mode=mode, rank=rank, call=call, position=pos, row=j,
                       rows=rows, owners=owners, offsets=offsets,
                       consumed=int(batch.input_ids[index]))
+        if aux is not None:
+            if not 1 <= len(aux) <= 12:
+                raise ValueError("unexpected taps")
+            record["taps"] = []
+            for feature in [*aux, hidden]:
+                value = feature[j if feature is hidden else index]
+                if value.shape != (2048,) or value.dtype != torch.bfloat16:
+                    raise ValueError("unexpected tap shape")
+                data = value.detach().contiguous().view(torch.uint8).cpu().numpy().tobytes()
+                record["taps"].append(sha256(data).hexdigest())
         if FLIP and pos == 26:
             record["scores"] = [float(logits[j, tid]) for tid in (4752, 803)]
         for name, value in (("head", hidden[j]), ("logits", logits[j])):

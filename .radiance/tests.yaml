@@ -13,7 +13,7 @@ qualification_levels:
 - performance-qualified
 - release-qualified
 change_map:
-- pattern: '^benchmarks/results/20261218-ie027/(?:assess_flip|assess_peer_head|test_peer_head|peer_head)\.py$'
+- pattern: '^benchmarks/results/20261218-ie027/(?:discard|assess_discard|assess_flip|assess_peer_head|test_peer_head|peer_head)\.py$'
   areas: [qwen4, conformance]
 - pattern: '^benchmarks/results/20261214-ie026-a14/(?:run_resident_panels|test_resident_rejected_drain)\.py$'
   areas: [qwen4, conformance]

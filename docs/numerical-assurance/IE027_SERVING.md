@@ -1176,3 +1176,26 @@ from csharp-substantive-20261202. The socket is absent. Verify grader
 availability and source alignment before running. These are historical
 artifacts only. Identity with the owner detection workload and a new
 integrated run remain unconfirmed.
+
+### R19 — rejected proposal control
+
+Use peer_head.install(Path("runner.orig"), taps=True) against the pinned
+R14 runner for the R17 off/on/off sequence. The five DFlash2 auxiliary
+tensors already exist. Hash just the peer's rows and the final head.
+The taps run was ie027-taps-9ztU60S3. For the diagnostic derivative
+ie027-discard-PfpT2kvL install via discard.py, mount that script adjacent
+to peer_head.py, and set the empty trace/exchange marker in fresh scratch.
+Never package either hook. Run assess_discard.py TAPS_ROOT EXCHANGE_ROOT.
+The [receipt](../../benchmarks/results/20261218-ie027/discard.json)
+retains controls including the failed full-response fidelity checks.
+
+Call 2 rejected 3274 in both placements. The next uncommitted proposal
+differed (1220 alone, 1902 paired). Swapping only that proposal in each
+direction left the peer's scores and outputs unchanged on this witness.
+On both ranks every committed feature digest through index 16 still
+matched its own placement. All five taps and the head first differed
+between placements at index 4 (position 14, call 3). No evidence the
+discarded ID explains this reversal. The other request's logprobs drifted
+in the trailing uninstrumented pass of both runs and the instrumented
+exchange pass. Full wire equivalence failed. No claim of general cache
+or state correctness. The earlier R17 control remains separate.

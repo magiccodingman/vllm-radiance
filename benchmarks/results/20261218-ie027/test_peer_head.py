@@ -3,6 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from assess_discard import validate_exchange
 from assess_flip import select
 from assess_peer_head import assess, check_owner
 
@@ -78,6 +79,18 @@ class PeerHistory(unittest.TestCase):
         rows[3]["consumed"] = 999
         with self.assertRaisesRegex(ValueError, "unmatched"):
             select(rows, "peeronly", 0, history)
+
+    def test_exchange_must_preserve_first_rejected_and_other_owner(self):
+        trial = [760, 3274, 1220, 460]
+        capture = dict(mode="second", rank=0,
+                       before=[[1, 2, 3], [3274, 1902, 460]],
+                       after=[[1, 2, 3], trial[1:]])
+        validate_exchange(capture, 0, "second", trial)
+        for i, j in [(0, 1), (1, 0), (1, 1), (1, 2)]:
+            capture["after"][i][j] += 1
+            with self.assertRaises(ValueError):
+                validate_exchange(capture, 0, "second", trial)
+            capture["after"][i][j] -= 1
 
     def test_probe_drift_rejected(self):
         (self.root / "parameter/on/second.json").write_text("{}")

@@ -6,7 +6,7 @@ from itertools import groupby
 from pathlib import Path
 
 
-def select(rows, mode, rank, history):
+def select(rows, mode, rank, history, *, all_rows=False):
     owner = "peer-0" if mode == "peeronly" else "ordered-1"
     committed = []
     for expected_call, (call, group) in enumerate(groupby(rows, key=lambda r: r["call"])):
@@ -37,7 +37,7 @@ def select(rows, mode, rank, history):
             raise ValueError("unmatched committed input")
     if len(committed) != len(history):
         raise ValueError("history not covered")
-    return committed[-1]
+    return committed if all_rows else committed[-1]
 
 
 def assess(root, archive):
@@ -67,8 +67,13 @@ def assess(root, archive):
         rows = list(map(json.loads, (root / f"trace/rank{rank}.jsonl").read_text().splitlines()))
         pair = {}
         features = []
+        taps = []
         for mode in modes:
             r = select([x for x in rows if x["mode"] == mode], mode, rank, history)
+            if "taps" in r:
+                current = select([x for x in rows if x["mode"] == mode], mode, rank,
+                                 history, all_rows=True)
+                taps.append([x["taps"] for x in current])
             path = root / "trace" / f"{mode}-{rank}-{r['call']}-{r['row']}.bf16"
             data = path.read_bytes()
             if (len(data) != 4096 or sha256(data).hexdigest() != r["head"]["sha256"]
@@ -76,6 +81,12 @@ def assess(root, archive):
                 raise ValueError("invalid head capture")
             features.append(data)
             pair[mode] = r
+        if taps:
+            left, right = taps
+            pair["unequal_taps_by_index"] = [
+                [i for i, (x, y) in enumerate(zip(a, b, strict=True)) if x != y]
+                for a, b in zip(left, right, strict=True)]
+            pair["head_index"] = len(left[0])-1
         pair["different_words"] = sum(features[0][i:i+2] != features[1][i:i+2]
                                       for i in range(0,4096,2))
         report["ranks"].append(pair)
