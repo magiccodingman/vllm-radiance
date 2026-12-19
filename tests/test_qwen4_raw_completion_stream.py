@@ -1,11 +1,54 @@
 import io
 import json
+import re
 import unittest
 
 from benchmarks.bin.run_qwen4_retrieval_gate import checked_choice, collect_stream
 
 
 class RawCompletionStreamTest(unittest.TestCase):
+    def test_code_constraint_does_not_select_the_answer(self):
+        from benchmarks.bin.run_qwen4_retrieval_gate import CODE_PATTERN, code_matches
+        expected = "ANCHOR-38172"
+        for code in (expected, "GARNET-02467", "MAGNOLIA-93857", "UNKNOWN-00000"):
+            self.assertIsNotNone(re.fullmatch(CODE_PATTERN, code))
+            self.assertEqual(code_matches(code, expected, "stop"), code == expected)
+        self.assertFalse(code_matches(expected, expected, "length"))
+        for extra in (" ", ".", "\n", " explanation"):
+            self.assertFalse(code_matches(expected + extra, expected, "stop"))
+
+    def test_regex_keeps_plain_prompt_and_legacy_both(self):
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+        from benchmarks.bin import run_qwen4_retrieval_gate as gate
+
+        def payloads(mode):
+            sent = []
+
+            def respond(request, timeout):
+                body = json.loads(request.data)
+                if request.full_url.endswith("/tokenize"):
+                    count = 130048 if "record struct" in body["prompt"] else 1
+                    return io.BytesIO(json.dumps({"tokens": [len(body["prompt"])] * count}).encode())
+                body.pop("cache_salt")
+                sent.append(body)
+                text = '{"code":"ANCHOR-38172"}' if "json" in body.get("structured_outputs", {}) else "ANCHOR-38172"
+                response = {"choices": [{"text": text, "token_ids": [1], "finish_reason": "stop"}],
+                            "usage": {"prompt_tokens": 8192, "completion_tokens": 1}}
+                return io.BytesIO(json.dumps(response).encode())
+
+            argv = ["gate", "--base-url", "http://localhost", "--model", "test",
+                    "--length", "8192", "--mode", mode]
+            with patch("sys.argv", argv), patch.object(gate, "urlopen", respond), redirect_stdout(io.StringIO()):
+                self.assertEqual(gate.main(), 0)
+            return sent
+
+        plain, structured = payloads("both")
+        constrained, = payloads("regex")
+        self.assertIn("json", structured["structured_outputs"])
+        self.assertEqual(constrained.pop("structured_outputs"), {"regex": gate.CODE_PATTERN})
+        self.assertEqual(plain, constrained)
+
     def stream(self, *, done=True, total=3, finish="stop"):
         events = [
             {"choices": [{"text": '{"code":', "token_ids": [1, 2]}]},

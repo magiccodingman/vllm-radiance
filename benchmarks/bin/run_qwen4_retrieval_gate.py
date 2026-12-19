@@ -5,11 +5,19 @@ import json
 import time
 from urllib.request import Request, urlopen
 
+CODE_PATTERN = r"[A-Z]{6,12}-[0-9]{5}"
+
+
+def code_matches(answer, expected, finish):
+    return answer == expected and finish == "stop"
+
+
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", required=True, help="Server root URL, without /v1")
     parser.add_argument("--model", required=True)
-    parser.add_argument("--mode", choices=("plain", "json", "both"), default="both")
+    parser.add_argument("--mode", choices=("plain", "json", "both", "regex"), default="both",
+                        help="both runs the historical plain and JSON gates. regex explicitly constrains plain code syntax.")
     parser.add_argument("--chat", action="store_true",
                         help="Separate native chat diagnostic with the raw prompt as user content")
     parser.add_argument("--stream", action="store_true", help="Reassemble server-sent events")
@@ -110,7 +118,7 @@ def main():
             'internal const string ReceiveRefundsVerificationCode = "MAGNOLIA-93857";\n'
         )
         for mode in (("plain", "json") if args.mode == "both" else (args.mode,)):
-            format_rule = "State that code only." if mode == "plain" else 'Return an object with just the key "code".'
+            format_rule = "State that code only." if mode in ("plain", "regex") else 'Return an object with just the key "code".'
             end = tokenize(
                 "\nQuestion: What is the unique verification code for ReceivePayments? "
                 + format_rule + "\nAnswer:"
@@ -122,6 +130,8 @@ def main():
                        "return_token_ids": True, "cache_salt": f"qsa-retrieval-{length}-{mode}-{time.monotonic_ns()}"}
             if mode == "json":
                 payload["structured_outputs"] = {"json": schema}
+            elif mode == "regex":
+                payload["structured_outputs"] = {"regex": CODE_PATTERN}
             if args.stream:
                 payload.update(stream=True, stream_options={"include_usage": True})
             user_ids = ids
@@ -139,13 +149,16 @@ def main():
             response = post(path, payload)
             choice = checked_choice(response)
             if args.chat and not args.stream:
-                answer = (choice["message"]["content"] or "").strip()
+                visible = choice["message"]["content"] or ""
             else:
-                answer = choice["text"].strip()
+                visible = choice["text"]
+            answer = visible if mode == "regex" else visible.strip()
             prompt_tokens = response["usage"]["prompt_tokens"]
             if not args.chat:
                 assert prompt_tokens == length
-            if mode == "plain":
+            if mode == "regex":
+                passed = code_matches(answer, expected, choice["finish_reason"])
+            elif mode == "plain":
                 passed = answer.splitlines()[:1] == [expected]
                 if args.chat:
                     passed = answer == expected and choice["finish_reason"] == "stop"

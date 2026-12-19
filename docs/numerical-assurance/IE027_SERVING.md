@@ -4,12 +4,13 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R117
+## Current decision at R118
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
 152.37 TPS including reasoning. R67 shows why speed alone cannot establish
 answer completion. See R68 for the two-slot envelope. Historical 6/12 and raw formatting remain open.
+R118 provides an explicit bare-code output option for raw clients. No change to unconstrained requests.
 R113 passes the owner-designated paired quality comparison. R69 passed the mixed-context soak.
 R70 scored 15/16 in both modes on the archived C# exact subset.
 R79 scored 1/3 on EF in both modes. R80 scored 3/3 on Razor in both modes.
@@ -3852,3 +3853,30 @@ Stop at 3/12. No tool or speculative follow-up. No setting based on
 request contents or gate-specific lengths is acceptable. Keep R61.
 Both experimental containers stopped. The original d08e2271326f
 endpoint passed restoration checks including streaming. Lease free.
+
+### R118 · Exact code-only responses for raw clients
+
+On the R61 review image a caller that requires a bare verification code
+can add this field to the raw completion request. Use the format appropriate
+to the client contract. The pattern permits both distractors and does
+not specify the answer. Leave this field out for unconstrained generation.
+
+```json
+{"structured_outputs":{"regex":"[A-Z]{6,12}-[0-9]{5}"}}
+```
+
+[Panel and receipts](../../benchmarks/results/20261218-ie027/draw/retrieval-r118)
+from ie027-code-7V0fjCVT on ai-deploy. Repeat the R106 first arm with
+the linked panel and benchmarks/bin/run_qwen4_retrieval_gate.py as
+retrieval.py (4251867424ca11559ea047d61783c5d9ae7b589470ab940949cbdb23b259d817).
+The new --mode regex requires exact text without trimming and a normal
+stop. The default both still runs plain and JSON only.
+
+All four body requests (8192, 32512, 65024, 130048) and both stream
+requests (8192, 130048) returned the exact requested code and stopped.
+Stream and body IDs matched at both shared lengths. The same 8192
+prompt IDs without the constraint produced prose and hit the 48-token
+limit. Preserve that failure. This is a client option and does not
+resolve general instruction following or historical equivalence.
+Zero preemptions. Candidate stopped, d08e2271326f restored with HTTP
+200, smoke and stream DONE. Lease verified free. No production change.
