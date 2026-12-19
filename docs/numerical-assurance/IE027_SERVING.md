@@ -1318,3 +1318,20 @@ For the matched target remove only the speculative configuration from
 the final command. Confirm 2112 vs 2176 cache blocks respectively.
 Keep the R14 image and override for rollback. Omit the mixed override
 to revert. No probe modules, stored activations or scheduler changes.
+
+### R25 — matched serving gate
+
+Run ie027-directmix-bkbbiI9E served both configurations on image
+04d072795901. The [unchanged gate](../../benchmarks/results/20261218-ie027/matched/order.json)
+passed all within and cross-arm comparisons. Use check_order.py with
+each arm exposed under its own parameter directory. Three repeats per
+placement. Both roles preserved historical solo token IDs, text and
+finish reason on both arms, 9/9 cross-pairs each. Logged mixed widths
+1 and 4, including total rows 12/15 and 15/18 respectively. The graph
+arm logged GDN norm4. This is a two-prompt result only.
+
+[Timings](../../benchmarks/results/20261218-ie027/matched/compare.json)
+and [acceptance](../../benchmarks/results/20261218-ie027/matched/summary.json)
+are summarized under R-P79. DFlash2 passed both whitespace modes but the
+unchanged unseeded 30-action gate again missed attempt two. The keypress
+function payload matched R14 including its arguments. Keep this failure.

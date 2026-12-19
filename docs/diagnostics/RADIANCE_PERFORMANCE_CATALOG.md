@@ -2974,3 +2974,17 @@ Reject. C1 bypassed the intervention and reached 151.41–155.25 decode TPS,
 median 155.15. Preserve the fast launch as a reference for future matched
 performance work. No causal speedup, stock comparison or memory saving
 established. Timing comparison is confounded by startup and warm history.
+
+## R-P79 · Same-image direct and DFlash2 after mixed-batch repairs
+
+[Matched receipts](../../benchmarks/results/20261218-ie027/matched/) at
+35fe036 (packaging aed7216), image 04d072795901, same R-P77 hardware
+and precision. See [R25](../numerical-assurance/IE027_SERVING.md#r25--matched-serving-gate)
+for the profile. After ordered parity, one warmup and three measured
+2048+128 waves, median C1 request decode rose from 30.1 to 100.6 TPS
+and C2 aggregate from 69.5 to 129.0 TPS. C1 median TTFT increased from
+398 to 439 ms. DFlash2 accepted 288/297 C1 and 576/594 C2 draft tokens.
+These synthetic prompts are exceptionally draft-friendly. The comparison
+is against corrected target-only execution, not old speculative serving.
+Block geometry differs. No resource savings claim. Tool action 29/30.
+Retain scoped normalization and mixed projections for further qualification.
