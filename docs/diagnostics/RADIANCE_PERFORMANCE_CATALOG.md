@@ -3093,3 +3093,13 @@ median gaps increased. C1 decode throughput remained near 155 TPS.
 No CPU budget saving or upstream stock comparison. Preserve for evaluation
 on the task-shaped suite, including slower launches. Synthetic hash maps
 matched and one sampled tool gate passed at 25 ms.
+
+## R-P85 · IE027 R43 25 ms BetterBench follow-up
+
+[R43 measurements and limitations](../numerical-assurance/IE027_SERVING.md#r43-fresh-25-ms-betterbench-launch).
+At 80ac35c11190ec21b2dd1e7eda303811678d693b the R-P84 period override
+started successfully. Aggregate output TPS improved 147.99 → 163.08 at
+two submitted and 156.09 → 177.29 at eight submitted with two active.
+Weighted single-stream remained near 113 TPS. No additional CPU budget.
+Four concurrent lengths differed across launches. Keep experimental and
+investigate request scheduling before selection. No stock comparison.

@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R42
+## Decision at R43
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
@@ -1895,3 +1895,47 @@ after compose.ie027-shared-stream.yml to test cold startup. Remove it to
 return to R31. Render-only profile tests passed with Compose 5.1.2 and
 5.5.0. The live crossover changed period after startup. No cold-start
 claim for the override or production default change.
+
+## R43 fresh 25 ms BetterBench launch
+
+[Receipt](../../benchmarks/results/20261218-ie027/draw/standard25.json)
+from ie027-standard25-pqqOB0ib. Repeat R34 at 80ac35c11190ec21b2dd1e7eda303811678d693b
+with the R42 period override at container creation. Verified cpu.max
+100000 25000 before smoke. Retained build and kernel caches. 207/207
+completed in 682.34 s, zero preemptions. 50852/89061 draft tokens
+accepted. Two active slots. Session exited zero and restored d08e2271326f,
+including chat, reasoning, tools and streaming. Lease reacquired and released.
+
+| Submitted | Aggregate TPS R34 → R43 | Peak waiting | Median / p95 TTFT s R43 |
+|---|---:|---:|---:|
+| 1 | 106.33 → 106.36 | 0 | 0.109 / 0.125 |
+| 2 | 147.99 → 163.08 | 1 | 0.169 / 2.092 |
+| 4 | 150.37 → 169.33 | 2 | 4.673 / 8.183 |
+| 8 | 156.09 → 177.29 | 6 | 12.423 / 18.023 |
+
+Weighted single-stream decode 112.81 → 112.55 TPS. No meaningful single
+request gain. All 207 ordered prompt IDs and prompt lengths matched.
+All 80 measured single-stream completion lengths and finishes matched.
+Four concurrency receipts changed completion length, indexed from one.
+
+| Request | Level | Prompt ID | R34 → R43 output tokens |
+|---|---:|---|---:|
+| 156 | 2 | prose-style-edit | 282 → 311 |
+| 172 | 4 | json-transform-medium | 145 → 144 |
+| 180 | 4 | prose-style-edit | 315 → 324 |
+| 204 | 8 | prose-style-edit | 289 → 400 |
+
+Keep this as a performance comparison with a failed length comparison.
+Different queue schedules, launches and CPU periods remain confounded.
+These receipts omit text and token IDs. No causal claim or equivalence
+pass. The original 100 ms profile remains the review baseline.
+
+For diagnostic runs only, set RADIANCE_BETTERBENCH_TEXT_HASHES=1 on
+the receipted runner. It hashes the submitted messages and independently
+hashes concatenated content, reasoning and reasoning_content deltas
+per request. It records finish reason. Compare these with usage and
+request order. These are text fingerprints, not token IDs or a tool
+call oracle. The pinned client's asyncio.to_thread and _delta_text
+interfaces are required. The diagnostic adds client work and is off for
+timing. Missing text on a successful request fails closed. The original
+R34 and R43 measurements did not use the diagnostic.

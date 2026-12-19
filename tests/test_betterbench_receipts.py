@@ -49,3 +49,41 @@ class BetterBenchReceiptsTest(unittest.TestCase):
         path.write_text(json.dumps(envelope))
         with self.assertRaisesRegex(ValueError, "digest mismatch"):
             summarize(self.root)
+
+    def test_parallel_text_receipts_are_chunk_independent_and_private(self):
+        from hashlib import sha256
+        from run_betterbench_receipted import observe_delta
+
+        delta = observe_delta(lambda item: item.get("content", ""))
+
+        async def request(endpoint, model, messages, *, prompt_id):
+            parts = ["secret", " answer"] if prompt_id == "a" else ["secret answer"]
+            for part in parts:
+                self.assertEqual(await asyncio.to_thread(delta, {"content": part}), part)
+            await asyncio.to_thread(delta, {"reasoning": "private " + prompt_id})
+            return SimpleNamespace(ok=True, prompt_tokens=5, completion_tokens=3,
+                                   ttft_ms=2, decode_tps=100, finish_reason="stop")
+
+        async def run():
+            call = self.journal.observe_requests(request, fingerprints=True)
+            await asyncio.gather(*(call("url", "model", [{"content": "private prompt"}],
+                                        prompt_id=key) for key in ("a", "b")))
+
+        asyncio.run(run())
+        for key, path in zip(("a", "b"), sorted(self.root.glob("request-*.json")), strict=True):
+            raw = path.read_text()
+            self.assertNotIn("private", raw)
+            self.assertNotIn("secret", raw)
+            row = json.loads(raw)["record"]
+            self.assertEqual(row["finish_reason"], "stop")
+            self.assertEqual(row["text_sha256"], {
+                "content": sha256(b"secret answer").hexdigest(),
+                "reasoning": sha256(("private " + key).encode()).hexdigest(),
+            })
+
+    def test_success_without_text_evidence_rejected_in_diagnostic_mode(self):
+        async def request():
+            return SimpleNamespace(ok=True)
+
+        with self.assertRaisesRegex(ValueError, "missing BetterBench"):
+            asyncio.run(self.journal.observe_requests(request, fingerprints=True)())

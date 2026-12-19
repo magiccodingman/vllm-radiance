@@ -7,9 +7,31 @@ import os
 import sys
 import tempfile
 import time
+from contextvars import ContextVar
 from functools import wraps
 from pathlib import Path
 from collections import Counter
+
+
+# The pinned client dispatches stream_chat_sync through asyncio.to_thread,
+# which copies the current task context. Keep parallel streams independent.
+_channels = ContextVar("betterbench_channels", default=None)
+
+
+def observe_delta(function):
+    @wraps(function)
+    def wrapped(delta):
+        result = function(delta)
+        channels = _channels.get()
+        if channels is not None:
+            for key in ("content", "reasoning", "reasoning_content"):
+                value = delta.get(key)
+                if isinstance(value, str) and value:
+                    if key not in channels:
+                        channels[key] = hashlib.sha256()
+                    channels[key].update(value.encode("utf-8"))
+        return result
+    return wrapped
 
 
 class Receipts:
@@ -33,13 +55,32 @@ class Receipts:
         finally:
             os.close(fd)
 
-    def observe_requests(self, function):
+    def observe_requests(self, function, *, fingerprints=False):
         @wraps(function)
         async def wrapped(*args, **kwargs):
             self.next_request += 1
             request = self.next_request
             start = time.monotonic_ns()
-            result = await function(*args, **kwargs)
+            extra = {}
+            if fingerprints:
+                channels = {}
+                token = _channels.set(channels)
+                try:
+                    result = await function(*args, **kwargs)
+                finally:
+                    _channels.reset(token)
+                if result.ok and not channels:
+                    raise ValueError("missing BetterBench text evidence")
+                messages = args[2] if len(args) > 2 else kwargs["messages"]
+                extra = {
+                    "messages_sha256": hashlib.sha256(
+                        json.dumps(messages, sort_keys=True, allow_nan=False).encode()
+                    ).hexdigest(),
+                    "text_sha256": {k: v.hexdigest() for k, v in channels.items()},
+                    "finish_reason": result.finish_reason,
+                }
+            else:
+                result = await function(*args, **kwargs)
             self.write(f"request-{request:06d}", {
                 "offset_ns": start - self.started,
                 "elapsed_ns": time.monotonic_ns() - start,
@@ -50,6 +91,7 @@ class Receipts:
                 "completion_tokens": result.completion_tokens,
                 "ttft_ms": result.ttft_ms,
                 "decode_tps": result.decode_tps,
+                **extra,
             })
             return result
         return wrapped
@@ -110,7 +152,11 @@ def main():
     journal.write("run.start", {"schema": 1, "utc_ns": time.time_ns()})
     for name in ("single_stream", "prefill_sweep", "concurrency_sweep"):
         setattr(cli, name, journal.observe(name, getattr(cli, name)))
-    runner.stream_chat = journal.observe_requests(runner.stream_chat)
+    fingerprints = os.getenv("RADIANCE_BETTERBENCH_TEXT_HASHES") == "1"
+    if fingerprints:
+        from betterbench import client
+        client._delta_text = observe_delta(client._delta_text)
+    runner.stream_chat = journal.observe_requests(runner.stream_chat, fingerprints=fingerprints)
     try:
         cli.main(args)
     except (Exception, SystemExit) as exc:
