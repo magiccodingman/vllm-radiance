@@ -294,3 +294,25 @@ This is Linux process I/O accounting across prefill and generation,
 not a device-wide NVMe measurement. First-shape JIT and changing host
 load affect timing. Retain 4096 for further long-prompt tests. No
 concurrency, sustained or universal improvement established.
+
+### RDNA4 HyperConnection screen, PR 74287
+
+[Two-site graph timings](hc74287.rows) use real layer 3 MLP and layer 4
+attention weights, seeded synthetic activations, and 100 replays per
+observation in fallback/fused/fused/fallback order. For M8 the mean
+microseconds fell from 44.95 to 18.93 and 39.98 to 18.93 respectively.
+Each path matched its own eager result on changed inputs. Residual output
+was exact across implementations. The maximum measured relative L2
+difference was 0.273% for the mixed input and 0.615% for injection.
+The fused down projection rounds before the RMS scale. Retain the
+batch-invariant exclusion and do not assume greedy equivalence.
+
+[Integrated trial](hc7.rows) versus [original panel](iqr-panel7.rows)
+uses IQ5R width seven with only the two HC files replaced. The
+[worker log](hc7.txt) confirms the fused eligibility and kernel JIT.
+C# generation rose from 145.7 to 182.4 wall TPS (150 to 146 drafts)
+and review from 108.2 to 130.5 (132 to 138 drafts). Both continuations
+changed and both hit length limits. Arithmetic and raw tool text matched.
+Fresh 8K decode moved from 51.2 to 19.3 and 66.7 to 267.3 TPS on the
+two seeds. Acceptance and first-shape JIT varied. Do not use the peak
+as a deployment estimate. Keep as an opt-in lead pending quality review.

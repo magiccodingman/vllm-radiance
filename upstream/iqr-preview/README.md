@@ -323,3 +323,20 @@ From the repository root use bash upstream/iqr-preview/run-tp1.sh with
 arguments panel 3, panel 7, capacity 3, long 3, prefill 3 2048 or
 prefill 3 4096. Save IQRESULT and IQCHAT lines to World7. The long run
 uses automatic context sizing. The launcher never selects a second GPU.
+
+### Isolating the RDNA4 HyperConnection kernels
+
+For the two-site test use the combined preview image with the same GPU 1
+device lock, UUID and model mounts as run-tp1.sh. Invoke python
+/preview/check_hc.py. It initializes a single-rank process group, toggles
+the module's row threshold, checks counter reset and verifies M33 fallback.
+
+For the integrated panel extract only hyperconnection.py and
+ops/hc_rdna4.py from /opt/vllm/lib/python3.12/site-packages/vllm/models/qwen4_exp/amd
+inside radiance-helper:preview-035-four. Bind each read-only to the
+identical path in the control container for run-tp1.sh panel 7. File
+SHA-256 values in that order are
+87403525985e06061268618e46dca38ac21b40bdd8fbb9647ea53165d6ad6ec9 and
+c1d34bde2ecc177a1ce17aa04695abfbb0512bdf7d2de8121f45cefc5f4d389d.
+Keep the other preview files out of this comparison. See the
+[results and limitations](../../benchmarks/results/20261219-helper-tp1/README.md#rdna4-hyperconnection-screen-pr-74287).
