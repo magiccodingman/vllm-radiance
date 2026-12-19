@@ -110,7 +110,7 @@ Control-plane validation checks identical ordered patch lists.
   ordinary sliding-window retention separately. Preserve the duplicate-load
   guard and shared-prefix recomputation. Actual host KV restore is pending.
 
-No installed 0.35 image, physical qualification or performance result yet.
+At this checkpoint only source checks had run. See the installed wheel results below.
 Build the source Dockerfile first, with a distinct candidate tag. Check
 wheel versions and installed imports before the model smoke tests. Keep
 the original Qwen4 stack on the old commit until its separate reconciliation.
@@ -140,3 +140,41 @@ in the build stage only. The Torch 2.13 header fix in upstream CMake
 also invokes patch, now explicit in both builders. The compiler selected
 gfx1201 and enabled RDNA4 Octave objects. This does not enable a serving
 backend or establish its performance.
+
+## Installed wheel checkpoint at 168ee27b
+
+The CPU-only builder completed 105/105 native steps for gfx1201, including
+the final HIP link. The resulting wheel was
+`vllm-0.35.0-cp312-cp312-linux_x86_64.whl`, 65,519,625 bytes, SHA-256
+`92058a8360669cb8d82fdb6cf7cdd5a20a817ed81e0426f40b5af070327aeb5a`.
+The build used Rust 1.95.0, CMake 4.5.1, Ninja 1.13.2, pybind11 3.1.0,
+two parallel jobs and 14 GiB RAM with no container swap. Use the original
+image digest for rollback. No active service or tag changed.
+
+The wheel and three dependency wheels were installed offline in a disposable
+copy of the base above. The 37 source overlays ran in Dockerfile order.
+The following checks passed without GPU devices or a model load.
+
+- pip check and version 0.35.0 assertion
+- Native imports of vllm._C and vllm._rocm_C
+- Installed KV layer grouping and retention regression
+- XGrammar per-request whitespace, JSON escapes and termination
+
+The optional torchcodec decoder was absent during both checks. Image/video
+decoding was not tested. These results cover a wheel overlay on the existing
+stack. They do not certify a clean full Dockerfile rebuild, a production
+image, the separate Qwen4 payload or device execution.
+
+To repeat on the workstation, set W to the retained World7 scratch
+directory `/mnt/world7/Scratch/radiance-helper-v035-01`. The directory
+contains wheels, checksums, install.sh and build logs. Run from this
+checkout with the original image present locally.
+
+```sh
+(cd "$W" && sha256sum -c wheels.sha256)
+docker run --rm --runtime=runc --network none --cpus=2 \
+  --memory=6g --memory-swap=6g -v "$W:/work:ro" -v "$PWD:/repo:ro" \
+  --entrypoint /bin/bash \
+  magiccodingman/vllm-radiance@sha256:bb1989fbfd55f2c5c7b862c6ac75e7e29d6f5fa1a28855f0b06cf6cb4f166069 \
+  /work/install.sh
+```
