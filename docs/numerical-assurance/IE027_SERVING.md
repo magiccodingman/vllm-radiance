@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R91
+## Current decision at R92
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3152,3 +3152,28 @@ level resolved both gates with stock. Avoid seed selection, silent
 temperature changes, or routing by request type to recover historical
 outputs. Session exit zero, draft control stopped, d08e2271326f restored
 with HTTP 200, smoke and completed stream. Lease released.
+
+### R92 Qwen4 profile coverage
+
+[Qwen4 registry ledger](../../benchmarks/results/20261218-ie027/draw/qwen4-gates.json)
+at 63cd449 records 38 passes and three unrun entries. Reproduce the
+11 automatic commands with GPU visibility disabled and python pointing
+to the system python3 via a temporary PATH entry.
+
+```bash
+python3 tools/radiance.py qualify qwen4 --run-auto
+```
+
+The remaining 27 passes use prior installed-image, hardware and live
+receipts. R71 labels for the native open-object and grammar checks refer
+to the --native-registry invocations only. R68 used the default JSON
+lengths and streamed at 8192 and 130048. R87 confirmed the actual resume
+schedule. R73 unseeded results apply to the invariant pair. Preserve the
+failed stock ablations separately.
+
+LFM3, host KV retention and native MTP remain unrun for this profile.
+Disk Engram provides no evidence of host KV restoration. DFlash2 parity
+cannot qualify native MTP. The December comparison remains failed on
+the invariant candidate. The Qwen4 and release registries overlap and
+must not be summed. Neither covers every owner acceptance condition.
+Keep the draft on hold.
