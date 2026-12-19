@@ -2577,3 +2577,20 @@ direct and 43.26 s speculative on separate launches. This is a single
 paired workload observation. The pinned SDK digest remains absent on
 the workstation. The 26 executable/framework tasks and owner-specific
 suite identity remain outstanding.
+
+### R71 current installed contracts
+
+[Receipt](../../benchmarks/results/20261218-ie027/draw/joint-installed.json)
+from ie027-jointcpucheck-cz6tF6Hj. Repeat R36 with the R61 image ID
+and R69 environment. The two gate scripts, upstream KV test and reader
+test match R36 by SHA256. All 14 commands exited zero including ten
+selected KV tests. Each reader reported its requested backend and passed
+26 tests. For the additional draft-head-packing-image gate, mount the
+six recorded files from 0333886 at /case preserving relative paths.
+Use the R36 CPU-only container settings and registry command with
+-p no:cacheprovider for read-only files. INT2/INT4 packing passed and
+pytest passed 19 tests plus three subtests.
+
+No GPU devices or network in these containers. Dispatch selection does
+not establish native arithmetic. The original experimental endpoint
+returned HTTP 200 before and after. Lease released.
