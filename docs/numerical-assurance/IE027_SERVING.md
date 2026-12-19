@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R27
+## Decision at R28
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
@@ -23,7 +23,7 @@ and grading contract before treating any task results as acceptance.
 * The R26 measured synthetic greedy median was 115.5 TPS for one request
   and 101.5 aggregate for two. The 150–157 TPS goal remains open.
   Historical short-suite and plain retrieval failures still require review.
-  Do not transfer earlier long-context and prefix evidence to this image.
+  R28 passed prefix resume, JSON retrieval and long tools on this image.
 
 For the current profile follow the R25 build section then R26. Earlier
 profiles below are comparison points only.
@@ -1394,3 +1394,34 @@ draft tokens. These intervals exclude the first and last partial windows.
 [Greedy measurements](../../benchmarks/results/20261218-ie027/draw/compare.json)
 moved to 115.5 TPS C1 and 101.5 aggregate C2. The sampled path is inactive
 there. Launch variability precludes attributing the change to this patch.
+
+## R28 · Current package at 128K
+
+[Sanitized live evidence](../../benchmarks/results/20261218-ie027/draw/context.json)
+from ie027-context-7X1Wm7mV on ai-deploy, draft fe0ef4fe7dde07be1e30d6539d98cc9c471ca6fd,
+unchanged R26 image 69627fa234b6. Two R9700s, TP2, stock AMD MXFP4
+checkpoint on native W4A16, FP8 KV (2.5 GiB per GPU), FP8 DFlash2 width 3,
+16-thread direct io_uring BF16 Engram, 6144 scheduled tokens, two sequences,
+FULL_AND_PIECEWISE with 0.61 GiB graph capture reported per rank.
+
+Reproduce with the R26 profile and run the whitespace check, then the
+GDN command above with 2176-token blocks and 6144 prefill budget. All three
+cases restored 4352 cached tokens, one multi-block step and no oversized
+step. Cold and resumed token IDs, text and finish reason agreed. This covers
+device prefix reuse only. Repeat the R13 JSON body, stream and paired
+commands in that order, then the R12 long-tool runner with three strict
+stream attempts and token capture. All six JSON retrieval cases and all 12
+long tool calls passed. Long-tool prompts repeat and may reuse prefixes.
+The 130048-token JSON calls took 34.65 s buffered and 34.57 s streamed.
+Plain unconstrained answers remain a separate question.
+
+| Total each | TTFT s, first then second | Decode TPS | Both streams open s | Aggregate TPS including prefill | Draft accepted |
+|---|---|---|---|---|---|
+| 65536 | 15.37 / 36.66 | 10.97 / 94.91 | 1.94 | 13.01 | 361/447 |
+| 131072 | 34.83 / 80.70 | 5.36 / 79.02 | 1.75 | 6.10 | 350/474 |
+
+One cold synthetic pair per size with 256 generated tokens per request.
+Both requests completed in each wave, peak two active and one queued
+at separate instants, zero cached input tokens and zero preemptions.
+For latency-sensitive work stagger cold long prompts. These waves establish
+feasibility. Sustained load and owner workload acceptance remain open.
