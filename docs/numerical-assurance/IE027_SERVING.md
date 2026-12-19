@@ -4,12 +4,12 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R123
+## Current decision at R125
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
 152.37 TPS including reasoning. R67 shows why speed alone cannot establish
-answer completion. See R68 for the two-slot envelope. Historical 6/12 and raw formatting remain open.
+answer completion. See R68 for the two-slot envelope. R125 passes the approved historical gates. Unconstrained raw formatting remains open.
 R118 provides an explicit bare-code output option for raw clients. No change to unconstrained requests.
 R113 passes the owner-designated paired quality comparison. R69 passed the mixed-context soak.
 R70 scored 15/16 in both modes on the archived C# exact subset.
@@ -3905,7 +3905,7 @@ selected-token log probability difference was 0.000007228 rounded up.
 All returned top-five sets matched. December 9 shows the same per-trial
 maxima. This does not establish full distribution or hidden state parity.
 
-**Owner decision requested.** Keep both archives immutable. I recommend
+**Historical proposal, approved in R125.** Keep both archives immutable. I recommend
 using December 9 as the strict regression reference for the invariant
 profile and retaining December 5 as the strict stock-profile reference
 and an explicit cross-profile comparison. This would change the release
@@ -4031,3 +4031,44 @@ at least 16 MiB on the measured mount. It verifies listed data only,
 does not certify the absence of extra files and is not a startup hook.
 The mapped PCI identities and R107 seccomp digest matched on inspection.
 No service interruption. Endpoint HTTP 200 and free lease confirmed.
+
+### R125 · Owner-approved strict historical references
+
+The owner approved R119 after R124. December 5 binds stock QKVZ.
+December 9 binds invariant QKVZ, using the corresponding target-only
+or width-three archive. This supersedes the earlier cross-profile hold
+only. The comparator still requires exact prompt IDs, generated IDs,
+text and finish for every case and repetition. Preserve normal MTP
+comparisons, the C# suite, sampled tools and all other gates.
+
+[All four reports](../../benchmarks/results/20261218-ie027/draw/approved-history)
+were generated from saved captures in ai-deploy scratch, session
+ie027-history-CXVZz3Fp. R41 is an older stock reference control,
+not a claim of current stock speculative qualification.
+
+| Candidate | Dec 5 | Dec 9 direct | Dec 9 draft |
+|---|---:|---:|---:|
+| Stock direct R88 | **12/12** | 6/12 | 6/12 |
+| Stock draft R41 | **12/12** | 6/12 | 6/12 |
+| Invariant direct R63 | 6/12 | **12/12** | 12/12 |
+| Invariant draft R63 | 6/12 | 12/12 | **12/12** |
+
+Declare profile from the measured runtime configuration before scoring.
+In qualification scratch set BIN to the current absolute benchmarks/bin
+directory and OUT to a fresh private output directory. With Bash:
+
+```bash
+set -eu
+for row in stock:direct:ie027-stockjoint-MEZiZbdN stock:draft:ie027-stockqkvz-QXhaMpn8 invariant:direct:ie027-jointaccept-l4RpfhaX invariant:draft:ie027-jointaccept-l4RpfhaX; do
+  IFS=: read -r profile mode run <<< "$row"
+  python3 "$BIN/check_qwen4_mtp_parity.py" history --profile "$profile" --mode "$mode" \
+    --dec05 ie026-a07-target-only-LiFUNyfT/gate/archive-target-only.jsonl \
+    --dec09-direct ie026-a07-target-only-LiFUNyfT/parity.jsonl \
+    --dec09-draft ie026-a07-dflash3-gates-P975YYMT/parity.jsonl \
+    --candidate "$run/$mode/witness.jsonl" --output "$OUT/$profile-$mode.json"
+done
+```
+
+The history command checks all three pinned digests before grading.
+It never chooses a reference by score. qwen4-history-cpu exercises
+the selection matrix, corrupt cross-reference and incomplete candidate.

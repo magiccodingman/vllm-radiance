@@ -2,11 +2,15 @@
 """Capture and compare the Qwen4 greedy MTP regression witnesses."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from uuid import uuid4
 
-from run_kv_offload_restore_gate import cached_tokens, request_json
+if __package__:
+    from .run_kv_offload_restore_gate import cached_tokens, request_json
+else:
+    from run_kv_offload_restore_gate import cached_tokens, request_json
 
 
 PROMPTS = {
@@ -32,9 +36,13 @@ def capture(args):
 
 
 def load(path):
+    return parse(path, path.read_bytes())
+
+
+def parse(path, data):
     rows = {}
     expected = {(case, trial) for case in PROMPTS for trial in TRIALS}
-    for line in path.read_text().splitlines():
+    for line in data.decode("utf-8").splitlines():
         row = json.loads(line)
         key = row["case"], row["trial"]
         if key in rows or key not in expected:
@@ -58,8 +66,7 @@ def load(path):
     return rows
 
 
-def compare(args):
-    reference, candidate = map(load, (args.reference, args.candidate))
+def comparison(reference, candidate):
     differences = []
     for key, left in reference.items():
         right = candidate[key]
@@ -67,11 +74,43 @@ def compare(args):
                   if left[name] != right[name]]
         if fields:
             differences.append(dict(case=key[0], trial=key[1], fields=fields))
+    return dict(compared=len(reference), matched=len(reference)-len(differences),
+                differences=differences)
+
+
+def compare(args):
+    result = comparison(load(args.reference), load(args.candidate))
     with args.output.open("x") as report:
-        json.dump(dict(compared=len(reference), matched=len(reference)-len(differences),
-                       differences=differences), report, indent=2)
+        json.dump(result, report, indent=2)
         report.write("\n")
-    return int(bool(differences))
+    return int(bool(result["differences"]))
+
+
+# Owner-approved IE-027 R119. Keep ordinary MTP comparisons independent.
+PINS = {
+    "dec05": "124884bd039e758cc27094619e83c0fbfb464e11d67a7c0f8bf6dc4fe60176c7",
+    "dec09_direct": "8eb230b9339218713bc12a18ec5ae7b4f24c02fbebcff9507abba0e5387e97b1",
+    "dec09_draft": "75323e1458bee484a264a122fb7b132bf355a24462d3fbaefba22e52ca8958d5",
+}
+
+
+def history(args):
+    sources, hashes = {}, {}
+    for name in (*PINS, "candidate"):
+        path = getattr(args, name)
+        data = path.read_bytes()
+        hashes[name] = hashlib.sha256(data).hexdigest()
+        if name in PINS and hashes[name] != PINS[name]:
+            raise ValueError(f"Historical receipt mismatch: {name}")
+        sources[name] = parse(path, data)
+    binding = "dec05" if args.profile == "stock" else "dec09_" + args.mode
+    results = {name: comparison(sources[name], sources["candidate"]) for name in PINS}
+    passed = not results[binding]["differences"]
+    with args.output.open("x") as report:
+        json.dump(dict(profile=args.profile, mode=args.mode, binding=binding,
+                       passed=passed, sha256=hashes, comparisons=results), report, indent=2)
+        report.write("\n")
+    return int(not passed)
 
 
 def main():
@@ -85,7 +124,14 @@ def main():
     check.add_argument("reference", type=Path)
     check.add_argument("candidate", type=Path)
     check.add_argument("--output", required=True, type=Path)
+    historical = commands.add_parser("history", help="IE-027 only. Declare the measured profile before comparison.")
+    historical.add_argument("--profile", choices=("stock", "invariant"), required=True)
+    historical.add_argument("--mode", choices=("direct", "draft"), required=True)
+    for name in (*PINS, "candidate", "output"):
+        historical.add_argument("--" + name.replace("_", "-"), type=Path, required=True)
     args = parser.parse_args()
+    if args.command == "history":
+        return history(args)
     return capture(args) if args.command == "capture" else compare(args)
 
 

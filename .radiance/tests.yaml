@@ -139,7 +139,7 @@ change_map:
   areas: [dflash, speculative]
 - pattern: '^(patch_mtp_loopbreak\.py|tests/test_mtp_draft_policy\.py)$'
   areas: [mtp, speculative]
-- pattern: '^benchmarks/bin/check_qwen4_mtp_parity\.py$'
+- pattern: '^(benchmarks/bin/check_qwen4_mtp_parity|tests/test_qwen4_history)\.py$'
   areas: [qwen4, mtp, speculative, gdn]
 - pattern: '^radiance_draft_gpu\.py$'
   areas: [dflash, speculative]
@@ -192,6 +192,7 @@ profiles:
     - qwen4-raw-json-retrieval-stream-live
     - qwen4-empty-tool-envelope-image
     - qwen4-long-context-tool-live
+    - qwen4-history-cpu
     - qwen4-mtp-parity
     - correctness-equivalence
 tests:
@@ -1206,6 +1207,14 @@ tests:
   automatic: false
   ci: false
   description: Matched 10-pass/category publication lane with immutable manifests and telemetry.
+- id: qwen4-history-cpu
+  class: contract
+  hardware: cpu
+  areas: [qwen4, mtp, speculative, gdn]
+  command: python -m unittest discover -s tests -p test_qwen4_history.py
+  automatic: true
+  ci: false
+  description: Verify declared IE027 reference selection and fail closed on missing or changed historical evidence.
 - id: qwen4-mtp-parity
   class: correctness
   hardware: r9700-tp2
