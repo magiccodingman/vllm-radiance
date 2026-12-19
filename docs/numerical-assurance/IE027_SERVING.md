@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R85
+## Current decision at R86
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -2985,3 +2985,31 @@ which used separate sessions. This is a diagnostic comparison outside
 the owner acceptance gate. No baseline changes. Draft accepted 884
 of 1467 proposals and no preemptions occurred. Restored d08e2271326f,
 smoke, streaming and HTTP 200 passed, lease released after grading.
+
+### R86 active backend oracles
+
+[Current-image receipt](../../benchmarks/results/20261218-ie027/draw/native/qwen4-oracles.json)
+from ie027-oracles-GcqaHuRT on R61. Repeat R72 with one gfx1201,
+offline, same memory and CPU limits. Use the R78 narrow seccomp profile,
+MAX_JOBS=1, PYTHONPATH=/suite and the read-only test tree from
+integrated-source-check-CShHxxqB/context/tests mounted at /suite/tests.
+Overlay the original qwen4-final-image-native-oracles-bFzAVUo8/test_ple.py
+at models/qwen4_exp/test_ple.py within that tree. SHA256
+fc076e726563c224171f1298064a1229bb2364e3fbd1f4275a61d13e12e37377.
+Use the existing offline Qwen3.5-0.8B configuration at revision
+2fc06364715b967f1860aea9cf38778875588b17 for the Triton layout fixture.
+No new weights. Run the registry selections in separate Python processes.
+
+| Check | Result |
+|---|---|
+| qwen4-qsa-fp8-oracle | 10 passed |
+| qwen4-gdn-chunk-resume | 2 seeds exact including final state, split 2112 |
+| qwen4-gdn-recurrence-reference | 10 cases passed within registered tolerances |
+| qwen4-gdn-triton-oracle | 3 passed |
+| qwen4-engram-reader-graph | 2 per backend, buffered, pread and io_uring |
+| test_amd_pinned_embedding_output_written_under_cudagraph_capture | 2 passed |
+
+No selected pytest cases skipped. These are isolated operator checks.
+Use R68 for serving at 2176 blocks. R72 inactive backend import failures
+remain recorded. Original endpoint restored, smoke and stream passed,
+HTTP 200, diagnostic container stopped and lease released.

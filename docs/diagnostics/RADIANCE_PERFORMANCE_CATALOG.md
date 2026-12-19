@@ -3139,3 +3139,21 @@ target-only versus FP8 DFlash2 width three. Client time for 16 responses
 fell from 67.30 to 43.26 s with 5004 tokens and identical final answers.
 Both missed the same task. Separate launches, one trial, no stock speed
 claim. Retain the direct control for future task comparisons.
+
+### R-P89 · IE027 framework task timing and reasoning cost
+
+[R79 EF and R80 Razor](../numerical-assurance/IE027_SERVING.md#r79-entity-framework-quality)
+at 0439d684fbf2ce61df0784df37b6add940ae1586 and
+577b17fa1c0aa9fb5fc042f35e961d3651a6988e on the R61 image. DFlash2
+FP8 width three versus experimental target-only reduced summed client
+times from 128.56 to 83.96 s for three EF requests and 15.09 to 9.01 s
+for three Razor requests. Exact final responses, 4/6 grades on both.
+One EF cutoff, separate launches, no grading time or stock comparison.
+Use R70 configuration and original framework fixtures as documented.
+
+[R85](../numerical-assurance/IE027_SERVING.md#r85-thinking-off-quality-cost)
+at 9aac95ef5bfc3599e608da70be8bb73e13127d79 reduced generated tokens
+16006 to 1364 by requesting thinking off. Reject as a coding default.
+Grades fell from 19/22 to 14/22. This changes the model request and
+does not accelerate individual kernels. Preserve high reasoning and
+separate transport success from task correctness.
