@@ -62,6 +62,12 @@ def check_stack(repo: Path, stack: dict[str, Any], errors: list[str]) -> None:
         for key in ("VLLM_VERSION", "VLLM_COMMIT", "XGRAMMAR_VERSION", "TRANSFORMERS_VERSION"):
             if key in defaults and defaults[key] != args.get(key):
                 errors.append(f"{filename}: {key} differs from source build")
+    for filename in ("Dockerfile", "Dockerfile.dev"):
+        recipe = (repo / filename).read_text()
+        prep = "bash /opt/upstream/vllm-qwen4-v035/prepare.sh"
+        build = "pip wheel --no-build-isolation --no-deps . -w /wheels"
+        if recipe.count(prep) != 1 or recipe.find(prep) >= recipe.rfind(build):
+            errors.append(f"{filename}: missing Qwen4 source preparation before vLLM wheel")
     components = stack.get("components")
     if not isinstance(components, list):
         errors.append("stack.yaml: components must be a list")

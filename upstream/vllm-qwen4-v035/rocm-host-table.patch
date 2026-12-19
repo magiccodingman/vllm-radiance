@@ -1,0 +1,29 @@
+diff --git a/tests/models/qwen4_exp/test_ple.py b/tests/models/qwen4_exp/test_ple.py
+index 73b285accab9..5c9fab0783a7 100644
+--- a/tests/models/qwen4_exp/test_ple.py
++++ b/tests/models/qwen4_exp/test_ple.py
+@@ -1098,9 +1098,8 @@ def test_ple_pinned_embedding_loads_on_cpu_and_looks_up_through_uva(
+     assert copied == 4
+     assert embedding.weight.device.type == "cpu"
+     assert embedding.weight.is_pinned()
+-    if current_platform.is_cuda():
+-        # Pinned at its exact size, not through torch's power-of-two allocator.
+-        assert pinned_after == pinned_before
++    # Pinned at its exact size, not through torch's power-of-two allocator.
++    assert pinned_after == pinned_before
+     assert output.dtype == storage_dtype
+     expected = loaded_weight[input_ids.cpu()].to(device="cuda:0")
+     torch.testing.assert_close(output.float(), expected.float(), rtol=0, atol=0)
+diff --git a/vllm/models/qwen4_exp/common/ngram_embedding.py b/vllm/models/qwen4_exp/common/ngram_embedding.py
+index 323b6a395019..aa790d052e3b 100644
+--- a/vllm/models/qwen4_exp/common/ngram_embedding.py
++++ b/vllm/models/qwen4_exp/common/ngram_embedding.py
+@@ -722,7 +722,7 @@ def _registered_host_table(
+     the UVA view, are gone.
+     """
+     num_bytes = num_embeddings * embedding_dim * dtype.itemsize
+-    if num_bytes == 0 or not current_platform.is_cuda():
++    if num_bytes == 0 or not current_platform.is_cuda_alike():
+         return None
+     try:
+         cudart = CudaRTLibrary()

@@ -1,32 +1,31 @@
 # vllm-radiance
 
 vLLM inference server for AMD Radeon AI PRO R9700 (gfx1201 / RDNA4).
-This source candidate is **1.2.0-rc1.vllm0.33.0**; it is not a production promotion
+This source candidate is **1.2.0-rc1.vllm0.35.0**; it is not a production promotion
 or a claim that this version has been published to Docker Hub.
 
 The stable vLLM upgrade, overlay decisions and qualification limits are recorded
-in `docs/V033_UPGRADE.md`. Native LFM3 support is a focused upstream backport;
+in `docs/maintenance/V035_UPGRADE.md`. Native LFM3 support is a focused upstream backport;
 see `docs/LFM3.md` for its separate optional text/FP8 profile. The ordinary Qwen
 Compose retains TP2, FP8 KV, 16K context, 85% GPU allocation, eight sequences,
-prefix caching and its explicit V1 override; speculation remains opt-in.
+prefix caching and upstream runner selection; speculation remains opt-in.
 
-The candidate passes installed-image CPU checks, native kernel gates and bounded
-GPU0 Quark V1/V2 serving/tool/cache/vision gates. LFM3 remains experimental with
+Device qualification for this candidate is pending. LFM3 remains experimental with
 a recorded greedy batch-parity failure. TP2, performance, capacity and release
 qualification are deferred.
 Older measurements and deployment reports below describe their recorded stacks;
 they are not new-compiler-stack performance claims.
 
-## Source stack (`1.2.0-rc1.vllm0.33.0`)
+## Source stack (`1.2.0-rc1.vllm0.35.0`)
 
 | Component | Exact version/pin |
 |---|---|
-| vLLM | `0.33.0` / `4ba787ec9959e566d3b587a796dff07673324da5` |
+| vLLM | `0.35.0` / `4cc0dd4cb95e7cbe783e2532778520cfda95b914` |
 | PyTorch | AMD ROCm 2.13 / `0e8e47fd5bb5cd734b6194b92e941075e932c925` |
 | Triton | AMD 3.8 / `669b31acc1dd1b3fd93286afd5db67f65d9f7557` |
 | torchvision | 0.28.0 |
 | AITER | 0.1.26 / `84077b3c0461dac1f0f3f8b9590a9282e2035a2f` |
-| Transformers / XGrammar | 5.16.1 / 0.2.8 |
+| Transformers / XGrammar | 5.18.0 / 0.2.9 |
 | RDNA4 native bridge | legacy ABI `e8de4bc1f3dbd608dcb8d3ffceb6b48acdf83bb7` plus maintained Radiance kernel family `451b136874084650992668bed9e8662deb58de88` |
 | ROCm image | `10.0.0-full` digest pinned in `.radiance/stack.yaml`; HIP 7.15 |
 
@@ -105,7 +104,6 @@ below (replace the drafter path if its directory name differs):
 ```dotenv
 MAX_MODEL_LEN=8192
 PREFIX_CACHING_FLAG=--enable-prefix-caching
-VLLM_USE_V2_MODEL_RUNNER=1
 RADIANCE_COMPILATION_CONFIG='{"cudagraph_mode":"PIECEWISE"}'
 RADIANCE_FAST_DRAFT=1
 RADIANCE_SPECULATIVE_CONFIG='{"method":"dflash","model":"/models/Qwen3.8-27B-heretic-ara-DFlash2-fp8-magiccodingman","num_speculative_tokens":7,"draft_tensor_parallel_size":2,"attention_backend":"TRITON_ATTN","max_model_len":8192,"disable_padded_drafter_batch":true}'
@@ -408,7 +406,7 @@ With an empty cache the first start spends a few extra minutes compiling Triton 
 | `--max-num-seqs` | workload dependent | max concurrent sequences |
 | `--gpu-memory-utilization` | `0.85` starting point | Leaves measured runtime/drafter headroom; raise only after a model-specific capacity qualification |
 | `--enable-prefix-caching` | on for shared prefixes | enables automatic prefix caching; **required**: hybrid (GDN/mamba) models leave it off by default even though the engine default looks on |
-| `--mamba-cache-mode` | retired | ignored by vLLM 0.33; hybrid state caching follows the prefix-caching flag |
+| `--mamba-cache-mode` | retired | removed in vLLM 0.35; hybrid state caching follows the prefix-caching flag |
 | `--numa-bind` | omit (off) | multi-NUMA-node hosts only: pin the fleet to the GPU-local node(s). `auto` / `<nodes>` / `interleave` / `preferred=<n>` / `none`. Same as `RADIANCE_NUMA_BIND`; needs `--cap-add SYS_NICE`. See NUMA pinning above. |
 
 Speculative decoding (MTP). Two forms depending on where the MTP head lives:
@@ -431,9 +429,9 @@ Prefix caching (shared system prompts, RAG, agentic context):
 --enable-prefix-caching
 ```
 
-Automatic prefix caching reuses shared prompt prefixes. In vLLM 0.33,
+Automatic prefix caching reuses shared prompt prefixes. In vLLM 0.35,
 hybrid conv/recurrent state caching follows `--enable-prefix-caching`;
-`--mamba-cache-mode` is deprecated and has no effect. Use
+`--mamba-cache-mode` has been removed. Use
 `--no-enable-prefix-caching` for cold controls. Alignment/page size depends on
 the checkpoint and current native cache planner. Earlier 1664-token page sizes
 and latency measurements belong to their historical qualification, not a fixed

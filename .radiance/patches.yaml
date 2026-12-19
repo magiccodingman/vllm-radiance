@@ -62,6 +62,11 @@ policy:
     obsolete, deprecated-architecture debt, or Tier-3.
   gate_rule: Required gates may be strengthened but not silently weakened or removed to make a candidate pass.
 patches:
+  patch_qwen4_runtime:
+    tests_add: [qwen4-host-table-image, qwen4-empty-tool-envelope-image]
+    areas: [qwen4, lfm3, upgrade]
+    runner: independent
+    reason: Require the integrated architecture and Engram extension sources and retain native LFM3 precision.
   patch_lfm3_backport:
     activation: indirect
     component: vllm
@@ -84,7 +89,7 @@ patches:
     remove_when: The pinned upstream vLLM honors the request option and passes the installed-image and serving checks.
     v033_disposition: BACKPORT_GUARDED
   patch_chat_stream_tool_finish:
-    activation: indirect
+    activation: dockerfile-direct
     areas: [qwen4, parser, structured-output]
     runner: independent
     reason: Derive streaming tool finish reasons from deltas visible after parallel-call filtering.
@@ -94,7 +99,7 @@ patches:
       evidence: docs/maintenance/QWEN4_QUALIFICATION.md
     remove_when: Upstream counts visible deltas and passes the installed-image and live stream gates.
   patch_completion_structured_reasoning:
-    activation: indirect
+    activation: dockerfile-direct
     areas: [qwen4, parser, structured-output]
     runner: independent
     reason: Engage grammar at token one for raw completions with a structured output request.

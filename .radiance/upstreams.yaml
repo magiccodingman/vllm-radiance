@@ -42,7 +42,7 @@ upstreams:
   - gemm
   - mxfp4
   current_pin: 84077b3c0461dac1f0f3f8b9590a9282e2035a2f
-  last_audited_ref: v0.1.26; shared configuration API and gfx1201 paths audited in docs/V033_UPGRADE.md
+  last_audited_ref: a889e06685e7ecb13cb1d57d416f6f2dd1d34652; watch only, docs/maintenance/V035_UPGRADE.md
   policy: Audit material gfx1201 changes; upgrade independently only when compiler-stack compatibility is demonstrated.
 - id: stilldeadcode-libr4d
   repository: https://codeberg.org/StillDeadcode/libr4d.git
@@ -117,7 +117,7 @@ upstreams:
   - attention
   - gdn
   current_pin: 451b136874084650992668bed9e8662deb58de88
-  last_audited_ref: fe12b49a610b6b7f57f747a84369441a258fabe3; docs/maintenance/RDNA4_UPSTREAM_QUALIFICATION.md
+  last_audited_ref: 127f164786e107d2c93c7021d9711db1c06a4a43; docs/maintenance/V035_UPGRADE.md
   policy: Track maintained kernels; do not import the standalone engine or silently change vLLM-facing contracts.
 - id: ggz14-codeberg-radiance-vllm-mxfp4
   repository: https://codeberg.org/ggz14/radiance-vllm-mxfp4
@@ -130,6 +130,6 @@ upstreams:
   - dflash
   - runtime
   current_pin: null
-  last_audited_ref: PR59 v0.32 plugin/FP8 compatibility reviewed; PR60 startup-memory adaptation from 2ec647c12bdac200ba2cd06eb6498281e8dc3110;
+  last_audited_ref: df0af7cf6bacaf9c305102d758d70a408b2cc4dd; PR59 v0.32 plugin/FP8 compatibility reviewed; PR60 startup-memory adaptation from 2ec647c12bdac200ba2cd06eb6498281e8dc3110;
     docs/V033_UPGRADE.md
   policy: Distinct from the GitHub line. Preserve attribution and qualify selected changes locally.

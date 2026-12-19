@@ -192,3 +192,52 @@ routing or CPU computation. Keep FP8 KV, Engram placement and draft settings
 fixed. Measure output quality, VRAM recovered, host RAM, PCIe traffic, TTFT,
 decode TPS and sustained active concurrency. Then spend recovered VRAM on
 KV and check whether extra context or concurrency justifies the latency cost.
+
+## Integrated candidate and preservation audit, 2026-12-19
+
+The earlier bare wheel checkpoint above is superseded for integration.
+Both source builders run the [pinned port](../../upstream/vllm-qwen4-v035/README.md)
+before compilation. The development path reinstalls even at equal package
+versions. All three image paths require Qwen4 runtime markers. The patch-only
+image cannot upgrade a bare wheel. The original separate recipe, model
+directories, profile defaults and historical receipts are preserved.
+
+| Existing work | 0.35 disposition |
+|---|---|
+| !56 at 6c8a03b3 | Preserve RDNA4 Quark expert packing, startup-memory changes, guarded W4A16 and stock controls. The existing model guard selects qwen3_5_moe. Verify actual Qwen4 dispatch before extending it. |
+| !57 at 8ee3ec66 | Restore released MoE via #71659 including native tokenizer, renderer, reasoning, tools, QSA/GDN and upstream Transformers config translation. AMD PLE imports the shared disk implementation from the nvidia package. Retain RAM, direct reader, scoped seccomp and default native MTP. |
+| Decode work at 40f2015e | Carry ROCm DFlash2 feature taps and config in the compiled source. Preserve optional draft settings, explicit parser finish and raw completion behavior, LFM3 native precision, JSON filter, open-object and opt-in Int64 handling. Do not transfer historical TPS. |
+| Current deployment | No tracked Helm or Kubernetes manifest found on this base. Existing Compose profiles and entrypoint retained. Check external manifests against the changed CLI before deployment. |
+| Builder work | Compared top-level runtime Python and Docker recipes against 7df0c1c932b43e7a853fbee6d86491c599d3209d. The serial GDN eager-only experiment in radiance_gdn.py belongs to the separate correctness branch. Reconcile its reviewed successor at integration. |
+
+### RDNA4 watch list and decisions
+
+- [StillDeadcode 2.11.0](https://codeberg.org/StillDeadcode/radiance/commit/127f164786e107d2c93c7021d9711db1c06a4a43)
+  changed 246 libr4d files since 451b136. The exact old adapter at e8de4bc
+  calls FP8 KV prefill and decode in r4d_module.hip. The maintained paged
+  unit dropped those exports and FP8V4 exports. The adapter now checks
+  the FP8 and BF16 symbols before compilation. Preparation passed on the
+  pin and failed on 2.11 at the FP8 prefill symbol. Test GDN scan separately
+  (waves per EU 1–6 and vector type change). Keep legacy heads a3e4833
+  and aa458de as history, not substitutes for the maintained source.
+- [GGZ14](https://github.com/GGZ14/vllm-mxfp4) d6162425 and
+  [Codeberg](https://codeberg.org/ggz14/radiance-vllm-mxfp4) df0af7cf
+  remain separate. Retain the #60 startup adaptation. #59 targets v0.32.
+  Compare host embedding and RAM changes against existing Engram, without
+  importing a second loader. [machddev](https://github.com/machddev/radiance-r9700-qwen4)
+  6258fac456616aa55c78df2d164c8099695f2a24 uses different KV and topology.
+  Terrydaktal was unavailable. Keep the conformance source hashes.
+- [AITER](https://github.com/ROCm/aiter) a889e066 remains a watch head.
+  Check #7069 speculative state and #7637 atomic split-K tail correctness
+  only on matching dispatch. #7564 targets gfx950. Retain 0.1.26 here.
+- vLLM cde8b75cbcdb2f8b434468b9b739845c24c6863a is a comparison point.
+  [Dual-R9700 RFC #72498](https://github.com/vllm-project/vllm/issues/72498)
+  reports W4A4 with MTP3. Compare the #72613/#72625 FlyDSL pair separately
+  from W4A16 and DFlash2. Do not adopt the withdrawn device ordering advice.
+  Review #74920 QSA short causal path, #74287 HyperConnection and #75354
+  small reductions by applicable shape. #72527 targets a registered host
+  table absent from the release. Imported its merged prerequisite #59848
+  and #72527 together. Verify both exact host allocation and UVA values
+  with test_ple_pinned_embedding_loads_on_cpu_and_looks_up_through_uva
+  on hardware before a full RAM load. The upstream 26 GiB potential
+  saving at TP2 with AMD BF16 is unmeasured here.

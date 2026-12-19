@@ -33,12 +33,15 @@ ENV PATH=/root/.cargo/bin:$PATH
 RUN python -c 'import torch, importlib.metadata as m; assert torch.__version__.startswith("2.13.0"); assert m.version("triton").startswith("3.8."); assert m.version("amd-aiter").startswith("0.1.26")'
 RUN pip install -U pip wheel "setuptools>=77,<80" "setuptools-scm>=8" \
       "setuptools-rust>=1.9" ninja cmake pybind11
+COPY upstream/vllm-qwen4-v035/ /opt/upstream/vllm-qwen4-v035/
+COPY upstream/vllm-qwen4-engram/ /opt/upstream/vllm-qwen4-engram/
 RUN --mount=type=cache,id=radiance-dev-ccache-gfx1201,target=/root/.cache/ccache \
     git init -q /src/vllm \
     && git -C /src/vllm fetch --depth=1 --no-tags https://github.com/vllm-project/vllm.git "${VLLM_COMMIT}" \
     && cd /src/vllm \
     && git checkout --detach ${VLLM_COMMIT} \
     && test "$(git rev-parse HEAD)" = "${VLLM_COMMIT}" \
+    && bash /opt/upstream/vllm-qwen4-v035/prepare.sh \
     && python tools/use_existing_torch.py --prefix \
     && mkdir -p /wheels \
     && VLLM_TARGET_DEVICE=rocm VLLM_VERSION_OVERRIDE=${VLLM_VERSION} \
@@ -64,7 +67,8 @@ ENV RADIANCE_VERSION=${RADIANCE_VERSION} \
     RADIANCE_DRAFT_RERANK=64 RADIANCE_VERIFY_HEAD=1 R4D_ATTN_FP8=0
 
 COPY --from=vllm-builder /wheels/vllm-*.whl /tmp/wheels/
-RUN pip install --no-cache-dir /tmp/wheels/vllm-*.whl \
+RUN pip install --no-cache-dir --force-reinstall --no-deps /tmp/wheels/vllm-*.whl \
+    && pip install --no-cache-dir /tmp/wheels/vllm-*.whl \
       "transformers==${TRANSFORMERS_VERSION}" "xgrammar==${XGRAMMAR_VERSION}" \
     && rm -rf /tmp/wheels /root/.cache
 
@@ -93,7 +97,8 @@ RUN set -eu; cd /opt/patches; \
              patch_kv_group_size patch_gdn_merge_inproj patch_dynwidth patch_verify_head \
              patch_kv_offload_registration patch_kv_offload_lifecycle patch_kv_offload_restore \
              patch_fp8_kv_sidecar \
-             patch_qwen_open_object_schema patch_qwen_tool_grammar patch_xgrammar_request_whitespace; do \
+             patch_qwen_open_object_schema patch_qwen_tool_grammar patch_xgrammar_request_whitespace \
+             patch_chat_stream_tool_finish patch_completion_structured_reasoning patch_qwen4_runtime; do \
       echo "== applying $p =="; python "$p.py"; \
     done; \
     python -c "import ast,glob; [ast.parse(open(f).read()) for f in glob.glob('${SP}/radiance_*.py')]"

@@ -6,14 +6,12 @@
 [![Docker Pulls](https://img.shields.io/docker/pulls/magiccodingman/vllm-radiance?logo=docker)](https://hub.docker.com/r/magiccodingman/vllm-radiance)
 
 A vLLM inference-server image for the **AMD Radeon AI PRO R9700 (gfx1201 / RDNA4)**.
-This branch upgrades the source platform to **stable vLLM 0.33.0** and a pinned ROCm 10.0 /
+This branch upgrades the source platform to **stable vLLM 0.35.0** and a pinned ROCm 10.0 /
 AMD Torch 2.13 / Triton 3.8 / AITER 0.1.26 stack. It retains Radiance's MXFP4 W4A8,
 GDN correction, FP8 GEMM, structured-output and opt-in speculative paths.
 
-> **Upgrade candidate; not production-qualified.** CPU/image, native kernels and bounded
-> GPU0 Quark V1/V2 checks pass; see [V033_UPGRADE.md](docs/V033_UPGRADE.md).
-> TP2, full performance, capacity and release qualification are deferred.
-> Historical results below describe their original versions and do not qualify this stack.
+> **Upgrade candidate.** See the [0.35 reconciliation and remaining gates](docs/maintenance/V035_UPGRADE.md).
+> Prior GPU results apply to their original images. Device validation is pending.
 
 The primary qualified production topology remains two R9700s (TP2), native FP8 or AMD Quark
 MXFP4 weights, and FP8 KV. Source/MR updates do not publish or deploy an image. NVFP4→MXFP4
@@ -396,13 +394,13 @@ use explicit image digests and inspect the source/version labels.
 
 | Component | Version/pin |
 |---|---|
-| vLLM | 0.33.0, `4ba787ec9959e566d3b587a796dff07673324da5` |
+| vLLM | 0.35.0, `4cc0dd4cb95e7cbe783e2532778520cfda95b914` |
 | AMD PyTorch | 2.13.0, `0e8e47fd5bb5cd734b6194b92e941075e932c925` |
 | AMD Triton | 3.8.0, `669b31acc1dd1b3fd93286afd5db67f65d9f7557` |
 | AITER | 0.1.26, `84077b3c0461dac1f0f3f8b9590a9282e2035a2f` |
 | libr4d attention/GDN scan | maintained `451b136874084650992668bed9e8662deb58de88`; Python ABI base `e8de4bc1f3dbd608dcb8d3ffceb6b48acdf83bb7` |
 | ROCm userspace | 10.0.0, digest pinned in Dockerfile |
-| Transformers / XGrammar / FlyDSL | 5.16.1 / 0.2.8 / 0.4.0 |
+| Transformers / XGrammar / FlyDSL | 5.18.0 / 0.2.9 / 0.4.0 |
 
 ```bash
 docker build \

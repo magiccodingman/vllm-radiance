@@ -150,6 +150,7 @@ profiles:
     - qwen4-raw-json-retrieval-live
     - qwen4-raw-completion-stream-cpu
     - qwen4-raw-json-retrieval-stream-live
+    - qwen4-host-table-image
     - qwen4-empty-tool-envelope-image
     - qwen4-long-context-tool-live
     - qwen4-mtp-parity
@@ -808,6 +809,14 @@ tests:
   automatic: false
   ci: false
   description: Verify that raw completions enable grammar immediately for structured requests and preserve the default for unconstrained requests.
+- id: qwen4-host-table-image
+  class: correctness
+  hardware: candidate-image
+  areas: [qwen4, upgrade]
+  command: python benchmarks/bin/check_qwen4_host_table.py
+  automatic: false
+  ci: false
+  description: Check exact registration size, last-view lifetime and fallback with a mocked runtime.
 - id: qwen4-empty-tool-envelope-image
   class: correctness
   hardware: candidate-image

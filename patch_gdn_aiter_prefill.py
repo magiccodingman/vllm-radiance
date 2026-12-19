@@ -84,6 +84,11 @@ def main():
         source = path.read_text()
         anchor = 'self.gdn_prefill_backend == "aiter_flydsl"'
         replacement = 'self.gdn_prefill_backend in ("aiter_flydsl", "aiter")'
+        if path == QWEN:
+            # Only the metadata preparation branch is shared. Do not send
+            # RDNA4 to the separate fused FlyDSL kernel or in-place writer.
+            anchor = "elif " + anchor + ":"
+            replacement = "elif " + replacement + ":"
         expected = 2 if path == META else 1
         if source.count(replacement) == expected and anchor not in source:
             continue

@@ -159,11 +159,14 @@ RUN git clone --filter=blob:none --no-checkout https://github.com/ROCm/aiter.git
 #     with a guessed next-release dev version plus the build date. ---
 ARG VLLM_COMMIT
 ARG VLLM_VERSION
+COPY upstream/vllm-qwen4-v035/ /opt/upstream/vllm-qwen4-v035/
+COPY upstream/vllm-qwen4-engram/ /opt/upstream/vllm-qwen4-engram/
 RUN --mount=type=cache,id=radiance-ccache-gfx1201,target=/root/.cache/ccache \
     git init -q /src/vllm \
     && git -C /src/vllm fetch --depth=1 --no-tags https://github.com/vllm-project/vllm.git "${VLLM_COMMIT}" \
     && cd /src/vllm && git checkout --detach ${VLLM_COMMIT} \
     && test "$(git rev-parse HEAD)" = "${VLLM_COMMIT}" \
+    && bash /opt/upstream/vllm-qwen4-v035/prepare.sh \
     && python tools/use_existing_torch.py --prefix \
     && pip install "setuptools-rust>=1.9.0" \
     && VLLM_TARGET_DEVICE=rocm VLLM_VERSION_OVERRIDE=${VLLM_VERSION} \
@@ -279,7 +282,8 @@ RUN set -eu; cd /opt/patches; \
              patch_kv_group_size patch_gdn_merge_inproj patch_dynwidth patch_verify_head \
              patch_kv_offload_registration patch_kv_offload_lifecycle patch_kv_offload_restore \
              patch_fp8_kv_sidecar \
-             patch_qwen_open_object_schema patch_qwen_tool_grammar patch_xgrammar_request_whitespace; do \
+             patch_qwen_open_object_schema patch_qwen_tool_grammar patch_xgrammar_request_whitespace \
+             patch_chat_stream_tool_finish patch_completion_structured_reasoning patch_qwen4_runtime; do \
       echo "== applying $p =="; python "$p.py"; \
     done; \
     python -c "import ast,glob; [ast.parse(open(f).read()) for f in glob.glob('${SP}/radiance_*.py')]; print('radiance modules parse OK')"
