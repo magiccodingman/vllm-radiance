@@ -352,3 +352,22 @@ and emitted get_weather text. Different quantization, table precision,
 continuations, JIT and system load limit attribution. Keep IQ5R first
 for further performance testing and retain AMD for memory headroom.
 No quality, parsed tool, or sustained throughput claim.
+
+### KV precision and short causal QSA
+
+IQ5R width three, C1, 2048 prefill budget, 3 GiB KV. Mean seconds
+to first token across three fresh 8K and two fresh 32K requests per
+configuration. All finished with zero preemptions.
+
+| Configuration | 8K | 32K | Planned tokens |
+|---|---:|---:|---:|
+| [FP8](pf2048.rows) | 4.92 | 17.73 | 99,032 |
+| [BF16](bfkv0.rows) | 5.47 | 13.42 | 72,817 |
+| [BF16 with #74920](bfkv1.rows) | 2.91 | 13.38 | 72,817 |
+
+[Planner and warmup](kv.txt) confirm causal prefill compilation, without
+per-request dispatch counts. See the [launcher instructions](../../../upstream/iqr-preview/README.md).
+The patch merits further short-prompt testing. The 32K difference
+between BF16 runs is smaller than run variation. These sequential runs
+were not randomized or bracketed. Keep FP8 as the capacity control.
+Planned tokens do not establish simultaneous service capacity.

@@ -30,14 +30,14 @@ reasoning and tool paths before switching that image. Never alias Exp to MoE.
 ## GPU priorities — IQR first
 
 This order supersedes the older backlog and PR #52 sequence below.
-Wait for explicit workstation GPU access. Leave ai-deploy untouched.
+Stage 2 uses workstation GPU 1 only. Leave ai-deploy untouched.
 Make IQR the main performance track and **Qwen4 IQ5R-V4** the primary
 benchmark and prospective production candidate. Keep MXFP4 supported
 with #52 as a control, retain official FP8 and preserve release gates
 and production defaults.
 
 [StillDeadcode’s Qwen4 evaluation](https://huggingface.co/StillDeadcode/qwen4-35b-a3b-iqr-v4/blob/55a158458c48806f745b01dc5112ec418991bf88/README.md)
-reports these results against BF16. Runtime capacity remains unmeasured here.
+reports these results against BF16. For measured TP1 results see the Stage 2 handoff below.
 
 | Format | File GiB | Estimated VRAM GiB | Mean KL | p99 KL | Top-1 agreement | PPL change |
 |---|---:|---:|---:|---:|---:|---:|
@@ -269,7 +269,7 @@ directories, profile defaults and historical receipts are preserved.
 
 | Existing work | 0.35 disposition |
 |---|---|
-| !56 at 6c8a03b3 | Preserve RDNA4 Quark expert packing, startup-memory changes, guarded W4A16 and stock controls. PR #52 extends the opt-in guard to qwen4_exp. Physical dispatch remains pending. |
+| !56 at 6c8a03b3 | Preserve RDNA4 Quark expert packing, startup-memory changes, guarded W4A16 and stock controls. PR #52 extends the opt-in guard to qwen4_exp. Native TP1 dispatch observed on 40 layers. TP2 pending. |
 | !57 at 8ee3ec66 | Restore released MoE via #71659 including native tokenizer, renderer, reasoning, tools, QSA/GDN and upstream Transformers config translation. AMD PLE imports the shared disk implementation from the nvidia package. Retain RAM, direct reader, scoped seccomp and default native MTP. |
 | Decode work at 40f2015e | Carry ROCm DFlash2 feature taps and config in the compiled source. Preserve optional draft settings, explicit parser finish and raw completion behavior, LFM3 native precision, JSON filter, open-object and opt-in Int64 handling. Do not transfer historical TPS. |
 | Current deployment | No tracked Helm or Kubernetes manifest found on this base. Existing Compose profiles and entrypoint retained. Check external manifests against the changed CLI before deployment. |
@@ -547,3 +547,24 @@ machddev/radiance-r9700-qwen4 and AITER heads matched the earlier audit.
 The standalone QSA key fusion has a ring-tail store dependency. Compare
 its native paths with the existing vLLM ops/qsa_prepare.py before
 porting. The optional short causal QSA patch is a separate experiment.
+
+
+## Stage 2 handoff — single R9700
+
+The [TP1 results and receipts](../../benchmarks/results/20261219-helper-tp1/README.md)
+cover native and integrated IQ5R, stock and native Quark, DFlash2,
+disk reads, graph capture, concurrency, cache and operation screens.
+Use the [preview launcher](../../upstream/iqr-preview/run-tp1.sh) only
+with a current workstation GPU 1 grant. No release profiles changed.
+
+Keep IQ5R first for coding tests. Carry width seven with a 2304 block
+and width three as the capacity control. Preserve native Quark for its
+smaller loaded footprint. Keep fused HC experimental because outputs
+changed. Leave the current scan in place. The single-card screen
+reached 256K total at C1. Submitted concurrency is not guaranteed
+simultaneous service. This is preliminary performance evidence.
+
+Next hardware stage requires explicit authorization for both cards.
+Check TP rank slicing and per-rank memory before timing. Prioritize
+the two coding prompts and a long concurrent prompt before broadening.
+Keep Next Flash expert offload separate and defer deployment changes.
