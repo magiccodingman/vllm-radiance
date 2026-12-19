@@ -2280,3 +2280,26 @@ the 57-token peer matched but the 94-token target differed at prefill
 and returned 294 tokens vs solo 254 in every round. This differs
 from R56's 242-token result. Keep the candidate experimental and
 localize the remaining 156 boundary under verified shared prefill.
+
+### R59 — shared prefill 156 first measured difference at layer 27 MLP
+
+[94-row comparison](../../benchmarks/results/20261218-ie027/draw/package/pairgeom/joint/tail/)
+and [token 35 follow-up](../../benchmarks/results/20261218-ie027/draw/package/pairgeom/joint/tail/token35/)
+on the R58 direct joint fixture. First attempt ie027-mark156-HZEBYVrK
+produced zero position stamps with a conditional row-count guard.
+Reject its intermediate evidence. Sessions ie027-tail156-VB3o6QxY
+and ie027-token35-PxDs59qq instead use graph-stable indexed copies.
+Use the installed AMD model.py as model.orig and the R57 diagnostic
+runner.py as runner.orig. Generate and bind both files read-only as
+in R49. Use tail/replay.py for both and pass the R58 joint session
+root to the corresponding analyze.py. Require all eight history
+comparisons, exact [0,57,151] offsets and target position stamps.
+
+Both runs matched all R58 channel, length and finish records. The
+three paired repeats returned 294 vs 254 solo. All 94 target rows
+matched through the sampled layer 15 boundaries. At layer 31 attention
+input the last 59 rows differed. At the first affected token (35),
+the narrower trace matched through layer 27 MLP input, then changed
+at its output on both ranks, three times each. This locates a shared
+boundary but cannot distinguish routing, shared expert, routed expert
+and reduction. No performance claim for instrumented runs.
