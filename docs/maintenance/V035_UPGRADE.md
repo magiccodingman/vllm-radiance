@@ -241,3 +241,33 @@ directories, profile defaults and historical receipts are preserved.
   with test_ple_pinned_embedding_loads_on_cpu_and_looks_up_through_uva
   on hardware before a full RAM load. The upstream 26 GiB potential
   saving at TP2 with AMD BF16 is unmeasured here.
+
+### Installed CPU receipt at 630db1c5
+
+33 PR checks passed. The combined source audit applied all 40 overlays
+twice before the host-table addition. The final source tree matched the
+[port manifest](../../upstream/vllm-qwen4-v035/README.md). All 106
+native steps completed on the pre-host-table source. For the offline
+fixture, wheel unpack/pack replaced just the matching Python module
+vllm/models/qwen4_exp/common/ngram_embedding.py with the final source
+after checking the old bytes. No native objects changed. Integrated
+wheel SHA-256 is
+`a61b4bffc16aa3a2f337f7ea56ca82c6146664e37d3c182e1f67ff8661d695dd`.
+Normal source builds apply both host patches before wheel compilation.
+
+All 40 installed scripts ran in order. Dependency checks, compiled imports,
+AMD model and MTP imports, both checkpoint config reads, KV restore regression,
+XGrammar isolation, raw grammar, seven stream-finish cases, twelve AMD tokenizer
+replays and four mocked host-table tests passed. Direct reads including a
+duplicate, block crossing and EOF matched bytes with **pread**. No io_uring
+claim. No GPU, real pinning, model weights, full Docker image, vision decoder,
+serving rates or release gates exercised. Optional torchcodec was absent.
+
+To repeat the offline fixture use the previous CPU docker command with
+`integrated.sha256` and `/work/qinstall.sh` instead of the earlier checksum
+and script. Add these read-only mounts before the image name.
+
+```sh
+-v /mnt/world7/AI/Models/Qwen4-35B-A3B-Quark-MXFP4-amd:/model:ro \
+-v /mnt/world7/AI/Models/Qwen4-35B-A3B-FP8-Qwen:/fp8:ro
+```
