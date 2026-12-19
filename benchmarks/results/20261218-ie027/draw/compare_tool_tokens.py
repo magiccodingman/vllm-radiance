@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -17,7 +18,14 @@ def digest(path):
 
 def compare(original, capture, model, count):
     req = read(capture / "request.json")
-    if req.pop("return_token_ids") is not True or req != read(original / "request.json"):
+    if count < 1:
+        raise ValueError("empty comparison")
+    base = read(original / "request.json")
+    scores = req.get("logprobs") is True
+    if scores:
+        if not base.get("return_token_ids") or req != dict(base, logprobs=True, top_logprobs=5):
+            raise ValueError("expected matched token capture and top five")
+    elif req.pop("return_token_ids") is not True or req != base:
         raise ValueError("request changed")
     vocab = model / "tiktoken.model"
     config = model / "tokenizer_config.json"
@@ -50,6 +58,31 @@ def compare(original, capture, model, count):
             raise ValueError((i, "wire mismatch"))
         rows.append(dict(attempt=i, functions=parsed, tokens=len(ids),
                          generated_sha256=hashlib.sha256(raw).hexdigest()))
+        if scores:
+            if ids != before["token_ids"]:
+                raise ValueError((i, "generated token IDs changed"))
+            entries = after["logprobs"]["content"]
+            if len(entries) != len(ids):
+                raise ValueError((i, "unaligned token scores"))
+            prefix = b"<tool_call>\n<function="
+            parts = [words[t] for t in ids]
+            start = raw.index(prefix) + len(prefix)
+            offset = 0
+            for pos, part in enumerate(parts):
+                if offset == start:
+                    break
+                offset += len(part)
+            if offset != start or part != names[0]:
+                raise ValueError((i, "expected single-token first tool name"))
+            entry = entries[pos]
+            if entry["token"] != parsed[0]:
+                raise ValueError((i, "score for a different token"))
+            allowed = {t["function"]["name"] for t in base["tools"]}
+            values = {t["token"]: t["logprob"] for t in entry["top_logprobs"]
+                      if t["token"] in allowed and math.isfinite(t["logprob"])}
+            if values.get(parsed[0]) != entry["logprob"]:
+                raise ValueError((i, "unverified selected score"))
+            rows[-1].update(position=pos, name_logprobs=values)
     return dict(request_sha256=digest(original / "request.json"),
                 vocab_sha256=digest(vocab), config_sha256=digest(config), rows=rows)
 

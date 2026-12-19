@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R89
+## Current decision at R90
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3095,3 +3095,37 @@ Replacing only the first captured ID sequence in memory with the second
 one caused a wire mismatch at attempt one as expected. No raw text is
 included in the receipt. Session exit zero, test container stopped,
 d08e2271326f restored with smoke, HTTP 200, stream DONE and lock free.
+
+### R90 required-tool choice at the first function name
+
+[Name scores](../../benchmarks/results/20261218-ie027/draw/stock-tool-scores.json)
+from ie027-actionprob-vhLskSje. Repeat R89 adding logprobs=true and
+top_logprobs=5 only. Archive 12/12. All 14 generated token sequences
+and parsed responses matched R89. Both names occupy one token after
+the same header. Each miss had all three full names in its top five.
+
+| Attempt | click log probability | keypress log probability | Generated |
+|---|---:|---:|---|
+| 1 | -0.252 | -1.502 | keypress |
+| 11 | -1.137 | -0.387 | keypress |
+| 14 | -2.128 | -0.128 | keypress |
+
+The R61 runner applies the grammar mask before sampling
+(v1/worker/gpu/model_runner.py 1781–1795). The default raw_logprobs
+(config/model.py 317) uses the input logits in gpu/sample/sampler.py
+170–182. These scores are not final sampling probabilities after top-p.
+The expected name was available in every miss. Only the first missed
+despite click leading. Greedy name selection at these same prefixes
+would still miss two and would change the sampling contract. No parser,
+grammar or sampler override is justified. No inference about general
+failure rates or about why the target ranked keypress higher.
+
+```bash
+python3 benchmarks/results/20261218-ie027/draw/compare_tool_tokens.py \
+  "$R89/direct/tool" "$R90/direct/tool" "$QWEN4_MODEL_DIR" 14
+```
+
+The helper reproduced R89's receipt byte for byte. Injected temperature
+drift, changed IDs and a missing score were each rejected. The replay
+is diagnostic only. Original endpoint restored with smoke, stream DONE,
+HTTP 200 and free lease. No additional hardware remains allocated.
