@@ -70,6 +70,12 @@ class ProfileTest(unittest.TestCase):
         service["environment"]["RADIANCE_TARGET_DRAW"] = "1"
         self.assertEqual(json.loads(out)["services"]["qwen4"], service)
 
+        self.assertNotIn("VLLM_DISABLE_SHARED_EXPERTS_STREAM", service["environment"])
+        cmd.extend(["-f", str(HERE / "compose.ie027-shared-stream.yml")])
+        out = subprocess.check_output(cmd + ["config", "--format", "json"], env=env)
+        service["environment"]["VLLM_DISABLE_SHARED_EXPERTS_STREAM"] = "1"
+        self.assertEqual(json.loads(out)["services"]["qwen4"], service)
+
 
 if __name__ == "__main__":
     unittest.main()

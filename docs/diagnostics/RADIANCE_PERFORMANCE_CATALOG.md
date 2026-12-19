@@ -3022,3 +3022,33 @@ explains A2's faster decode. C1 ranged from 150.26 to 155.2 on A2 alone.
 Keep 16 for now. Fewer readers did not reliably recover C1 or improve
 paired throughput here. No sustained speed, resource savings or general
 causal claim. Separate target and draft time before further tuning.
+
+## R-P81 · IE027 R31 shared-expert stream selection
+
+[Raw wave summaries](../../benchmarks/results/20261218-ie027/draw/shared-stream.json)
+from ie027-streams-LNmAfgLN. Repeat R-P80 A1 twice, with only
+VLLM_DISABLE_SHARED_EXPERTS_STREAM=1 added to the service. Apply
+[the opt-in override](../../upstream/vllm-qwen4-engram/compose.ie027-shared-stream.yml)
+after compose.ie027-target-draw.yml. Omit it to roll back. The pinned
+TP2 MoE runner's shared_experts.py (SHA-256
+f217b9bbd99db5f69c8fb460b5656435ceee564830b070dab7f959859fd66bce)
+consults this setting when creating an auxiliary stream. Internal modular
+kernel overlap is independent. No device trace establishes individual
+kernel scheduling here.
+
+| Fresh launch | C1 decode TPS | C1 TTFT s | C2 aggregate TPS | C2 TTFT s |
+|---|---|---|---|---|
+| 1 | 154.81 | .375 | 132.71 | .607 |
+| 2 | 153.99 | .380 | 132.35 | .619 |
+
+Both medians reached the target. The preceding unchanged 16-thread
+controls ranged from 92.51 to 151.91 C1 and 128.67 to 130.25 C2.
+Same R26 experimental image throughout. These are independent launches,
+not a causal speedup estimate over stock. Each warmup and measured wave
+matched the A1 prompt/output hashes and finish reasons. C1 accepted 96/99
+per measured wave. No prefix hits or preemptions. Peak sampled VRAM
+was 17.19 GiB or less per card. No demonstrated memory saving.
+The first measured C2 wave after the restart had 3.11 s TTFT for both
+requests and 60.27 aggregate TPS. Queue time summed to under 0.1 ms,
+prefill to 6.21 s. Keep that outlier. Warmup did not cover every prefill
+shape. Continue functional and long-context checks before selection.
