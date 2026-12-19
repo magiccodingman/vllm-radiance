@@ -471,7 +471,7 @@ the latter independently. Do not infer a Qwen4 bug from the ABI mismatch.
 
 ## Approved campaign and authorization boundaries
 
-The owner accepted the full proposal. Only stage 1 is authorized now.
+Stage 2 authorized on workstation GPU 1 only (PCI 0000:18:00.0).
 Continue on codex/radiance-upgrade-performance in the separate helper
 checkout. No ai-deploy, production changes or interaction with Builder's
 worktree. Preserve all existing defaults. Each hardware stage requires
@@ -495,6 +495,8 @@ an explicit device assignment and a fresh ownership and memory check.
   reference engine run cannot qualify the vLLM integration.
 
 ### Stage 2 — one authorized R9700
+
+[TP1 screening receipts and reproduction](../../benchmarks/results/20261219-helper-tp1/README.md)
 
 Measure native StillDeadcode IQ5R first. Run the upgraded image smoke,
 MXFP4 stock and #52 W4A16 with and without DFlash2, then integrated
