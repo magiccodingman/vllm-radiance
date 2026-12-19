@@ -1,0 +1,175 @@
+{
+  "source": "d539f5c9cdb9c81e0d81342e4914230cc6fc4cb7",
+  "command": "python3 tools/radiance.py qualify release --run-auto",
+  "log_sha256": "7bc07aa183c0dff0ed019a8b66bb1dde1239359c8ac6954d08008c1518407f9a",
+  "gates": {
+    "gdn-prefix-resume-gate-cpu": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "lfm3-backport-cpu": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "v033-upgrade-cpu": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "lfm3-image": {
+      "status": "not-run",
+      "evidence": "Different model family"
+    },
+    "lfm3-native": {
+      "status": "not-run",
+      "evidence": "Different model family"
+    },
+    "draft-head-packing-image": {
+      "status": "pass",
+      "evidence": "R71"
+    },
+    "r4d-attention-native": {
+      "status": "fail-import",
+      "evidence": "R72 missing libr4d modules"
+    },
+    "gdn-extreme-decay-native": {
+      "status": "fail-import",
+      "evidence": "R72 missing libr4d modules"
+    },
+    "gdn-extreme-decay-h24-native": {
+      "status": "fail-import",
+      "evidence": "R72 missing libr4d modules"
+    },
+    "dflash-independent-noise-native": {
+      "status": "pass",
+      "evidence": "R72"
+    },
+    "control-plane-validate": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "python-compile": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "kv-offload-registration-cpu": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "kv-offload-rank-sharded-cpu": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "kv-offload-restore-cpu": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "parser-shared-engine-image": {
+      "status": "pass",
+      "evidence": "R71"
+    },
+    "xgrammar-spec-image": {
+      "status": "pass",
+      "evidence": "R71"
+    },
+    "xgrammar-request-whitespace-image": {
+      "status": "pass",
+      "evidence": "R71"
+    },
+    "xgrammar-request-whitespace-live": {
+      "status": "pass",
+      "evidence": "R68"
+    },
+    "qwen-open-object-image": {
+      "status": "pass",
+      "evidence": "R71"
+    },
+    "qwen-tool-grammar-image": {
+      "status": "pass",
+      "evidence": "R71"
+    },
+    "client-tool-gate-cpu": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "client-tool-live": {
+      "status": "pass-prior-placement",
+      "evidence": "R63 same image before CPU placement change"
+    },
+    "fp8-kv-calibration-image": {
+      "status": "pass",
+      "evidence": "R71"
+    },
+    "tunableop-preflight-image": {
+      "status": "pass",
+      "evidence": "R71"
+    },
+    "r9700-tp2-smoke": {
+      "status": "related-only",
+      "evidence": "R68 and R69 guarded Qwen4 profile. Generic command defaults to Qwen3.8"
+    },
+    "tool-schema-live": {
+      "status": "pass",
+      "evidence": "R73"
+    },
+    "open-object-tool-live": {
+      "status": "pass-prior-placement",
+      "evidence": "R63 same image before CPU placement change"
+    },
+    "betterbench-standard": {
+      "status": "related-only",
+      "evidence": "R66 pinned standard profile with receipt client"
+    },
+    "correctness-equivalence": {
+      "status": "related-only",
+      "evidence": "R26 registered comparator on earlier image. R62 and R63 separate current checks"
+    },
+    "capacity-qualification": {
+      "status": "related-only",
+      "evidence": "R68 and R69 guarded Qwen4 profile. Generic command defaults to Qwen3.8"
+    },
+    "qwen-history-replay-cpu": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "client-tool-values-cpu": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "conformance-tool-assembly-cpu": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "dflash-w4-stream-cpu": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "skinny-gemm-contract-cpu": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "ngram-tail-width-cpu": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "mtp-draft-policy-cpu": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "qwen-schema-literals-cpu": {
+      "status": "pass",
+      "evidence": "R75 automatic CPU subset"
+    },
+    "gdn-prefix-resume-live": {
+      "status": "pass",
+      "evidence": "R68"
+    },
+    "quark-mxfp4-moe-dispatch-image": {
+      "status": "pass",
+      "evidence": "R71"
+    },
+    "quark-mxfp4-moe-native": {
+      "status": "pass",
+      "evidence": "R72"
+    }
+  }
+}

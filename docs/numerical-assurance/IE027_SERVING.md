@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R73
+## Current decision at R75
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -2655,3 +2655,21 @@ short C# or compact JSON. Reject both. R41 disabled both and recovered
 historical gate still failed. No evidence warrants declaring the archived
 answers defective. No package change. Both diagnostic containers stopped,
 original endpoint restored, smoke passed and lease released.
+
+### R75 release review
+
+[All 42 release entries](../../benchmarks/results/20261218-ie027/draw/review-gates.json)
+at d539f5c. The 17 automatic commands passed with GPU visibility disabled
+and a temporary python alias to the system python3 executable. No runtime
+dependency was installed. The other 25 entries have individual evidence
+or explicit limitations. Related-only means the named command remains
+unverified on the final profile. In particular the default configuration
+runner selects a different model. Do not infer release success from CI.
+
+Keep the draft on hold. R74 rejected both partial projection changes.
+Preserve the December reference and raw answer gate. Neither can be
+declared defective from current evidence. The original owner workload
+still needs a definitive runner, revision, invocation and grade contract.
+The December C# exact subset is separate. Its executable and framework
+companions need the original grader environment. Do not substitute a
+different SDK digest or discard the failed historical rows.
