@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R122
+## Current decision at R123
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -184,6 +184,8 @@ the R61 image ID and the [live seccomp hash](../../benchmarks/results/20261204-q
 before any replay. Keep the experimental endpoint restoration plan.
 
 ### R111 · Installed image verification and rollback
+
+See R123 below for checkpoint verification independent of image layers.
 
 From the checkout, verify the retained ai-deploy artifacts without a
 build, container startup or GPU allocation. Use Python 3.10 or later.
@@ -4000,3 +4002,32 @@ tag construction and failed grammar validation even with compatibility
 enabled. Request unchanged. This covers compiler and matcher behavior,
 not sampled selection. The R87 legacy failure at tag construction remains
 recorded. Do not insert a private legacy normalizer into the Qwen4 path.
+
+### R123 · Verify staged model files before deployment review
+
+[SHA-256 manifest](../../upstream/vllm-qwen4-engram/ie027/checkpoints.sha256)
+for [AMD Quark](https://huggingface.co/amd/Qwen4-35B-A3B-Quark-MXFP4/commit/3a6923b99623cdad0d42ad68935a7fbc7d85cce5)
+and [RadixArk DFlash2](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/commit/cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7).
+For each exact revision query the Hugging Face model revision API with
+blobs=true. Check returned SHA and file sizes. Use the publisher LFS
+SHA-256 directly. For Git blobs compare the local Git blob object ID
+to blobId before taking SHA-256 of the raw bytes. Sort within each
+repository by filename. Exclude README.md and .gitattributes only.
+The tokenizer-compat subtree is included.
+
+On ai-deploy in a quiet window under the existing exclusive experimental
+lease, from the repository root, run once at staging or after asset changes:
+
+```bash
+d="$PWD/upstream/vllm-qwen4-engram/ie027"
+timeout 240 bash "$d/check_checkpoints.sh" "$d/checkpoints.sha256"
+```
+
+Scratch receipt ie027-assets-CG6XyPA3 verified 53 files totaling
+67,169,917,518 bytes including 33 target shards and the draft weights.
+The pinned list digest is 59c524d272cedaeab60199efec809df5144c52c1a6260c7b7dec4b67647300dd.
+An empty list failed. The checker uses serial direct reads for files
+at least 16 MiB on the measured mount. It verifies listed data only,
+does not certify the absence of extra files and is not a startup hook.
+The mapped PCI identities and R107 seccomp digest matched on inspection.
+No service interruption. Endpoint HTTP 200 and free lease confirmed.
