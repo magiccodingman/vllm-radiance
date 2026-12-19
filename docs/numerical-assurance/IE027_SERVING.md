@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R37
+## Decision at R38
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
@@ -27,6 +27,8 @@ and grading contract before treating any task results as acceptance.
   R28 passed prefix resume, JSON retrieval and long tools on this image.
 
 R34 measured 112.81 weighted BetterBench decode TPS with the R31 override.
+R38 passed the mixed-context soak on a fresh start (192 requests, 1312 s).
+Two active slots were observed at every shape. The C16 wave queued work.
 For the current profile follow the R25 build section then R26. Earlier
 profiles below are comparison points only.
 
@@ -1678,3 +1680,48 @@ Exit 0. The candidate stopped. The original d08e2271326f experimental
 endpoint passed restored health, chat, reasoning, tool and streaming
 checks (one finish and DONE). Lease reacquisition succeeded.
 Production stayed stopped.
+
+## R38 mixed-context stability on a fresh R31 launch
+
+[Strict verifier output](../../benchmarks/results/20261218-ie027/draw/soak/summary.json).
+Eight complete passes, 32 waves, 192 requests, 6144 generated tokens,
+1312 seconds of load. Each response finished with 32 tokens. Zero
+preemptions, sampled container swap, OOMs or memory-limit events.
+Peak cgroup memory 30.259 GiB, minimum available host memory at wave
+boundaries 46.612 GiB, sampled GPU hotspot maxima 81 and 82 °C.
+
+| Input tokens | Submitted per wave | Peak active | TTFT median / p95 (s) | Median request decode TPS | Median wave output TPS including prefill |
+|---:|---:|---:|---:|---:|---:|
+| 8192 | 16 | 2 | 16.074 / 28.745 | 21.165 | 17.706 |
+| 32512 | 4 | 2 | 20.734 / 30.032 | 4.668 | 4.242 |
+| 65024 | 2 | 2 | 23.247 / 31.736 | 58.764 | 2.048 |
+| 130048 | 2 | 2 | 52.562 / 71.321 | 63.442 | 0.898 |
+
+These short generations measure stability under heavy prefill. In
+particular the 32K queue showed poor decode latency. Limit simultaneous
+submissions to two for interactive use. This workload cannot establish
+the short-context single-stream speed target or answer quality.
+
+The [workload scripts](../../benchmarks/results/20261218-ie027/draw/soak/)
+come from ai-deploy qwen4-final-image-release-live-r0ZN0GTf, changing
+only the served model name in the probe. They assume port 18746,
+the approved R9700 pair, cgroup v2 and nvme1n1 for host read counters.
+Confirm placement before reuse. Copy both scripts into a fresh session
+directory. Within the existing guarded experimental wrapper after smoke,
+invoke the workload. Run the verifier after restoration and successful
+session exit, from the repository root with access to the session files.
+
+```bash
+timeout -k 5 1900 bash "$RUN_DIR/soak.sh" "$RUN_DIR" "$CONTAINER"
+# After wrapper exit
+python3 benchmarks/bin/check_qwen4_mixed_soak.py "$RUN_DIR/soak" \
+  --exit-status "$RUN_DIR/exit-status.txt" --require-wave-time
+```
+
+Session ie027-soak-kssrZRjM, image 69627fa234b6, R37 configuration.
+Session input manifest SHA256 18cd104f14ad92eff9f77172a904564189d4916335593a53742896a53d568910.
+The outer watchdog used the historical 40-minute soak budget including
+startup and restoration, with the existing pressure checks. Exit zero.
+Candidate stopped, original experimental d08e2271326f restored with
+HTTP 200, chat, reasoning, tool and streaming smoke and one finish.
+Lease reacquired and released. Production remained stopped.
