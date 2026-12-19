@@ -1087,3 +1087,36 @@ the mode name peeronly or second in /ie027-trace/enabled immediately
 before each call and remove it after. Run assess_peer_head.py RUN R14
 with trace/ under RUN. Four CPU fixture tests in test_peer_head.py.
 Never use the observer in the candidate image.
+
+### A02 owner split rejected
+
+[Score and timing receipt](../../benchmarks/results/20261218-ie027/a02-owner.json)
+and [strict direct comparison](../../benchmarks/results/20261218-ie027/a02-owner-direct.json).
+In [the archived directory](../../benchmarks/results/20261218-ie027/rejected-owner-head)
+build Dockerfile.ie027-owner with --network none --pull=false and
+BASE resolving to R11 ff59bd7576ae. Run test_owner_head.py in the image
+with this directory mounted read-only. Three CPU tests passed. The
+image sha256:6e3eaf04d6e9bc820757b2bc91eb102513ff87d3266d6d70206dfdccc1ffd060
+used the R14 configuration plus RADIANCE_QWEN4_OWNER_HEAD=1. It calls
+the native logit path once per owner for two unsharded requests, using
+host offsets to restore original ordering. The weight guard stays intact.
+No probe, forced tokens or output replacement. No production wiring.
+
+Run ie027-owner-QBWmNChQ used smoke, whitespace, R14 ordered captures
+and the same short waves. It omitted the intervening single-request tool
+suites. Run compare_owner_head.py R14 OWNER and check_order.py DIRECT OWNER.
+The latter returned 1. Three peer-second repeats moved the first top-five
+score difference from index 2 to 4. Token divergence stayed at 16. All
+peer placements remained 0/9 against solo, all focal placements 9/9.
+This is sufficient to reject the intervention as a standalone fix. It
+does not explain the later divergence. Stop R05 before widening scope.
+
+| Fresh launch | C1 median decode TPS | C2 median aggregate TPS | C2 median request decode TPS |
+|---|---:|---:|---:|
+| R14 | 100.70 | 132.24 | 99.79 |
+| Owner split | 155.15 | 103.16 | 69.87 |
+
+C1 measured 155.25, 151.41 and 155.15 after warmup. The changed branch
+requires two requests, so it cannot explain the C1 improvement. Launch
+variability and warm history limit attribution. The split adds a second
+projection and gather for C2. No preemptions. Keep R14 as the control.
