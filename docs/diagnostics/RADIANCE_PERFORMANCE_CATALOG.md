@@ -3191,3 +3191,9 @@ acceptance and request hashes. No additional GPU, memory savings unknown.
 This is one integrated synthetic launch per arm with high draft acceptance,
 not a stock comparison or a guarantee across starts. Test on ordinary
 mixed prompts before adoption. Leave profiling sessions unchanged.
+
+[R131 fresh start and mixed replay](../numerical-assurance/IE027_SERVING.md#r131--hsa-repeat-and-mixed-requests)
+at bc64cc043a10e31cef0bf169f4871856770f4df6 reproduced 211.09 C1 decode
+and 147.87 C2 aggregate. The 24-request mixed replay reached 134.20
+aggregate versus R65 122.19 TPS, identical recorded outputs and lengths.
+Session warmup history differed. Retain for integrated standard evaluation.

@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R130
+## Current decision at R131
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -21,6 +21,7 @@ R87 confirmed three scheduled resumes and corrected two legacy image gate failur
 R126 passed the legacy checks on the legacy package and the native registry checks on R61. See the package boundary below.
 R101 reproduced 128.74 and 78.02 output TPS on identical application outputs. Startup variability remains open.
 R130 improves short synthetic medians against R65 in one launch. Keep the HSA override experimental.
+R131 repeated the synthetic rate and matched all 24 mixed responses. The full workload remains to be tested with this override.
 
 ### R113 · Owner quality decision
 
@@ -3354,6 +3355,7 @@ to the --native-registry invocations only. R68 used the default JSON
 lengths and streamed at 8192 and 130048. R87 confirmed the actual resume
 R101 reproduced 128.74 and 78.02 output TPS on identical application outputs. Startup variability remains open.
 R130 improves short synthetic medians against R65 in one launch. Keep the HSA override experimental.
+R131 repeated the synthetic rate and matched all 24 mixed responses. The full workload remains to be tested with this override.
 schedule. R73 unseeded results apply to the invariant pair. Preserve the
 failed stock ablations separately.
 
@@ -4168,3 +4170,36 @@ and finishes with required overlap. No preemption. Each C1 wave accepted
 smoke summed to 1.516 seconds. The separate R129 result cautions against
 assuming repeatability. Neither session measured idle CPU. Original
 endpoint passed smoke, stream and HTTP 200. Lease released.
+
+### R131 · HSA repeat and mixed requests
+
+[Second cold start](../../benchmarks/results/20261218-ie027/draw/hsa-repeat-r131.json)
+and [mixed comparison](../../benchmarks/results/20261218-ie027/draw/hsa-mixed-r131.json).
+At bc64cc043a10e31cef0bf169f4871856770f4df6 repeat R130, then immediately
+run the R65 replay and replay_summary.py against saved R62 direct.
+Use the qualification script hashes in the receipts. No wide or restored
+CPU phases in this session. The R65 comparison had those extra phases.
+No application timing reader. Median C1 decode 211.09 TPS and C2
+aggregate 147.87 TPS. All ten waves matched the R29 controls.
+
+For each mixed arm hash the ordered JSON list of messages_sha256,
+prompt_tokens, text_sha256, finish_reason and completion_tokens per
+request with Python json.dumps(sort_keys=True). Both sets of 24 matched.
+The existing direct comparison also passed for each mode, including
+all eight client-overlapping pairs. Server samples recorded two active
+and zero queued at peak. Both arms had zero preemptions and prefix hits.
+Twelve responses per arm ended by length, so parity does not establish
+answer completeness. The eight solo trials include the repeated solos.
+
+| Mixed replay | R65 | R131 |
+|---|---:|---:|
+| Median solo decode TPS | 127.04 | 134.44 |
+| Median solo TTFT ms | 192.50 | 87.80 |
+| First request start to last finish, seconds | 51.04 | 46.47 |
+| Aggregate TPS including prefill, 6236 tokens | 122.19 | 134.20 |
+| Accepted / proposed | 3643 / 7797 | 3645 / 7791 |
+
+Scheduling and prior requests differ. No inference of identical internal
+draft trajectories or guarantee of a stable 150 TPS on ordinary requests.
+The original endpoint passed restoration smoke, stream and HTTP 200.
+The lease was independently checked free.
