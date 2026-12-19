@@ -1,0 +1,2586 @@
+{
+  "session": "ie027-head-FmZFSliL",
+  "files": {
+    "runner.orig": "4e02d7eb458e25a707f814b86cc069b6c38080dad7f6274bab8bfb1e1114d3f6",
+    "model_runner.py": "eb4e1247549750038175591a6c93525f76de13541afafe3f2ca53c4fce0abdc9",
+    "peer_head.py": "2395a201e04e9dbc0e96873443fb6260a522a409d1f8d2b0fdb6ec3912a7b993",
+    "replay.py": "d68147b7f655d5654ddf78324e9b1ca736402ac37324d2c88b14fb238c0ebcc2",
+    "draft/inputs.sha256": "8cf3481072e06a3c09dc6e44e1dbd337bdc9178837b3b4ebd8a47b8ed8198b20"
+  },
+  "matched_ids": 8,
+  "matched_receipts": 12,
+  "ranks": {
+    "0": {
+      "scores-solo": {
+        "436": {
+          "mode": "scores-solo",
+          "rank": 0,
+          "call": 1,
+          "position": 436,
+          "row": 1,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 26126,
+          "taps": [
+            "ff839c8549084af74e81573ce6e137a4d072234cd2d2941a7f253c7bbe19a506",
+            "263cb3e4fc0812be84e9635f4448baeb4a4f17491788245eb2cc8cdbf481da4f",
+            "9bb0d818a04e0761a4fd9f8fa15b67b5b7cfb2adfc63d8e64906b46c9c247760",
+            "6b620c610eba919c940401ea31eaa9eeafd769814723ada713f804f6a8ece311",
+            "51c9c5380e7eaddc573636d0a623d76d5a747c9e5fc5aac2c98c7fd4a776d571",
+            "e9b8df0d04a7f2b457ef766522d14b715f14ce23642aeea9e602370c82a30801"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "e9b8df0d04a7f2b457ef766522d14b715f14ce23642aeea9e602370c82a30801"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "1922eebe4f59e21ce00e413fa829c221a32ead28e36c8e8bd1b014ffb0b079b1"
+          }
+        },
+        "437": {
+          "mode": "scores-solo",
+          "rank": 0,
+          "call": 1,
+          "position": 437,
+          "row": 2,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 10562,
+          "taps": [
+            "5b2f0d16ea95fdd9cb860a58c50d6ea96ff4cef7809acb0580b4de461b22054c",
+            "43b6d1817205e0ba0c959b77e35a10e758a9750387e8291e0a9680beee45cfaf",
+            "2a133325715593c8a484493220342d5370c939cd87746a14c1374c378fab1010",
+            "f2854c8417262bb410ea4db8f8430cf736a6f4716f96f339a33e82551f20904e",
+            "40cab662ed8ca357f77fe70bfe6e1fb4c0ec8f40375c2534f067205e11e30ad0",
+            "962c85a2d3d128b9967ad2f092ec15a420a8742158487039b3587ee706f92d9f"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "962c85a2d3d128b9967ad2f092ec15a420a8742158487039b3587ee706f92d9f"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "192b0b4722a110c89dbd7be4fce652a6d7579342da6f6d1ec51a444c298d2642"
+          }
+        },
+        "438": {
+          "mode": "scores-solo",
+          "rank": 0,
+          "call": 1,
+          "position": 438,
+          "row": 3,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 8,
+          "taps": [
+            "272a5b9a29bfb2953e968d4057c1d5e9f70e107d608caa6ac2cf72c49b444187",
+            "7f5a15755b523ec46d48c8c7c883010a1d502030c3238be44fb0aaec28932a84",
+            "a620de421e9fb0ae38599c29981ecba760d0b68d2e5526dbffa42d8699322618",
+            "1327d6efe19bda6eef461e8eaaf985da1e1bfc8b00255f3f2a8602cb8374c37c",
+            "9437f2356d66aabd1211bce2a504f0aad86f2f9754025b2262f3a305343e5da7",
+            "81efeb4db566ea5023cd9fc61bb83a94ba0a479e7988c76b8981289ef7c7e40e"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "81efeb4db566ea5023cd9fc61bb83a94ba0a479e7988c76b8981289ef7c7e40e"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "42272a6cdbbc727eb3ab3e45f0048110b78e946126c41741e53caabae07b587a"
+          }
+        },
+        "439": {
+          "mode": "scores-solo",
+          "rank": 0,
+          "call": 2,
+          "position": 439,
+          "row": 0,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 198,
+          "taps": [
+            "dfb94bd549d7eac39c19231f56111283b6e0dfa0ea144023432e7d4a369774da",
+            "e9c0e664134e72604306ba81dc52938f8d466ffe149422ab90cc55046dc84962",
+            "5702392e284f55dbdad17d89cd34a06302759f646de88ec23d2b79d7324075f8",
+            "8de0a51243826dafd89ebe6bd42e78e2da5c8436b129ae394e95d08ba748330d",
+            "8a992ea00bf64ff045d993f9471270d43655314660474fcd6b1ee3b2b60ba5ef",
+            "100bd8e0c6928d36e333e97c0b63e839f4d5a8b7e9478c67421f4da7aa2c1c5c"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "100bd8e0c6928d36e333e97c0b63e839f4d5a8b7e9478c67421f4da7aa2c1c5c"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "3815f9a7235aa3e149f1c50fff76fafc37bde4a93ca7bdca946d97d1a38f0019"
+          }
+        },
+        "440": {
+          "mode": "scores-solo",
+          "rank": 0,
+          "call": 2,
+          "position": 440,
+          "row": 1,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 18,
+          "taps": [
+            "a7a7da7582c52dcd4ea2082f840beb78f41cba1a6ecf6a8f8d738e84a86d7f3f",
+            "1952d91dfbc9c5129a7d0982776e554619804ec85b1fd44eeff208f184350eaa",
+            "cfcb004114c02b32a8513b9586e8cdbad51213d83d51eba0d22288377b4684c2",
+            "1ec7f2bf9bb8f8c3613f9f4535171af54e8a3e15290286cb360655ad91dd29a6",
+            "19ff181cdd6142edfcbe0bcde94a1da5979e8ab84a4f46ac6775c3c54e3324e7",
+            "0781eacfa805df45dc8c164de2c40da3bf240414d0b002a45ec7ba352a84dff2"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "0781eacfa805df45dc8c164de2c40da3bf240414d0b002a45ec7ba352a84dff2"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "c3e05f4b292bf7e1b788ba0518f4ccb15f49672b37290271f38e149cf18d5ab1"
+          }
+        },
+        "441": {
+          "mode": "scores-solo",
+          "rank": 0,
+          "call": 2,
+          "position": 441,
+          "row": 2,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 13,
+          "taps": [
+            "b95ef09da90ebfa0c94f6049293581157958993e1d41e39b32ad5a6b75384cf9",
+            "1f44bd343d70d86323b27679f7de34f765106a657347eba0cc1aabef5d0ac618",
+            "e64ad5c719df58bc900eb39c9e05c7ce9565904d4f13708dc00841ae98410d38",
+            "dfe9e0faba6127a15f555bf2b9da45659aa4a33701bf9215b10680bae087bd61",
+            "633ca1ce8f40adc0efbd03fee8bad02b3161b52468a24e48c23a42c19a100313",
+            "6a715c7fb4fc5aa3f22755fe61ca89934a1944e72096c0b57608be309faa98eb"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "6a715c7fb4fc5aa3f22755fe61ca89934a1944e72096c0b57608be309faa98eb"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "ca11f115889e74a5c7d5e1c7059912abb6d66cf43fdaff68c7dd5048f5c7664c"
+          }
+        },
+        "442": {
+          "mode": "scores-solo",
+          "rank": 0,
+          "call": 2,
+          "position": 442,
+          "row": 3,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 1510,
+          "taps": [
+            "f4acba2e44c0e62fbda9885a0e3038e412e4037c5856b57a24f3eef0fbd29baa",
+            "f07c1e291a49cc0c5018125a27110fd66cb31e2e3ba4d4b4c6fb4dcd057b10cd",
+            "f373ea92646a226142cb6005462e5dc06a5d819ae6611e5ad4c885d397d147af",
+            "9e41e6cd7f5cebb0688eb074069e6879e45d6152ac892bfb00ef34a906bbb1d2",
+            "7052e91ff2d98a8b99d42f4f28b715db29f586667e82108856d3cd6affdd733c",
+            "0109c01968a0190164a3ce9b12539390ba4be10053660c37b2be2f2a4aab49d8"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "0109c01968a0190164a3ce9b12539390ba4be10053660c37b2be2f2a4aab49d8"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "33a5e9f9373dabdf84d177d545bb1cd4b59e58a6c3a0e36bfc2ef10bfed65b7a"
+          }
+        },
+        "443": {
+          "mode": "scores-solo",
+          "rank": 0,
+          "call": 3,
+          "position": 443,
+          "row": 0,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 18479,
+          "taps": [
+            "ec2803afbc5cc69c08eb5ab24134012e83b93db221b4ef4c9abfbb0787df9c63",
+            "d9838c7e424db2d2e413902f0fd1739f415c3f3c1c95c92e699a8e72e1505d7d",
+            "3edc838d699dd1ea1fcb3b26dc019dce9f9a5e411a94f7ecec62c7d48dd3c69a",
+            "72efcee9964c118a295779db9a873679aeab4bc2640f07bacc537bf830cb4b9a",
+            "184fde07bff56dab42a3ceb9307bfb2ad9e955d987550ef7fa4e6c3f2a655885",
+            "2f97068863013c914f81a6fcc572d65ce7ea45a02c909e515c5f1da5d444ead9"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "2f97068863013c914f81a6fcc572d65ce7ea45a02c909e515c5f1da5d444ead9"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "03eaa554e8a12e6e8ce207916560861257ba5f57b1e5c06c41a4afbb926ce24b"
+          }
+        },
+        "484": {
+          "mode": "scores-solo",
+          "rank": 0,
+          "call": 17,
+          "position": 484,
+          "row": 0,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 52992,
+          "taps": [
+            "369026a6e6af367b92814283bba20e575c961bc23e64de636e445595483d0711",
+            "852c26b4117ce151b3362df6f3b8811ac455c12fbb726adbfc86686a3d3556f8",
+            "46303a2bea884eac0b48dcc66f4443cadf9917bf727302bc22b3fb61635b3b12",
+            "e3588c75840a06ddc5f0ba427f2418f9ab00fd1cf1f83dc7da48106bcc044ce5",
+            "6b26d19872466abddbc102311bb8b2a35ca3e49f9834cc1fe4598efcbf9322c5",
+            "845d6a9879abdee24ac93ce334d0a5c82ccf45252aaad7307f2410ab5e0ec2c3"
+          ],
+          "scores": [
+            22.125,
+            21.875
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "845d6a9879abdee24ac93ce334d0a5c82ccf45252aaad7307f2410ab5e0ec2c3"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "9c05b2c698fdb30610ab8092a63cea4f5a7eee999396f032992a2ba94ca11d96"
+          }
+        }
+      },
+      "scores-medium": {
+        "436": {
+          "mode": "scores-medium",
+          "rank": 0,
+          "call": 1,
+          "position": 436,
+          "row": 5,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 26126,
+          "taps": [
+            "ff839c8549084af74e81573ce6e137a4d072234cd2d2941a7f253c7bbe19a506",
+            "263cb3e4fc0812be84e9635f4448baeb4a4f17491788245eb2cc8cdbf481da4f",
+            "9bb0d818a04e0761a4fd9f8fa15b67b5b7cfb2adfc63d8e64906b46c9c247760",
+            "6b620c610eba919c940401ea31eaa9eeafd769814723ada713f804f6a8ece311",
+            "51c9c5380e7eaddc573636d0a623d76d5a747c9e5fc5aac2c98c7fd4a776d571",
+            "e9b8df0d04a7f2b457ef766522d14b715f14ce23642aeea9e602370c82a30801"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "e9b8df0d04a7f2b457ef766522d14b715f14ce23642aeea9e602370c82a30801"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "7ae83b2d6ea1fa865fee7142b89f907f672cc7531ee74a94ff5ba4f9d18f2672"
+          }
+        },
+        "437": {
+          "mode": "scores-medium",
+          "rank": 0,
+          "call": 1,
+          "position": 437,
+          "row": 6,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 10562,
+          "taps": [
+            "5b2f0d16ea95fdd9cb860a58c50d6ea96ff4cef7809acb0580b4de461b22054c",
+            "43b6d1817205e0ba0c959b77e35a10e758a9750387e8291e0a9680beee45cfaf",
+            "2a133325715593c8a484493220342d5370c939cd87746a14c1374c378fab1010",
+            "f2854c8417262bb410ea4db8f8430cf736a6f4716f96f339a33e82551f20904e",
+            "40cab662ed8ca357f77fe70bfe6e1fb4c0ec8f40375c2534f067205e11e30ad0",
+            "962c85a2d3d128b9967ad2f092ec15a420a8742158487039b3587ee706f92d9f"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "962c85a2d3d128b9967ad2f092ec15a420a8742158487039b3587ee706f92d9f"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "0776e47015ce4dcdd3ae936c12aba9515c27542a88c8415b0e1fb45bdd3039c1"
+          }
+        },
+        "438": {
+          "mode": "scores-medium",
+          "rank": 0,
+          "call": 1,
+          "position": 438,
+          "row": 7,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 8,
+          "taps": [
+            "272a5b9a29bfb2953e968d4057c1d5e9f70e107d608caa6ac2cf72c49b444187",
+            "7f5a15755b523ec46d48c8c7c883010a1d502030c3238be44fb0aaec28932a84",
+            "a620de421e9fb0ae38599c29981ecba760d0b68d2e5526dbffa42d8699322618",
+            "1327d6efe19bda6eef461e8eaaf985da1e1bfc8b00255f3f2a8602cb8374c37c",
+            "9437f2356d66aabd1211bce2a504f0aad86f2f9754025b2262f3a305343e5da7",
+            "81efeb4db566ea5023cd9fc61bb83a94ba0a479e7988c76b8981289ef7c7e40e"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "81efeb4db566ea5023cd9fc61bb83a94ba0a479e7988c76b8981289ef7c7e40e"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "3575a39f9190ef1f3e244da062a4c84661c02f3f7b0d8e3dce6ce52269cfa839"
+          }
+        },
+        "439": {
+          "mode": "scores-medium",
+          "rank": 0,
+          "call": 2,
+          "position": 439,
+          "row": 4,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 198,
+          "taps": [
+            "dfb94bd549d7eac39c19231f56111283b6e0dfa0ea144023432e7d4a369774da",
+            "e9c0e664134e72604306ba81dc52938f8d466ffe149422ab90cc55046dc84962",
+            "5702392e284f55dbdad17d89cd34a06302759f646de88ec23d2b79d7324075f8",
+            "8de0a51243826dafd89ebe6bd42e78e2da5c8436b129ae394e95d08ba748330d",
+            "8a992ea00bf64ff045d993f9471270d43655314660474fcd6b1ee3b2b60ba5ef",
+            "100bd8e0c6928d36e333e97c0b63e839f4d5a8b7e9478c67421f4da7aa2c1c5c"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "100bd8e0c6928d36e333e97c0b63e839f4d5a8b7e9478c67421f4da7aa2c1c5c"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "132d334dfe76333ee4b3972235d249496700e9d7b5ffa2780b0f273605ac137d"
+          }
+        },
+        "440": {
+          "mode": "scores-medium",
+          "rank": 0,
+          "call": 2,
+          "position": 440,
+          "row": 5,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 18,
+          "taps": [
+            "a7a7da7582c52dcd4ea2082f840beb78f41cba1a6ecf6a8f8d738e84a86d7f3f",
+            "1952d91dfbc9c5129a7d0982776e554619804ec85b1fd44eeff208f184350eaa",
+            "cfcb004114c02b32a8513b9586e8cdbad51213d83d51eba0d22288377b4684c2",
+            "1ec7f2bf9bb8f8c3613f9f4535171af54e8a3e15290286cb360655ad91dd29a6",
+            "19ff181cdd6142edfcbe0bcde94a1da5979e8ab84a4f46ac6775c3c54e3324e7",
+            "0781eacfa805df45dc8c164de2c40da3bf240414d0b002a45ec7ba352a84dff2"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "0781eacfa805df45dc8c164de2c40da3bf240414d0b002a45ec7ba352a84dff2"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "e948d25fbf8853a32a6a5ec164990460d57525c56aa7738ff18c689e30fe6779"
+          }
+        },
+        "441": {
+          "mode": "scores-medium",
+          "rank": 0,
+          "call": 2,
+          "position": 441,
+          "row": 6,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 13,
+          "taps": [
+            "b95ef09da90ebfa0c94f6049293581157958993e1d41e39b32ad5a6b75384cf9",
+            "1f44bd343d70d86323b27679f7de34f765106a657347eba0cc1aabef5d0ac618",
+            "e64ad5c719df58bc900eb39c9e05c7ce9565904d4f13708dc00841ae98410d38",
+            "dfe9e0faba6127a15f555bf2b9da45659aa4a33701bf9215b10680bae087bd61",
+            "633ca1ce8f40adc0efbd03fee8bad02b3161b52468a24e48c23a42c19a100313",
+            "6a715c7fb4fc5aa3f22755fe61ca89934a1944e72096c0b57608be309faa98eb"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "6a715c7fb4fc5aa3f22755fe61ca89934a1944e72096c0b57608be309faa98eb"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "be3262c69efa4fc8fcdec88b0e1f3c13a5c74647fe9391f4f1e6faf41c52f5e6"
+          }
+        },
+        "442": {
+          "mode": "scores-medium",
+          "rank": 0,
+          "call": 2,
+          "position": 442,
+          "row": 7,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 1510,
+          "taps": [
+            "d56f72332c3a17c6a9307891b88deeec6596e7359edf567a784ff0b24fd07695",
+            "5bf5e6cda5a70dc805de7d55750372ad52d70bb8da81df7c2f4b1df91fb6f4e0",
+            "a3d2b735a05342a65a5a99081d3a41212063b068b837b2d4b8d907fa809f631d",
+            "64735060630160cd860db7732eb6cf5f6024e9fa5c08bd897f8b9d1957703052",
+            "4f1a28122bd6ef02077d14a5f6aed516d10a02b6c6a2387ed4497a08c18053a9",
+            "b1a9cf12d18f98b7488189040139ef771ed35898410436dab9ed2e63216b6900"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "b1a9cf12d18f98b7488189040139ef771ed35898410436dab9ed2e63216b6900"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "ddf01d87a99d550ce6ea1eaab367072af1c325a81e66f80f1609cf2bc30c9d3e"
+          }
+        },
+        "443": {
+          "mode": "scores-medium",
+          "rank": 0,
+          "call": 3,
+          "position": 443,
+          "row": 4,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 18479,
+          "taps": [
+            "dc81b423efd5124c971e33487982a3762fea7be9057d48c1fb638f29526b612a",
+            "08c6d0103f1e71df715aeb0d86617f1367d8d0c6d4201c25559161b401b74b83",
+            "ba64915932564af776a5d22ffd15370439062c4475e38d130c2b484dfa7d0d83",
+            "ec2d9af558f54415b559cf0d562aa9c673ac5bd8b1f30f8d06d84df9be4cd131",
+            "58de98bfc91d4f9e77972b6e81eebb9d80cd6715b9e8a9ed0ddd0682f40e22fd",
+            "e0226de61a459eb6100d1e2dde40f16481a5eeedc28e10785297bd51a8b9cb9f"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "e0226de61a459eb6100d1e2dde40f16481a5eeedc28e10785297bd51a8b9cb9f"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "2af7ff5dae82202723ff1fea315bcf0f608711638f96d558049e17227ec9bbba"
+          }
+        },
+        "484": {
+          "mode": "scores-medium",
+          "rank": 0,
+          "call": 17,
+          "position": 484,
+          "row": 5,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 52992,
+          "taps": [
+            "5d4c994611319a5398e1bdea966ed6a9c115f032b2f00888207be1c678579508",
+            "43e0faff3aecc7be98a9cdfc635932c42fa0f80dbb7a1982797a87edd047c1cb",
+            "15e8c89b97f8931a5c11209efb69df18b80af005033d7fb3a3a5456e69a58424",
+            "b3adf1c6be4f4874ed70a1b71774a70747e7d99725d6f05fde57744cd7e66c6c",
+            "208b9a09ccc2b79e6425586472a6c0e2befc0536ecb3ceadb9a44c3e17472f8c",
+            "156e4076a07c30acd6458dbd784ecdf80c12267d9e803ee7a91b6bd9bb4620ae"
+          ],
+          "scores": [
+            21.375,
+            21.875
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "156e4076a07c30acd6458dbd784ecdf80c12267d9e803ee7a91b6bd9bb4620ae"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "69068cd4a70037415aa2ff2a32b2170b092a577f7bb5ab3f778c97e154522cbd"
+          }
+        }
+      },
+      "scores-medium2": {
+        "436": {
+          "mode": "scores-medium2",
+          "rank": 0,
+          "call": 1,
+          "position": 436,
+          "row": 1,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 26126,
+          "taps": [
+            "ff839c8549084af74e81573ce6e137a4d072234cd2d2941a7f253c7bbe19a506",
+            "263cb3e4fc0812be84e9635f4448baeb4a4f17491788245eb2cc8cdbf481da4f",
+            "9bb0d818a04e0761a4fd9f8fa15b67b5b7cfb2adfc63d8e64906b46c9c247760",
+            "6b620c610eba919c940401ea31eaa9eeafd769814723ada713f804f6a8ece311",
+            "51c9c5380e7eaddc573636d0a623d76d5a747c9e5fc5aac2c98c7fd4a776d571",
+            "e9b8df0d04a7f2b457ef766522d14b715f14ce23642aeea9e602370c82a30801"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "e9b8df0d04a7f2b457ef766522d14b715f14ce23642aeea9e602370c82a30801"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "7ae83b2d6ea1fa865fee7142b89f907f672cc7531ee74a94ff5ba4f9d18f2672"
+          }
+        },
+        "437": {
+          "mode": "scores-medium2",
+          "rank": 0,
+          "call": 1,
+          "position": 437,
+          "row": 2,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 10562,
+          "taps": [
+            "5b2f0d16ea95fdd9cb860a58c50d6ea96ff4cef7809acb0580b4de461b22054c",
+            "43b6d1817205e0ba0c959b77e35a10e758a9750387e8291e0a9680beee45cfaf",
+            "2a133325715593c8a484493220342d5370c939cd87746a14c1374c378fab1010",
+            "f2854c8417262bb410ea4db8f8430cf736a6f4716f96f339a33e82551f20904e",
+            "40cab662ed8ca357f77fe70bfe6e1fb4c0ec8f40375c2534f067205e11e30ad0",
+            "962c85a2d3d128b9967ad2f092ec15a420a8742158487039b3587ee706f92d9f"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "962c85a2d3d128b9967ad2f092ec15a420a8742158487039b3587ee706f92d9f"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "0776e47015ce4dcdd3ae936c12aba9515c27542a88c8415b0e1fb45bdd3039c1"
+          }
+        },
+        "438": {
+          "mode": "scores-medium2",
+          "rank": 0,
+          "call": 1,
+          "position": 438,
+          "row": 3,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 8,
+          "taps": [
+            "272a5b9a29bfb2953e968d4057c1d5e9f70e107d608caa6ac2cf72c49b444187",
+            "7f5a15755b523ec46d48c8c7c883010a1d502030c3238be44fb0aaec28932a84",
+            "a620de421e9fb0ae38599c29981ecba760d0b68d2e5526dbffa42d8699322618",
+            "1327d6efe19bda6eef461e8eaaf985da1e1bfc8b00255f3f2a8602cb8374c37c",
+            "9437f2356d66aabd1211bce2a504f0aad86f2f9754025b2262f3a305343e5da7",
+            "81efeb4db566ea5023cd9fc61bb83a94ba0a479e7988c76b8981289ef7c7e40e"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "81efeb4db566ea5023cd9fc61bb83a94ba0a479e7988c76b8981289ef7c7e40e"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "3575a39f9190ef1f3e244da062a4c84661c02f3f7b0d8e3dce6ce52269cfa839"
+          }
+        },
+        "439": {
+          "mode": "scores-medium2",
+          "rank": 0,
+          "call": 2,
+          "position": 439,
+          "row": 0,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 198,
+          "taps": [
+            "dfb94bd549d7eac39c19231f56111283b6e0dfa0ea144023432e7d4a369774da",
+            "e9c0e664134e72604306ba81dc52938f8d466ffe149422ab90cc55046dc84962",
+            "5702392e284f55dbdad17d89cd34a06302759f646de88ec23d2b79d7324075f8",
+            "8de0a51243826dafd89ebe6bd42e78e2da5c8436b129ae394e95d08ba748330d",
+            "8a992ea00bf64ff045d993f9471270d43655314660474fcd6b1ee3b2b60ba5ef",
+            "100bd8e0c6928d36e333e97c0b63e839f4d5a8b7e9478c67421f4da7aa2c1c5c"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "100bd8e0c6928d36e333e97c0b63e839f4d5a8b7e9478c67421f4da7aa2c1c5c"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "132d334dfe76333ee4b3972235d249496700e9d7b5ffa2780b0f273605ac137d"
+          }
+        },
+        "440": {
+          "mode": "scores-medium2",
+          "rank": 0,
+          "call": 2,
+          "position": 440,
+          "row": 1,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 18,
+          "taps": [
+            "a7a7da7582c52dcd4ea2082f840beb78f41cba1a6ecf6a8f8d738e84a86d7f3f",
+            "1952d91dfbc9c5129a7d0982776e554619804ec85b1fd44eeff208f184350eaa",
+            "cfcb004114c02b32a8513b9586e8cdbad51213d83d51eba0d22288377b4684c2",
+            "1ec7f2bf9bb8f8c3613f9f4535171af54e8a3e15290286cb360655ad91dd29a6",
+            "19ff181cdd6142edfcbe0bcde94a1da5979e8ab84a4f46ac6775c3c54e3324e7",
+            "0781eacfa805df45dc8c164de2c40da3bf240414d0b002a45ec7ba352a84dff2"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "0781eacfa805df45dc8c164de2c40da3bf240414d0b002a45ec7ba352a84dff2"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "e948d25fbf8853a32a6a5ec164990460d57525c56aa7738ff18c689e30fe6779"
+          }
+        },
+        "441": {
+          "mode": "scores-medium2",
+          "rank": 0,
+          "call": 2,
+          "position": 441,
+          "row": 2,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 13,
+          "taps": [
+            "b95ef09da90ebfa0c94f6049293581157958993e1d41e39b32ad5a6b75384cf9",
+            "1f44bd343d70d86323b27679f7de34f765106a657347eba0cc1aabef5d0ac618",
+            "e64ad5c719df58bc900eb39c9e05c7ce9565904d4f13708dc00841ae98410d38",
+            "dfe9e0faba6127a15f555bf2b9da45659aa4a33701bf9215b10680bae087bd61",
+            "633ca1ce8f40adc0efbd03fee8bad02b3161b52468a24e48c23a42c19a100313",
+            "6a715c7fb4fc5aa3f22755fe61ca89934a1944e72096c0b57608be309faa98eb"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "6a715c7fb4fc5aa3f22755fe61ca89934a1944e72096c0b57608be309faa98eb"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "be3262c69efa4fc8fcdec88b0e1f3c13a5c74647fe9391f4f1e6faf41c52f5e6"
+          }
+        },
+        "442": {
+          "mode": "scores-medium2",
+          "rank": 0,
+          "call": 2,
+          "position": 442,
+          "row": 3,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 1510,
+          "taps": [
+            "d56f72332c3a17c6a9307891b88deeec6596e7359edf567a784ff0b24fd07695",
+            "5bf5e6cda5a70dc805de7d55750372ad52d70bb8da81df7c2f4b1df91fb6f4e0",
+            "a3d2b735a05342a65a5a99081d3a41212063b068b837b2d4b8d907fa809f631d",
+            "64735060630160cd860db7732eb6cf5f6024e9fa5c08bd897f8b9d1957703052",
+            "4f1a28122bd6ef02077d14a5f6aed516d10a02b6c6a2387ed4497a08c18053a9",
+            "b1a9cf12d18f98b7488189040139ef771ed35898410436dab9ed2e63216b6900"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "b1a9cf12d18f98b7488189040139ef771ed35898410436dab9ed2e63216b6900"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "ddf01d87a99d550ce6ea1eaab367072af1c325a81e66f80f1609cf2bc30c9d3e"
+          }
+        },
+        "443": {
+          "mode": "scores-medium2",
+          "rank": 0,
+          "call": 3,
+          "position": 443,
+          "row": 0,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 18479,
+          "taps": [
+            "dc81b423efd5124c971e33487982a3762fea7be9057d48c1fb638f29526b612a",
+            "08c6d0103f1e71df715aeb0d86617f1367d8d0c6d4201c25559161b401b74b83",
+            "ba64915932564af776a5d22ffd15370439062c4475e38d130c2b484dfa7d0d83",
+            "ec2d9af558f54415b559cf0d562aa9c673ac5bd8b1f30f8d06d84df9be4cd131",
+            "58de98bfc91d4f9e77972b6e81eebb9d80cd6715b9e8a9ed0ddd0682f40e22fd",
+            "e0226de61a459eb6100d1e2dde40f16481a5eeedc28e10785297bd51a8b9cb9f"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "e0226de61a459eb6100d1e2dde40f16481a5eeedc28e10785297bd51a8b9cb9f"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "2af7ff5dae82202723ff1fea315bcf0f608711638f96d558049e17227ec9bbba"
+          }
+        },
+        "484": {
+          "mode": "scores-medium2",
+          "rank": 0,
+          "call": 17,
+          "position": 484,
+          "row": 1,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 52992,
+          "taps": [
+            "5d4c994611319a5398e1bdea966ed6a9c115f032b2f00888207be1c678579508",
+            "43e0faff3aecc7be98a9cdfc635932c42fa0f80dbb7a1982797a87edd047c1cb",
+            "15e8c89b97f8931a5c11209efb69df18b80af005033d7fb3a3a5456e69a58424",
+            "b3adf1c6be4f4874ed70a1b71774a70747e7d99725d6f05fde57744cd7e66c6c",
+            "208b9a09ccc2b79e6425586472a6c0e2befc0536ecb3ceadb9a44c3e17472f8c",
+            "156e4076a07c30acd6458dbd784ecdf80c12267d9e803ee7a91b6bd9bb4620ae"
+          ],
+          "scores": [
+            21.375,
+            21.875
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "156e4076a07c30acd6458dbd784ecdf80c12267d9e803ee7a91b6bd9bb4620ae"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "69068cd4a70037415aa2ff2a32b2170b092a577f7bb5ab3f778c97e154522cbd"
+          }
+        }
+      },
+      "scores-solo2": {
+        "436": {
+          "mode": "scores-solo2",
+          "rank": 0,
+          "call": 1,
+          "position": 436,
+          "row": 1,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 26126,
+          "taps": [
+            "ff839c8549084af74e81573ce6e137a4d072234cd2d2941a7f253c7bbe19a506",
+            "263cb3e4fc0812be84e9635f4448baeb4a4f17491788245eb2cc8cdbf481da4f",
+            "9bb0d818a04e0761a4fd9f8fa15b67b5b7cfb2adfc63d8e64906b46c9c247760",
+            "6b620c610eba919c940401ea31eaa9eeafd769814723ada713f804f6a8ece311",
+            "51c9c5380e7eaddc573636d0a623d76d5a747c9e5fc5aac2c98c7fd4a776d571",
+            "e9b8df0d04a7f2b457ef766522d14b715f14ce23642aeea9e602370c82a30801"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "e9b8df0d04a7f2b457ef766522d14b715f14ce23642aeea9e602370c82a30801"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "1922eebe4f59e21ce00e413fa829c221a32ead28e36c8e8bd1b014ffb0b079b1"
+          }
+        },
+        "437": {
+          "mode": "scores-solo2",
+          "rank": 0,
+          "call": 1,
+          "position": 437,
+          "row": 2,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 10562,
+          "taps": [
+            "5b2f0d16ea95fdd9cb860a58c50d6ea96ff4cef7809acb0580b4de461b22054c",
+            "43b6d1817205e0ba0c959b77e35a10e758a9750387e8291e0a9680beee45cfaf",
+            "2a133325715593c8a484493220342d5370c939cd87746a14c1374c378fab1010",
+            "f2854c8417262bb410ea4db8f8430cf736a6f4716f96f339a33e82551f20904e",
+            "40cab662ed8ca357f77fe70bfe6e1fb4c0ec8f40375c2534f067205e11e30ad0",
+            "962c85a2d3d128b9967ad2f092ec15a420a8742158487039b3587ee706f92d9f"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "962c85a2d3d128b9967ad2f092ec15a420a8742158487039b3587ee706f92d9f"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "192b0b4722a110c89dbd7be4fce652a6d7579342da6f6d1ec51a444c298d2642"
+          }
+        },
+        "438": {
+          "mode": "scores-solo2",
+          "rank": 0,
+          "call": 1,
+          "position": 438,
+          "row": 3,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 8,
+          "taps": [
+            "272a5b9a29bfb2953e968d4057c1d5e9f70e107d608caa6ac2cf72c49b444187",
+            "7f5a15755b523ec46d48c8c7c883010a1d502030c3238be44fb0aaec28932a84",
+            "a620de421e9fb0ae38599c29981ecba760d0b68d2e5526dbffa42d8699322618",
+            "1327d6efe19bda6eef461e8eaaf985da1e1bfc8b00255f3f2a8602cb8374c37c",
+            "9437f2356d66aabd1211bce2a504f0aad86f2f9754025b2262f3a305343e5da7",
+            "81efeb4db566ea5023cd9fc61bb83a94ba0a479e7988c76b8981289ef7c7e40e"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "81efeb4db566ea5023cd9fc61bb83a94ba0a479e7988c76b8981289ef7c7e40e"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "42272a6cdbbc727eb3ab3e45f0048110b78e946126c41741e53caabae07b587a"
+          }
+        },
+        "439": {
+          "mode": "scores-solo2",
+          "rank": 0,
+          "call": 2,
+          "position": 439,
+          "row": 0,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 198,
+          "taps": [
+            "dfb94bd549d7eac39c19231f56111283b6e0dfa0ea144023432e7d4a369774da",
+            "e9c0e664134e72604306ba81dc52938f8d466ffe149422ab90cc55046dc84962",
+            "5702392e284f55dbdad17d89cd34a06302759f646de88ec23d2b79d7324075f8",
+            "8de0a51243826dafd89ebe6bd42e78e2da5c8436b129ae394e95d08ba748330d",
+            "8a992ea00bf64ff045d993f9471270d43655314660474fcd6b1ee3b2b60ba5ef",
+            "100bd8e0c6928d36e333e97c0b63e839f4d5a8b7e9478c67421f4da7aa2c1c5c"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "100bd8e0c6928d36e333e97c0b63e839f4d5a8b7e9478c67421f4da7aa2c1c5c"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "3815f9a7235aa3e149f1c50fff76fafc37bde4a93ca7bdca946d97d1a38f0019"
+          }
+        },
+        "440": {
+          "mode": "scores-solo2",
+          "rank": 0,
+          "call": 2,
+          "position": 440,
+          "row": 1,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 18,
+          "taps": [
+            "a7a7da7582c52dcd4ea2082f840beb78f41cba1a6ecf6a8f8d738e84a86d7f3f",
+            "1952d91dfbc9c5129a7d0982776e554619804ec85b1fd44eeff208f184350eaa",
+            "cfcb004114c02b32a8513b9586e8cdbad51213d83d51eba0d22288377b4684c2",
+            "1ec7f2bf9bb8f8c3613f9f4535171af54e8a3e15290286cb360655ad91dd29a6",
+            "19ff181cdd6142edfcbe0bcde94a1da5979e8ab84a4f46ac6775c3c54e3324e7",
+            "0781eacfa805df45dc8c164de2c40da3bf240414d0b002a45ec7ba352a84dff2"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "0781eacfa805df45dc8c164de2c40da3bf240414d0b002a45ec7ba352a84dff2"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "c3e05f4b292bf7e1b788ba0518f4ccb15f49672b37290271f38e149cf18d5ab1"
+          }
+        },
+        "441": {
+          "mode": "scores-solo2",
+          "rank": 0,
+          "call": 2,
+          "position": 441,
+          "row": 2,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 13,
+          "taps": [
+            "b95ef09da90ebfa0c94f6049293581157958993e1d41e39b32ad5a6b75384cf9",
+            "1f44bd343d70d86323b27679f7de34f765106a657347eba0cc1aabef5d0ac618",
+            "e64ad5c719df58bc900eb39c9e05c7ce9565904d4f13708dc00841ae98410d38",
+            "dfe9e0faba6127a15f555bf2b9da45659aa4a33701bf9215b10680bae087bd61",
+            "633ca1ce8f40adc0efbd03fee8bad02b3161b52468a24e48c23a42c19a100313",
+            "6a715c7fb4fc5aa3f22755fe61ca89934a1944e72096c0b57608be309faa98eb"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "6a715c7fb4fc5aa3f22755fe61ca89934a1944e72096c0b57608be309faa98eb"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "ca11f115889e74a5c7d5e1c7059912abb6d66cf43fdaff68c7dd5048f5c7664c"
+          }
+        },
+        "442": {
+          "mode": "scores-solo2",
+          "rank": 0,
+          "call": 2,
+          "position": 442,
+          "row": 3,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 1510,
+          "taps": [
+            "f4acba2e44c0e62fbda9885a0e3038e412e4037c5856b57a24f3eef0fbd29baa",
+            "f07c1e291a49cc0c5018125a27110fd66cb31e2e3ba4d4b4c6fb4dcd057b10cd",
+            "f373ea92646a226142cb6005462e5dc06a5d819ae6611e5ad4c885d397d147af",
+            "9e41e6cd7f5cebb0688eb074069e6879e45d6152ac892bfb00ef34a906bbb1d2",
+            "7052e91ff2d98a8b99d42f4f28b715db29f586667e82108856d3cd6affdd733c",
+            "0109c01968a0190164a3ce9b12539390ba4be10053660c37b2be2f2a4aab49d8"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "0109c01968a0190164a3ce9b12539390ba4be10053660c37b2be2f2a4aab49d8"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "33a5e9f9373dabdf84d177d545bb1cd4b59e58a6c3a0e36bfc2ef10bfed65b7a"
+          }
+        },
+        "443": {
+          "mode": "scores-solo2",
+          "rank": 0,
+          "call": 3,
+          "position": 443,
+          "row": 0,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 18479,
+          "taps": [
+            "ec2803afbc5cc69c08eb5ab24134012e83b93db221b4ef4c9abfbb0787df9c63",
+            "d9838c7e424db2d2e413902f0fd1739f415c3f3c1c95c92e699a8e72e1505d7d",
+            "3edc838d699dd1ea1fcb3b26dc019dce9f9a5e411a94f7ecec62c7d48dd3c69a",
+            "72efcee9964c118a295779db9a873679aeab4bc2640f07bacc537bf830cb4b9a",
+            "184fde07bff56dab42a3ceb9307bfb2ad9e955d987550ef7fa4e6c3f2a655885",
+            "2f97068863013c914f81a6fcc572d65ce7ea45a02c909e515c5f1da5d444ead9"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "2f97068863013c914f81a6fcc572d65ce7ea45a02c909e515c5f1da5d444ead9"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "03eaa554e8a12e6e8ce207916560861257ba5f57b1e5c06c41a4afbb926ce24b"
+          }
+        },
+        "484": {
+          "mode": "scores-solo2",
+          "rank": 0,
+          "call": 17,
+          "position": 484,
+          "row": 0,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 52992,
+          "taps": [
+            "369026a6e6af367b92814283bba20e575c961bc23e64de636e445595483d0711",
+            "852c26b4117ce151b3362df6f3b8811ac455c12fbb726adbfc86686a3d3556f8",
+            "46303a2bea884eac0b48dcc66f4443cadf9917bf727302bc22b3fb61635b3b12",
+            "e3588c75840a06ddc5f0ba427f2418f9ab00fd1cf1f83dc7da48106bcc044ce5",
+            "6b26d19872466abddbc102311bb8b2a35ca3e49f9834cc1fe4598efcbf9322c5",
+            "845d6a9879abdee24ac93ce334d0a5c82ccf45252aaad7307f2410ab5e0ec2c3"
+          ],
+          "scores": [
+            22.125,
+            21.875
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "845d6a9879abdee24ac93ce334d0a5c82ccf45252aaad7307f2410ab5e0ec2c3"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "9c05b2c698fdb30610ab8092a63cea4f5a7eee999396f032992a2ba94ca11d96"
+          }
+        }
+      }
+    },
+    "1": {
+      "scores-solo": {
+        "436": {
+          "mode": "scores-solo",
+          "rank": 1,
+          "call": 1,
+          "position": 436,
+          "row": 1,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 26126,
+          "taps": [
+            "ff839c8549084af74e81573ce6e137a4d072234cd2d2941a7f253c7bbe19a506",
+            "263cb3e4fc0812be84e9635f4448baeb4a4f17491788245eb2cc8cdbf481da4f",
+            "9bb0d818a04e0761a4fd9f8fa15b67b5b7cfb2adfc63d8e64906b46c9c247760",
+            "6b620c610eba919c940401ea31eaa9eeafd769814723ada713f804f6a8ece311",
+            "51c9c5380e7eaddc573636d0a623d76d5a747c9e5fc5aac2c98c7fd4a776d571",
+            "e9b8df0d04a7f2b457ef766522d14b715f14ce23642aeea9e602370c82a30801"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "e9b8df0d04a7f2b457ef766522d14b715f14ce23642aeea9e602370c82a30801"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "1922eebe4f59e21ce00e413fa829c221a32ead28e36c8e8bd1b014ffb0b079b1"
+          }
+        },
+        "437": {
+          "mode": "scores-solo",
+          "rank": 1,
+          "call": 1,
+          "position": 437,
+          "row": 2,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 10562,
+          "taps": [
+            "5b2f0d16ea95fdd9cb860a58c50d6ea96ff4cef7809acb0580b4de461b22054c",
+            "43b6d1817205e0ba0c959b77e35a10e758a9750387e8291e0a9680beee45cfaf",
+            "2a133325715593c8a484493220342d5370c939cd87746a14c1374c378fab1010",
+            "f2854c8417262bb410ea4db8f8430cf736a6f4716f96f339a33e82551f20904e",
+            "40cab662ed8ca357f77fe70bfe6e1fb4c0ec8f40375c2534f067205e11e30ad0",
+            "962c85a2d3d128b9967ad2f092ec15a420a8742158487039b3587ee706f92d9f"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "962c85a2d3d128b9967ad2f092ec15a420a8742158487039b3587ee706f92d9f"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "192b0b4722a110c89dbd7be4fce652a6d7579342da6f6d1ec51a444c298d2642"
+          }
+        },
+        "438": {
+          "mode": "scores-solo",
+          "rank": 1,
+          "call": 1,
+          "position": 438,
+          "row": 3,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 8,
+          "taps": [
+            "272a5b9a29bfb2953e968d4057c1d5e9f70e107d608caa6ac2cf72c49b444187",
+            "7f5a15755b523ec46d48c8c7c883010a1d502030c3238be44fb0aaec28932a84",
+            "a620de421e9fb0ae38599c29981ecba760d0b68d2e5526dbffa42d8699322618",
+            "1327d6efe19bda6eef461e8eaaf985da1e1bfc8b00255f3f2a8602cb8374c37c",
+            "9437f2356d66aabd1211bce2a504f0aad86f2f9754025b2262f3a305343e5da7",
+            "81efeb4db566ea5023cd9fc61bb83a94ba0a479e7988c76b8981289ef7c7e40e"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "81efeb4db566ea5023cd9fc61bb83a94ba0a479e7988c76b8981289ef7c7e40e"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "42272a6cdbbc727eb3ab3e45f0048110b78e946126c41741e53caabae07b587a"
+          }
+        },
+        "439": {
+          "mode": "scores-solo",
+          "rank": 1,
+          "call": 2,
+          "position": 439,
+          "row": 0,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 198,
+          "taps": [
+            "dfb94bd549d7eac39c19231f56111283b6e0dfa0ea144023432e7d4a369774da",
+            "e9c0e664134e72604306ba81dc52938f8d466ffe149422ab90cc55046dc84962",
+            "5702392e284f55dbdad17d89cd34a06302759f646de88ec23d2b79d7324075f8",
+            "8de0a51243826dafd89ebe6bd42e78e2da5c8436b129ae394e95d08ba748330d",
+            "8a992ea00bf64ff045d993f9471270d43655314660474fcd6b1ee3b2b60ba5ef",
+            "100bd8e0c6928d36e333e97c0b63e839f4d5a8b7e9478c67421f4da7aa2c1c5c"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "100bd8e0c6928d36e333e97c0b63e839f4d5a8b7e9478c67421f4da7aa2c1c5c"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "3815f9a7235aa3e149f1c50fff76fafc37bde4a93ca7bdca946d97d1a38f0019"
+          }
+        },
+        "440": {
+          "mode": "scores-solo",
+          "rank": 1,
+          "call": 2,
+          "position": 440,
+          "row": 1,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 18,
+          "taps": [
+            "a7a7da7582c52dcd4ea2082f840beb78f41cba1a6ecf6a8f8d738e84a86d7f3f",
+            "1952d91dfbc9c5129a7d0982776e554619804ec85b1fd44eeff208f184350eaa",
+            "cfcb004114c02b32a8513b9586e8cdbad51213d83d51eba0d22288377b4684c2",
+            "1ec7f2bf9bb8f8c3613f9f4535171af54e8a3e15290286cb360655ad91dd29a6",
+            "19ff181cdd6142edfcbe0bcde94a1da5979e8ab84a4f46ac6775c3c54e3324e7",
+            "0781eacfa805df45dc8c164de2c40da3bf240414d0b002a45ec7ba352a84dff2"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "0781eacfa805df45dc8c164de2c40da3bf240414d0b002a45ec7ba352a84dff2"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "c3e05f4b292bf7e1b788ba0518f4ccb15f49672b37290271f38e149cf18d5ab1"
+          }
+        },
+        "441": {
+          "mode": "scores-solo",
+          "rank": 1,
+          "call": 2,
+          "position": 441,
+          "row": 2,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 13,
+          "taps": [
+            "b95ef09da90ebfa0c94f6049293581157958993e1d41e39b32ad5a6b75384cf9",
+            "1f44bd343d70d86323b27679f7de34f765106a657347eba0cc1aabef5d0ac618",
+            "e64ad5c719df58bc900eb39c9e05c7ce9565904d4f13708dc00841ae98410d38",
+            "dfe9e0faba6127a15f555bf2b9da45659aa4a33701bf9215b10680bae087bd61",
+            "633ca1ce8f40adc0efbd03fee8bad02b3161b52468a24e48c23a42c19a100313",
+            "6a715c7fb4fc5aa3f22755fe61ca89934a1944e72096c0b57608be309faa98eb"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "6a715c7fb4fc5aa3f22755fe61ca89934a1944e72096c0b57608be309faa98eb"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "ca11f115889e74a5c7d5e1c7059912abb6d66cf43fdaff68c7dd5048f5c7664c"
+          }
+        },
+        "442": {
+          "mode": "scores-solo",
+          "rank": 1,
+          "call": 2,
+          "position": 442,
+          "row": 3,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 1510,
+          "taps": [
+            "f4acba2e44c0e62fbda9885a0e3038e412e4037c5856b57a24f3eef0fbd29baa",
+            "f07c1e291a49cc0c5018125a27110fd66cb31e2e3ba4d4b4c6fb4dcd057b10cd",
+            "f373ea92646a226142cb6005462e5dc06a5d819ae6611e5ad4c885d397d147af",
+            "9e41e6cd7f5cebb0688eb074069e6879e45d6152ac892bfb00ef34a906bbb1d2",
+            "7052e91ff2d98a8b99d42f4f28b715db29f586667e82108856d3cd6affdd733c",
+            "0109c01968a0190164a3ce9b12539390ba4be10053660c37b2be2f2a4aab49d8"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "0109c01968a0190164a3ce9b12539390ba4be10053660c37b2be2f2a4aab49d8"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "33a5e9f9373dabdf84d177d545bb1cd4b59e58a6c3a0e36bfc2ef10bfed65b7a"
+          }
+        },
+        "443": {
+          "mode": "scores-solo",
+          "rank": 1,
+          "call": 3,
+          "position": 443,
+          "row": 0,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 18479,
+          "taps": [
+            "ec2803afbc5cc69c08eb5ab24134012e83b93db221b4ef4c9abfbb0787df9c63",
+            "d9838c7e424db2d2e413902f0fd1739f415c3f3c1c95c92e699a8e72e1505d7d",
+            "3edc838d699dd1ea1fcb3b26dc019dce9f9a5e411a94f7ecec62c7d48dd3c69a",
+            "72efcee9964c118a295779db9a873679aeab4bc2640f07bacc537bf830cb4b9a",
+            "184fde07bff56dab42a3ceb9307bfb2ad9e955d987550ef7fa4e6c3f2a655885",
+            "2f97068863013c914f81a6fcc572d65ce7ea45a02c909e515c5f1da5d444ead9"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "2f97068863013c914f81a6fcc572d65ce7ea45a02c909e515c5f1da5d444ead9"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "03eaa554e8a12e6e8ce207916560861257ba5f57b1e5c06c41a4afbb926ce24b"
+          }
+        },
+        "484": {
+          "mode": "scores-solo",
+          "rank": 1,
+          "call": 17,
+          "position": 484,
+          "row": 0,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 52992,
+          "taps": [
+            "369026a6e6af367b92814283bba20e575c961bc23e64de636e445595483d0711",
+            "852c26b4117ce151b3362df6f3b8811ac455c12fbb726adbfc86686a3d3556f8",
+            "46303a2bea884eac0b48dcc66f4443cadf9917bf727302bc22b3fb61635b3b12",
+            "e3588c75840a06ddc5f0ba427f2418f9ab00fd1cf1f83dc7da48106bcc044ce5",
+            "6b26d19872466abddbc102311bb8b2a35ca3e49f9834cc1fe4598efcbf9322c5",
+            "845d6a9879abdee24ac93ce334d0a5c82ccf45252aaad7307f2410ab5e0ec2c3"
+          ],
+          "scores": [
+            22.125,
+            21.875
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "845d6a9879abdee24ac93ce334d0a5c82ccf45252aaad7307f2410ab5e0ec2c3"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "9c05b2c698fdb30610ab8092a63cea4f5a7eee999396f032992a2ba94ca11d96"
+          }
+        }
+      },
+      "scores-medium": {
+        "436": {
+          "mode": "scores-medium",
+          "rank": 1,
+          "call": 1,
+          "position": 436,
+          "row": 5,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 26126,
+          "taps": [
+            "ff839c8549084af74e81573ce6e137a4d072234cd2d2941a7f253c7bbe19a506",
+            "263cb3e4fc0812be84e9635f4448baeb4a4f17491788245eb2cc8cdbf481da4f",
+            "9bb0d818a04e0761a4fd9f8fa15b67b5b7cfb2adfc63d8e64906b46c9c247760",
+            "6b620c610eba919c940401ea31eaa9eeafd769814723ada713f804f6a8ece311",
+            "51c9c5380e7eaddc573636d0a623d76d5a747c9e5fc5aac2c98c7fd4a776d571",
+            "e9b8df0d04a7f2b457ef766522d14b715f14ce23642aeea9e602370c82a30801"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "e9b8df0d04a7f2b457ef766522d14b715f14ce23642aeea9e602370c82a30801"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "7ae83b2d6ea1fa865fee7142b89f907f672cc7531ee74a94ff5ba4f9d18f2672"
+          }
+        },
+        "437": {
+          "mode": "scores-medium",
+          "rank": 1,
+          "call": 1,
+          "position": 437,
+          "row": 6,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 10562,
+          "taps": [
+            "5b2f0d16ea95fdd9cb860a58c50d6ea96ff4cef7809acb0580b4de461b22054c",
+            "43b6d1817205e0ba0c959b77e35a10e758a9750387e8291e0a9680beee45cfaf",
+            "2a133325715593c8a484493220342d5370c939cd87746a14c1374c378fab1010",
+            "f2854c8417262bb410ea4db8f8430cf736a6f4716f96f339a33e82551f20904e",
+            "40cab662ed8ca357f77fe70bfe6e1fb4c0ec8f40375c2534f067205e11e30ad0",
+            "962c85a2d3d128b9967ad2f092ec15a420a8742158487039b3587ee706f92d9f"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "962c85a2d3d128b9967ad2f092ec15a420a8742158487039b3587ee706f92d9f"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "0776e47015ce4dcdd3ae936c12aba9515c27542a88c8415b0e1fb45bdd3039c1"
+          }
+        },
+        "438": {
+          "mode": "scores-medium",
+          "rank": 1,
+          "call": 1,
+          "position": 438,
+          "row": 7,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 8,
+          "taps": [
+            "272a5b9a29bfb2953e968d4057c1d5e9f70e107d608caa6ac2cf72c49b444187",
+            "7f5a15755b523ec46d48c8c7c883010a1d502030c3238be44fb0aaec28932a84",
+            "a620de421e9fb0ae38599c29981ecba760d0b68d2e5526dbffa42d8699322618",
+            "1327d6efe19bda6eef461e8eaaf985da1e1bfc8b00255f3f2a8602cb8374c37c",
+            "9437f2356d66aabd1211bce2a504f0aad86f2f9754025b2262f3a305343e5da7",
+            "81efeb4db566ea5023cd9fc61bb83a94ba0a479e7988c76b8981289ef7c7e40e"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "81efeb4db566ea5023cd9fc61bb83a94ba0a479e7988c76b8981289ef7c7e40e"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "3575a39f9190ef1f3e244da062a4c84661c02f3f7b0d8e3dce6ce52269cfa839"
+          }
+        },
+        "439": {
+          "mode": "scores-medium",
+          "rank": 1,
+          "call": 2,
+          "position": 439,
+          "row": 4,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 198,
+          "taps": [
+            "dfb94bd549d7eac39c19231f56111283b6e0dfa0ea144023432e7d4a369774da",
+            "e9c0e664134e72604306ba81dc52938f8d466ffe149422ab90cc55046dc84962",
+            "5702392e284f55dbdad17d89cd34a06302759f646de88ec23d2b79d7324075f8",
+            "8de0a51243826dafd89ebe6bd42e78e2da5c8436b129ae394e95d08ba748330d",
+            "8a992ea00bf64ff045d993f9471270d43655314660474fcd6b1ee3b2b60ba5ef",
+            "100bd8e0c6928d36e333e97c0b63e839f4d5a8b7e9478c67421f4da7aa2c1c5c"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "100bd8e0c6928d36e333e97c0b63e839f4d5a8b7e9478c67421f4da7aa2c1c5c"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "132d334dfe76333ee4b3972235d249496700e9d7b5ffa2780b0f273605ac137d"
+          }
+        },
+        "440": {
+          "mode": "scores-medium",
+          "rank": 1,
+          "call": 2,
+          "position": 440,
+          "row": 5,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 18,
+          "taps": [
+            "a7a7da7582c52dcd4ea2082f840beb78f41cba1a6ecf6a8f8d738e84a86d7f3f",
+            "1952d91dfbc9c5129a7d0982776e554619804ec85b1fd44eeff208f184350eaa",
+            "cfcb004114c02b32a8513b9586e8cdbad51213d83d51eba0d22288377b4684c2",
+            "1ec7f2bf9bb8f8c3613f9f4535171af54e8a3e15290286cb360655ad91dd29a6",
+            "19ff181cdd6142edfcbe0bcde94a1da5979e8ab84a4f46ac6775c3c54e3324e7",
+            "0781eacfa805df45dc8c164de2c40da3bf240414d0b002a45ec7ba352a84dff2"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "0781eacfa805df45dc8c164de2c40da3bf240414d0b002a45ec7ba352a84dff2"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "e948d25fbf8853a32a6a5ec164990460d57525c56aa7738ff18c689e30fe6779"
+          }
+        },
+        "441": {
+          "mode": "scores-medium",
+          "rank": 1,
+          "call": 2,
+          "position": 441,
+          "row": 6,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 13,
+          "taps": [
+            "b95ef09da90ebfa0c94f6049293581157958993e1d41e39b32ad5a6b75384cf9",
+            "1f44bd343d70d86323b27679f7de34f765106a657347eba0cc1aabef5d0ac618",
+            "e64ad5c719df58bc900eb39c9e05c7ce9565904d4f13708dc00841ae98410d38",
+            "dfe9e0faba6127a15f555bf2b9da45659aa4a33701bf9215b10680bae087bd61",
+            "633ca1ce8f40adc0efbd03fee8bad02b3161b52468a24e48c23a42c19a100313",
+            "6a715c7fb4fc5aa3f22755fe61ca89934a1944e72096c0b57608be309faa98eb"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "6a715c7fb4fc5aa3f22755fe61ca89934a1944e72096c0b57608be309faa98eb"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "be3262c69efa4fc8fcdec88b0e1f3c13a5c74647fe9391f4f1e6faf41c52f5e6"
+          }
+        },
+        "442": {
+          "mode": "scores-medium",
+          "rank": 1,
+          "call": 2,
+          "position": 442,
+          "row": 7,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 1510,
+          "taps": [
+            "d56f72332c3a17c6a9307891b88deeec6596e7359edf567a784ff0b24fd07695",
+            "5bf5e6cda5a70dc805de7d55750372ad52d70bb8da81df7c2f4b1df91fb6f4e0",
+            "a3d2b735a05342a65a5a99081d3a41212063b068b837b2d4b8d907fa809f631d",
+            "64735060630160cd860db7732eb6cf5f6024e9fa5c08bd897f8b9d1957703052",
+            "4f1a28122bd6ef02077d14a5f6aed516d10a02b6c6a2387ed4497a08c18053a9",
+            "b1a9cf12d18f98b7488189040139ef771ed35898410436dab9ed2e63216b6900"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "b1a9cf12d18f98b7488189040139ef771ed35898410436dab9ed2e63216b6900"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "ddf01d87a99d550ce6ea1eaab367072af1c325a81e66f80f1609cf2bc30c9d3e"
+          }
+        },
+        "443": {
+          "mode": "scores-medium",
+          "rank": 1,
+          "call": 3,
+          "position": 443,
+          "row": 4,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 18479,
+          "taps": [
+            "dc81b423efd5124c971e33487982a3762fea7be9057d48c1fb638f29526b612a",
+            "08c6d0103f1e71df715aeb0d86617f1367d8d0c6d4201c25559161b401b74b83",
+            "ba64915932564af776a5d22ffd15370439062c4475e38d130c2b484dfa7d0d83",
+            "ec2d9af558f54415b559cf0d562aa9c673ac5bd8b1f30f8d06d84df9be4cd131",
+            "58de98bfc91d4f9e77972b6e81eebb9d80cd6715b9e8a9ed0ddd0682f40e22fd",
+            "e0226de61a459eb6100d1e2dde40f16481a5eeedc28e10785297bd51a8b9cb9f"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "e0226de61a459eb6100d1e2dde40f16481a5eeedc28e10785297bd51a8b9cb9f"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "2af7ff5dae82202723ff1fea315bcf0f608711638f96d558049e17227ec9bbba"
+          }
+        },
+        "484": {
+          "mode": "scores-medium",
+          "rank": 1,
+          "call": 17,
+          "position": 484,
+          "row": 5,
+          "rows": 8,
+          "owners": [
+            111,
+            79
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 52992,
+          "taps": [
+            "5d4c994611319a5398e1bdea966ed6a9c115f032b2f00888207be1c678579508",
+            "43e0faff3aecc7be98a9cdfc635932c42fa0f80dbb7a1982797a87edd047c1cb",
+            "15e8c89b97f8931a5c11209efb69df18b80af005033d7fb3a3a5456e69a58424",
+            "b3adf1c6be4f4874ed70a1b71774a70747e7d99725d6f05fde57744cd7e66c6c",
+            "208b9a09ccc2b79e6425586472a6c0e2befc0536ecb3ceadb9a44c3e17472f8c",
+            "156e4076a07c30acd6458dbd784ecdf80c12267d9e803ee7a91b6bd9bb4620ae"
+          ],
+          "scores": [
+            21.375,
+            21.875
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "156e4076a07c30acd6458dbd784ecdf80c12267d9e803ee7a91b6bd9bb4620ae"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "69068cd4a70037415aa2ff2a32b2170b092a577f7bb5ab3f778c97e154522cbd"
+          }
+        }
+      },
+      "scores-medium2": {
+        "436": {
+          "mode": "scores-medium2",
+          "rank": 1,
+          "call": 1,
+          "position": 436,
+          "row": 1,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 26126,
+          "taps": [
+            "ff839c8549084af74e81573ce6e137a4d072234cd2d2941a7f253c7bbe19a506",
+            "263cb3e4fc0812be84e9635f4448baeb4a4f17491788245eb2cc8cdbf481da4f",
+            "9bb0d818a04e0761a4fd9f8fa15b67b5b7cfb2adfc63d8e64906b46c9c247760",
+            "6b620c610eba919c940401ea31eaa9eeafd769814723ada713f804f6a8ece311",
+            "51c9c5380e7eaddc573636d0a623d76d5a747c9e5fc5aac2c98c7fd4a776d571",
+            "e9b8df0d04a7f2b457ef766522d14b715f14ce23642aeea9e602370c82a30801"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "e9b8df0d04a7f2b457ef766522d14b715f14ce23642aeea9e602370c82a30801"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "7ae83b2d6ea1fa865fee7142b89f907f672cc7531ee74a94ff5ba4f9d18f2672"
+          }
+        },
+        "437": {
+          "mode": "scores-medium2",
+          "rank": 1,
+          "call": 1,
+          "position": 437,
+          "row": 2,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 10562,
+          "taps": [
+            "5b2f0d16ea95fdd9cb860a58c50d6ea96ff4cef7809acb0580b4de461b22054c",
+            "43b6d1817205e0ba0c959b77e35a10e758a9750387e8291e0a9680beee45cfaf",
+            "2a133325715593c8a484493220342d5370c939cd87746a14c1374c378fab1010",
+            "f2854c8417262bb410ea4db8f8430cf736a6f4716f96f339a33e82551f20904e",
+            "40cab662ed8ca357f77fe70bfe6e1fb4c0ec8f40375c2534f067205e11e30ad0",
+            "962c85a2d3d128b9967ad2f092ec15a420a8742158487039b3587ee706f92d9f"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "962c85a2d3d128b9967ad2f092ec15a420a8742158487039b3587ee706f92d9f"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "0776e47015ce4dcdd3ae936c12aba9515c27542a88c8415b0e1fb45bdd3039c1"
+          }
+        },
+        "438": {
+          "mode": "scores-medium2",
+          "rank": 1,
+          "call": 1,
+          "position": 438,
+          "row": 3,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 8,
+          "taps": [
+            "272a5b9a29bfb2953e968d4057c1d5e9f70e107d608caa6ac2cf72c49b444187",
+            "7f5a15755b523ec46d48c8c7c883010a1d502030c3238be44fb0aaec28932a84",
+            "a620de421e9fb0ae38599c29981ecba760d0b68d2e5526dbffa42d8699322618",
+            "1327d6efe19bda6eef461e8eaaf985da1e1bfc8b00255f3f2a8602cb8374c37c",
+            "9437f2356d66aabd1211bce2a504f0aad86f2f9754025b2262f3a305343e5da7",
+            "81efeb4db566ea5023cd9fc61bb83a94ba0a479e7988c76b8981289ef7c7e40e"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "81efeb4db566ea5023cd9fc61bb83a94ba0a479e7988c76b8981289ef7c7e40e"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "3575a39f9190ef1f3e244da062a4c84661c02f3f7b0d8e3dce6ce52269cfa839"
+          }
+        },
+        "439": {
+          "mode": "scores-medium2",
+          "rank": 1,
+          "call": 2,
+          "position": 439,
+          "row": 0,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 198,
+          "taps": [
+            "dfb94bd549d7eac39c19231f56111283b6e0dfa0ea144023432e7d4a369774da",
+            "e9c0e664134e72604306ba81dc52938f8d466ffe149422ab90cc55046dc84962",
+            "5702392e284f55dbdad17d89cd34a06302759f646de88ec23d2b79d7324075f8",
+            "8de0a51243826dafd89ebe6bd42e78e2da5c8436b129ae394e95d08ba748330d",
+            "8a992ea00bf64ff045d993f9471270d43655314660474fcd6b1ee3b2b60ba5ef",
+            "100bd8e0c6928d36e333e97c0b63e839f4d5a8b7e9478c67421f4da7aa2c1c5c"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "100bd8e0c6928d36e333e97c0b63e839f4d5a8b7e9478c67421f4da7aa2c1c5c"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "132d334dfe76333ee4b3972235d249496700e9d7b5ffa2780b0f273605ac137d"
+          }
+        },
+        "440": {
+          "mode": "scores-medium2",
+          "rank": 1,
+          "call": 2,
+          "position": 440,
+          "row": 1,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 18,
+          "taps": [
+            "a7a7da7582c52dcd4ea2082f840beb78f41cba1a6ecf6a8f8d738e84a86d7f3f",
+            "1952d91dfbc9c5129a7d0982776e554619804ec85b1fd44eeff208f184350eaa",
+            "cfcb004114c02b32a8513b9586e8cdbad51213d83d51eba0d22288377b4684c2",
+            "1ec7f2bf9bb8f8c3613f9f4535171af54e8a3e15290286cb360655ad91dd29a6",
+            "19ff181cdd6142edfcbe0bcde94a1da5979e8ab84a4f46ac6775c3c54e3324e7",
+            "0781eacfa805df45dc8c164de2c40da3bf240414d0b002a45ec7ba352a84dff2"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "0781eacfa805df45dc8c164de2c40da3bf240414d0b002a45ec7ba352a84dff2"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "e948d25fbf8853a32a6a5ec164990460d57525c56aa7738ff18c689e30fe6779"
+          }
+        },
+        "441": {
+          "mode": "scores-medium2",
+          "rank": 1,
+          "call": 2,
+          "position": 441,
+          "row": 2,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 13,
+          "taps": [
+            "b95ef09da90ebfa0c94f6049293581157958993e1d41e39b32ad5a6b75384cf9",
+            "1f44bd343d70d86323b27679f7de34f765106a657347eba0cc1aabef5d0ac618",
+            "e64ad5c719df58bc900eb39c9e05c7ce9565904d4f13708dc00841ae98410d38",
+            "dfe9e0faba6127a15f555bf2b9da45659aa4a33701bf9215b10680bae087bd61",
+            "633ca1ce8f40adc0efbd03fee8bad02b3161b52468a24e48c23a42c19a100313",
+            "6a715c7fb4fc5aa3f22755fe61ca89934a1944e72096c0b57608be309faa98eb"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "6a715c7fb4fc5aa3f22755fe61ca89934a1944e72096c0b57608be309faa98eb"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "be3262c69efa4fc8fcdec88b0e1f3c13a5c74647fe9391f4f1e6faf41c52f5e6"
+          }
+        },
+        "442": {
+          "mode": "scores-medium2",
+          "rank": 1,
+          "call": 2,
+          "position": 442,
+          "row": 3,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 1510,
+          "taps": [
+            "d56f72332c3a17c6a9307891b88deeec6596e7359edf567a784ff0b24fd07695",
+            "5bf5e6cda5a70dc805de7d55750372ad52d70bb8da81df7c2f4b1df91fb6f4e0",
+            "a3d2b735a05342a65a5a99081d3a41212063b068b837b2d4b8d907fa809f631d",
+            "64735060630160cd860db7732eb6cf5f6024e9fa5c08bd897f8b9d1957703052",
+            "4f1a28122bd6ef02077d14a5f6aed516d10a02b6c6a2387ed4497a08c18053a9",
+            "b1a9cf12d18f98b7488189040139ef771ed35898410436dab9ed2e63216b6900"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "b1a9cf12d18f98b7488189040139ef771ed35898410436dab9ed2e63216b6900"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "ddf01d87a99d550ce6ea1eaab367072af1c325a81e66f80f1609cf2bc30c9d3e"
+          }
+        },
+        "443": {
+          "mode": "scores-medium2",
+          "rank": 1,
+          "call": 3,
+          "position": 443,
+          "row": 0,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 18479,
+          "taps": [
+            "dc81b423efd5124c971e33487982a3762fea7be9057d48c1fb638f29526b612a",
+            "08c6d0103f1e71df715aeb0d86617f1367d8d0c6d4201c25559161b401b74b83",
+            "ba64915932564af776a5d22ffd15370439062c4475e38d130c2b484dfa7d0d83",
+            "ec2d9af558f54415b559cf0d562aa9c673ac5bd8b1f30f8d06d84df9be4cd131",
+            "58de98bfc91d4f9e77972b6e81eebb9d80cd6715b9e8a9ed0ddd0682f40e22fd",
+            "e0226de61a459eb6100d1e2dde40f16481a5eeedc28e10785297bd51a8b9cb9f"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "e0226de61a459eb6100d1e2dde40f16481a5eeedc28e10785297bd51a8b9cb9f"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "2af7ff5dae82202723ff1fea315bcf0f608711638f96d558049e17227ec9bbba"
+          }
+        },
+        "484": {
+          "mode": "scores-medium2",
+          "rank": 1,
+          "call": 17,
+          "position": 484,
+          "row": 1,
+          "rows": 8,
+          "owners": [
+            79,
+            111
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 52992,
+          "taps": [
+            "5d4c994611319a5398e1bdea966ed6a9c115f032b2f00888207be1c678579508",
+            "43e0faff3aecc7be98a9cdfc635932c42fa0f80dbb7a1982797a87edd047c1cb",
+            "15e8c89b97f8931a5c11209efb69df18b80af005033d7fb3a3a5456e69a58424",
+            "b3adf1c6be4f4874ed70a1b71774a70747e7d99725d6f05fde57744cd7e66c6c",
+            "208b9a09ccc2b79e6425586472a6c0e2befc0536ecb3ceadb9a44c3e17472f8c",
+            "156e4076a07c30acd6458dbd784ecdf80c12267d9e803ee7a91b6bd9bb4620ae"
+          ],
+          "scores": [
+            21.375,
+            21.875
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "156e4076a07c30acd6458dbd784ecdf80c12267d9e803ee7a91b6bd9bb4620ae"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "69068cd4a70037415aa2ff2a32b2170b092a577f7bb5ab3f778c97e154522cbd"
+          }
+        }
+      },
+      "scores-solo2": {
+        "436": {
+          "mode": "scores-solo2",
+          "rank": 1,
+          "call": 1,
+          "position": 436,
+          "row": 1,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 26126,
+          "taps": [
+            "ff839c8549084af74e81573ce6e137a4d072234cd2d2941a7f253c7bbe19a506",
+            "263cb3e4fc0812be84e9635f4448baeb4a4f17491788245eb2cc8cdbf481da4f",
+            "9bb0d818a04e0761a4fd9f8fa15b67b5b7cfb2adfc63d8e64906b46c9c247760",
+            "6b620c610eba919c940401ea31eaa9eeafd769814723ada713f804f6a8ece311",
+            "51c9c5380e7eaddc573636d0a623d76d5a747c9e5fc5aac2c98c7fd4a776d571",
+            "e9b8df0d04a7f2b457ef766522d14b715f14ce23642aeea9e602370c82a30801"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "e9b8df0d04a7f2b457ef766522d14b715f14ce23642aeea9e602370c82a30801"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "1922eebe4f59e21ce00e413fa829c221a32ead28e36c8e8bd1b014ffb0b079b1"
+          }
+        },
+        "437": {
+          "mode": "scores-solo2",
+          "rank": 1,
+          "call": 1,
+          "position": 437,
+          "row": 2,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 10562,
+          "taps": [
+            "5b2f0d16ea95fdd9cb860a58c50d6ea96ff4cef7809acb0580b4de461b22054c",
+            "43b6d1817205e0ba0c959b77e35a10e758a9750387e8291e0a9680beee45cfaf",
+            "2a133325715593c8a484493220342d5370c939cd87746a14c1374c378fab1010",
+            "f2854c8417262bb410ea4db8f8430cf736a6f4716f96f339a33e82551f20904e",
+            "40cab662ed8ca357f77fe70bfe6e1fb4c0ec8f40375c2534f067205e11e30ad0",
+            "962c85a2d3d128b9967ad2f092ec15a420a8742158487039b3587ee706f92d9f"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "962c85a2d3d128b9967ad2f092ec15a420a8742158487039b3587ee706f92d9f"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "192b0b4722a110c89dbd7be4fce652a6d7579342da6f6d1ec51a444c298d2642"
+          }
+        },
+        "438": {
+          "mode": "scores-solo2",
+          "rank": 1,
+          "call": 1,
+          "position": 438,
+          "row": 3,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 8,
+          "taps": [
+            "272a5b9a29bfb2953e968d4057c1d5e9f70e107d608caa6ac2cf72c49b444187",
+            "7f5a15755b523ec46d48c8c7c883010a1d502030c3238be44fb0aaec28932a84",
+            "a620de421e9fb0ae38599c29981ecba760d0b68d2e5526dbffa42d8699322618",
+            "1327d6efe19bda6eef461e8eaaf985da1e1bfc8b00255f3f2a8602cb8374c37c",
+            "9437f2356d66aabd1211bce2a504f0aad86f2f9754025b2262f3a305343e5da7",
+            "81efeb4db566ea5023cd9fc61bb83a94ba0a479e7988c76b8981289ef7c7e40e"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "81efeb4db566ea5023cd9fc61bb83a94ba0a479e7988c76b8981289ef7c7e40e"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "42272a6cdbbc727eb3ab3e45f0048110b78e946126c41741e53caabae07b587a"
+          }
+        },
+        "439": {
+          "mode": "scores-solo2",
+          "rank": 1,
+          "call": 2,
+          "position": 439,
+          "row": 0,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 198,
+          "taps": [
+            "dfb94bd549d7eac39c19231f56111283b6e0dfa0ea144023432e7d4a369774da",
+            "e9c0e664134e72604306ba81dc52938f8d466ffe149422ab90cc55046dc84962",
+            "5702392e284f55dbdad17d89cd34a06302759f646de88ec23d2b79d7324075f8",
+            "8de0a51243826dafd89ebe6bd42e78e2da5c8436b129ae394e95d08ba748330d",
+            "8a992ea00bf64ff045d993f9471270d43655314660474fcd6b1ee3b2b60ba5ef",
+            "100bd8e0c6928d36e333e97c0b63e839f4d5a8b7e9478c67421f4da7aa2c1c5c"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "100bd8e0c6928d36e333e97c0b63e839f4d5a8b7e9478c67421f4da7aa2c1c5c"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "3815f9a7235aa3e149f1c50fff76fafc37bde4a93ca7bdca946d97d1a38f0019"
+          }
+        },
+        "440": {
+          "mode": "scores-solo2",
+          "rank": 1,
+          "call": 2,
+          "position": 440,
+          "row": 1,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 18,
+          "taps": [
+            "a7a7da7582c52dcd4ea2082f840beb78f41cba1a6ecf6a8f8d738e84a86d7f3f",
+            "1952d91dfbc9c5129a7d0982776e554619804ec85b1fd44eeff208f184350eaa",
+            "cfcb004114c02b32a8513b9586e8cdbad51213d83d51eba0d22288377b4684c2",
+            "1ec7f2bf9bb8f8c3613f9f4535171af54e8a3e15290286cb360655ad91dd29a6",
+            "19ff181cdd6142edfcbe0bcde94a1da5979e8ab84a4f46ac6775c3c54e3324e7",
+            "0781eacfa805df45dc8c164de2c40da3bf240414d0b002a45ec7ba352a84dff2"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "0781eacfa805df45dc8c164de2c40da3bf240414d0b002a45ec7ba352a84dff2"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "c3e05f4b292bf7e1b788ba0518f4ccb15f49672b37290271f38e149cf18d5ab1"
+          }
+        },
+        "441": {
+          "mode": "scores-solo2",
+          "rank": 1,
+          "call": 2,
+          "position": 441,
+          "row": 2,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 13,
+          "taps": [
+            "b95ef09da90ebfa0c94f6049293581157958993e1d41e39b32ad5a6b75384cf9",
+            "1f44bd343d70d86323b27679f7de34f765106a657347eba0cc1aabef5d0ac618",
+            "e64ad5c719df58bc900eb39c9e05c7ce9565904d4f13708dc00841ae98410d38",
+            "dfe9e0faba6127a15f555bf2b9da45659aa4a33701bf9215b10680bae087bd61",
+            "633ca1ce8f40adc0efbd03fee8bad02b3161b52468a24e48c23a42c19a100313",
+            "6a715c7fb4fc5aa3f22755fe61ca89934a1944e72096c0b57608be309faa98eb"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "6a715c7fb4fc5aa3f22755fe61ca89934a1944e72096c0b57608be309faa98eb"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "ca11f115889e74a5c7d5e1c7059912abb6d66cf43fdaff68c7dd5048f5c7664c"
+          }
+        },
+        "442": {
+          "mode": "scores-solo2",
+          "rank": 1,
+          "call": 2,
+          "position": 442,
+          "row": 3,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 1510,
+          "taps": [
+            "f4acba2e44c0e62fbda9885a0e3038e412e4037c5856b57a24f3eef0fbd29baa",
+            "f07c1e291a49cc0c5018125a27110fd66cb31e2e3ba4d4b4c6fb4dcd057b10cd",
+            "f373ea92646a226142cb6005462e5dc06a5d819ae6611e5ad4c885d397d147af",
+            "9e41e6cd7f5cebb0688eb074069e6879e45d6152ac892bfb00ef34a906bbb1d2",
+            "7052e91ff2d98a8b99d42f4f28b715db29f586667e82108856d3cd6affdd733c",
+            "0109c01968a0190164a3ce9b12539390ba4be10053660c37b2be2f2a4aab49d8"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "0109c01968a0190164a3ce9b12539390ba4be10053660c37b2be2f2a4aab49d8"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "33a5e9f9373dabdf84d177d545bb1cd4b59e58a6c3a0e36bfc2ef10bfed65b7a"
+          }
+        },
+        "443": {
+          "mode": "scores-solo2",
+          "rank": 1,
+          "call": 3,
+          "position": 443,
+          "row": 0,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 18479,
+          "taps": [
+            "ec2803afbc5cc69c08eb5ab24134012e83b93db221b4ef4c9abfbb0787df9c63",
+            "d9838c7e424db2d2e413902f0fd1739f415c3f3c1c95c92e699a8e72e1505d7d",
+            "3edc838d699dd1ea1fcb3b26dc019dce9f9a5e411a94f7ecec62c7d48dd3c69a",
+            "72efcee9964c118a295779db9a873679aeab4bc2640f07bacc537bf830cb4b9a",
+            "184fde07bff56dab42a3ceb9307bfb2ad9e955d987550ef7fa4e6c3f2a655885",
+            "2f97068863013c914f81a6fcc572d65ce7ea45a02c909e515c5f1da5d444ead9"
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "2f97068863013c914f81a6fcc572d65ce7ea45a02c909e515c5f1da5d444ead9"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "03eaa554e8a12e6e8ce207916560861257ba5f57b1e5c06c41a4afbb926ce24b"
+          }
+        },
+        "484": {
+          "mode": "scores-solo2",
+          "rank": 1,
+          "call": 17,
+          "position": 484,
+          "row": 0,
+          "rows": 4,
+          "owners": [
+            79
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 52992,
+          "taps": [
+            "369026a6e6af367b92814283bba20e575c961bc23e64de636e445595483d0711",
+            "852c26b4117ce151b3362df6f3b8811ac455c12fbb726adbfc86686a3d3556f8",
+            "46303a2bea884eac0b48dcc66f4443cadf9917bf727302bc22b3fb61635b3b12",
+            "e3588c75840a06ddc5f0ba427f2418f9ab00fd1cf1f83dc7da48106bcc044ce5",
+            "6b26d19872466abddbc102311bb8b2a35ca3e49f9834cc1fe4598efcbf9322c5",
+            "845d6a9879abdee24ac93ce334d0a5c82ccf45252aaad7307f2410ab5e0ec2c3"
+          ],
+          "scores": [
+            22.125,
+            21.875
+          ],
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "845d6a9879abdee24ac93ce334d0a5c82ccf45252aaad7307f2410ab5e0ec2c3"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "9c05b2c698fdb30610ab8092a63cea4f5a7eee999396f032992a2ba94ca11d96"
+          }
+        }
+      }
+    }
+  }
+}

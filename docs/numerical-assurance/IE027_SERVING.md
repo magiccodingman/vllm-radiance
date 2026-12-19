@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R135
+## Current decision at R136
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -4318,3 +4318,35 @@ infer verifier row placement from the wire. Focus on native target
 execution around the sustained difference, including the preceding
 matched history. The original endpoint passed restoration smoke, stream
 DONE and HTTP 200. Lease released.
+
+### R136 · Native verification rows
+
+[Rank-local hashes and raw pair scores](../../benchmarks/results/20261218-ie027/draw/head-r136.json).
+Repeat R135 at 315d9e79e05fb25b7c0f25ae7a6ec2dbb470e670 with
+[adapt.py](../../benchmarks/results/20261218-ie027/draw/codegen/adapt.py)
+in a fresh copy of the draft inputs. Copy the repository A02 peer_head.py,
+not the older scratch version without auxiliary support (rejected before
+launch). Extract installed GPU model_runner.py as runner.orig. The only
+source drift is the R24 mixed4 context at model execution. Run adapt.py
+and python3 peer_head.py runner.orig. Mount the generated runner and
+peer_head.py read-only into the GPU worker package, and a private writable
+trace directory at /ie027-trace. Pipe rank0.jsonl and rank1.jsonl into
+[assess_head.py](../../benchmarks/results/20261218-ie027/draw/codegen/assess_head.py)
+from ie027-head-FmZFSliL. The observer stays out of serving images.
+
+All twelve channel receipts and eight focal token sequences matched
+R135. The four score traces matched through index 406. Prompt lengths
+79 and 111 identify the owners within this fixed panel. At position
+441 the five auxiliary hashes (configured layers 20/24/28/32/36)
+and final hidden hash match, while full vocabulary hashes differ.
+At position 442 (output 364), all six hashes differ on both ranks.
+Solo used row 3 of 4, paired used rows 7 and 3 of 8 across repeats.
+All four consumed IDs of that verification group matched the accepted
+history. The hidden-state change precedes vocabulary projection.
+This does not locate the earliest differing operation.
+
+At position 484 only the row consuming committed token 52992 is relevant.
+Other speculative visits to this position do not share its history.
+Raw scores for IDs 11 and 1892 were 22.125 and 21.875 solo, 21.375 and
+21.875 paired on both ranks. This reproduces the wire margins exactly.
+Endpoint restored, smoke, HTTP 200, stream and lease checks passed.
