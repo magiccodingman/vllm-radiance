@@ -158,3 +158,34 @@ exercised the client with the local tokenizer. No GPU was exposed. The next
 action after assignment is a TP1 native IQ5R startup and short generation
 before timing. The model server, actual KV allocation, speculative acceptance
 and hardware kernel selection have not been tested.
+
+## TP1 routed method preview
+
+The explicit IQ5RLayerConfig targets just one vLLM 0.35 RoutedExperts
+instance. No registry or production defaults change. Load from the pinned
+StillDeadcode source above, using its independently built libr4d and the
+host oracle. Build the additional thin ABI adapter on the host.
+
+```sh
+c++ -std=c++20 -O2 -fPIC -shared -I"$root/abi" routed.cpp -o "$W/routed.so"
+```
+
+In radiance-helper:pr52-9648aa9d mount the reference build at /build,
+the authenticated IQ5R folder at /models, this directory at /preview,
+and the adapter and host oracle at /routed.so and /oracle.so. All mounts
+are read-only. Restrict the container to the assigned render node and
+/dev/kfd, pin ROCR_VISIBLE_DEVICES to that device UUID, set HOME=/tmp,
+disable networking and use python /preview/check_routed.py.
+
+The method uses the v2.11 ABI in abi/rad_abi.h with
+libr4d/r4d_quant_act_fp8.hip and libr4d/r4d_moe_iqr.hip. Keep packed
+storage and graph owners alive together on the loading device. The
+current method requires external routing and separate shared experts.
+It handles at most 8192 top-eight tokens. This test exercises real
+RoutedExperts.forward_modular, without the full model or serving router.
+Layer 22 has four BF16 exceptions. The initial implementation computes
+all four every time, even without hits. The timing-only control omits
+that work strictly when the fixture excludes those IDs. Never use the
+control as a serving shortcut. The 3% relative L2 check is a gross
+layout smoke against FP32 without activation quantization, not a quality
+or model acceptance threshold.

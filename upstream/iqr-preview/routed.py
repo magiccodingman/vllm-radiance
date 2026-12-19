@@ -1,0 +1,129 @@
+"""Experimental TP1 IQ5R packed expert pair. Caller provides top-k IDs and weights."""
+
+import ctypes as ct
+
+import torch
+
+from iq5r_experts import pack_native
+
+
+class Routed:
+    def __init__(self, plugin, adapter, host, f, weights, layer, ids):
+        self.plugin = ct.CDLL(plugin)
+        self.lib = ct.CDLL(adapter)
+        self.fn = self.lib.routed
+        p = ct.c_void_p
+        self.fn.argtypes = (
+            [p] * 5 + [ct.c_int] * 4 + [ct.c_uint32] * 2 + [p, ct.c_int64]
+        )
+        self.fn.restype = ct.c_int64
+        self.ops = (
+            self.plugin.r4d_rad_had_quant_act_i8g,
+            self.plugin.r4d_rad_moe_gemm_iqr,
+            self.plugin.r4d_rad_moe_gemm_iqr_scratch,
+        )
+        self.count = len(ids)
+        if not 2 <= self.count <= 256 or self.count % 2 or len(set(ids)) != self.count:
+            raise ValueError("expected unique, even-sized expert set")
+        self.device = torch.device("cuda", torch.cuda.current_device())
+        self.storage = []
+        self.protected = {}
+        self.tables = {}
+        for k, kind in [(2048, "gate_up"), (512, "down")]:
+            tensors = [pack_native(host, f, weights, layer, i, kind, 1, 0) for i in ids]
+            # Keep a valid dummy slot so parity tables stay indexed by expert
+            # ID during graph replay. Replace its result before weighting.
+            protected = {i for i, t in enumerate(tensors) if "bf16" in t}
+            if k == 512 and protected != set(self.protected):
+                raise ValueError("mixed gate/down encodings")
+            if len(protected) == self.count:
+                raise ValueError("no IQ5R experts in selection")
+            dummy = next(t for t in tensors if "bf16" not in t)
+            for i in sorted(protected):
+                self.protected.setdefault(i, []).append(
+                    tensors[i]["bf16"].to(self.device)
+                )
+                tensors[i] = dummy
+            types = []
+            banks = []
+            for name in ("weight", "scale"):
+                dtype, first = tensors[0][name]
+                if any(
+                    t[name][0] != dtype or t[name][1].shape != first.shape
+                    for t in tensors
+                ):
+                    raise ValueError("incompatible packed layouts")
+                types.append(dtype)
+                bank = torch.stack([t[name][1] for t in tensors]).to(self.device)
+                self.storage.append(bank)
+                banks.append([row.data_ptr() for row in bank])
+            tables = [
+                torch.tensor(b[q::2], device=self.device, dtype=torch.int64)
+                for q in range(2)
+                for b in banks
+            ]
+            self.tables[k] = (types, tables)
+
+    def _project(self, x, order, offsets, top):
+        m, k = x.shape
+        types, tables = self.tables[k]
+        y = x.new_empty((order.numel(), 1024 if k == 2048 else 2048))
+        q = torch.empty_like(x, dtype=torch.int8)
+        scales = x.new_empty((m, k // 128), dtype=torch.float32)
+        tensors = [q, scales, *tables[:2], order, offsets, *tables[2:], y, x]
+        ptrs = (ct.c_void_p * 10)(*(t.data_ptr() for t in tensors))
+        args = (
+            *self.ops,
+            torch.cuda.current_stream().cuda_stream,
+            ptrs,
+            m,
+            k,
+            self.count,
+            top,
+            *types,
+        )
+        need = self.fn(*args, None, -1)
+        if not 0 <= need <= 64 * 1024**2:
+            raise ValueError(("scratch", need))
+        work = x.new_empty(need, dtype=torch.uint8)
+        rc = self.fn(*args, work.data_ptr(), need)
+        if rc:
+            raise RuntimeError(("IQ5R kernel", k, rc))
+        return y
+
+    def __call__(self, x, ids, probs):
+        if (
+            x.ndim != 2
+            or x.shape[1] != 2048
+            or x.dtype != torch.bfloat16
+            or not x.is_contiguous()
+        ):
+            raise ValueError("expected contiguous BF16 [M,2048]")
+        if (
+            ids.ndim != 2
+            or probs.shape != ids.shape
+            or ids.size(0) != x.size(0)
+            or not 1 <= ids.size(1) <= 8
+            or not 0 < ids.numel() <= 65536
+            or ids.dtype not in (torch.int32, torch.int64)
+        ):
+            raise ValueError("invalid TP1 routes")
+        if (
+            any(a.device != self.device for a in (x, ids, probs))
+            or torch.cuda.current_device() != self.device.index
+        ):
+            raise ValueError("route device mismatch")
+        flat = ids.flatten().long()
+        counts = flat.new_zeros(self.count).scatter_add_(0, flat, torch.ones_like(flat))
+        offsets = torch.nn.functional.pad(counts.cumsum(0, dtype=torch.int32), (1, 0))
+        order = flat.argsort(stable=True).int()
+        gate, up = self._project(x, order, offsets, ids.size(1)).chunk(2, -1)
+        hidden = torch.nn.functional.silu(gate) * up
+        down = self._project(hidden, order, offsets, 1)
+        result = torch.empty_like(down).index_copy_(0, order.long(), down)
+        result = result.view(*ids.shape, -1)
+        for i, (w13, w2) in self.protected.items():
+            g, u = torch.nn.functional.linear(x, w13).chunk(2, -1)
+            y = torch.nn.functional.linear(torch.nn.functional.silu(g) * u, w2)
+            result = torch.where((ids == i).unsqueeze(-1), y.unsqueeze(1), result)
+        return (result.float() * probs.float().unsqueeze(-1)).sum(1).to(x.dtype)
