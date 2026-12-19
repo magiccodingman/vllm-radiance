@@ -88,3 +88,87 @@ class IQ5RLayerConfig(QuantizationConfig):
         if not isinstance(layer, RoutedExperts) or prefix != self.prefix:
             raise ValueError("unbound IQ5R layer")
         return IQ5RMethod(layer.moe_config, self.packed)
+
+
+class IQ5RBlock(torch.nn.Module):
+    """Standalone TP1 assembly of the Qwen4 routed and shared MLP branches."""
+
+    def __init__(self, experts, weights, f, layer):
+        super().__init__()
+        from dense import Dense
+        from vllm.model_executor.layers.fused_moe.router.fused_topk_router import (
+            FusedTopKRouter,
+        )
+
+        self.experts = experts
+        packed = experts.iqr_packed
+        self.router = FusedTopKRouter(8, 256, renormalize=True)
+
+        def load(name):
+            return weights[f"blk.{layer}.{name}.weight"]
+
+        for name, rows in (("ffn_gate_inp", 256), ("ffn_gate_shexp", 1)):
+            w = load(name)
+            if w.encoding != 0 or w.shape != (rows, 2048):
+                raise ValueError("invalid BF16 gate")
+            t = torch.frombuffer(bytearray(w.read(f, 0)), dtype=torch.bfloat16).view(
+                w.shape
+            )
+            self.register_buffer(name, t.to(packed.device), persistent=False)
+        self.gate_up = Dense(packed.plugin, packed.lib, f, load("ffn_gate_up_shexp"))
+        self.down = Dense(packed.plugin, packed.lib, f, load("ffn_down_shexp"))
+
+    def forward(self, x):
+        logits = torch.nn.functional.linear(x, self.ffn_gate_inp)
+        probs, ids = self.router.select_experts(hidden_states=x, router_logits=logits)
+        routed = self.experts.forward_modular(x, probs, ids)
+        gate, up = self.gate_up(x).chunk(2, -1)
+        shared = self.down(torch.nn.functional.silu(gate) * up)
+        return (
+            routed
+            + shared * torch.nn.functional.linear(x, self.ffn_gate_shexp).sigmoid()
+        )
+
+
+def make_experts(packed, layer):
+    from vllm.model_executor.layers.fused_moe.config import (
+        FusedMoEConfig,
+        FusedMoEParallelConfig,
+        RoutingMethodType,
+    )
+    from vllm.model_executor.layers.fused_moe.expert_map_manager import ExpertMapManager
+
+    parallel = FusedMoEParallelConfig(
+        tp_size=1,
+        pcp_size=1,
+        dp_size=1,
+        ep_size=1,
+        tp_rank=0,
+        pcp_rank=0,
+        dp_rank=0,
+        ep_rank=0,
+        sp_size=1,
+        use_ep=False,
+        all2all_backend="naive",
+        enable_eplb=False,
+    )
+    config = FusedMoEConfig(
+        num_experts=256,
+        experts_per_token=8,
+        hidden_dim=2048,
+        intermediate_size=512,
+        num_local_experts=256,
+        num_logical_experts=256,
+        activation=MoEActivation.SILU,
+        device=packed.device,
+        routing_method=RoutingMethodType.Renormalize,
+        moe_parallel_config=parallel,
+        in_dtype=torch.bfloat16,
+    )
+    manager = ExpertMapManager(2048, 8, 256, 0, None, parallel, "linear", False)
+    prefix = f"language_model.model.layers.{layer}.mlp.experts.routed_experts"
+    experts = RoutedExperts(
+        prefix, torch.bfloat16, config, IQ5RLayerConfig(prefix, packed), manager
+    )
+
+    return experts

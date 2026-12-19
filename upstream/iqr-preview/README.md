@@ -198,3 +198,35 @@ retains the dense BF16 comparator. The two use different accumulation
 paths. Compare the recorded error as well as the timing before adoption.
 
 [Paired receipts](../../benchmarks/results/20261219-helper-tp1/routed-paired.txt)
+
+## Trunk, output head and shared expert
+
+Build the combined adapter instead of the routed-only object to run
+check_dense.py and check_block.py under the same mounts and GPU lease.
+
+```sh
+c++ -std=c++20 -O2 -fPIC -shared -I"$root/abi" dense.cpp routed.cpp -o "$W/combined.so"
+# Bind combined.so at /routed.so in the check container.
+```
+
+Dense reads encoding 6 (FWHT128) and 5 (unrotated head) from the pinned
+index. Both have INT8 codes with one BF16 scale per row per 128 columns.
+The native layout hook checks that descriptor and produces fragment-order
+weights. Use the corresponding activation quantizer followed by the
+libr4d M16 path through M=64 or the tiled path above that. Limit the head
+to selected positions, since the output buffer is proportional to M × N.
+
+[Hardware spot checks](../../benchmarks/results/20261219-helper-tp1/dense.txt)
+cover nine matrices at M=1,8,65,128. Compare columns 0,15,16,N/2,N-1
+against CPU groupwise dots using unnormalised FWHT for encoding 6 only.
+The maximum relative L2 across these slices was 0.283%. This checks
+matrix arithmetic, not projection splitting, head order or model output.
+
+The [MLP screen](../../benchmarks/results/20261219-helper-tp1/mlp.txt)
+runs the layer 22 checkpoint gate, vLLM FusedTopKRouter and RoutedExperts,
+then the rotated shared expert and BF16 sigmoid gate. Two changed BF16
+activation batches per shape matched eager exactly on graph replay.
+Times are means of 20 replays in microseconds (excluding HC and attention).
+This explicit assembly does not register a full Qwen4 model. Verify
+the deployed GateLinear dtype, router padding, GDN and QSA packing,
+PLE table routing and draft feature taps before a serving claim.

@@ -7,14 +7,7 @@ import torch
 from iq5r_experts import expert
 from radiance_iqr import index
 from routed import Routed
-from vllm.model_executor.layers.fused_moe.config import (
-    FusedMoEConfig,
-    FusedMoEParallelConfig,
-    MoEActivation,
-    RoutingMethodType,
-)
-from vllm.model_executor.layers.fused_moe.expert_map_manager import ExpertMapManager
-from vllm_iqr import IQ5RLayerConfig, RoutedExperts
+from vllm_iqr import make_experts
 
 torch.set_num_threads(2)
 torch.manual_seed(35)
@@ -36,38 +29,7 @@ with open(glob.glob("/models/*.rad")[0], "rb") as f:
     pool = [0, 1, 2, 3, 4, 5, 6, 7, 91, 107, 140, 183]
     refs = {i: expert(weights, f, layer, i, 1, 0) for i in pool}
     assert set(packed.protected) == set(pool[-4:])
-    parallel = FusedMoEParallelConfig(
-        tp_size=1,
-        pcp_size=1,
-        dp_size=1,
-        ep_size=1,
-        tp_rank=0,
-        pcp_rank=0,
-        dp_rank=0,
-        ep_rank=0,
-        sp_size=1,
-        use_ep=False,
-        all2all_backend="naive",
-        enable_eplb=False,
-    )
-    config = FusedMoEConfig(
-        num_experts=256,
-        experts_per_token=8,
-        hidden_dim=2048,
-        intermediate_size=512,
-        num_local_experts=256,
-        num_logical_experts=256,
-        activation=MoEActivation.SILU,
-        device=packed.device,
-        routing_method=RoutingMethodType.Renormalize,
-        moe_parallel_config=parallel,
-        in_dtype=torch.bfloat16,
-    )
-    manager = ExpertMapManager(2048, 8, 256, 0, None, parallel, "linear", False)
-    prefix = f"language_model.model.layers.{layer}.mlp.experts.routed_experts"
-    experts = RoutedExperts(
-        prefix, torch.bfloat16, config, IQ5RLayerConfig(prefix, packed), manager
-    )
+    experts = make_experts(packed, layer)
 
     def op(x, ids, probs):
         return experts.forward_modular(x, probs, ids)
