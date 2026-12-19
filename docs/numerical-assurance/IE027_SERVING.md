@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R76
+## Current decision at R77
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -2694,3 +2694,19 @@ Across modes the output IDs, text and finish matched in all four retrieval
 cases. Both raw answers contained the code and ran to length. Only 32512
 passed first-line matching. Chat returned exact answers and stopped.
 Speculation did not introduce this failure. Keep raw 8192 failed.
+
+### R77 reject larger prefill budget
+
+[Matched draft receipt](../../benchmarks/results/20261218-ie027/draw/prefill8704.json)
+from ie027-prefill-8vCTlvI6. Repeat the R76 draft retrieval pair with
+QWEN4_PREFILL_BUDGET=8704 and matching upper histogram bucket, after
+startup smoke. This allows 8192 to fit within one budget. Actual scheduler
+partition was not traced. Keep 2176-token blocks for width three.
+
+Both raw output sequences changed despite identical inputs. Both contained
+the code. First-line passes fell from 1/2 to 0/2. The shorter response
+now stopped, the longer reached length. Both chat responses still matched
+R76 token for token and stopped correctly. Retain 6144. This comparison
+does not isolate a kernel or justify changing raw completion semantics.
+Restoration returned 0, original d08e2271326f healthy with streaming,
+candidate stopped and lock free.
