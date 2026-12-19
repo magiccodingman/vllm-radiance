@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R134
+## Current decision at R135
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -4287,3 +4287,34 @@ preserving these unobserved controls. Do not change the grader or caps.
 
 No preemptions, two active at peak. Control endpoint restored and
 verified by smoke, stream DONE and HTTP 200. Lease released.
+
+### R135 · Greedy score crossover before parsing
+
+[Score receipts](../../benchmarks/results/20261218-ie027/draw/codegen-margin-r135.json).
+At 0cf09a053638aae3c94332477be78e6525a5be8e apply
+[margin.patch](../../benchmarks/results/20261218-ie027/draw/codegen/margin.patch)
+with patch -p1 in the R134 scratch client copy. Run only the draft arm
+and use [margin.py](../../benchmarks/results/20261218-ie027/draw/codegen/margin.py)
+in the session directory. Preserve the private R134 ID sequences for
+comparison. Session ie027-margin-oDpnz4EN.
+
+All eight focal ID sequences matched their R134 solo or paired controls,
+including four with top-five scores enabled, bracketed by four without.
+Both scored repetitions in each mode agreed through index 406. Same
+406 preceding IDs. Reported scores differ at indices 107, 276 and
+364–406. At 107 the top-five IDs agree with changes below 0.000001 in
+log probability. At 276 the top-two gap changes from 0.375 to 0.250.
+At 364 both modes still choose the same token. At 406 the top two swap.
+
+| Mode | ID 11 log probability | ID 1892 log probability | Selected |
+|---|---:|---:|---:|
+| Solo | -1.36731 | -1.61731 | 11 |
+| With request 162 | -1.85512 | -1.35512 | 1892 |
+
+Both greedy choices agree with the reported winner. No evidence of
+a tie or incorrect selection from those scores. The stream chunk ends
+differ even between paired repeats with identical scores, so do not
+infer verifier row placement from the wire. Focus on native target
+execution around the sustained difference, including the preceding
+matched history. The original endpoint passed restoration smoke, stream
+DONE and HTTP 200. Lease released.

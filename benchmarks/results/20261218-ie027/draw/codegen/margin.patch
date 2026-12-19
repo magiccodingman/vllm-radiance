@@ -1,0 +1,39 @@
+--- a/replay.py
++++ b/replay.py
+@@ -41,9 +41,8 @@
+     for name, indices, width in [
+-        ('solo',[163],1),
+-        ('queued',range(160,166),4),
+-        ('chat',[161,163],2),
+-        ('medium',[162,163],2),
+-        ('queued-repeat',range(160,166),4),
+-        ('solo-repeat',[163],1)
++        ('solo',[163],1),('medium',[162,163],2),
++        ('scores-solo',[163],1),('scores-medium',[162,163],2),
++        ('scores-medium2',[162,163],2),('scores-solo2',[163],1),
++        ('medium-repeat',[162,163],2),('solo-repeat',[163],1),
+     ]:
++        client.measure = name.startswith("scores")
+         sem=asyncio.Semaphore(width)
+--- a/wire_client.py
++++ b/wire_client.py
+@@ -118,5 +118,7 @@
+                              seed=seed, extra_body=extra_body)
+-    ids = []
++    ids, scores, chunks = [], [], []
+     if prompt_id == 'code-gen-medium':
+         payload['return_token_ids'] = True
++        if measure:
++            payload.update(logprobs=True, top_logprobs=5, return_tokens_as_token_ids=True)
+     res = RunResult(ok=False, category=category, prompt_id=prompt_id)
+@@ -155,2 +157,5 @@
+             ids.extend(ch.get('token_ids') or [])
++            if ch.get('token_ids'):
++                chunks.append(len(ids))
++            scores.extend((ch.get('logprobs') or {}).get('content') or [])
+             if ch.get("finish_reason"):
+@@ -172,3 +177,3 @@
+         with (Path(sys.argv[1]).parent/'focus.jsonl').open('a') as f:
+-            print(json.dumps(ids), file=f)
++            print(json.dumps(dict(ids=ids,chunks=chunks,scores=scores)), file=f)
+     return _finalize(res, chunk_times, t0, time.perf_counter(), usage)
