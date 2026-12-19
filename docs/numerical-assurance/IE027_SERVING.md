@@ -2632,3 +2632,26 @@ hashes. Both 33-row action files matched the
 byte for byte including ordered function payload hashes. All repeated
 seeds agreed. This checks the sampled action fixture, not arbitrary
 sampled responses. Original endpoint restored with smoke, lease free.
+
+### R74 reject partial QKVZ redirects
+
+[Comparison](../../benchmarks/results/20261218-ie027/draw/four-qkvz-split.json)
+from ie027-qkvzsplit-Awmji1Px. Use R73 direct-only configuration,
+2176 blocks. Verify R40 model.py digest
+2264a838a1de886f85e9887398d032814a3ee140dc3d9c9faae00dc3f47a8a02.
+Replace only the condition selecting layers (0, 1) with equality to
+0 then 1 on separate launches. Mount at the R40 path read-only and
+verify the loaded source file digest. After smoke run the unchanged
+December comparison then the unseeded 30-attempt tool gate.
+
+| Invariant layer | December exact | Tool gate | Failed attempt |
+|---|---:|---:|---|
+| 0 only | 6/12 | 29/30 | 8, click |
+| 1 only | 3/12 | 29/30 | 6, keypress |
+
+Layer 1 alone added original C# to the mismatches. Neither recovered
+short C# or compact JSON. Reject both. R41 disabled both and recovered
+12/12 but lost two tool calls. Keep both redirects for review with the
+historical gate still failed. No evidence warrants declaring the archived
+answers defective. No package change. Both diagnostic containers stopped,
+original endpoint restored, smoke passed and lease released.
