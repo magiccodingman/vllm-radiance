@@ -2928,3 +2928,34 @@ scheduler peer parity. No stock speedup or memory reduction established.
 For reproduction remove only the draft quantization key from the
 32K experimental profile and follow the [ordered panel](../numerical-assurance/IE027_SERVING.md#peer-and-draft-isolation).
 Keep FP8 as the research candidate. Neither route is release qualified.
+
+## R-P76 · Smaller prefill budget did not reduce paired stalls
+
+[6144 control](../../benchmarks/results/20261218-ie027/boundary.json)
+at a3ad7f4500039ddd4c42696792e1809cef8ccbad and
+[4608 experiment](../../benchmarks/results/20261218-ie027/budget.json)
+at 1ef9fcdefde6adbe173305abd4d9773ab9a7c078 used experimental
+16c00b7ded72, dual R9700, Quark MXFP4, FP8 KV and FP8 DFlash2 width
+three. Follow the [budget protocol](../numerical-assurance/IE027_SERVING.md#prefill-budget-comparison-and-gdn-evidence-correction)
+at 32512+256, one solo and three pairs per launch. Warm C2 aggregate
+fell from 30.24/29.88 to 28.60/28.61 TPS. First-pair worst gaps were
+5.446 and 5.482 seconds respectively. The faster single 4608 solo run
+cannot establish a gain across launches. No preemptions, resource
+savings or stock advantage established. Retain 6144 for comparison.
+
+## R-P77 · Long cold-prefill interference on the grammar derivative
+
+[Capacity receipts](../../benchmarks/results/20261218-ie027/long-context)
+at a1ce18777e32c11a4aa33cc4dbd1a35474cce0b9 and
+[short waves](../../benchmarks/results/20261218-ie027/acceptance.json)
+at 4a5574a7356f3c877584cf24a80f37ff59d6854f used image ff59bd7576ae,
+same hardware and precisions as R-P76, 131072 context, disk Engram,
+2.5 GiB KV per rank. Follow [R13](../numerical-assurance/IE027_SERVING.md#r13-retrieval-and-concurrent-cold-prompts)
+and [R14](../numerical-assurance/IE027_SERVING.md#r14-combined-128k-image-screen).
+Warmed 2048+128 C2 aggregate reached 132.24 TPS. Fresh pairs at
+65280+256 and 130816+256 reached 13.11 and 6.22 TPS including prefill.
+Zero preemptions. At the latter length first-token times were 34.67
+and 79.43 seconds. Decode overlap was approximately 1.75 seconds.
+Avoid recommending cold long pairs for interactive latency. This is
+a workload boundary, with no matched stock comparison or resource
+savings claim. Peer and sampled action gates remain failed.
