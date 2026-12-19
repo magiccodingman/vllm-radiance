@@ -4554,3 +4554,46 @@ pull disabled. Image sha256:261e427d618b8ec7315b0818110f734b84d53b92bc50db37e343
 returned installed utils.py digest
 5053489c250f2db64d4a6c00b9a691c6897bf2ee9bebb1449525182a3ed28ac0,
 identical to the tested candidate. Research image only.
+
+### R150 packaged mixed gate and performance stability
+
+Run the unchanged R66 standard panel against the packaged R149 image
+above (ie027-fullgate-OZyVzdNZ/draft). See draw/standard-r150.json
+and standard-r150-match.json. All 207 requests completed without
+preemption. Weighted decode was 151.32 tokens/s on this launch.
+Aggregate C1/2/4/8 was 140.67/153.95/170.19/171.78 tokens/s, with
+at most two active requests and six queued. Of 89,661 proposed tokens,
+50,658 were accepted. Only 142 differed from R144 direct. Compared
+with R142 draft, 142, 147 and 154 changed to match the isolated outputs.
+This does not imply stability across all possible peer schedules.
+
+From the scratch parent run python3 draw/codegen/steady.py with the
+four session names in steady-r150.json as arguments, in order. Adjacent
+0.8–1.2 s windows with stable endpoint occupancy and unchanged queue
+admission count show median proposals per active request per second
+of 164/101/98/164 for one active request across R66/132/142/150.
+With two active they were 104/107/104/104. The slowdown concentrates
+in single-request execution. These samples cannot identify the kernel
+or guarantee a fast restart. Keep all starts in the evidence.
+
+After standard measurements run run_qwen4_retrieval_gate.py at length
+8192 in plain, chat and regex configurations (retrieval-r150.jsonl).
+Plain repeated R118's 48 IDs, including the correct code but failing
+first-line formatting and stopping at length. Chat and constrained
+output passed. Neither replaces the plain gate.
+
+### R151 matched target-only control
+
+ie027-fulltarget-fjW3XLLW/direct ran the same packaged standard
+panel without speculation or target draw, with block size 2176.
+Run draw/codegen/compare_standard.py from scratch with the three
+lane paths in standard-r151-match.json in listed order. All 207
+checksummed records agree with R150 on message hash, prompt ID,
+prompt count, output hashes, completion count and finish. Only 142
+changed from R144 direct. Target-only measured 78.08 tokens/s with
+zero preemptions, giving 1.94x paired weighted decode speedup.
+Only 40 of 96 concurrency records have content and 85 ended at length.
+This is parity under bounded generation, not application quality.
+All three retrieval records agree except elapsed time. Both modes
+still fail plain formatting. See standard-r151.json and retrieval-r151.jsonl.
+Both runs exited zero and restored d08e2271326f with smoke, streaming, HTTP 200 and free lease.
