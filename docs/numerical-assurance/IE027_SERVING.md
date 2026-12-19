@@ -4236,3 +4236,26 @@ Older standard runs retained counts only. No direct oracle for this
 specific request yet. Preserve the discrepancy and isolate by replay
 before considering adoption. The original endpoint passed smoke,
 stream and HTTP 200. Lease released.
+
+### R133 · Rust controls expose a second queued mismatch
+
+[Paired receipts](../../benchmarks/results/20261218-ie027/draw/rust-r133.json).
+Repeat R62 with four-core placement at eea3bdcd7f70854329f3648bfd04a41d0fbab1f6
+and no HSA override. From the R62 replay preserve RNG states and runner
+calls. Run request 166 solo, 160–171 under a four-place asyncio semaphore,
+165 with 166, 164 with 166, repeat the queued set, then repeat solo.
+Check every message hash against R66 and compare both channel hashes,
+finish and token count with target-only and R66. Overlap intervals
+are client first-token to finish, separate from server activity samples.
+
+All twelve Rust observations matched R66, including the R132 neighbor
+pairing. Both arms peaked at two active and two queued, no preemptions.
+This does not exonerate the override or prove the exact R132 scheduling
+was replayed. Both Rust answers remained capped without content.
+
+Across all 30 positions per arm, 28 matched between modes. In both
+queued sets request 163 (code-gen-medium) ended at 600 tokens in
+both arms. Target-only returned reasoning alone. DFlash2 returned
+reasoning and content matching R66. Retain both as a live parity failure
+until isolated. Endpoint restored with smoke, HTTP 200 and stream DONE,
+lease released. Session ie027-rust-OYj0u3Rv.
