@@ -4,14 +4,14 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R68
+## Current decision at R69
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
 152.37 TPS including reasoning. R67 shows why speed alone cannot establish
 answer completion. See R68 for the two-slot envelope. The original owner
-harness, historical 6/12, raw formatting and current-image stability and
-quality qualification remain open. The previous R38 soak used another image.
+harness, historical 6/12, raw formatting and current-image
+quality qualification remain open. R69 passed the mixed-context soak.
 
 For the opt-in ai-deploy candidate set IE027_RESEARCH_CONTEXT=131072.
 Use docker-compose.qwen4.example.yml and docker-compose.qwen4.dflash2.example.yml
@@ -2529,3 +2529,28 @@ R37 recorded 49–54 decode TPS at 128K. Image, placement, prompt salts
 and launch differ. Do not infer a CPU effect or sustained throughput.
 The two slots did not provide simultaneous first tokens. Original endpoint
 restored, smoke and lease verified. Production remained stopped.
+
+### R69 current-image stability
+
+[Strict receipt](../../benchmarks/results/20261218-ie027/draw/four-soak.json)
+from ie027-foursoak-lW0gO3Zp at a47b1dc3ed77ea7bb4dacdd95d370ba759ddd438.
+Repeat R38 with R68 four-core configuration and compose.ie027-joint.yml
+last. The original R38 scripts and repository verifier matched by SHA256.
+Input manifest b80ef96c0c00ce4642ff1a9e063ab756d0ef33a5e07e511770008f540c14c15c.
+Eight complete cycles over 1263 seconds, 32 waves, 192 requests, 6144
+generated tokens. Peak two running at every shape. Zero preemptions,
+sampled container swap or memory-limit events. Cgroup peak 31.415 GiB.
+Minimum sampled host availability 46.646 GiB. Both GPU hotspots reached
+82 °C at sampled boundaries.
+
+| Input | Submitted | TTFT median / p95 s | Median wall output TPS |
+|---|---:|---:|---:|
+| 8192 | 16 | 15.84 / 28.05 | 18.10 |
+| 32512 | 4 | 18.77 / 28.69 | 4.45 |
+| 65024 | 2 | 22.39 / 30.54 | 2.11 |
+| 130048 | 2 | 50.73 / 68.86 | 0.93 |
+
+Prefill-heavy requests reserved only 32 generated tokens. Use R68 for
+longer output timing. No new active-slot or task-quality claim. Wrapper
+exit zero, candidate stopped, original endpoint restored with smoke and
+stream checks, lease free, production unchanged.
