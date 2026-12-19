@@ -4,12 +4,12 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R34
+## Decision at R35
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
 restart. It has not cleared the full release suite or the owner quality
-workload. The December C# suite was located. Confirm the intended suite
+workload. R35 scored 15/16 on the December C# depth suite in both modes. Confirm the intended suite
 and grading contract before treating any task results as acceptance.
 
 * [R25 comparison](../../benchmarks/results/20261218-ie027/matched/verify-draft.json)
@@ -1584,3 +1584,44 @@ One-second telemetry recorded peak 17.34 GiB per GPU, peak junction
 79/80 C and minimum available host memory 46.50 GiB. Net swap use
 dropped by 120 KiB, which cannot exclude transient activity. Endpoint
 restoration passed smoke, streaming and health. Lease free, exit 0.
+
+## R35 · C# depth suite on the matched target and drafter
+
+[Sanitized receipt](../../benchmarks/results/20261218-ie027/draw/quality.json)
+and [offline comparison](../../benchmarks/results/20261218-ie027/draw/quality.py)
+at parent c547fbd972d895758424babe333742b3162f0437. Use the R33 speculative
+and explicit 2176-block direct profiles in separate guarded sessions,
+respectively ie027-quality-j15dLnSh and ie027-qualitydirect-yZFo2tFt.
+Change only the served name to qwen4-dev for the archived client, including
+the smoke check. Restore the original endpoint after each session.
+Both sessions passed restoration, streaming and health, exit 0, free lease.
+
+Use the pinned December client and suite revision above. In a fresh private
+directory per arm copy bench-depth.py unchanged. Validate scope SHA-256,
+16 exact tasks, tokenizer model hashes and the 14 historical scored
+prompt lengths and grades. Use the original csharp-cpt-stable-env Python
+3.12 with Transformers 5.17.0, exposing the existing tiktoken 0.14.0 and
+tiktoken_ext packages from qwen4-conditional-memory-20261204/deps on
+PYTHONPATH. Disable GPU visibility on the CPU client. Use loopback-only
+SSH forwarding to ai-deploy port 18746 and verify the served name first.
+Run python bench-depth.py run and compare the resulting scope.json against
+the archived file byte for byte. Run quality.py ARCHIVE DIRECT DRAFT on the
+three directories. Archive rows are joined by task ID because the interrupted
+historical run resumed out of order. Require both fresh runs in scope order.
+
+Both arms returned 15/16 correct with normal stops and no preemptions.
+All final answers agreed. Both missed the EF filtered-include tracking
+remediation question at zero-based index 12. The December run answered
+that item correctly but left two other items unscored due to infrastructure
+errors. Both new arms passed those two. No accuracy improvement claim.
+All completion token counts and reasoning character lengths agreed.
+The archived harness does not retain complete reasoning token sequences.
+
+Both runs generated 5004 tokens. DFlash2 accepted 2924/6276 proposed
+tokens. Summed request times were 80.06 s speculative and 85.23 s direct,
+including prefill and client transport. One run per arm. No decode-only
+speed claim. Keep this quality comparison separate from owner acceptance.
+The 20 executable and six framework tasks remain unscored on this image.
+The pinned SDK digest 548d93f8… is absent locally, the available SDK
+digest aff8e563… differs, and the original private EF relay is absent.
+No alternate grader image, network install or host execution was used.
