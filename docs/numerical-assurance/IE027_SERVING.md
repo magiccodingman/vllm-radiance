@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R43
+## Decision at R44
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
@@ -29,6 +29,8 @@ and grading contract before treating any task results as acceptance.
 R34 measured 112.81 weighted BetterBench decode TPS with the R31 override.
 R38 passed the mixed-context soak on a fresh start (192 requests, 1312 s).
 Two active slots were observed at every shape. The C16 wave queued work.
+R44 found a concurrent answer failure beyond the R41 panel. Hold both
+CPU period profiles pending isolation. Only 25 ms was exercised in R44.
 For the current profile follow the R25 build section then R26. Earlier
 profiles below are comparison points only.
 
@@ -1939,3 +1941,44 @@ call oracle. The pinned client's asyncio.to_thread and _delta_text
 interfaces are required. The diagnostic adds client work and is off for
 timing. Missing text on a successful request fails closed. The original
 R34 and R43 measurements did not use the diagnostic.
+
+## R44 staggered BetterBench replay fails
+
+[Sanitized channel hashes and failed comparisons](../../benchmarks/results/20261218-ie027/draw/replay.json).
+Session ie027-bbreplay-u63HOM2C, e42e68ea6cfd9a165f5362694883b1e070728f88.
+Both R41 invariant arms with aligned 2176 blocks and R43 25 ms override.
+The target prompts were the four R43 length mismatches. Use the following
+corpus request as peer, with original generation caps. These are targeted
+schedules, not reproductions of the entire original queue.
+
+| Request | Direct solo / paired / late tokens | DFlash2 solo / paired / late tokens |
+|---|---|---|
+| 156 | 254 / 254 / 303 | 254 / 242 / 324 |
+| 172 | 145 / 130 / 145 | 145 / 144 / 145 |
+| 180 | 400 / 400 / 338 | 400 / 156 / 238 |
+| 204 | 390 / 390 / 350 | 390 / 390 / 400 |
+
+All four solo and repeated solo answers and reasoning hashes matched
+within and between arms. On both arms all three late prose answers
+changed. Late DFlash2 204 exhausted 400 tokens in reasoning without
+answer content. Paired JSON 172 changed reasoning but retained answer
+content. The direct arm alone reproduces divergence. A drafter-only
+repair cannot settle it. Existing mixed4 dispatch logged widths one
+and four, but no per-request schedule attribution. The direct sampler
+expected speculative counters and returned zero samples. Client overlap
+was verified by receipt times. Do not claim identical scheduled histories
+from elapsed-time delays. Zero server preemptions, original service
+restored and smoke tested, lease free. Session exit zero covers cleanup.
+The comparison exits one.
+
+Reproduce with the pinned R34 BetterBench environment. From a private
+scratch session beside betterbench-pinned stage standard.json and the
+current receipted runner. Use the [replay](../../benchmarks/results/20261218-ie027/draw/replay.py)
+with arguments preflight and the R43 receipts directory. This checks
+96 prompt IDs and rebuilds Random(99) nonce states. After each guarded
+launch and smoke, replace preflight with direct/receipts or draft/receipts.
+Use the [summary](../../benchmarks/results/20261218-ie027/draw/replay_summary.py)
+from the session root with the runner on PYTHONPATH. Preserve the
+missing-answer and reasoning-only failures. The replay logs no response
+text. Next isolate mixed prefill during direct decode using a fixed
+generation position and actual row metadata before assigning a kernel cause.
