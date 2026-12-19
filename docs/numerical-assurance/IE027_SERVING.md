@@ -4,7 +4,31 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Release decision at R16
+## Decision at R27
+
+**Hold for integrated qualification.** The R26 experimental image now
+passes the two-prompt natural order comparison and the tool panel after
+restart. It has not cleared the full release suite or the owner quality
+workload. The December C# suite was located. Confirm the intended suite
+and grading contract before treating any task results as acceptance.
+
+* [R25 comparison](../../benchmarks/results/20261218-ie027/matched/verify-draft.json)
+  and [R26 comparison](../../benchmarks/results/20261218-ie027/matched/verify-draw.json)
+  passed verify_outputs.py for 24/24 requests each against the same R25
+  direct arm. The original 9/24 mismatch receipt remains historical evidence.
+* [Fresh launch](../../benchmarks/results/20261218-ie027/draw/wire.json)
+  ie027-wire-ZCJTEeAK passed tool-schema 30/30, client 40/40, open
+  objects 40/40 and all four whitespace cases. Run the R14 sequence
+  through open-object on R26. The logger confirmed sampled verification.
+* The R26 measured synthetic greedy median was 115.5 TPS for one request
+  and 101.5 aggregate for two. The 150–157 TPS goal remains open.
+  Historical short-suite and plain retrieval failures still require review.
+  Do not transfer earlier long-context and prefix evidence to this image.
+
+For the current profile follow the R25 build section then R26. Earlier
+profiles below are comparison points only.
+
+## Historical release decision at R16
 
 Hold. Preserve A12, the historical oracle and the experimental control.
 The integrated ledger below describes one earlier session. These are
@@ -25,7 +49,7 @@ Do not promote rejected alternatives, widen score tolerances or infer
 task correctness from identical token sequences. Resolve the two failed
 families and recover the original suite before full candidate sweeps.
 
-## Reproduce the current experimental profile
+## Reproduce the earlier group-four profile
 
 **Hold for peer parity and sampled tool failures.** The group-four
 [override](../../upstream/vllm-qwen4-engram/compose.ie027-group4.yml)
