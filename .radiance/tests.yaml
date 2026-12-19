@@ -883,6 +883,14 @@ tests:
   automatic: false
   ci: false
   description: Compare cold and resumed greedy token trajectories after a real hybrid prefix hit with a multi-block suffix.
+- id: gdn-prefix-resume-scheduled-steps
+  class: correctness
+  hardware: r9700-tp2
+  areas: [gdn, qwen4]
+  command: 'python benchmarks/bin/check_gdn_prefix_resume_live_steps.py "$RUN_ROOT/gdn-prefix-resume.json" "$RUN_ROOT/gdn-iterations.log"'
+  automatic: false
+  ci: false
+  description: Verify the serial GDN gate against isolated native iteration details from that run, including one scheduled suffix step per case.
 - id: kv-offload-restore-cpu
   class: contract
   hardware: cpu

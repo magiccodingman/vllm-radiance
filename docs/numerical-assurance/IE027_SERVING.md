@@ -731,3 +731,32 @@ total to generation tokens. The same histogram cannot distinguish a
 split suffix from one dispatch. Preserve the original thresholds and
 receipts. Require actual scheduled-token evidence before claiming the
 multi-block step. No evidence here establishes a state corruption.
+
+### GDN scheduled-step confirmation on the 6144 candidate
+
+Run ie027-steps-n3iQNcjV closes the R09 geometry gap for the group-four
+6144 profile only. Enable native --enable-logging-iteration-details for
+this isolated qualification window. After smoke, record a Docker log start
+timestamp, run gdn-prefix-resume-live alone at block 2176 and budget 6144,
+and collect docker logs --since that timestamp before any other requests.
+Use one API server. Save the isolated iteration lines as gdn-iterations.log
+and run gdn-prefix-resume-scheduled-steps. No serving patch or replay data
+is required. Leave detailed logging disabled in the normal profile.
+
+Each cold prompt scheduled 4352 then 4363 tokens. Each primer scheduled
+4353. Each resumed request reused 4352 and scheduled its entire 4363-token
+suffix at iteration 83, 105 or 127 respectively. All three original checks
+passed, including exact IDs, text and finish. The extra check rejects
+splits, missing iteration indices, concurrent requests and excess context.
+This confirms device resume in serial operation only. The 4608 experiment
+and historical histogram-only runs remain independently unconfirmed.
+The endpoint restored with status 0, HTTP 200, one streaming finish and
+the lease free.
+
+Replay the sanitized records with
+
+```bash
+d=benchmarks/results/20261218-ie027
+python3 benchmarks/bin/check_gdn_prefix_resume_live_steps.py \
+  "$d/gdn-steps.json" "$d/gdn-iterations.log.txt" | diff - "$d/gdn-verified.json"
+```

@@ -90,3 +90,21 @@ class GDNGateTests(unittest.TestCase):
         ):
             with self.subTest(case=case):
                 self.assertFalse(self.run_case(**case)["passed"])
+
+
+class ScheduledStepsTest(unittest.TestCase):
+    def test_requires_unsplit_resume_and_complete_serial_records(self):
+        from check_gdn_prefix_resume_live_steps import scheduled_steps
+
+        def lines(tokens):
+            return [f"Iteration({i}): 1 context requests, {n} context tokens, "
+                    "0 generation requests, 0 generation tokens" for i, n in enumerate(tokens)]
+
+        valid = lines([32, 43, 33, 43])
+        self.assertEqual(scheduled_steps(valid, 16, 64, 1)[0]["resumed"],
+                         [{"index": 3, "tokens": 43}])
+        for bad in (lines([32, 43, 33, 32, 11]), valid[:-1], valid + lines([1]),
+                    [valid[0], *valid[2:]], lines([75, 33, 43]),
+                    [valid[0].replace("1 context", "2 context"), *valid[1:]]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                scheduled_steps(bad, 16, 64, 1)
