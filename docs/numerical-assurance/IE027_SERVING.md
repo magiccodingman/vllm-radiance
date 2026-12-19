@@ -1335,3 +1335,38 @@ and [acceptance](../../benchmarks/results/20261218-ie027/matched/summary.json)
 are summarized under R-P79. DFlash2 passed both whitespace modes but the
 unchanged unseeded 30-action gate again missed attempt two. The keypress
 function payload matched R14 including its arguments. Keep this failure.
+
+### R26 — position-coupled verification for sampled requests
+
+Build the target_draw directory in the R25 package using its measured
+04d072795901 base. The final compose.ie027-target-draw.yml override pins
+69627fa234b68370ecbcd345c2c13cf822a12191bdeb134f94561e8cc423d1fe
+and enables RADIANCE_TARGET_DRAW. Omit that override to return to R25.
+The experimental path calls the native target sampler once for the
+verification rows with their real request mapping, position, logits and
+sampling state. A proposed token is reusable only if it equals the draw
+from the preceding row and all earlier proposals matched. Return the
+target draw at the first disagreement, or the bonus after a full match.
+Later rows cannot influence the committed prefix. This argument requires
+the verifier logits and request state at each accepted prefix to be
+correct. It does not make different batched logits equivalent.
+
+The path is limited to width three and batches containing sampled work,
+without adaptive, block, fly, synthetic, watermark, replay or fused sampler
+dispatch. Pure greedy batches keep the stock verifier. Run test_draw.py
+inside the image on CPU from the target_draw directory. 225 paired layouts
+passed. The server logged target-draw activation. The original unseeded
+action gate passed 30/30 in ie027-draw-BKyxqeKU. Compare the
+[seeded observations](../../benchmarks/results/20261218-ie027/draw/draft/actions.jsonl)
+with seeded/direct/actions.jsonl. All 30 complete function payload hashes
+and three repeats matched the R20 direct reference. This does not
+establish universal sampled token identity. The [order gate](../../benchmarks/results/20261218-ie027/draw/order.json)
+also passed against the R25 direct arm.
+
+[Tool timing](../../benchmarks/results/20261218-ie027/draw/timing.json)
+records 3427 output tokens over 61 seconds vs 3401 over 70 for R25.
+Interior server reporting intervals accepted 1660/4020 vs 1708/4128
+draft tokens. These intervals exclude the first and last partial windows.
+[Greedy measurements](../../benchmarks/results/20261218-ie027/draw/compare.json)
+moved to 115.5 TPS C1 and 101.5 aggregate C2. The sampled path is inactive
+there. Launch variability precludes attributing the change to this patch.

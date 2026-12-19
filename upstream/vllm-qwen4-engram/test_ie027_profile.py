@@ -64,6 +64,12 @@ class ProfileTest(unittest.TestCase):
         service["environment"].update(RADIANCE_GDN_NORM4="1", RADIANCE_MIXED4="1")
         self.assertEqual(json.loads(out)["services"]["qwen4"], service)
 
+        cmd.extend(["-f", str(HERE / "compose.ie027-target-draw.yml")])
+        out = subprocess.check_output(cmd + ["config", "--format", "json"], env=env)
+        service["image"] = "sha256:69627fa234b68370ecbcd345c2c13cf822a12191bdeb134f94561e8cc423d1fe"
+        service["environment"]["RADIANCE_TARGET_DRAW"] = "1"
+        self.assertEqual(json.loads(out)["services"]["qwen4"], service)
+
 
 if __name__ == "__main__":
     unittest.main()
