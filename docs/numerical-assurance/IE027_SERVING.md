@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R93
+## Current decision at R94
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3200,3 +3200,29 @@ before detokenization. Do not truncate answers or add a hidden chat
 template to raw requests. Retain 6144. No timing claim with logging.
 The draft stopped, d08e2271326f returned HTTP 200 and passed smoke
 and stream checks, and the lease was free.
+
+### R94 application grader input audit
+
+[Source extraction receipt](../../benchmarks/results/20261218-ie027/draw/application-extraction.json).
+Run from the Radiance checkout with the R18 suite revision and the two
+private R81 directories. The helper checks the grader hash and both raw
+capture digests, then runs only the original Python source extraction
+on the identical response pairs. No generated source is executed.
+
+```bash
+python3 -B benchmarks/results/20261218-ie027/draw/inspect_application.py \
+  "$CSHARP_BENCHMARK_ROOT" "$R81/direct" "$R81/draft"
+```
+
+All 16 explicitly clarified declarations occur in the extracted source
+after whitespace normalization. Four tasks have no such declaration
+in the pinned clarification file. Text presence cannot prove compilation.
+
+The more important finding concerns the R82 unfinished reasoning cases.
+At indices 3 and 14 the archived grader recognizes 28 and 21 fenced
+blocks respectively and selects the longest, yielding 1659 and 2813
+characters of source. It can therefore submit intermediate code even
+when no final answer was delivered. Preserve this behavior when reporting
+the original grader score. Report completion separately and never present
+a passing intermediate snippet as evidence of a finished response.
+Keep all 20 grades pending. The pinned SDK remains absent on both hosts.
