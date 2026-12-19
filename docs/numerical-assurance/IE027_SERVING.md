@@ -4705,3 +4705,25 @@ explain this split. The export does not establish equal buffer
 placement, kernel arguments, executable scheduling or transfer path.
 Zero preemptions. Supervisor returned zero and restored d08e2271326f
 with smoke, stream, health and free lease verified.
+
+### R157 redundant collective edges rejected as the cause
+
+[Experiment and results](../../benchmarks/results/20261218-ie027/draw/chain-r157).
+R156 N4 and N8 each have a complete serial path and 80 additional
+edges between successive RCCL nodes. Test whether those extra edges
+are necessary for the N4 slowdown. In ie027-chain-FLJuYL0B run
+test_chain.py against the archived N4 template and six invalid DAG
+controls. Repeat the R156 procedure with this patch.py and chain.py.
+Only the pinned N4 template is eligible. Before instantiation require
+a unique topological ordering and every adjacent edge. Remove only
+the 80 transitive dependencies via hipGraphRemoveDependencies and
+verify the entire remaining edge set and unchanged node descriptions.
+N8 remains unchanged. Run summarize.py with R156 available as a sibling.
+
+Both ranks verified the 1687-edge result on both launches. The same
+reduced graph reproduced **204.86 and 123.74** median C1 decode TPS.
+All corresponding C1/C2 prompt and output hashes and proposal and
+acceptance counts matched both R156 controls. Both launches passed
+December 9 history. No preemptions. Exit zero, d08e2271326f smoke,
+stream, HTTP health and lock release verified. Keep this experiment
+out of serving. The extra edges are unnecessary for the slowdown.
