@@ -1,0 +1,69 @@
+{
+  "session": "ie027-fourverify-1FlGou2L",
+  "image": "sha256:5f00c2afaadcc445990fa47dc6e6452c9f40029b0c060adb5425eec14b4498ec",
+  "comparison": {
+    "common_cases": 15,
+    "compared_requests": 24,
+    "mismatches": [],
+    "missing_candidate_cases": [],
+    "status": "passed"
+  },
+  "order_pass": true,
+  "hashes": {
+    "direct/inputs.sha256": "787b2223529567adf366d303375bdad6ea6cc9f9aec5f130ed0b24dabe360d5f",
+    "draft/inputs.sha256": "37ec7321b01925057c8a7ca40d654350e4f4c10531af38dd880f71246e978522",
+    "verify_outputs.py": "ccd68f48f1828e0ec4b6ac07d9f560f4a986ea9623f5262a037433cd4d38b956",
+    "export_order.py": "86d35f4e9fc49f35668e3207f73d8c63a14db730c56be95752fbcb5cd084c26e",
+    "order.json": "01f97f90320a43271a816b6e5c920eabb9142863e64d8dc88b7c3e4d0a6b790d"
+  },
+  "client": {
+    "requests": 40,
+    "passed": 40,
+    "failed": 0
+  },
+  "open": {
+    "requests": 40,
+    "passed": 40,
+    "failed": 0
+  },
+  "raw": [
+    {
+      "length": 8192,
+      "input_ids_sha256": "55329b8217649362dbaa1af213116a5a28782d91b3c4d1677cce4ad0406fc4c5",
+      "finish": "length",
+      "passed": false,
+      "exact_plain_response": false,
+      "both_ids_sha256": "e5acb311993cda8e416d70b93688d1563ccc74c894e5a66fe3ea53b70fc87849",
+      "contains_code": true
+    },
+    {
+      "length": 32512,
+      "input_ids_sha256": "0f7ef2a255a7ed5914407cba123b752c2367d196d8b4d87bbc13fd756ab88256",
+      "finish": "length",
+      "passed": true,
+      "exact_plain_response": false,
+      "both_ids_sha256": "f1d37a6a6f786a53e896acfe71af5aaed2e61d87e20c8d6c2ff40ef62d41fb0c",
+      "contains_code": true
+    }
+  ],
+  "chat": [
+    {
+      "length": 8192,
+      "input_ids_sha256": "55329b8217649362dbaa1af213116a5a28782d91b3c4d1677cce4ad0406fc4c5",
+      "finish": "stop",
+      "passed": true,
+      "exact_plain_response": true,
+      "both_ids_sha256": "48ea8ce7b07b853c1b4c0d986ad01034da4218db346e5cb821a8d638da66f15f",
+      "contains_code": true
+    },
+    {
+      "length": 32512,
+      "input_ids_sha256": "0f7ef2a255a7ed5914407cba123b752c2367d196d8b4d87bbc13fd756ab88256",
+      "finish": "stop",
+      "passed": true,
+      "exact_plain_response": true,
+      "both_ids_sha256": "1225dd8dcfa0378144acc46b0210ebe152d4d5b23ba7925e0d067360560bc283",
+      "contains_code": true
+    }
+  ]
+}

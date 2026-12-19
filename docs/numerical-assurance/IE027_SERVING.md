@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R75
+## Current decision at R76
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -2673,3 +2673,24 @@ still needs a definitive runner, revision, invocation and grade contract.
 The December C# exact subset is separate. Its executable and framework
 companions need the original grader environment. Do not substitute a
 different SDK digest or discard the failed historical rows.
+
+### R76 four-core equivalence and tools
+
+[Receipt](../../benchmarks/results/20261218-ie027/draw/four-verify.json).
+Initial session ie027-fourverify-K08leiLl omitted run_kv_offload_restore_gate.py
+from gate/ and exited before comparison, restoring the endpoint. Include
+that helper and run_serving_capacity.py beside capture_grouped_mixed.py.
+Verify imports with --help before startup.
+
+Session ie027-fourverify-1FlGou2L used R73 configurations and R41 natural
+order panel, raw and chat retrieval at 8192 and 32512, then both registry
+tool clients on draft with five runs. Use export_order.py on each arm
+and run verify_outputs.py on those exports. Both the order check and
+registered comparator passed, 24 requests across 15 cases. Client and
+open-object each passed 40/40. Endpoint restored, stream and health
+passed, lease released.
+
+Across modes the output IDs, text and finish matched in all four retrieval
+cases. Both raw answers contained the code and ran to length. Only 32512
+passed first-line matching. Chat returned exact answers and stopped.
+Speculation did not introduce this failure. Keep raw 8192 failed.

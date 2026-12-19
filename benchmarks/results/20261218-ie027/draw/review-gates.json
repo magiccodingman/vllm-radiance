@@ -92,8 +92,8 @@
       "evidence": "R75 automatic CPU subset"
     },
     "client-tool-live": {
-      "status": "pass-prior-placement",
-      "evidence": "R63 same image before CPU placement change"
+      "status": "pass",
+      "evidence": "R76 four-core, source 9078c06"
     },
     "fp8-kv-calibration-image": {
       "status": "pass",
@@ -112,16 +112,16 @@
       "evidence": "R73"
     },
     "open-object-tool-live": {
-      "status": "pass-prior-placement",
-      "evidence": "R63 same image before CPU placement change"
+      "status": "pass",
+      "evidence": "R76 four-core, source 9078c06"
     },
     "betterbench-standard": {
       "status": "related-only",
       "evidence": "R66 pinned standard profile with receipt client"
     },
     "correctness-equivalence": {
-      "status": "related-only",
-      "evidence": "R26 registered comparator on earlier image. R62 and R63 separate current checks"
+      "status": "pass",
+      "evidence": "R76 four-core, source 9078c06"
     },
     "capacity-qualification": {
       "status": "related-only",
