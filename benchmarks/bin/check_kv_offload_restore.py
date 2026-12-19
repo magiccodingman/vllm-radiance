@@ -58,10 +58,10 @@ def check_wiring() -> None:
     patch = (REPO / "patch_kv_offload_restore.py").read_text()
     ast.parse(patch)
     for sentinel in (
-        "if spec.is_draft",
+        "layer_config = replace(layer_config, is_draft=True)",
         "if attn_module.is_draft_layer:",
-        "group.is_eagle_group = not draft_layer_names.isdisjoint(group.layer_names)",
-        "spec_config.use_eagle_block_drop()",
+        "spec_config.speculator_config.projects_context_kv",
+        "return DFlashSlidingWindowManager.layer_config(",
         "Skipping CPU hit for request %s since some of its",
     ):
         assert sentinel in patch
@@ -157,6 +157,7 @@ def check_native_window_retention() -> None:
     from vllm.v1.core.kv_cache_config_builder import KVCacheConfigBuilder
     from vllm.v1.core.kv_cache_planning import get_global_kv_cache_groups
     from vllm.v1.core.single_type_kv_cache_manager import (
+        DFlashSlidingWindowManager,
         FullAttentionManager,
         SlidingWindowManager,
     )
@@ -174,10 +175,17 @@ def check_native_window_retention() -> None:
     window = ManagerConfig(
         SlidingWindowManager, SlidingWindowManager.Params(sliding_window=128)
     )
+    projected = ManagerConfig(
+        DFlashSlidingWindowManager,
+        DFlashSlidingWindowManager.Params(
+            sliding_window=128, num_speculative_tokens=7, max_in_flight_steps=2
+        ),
+    )
     original = {
         "model.layers.0.attn": KVCacheLayerConfig(full, spec),
         "model.layers.1.attn": KVCacheLayerConfig(window, spec),
         "mtp.layers.0.attn": KVCacheLayerConfig(window, spec, is_draft=True),
+        "draft.layers.0.attn": KVCacheLayerConfig(projected, spec, is_draft=True),
     }
 
     class FixtureBuilder(KVCacheConfigBuilder):
@@ -199,7 +207,11 @@ def check_native_window_retention() -> None:
             groups = get_global_kv_cache_groups(config, [original, original])
             assert [group.layer_names for group in groups] == [[name] for name in original]
             assert groups[0].manager_config == full
-            for group in groups[1:]:
+            assert groups[3].manager_config == projected.replace_params(
+                extra_retained_tokens=margin
+            )
+            assert groups[3].manager_config.params.tail_tokens == 142
+            for group in groups[1:3]:
                 assert group.manager_config == window.replace_params(
                     extra_retained_tokens=margin
                 )

@@ -109,7 +109,7 @@ def patch_cuda_wrapper() -> None:
 def patch_shared_region():
     path = LIB / "vllm/v1/kv_offload/cpu/shared_offload_region.py"
     apply(path, "from vllm.v1.kv_offload.cpu.host_register import host_unregister\n",
-          "from radiance_kv_offload import rollback_host_chunks\n",
+          "from vllm.v1.kv_offload.cpu.host_register import host_unregister\nfrom radiance_kv_offload import rollback_host_chunks\n",
           "rollback_host_chunks", "KV rollback handle import")
     apply(path, '        self.is_pinned: bool = False\n',
           '        self.is_pinned: bool = False\n        self.pinned_chunks: list[tuple[int, int]] = []\n        self._cudart_lib = None\n',
@@ -126,13 +126,19 @@ def patch_shared_region():
           '''    def cleanup(self) -> None:
         if self.is_pinned and self._base is not None:
             if self._cudart_lib is None:
-                raise RuntimeError("Pinned KV mmap lost its registration runtime handle")
-            result = rollback_host_chunks(
-                self._cudart_lib, self._base.data_ptr(), self.pinned_chunks
-            )
-            self.pinned_chunks = list(result.remaining_chunks)
-            if not result.ok:
-                raise RuntimeError("KV mmap unregister failed; refusing to unmap pinned storage")
+                # Upstream deferred setup registers individual addresses.
+                if self.pinned_chunks or not self.pinned_addresses:
+                    raise RuntimeError("Pinned KV mmap lost its registration runtime handle")
+                while self.pinned_addresses:
+                    host_unregister(self.pinned_addresses[-1])
+                    self.pinned_addresses.pop()
+            else:
+                result = rollback_host_chunks(
+                    self._cudart_lib, self._base.data_ptr(), self.pinned_chunks
+                )
+                self.pinned_chunks = list(result.remaining_chunks)
+                if not result.ok:
+                    raise RuntimeError("KV mmap unregister failed; refusing to unmap pinned storage")
             self.pinned_addresses.clear()
             self.is_pinned = False
             self._cudart_lib = None
@@ -153,73 +159,8 @@ from vllm.distributed.parallel_state import (
 )
 from vllm import _custom_ops as ops
 ''', "from radiance_kv_offload import (", "KV registration imports")
-    old_pin = '''def pin_mmap_region(
-    region: SharedOffloadRegion, worker_slot_only: bool = False
-) -> None:
-    """Register row-aligned chunks or this worker's slots, rolling back on failure."""
-    rank = region.rank
-    base_ptr = region._base.data_ptr()
-    total_size = region.total_size_bytes
-    # Chunks end on block-row boundaries, which are page aligned, so neither the
-    # driver's page rounding nor any single block transfer straddles two
-    # registrations.
-    rows_per_chunk = max(MAX_HOST_REGISTER_CHUNK_BYTES // region._row_stride, 1)
-    chunk_size = rows_per_chunk * region._row_stride
-    ranges: Iterator[tuple[int, int]] = (
-        (offset, min(chunk_size, total_size - offset))
-        for offset in range(0, total_size, chunk_size)
-    )
-    stride, slot, page = region._row_stride, region.cpu_page_size, region.page_size
-    min_savings = max(page, MIN_HOST_REGISTER_SAVED_BYTES)
-    if worker_slot_only and region.rank is not None and stride - slot >= min_savings:
-        # Round each slot out to pages; the worker's next slot is a page away.
-        ranges = region.iter_worker_slot_ranges()
-    else:
-        reason = (
-            "whole-region layout requested"
-            if not worker_slot_only
-            else "no worker rank"
-            if region.rank is None
-            else f"less than {min_savings} bytes saved per row"
-        )
-        logger.info(
-            "Registering full CPU offload region rank=%s (row=%d, slot=%d bytes): %s",
-            rank,
-            stride,
-            slot,
-            reason,
-        )
-
-    # Register, drain and roll back through the same helper, so a failed
-    # chunk leaves neither a pending error nor a partly pinned region.
-    addresses: list[int] = []
-    registered_bytes = 0
-    for offset, size in ranges:
-        address = base_ptr + offset
-        if host_register(address, size):
-            addresses.append(address)
-            registered_bytes += size
-            continue
-        logger.warning(
-            "host_register failed for rank=%d at %.2f of %.2f GB; "
-            "the offload region stays pageable",
-            rank,
-            offset / 1e9,
-            total_size / 1e9,
-        )
-        for registered in reversed(addresses):
-            host_unregister(registered)
-        return
-
-    region.pinned_addresses.extend(addresses)
-    region.is_pinned = True
-    logger.debug(
-        "Host-registered mmap region rank=%d %.2f GB in %d chunk(s)",
-        rank,
-        registered_bytes / 1e9,
-        len(addresses),
-    )
-'''
+    # Preserve upstream's cancellable deferred pinning implementation.
+    old_pin = "def pin_mmap_region(\n"
     new_pin = '''@dataclass(frozen=True)
 class _ModelParallelCoordination:
     groups: tuple[GroupCoordinator, GroupCoordinator, GroupCoordinator]
@@ -258,7 +199,7 @@ def _group_max(status: int, groups: Sequence[GroupCoordinator]) -> int:
     return int(status_tensor.item())
 
 
-def pin_mmap_region(
+def _radiance_pin_mmap_region(
     region: SharedOffloadRegion,
     worker_slot_only: bool = False,
     coordination: _ModelParallelCoordination | None = None,
@@ -397,12 +338,12 @@ def pin_mmap_region(
         raise error from local_error
     raise error
 '''
-    apply(path, old_pin, new_pin, "KV mmap registration failed on at least one worker", "KV coordinated registration")
+    apply(path, old_pin, new_pin + "\n\n" + old_pin, "KV mmap registration failed on at least one worker", "KV coordinated registration")
     apply(path,
-          '        if mmap_region is not None and pin_memory:\n            pin_mmap_region(mmap_region, worker_slot_only=not canonical_layout)\n',
-          '''        if mmap_region is not None and pin_memory:
+          '        if mmap_region is not None and pin_memory and not self._defer_host_setup:\n            pin_mmap_region(mmap_region, worker_slot_only=not canonical_layout)\n',
+          '''        if mmap_region is not None and pin_memory and not self._defer_host_setup:
             coordination = _model_parallel_coordination() if model_parallel_is_initialized() else None
-            pin_mmap_region(mmap_region, worker_slot_only=not canonical_layout, coordination=coordination)
+            _radiance_pin_mmap_region(mmap_region, worker_slot_only=not canonical_layout, coordination=coordination)
 ''', 'coordination=coordination)', "KV worker coordination")
     text = path.read_text()
     for contract in ("gpu_to_cpu or not host_memory_is_pinned", "current_platform.is_rocm()", "host_memory_is_pinned=host_memory_is_pinned"):

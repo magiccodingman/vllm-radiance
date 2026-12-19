@@ -80,6 +80,37 @@ ROCm dispatch import, GDN checkpoint fallback, moved AITER module, copied
 BF16 MTP layer config, verified-width accounting, manager-based KV sizing
 and corrected XGrammar fixture location. MTP subsequently applied in a
 clean focused replay preserving the async copy handle alongside each row.
-Remaining failures are coordinated mmap registration, rank-sharded lifecycle
+At that checkpoint the remaining failures were coordinated mmap registration, rank-sharded lifecycle
 and restore policy. Investigate manager ownership and draft block retention
-before changing those contracts. The candidate is not build-ready.
+before changing those contracts. See the next checkpoint for the disposition.
+
+## CPU migration checkpoint
+
+The clean 0.35 release source passed all 37 Dockerfile overlays, each
+reapplied once (74 successful invocations and zero Python syntax errors).
+The source audit used the fixture digest above. The existing 33 PR CPU
+checks passed. Reproduce with the repository mounted at /repo, working
+directory /repo, the exact upstream checkout at /audit/src and a fresh
+output path. Run the audit command above and `python tools/radiance.py test pr`.
+Development and patch images now also include the Quark MoE and request
+whitespace overlays. The development image restores the FP8 sidecar.
+Control-plane validation checks identical ordered patch lists.
+
+- v0.35 CPUOffloadingSpec allocates nonreplicated private mappings per
+  logical rank. Do not shard a private mapping again. The legacy opt-in
+  still rejects replicated TP layouts. The historical split-span planner
+  remains available for old fixtures. The private mapping is upstream's
+  default for nonreplicated workers, even with the Radiance flag off.
+- Keep coordinated synchronous pinning and per-handle rollback. Preserve
+  upstream deferred setup and cancellation separately. ROCm setup remains
+  synchronous. A CPU replay of the generated cleanup branch verified reverse
+  unregister order for both owners, repeat cleanup and missing-handle refusal.
+- Draft marking now belongs to KVCacheLayerConfig. Projected window drafts
+  use DFlashSlidingWindowManager. Check the in-flight rejection margin and
+  ordinary sliding-window retention separately. Preserve the duplicate-load
+  guard and shared-prefix recomputation. Actual host KV restore is pending.
+
+No installed 0.35 image, physical qualification or performance result yet.
+Build the source Dockerfile first, with a distinct candidate tag. Check
+wheel versions and installed imports before the model smoke tests. Keep
+the original Qwen4 stack on the old commit until its separate reconciliation.

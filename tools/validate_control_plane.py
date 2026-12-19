@@ -43,12 +43,12 @@ def docker_args(source: str) -> dict[str, str]:
     return result
 
 
-def docker_patch_loop(source: str) -> set[str]:
+def docker_patch_loop(source: str) -> list[str]:
     match = re.search(r"for\s+p\s+in\s+(.*?)\s*;\s*do", source, re.S)
     if not match:
         raise AssertionError("Dockerfile: could not find guarded patch application loop")
     body = match.group(1).replace("\\\n", " ").replace("\\", " ")
-    return {token for token in body.split() if token}
+    return body.split()
 
 
 def check_stack(repo: Path, stack: dict[str, Any], errors: list[str]) -> None:
@@ -209,7 +209,13 @@ def check_patches(
         stem for stem, item in by_stem.items()
         if item.get("active") and item.get("activation") == "dockerfile-direct"
     }
-    direct_docker = docker_patch_loop((repo / "Dockerfile").read_text())
+    ordered = docker_patch_loop((repo / "Dockerfile").read_text())
+    direct_docker = set(ordered)
+    if len(ordered) != len(direct_docker):
+        errors.append("Dockerfile: duplicate overlay in patch loop")
+    for variant in ("Dockerfile.dev", "Dockerfile.patch"):
+        if docker_patch_loop((repo / variant).read_text()) != ordered:
+            errors.append(f"{variant}: guarded overlays must match Dockerfile in order")
     if direct_manifest != direct_docker:
         missing_registry = sorted(direct_docker - direct_manifest)
         not_direct = sorted(direct_manifest - direct_docker)
