@@ -144,4 +144,8 @@ RUN chmod +x /opt/radiance_entrypoint.sh \
     && WANT_VLLM=${VLLM_VERSION} python -c 'import os, importlib.metadata as m, vllm._C; \
 v=m.version("vllm"); assert v.startswith(os.environ["WANT_VLLM"]), (v, os.environ["WANT_VLLM"]); print("vLLM overlay OK", v)' \
     && pip check
+# Never carry the base release's identity into a locally built overlay.
+ARG RADIANCE_REVISION=unknown
+LABEL org.opencontainers.image.version="${RADIANCE_VERSION}" \
+      org.opencontainers.image.revision="${RADIANCE_REVISION}"
 ENTRYPOINT ["/opt/radiance_entrypoint.sh"]

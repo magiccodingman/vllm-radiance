@@ -404,6 +404,8 @@ use explicit image digests and inspect the source/version labels.
 
 ```bash
 docker build \
+  --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
+  --label "org.opencontainers.image.version=$(cat VERSION)" \
   -t vllm-radiance:$(cat VERSION) \
   --build-arg RADIANCE_VERSION=$(cat VERSION) \
   .

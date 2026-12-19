@@ -294,3 +294,33 @@ platform probe. Copying the probe enables no RPC or runtime override.
 The wheel metadata already pins compressed-tensors 0.20.1 and tensorizer
 2.12.1. Dockerfile.dev-aiter is an archived 0.28 experiment, excluded from
 the 0.35 build matrix. Reuse its historical checkout only for reproduction.
+
+### Local development image
+
+The workstation candidate `radiance-helper:verified035-a48b6e6a` has local
+image ID `sha256:023237005112cfa97ab067462c69ac0b72a4c68112d3d0045b317c66deabf2e8`.
+Its version and revision labels were set explicitly as in CI and checked
+against VERSION and a48b6e6ac202375b99d1dd3b601b723344beff2b. Use those
+labels for local builds too. Later overlay recipes default to an unknown
+revision instead of inheriting an unrelated release identity.
+
+This exercised Dockerfile.dev's final stage on the 0.34 base digest above
+with the verified wheel directory as a named context and pip offline.
+Retained World7 inputs are Dockerfile.offline-wheel, integrated.sha256 and
+integrated-wheels. Reproduce from a48b6e6a with W set as above.
+
+```sh
+(cd "$W" && sha256sum -c integrated.sha256) &&
+docker buildx build --build-context verified="$W/integrated-wheels" \
+  --build-arg BASE_IMAGE=magiccodingman/vllm-radiance@sha256:bb1989fbfd55f2c5c7b862c6ac75e7e29d6f5fa1a28855f0b06cf6cb4f166069 \
+  --build-arg BUILD_JOBS=2 --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
+  --label "org.opencontainers.image.version=$(cat VERSION)" \
+  -f "$W/Dockerfile.offline-wheel" -t radiance-helper:reproduction .
+```
+
+The build compiled libr4d and the MXFP4 extension and passed pip check.
+With no GPU devices, the resulting image imported both native vLLM modules,
+fs_io_C, AMD Qwen4, host registration, MXFP4 and the platform probe.
+All four paged attention bindings were callable. All five parser checks
+passed with the device type supplied as above. This does not exercise
+the release compiler build, generate tokens or establish hardware parity.
