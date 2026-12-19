@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R96
+## Current decision at R97
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3277,3 +3277,24 @@ separate client experiment for long coding requests. It changes sampling
 constraints and cannot replace the unchanged benchmark or establish
 functional quality. No global budget. Zero preemptions, draft stopped,
 d08e2271326f restored with HTTP 200, smoke, stream and free lease.
+
+### R97 matched target-only budget replay
+
+[Pair hashes](../../benchmarks/results/20261218-ie027/draw/application-budget-pair.json).
+Repeat R96 with the R81 direct configuration on R61, removing DFlash2
+and target-draw, setting --block-size=2176. The client file and summary
+were byte-identical. Compare private choices by index, checking raw text,
+finish, full token lists and parsed content hashes. Hash token lists via
+SHA-256 of Python json.dumps(ids).encode(). All 7860 IDs matched across
+three serial requests. Both long outputs closed at index 2048 on both
+arms. This establishes boundary parity on these cases, not a code grade.
+
+Subtract before from metrics in each receipt. Both arms generated 7860
+tokens without preemption. Direct request decode time summed to 101.542 s
+and prefill to 4.033 s versus 102.750 s and 4.466 s with DFlash2.
+Accepted 4682/9540 proposals (2148, 1481 and 1053 by position). No speed
+win observed for this panel despite 49.1% acceptance. These are single
+fresh launches without a separate budget warmup. Do not attribute the
+difference to budget processing or extrapolate R66 throughput here.
+The direct container stopped and d08e2271326f passed smoke, HTTP 200
+and stream completion. Lease free. No production action.
