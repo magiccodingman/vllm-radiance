@@ -4616,3 +4616,34 @@ plain 8192 failed first-line formatting in both. Session exit zero
 indicates clean orchestration, not a release pass. Restoration took
 73.33 seconds. Original d08e2271326f passed smoke, streaming and HTTP
 200, and the exclusive lease was independently reacquired and released.
+
+### R153–154 fresh owner workload on the R150 image
+
+[Matched results](../../benchmarks/results/20261218-ie027/draw/owner-r154.json).
+Run the R152 profiles separately with the archived qwen4-dev served
+name and corresponding smoke name. Sessions ie027-suite-wcIKjc7H
+(direct) and ie027-suite-BdgJns9F (draft) used the same 1500 s guard,
+one client per mode and 1090 s client wait. From CPU-only private
+workspaces repeat R70 depth, R79 EF, R80 Razor and R81 application
+in that order. Preserve original sampling, high reasoning, prompts,
+contracts and grader isolation. The clients used ai-deploy via loopback
+SSH forwarding. No workstation inference.
+
+From draw, run python3 -B compare_owner_replay.py with the absolute
+Experiments/ie027-r153-TEcncaZw prefix. The private sibling suffixes
+are -depth-direct and -depth-draft (results.jsonl), -ef and -razor
+(MODE.jsonl), and -app (MODE/application-results.jsonl).
+Verify owner_quality.py still reproduces owner-quality.json first.
+The four original runners checked scope and fixture order. Depth and
+EF were graded fresh. Razor and application reuse prior verdicts only
+for identical answers, prompt lengths and finishes at each fixed index.
+No new SDK execution for application. All 42 answers matched R113
+for each arm. Both score 37/42. No claim of reasoning-token equality.
+
+Each generated 50,704 tokens. Client request sums including prefill
+and transport were 670.10 s direct and 680.98 s draft (0.984x).
+This launch lost the R113 speedup. Do not extrapolate R150's standard
+151.32 TPS to sustained coding performance. Draft server counters
+including smoke showed 29,876 accepted of 63,099 proposals.
+Zero preemptions on either arm. Both exited zero, restored d08e2271326f,
+passed smoke, stream and health, and released the lease.
