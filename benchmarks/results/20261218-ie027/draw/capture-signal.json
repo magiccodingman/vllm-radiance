@@ -1,0 +1,92 @@
+{
+  "graph_gib_by_rank": {
+    "ie027-fourdepth-RN0msATT/draft": {
+      "0": "0.67",
+      "1": "0.67"
+    },
+    "ie027-ef-MlmmqStY/draft": {
+      "0": "0.67",
+      "1": "0.67"
+    },
+    "ie027-razor-ywycNmES/draft": {
+      "0": "0.67",
+      "1": "0.67"
+    },
+    "ie027-appresume-SkM6pYgS/draft": {
+      "1": "0.67",
+      "0": "0.67"
+    },
+    "ie027-boundary-UVElQczj/draft": {
+      "0": "0.61",
+      "1": "0.67"
+    },
+    "ie027-off-XJ60DHhN/draft": {
+      "0": "0.61",
+      "1": "0.67"
+    },
+    "ie027-appbudget-BSVALWxb/draft": {
+      "1": "0.61",
+      "0": "0.61"
+    },
+    "ie027-startpair-tC4Y1Aap/first": {
+      "0": "0.67",
+      "1": "0.61"
+    },
+    "ie027-startpair-tC4Y1Aap/second": {
+      "1": "0.67",
+      "0": "0.61"
+    },
+    "ie027-rcclpair-EyQfPX2Z/first": {
+      "0": "0.67",
+      "1": "0.67"
+    },
+    "ie027-rcclpair-EyQfPX2Z/second": {
+      "0": "0.61",
+      "1": "0.67"
+    },
+    "ie027-thinkbudget-SZcJ1gMH/draft": {
+      "0": "0.61",
+      "1": "0.67"
+    }
+  },
+  "rccl": {
+    "ie027-rcclpair-EyQfPX2Z/first": {
+      "choices": {
+        "AllGather: 1986560 Bytes -> Algo RING proto SIMPLE channel{Lo..Hi}={0..1}": 2,
+        "AllGather: 993280 Bytes -> Algo RING proto SIMPLE channel{Lo..Hi}={0..1}": 3194,
+        "AllReduce: 16384 Bytes -> Algo RING proto SIMPLE channel{Lo..Hi}={0..0}": 541,
+        "AllReduce: 32768 Bytes -> Algo RING proto SIMPLE channel{Lo..Hi}={0..1}": 599
+      },
+      "model_gib": [
+        "12.26",
+        "12.26"
+      ],
+      "graph_gib": [
+        "0.67",
+        "0.67"
+      ],
+      "kv_tokens": [
+        "304,884"
+      ]
+    },
+    "ie027-rcclpair-EyQfPX2Z/second": {
+      "choices": {
+        "AllGather: 1986560 Bytes -> Algo RING proto SIMPLE channel{Lo..Hi}={0..1}": 2,
+        "AllGather: 993280 Bytes -> Algo RING proto SIMPLE channel{Lo..Hi}={0..1}": 3199,
+        "AllReduce: 16384 Bytes -> Algo RING proto SIMPLE channel{Lo..Hi}={0..0}": 541,
+        "AllReduce: 32768 Bytes -> Algo RING proto SIMPLE channel{Lo..Hi}={0..1}": 598
+      },
+      "model_gib": [
+        "12.26",
+        "12.26"
+      ],
+      "graph_gib": [
+        "0.61",
+        "0.67"
+      ],
+      "kv_tokens": [
+        "304,884"
+      ]
+    }
+  }
+}

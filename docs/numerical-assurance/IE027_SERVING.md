@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R102
+## Current decision at R103
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3424,3 +3424,22 @@ runs, restarting until fast, adjusting reported throughput or changing
 production readiness. It indicates the slower regime is observable
 before long application prompts arrive. Compare like startup regimes
 when interpreting a change and separately report all starts.
+
+### R103 · Capture footprint and RCCL dispatch
+
+[Reader](../../benchmarks/results/20261218-ie027/draw/capture_signal.py)
+and [observations](../../benchmarks/results/20261218-ie027/draw/capture-signal.json).
+Run the reader from the scratch parent with startup-signal.json on stdin.
+For R101 both ranks loaded 12.26 GiB and both servers advertised 304884 KV
+tokens. Intact RCCL tuning lines show RING SIMPLE on channels 0–1 for
+993280 and 1986560 byte AllGather and 32768 byte AllReduce, channel 0
+for 16384 byte AllReduce in both sessions. Interleaved logs can lose
+lines. Counts are observations, not device kernel counts or durations.
+
+All five faster R102 starts logged 0.67 GiB capture on both ranks.
+All six slower starts logged 0.61 GiB on one or both. **Do not use this
+as a readiness gate.** R95 used a different smoke script and reached
+18.10 ms/round over 2351 rounds despite 0.61/0.67 GiB. The earlier
+[historical image audit](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md#cached-code-audit-of-matched-fast-and-slow-sessions)
+also found mixed outcomes. Rounded memory cannot identify an allocation
+or justify changing allocator settings. Keep measuring actual decode.
