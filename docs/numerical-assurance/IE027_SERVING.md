@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R29
+## Decision at R30
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
@@ -1432,3 +1432,29 @@ feasibility. Sustained load and owner workload acceptance remain open.
 records measured throughput and reproduction. Retain the existing
 16-thread reader. The current candidate achieved 151.91 median decode
 TPS on one launch and 92.51 on another. Reliable recovery remains open.
+
+## R30 · Target execution dominates one slow launch
+
+[Event timings and wave hashes](../../benchmarks/results/20261218-ie027/draw/split.json)
+from ie027-split-rviUZsl3. The R29 A1 command used the same image with
+diagnostic read-only mounts on this launch only. Reuse the output-rank
+iteration timer from ie026-a12-reader-threads-FsbOftKb as iteration_timing.py
+and enable --enable-logging-iteration-details. In the current gpu/model_runner.py
+bracket only cudagraph_manager.run_fullgraph(batch_desc) with the timer's
+mark_graph_boundary(entering=True) and mark_graph_boundary(entering=False).
+The older runner lacks the mixed4 scope. Do not mount it. Source hashes
+are in the receipt. Never ship the timing mounts in the serving profile.
+
+Ten prompt/output maps including warmups matched R29 A1. Warm C1 median
+decode 104.26 TPS, paired aggregate 128.88 TPS. All 243 reported single
+generation request steps with four scheduled tokens are included, even
+smoke, warm and pair tails where eligible. Pending events can be missing.
+Median full step 31.681 ms, target 28.325 ms, graph replay 27.367 ms,
+sampling plus draft 3.317 ms. Preparation median 0.885 ms and p95 31.757
+ms with 20 steps above 10 ms. One 343.509 ms sample plus draft outlier
+is retained. Events include host submission gaps. No kernel attribution.
+
+At four emitted tokens per step, 150 TPS permits 26.67 ms including all
+overheads. Even replay alone exceeded this budget at the median here.
+Focus on the existing target graph paths and host contention first.
+This diagnostic does not identify why the other launch was faster.
