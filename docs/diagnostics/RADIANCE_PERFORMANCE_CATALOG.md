@@ -3052,3 +3052,15 @@ The first measured C2 wave after the restart had 3.11 s TTFT for both
 requests and 60.27 aggregate TPS. Queue time summed to under 0.1 ms,
 prefill to 6.21 s. Keep that outlier. Warmup did not cover every prefill
 shape. Continue functional and long-context checks before selection.
+
+## R-P82 · IE027 R34 task-shaped throughput and queueing
+
+[R34 workload, revision and commands](../numerical-assurance/IE027_SERVING.md#r34--betterbench-standard-workload-on-the-speculative-profile)
+and [receipts](../../benchmarks/results/20261218-ie027/draw/standard.json).
+Same R-P81 experimental dual-R9700 profile, 128K configured, two active
+sequences. The standard category-weighted median decode score was 112.81
+TPS. Two versus one submitted requests increased aggregate throughput
+from 106.33 to 147.99 TPS. Eight submissions reached 156.09 with six
+waiting and median TTFT 12.835 s. Favor two for interactive use. No
+stock speedup, correctness grade or resource saving inferred. Preserve
+the workload separately from synthetic 2K decode and long-context tests.

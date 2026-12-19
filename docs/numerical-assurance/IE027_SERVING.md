@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R33
+## Decision at R34
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
@@ -26,6 +26,7 @@ and grading contract before treating any task results as acceptance.
   Historical 6/12 and plain answer formatting failures remain open.
   R28 passed prefix resume, JSON retrieval and long tools on this image.
 
+R34 measured 112.81 weighted BetterBench decode TPS with the R31 override.
 For the current profile follow the R25 build section then R26. Earlier
 profiles below are comparison points only.
 
@@ -1531,3 +1532,55 @@ success separately. This result isolates an important configuration
 dependency. It does not identify a faulty kernel, resolve the historical
 reference mismatch or certify plain completion quality. Both guarded
 sessions restored the original control and streaming, exit 0, lease free.
+
+## R34 · BetterBench standard workload on the speculative profile
+
+[Measured results](../../benchmarks/results/20261218-ie027/draw/standard.json)
+from ie027-standard-mYqsPGf0, revision 13e76a91bab1b87a7bf4fd05b255f39feec7fddc,
+R26 image with R31 override. Reuse the same guarded TP2 configuration
+as R32. Inside the exclusive session after smoke, use the clean pinned
+BetterBench checkout 575cc3925bac922d6ad4a39e62502673799979d9.
+
+```bash
+PYTHONPATH="$BETTERBENCH_ROOT" python benchmarks/bin/run_betterbench_receipted.py \
+  "$RUN_ROOT/receipts" run --endpoint http://127.0.0.1:18746/v1 \
+  --model qwen4-amd-mxfp4-smoke --config benchmarks/betterbench/standard.json \
+  --corpus "$BETTERBENCH_ROOT/corpus/v1" --max-model-len 131072 --no-html \
+  --out "$RUN_ROOT/results.json"
+python benchmarks/bin/run_betterbench_receipted.py "$RUN_ROOT/receipts" summarize
+```
+
+This runs the standard corpus on the 128K DFlash2 serving profile.
+The release registry's separate spec-off 8192 configuration remains
+unrun. Verified 207 successful request receipts over 704 seconds,
+including 16 category warmups, 80 measured category requests, 15 prefill
+and 96 concurrency requests. Zero preemptions. Server counters include
+warmups and record 50,660 accepted of 89,184 draft tokens (56.8%).
+All 80 measured category responses flagged chunk/token mismatch, so
+chunk intervals cannot be treated as token latency. 66 reached the
+length limit. Successful requests do not establish task correctness.
+
+Weighted single-request decode using the standard weights on category
+medians was 112.81 TPS. Code 124.15, file editing 118.58, JSON 136.38,
+reasoning 98.50. Achieved prefill lengths were 1525–1526, 2993–2994 and
+5195–5197 tokens. These runs do not exercise the full context.
+
+| Submitted | Peak active / waiting | Aggregate TPS | Median decode TPS | Median / p95 TTFT (s) |
+|---|---|---|---|---|
+| 1 | 1 / 0 | 106.33 | 118.89 | 0.109 / 0.140 |
+| 2 | 2 / 1 | 147.99 | 84.26 | 0.180 / 2.093 |
+| 4 | 2 / 2 | 150.37 | 84.48 | 5.012 / 8.709 |
+| 8 | 2 / 6 | 156.09 | 86.00 | 12.835 / 20.988 |
+
+Each row covers 24 completed requests. The nearest-rank p95 is
+descriptive at this sample size. Active and waiting peaks were sampled
+independently at one-second intervals within each wave using request
+receipt offsets. The two-sequence cap was unchanged. Prefer one for
+lowest latency or two for interactive throughput. Submitting eight
+increased aggregate output by 5.5% over two while adding over 12 seconds
+to median TTFT. No active capacity above two was demonstrated.
+
+One-second telemetry recorded peak 17.34 GiB per GPU, peak junction
+79/80 C and minimum available host memory 46.50 GiB. Net swap use
+dropped by 120 KiB, which cannot exclude transient activity. Endpoint
+restoration passed smoke, streaming and health. Lease free, exit 0.
