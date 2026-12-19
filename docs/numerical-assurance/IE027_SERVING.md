@@ -1134,3 +1134,19 @@ Scores for 4752 and 803 went from (20.625, 20.5) to (20.5, 20.625).
 This rules out fixing the head alone as a way to restore feature parity.
 The source of the upstream difference is still open. The original endpoint
 passed the restored stream check and the experimental lease was released.
+
+### R18 — reject the single-output dispatch extension
+
+The R14 image derivative 50be6797e056 added only the contiguous BF16
+eight-row K2048 N1 case to the group-four split behind RADIANCE_GATE4=1.
+Build from the gate4 receipt directory with the R14 image as BASE.
+Run test_gate4.py inside it and reuse the R16 owner comparison with
+RADIANCE_GATE4 replacing RADIANCE_QWEN4_OWNER_HEAD. CPU controls passed.
+Worker TP0 logged dispatch at startup. This confirms reachability,
+without attributing any particular scored request to that kernel.
+
+[Comparison](../../benchmarks/results/20261218-ie027/gate4/compare.json)
+shows peer matches stayed 0/9 per placement. Peer-second first score/token
+differences stayed at 2/16 in all three repeats. C1 median decode was
+103 TPS and C2 aggregate 101 TPS versus R14 101 and 132 respectively
+on separate launches. Drop this candidate. No serving change.
