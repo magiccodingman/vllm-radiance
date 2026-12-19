@@ -4456,3 +4456,28 @@ samples reported 32 GT/s x8. Median GPU clocks were at least 3343 MHz
 on both devices across starts. Neither this correlation nor the slow
 smoke (2.187 seconds) identifies a cause. R142 restored d08e2271326f,
 exit zero, smoke, HTTP 200, stream and independent lease check passed.
+
+### IE-027 R143–144 · Packaged target-only standard comparison
+
+R143 ie027-target8-iojy8M77 stopped after readiness, before smoke
+or scoring. The historical supervisor expected automatic block 2112
+for direct while the explicit aligned profile logged 2176. R144
+ie027-aligned8-dgdnbxfi retains R141's exact 2176 log assertion.
+Repeat R142 with R141 direct compose (remove the utils bind as in
+R142), direct container name, no speculative config or target draw.
+Use direct paths in the runner and report and omit speculative-only
+counter keys. Both sessions restored d08e2271326f with successful
+smoke, HTTP 200, streaming and lock release. R143 exited 1, R144 0.
+
+[Report](../../benchmarks/results/20261218-ie027/draw/standard-r144.json)
+and [comparison](../../benchmarks/results/20261218-ie027/draw/standard-r144-match.json).
+Run compare_standard.py with R144 direct, R142 draft, R66 draft.
+All 207 prompt identities, token counts and finish reasons matched.
+205 text-hash pairs matched. At submitted concurrency two, 147
+(json-schema-medium) changed content with equal reasoning and 154
+(prose-story-long) changed reasoning only. Both hit length in both modes.
+163, 166, 201 and 206 matched, including the absence of visible content
+on 201. No inference about which path is correct without solo controls.
+Target weighted decode 77.82 TPS vs draft 91.83 (1.18x). Aggregate
+75.90/115.06/124.13/126.39 at 1/2/4/8 submitted. Zero preemptions.
+This is one pair of starts, below the required sustained performance.
