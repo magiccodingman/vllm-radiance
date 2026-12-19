@@ -249,3 +249,22 @@ GPU events bracket 50 calls after five warmups. All five sizes matched
 the separate path exactly, including graph replay after input replacement.
 Keep the joined form for TP1 experiments. This excludes attention itself,
 model loading, TP sharding and serving. No production route changed.
+
+### TP1 disk-backed Engram handoff
+
+Use the same preview container as check_block.py with the scoped io_uring
+seccomp profile from the TP1 screening and run python /preview/check_ple.py.
+The RAD table is a single FP8 E4M3FN shard of 160003584 rows by 128 bytes
+at offset 82186240. Bind its private file mapping to the installed vLLM
+disk embedding and widen the single BF16 scale exactly to float32.
+The existing disk reader takes ownership of its own descriptors. No
+extracted file or full-table RAM allocation is needed.
+
+The [GPU 1 receipt](../../benchmarks/results/20261219-helper-tp1/ple.txt)
+compares 16 IDs including duplicate, page-boundary and end-of-table cases
+against independent file reads. Buffered and explicit io_uring each matched
+the raw bytes and all 2048 BF16 values after device dequantization.
+This fixture initializes only the disk reader fields, bypassing distributed
+initialization. Full model loading, live n-gram IDs, scheduling and graph
+staging remain to be checked. Use bind_ple only with the authenticated
+IQ5R index and an empty FP8 disk layer before model state initialization.
