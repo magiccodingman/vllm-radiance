@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import xgrammar as xgr
 
@@ -11,7 +12,6 @@ from vllm.entrypoints.openai.chat_completion.protocol import (
     ChatCompletionToolsParam,
 )
 from vllm.tool_parsers.structural_tag_registry import (
-    _normalize_qwen_tool_schemas,
     get_model_structural_tag,
 )
 
@@ -34,7 +34,9 @@ def bridge_tool(arguments_schema: dict[str, object]) -> dict[str, object]:
     }
 
 
-def main() -> None:
+def legacy_normalization() -> None:
+    from vllm.tool_parsers.structural_tag_registry import _normalize_qwen_tool_schemas
+
     generic = bridge_tool({"type": "object"})
     tools = [generic]
     _normalize_qwen_tool_schemas(tools)
@@ -67,13 +69,39 @@ def main() -> None:
         declared["function"]["parameters"]["properties"]["arguments"]  # type: ignore[index]
     )
 
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--native-registry", action="store_true")
+    args = parser.parse_args()
+    if not args.native_registry:
+        legacy_normalization()
+
     # Exercise the public structural-tag builder as vLLM does for named calls.
-    supplied = bridge_tool({"type": "object"})
+    check_wire({"type": "object"}, (
+        ("{}", True),
+        (json.dumps({"ref": "e12", "nested": {"count": 1}, "items": [{"id": 3}]}), True),
+        ("<parameter=ref>e12</parameter>", False),
+        ("[]", False),
+        ('{"ref":', False),
+    ), native=args.native_registry)
+    if args.native_registry:
+        check_wire({"type": "object", "additionalProperties": False},
+                   (("{}", True), ('{"ref":"e12"}', False)), native=True)
+        check_wire({"type": "object", "properties": {"ref": {"type": "string"}},
+                    "required": ["ref"]},
+                   (('{"ref":"e12"}', True), ("{}", False), ('{"ref":2}', False)), native=True)
+    print("qwen open nested-object structural-tag regression check: PASS")
+
+
+def check_wire(schema, cases, *, native):
+    supplied = bridge_tool(schema)
     supplied["function"]["strict"] = True
     tool = ChatCompletionToolsParam.model_validate(supplied)
     choice = ChatCompletionNamedToolChoiceParam.model_validate(
         {"type": "function", "function": {"name": "tool_call"}}
     )
+    original = tool.model_dump()
     tag = get_model_structural_tag(
         model="qwen_3_coder",
         tools=[tool],
@@ -82,7 +110,8 @@ def main() -> None:
     )
     assert tag is not None
     serialized = tag.model_dump_json()
-    assert '"additionalProperties":true' in serialized, serialized
+    if not native:
+        assert '"additionalProperties":true' in serialized, serialized
     xgr.Grammar.from_structural_tag(serialized)
 
     # Use the supported compiler/matcher API rather than a removed testing-only
@@ -96,13 +125,8 @@ def main() -> None:
     compiled = xgr.GrammarCompiler(tokenizer, max_threads=2).compile_grammar(
         xgr.Grammar.from_structural_tag(plain_tag.model_dump_json())
     )
-    for content, expected in (
-        ("{}", True),
-        (json.dumps({"ref": "e12", "nested": {"count": 1}, "items": [{"id": 3}]}), True),
-        ("<parameter=ref>e12</parameter>", False),
-        ("[]", False),
-        ('{"ref":', False),
-    ):
+    assert tool.model_dump() == original
+    for content, expected in cases:
         wire = ("<tool_call>\n<function=tool_call>\n"
                 "<parameter=name>package_probe</parameter>\n"
                 f"<parameter=arguments>{content}</parameter>\n"
@@ -112,7 +136,6 @@ def main() -> None:
                     and matcher.is_terminated())
         assert complete is expected, (content, complete)
 
-    print("qwen open nested-object structural-tag regression check: PASS")
 
 
 if __name__ == "__main__":

@@ -109,9 +109,17 @@ def patch_native_registry(path: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--native-registry", type=Path)
+    parser.add_argument("--sampling-only", action="store_true",
+                        help="Repair a packaged image with the native registry already installed")
     args = parser.parse_args()
+    if args.sampling_only:
+        if args.native_registry is not None:
+            parser.error("choose either the full native patch or the sampling repair")
+        patch_sampling(SAMPLING)
+        return
     if args.native_registry is not None:
         patch_native_registry(args.native_registry)
+        patch_sampling(args.native_registry.parents[1] / "sampling_params.py")
         return
     apply(REGISTRY, "def _any_tool_strict(\n", HELPERS + "def _any_tool_strict(\n",
           "def _radiance_qwen_auto_grammar(", "qwen-grammar-helpers")
@@ -153,7 +161,11 @@ def main() -> None:
           '        for tool in dumped_tools:\n'
           '            _radiance_qwen_integer_bounds(tool.get("function", {}).get("parameters"))\n',
           '_radiance_qwen_integer_bounds(tool.get(', "qwen-integer-bounds")
-    apply(SAMPLING,
+    patch_sampling(SAMPLING)
+
+
+def patch_sampling(path: Path) -> None:
+    apply(path,
           '            except VLLMValidationError:\n'
           '                # The request either failed validation\n',
           '            except VLLMValidationError as xgrammar_error:\n'

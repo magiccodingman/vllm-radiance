@@ -162,6 +162,8 @@ profiles:
     - xgrammar-spec-image
     - xgrammar-request-whitespace-image
     - qwen4-native-int64-image
+    - qwen4-native-open-object-image
+    - qwen4-native-grammar-image
     - qwen4-engram-reader-image
     - qwen4-native-kv-restore-image
     - qwen4-host-kv-retention-live
@@ -1085,6 +1087,22 @@ tests:
   automatic: false
   ci: false
   description: Compile the strict native Qwen tag with the existing rounded Int64 opt-in and verify request isolation.
+- id: qwen4-native-grammar-image
+  class: contract
+  hardware: candidate-image
+  areas: [qwen4, parser, structured-output]
+  command: python benchmarks/bin/check_qwen_tool_grammar_image.py --native-registry
+  automatic: false
+  ci: false
+  description: Check modern tag fallback rejection, precision and native strict levels for Chat and Responses.
+- id: qwen4-native-open-object-image
+  class: contract
+  hardware: candidate-image
+  areas: [qwen4, parser, structured-output]
+  command: python benchmarks/bin/check_qwen_open_object_schema.py --native-registry
+  automatic: false
+  ci: false
+  description: Match open and closed object wire controls through the installed native registry.
 - id: qwen4-xgrammar-live
   class: correctness
   hardware: r9700-tp2

@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Release decision at R10 plus instruction screen
+## Release decision at R11
 
 Hold. Preserve A12, the historical oracle and the experimental control.
 The integrated ledger below describes one earlier session. These are
@@ -833,3 +833,26 @@ not nine independent tasks. The declaration matcher checks the direct
 positional record form only. Do not rewrite responses or apply this
 diagnostic as a substitute for owner grading. The original endpoint
 restored with exit 0, HTTP 200, one streaming finish and the lease free.
+
+## R11 native grammar packaging
+
+The group-four image passed six additional installed checks. Two legacy
+contracts failed. The open-object test imports a private normalizer absent
+from the native registry. Its native variant checks ten accepted and rejected
+wire forms via the public matcher. The legacy grammar test expects early
+Int64 rejection. Native rejection occurs during XGrammar validation.
+Testing that boundary exposed a separate runtime bug. The native installer
+skipped the existing sampling guard and let invalid modern tags reach
+Guidance, which only accepts the legacy format. The native installer now
+applies the same guard. The derivative image passed the three native
+contracts offline. This does not address wrong action selection or peer
+ordering. No live results transfer to the derivative.
+
+From repository root with the exact local base in native-grammar.json,
+build with the following command and run the three recorded commands in
+the resulting image with the checkout mounted read-only as working directory.
+
+```sh
+docker build --network none --pull=false --build-arg BASE=radiance-local:ie027-group4-okdhilex \
+  -f upstream/vllm-qwen4-engram/Dockerfile.ie027-grammar -t ie027-grammar .
+```
