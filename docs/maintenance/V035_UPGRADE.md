@@ -356,3 +356,50 @@ fixed. Confirm actual loaded expert classes, activation precision and
 draft backend, then run the installed oracle and matched tool and decode
 checks. TP1 and TP2 in the dispatch test are mocked. No GPU result from
 the contributor transfers automatically to this build.
+
+## GPU resume checkpoint — helper branch after PR #52
+
+Stopped at GitLab `codex/radiance-upgrade-performance` runtime commit
+`a31d3fdb03e9ef4aecca884a7c63f76626f7a00f`. Goal cleared. No jobs queued.
+Resume only after explicit workstation GPU authorization. Leave ai-deploy
+and the separate correctness branch alone. No production changes.
+
+1. Verify assigned PCI devices, available memory and ownership. Preserve
+   the labeled pre-PR image above as rollback. Build a new uniquely tagged
+   candidate from Dockerfile.patch over that exact image with the source
+   revision label. Never benchmark the old tag as PR #52. The 33 CPU
+   checks, migrated versus fresh module comparison and mocked gate passed.
+   Both Compose variants rendered correctly. Actual kernel selection and
+   performance are open.
+2. Run the installed native oracle, then verify stock versus W4A16 on the
+   AMD checkpoint with FP8 KV and BF16 disk Engram. Hold AITER and prompt
+   shapes fixed. Check actual class, tools and generation before timing.
+3. Compare target-only, MTP depths 1/2/3 and DFlash2 width 3 with the draft
+   backend above. Use TP1 first if only one GPU is assigned, then TP2.
+   Record acceptance, output TPS, TTFT and memory. The StillDeadcode TP1
+   IQ4R-V4 depth-two result is a lead only.
+4. Restrict new community imports in this pass to StillDeadcode. First
+   isolate the GDN scan occupancy and vector changes against the current
+   pin. Check identical operands, carried states, chunk tails and timing.
+   Then evaluate fused QSA key preparation against the existing AMD fused
+   path. Check ring wrap, wider chunks requiring a separate tail store,
+   selected pages and output parity before measuring prefill and decode.
+   Keep only improvements that survive a matched serving comparison.
+5. Keep the working FP8 KV path. Assess useful attention changes separately
+   from changing storage format. Do not silently substitute INT8 or
+   extrapolate Qwen3.x paged results to Qwen4 QSA. Leave other forks,
+   offload studies and capacity sweeps outside this initial pass.
+
+### StillDeadcode attention decision
+
+[Upstream 2.0.0 release commit](https://codeberg.org/StillDeadcode/radiance/commit/ddcb9c69bb6c9ff270f8436bd4c059fba88ac6b7)
+documents the switch to IQ8R/IQR-V4 whole-model formats and replacement
+of FP8 KV with INT8 KV. This predates 2.11.0. It establishes a format
+decision, not evidence of a specific FP8 numerical defect or a local fix.
+The [2.11 paged unit](https://codeberg.org/StillDeadcode/radiance/src/commit/127f164786e107d2c93c7021d9711db1c06a4a43/libr4d/r4d_attn_paged_h256_gqa6.hip)
+uses BF16 or INT8 with separate FP16 key and value scales per token/head.
+Our radiance_r4d_attn.py binds BF16 and FP8 E4M3 against the older
+451b136 kernel. That path uses head dimension 256, GQA6, block 16.
+[Qwen4-35B](https://codeberg.org/StillDeadcode/radiance/src/commit/127f164786e107d2c93c7021d9711db1c06a4a43/docs/QWEN4-35B.md)
+uses GQA8 and four-token QSA pages. Preserve the former and evaluate
+the latter independently. Do not infer a Qwen4 bug from the ABI mismatch.
