@@ -4678,3 +4678,30 @@ The two shared launches show opposite speed despite the same unordered
 0.61/0.67 GiB footprint. These high-acceptance short requests do not
 measure standard throughput. Original d08e2271326f restored with exit
 zero, smoke, HTTP 200, stream and independent lease verification.
+
+### R156 graph template comparison
+
+[Diagnostic, hashes and wave-level results](../../benchmarks/results/20261218-ie027/draw/topology-r156).
+Repeat R155 shared-pool controls in ie027-topology-sGYPWCcc as first
+and second. Use patch.py instead of isolate.py and bind observe.py at
+the same module. The installed torch graph capture-end hook exposes
+the live pre-instantiation template. Use the installed HIP API with
+flag 4 (kernel node parameters), with no replay hook. After each stop
+copy /tmp/ie027-RANK-N.dot from the stopped container to its session
+lane for ranks 0/1 and N 4/8. Run summarize.py from session root.
+Raw exports stay in private scratch.
+
+History passed in both starts. All eight corresponding waves matched
+prompt/output hashes and proposed/accepted counts. Median C1 measured
+decode was 123.83 vs 212.14 TPS. Capture reported 0.61 GiB on both
+ranks vs 0.67 on both. Both speeds therefore occur with the observer.
+For each size the four DOT files were byte-identical across ranks
+and launches. N4 had 1688 nodes and 1767 edges, N8 had 2660 nodes
+and 2739 edges. Each contained 71 device copies. N4 had 30 at 8192
+bytes and 41 at 16384, N8 twice those sizes.
+
+Visible graph topology, kernel labels and launch geometry do not
+explain this split. The export does not establish equal buffer
+placement, kernel arguments, executable scheduling or transfer path.
+Zero preemptions. Supervisor returned zero and restored d08e2271326f
+with smoke, stream, health and free lease verified.
