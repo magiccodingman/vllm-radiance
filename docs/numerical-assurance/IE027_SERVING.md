@@ -1199,3 +1199,21 @@ discarded ID explains this reversal. The other request's logprobs drifted
 in the trailing uninstrumented pass of both runs and the instrumented
 exchange pass. Full wire equivalence failed. No claim of general cache
 or state correctness. The earlier R17 control remains separate.
+
+### R20 — seeded action diagnostic
+
+Run seeded_actions.py OUTPUT from the private R14 staging root, with
+request.json copied from the R14 tool receipt and the original fixture
+and predicate under benchmarks. Launch direct then draft using the R15
+and R14 profiles respectively. The stand-alone input check rejected the
+saved R14 keypress. The live panel used seeds 0 through 29, then repeated
+0, 1 and 2. The [sanitized rows](../../benchmarks/results/20261218-ie027/seeded)
+from ie027-seeded-7cyKQKkN retain ordered function payload hashes without
+response IDs. Call seeded_actions.summarize(Path("seeded")) in the
+receipt directory.
+
+Both arms passed 30/30 actions, each with three exact within-arm repeats.
+Only 1/30 complete call payload hashes matched across arms. This small
+panel does not establish distribution equivalence or isolate the causes
+of different sampled arguments. Preserve the original 29/30 unseeded
+failure. The acceptance gate must still run on the integrated candidate.
