@@ -2339,3 +2339,15 @@ prompt and output counts and finish. Accepted draft token delta 3293.
 The gate logged 151/57, 188/88 and 152/57 total/leading rows. The
 change is limited to contiguous compatible BF16 K2048 N1 in the dual
 full-prompt scope. No throughput claim or ordinary serving acceptance.
+
+### R62 ordinary concurrency replay
+
+Session ie027-jointreplay-ra3cwbPW repeated R52 on R61 packaged
+sha256:5f00c2afaadcc445990fa47dc6e6452c9f40029b0c060adb5425eec14b4498ec
+without a queue fixture or probe. See draw/package/joint/{package,comparison}.json.
+All 32 targets matched R44 direct solo including reasoning and content.
+All eight peer comparisons matched across modes. Both lanes had 8/8
+overlapping pairs, peak two running and zero preemptions. Four joint
+gate log entries in draft, none in direct. A direct pass does not prove
+joint dispatch. Original d08e2271326f restored, smoke passed, lease free.
+This covers the four replay cases only. Wider serving gates remain open.
