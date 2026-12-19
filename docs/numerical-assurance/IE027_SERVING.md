@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R32
+## Decision at R33
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
@@ -22,7 +22,8 @@ and grading contract before treating any task results as acceptance.
   through open-object on R26. The logger confirmed sampled verification.
 * The R26 measured synthetic greedy median was 115.5 TPS for one request
   and 101.5 aggregate for two. R29 reached 151.91 on one launch only.
-  Historical short-suite and plain retrieval failures still require review.
+  R33 matched current short outputs 12/12 and aligned raw outputs.
+  Historical 6/12 and plain answer formatting failures remain open.
   R28 passed prefix resume, JSON retrieval and long tools on this image.
 
 For the current profile follow the R25 build section then R26. Earlier
@@ -1485,3 +1486,48 @@ in each session. This third observation means the switch is insufficient
 to guarantee the R31 speeds. Workload history and process identity both
 changed. Retain the override as experimental. No general throughput gain
 or default change follows from this panel.
+
+## R33 · Cache geometry changes the raw comparison
+
+[Comparison and fingerprints](../../benchmarks/results/20261218-ie027/draw/aligned.json)
+from ie027-short-fldF3Yxv and ie027-aligned-xeK2jlGS, built from
+R32 at 9093cb197ed39a0581afc911655abef74f448b1c. Same R26 image and
+R31 stream override. Remove speculative-config and RADIANCE_TARGET_DRAW
+for direct execution. Retain the full 6144 prefill budget, 131072 context,
+two active sequences and 2.5 GiB FP8 KV per rank. Use the original smoke
+then check_qwen4_mtp_parity.py capture. The first direct launch also
+ran the natural panel before retrieval. The second direct launch added
+--block-size=2176 and omitted that intervening panel. Confirm the effective
+kv lcm block sizes line on each launch. Use the unmodified retrieval
+runner with --mode plain --length 8192 32512, raw first and then --chat.
+
+| Arm | Effective block | Short exact vs Dec 5 | Short exact vs new direct | Raw 8192 | Raw 32512 |
+|---|---:|---:|---:|---|---|
+| Direct, automatic | 2112 | 6/12 | 12/12 | exact stop | first line failed |
+| DFlash2 | 2176 | 6/12 | 12/12 | first line failed | first line passed, extra text |
+| Direct, aligned | 2176 | 6/12 by identity | 12/12 | first line failed | first line passed, extra text |
+
+The earlier direct greedy control matched 12/12 too. Repeat the historical
+comparison command with both new arms. The same short C# and compact
+JSON mismatches begin at indices 0 and 16 across three trials each.
+Keep that archived failure. All 24 R32 natural requests matched the new
+automatic direct reference, and check_order passed separately.
+
+Raw prompt IDs matched. Both raw lengths diverged between automatic
+direct and draft at zero-based output indices 0 and 9 respectively.
+With explicit 2176 direct, both matched draft output IDs, answer and
+finish exactly. Both aligned raw answers contained the correct code and
+reached the 48-token limit. Neither satisfied exact code-only formatting.
+Do not describe the 32512 first-line success as an exact answer.
+All six chat requests returned the exact code and stopped with equal
+output IDs across arms for each length. The 32512 chat content retokenized
+before rendering, so compare within endpoint only.
+
+For future speculative comparisons capture both effective block sizes.
+If different, retain the automatic run and add a direct control aligned
+to the candidate where supported before attributing divergence to
+verification. Match inputs and cold cache policy and report format
+success separately. This result isolates an important configuration
+dependency. It does not identify a faulty kernel, resolve the historical
+reference mismatch or certify plain completion quality. Both guarded
+sessions restored the original control and streaming, exit 0, lease free.
