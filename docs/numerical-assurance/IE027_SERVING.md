@@ -936,3 +936,24 @@ done
 
 Control restored with health HTTP 200, smoke and stream success, exit 0,
 watchdog exited and exclusive lock free. No production change.
+
+## Owner workload recovery boundary
+
+The historical Qwen4 benchmark operator reported token-ID requests on
+/v1/completions. Radiance commit 05a13418183cfa50eeb3c810b1af40642a45d5e8
+retains a witness, not its full generator. The
+[CsharpDataBuilder client](https://gitlab.sayou.io/lance-wright/csharpdatabuilder/-/blob/b88fd1e3e711f82f564e0bad7ad679803e44b579/src/CsharpDataBuilder.Benchmarking/Inference/OpenAiCompatibleClient.cs#L186)
+sets the completion prompt to a string. The same method at
+cb63875ac0e2a72ada494ab776452c0c03de4e53 and
+23465f2f2d33a10a4b2ab34c8d75eaa04cf6217c also sends text. Those clients
+alone cannot reproduce that recorded request form. A separate adapter
+or different runner remains possible. The original detection workload
+may also differ from the earlier C# run.
+
+For a CsharpDataBuilder run, recover the original
+[run-manifest.json](https://gitlab.sayou.io/lance-wright/csharpdatabuilder/-/blob/b88fd1e3e711f82f564e0bad7ad679803e44b579/docs/benchmarking.md)
+and authorized suite location. Match suite hash, task selection, runner
+revision, thinking mode, endpoint protocol and grading thresholds. For
+an external token-ID client, recover its pinned invocation, tokenizer,
+task manifest and grading contract directly. Keep private material on
+the authorized host. No substitute benchmark counts toward this gate.
