@@ -4727,3 +4727,42 @@ acceptance counts matched both R156 controls. Both launches passed
 December 9 history. No preemptions. Exit zero, d08e2271326f smoke,
 stream, HTTP health and lock release verified. Keep this experiment
 out of serving. The extra edges are unnecessary for the slowdown.
+
+### R158–160 rank-local replay timing
+
+Use the R156 procedure and [R158 patch and summarizer](../../benchmarks/results/20261218-ie027/draw/segments-r158)
+with markers.py from R158 for ie027-segments-6m64Gcgh or
+[R159](../../benchmarks/results/20261218-ie027/draw/segments-r159)
+for ie027-granular-rkTNmO52 and [R160](../../benchmarks/results/20261218-ie027/draw/segments-r160)
+ie027-granular-ttBpA3QB. Check the exact original N4 digest. Retain all
+dependencies, add event records after selected nodes and before their
+immediate successors, and verify the new edges. Read completed events
+before every eighth replay without a stream barrier. Logs cover the whole
+session including history, not just capacity waves. Events perturb execution.
+The reports include the original template hashes before inserting events.
+All waves matched R156 hashes and acceptance counts. All six launches passed
+history and all three sessions restored d08e2271326f, smoke, stream,
+health and free lease with exit zero.
+
+R158 saw two slow launches with roughly 3.1 ms per ten collectives
+and intervening operations. R159 saw two fast launches with finer
+markers. The identical R159 observer in R160 observed both regimes
+(125.33 and 201.45 median short C1 decode TPS). The interval between
+first and last collective markers measured 25.02 vs 13.28 ms on TP0.
+The sampled middle block separates the ranks. Median microseconds follow.
+
+| N4 nodes, inclusive | Slow TP0 | Slow TP1 | Fast TP0 | Fast TP1 |
+| --- | ---: | ---: | ---: | ---: |
+| 847–851 HC | 34 | 68 | 35 | 35 |
+| 852 copy | 7 | 29 | 7 | 7 |
+| 853–863 through GDN | 87 | 168 | 87 | 88 |
+| 868 collective | 229 | 35 | 26 | 25 |
+| 869–882 through routing | 68 | 166 | 69 | 69 |
+| 887 collective | 184 | 35 | 24 | 24 |
+
+The faster-computing rank spends longer inside the collective interval.
+A collective-only explanation misses delays in several noncollective
+regions on TP1. This does not distinguish queue dispatch, waits, memory
+placement or device execution. The same slow-start TP1 also recorded
+fast intervals at step 688. No permanent device defect is established.
+Preserve this as a diagnostic only. Do not enable graph markers in serving.
