@@ -2232,3 +2232,20 @@ peer reasoning differed between modes. Do not attribute this to the
 drafter without verifying actual arrival geometry. The stock scheduler
 can admit close submissions in different iterations. Inspect dual
 prefill versus staggered admission for the shared 156/172 failures.
+
+### R57 — shared prompt batch reproduced both R56 outcomes for 172
+
+[Geometry and channel checks](../../benchmarks/results/20261218-ie027/draw/package/pairgeom/)
+for ie027-pairgeom-DGqcKoXD. R56 direct image and scheduler. Extract
+the installed GPU model_runner.py as original.py and mount the generated
+runner.py read-only at that path. Use a private trace directory as in
+R45. Run replay.py in the R44 client environment and analyze.py with
+the R56 package.json. The TP0 probe hashes the sampled hidden rows on
+prefill steps. Distinct exact prompt lengths identify each owner.
+
+All eight separately admitted pairs matched solo at the end of each
+prompt and on both response channels. The single joint prefill was
+172, offsets [0,88,188]. Both sampled hidden rows differed and both
+responses matched the differing paired results from R56 in direct and
+draft. The client cannot force the server to co-batch. Do not infer
+a joint prefill for cases without matching worker evidence.
