@@ -1275,3 +1275,20 @@ fails intermittently, including on direct control. No general parity.
 Median C1 decode 107.6 TPS and C2 aggregate 131.0 TPS over three warm
 2048+128 trials. C2 median request decode 100.0 TPS. Preserve this as
 a correctness lead, with no speedup claim against separate launches.
+
+### R24 — verification prefix alongside prefill
+
+Build at f4f67d2 from the R23 norm4 image with the mixed4 Dockerfile.
+Enable RADIANCE_MIXED4=1 in addition to R23. This derivative
+sha256:7588360dc2b6db5bf7a620e78daaa2b1619955d2ef32a18694d9edcb93f0456e
+served ie027-mixed4-0g9jOf8v. It keeps the leading four verification
+rows and prefill tail in distinct native BF16 projection calls when the
+unpadded CPU batch metadata identifies exactly these two owners.
+No scheduler, acceptance rule or model change. Dispatch logged both
+15 and 18 total rows. [Comparison](../../benchmarks/results/20261218-ie027/mixed4/compare.json)
+vs R23 retained 9/9 for all C# placements and peer second. Peer first
+and independent peers went from 3/9 to 9/9 each. Median C1 decode
+99.6 TPS, C2 aggregate 128.7 TPS (60.5 to 134.0). Do not infer stable
+performance from the median. The [strict gate](../../benchmarks/results/20261218-ie027/mixed4/order.json)
+still fails against the historical target-only run, which is itself
+unstable. Preserve this result apart from matched modified target controls.

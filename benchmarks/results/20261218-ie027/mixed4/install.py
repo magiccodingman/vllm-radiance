@@ -26,15 +26,16 @@ point = "    use_skinny_n5to8 = ("
 update("model_executor/layers/utils.py",
        "441366cbb7abbcdbfd22ab2ad3e221f29c56ca12a2009e7fe7a5671414f87f31",
        point, """    from vllm.radiance_mixed4 import active
+    width = active(n)
     if (
-        _RADIANCE_GROUP4 and active(n) and envs.VLLM_ROCM_USE_SKINNY_GEMM
+        _RADIANCE_GROUP4 and width and envs.VLLM_ROCM_USE_SKINNY_GEMM
         and on_rdna4() and x.dim() == 2 and x.is_contiguous()
         and k % 32 == 0 and m > 8 and bias is None
         and x.dtype == weight.dtype == torch.bfloat16
-        and skinny_operands_compatible and lmhead_skinny_guard_permits(weight, 4)
+        and skinny_operands_compatible and lmhead_skinny_guard_permits(weight, width)
     ):
-        logger.info_once("Radiance mixed4 linear rows=%d", n)
-        return torch.cat((rocm_unquantized_gemm_impl(x[:4], weight),
-                          rocm_unquantized_gemm_impl(x[4:], weight)), dim=0)
+        logger.info_once("Radiance mixed4 linear rows=%d width=%d", n, width)
+        return torch.cat((rocm_unquantized_gemm_impl(x[:width], weight),
+                          rocm_unquantized_gemm_impl(x[width:], weight)), dim=0)
 
 """ + point)

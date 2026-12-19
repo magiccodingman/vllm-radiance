@@ -22,3 +22,11 @@ except ValueError:
     pass
 assert not m.active(18)
 print("mixed4 ownership and reset passed")
+single = SimpleNamespace(**(args | dict(num_draft_tokens=0, query_start_loc_np=[0,1,18],
+                                         cu_num_logits_np=[0,1,2])))
+with m.scope(single, "NONE"):
+    assert m.active(18) == 1 and not m.active(17)
+    with m.scope(b, "NONE"):
+        assert m.active(18) == 4
+    assert m.active(18) == 1
+assert not m.active(18)
