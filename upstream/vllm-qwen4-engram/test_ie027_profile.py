@@ -87,6 +87,11 @@ class ProfileTest(unittest.TestCase):
         out = subprocess.check_output(cmd + ["config", "--format", "json"], env=env)
         self.assertEqual(json.loads(out)["services"]["qwen4"], {**service, "cpuset": "1-4"})
 
+        cmd.extend(["-f", str(HERE / "compose.ie027-joint.yml")])
+        out = subprocess.check_output(cmd + ["config", "--format", "json"], env=env)
+        service["image"] = "sha256:5f00c2afaadcc445990fa47dc6e6452c9f40029b0c060adb5425eec14b4498ec"
+        self.assertEqual(json.loads(out)["services"]["qwen4"], {**service, "cpuset": "1-4"})
+
 
 if __name__ == "__main__":
     unittest.main()

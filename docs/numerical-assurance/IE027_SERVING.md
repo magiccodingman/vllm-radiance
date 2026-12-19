@@ -4,7 +4,39 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R44
+## Current decision at R68
+
+**Hold for review.** R62 restored four concurrent cases and R66 matched
+them again in the full speed workload. R66 weighted decode reached
+152.37 TPS including reasoning. R67 shows why speed alone cannot establish
+answer completion. See R68 for the two-slot envelope. The original owner
+harness, historical 6/12, raw formatting and current-image stability and
+quality qualification remain open. The previous R38 soak used another image.
+
+For the opt-in ai-deploy candidate set IE027_RESEARCH_CONTEXT=131072.
+Use docker-compose.qwen4.example.yml and docker-compose.qwen4.dflash2.example.yml
+from the root followed by these files in upstream/vllm-qwen4-engram,
+in order, with the measured host paths and narrow seccomp profile:
+
+```text
+compose.ie027.yml
+compose.ie027-group4.yml
+compose.ie027-grammar.yml
+compose.ie027-mixed.yml
+compose.ie027-target-draw.yml
+compose.ie027-shared-stream.yml
+compose.ie027-period.yml
+compose.ie027-four-core.yml
+compose.ie027-joint.yml
+```
+
+The last file pins R61. Omitting it selects R26. Confirm the local image
+ID and four distinct cores before use. Run test_ie027_profile.py for a
+render-only configuration comparison. Live R68 used the same R61 image
+by environment substitution in the scratch compose file. Restore the
+preserved experimental service after removing candidate workloads.
+
+## Historical decision at R44
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
@@ -2475,3 +2507,25 @@ still reached 2048 without content. This supports budget exhaustion
 for six sampled responses. Neither answer quality nor eventual completion
 of the other two follows. Do not reinterpret R66 or prescribe 2048 as a
 universal cap. Original endpoint restored, smoke and lease verified.
+
+### R68 long-context integration
+
+[Receipt](../../benchmarks/results/20261218-ie027/draw/four-long.json)
+from ie027-fourlong-SehFfOTd. Repeat R37 gates on the R66 four-core
+configuration. Device GDN resumed 4352 cached tokens with identical IDs
+and text in 3/3 cases. JSON retrieval 6/6, long tool replay 12/12 and
+whitespace checks passed. Each fresh pair reserved 256 generated tokens
+per request. All eight finished at length. Two active slots observed,
+zero preemptions and no sampling errors.
+
+| Total each | TTFT faster / slower s | Aggregate including prefill TPS | Median request decode TPS |
+|---|---:|---:|---:|
+| 65536 | 14.40 / 35.06 | 13.24 | 40.68 |
+| 131072 A | 32.73 / 75.43 | 6.45 | 34.68 |
+| 131072 B | 32.85 / 73.10 | 6.68 | 39.01 |
+| 131072 C | 32.85 / 73.27 | 6.67 | 39.12 |
+
+R37 recorded 49–54 decode TPS at 128K. Image, placement, prompt salts
+and launch differ. Do not infer a CPU effect or sustained throughput.
+The two slots did not provide simultaneous first tokens. Original endpoint
+restored, smoke and lease verified. Production remained stopped.
