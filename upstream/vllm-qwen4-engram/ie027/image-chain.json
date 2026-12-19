@@ -1,0 +1,47 @@
+[
+  {
+    "name": "R26",
+    "image": "sha256:69627fa234b68370ecbcd345c2c13cf822a12191bdeb134f94561e8cc423d1fe",
+    "layers": 53,
+    "last_diff_id": "sha256:4294c2f67f7ef74e22838fa1cedff08db02e0edc4aae952386bd1310257d1161",
+    "revision": null,
+    "files": {},
+    "chain_sha256": "5cb0b846c4d3dc3ae1c338db6e23d503e48c443250f5aec538e3d952cc946945"
+  },
+  {
+    "name": "R52",
+    "image": "sha256:e0545b47edc51c5886cda1663fef352e738d9878d0d0a9cf35fcbe4688e43f1d",
+    "layers": 54,
+    "last_diff_id": "sha256:269e316d18bfd8fc33e5aa2821d9f544979bc92176b26c60a081c80c6c8554d3",
+    "revision": "ce393e3fa46a3ccebdfa464b3b6d47072c68429a",
+    "files": {
+      "Dockerfile": "54cf1831d26cbdb55728c6f31e10112f5c819fd8423b110d38e5470423bb26c4",
+      "install.py": "f3eaeaecba766a269eb6f5a97cacaea452adcf886700666228c776e40929fb53"
+    },
+    "chain_sha256": "2d32ebc50d20121ec143315829f14fa7076ff50684ab0caff704cc455e887839"
+  },
+  {
+    "name": "R56",
+    "image": "sha256:5f703a41e230d4483e66679faba37e99952b7f099dfcd9597ae68478217debfc",
+    "layers": 55,
+    "last_diff_id": "sha256:e9064d65b73c8a40b0d5ae8bba8d6e371090f1d814630164298087ae4cc03e47",
+    "revision": "47afacf8dac52152340317f4c12f97c294106b24",
+    "files": {
+      "Dockerfile.norm": "92de007eae3ff94040a6dd9344de90031f175241700b6f184093e4e68e7fc36e",
+      "install_norm.py": "af13a4c0b08f7fb9f75b7eb65cabc84be6caa367ecfc5fce5f9e0f822b5685eb"
+    },
+    "chain_sha256": "5d7e1972a78796856ba64b3cabdbbe0ce1afbc97a8a4d433686daad3cb28c387"
+  },
+  {
+    "name": "R61",
+    "image": "sha256:5f00c2afaadcc445990fa47dc6e6452c9f40029b0c060adb5425eec14b4498ec",
+    "layers": 56,
+    "last_diff_id": "sha256:354590df0600a42d60b42e76542507f910894e81927cf0b1323599e9400eb878",
+    "revision": "4e5b89baef67fbc200a91fd5a2f51f19fd5301bd",
+    "files": {
+      "Dockerfile.joint": "747f47136d488ab56da2356c103f813fafb89795e77c79a578aaef814bf6aaa6",
+      "install_joint.py": "97f8570bf35ee72b4c7d9fe291428d9e018f47343f6935c1c2d8f5fe5dad5810"
+    },
+    "chain_sha256": "b8d39386e08dea385ddf855c726f8b7e94a420fd44410ff4b2c588376aa36160"
+  }
+]

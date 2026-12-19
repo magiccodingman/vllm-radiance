@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R110
+## Current decision at R111
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -136,6 +136,45 @@ host assets. Require the existing guarded lease and physical preflight
 including renderD128 at 0000:03:00.0 and renderD129 at 0000:06:00.0,
 the R61 image ID and the [live seccomp hash](../../benchmarks/results/20261204-qwen4-candidate/engram-seccomp-profile.json)
 before any replay. Keep the experimental endpoint restoration plan.
+
+### R111 · Installed image verification and rollback
+
+From the checkout, verify the retained ai-deploy artifacts without a
+build, container startup or GPU allocation. Use Python 3.10 or later.
+
+```bash
+set -o pipefail
+d=upstream/vllm-qwen4-engram/ie027
+ssh ai-deploy "sudo -n docker image inspect --format '{{.Id}} {{json .RootFS.Layers}}' 69627fa234b6 e0545b47edc5 5f703a41e230 5f00c2afaadc" |
+  python3 "$d/check_image_chain.py"
+```
+
+The [manifest](../../upstream/vllm-qwen4-engram/ie027/image-chain.json)
+pins the four installed IDs, ordered layer digests and the six build
+inputs for the last three stages. The R26 parent has 53 layers. R52,
+R56 and R61 each add exactly one. All six checked-in build inputs match
+the archived revisions. For a separately authorized rebuild use
+mixed_qsa as context, Dockerfile then Dockerfile.norm then Dockerfile.joint,
+each with --network none --pull=false and --build-arg BASE set to a
+verified local tag for the preceding stage. Keep new tags separate.
+Do not assume a rebuild reproduces image identity. This read-only check
+passed against the retained images. Missing, extra, reordered, altered
+layer and changed installer controls failed. No rebuild was performed.
+
+**Rollback on ai-deploy.** Preserve the existing stopped container
+qwen4-engram-io_uring-128k-mtp3-c16 during an experiment. Omitting
+the last override selects R26 and is not a rollback. Keep the exclusive
+ie-003-experimental.lock through restoration. Stop only the owned
+candidate, confirm its workers exited and check the preserved container
+image against sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f.
+If the driver hangs, halt and request owner recovery without reset or retry.
+Otherwise start that same container under the guarded restore handler.
+R108 used CONTROL_CONTEXT_LEN=131072 with await-control-smoke.sh
+(sha256 2efa8f97b466ec03c76c75be2f0504e680a7e7528c652078a2f0b55d8fd95a9c)
+and stream.py (sha256 683aa3c1e0dbbff1d9be33130a85caa4951460eaa348972c2cc20271bf84b9ae)
+from the qualification scratch root and ie027-answercontrol-6VHxOHyh
+respectively. Confirm health, chat, reasoning, tool and streaming finish,
+then verify lease release. Leave production vllm-radiance untouched.
 
 ## Historical decision at R44
 
