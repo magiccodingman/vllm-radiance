@@ -1,0 +1,171 @@
+{
+  "session": "ie027-case180-RyroaITw",
+  "manifest": "c321033b7d4ba5a2a5e9868d84efbcb0991d80128ac747ec2a6fea1c27064139",
+  "solo": [
+    true,
+    true
+  ],
+  "checks": {
+    "late-off": {
+      "solo": true,
+      "r52_late": false,
+      "peer": true,
+      "length": 400,
+      "ranks": []
+    },
+    "late": {
+      "solo": true,
+      "r52_late": false,
+      "peer": true,
+      "length": 400,
+      "ranks": [
+        {
+          "rank": 0,
+          "join": 120,
+          "changed": 0,
+          "first": []
+        },
+        {
+          "rank": 1,
+          "join": 120,
+          "changed": 0,
+          "first": []
+        }
+      ]
+    },
+    "late-repeat": {
+      "solo": true,
+      "r52_late": false,
+      "peer": true,
+      "length": 400,
+      "ranks": [
+        {
+          "rank": 0,
+          "join": 120,
+          "changed": 0,
+          "first": []
+        },
+        {
+          "rank": 1,
+          "join": 120,
+          "changed": 0,
+          "first": []
+        }
+      ]
+    },
+    "late-time": {
+      "solo": true,
+      "r52_late": false,
+      "peer": true,
+      "length": 400,
+      "ranks": [
+        {
+          "rank": 0,
+          "join": 123,
+          "changed": 0,
+          "first": []
+        },
+        {
+          "rank": 1,
+          "join": 123,
+          "changed": 0,
+          "first": []
+        }
+      ]
+    },
+    "late-36": {
+      "solo": false,
+      "r52_late": false,
+      "peer": true,
+      "length": 255,
+      "ranks": [
+        {
+          "rank": 0,
+          "join": 132,
+          "changed": 27,
+          "first": [
+            {
+              "position": 132,
+              "loc": [
+                0,
+                1,
+                58
+              ],
+              "first": [
+                "1.attn_out"
+              ],
+              "hidden": true
+            },
+            {
+              "position": 133,
+              "loc": [
+                0,
+                1,
+                2
+              ],
+              "first": [
+                "2.attn_out"
+              ],
+              "hidden": true
+            },
+            {
+              "position": 134,
+              "loc": [
+                0,
+                1,
+                2
+              ],
+              "first": [
+                "2.attn_out"
+              ],
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "rank": 1,
+          "join": 132,
+          "changed": 27,
+          "first": [
+            {
+              "position": 132,
+              "loc": [
+                0,
+                1,
+                58
+              ],
+              "first": [
+                "1.attn_out"
+              ],
+              "hidden": true
+            },
+            {
+              "position": 133,
+              "loc": [
+                0,
+                1,
+                2
+              ],
+              "first": [
+                "2.attn_out"
+              ],
+              "hidden": true
+            },
+            {
+              "position": 134,
+              "loc": [
+                0,
+                1,
+                2
+              ],
+              "first": [
+                "2.attn_out"
+              ],
+              "hidden": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

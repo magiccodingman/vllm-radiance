@@ -2172,3 +2172,27 @@ across modes for paired 156, 180 and 204. JSON 172 matched this time.
 Client submission order does not identify actual mixed geometry.
 Retain the focused R51 finding but reject integrated readiness. Next
 localize the shared 180 failure under measured arrival geometry.
+
+### R53–54 — case 180 arrival sensitivity after the QSA split
+
+Use the R52 direct package with R49 graph stamps and the
+[timing scripts](../../benchmarks/results/20261218-ie027/draw/package/timing/)
+from ie027-case180-RyroaITw. The client submits after 24 or 36 nonempty
+deltas or 500 ms. Analyze against R52. In the initial prompt the
+landmark is row zero, while sampling uses the final prompt row. Compare
+decode positions by hashed owner. Both ranks matched through 158 for
+joins at 120 twice and 123 once. At 132 both first changed at layer 1
+attention output, with the final hidden row different for the remaining
+27 measured positions. That response was 255 tokens, distinct from
+R52's 316-token late outcome and the 400-token solo.
+
+[R54](../../benchmarks/results/20261218-ie027/draw/package/gdn180/)
+ie027-gdn180-00dDj60K adds the installed qwen_gdn_linear_attn.py as
+gdn.orig and mounts generated gdn.py there. Analyze against R52 and R53
+session roots in order. Both traced 36-delta arrivals reproduced R53
+channel hashes and joined at 132. Both ranks matched layer 1 input,
+QKVZ, BA, core and Z. Rank 1 changed at gated normalization, then both
+changed after output projection. The 36-delta readback-off control
+matched solo but has no measured join. Do not claim observer-independent
+reproduction or attribution of R52. R47 tested normalization alone
+before QSA was repaired. Re-evaluate their combination on this witness.
