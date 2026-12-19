@@ -442,3 +442,51 @@ Our radiance_r4d_attn.py binds BF16 and FP8 E4M3 against the older
 [Qwen4-35B](https://codeberg.org/StillDeadcode/radiance/src/commit/127f164786e107d2c93c7021d9711db1c06a4a43/docs/QWEN4-35B.md)
 uses GQA8 and four-token QSA pages. Preserve the former and evaluate
 the latter independently. Do not infer a Qwen4 bug from the ABI mismatch.
+
+## Approved campaign and authorization boundaries
+
+The owner accepted the full proposal. Only stage 1 is authorized now.
+Continue on codex/radiance-upgrade-performance in the separate helper
+checkout. No ai-deploy, production changes or interaction with Builder's
+worktree. Preserve all existing defaults. Each hardware stage requires
+an explicit device assignment and a fresh ownership and memory check.
+
+### Stage 1 — workstation CPU, storage and offline builds
+
+- Pin IQ5R-V4 DF2 1215 in World7 AI/Models, verify content and prepare
+  StillDeadcode's own engine independently as the reference. Keep large
+  scratch on World7. Preserve the previous image and clean disposable builds.
+- Reconcile vLLM 0.35, the watch lists above, GGZ14, machddev and AITER.
+  Prioritize Engram reader and graph metadata, DFlash2 graph sizing,
+  short QSA, strided GDN, HC, skinny GEMM and small TP reductions.
+  Reuse earlier measurements. Avoid overlapping implementations.
+- Begin native IQR support with .rad parsing, quantization and rotation
+  references, model mappings, MoE, TP, draft and disk table preparation.
+  Prepare offline kernels, optional INT8 KV, configuration and container
+  changes where compatible. Keep FP8 and Quark paths available.
+- Prepare lightweight matched benchmark commands, CPU tests and a
+  handoff identifying what still needs real hardware. An independent
+  reference engine run cannot qualify the vLLM integration.
+
+### Stage 2 — one authorized R9700
+
+Measure native StillDeadcode IQ5R first. Run the upgraded image smoke,
+MXFP4 stock and #52 W4A16 with and without DFlash2, then integrated
+IQ5R when ready. Use the metrics above plus prefill rate and NVMe reads.
+Screen graphs, speculative width, KV dtype, GDN, QSA, HC, disk reader
+and memory allocation one change at a time. Use coding, tools and chat.
+Probe 8K C1/2/4/8, 32K C1/2/4 and optionally 8, 64K C1/2 and optionally
+4, 128K C1 and optionally 2, 256K C1 if feasible. Include output in
+context budgets. Stop at practical limits. Try four-bit alternatives
+only when useful. Save commands, immutable identities and raw results.
+
+### Stage 3 — two authorized R9700s
+
+Measure IQ5R TP2 sharding, PCIe collectives, expert execution, verification
+width, KV allocation, long contexts and concurrent agents. Test host KV
+only after restoration passes. Compare TP1, TP2 and two independent TP1
+instances under matched total load with shared RAM and storage accounting.
+Extend through C16 and 256K or beyond where useful. Identify sustainable
+active capacity, latency and throughput choices. Keep hardware claims
+separate from projections. Defer expert offloading and Muse until core
+comparisons are available. No automatic promotion.
