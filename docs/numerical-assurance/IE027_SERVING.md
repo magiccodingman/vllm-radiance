@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Release decision at R14
+## Release decision at R16
 
 Hold. Preserve A12, the historical oracle and the experimental control.
 The integrated ledger below describes one earlier session. These are
@@ -13,13 +13,13 @@ the dispositions across sessions. R14 below distinguishes the 128K derivative fr
 | Requirement | Evidence and decision |
 |---|---|
 | Original owner workload | Blocked on the original runner, suite revision, invocation and grading thresholds. Do not substitute the MTP prompts. |
-| Concurrent and speculative parity | Fail. Nine of 24 differing outputs. Focal C# is stable but the peer is order sensitive. Standalone follow-up requested in R05. |
-| Tool action | Fail. 29/30 with native and experimental renderers. R08 requests review. Client and open-object checks passed 40/40 each. |
+| Concurrent and speculative parity | Fail. Nine of 24 differing outputs. Focal C# is stable but the peer is order sensitive. R16 isolated an early score difference at the vocabulary boundary. The owner split failed to repair token parity and is excluded. |
+| Tool action | Fail. 29/30 with native and experimental renderers. R15 target-only passed 30/30. All 60 argument checks passed. Sampling causation remains inconclusive. Client and open-object checks passed 40/40 each. |
 | Instruction screen | Bare output 3/9 chat and 0/9 raw. Three prompts, not independent suite scores. |
 | Structured retrieval | R13 passed registered JSON body and stream through 130,048 input tokens. R12 passed the separate long-tool gate on the grammar derivative. Plain raw failures retained. |
 | GDN device resume | Pass on the 6144 profile including native scheduled steps. Host KV is outside this profile. |
 | Release and Qwen4 suites | Partial. See installed image contracts and manual entries in both qualification plans. Full standard benchmark, sustained stability and final restart qualification remain open. |
-| Speed | One short C1 reference reached 154.07 TPS on an earlier profile. No repeatable 150–157 TPS claim for the packaged candidate. |
+| Speed | The unchanged single-request path reached 155.15 median decode TPS in the rejected split launch. R14 measured 100.70. No repeatable 150–157 TPS claim for the packaged candidate. |
 
 Do not promote rejected alternatives, widen score tolerances or infer
 task correctness from identical token sequences. Resolve the two failed
@@ -1085,7 +1085,7 @@ client with --peer-solo then --paired-order focal, writing peeronly.json
 and second.json under parameter/{before,on,after}. Only during on, place
 the mode name peeronly or second in /ie027-trace/enabled immediately
 before each call and remove it after. Run assess_peer_head.py RUN R14
-with trace/ under RUN. Four CPU fixture tests in test_peer_head.py.
+with trace/ under RUN. Six CPU regression tests in test_peer_head.py cover the saved owner geometry and synthetic controls. The committed-row rule is specific to this witness with a rejected draft. Do not apply it to accepted multi-token steps.
 Never use the observer in the candidate image.
 
 ### A02 owner split rejected

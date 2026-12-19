@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from assess_peer_head import assess
+from assess_peer_head import assess, check_owner
 
 
 class PeerHistory(unittest.TestCase):
@@ -23,6 +23,27 @@ class PeerHistory(unittest.TestCase):
         self.rows = [dict(position=p, consumed=t, mode=m, head=1, logits=1)
                      for m in ("peeronly", "second")
                      for p, t in [(10, 13), (11, 198), (12, 4699), (12, 760)]]
+
+        for row in self.rows:
+            paired = row["mode"] == "second"
+            width = 1 if row["position"] == 10 else 4
+            offsets = [0, 4, 4 + width] if paired else [0, width]
+            row.update(owners=["ordered-0", "ordered-1"] if paired else ["peer-0"],
+                       offsets=offsets, rows=offsets[-1], row=offsets[-2],
+                       call=row["position"] - 10)
+
+    def test_recorded_ownership(self):
+        data = json.loads(Path(__file__).with_name("a02-head.json").read_text())
+        for rank, rows in enumerate(data["ranks"]):
+            for pair in rows:
+                check_owner(pair["solo"], rank)
+                check_owner(pair["paired"], rank)
+
+    def test_matching_id_wrong_origin(self):
+        for key, value in (("owners", ["ordered-1"]), ("row", 0), ("row", 5),
+                           ("offsets", [0, 3, 8]), ("rows", 4), ("call", 1)):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "owner"):
+                check_owner(dict(self.rows[-1], rank=0, **{key: value}), 0)
 
     def run_check(self):
         for rank in (0, 1):

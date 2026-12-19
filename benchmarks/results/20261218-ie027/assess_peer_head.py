@@ -4,6 +4,18 @@ from pathlib import Path
 import sys
 
 
+def check_owner(row, rank):
+    """The A02 witness has one committed row per step after rejection."""
+    paired = row["mode"] == "second"
+    owners = ["ordered-0", "ordered-1"] if paired else ["peer-0"]
+    width = 1 if row["position"] == 10 else 4
+    offsets = [0, 4, 4 + width] if paired else [0, width]
+    if (row["rank"] != rank or row["owners"] != owners or row["offsets"] != offsets
+            or row["rows"] != offsets[-1] or row["row"] != offsets[-2]
+            or row["call"] != row["position"] - 10):
+        raise ValueError("unexpected committed owner or verification geometry")
+
+
 def assess(root, archived):
     out = {}
     modes = ("peeronly", "second")
@@ -50,6 +62,8 @@ def assess(root, archived):
                     or [r["consumed"] for r in selected] != [prompt[-1], *solo["token_ids"][:2]]
                     or any(r["rank"] != rank for r in selected)):
                 raise ValueError("ambiguous history or incomplete capture")
+            for row in selected:
+                check_owner(row, rank)
             rows.append(selected)
         report["ranks"].append([dict(offset=i, head_equal=a["head"] == b["head"],
                                      logits_equal=a["logits"] == b["logits"],
