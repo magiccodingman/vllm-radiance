@@ -1,0 +1,121 @@
+{
+  "session": "ie027-ef-MlmmqStY",
+  "image": "sha256:5f00c2afaadcc445990fa47dc6e6452c9f40029b0c060adb5425eec14b4498ec",
+  "scope": "EF only, first three of six framework rows. Not owner acceptance.",
+  "sources": {
+    "bench.py": "22923a60c678c6176ad744d79848d17e607412f2d33271d2b69fe06160a7b7e5",
+    "ef.py": "16ada8b3bbfbfd8f2cbb593fd235f63e095ecce8ef5841f7ea0c9bc178105c40",
+    "framework-scope.json": "df6eb05289eebc4cf55290f5981db3ef2e5cefffc8ef7173825841660b0014d2",
+    "confirmation-fixtures.json": "e0b5bf399df22f9d3efaa0885e9486f7419f27dff12cb4d9ea4d8f8669483880",
+    "grader.py": "6d58098879824737d2fa196b04c988e7b702ee2634b4d33798ffc8d7cedd5643",
+    "grader_relay.py": "7ba29a39a559c2d05be1d2360f2bc05989f7927df51ee2a680541c60977ac0fd"
+  },
+  "reference_pass": [
+    true,
+    true,
+    true
+  ],
+  "historical": [
+    "compile failure on regrade",
+    "timeout",
+    "timeout"
+  ],
+  "rows": [
+    {
+      "index": 0,
+      "same_response": true,
+      "direct": {
+        "compile": true,
+        "passed": true,
+        "finish": "stop",
+        "reasoning_chars": 3558,
+        "seconds": 14.38200427099946,
+        "completion_tokens": 1101,
+        "prompt_tokens": 92,
+        "errors": [],
+        "response_sha256": "7bf3f1c4d8d9c29eba7815140e8630ec89a1367d97b9be4b111c7852a1979aac"
+      },
+      "draft": {
+        "compile": true,
+        "passed": true,
+        "finish": "stop",
+        "reasoning_chars": 3558,
+        "seconds": 8.769488805999572,
+        "completion_tokens": 1101,
+        "prompt_tokens": 92,
+        "errors": [],
+        "response_sha256": "7bf3f1c4d8d9c29eba7815140e8630ec89a1367d97b9be4b111c7852a1979aac"
+      }
+    },
+    {
+      "index": 1,
+      "same_response": true,
+      "direct": {
+        "compile": false,
+        "passed": false,
+        "finish": "length",
+        "reasoning_chars": 36575,
+        "seconds": 106.53852445699886,
+        "completion_tokens": 8192,
+        "prompt_tokens": 81,
+        "errors": [
+          "error CS0116",
+          "error CS1002",
+          "error CS1026",
+          "error CS1056",
+          "error CS1513",
+          "error CS1733"
+        ],
+        "response_sha256": "3b1031db3a39b0ef56fee5d2da03c931927e8372093a62ef1dcd1ad9caef4494"
+      },
+      "draft": {
+        "compile": false,
+        "passed": false,
+        "finish": "length",
+        "reasoning_chars": 36575,
+        "seconds": 70.30352747899451,
+        "completion_tokens": 8192,
+        "prompt_tokens": 81,
+        "errors": [
+          "error CS0116",
+          "error CS1002",
+          "error CS1026",
+          "error CS1056",
+          "error CS1513",
+          "error CS1733"
+        ],
+        "response_sha256": "3b1031db3a39b0ef56fee5d2da03c931927e8372093a62ef1dcd1ad9caef4494"
+      }
+    },
+    {
+      "index": 2,
+      "same_response": true,
+      "direct": {
+        "compile": false,
+        "passed": false,
+        "finish": "stop",
+        "reasoning_chars": 1274,
+        "seconds": 7.643988490002812,
+        "completion_tokens": 583,
+        "prompt_tokens": 75,
+        "errors": [
+          "error CS0246"
+        ],
+        "response_sha256": "3c16e4b156b300d64e211f5d8fdf01edcf223a9d3edb56c768658231a6ab6f10"
+      },
+      "draft": {
+        "compile": false,
+        "passed": false,
+        "finish": "stop",
+        "reasoning_chars": 1274,
+        "seconds": 4.882593759000883,
+        "completion_tokens": 583,
+        "prompt_tokens": 75,
+        "errors": [
+          "error CS0246"
+        ],
+        "response_sha256": "3c16e4b156b300d64e211f5d8fdf01edcf223a9d3edb56c768658231a6ab6f10"
+      }
+    }
+  ]
+}

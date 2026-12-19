@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R78
+## Current decision at R79
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -13,6 +13,7 @@ answer completion. See R68 for the two-slot envelope. The original owner
 harness, historical 6/12, raw formatting and current-image
 quality qualification remain open. R69 passed the mixed-context soak.
 R70 scored 15/16 in both modes on the archived C# exact subset.
+R79 scored 1/3 on EF in both modes. Three Razor and 20 application tasks remain.
 
 For the opt-in ai-deploy candidate set IE027_RESEARCH_CONTEXT=131072.
 Use docker-compose.qwen4.example.yml and docker-compose.qwen4.dflash2.example.yml
@@ -2742,3 +2743,44 @@ and Qwen4-35B-A3B-Dflash2-cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7.
 The fingerprint excludes instance name, networks and mount sources.
 Check live paths independently at admission. No model weights were
 reread and no GPU workload was launched for this comparison.
+
+### R79 Entity Framework quality
+
+[Sanitized scores](../../benchmarks/results/20261218-ie027/draw/ef-summary.json)
+from ie027-ef-MlmmqStY. Three EF cases in archived framework order,
+not the entire framework suite or an owner acceptance score. The
+original private relay source was present despite the missing socket.
+Use a new private socket per arm with grader_relay.py, its original
+bubblewrap isolation, .NET SDK 10.0.115 and existing SQLite assemblies.
+All three fixture references compiled and passed. The sole archived
+response reproduced its compile failure. The other two had timed out.
+
+Use R70 direct then draft with sequential shutdown and fresh client
+directories. Verify the pinned bench.py and framework-scope.json from
+R18. Use bench.py definitions before the smoke branch unchanged, check
+all six IDs and settings against the scope, then select domain ef only.
+Call completion on each original user prompt, extract_source on its
+response, and grader_relay.call with the socket, case, source and name.
+Keep seed 3437, high reasoning and 8192 output cap. No generated code
+runs on the host outside the grader sandbox.
+
+| EF index | Tokens | Direct and DFlash2 outcome |
+|---|---:|---|
+| 0 | 1101 | Compiled and passed |
+| 1 | 8192 | Length cap, incomplete source and syntax errors |
+| 2 | 583 | Normal stop, CS0246 for ArgumentNullException |
+
+All final text, counts and reasoning character lengths matched.
+Reasoning token equality was not measured. Both scored 1/3. Total
+request time including transport and prefill was 128.56 s direct and
+83.96 s speculative, one run each. 5582/12882 proposed tokens accepted,
+zero preemptions. No evidence of a draft-specific quality regression
+here. Do not repair model answers in the grader. Both candidates stopped,
+original d08e2271326f restored with smoke, stream and HTTP 200, lock free.
+
+The three Razor cases need the original Docker grader b73bf3e41bc0
+and host .NET mounts together. Only ai-deploy has the image and only
+the workstation has the mounted SDK. The 20 application tasks require
+the pinned SDK manifest 548d93f8, whose verified Linux amd64 config
+2588552431551649d5503c5553b6a6300586f25310697ad2bdc6cb702f18bbb9
+is absent on both hosts, including untagged images. No images pulled.
