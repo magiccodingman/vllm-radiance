@@ -230,3 +230,22 @@ Times are means of 20 replays in microseconds (excluding HC and attention).
 This explicit assembly does not register a full Qwen4 model. Verify
 the deployed GateLinear dtype, router padding, GDN and QSA packing,
 PLE table routing and draft feature taps before a serving claim.
+
+### TP1 projection packing
+
+Use the dense check container with the original Qwen4-35B-A3B-Qwen
+safetensors mounted read-only at /hf and run python /preview/check_projections.py.
+The [receipt](../../benchmarks/results/20261219-helper-tp1/projections.txt)
+checks the original BF16 A and B against the reordered RAD pair in every
+GDN layer and checks the BF16 QSA index projection at every attention layer.
+vLLM 0.35 expects B followed by A. Keep QKVZ in place. Join gated Q,
+K and V before native fragment packing to share activation quantization.
+The layer 1 and 3 random-input comparison to HF FP32 projection arithmetic
+measured 0.97–1.02% relative L2 across five outputs.
+
+Layer 3 graph replay fell from 56.03 to 39.18 µs at M1 and 274.76 to
+216.42 µs at M1024 against separate INT8 projections plus concatenation.
+GPU events bracket 50 calls after five warmups. All five sizes matched
+the separate path exactly, including graph replay after input replacement.
+Keep the joined form for TP1 experiments. This excludes attention itself,
+model loading, TP sharding and serving. No production route changed.
