@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R119
+## Current decision at R120
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -96,7 +96,7 @@ coding and at most two for concurrent evaluation. For short structured
 answers, request a schema. With raw completions, preserve reasoning
 boundaries and treat missing final content as incomplete. The optional
 2048 thinking budget recovered two application cutoffs in R96. Its
-task quality remains ungraded. Do not change the default.
+two recovered responses still failed the original grader in R113. Do not change the default.
 
 [Standard workload](../../benchmarks/results/20261218-ie027/draw/four-standard.json),
 24 requests per submission level. TPS includes reasoning. Aggregate
@@ -3915,3 +3915,35 @@ within the invariant profile only. It cannot establish quality relative
 to stock. If December 5 must remain binding for this profile, prioritize
 stock tool reliability and repeat concurrent and quality qualification
 on that alternative. Do not change the comparator or select seeds.
+
+### R120 · Reproduce the startup warning
+
+The R102 [smoke script](../../benchmarks/results/20261218-ie027/draw/gate/smoke.py)
+is now pinned in the repository. Its SHA-256 is
+b733ce79051d181defc672da061d480c5f1df464562a4865c665c16598473fb5.
+Only run the live portion on a newly started, isolated R61 candidate
+within the existing ai-deploy watchdog and lease, before any client load.
+It assumes localhost port 18746 and qwen4-dev. It does not check device
+ownership, acquire a lease, start a server or restore one. Keep raw
+responses and metrics in the private session directory.
+
+```bash
+set -eu
+d=benchmarks/results/20261218-ie027/draw
+r="${RUN_ROOT:?set the guarded session path}/startup"
+mkdir -m 700 "$r" "$r/gate" "$r/first"
+cp "$d/gate/smoke.py" "$r/gate/"
+CONTROL_CONTEXT_LEN=131072 timeout -k 5 150 python3 -E "$r/gate/smoke.py" "$r/first/stages.jsonl" >"$r/first/smoke.json"
+curl -fsS --max-time 4 http://127.0.0.1:18746/metrics >"$r/first/before"
+python3 -B "$d/startup_report.py" "$r/first" >"$r/report.json"
+```
+
+The [offline report](../../benchmarks/results/20261218-ie027/draw/startup-report.json)
+checks the original script digest, stage order and token totals against
+the R102 signal. All three saved R101 and R118 starts reached the
+96-token reasoning cap. The probe establishes reasoning presence only.
+The slower R101 start raised the two-second warning. The other two
+did not. Do not discard, restart or grade a run from this signal.
+Only a matched workload can establish the actual throughput.
+Run python3 -B "$d/test_startup_report.py" offline for the warning
+boundary, wrong profile, repeated stages and bad counts.
