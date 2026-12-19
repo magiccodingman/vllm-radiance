@@ -23,7 +23,7 @@ USER root
 # from the matching full, digest-pinned ROCm base in this throwaway stage.
 COPY --from=rocm-build-files /opt/rocm/lib/librocshmem.a /opt/rocm/lib/librocshmem.a
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      git build-essential ccache cmake ninja-build pkg-config curl \
+      git build-essential patch ccache cmake ninja-build pkg-config curl \
     && rm -rf /var/lib/apt/lists/*
 ARG RUST_VERSION=1.95.0
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup.sh \
@@ -34,7 +34,8 @@ RUN python -c 'import torch, importlib.metadata as m; assert torch.__version__.s
 RUN pip install -U pip wheel "setuptools>=77,<80" "setuptools-scm>=8" \
       "setuptools-rust>=1.9" ninja cmake pybind11
 RUN --mount=type=cache,id=radiance-dev-ccache-gfx1201,target=/root/.cache/ccache \
-    git clone --filter=blob:none --no-checkout https://github.com/vllm-project/vllm.git /src/vllm \
+    git init -q /src/vllm \
+    && git -C /src/vllm fetch --depth=1 --no-tags https://github.com/vllm-project/vllm.git "${VLLM_COMMIT}" \
     && cd /src/vllm \
     && git checkout --detach ${VLLM_COMMIT} \
     && test "$(git rev-parse HEAD)" = "${VLLM_COMMIT}" \

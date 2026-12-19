@@ -10,7 +10,7 @@
 #
 # Candidate stack: AMD torch 2.13, AMD Triton 3.8, torchvision 0.28, AITER 0.1.26,
 # stable vLLM 0.35, compiled for gfx1201 against ROCm 10.0.
-# See docs/V033_UPGRADE.md for actual qualification and the deferred TP2 gate.
+# See docs/maintenance/V035_UPGRADE.md for migration status and pending gates.
 ARG ROCM_BASE=rocm/dev-ubuntu-24.04:10.0.0-full@sha256:a90cf047f615abe70fbef83c64def0a2d549ef37a39c8ea545430aba4981b374
 ARG GFX_ARCH=gfx1201
 # The release stage starts from a clean distro image rather than the ROCm base, and COPYs in only
@@ -75,7 +75,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # Build tooling the base dev image lacks (git/venv/pkg-config + the -dev packages torch's cmake
 # probes: libdrm for rocm_smi, libnuma, libelf).
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      git python3.12-venv build-essential ccache pkg-config \
+      git python3.12-venv build-essential patch ccache pkg-config \
       libdrm-dev libnuma-dev libelf-dev \
     && rm -rf /var/lib/apt/lists/*
 RUN python3 -m venv /opt/py
@@ -160,7 +160,8 @@ RUN git clone --filter=blob:none --no-checkout https://github.com/ROCm/aiter.git
 ARG VLLM_COMMIT
 ARG VLLM_VERSION
 RUN --mount=type=cache,id=radiance-ccache-gfx1201,target=/root/.cache/ccache \
-    git clone --filter=blob:none --no-checkout https://github.com/vllm-project/vllm.git /src/vllm \
+    git init -q /src/vllm \
+    && git -C /src/vllm fetch --depth=1 --no-tags https://github.com/vllm-project/vllm.git "${VLLM_COMMIT}" \
     && cd /src/vllm && git checkout --detach ${VLLM_COMMIT} \
     && test "$(git rev-parse HEAD)" = "${VLLM_COMMIT}" \
     && python tools/use_existing_torch.py --prefix \

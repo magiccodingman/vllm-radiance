@@ -114,3 +114,29 @@ No installed 0.35 image, physical qualification or performance result yet.
 Build the source Dockerfile first, with a distinct candidate tag. Check
 wheel versions and installed imports before the model smoke tests. Keep
 the original Qwen4 stack on the old commit until its separate reconciliation.
+
+## Build preparation on the existing ROCm 10 stack
+
+The local 0.34 runtime used for a CPU-only wheel build is
+`magiccodingman/vllm-radiance@sha256:bb1989fbfd55f2c5c7b862c6ac75e7e29d6f5fa1a28855f0b06cf6cb4f166069`.
+The pristine 0.35 ROCm requirements resolved against that runtime with
+Transformers 5.18.0. Only the following distributions changed. SHA-256
+values describe the observed Linux x86-64 Python 3.12 artifacts.
+
+| Distribution | Version | SHA-256 |
+|---|---|---|
+| xgrammar | 0.2.9 | 3326c9fb5864922fde7b52efea9c7e83b91a8f5bf81dbb5f5164d23410dfdae4 |
+| compressed-tensors | 0.20.1 | 15307c904904219cafcb57d55f16b1bd6baf108d0421b65dfa79eece01672382 |
+| tensorizer | 2.12.1 | 20c765c5c71d2db3eaa7f9af53620d00d79659b3a98100e93ed508fa69b0d441 |
+
+A hash-checked temporary install imported all three and compiled compact
+JSON via XGrammar. This is a dependency smoke check only. For rebuilds
+use the pinned source fetch and wheel steps in Dockerfile.dev with the
+base digest above. No GPU device mapping is required for compilation.
+Torch CMake discovery fails without librocshmem.a. Restore the matching
+ROCm 10.0 full image archive (SHA-256
+`aa5c211e50520225ef887ca52e298ea577b8beeaca8e3c9f150c5db7be994e43`)
+in the build stage only. The Torch 2.13 header fix in upstream CMake
+also invokes patch, now explicit in both builders. The compiler selected
+gfx1201 and enabled RDNA4 Octave objects. This does not enable a serving
+backend or establish its performance.
