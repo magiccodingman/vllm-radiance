@@ -2208,3 +2208,27 @@ both ranks. All four late targets matched solo including finish and
 both channels, and peers retained their R52 fingerprints. The solo
 control ends at 400 tokens by length. No claim of task quality from
 parity, or of resolving R52 until repeated without instrumentation.
+
+### R56 — packaged combination passes late arrivals, fails simultaneous pairs
+
+[Comparison](../../benchmarks/results/20261218-ie027/draw/package/combined/comparison.json)
+and [channel hashes](../../benchmarks/results/20261218-ie027/draw/package/combined/package.json)
+for ie027-comboreplay-Spl18Jnx. Build 47afacf in ie027/mixed_qsa with
+Dockerfile.norm and BASE resolving to R52. Image
+sha256:5f703a41e230d4483e66679faba37e99952b7f099dfcd9597ae68478217debfc
+matched the R55 normalization and R51 QSA module hashes. Mount the
+ie027 directory read-only at /checks and run python3
+/checks/mixed_qsa/check_norm.py inside the image. Original norm4
+and mixed ownership/fallback CPU checks passed. Repeat R52 commands
+without probes. Both gates still exit 1.
+
+All 48 requests completed, all 16 concurrent pairs overlapped, zero
+preemptions. All solo, repeat and late targets matched historical solo.
+Simultaneous submission matched solo for 2/4 direct and 1/4 speculative.
+Both modes produced identical non-solo results for 156 (both text
+channels changed) and 172 (reasoning changed, JSON content unchanged).
+180 changed both channels and finish only in speculative mode, and its
+peer reasoning differed between modes. Do not attribute this to the
+drafter without verifying actual arrival geometry. The stock scheduler
+can admit close submissions in different iterations. Inspect dual
+prefill versus staggered admission for the shared 156/172 failures.
