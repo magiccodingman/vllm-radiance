@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R126
+## Current decision at R130
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -20,6 +20,7 @@ R85 retained high reasoning for coding after off scored 14/22 versus 19/22.
 R87 confirmed three scheduled resumes and corrected two legacy image gate failures in the ledger.
 R126 passed the legacy checks on the legacy package and the native registry checks on R61. See the package boundary below.
 R101 reproduced 128.74 and 78.02 output TPS on identical application outputs. Startup variability remains open.
+R130 improves short synthetic medians against R65 in one launch. Keep the HSA override experimental.
 
 ### R113 · Owner quality decision
 
@@ -3352,6 +3353,7 @@ receipts. R71 labels for the native open-object and grammar checks refer
 to the --native-registry invocations only. R68 used the default JSON
 lengths and streamed at 8192 and 130048. R87 confirmed the actual resume
 R101 reproduced 128.74 and 78.02 output TPS on identical application outputs. Startup variability remains open.
+R130 improves short synthetic medians against R65 in one launch. Keep the HSA override experimental.
 schedule. R73 unseeded results apply to the invariant pair. Preserve the
 failed stock ablations separately.
 
@@ -4130,3 +4132,39 @@ The same raw input reproduced all 48 output IDs, including the unwanted
 sentence, and finished by length. No change to the original score.
 Retain FULL_AND_PIECEWISE. No timing-based retry or mixed-serving claim.
 Original experimental service restored with smoke, HTTP 200 and stream DONE. Lease released.
+
+### R129 and R130 · HSA registration
+
+R65 logged eight queue-interception warnings despite the image's
+ROCPROFILER_QUEUE_INTERPOSITION=0. Both R101 arms also had eight.
+Apply [the existing workaround](../ROCM_IDLE_CPU.md) only inside the
+candidate. R129 ie027-hsa-dq1YrXOL passed smoke but exited 1 before waves.
+The application reader correctly rejected a different smoke script
+(qwen4-amd-mxfp4-smoke instead of qwen4-dev). Its raw smoke sum of
+2.177 seconds remains recorded without an application classification.
+The wrapper restored the endpoint. No timing screen selected the rerun.
+
+[Wave receipts](../../benchmarks/results/20261218-ie027/draw/hsa-waves-r130.json).
+Repeat the initial cold phase of R65, including the original model alias
+and smoke script. Add only HSA_TOOLS_DISABLE_REGISTER=1 to the service
+environment before creation. The session used this inline. The equivalent
+[override](../../upstream/vllm-qwen4-engram/compose.ie027-hsa.yml)
+appends after joint. Verify with test_ie027_profile.py and docker inspect.
+Omit and recreate to revert or profile. R130 omitted the unrelated
+application reader and retained R65 wave checks against R29.
+
+| Median of four warm measurements | R65 | R130 |
+|---|---:|---:|
+| C1 decode TPS | 199.64 | 211.58 |
+| C1 aggregate including prefill | 125.30 | 131.75 |
+| C1 TTFT seconds | 0.385 | 0.370 |
+| C2 per-request decode TPS | 111.50 | 115.65 |
+| C2 aggregate including prefill | 142.28 | 147.89 |
+| C2 TTFT seconds | 0.604 | 0.585 |
+
+All ten R130 waves including warmups matched historical token hashes
+and finishes with required overlap. No preemption. Each C1 wave accepted
+96/99, each C2 wave 192/198. Zero queue-interception warnings. R130
+smoke summed to 1.516 seconds. The separate R129 result cautions against
+assuming repeatability. Neither session measured idle CPU. Original
+endpoint passed smoke, stream and HTTP 200. Lease released.

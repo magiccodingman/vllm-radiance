@@ -3180,3 +3180,14 @@ This is a rounded capture measurement, not verified spare KV capacity
 or a stock comparison. Four-request smoke reached the slow timing range
 and the raw formatting failure persisted. Retain only for future
 memory-limited experiments with fresh mixed prefill and concurrency gates.
+
+### R-P92 · HSA registration on R61
+
+[R130 setup, override and receipts](../numerical-assurance/IE027_SERVING.md#r129-and-r130--hsa-registration).
+TP2 2048/128, width three, four physical CPU cores, 25 ms quota period.
+Against experimental R65, C1 median decode rose 199.64 to 211.58 TPS
+and C2 aggregate including prefill rose 142.28 to 147.89. Identical
+acceptance and request hashes. No additional GPU, memory savings unknown.
+This is one integrated synthetic launch per arm with high draft acceptance,
+not a stock comparison or a guarantee across starts. Test on ordinary
+mixed prompts before adoption. Leave profiling sessions unchanged.

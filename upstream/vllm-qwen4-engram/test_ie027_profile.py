@@ -120,6 +120,13 @@ class ProfileTest(unittest.TestCase):
             "5b1bb58fd239aa49883c79a90c3a279840717be1814c24bc90edcaf906e1195b",
         )
 
+        self.assertNotIn("HSA_TOOLS_DISABLE_REGISTER", final["environment"])
+        cmd.extend(["-f", str(HERE / "compose.ie027-hsa.yml")])
+        out = subprocess.check_output(cmd + ["config", "--format", "json"], env=env)
+        override = json.loads(out)["services"]["qwen4"]
+        self.assertEqual(override["environment"].pop("HSA_TOOLS_DISABLE_REGISTER"), "1")
+        self.assertEqual(override, final)
+
 
 if __name__ == "__main__":
     unittest.main()
