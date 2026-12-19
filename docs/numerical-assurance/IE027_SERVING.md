@@ -4481,3 +4481,30 @@ on 201. No inference about which path is correct without solo controls.
 Target weighted decode 77.82 TPS vs draft 91.83 (1.18x). Aggregate
 75.90/115.06/124.13/126.39 at 1/2/4/8 submitted. Zero preemptions.
 This is one pair of starts, below the required sustained performance.
+
+### IE-027 R145–146 · Mixed verification and arriving prompts
+
+[Target and draft](../../benchmarks/results/20261218-ie027/draw/witness-r145.json)
+and [control and candidate](../../benchmarks/results/20261218-ie027/draw/witness-r146.json).
+For ie027-witness-GRQLWcaT use R141 with packaged R142 image, no
+module binds and omit previous.py. Apply draw/codegen/witness.py to
+the R141 replay and client. Use the usual preflight, both modes and
+assess_witness.py. Direct 147 and 154 matched their solo IDs across
+all ten focal traces. Draft differed only on 147 in the 144–149
+wave at zero-based token 43, reproducing R142 content. Request 154
+remains unresolved. A shortened wave did not reproduce R142.
+
+For ie027-mixedgate-QW7OnLdJ use two R145 draft configurations
+(control then candidate) and apply mixed_gate.py on the R145 client
+directory with the R140 utils.py. Run check_mixed_gate.py and bind
+utils.py only on candidate. Both arms use the expanded replay. Analyze
+with assess_witness.py --mixed. The scalar K2048 N1 owner split now
+includes width four with a prefill tail. The existing width-one and
+joint-prompt rules are preserved. Experimental candidate hash
+dec40f32b87d7ddb3f5b07bb160355d905640e50b607f8a1fa31424e7c302505.
+Control had three token-43 discrepancies on 147 (two delayed admissions,
+one wave). The candidate matched direct solo IDs on all 16 focal traces.
+Only those three responses changed among 34. TP0 logged width four
+at 90 and 68 total rows. No mechanism claim for 154. Both sessions
+exited zero, d08e2271326f restored with smoke, HTTP 200, stream and
+independent lease checks.
