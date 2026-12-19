@@ -4647,3 +4647,34 @@ This launch lost the R113 speedup. Do not extrapolate R150's standard
 including smoke showed 29,876 accepted of 63,099 proposals.
 Zero preemptions on either arm. Both exited zero, restored d08e2271326f,
 passed smoke, stream and health, and released the lease.
+
+### R155 private capture pool rejected
+
+[Matched evidence and diagnostic source](../../benchmarks/results/20261218-ie027/draw/pool-r155).
+Session ie027-capture-Jw8Zun7C. On the R152 draft image extract
+vllm/v1/worker/gpu/cudagraph_utils.py, run isolate.py beside it and
+bind isolated.py read-only at the original path in private lanes only.
+No hot path changes after capture. This diagnostic assumes explicit
+KV bytes, no sleep mode and no capture memory profiling. Do not ship.
+
+Run R152 smoke and R125 invariant draft history before each timing
+panel, requiring both rank markers for private. Use run_serving_capacity.py
+with 2048 input, 256 output, concurrency 1 then 2, fresh salt per wave,
+warm plus three measured. Run summarize.py from session root.
+All four starts pass binding history. All corresponding prompt/output
+hash pairs match. Each C1 wave accepted 192 proposals and C2 accepted
+384. No preemptions. Median measured rates in execution order follow.
+
+| Pool | C1 decode TPS | C2 aggregate TPS including prefill |
+| --- | ---: | ---: |
+| Shared | 124.88 | 188.07 |
+| Private | 203.32 | 186.97 |
+| Private | 124.88 | 187.54 |
+| Shared | 205.08 | 184.67 |
+
+Separating the four-token target pool fails to stabilize single-active
+performance. The draft and two-request paths retained their pools.
+The two shared launches show opposite speed despite the same unordered
+0.61/0.67 GiB footprint. These high-acceptance short requests do not
+measure standard throughput. Original d08e2271326f restored with exit
+zero, smoke, HTTP 200, stream and independent lease verification.
