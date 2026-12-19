@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R39
+## Decision at R40
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
@@ -1761,3 +1761,50 @@ Keep the Dec 5 failure visible. Use A07 as a separate pre-IE027 regression
 control. No oracle change. If isolating the historical difference, compare
 the two eager image paths first, without adding DFlash2 or changing KV
 geometry. This result does not explain the separate raw formatting issue.
+
+## R40 causal control for the historical difference
+
+[Strict comparisons and hashes](../../benchmarks/results/20261218-ie027/draw/qkvz-delta.json).
+In the A07 eager direct configuration, removing a single method
+assignment restored all December 5 outputs and every returned top-five
+logprob sequence. The assignment redirects the GDN input QKVZ projection
+at layers 0 and 1 to linear_batch_invariant. This is separate from the
+GDN output projection. The two layers were tested together.
+
+| A07 direct arm | Dec 5 exact / top-five | A07 exact / top-five | R33 aligned exact / top-five |
+|---|---:|---:|---:|
+| Unmodified | 6 / 0 | 12 / 12 | 12 / 12 |
+| Redirect removed | 12 / 12 | 6 / 0 | 6 / 0 |
+
+Each count is out of 12. The comparator requires exact prompt and output
+IDs, text and finish. Top-five counts require every returned top-logprob
+dictionary to match through the entire response. They do not establish
+full vocabulary equality. The six changed responses are short C# and
+compact JSON, all three trials each. No acceptance change.
+
+Reproduction on ai-deploy, session ie027-delta-xiQVcjdZ. Use A07
+ie026-a07-target-only-LiFUNyfT/target env and compose with independent
+names, image ca1a3709ce92, eager TP2, 8192 context, 2048 prefill,
+2112 effective block. Run A07 smoke then check_qwen4_mtp_parity.py
+capture, require the original control to match A07 before proceeding.
+For the second launch extract vllm/models/qwen4_exp/amd/model.py
+from that image, verify original_model, and replace only line 292
+keeping its indentation:
+
+```diff
+-                projection.quant_method.apply = invariant_qkvz
++                # Offline historical ablation: keep the original unquantized method.
+```
+
+Verify diagnostic_model and mount the file read-only at its original
+path under /usr/local/lib/python3.14/dist-packages. Repeat smoke and
+capture. Compare both arms with each recorded reference using the
+registered comparator. Both historical and current 69627fa234b6 images
+here (A07 and R33) have identical model.py and batch_invariant.py hashes.
+No candidate edits. Both test containers stopped, original d08e2271326f
+restored with health, chat, reasoning, tools and streaming, lease free.
+
+This explains the short historical split under matched eager conditions.
+It does not show which route is more accurate or whether stock projection
+preserves concurrent and speculative agreement. Keep the invariant route
+in the review profile pending integrated controls.
