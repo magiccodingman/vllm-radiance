@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R69
+## Current decision at R70
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -12,6 +12,7 @@ them again in the full speed workload. R66 weighted decode reached
 answer completion. See R68 for the two-slot envelope. The original owner
 harness, historical 6/12, raw formatting and current-image
 quality qualification remain open. R69 passed the mixed-context soak.
+R70 scored 15/16 in both modes on the archived C# exact subset.
 
 For the opt-in ai-deploy candidate set IE027_RESEARCH_CONTEXT=131072.
 Use docker-compose.qwen4.example.yml and docker-compose.qwen4.dflash2.example.yml
@@ -2554,3 +2555,25 @@ Prefill-heavy requests reserved only 32 generated tokens. Use R68 for
 longer output timing. No new active-slot or task-quality claim. Wrapper
 exit zero, candidate stopped, original endpoint restored with smoke and
 stream checks, lease free, production unchanged.
+
+### R70 matched C# depth tasks
+
+[Sanitized grades and comparison](../../benchmarks/results/20261218-ie027/draw/four-quality.json).
+Repeat R35 on R69 with the archived served name qwen4-dev, width-three
+session ie027-fourdepth-RN0msATT then target-only ie027-fourdepthdirect-JlwbctAQ.
+Use the R63 direct configuration with explicit 2176 blocks, the same four
+cores and R61 image. Verified original runner hash, suite commit, fresh
+scope files and historical grades. The client used CPU only.
+
+Both scored 15/16, normal stops, zero preemptions. All final answers,
+completion counts and reasoning character counts agreed. Full reasoning
+token identity is unavailable. Both missed index 12, EF filtered include
+tracking remediation, as in R35. The older December response passed.
+No grade change or evidence that speculation caused this error.
+
+5004 generated tokens per arm. DFlash2 accepted 2924/6276 proposals.
+Sum of client request times including prefill and transport was 67.30 s
+direct and 43.26 s speculative on separate launches. This is a single
+paired workload observation. The pinned SDK digest remains absent on
+the workstation. The 26 executable/framework tasks and owner-specific
+suite identity remain outstanding.

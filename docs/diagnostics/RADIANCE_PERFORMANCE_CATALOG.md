@@ -3130,3 +3130,12 @@ aggregate fell 163.08 to 157.88. Keep the four-core option experimental.
 Reasoning counts in the benchmark, 41/80 measured solo responses lacked
 answer text at length. Multiple changes and cold-launch variation limit
 attribution. No stock or completed-task speed claim.
+
+### R-P88 · IE027 C# exact task timing
+
+[R70](../numerical-assurance/IE027_SERVING.md#r70-matched-c-depth-tasks)
+on a96f47accecc09bc4d5fdf2f58c34c1f5bc218fe, same four-core R61 image,
+target-only versus FP8 DFlash2 width three. Client time for 16 responses
+fell from 67.30 to 43.26 s with 5004 tokens and identical final answers.
+Both missed the same task. Separate launches, one trial, no stock speed
+claim. Retain the direct control for future task comparisons.
