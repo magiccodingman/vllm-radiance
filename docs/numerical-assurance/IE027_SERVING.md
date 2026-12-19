@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R41
+## Decision at R42
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
@@ -1848,3 +1848,50 @@ See R-P83 for costs. Historical output agreement alone would select
 a profile with a measured tool regression. Neither profile clears both
 contracts. Keep the Dec 5 result and avoid attributing these two tool
 misses to the speculative verifier.
+
+## R42 CPU quota period crossover
+
+[Waves and timing](../../benchmarks/results/20261218-ie027/draw/period.json)
+and [functional controls](../../benchmarks/results/20261218-ie027/draw/period-gates.json).
+R31 invariant image, no model mounts. CPU budget four, effective CPUs
+0–11. The 100 ms period was associated with repeating groups of three
+or four streamed chunks on earlier slow and fast launches. Two fresh
+sessions tested period changes without changing the budget. Both began
+fast, so this comparison cannot explain or repair the slow launch mode.
+
+| Session | Period ms | C1 median decode TPS | C1 chunk gap p95 ms | C2 aggregate TPS |
+|---|---:|---:|---:|---:|
+| Period | 100 | 154.84 | 47.51 | 132.81 |
+| Period | 50 | 153.56 | 34.07 | 134.15 |
+| Period | 25 | 153.97 | 25.66 | 140.83 |
+| Period | 100 restored | 154.76 | 47.25 | 133.46 |
+| History | 100 | 155.63 | 47.42 | 133.47 |
+| History | 100 after functional requests | 155.10 | 47.19 | 132.92 |
+| History | 25 | 155.56 | 26.56 | 141.56 |
+| History | 100 restored | 154.90 | 47.36 | 131.65 |
+
+Medians over four measured waves per shape, including the median of
+per-wave p95 gaps. Gaps are between streamed chunks, which can include
+multiple tokens. C1 median gap rose from about 18 to 25 ms even as its
+tail improved. Do not interpret these measurements as per-token latency.
+Both sessions matched R29 A1 prompt/output/finish maps, including warmups.
+No preemptions or cached prompt tokens. Original endpoint restored and
+smoke checked, lease free after each.
+
+To reproduce use the R31 waves.py sequence in ie027-streams-LNmAfgLN,
+2048 input, 128 output, alternating C1/C2, one warm and four measured
+pairs per phase with fresh salts. Start with explicit cpu_quota 400000,
+cpu_period 100000 instead of cpus. On the isolated experimental container
+use docker update --cpu-period "$t" --cpu-quota "$((4*t))" "$target"
+for each period change in microseconds. Assert cpu.max equals the requested
+pair before measuring. Session ie027-period-EM3ZRz6C used the first schedule.
+Session ie027-history-IpYS4OoW ran the second, adding R33 short
+and R41 natural requests before phase two. Short 12/12 against R41 invariant
+and order gate against R41 direct passed at 100 ms. Tool selection passed
+30/30 at 25 ms before restoring 100 ms.
+
+Append [period override](../../upstream/vllm-qwen4-engram/compose.ie027-period.yml)
+after compose.ie027-shared-stream.yml to test cold startup. Remove it to
+return to R31. Render-only profile tests passed with Compose 5.1.2 and
+5.5.0. The live crossover changed period after startup. No cold-start
+claim for the override or production default change.

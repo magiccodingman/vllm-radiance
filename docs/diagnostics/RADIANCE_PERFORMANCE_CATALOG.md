@@ -3080,3 +3080,16 @@ launches reached 154 TPS. Launch variability and arithmetic effects
 are confounded. No repeatable speedup or resource saving claimed.
 Reject for serving because both stock arms missed two tool actions.
 Preserve as a diagnostic control for graph timing and historical parity.
+
+## R-P84 · IE027 R42 shorter CPU replenishment period
+
+[R42 commands, profile and evidence](../numerical-assurance/IE027_SERVING.md#r42-cpu-quota-period-crossover).
+On 859a7d6d5892cfcc34852372378ab6df06d80925 R31 invariant configuration,
+switching from 400000/100000 to 100000/25000 microseconds on the same
+experimental container kept four CPUs. C2 wall output at 2048+128 improved
+from 132.81 to 140.83 and 132.92 to 141.56 TPS, returning to 133.46 and
+131.65 after rollback. C1 p95 chunk gaps fell from 47 to 26 ms while
+median gaps increased. C1 decode throughput remained near 155 TPS.
+No CPU budget saving or upstream stock comparison. Preserve for evaluation
+on the task-shaped suite, including slower launches. Synthetic hash maps
+matched and one sampled tool gate passed at 25 ms.

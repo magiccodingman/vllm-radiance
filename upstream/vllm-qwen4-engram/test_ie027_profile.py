@@ -76,6 +76,13 @@ class ProfileTest(unittest.TestCase):
         service["environment"]["VLLM_DISABLE_SHARED_EXPERTS_STREAM"] = "1"
         self.assertEqual(json.loads(out)["services"]["qwen4"], service)
 
+        cmd.extend(["-f", str(HERE / "compose.ie027-period.yml")])
+        out = subprocess.check_output(cmd + ["config", "--format", "json"], env=env)
+        period_service = json.loads(out)["services"]["qwen4"]
+        self.assertEqual(float(service.pop("cpus")), 4.0)
+        service.update(cpu_period=25000, cpu_quota=100000)
+        self.assertEqual(period_service, service)
+
 
 if __name__ == "__main__":
     unittest.main()
