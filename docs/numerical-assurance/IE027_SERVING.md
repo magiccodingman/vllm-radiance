@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R95
+## Current decision at R96
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3251,3 +3251,29 @@ This panel tests answer presence and termination only. It cannot establish
 task quality or exact enforcement of the internal reasoning token count.
 Zero preemptions. Original endpoint restored with smoke and stream,
 HTTP 200 and lease free. Production remained stopped.
+
+### R96 native budget on application cutoffs
+
+[Boundary and extraction metadata](../../benchmarks/results/20261218-ie027/draw/application-budget.jsonl)
+from ie027-appbudget-BSVALWxb. Repeat R82 on the R61 DFlash2 draft.
+Use the saved singleton prompt batches for 19, 3 and 14 in order.
+Add only thinking_token_budget=2048 to the archived completion request
+with max_tokens=8192. Preserve generated IDs privately. Parse via
+benchmarks/bin/qwen4_completion.py, check the closer index and compare
+the prefix up to 2048 tokens with R82. Require full identity on 19.
+Run only R94's pinned extract_code on the parsed final content.
+
+| Index | R82 finish | Budgeted finish | Generated | First closer index | Final source characters |
+|---|---|---|---:|---:|---:|
+| 19 | stop | stop | 247 | 0 | 1130 |
+| 3 | length | stop | 3673 | 2048 | 8299 |
+| 14 | length | stop | 3940 | 2048 | 10312 |
+
+The control preserved every ID. Both cutoffs preserved the first 2048
+IDs, closed reasoning at the next token and delivered a nonempty final
+answer with one recognized code fence. Unlike R94 the extractor now
+selects from the answer only. No source was executed. Keep this as a
+separate client experiment for long coding requests. It changes sampling
+constraints and cannot replace the unchanged benchmark or establish
+functional quality. No global budget. Zero preemptions, draft stopped,
+d08e2271326f restored with HTTP 200, smoke, stream and free lease.
