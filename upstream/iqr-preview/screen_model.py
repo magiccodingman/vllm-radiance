@@ -11,6 +11,7 @@ from vllm import LLM, SamplingParams
 
 torch.set_num_threads(1)
 assert torch.cuda.device_count() == 1
+quark = os.getenv("IQR_QUARK") == "1"
 graph = os.environ.get("IQR_GRAPH") == "1"
 draft = os.environ.get("IQR_DFLASH") == "1"
 width = int(os.getenv("IQR_WIDTH", "3"))
@@ -41,7 +42,7 @@ llm = LLM(
     trust_remote_code=True,
     tokenizer_mode="qwen4",
     language_model_only=True,
-    load_format="iq5r_preview",
+    load_format="safetensors" if quark else "iq5r_preview",
     dtype="bfloat16",
     enforce_eager=not graph,
     compilation_config={
@@ -56,7 +57,7 @@ llm = LLM(
     max_model_len=-1 if long_run else 32768 if capacity or prefill else 8192,
     max_num_seqs=max(sizes),
     max_num_batched_tokens=budget,
-    kv_cache_dtype="fp8",
+    kv_cache_dtype=os.getenv("IQR_KV", "fp8"),
     kv_cache_memory_bytes=4294967296
     if capacity
     else 3221225472
@@ -68,7 +69,9 @@ llm = LLM(
         "disk_offload": True,
         "disk_offload_reader": "io_uring",
     },
-    hf_overrides={"text_config": {"ple_embedding_dtype": "float8_e4m3fn"}},
+    hf_overrides={}
+    if quark
+    else {"text_config": {"ple_embedding_dtype": "float8_e4m3fn"}},
 )
 
 

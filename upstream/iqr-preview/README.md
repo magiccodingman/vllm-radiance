@@ -360,3 +360,29 @@ time only the scan with three groups of 40 graph replays per length.
 The reader rejects mismatched operands, kernel entry point, output or
 state before comparing medians. This does not measure full prefill or
 validate all recurrence paths.
+
+### Matched TP1 controls
+
+With the same GPU 1 authorization and prerequisites as run-tp1.sh,
+`IQR_QUARK=1 bash run-tp1.sh panel 7` switches to the unmodified AMD
+checkpoint and native Quark W4A16. Compare with `bash run-tp1.sh panel 7`.
+Each uses its own original Engram precision. These are whole-model
+performance controls, including differences in draft acceptance.
+
+To isolate #74920 from the four-change preview, stage just the four
+Python files from the pinned image. From this directory run
+
+```bash
+set -e
+run=/mnt/world7/Scratch/radiance-helper-v035-01/tp1
+cid=$(docker create --network none --entrypoint /bin/true sha256:1e00c0ee0415078424bb11b0cd8eff69be6910ddd0aae58d14348e3e2497d4f4)
+trap 'docker rm "$cid" >/dev/null' EXIT
+for f in $(awk '/^\+\+\+ b\//{print substr($2,3)}' 74920.patch); do
+    mkdir -p "$run/qsa/$(dirname "$f")"
+    docker cp "$cid:/opt/vllm/lib/python3.12/site-packages/$f" "$run/qsa/$f"
+done
+IQR_KV=auto bash run-tp1.sh prefill 3 2048
+IQR_KV=auto IQR_QSA=1 bash run-tp1.sh prefill 3 2048
+```
+
+The unchanged FP8 control omits both environment variables.

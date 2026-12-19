@@ -21,8 +21,24 @@ batch=${3:-2048}
 [[ $batch == 2048 || $batch == 4096 ]]
 preview=$(cd "$(dirname "$0")" && pwd)
 models=/mnt/world7/AI/Models
+target=Qwen4-35B-A3B-Qwen
+if [[ ${IQR_QUARK:-0} == 1 ]]; then
+    target=Qwen4-35B-A3B-Quark-MXFP4-amd
+    mode+=(-e IQR_QUARK=1 -e RADIANCE_QUARK_MXFP4_MOE=1)
+fi
+kv=${IQR_KV:-fp8}
+[[ $kv == fp8 || $kv == auto ]]
+mode+=(-e IQR_KV="$kv")
 scratch=/mnt/world7/Scratch/radiance-helper-v035-01
 run=$scratch/tp1
+if [[ ${IQR_QSA:-0} == 1 ]]; then
+    [[ $kv == auto ]]
+    base=/opt/vllm/lib/python3.12/site-packages
+    while read -r file; do
+        [[ -f $run/qsa/$file ]]
+        mode+=(-v "$run/qsa/$file:$base/$file:ro")
+    done < <(awk '/^\+\+\+ b\// {print substr($2,3)}' "$preview/74920.patch")
+fi
 docker image inspect "$image" >/dev/null
 echo "229d60195cccdee8eddfd16d11449e07d409194af33c56111fcf78d83313a6d0  $run/ring.json" | sha256sum -c -
 mountpoint -q /mnt/world7
@@ -45,7 +61,7 @@ exec docker run --rm --pull never --name rh-iqr-native --network none --shm-size
     -v "$run/iqcache:/icache" -e TRITON_CACHE_DIR=/icache/triton \
     -v "$run/cache/aiter:/tmp/aiter" -e AITER_JIT_DIR=/tmp/aiter \
     -v "$models/Qwen4-35B-A3B-Dflash2-RadixArk:/draft:ro" \
-    -v "$models/Qwen4-35B-A3B-Qwen:/model:ro" \
+    -v "$models/$target:/model:ro" \
     -v "$models/Qwen4-35B-A3B-IQ5R-V4-StillDeadcode:/models:ro" \
     -v "$scratch/sdbuild:/build:ro" -v "$scratch/bridge.so:/oracle.so:ro" \
     -v "$scratch/combined.so:/routed.so:ro" -v "$preview:/preview:ro" \

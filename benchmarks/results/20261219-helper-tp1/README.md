@@ -316,3 +316,39 @@ changed and both hit length limits. Arithmetic and raw tool text matched.
 Fresh 8K decode moved from 51.2 to 19.3 and 66.7 to 267.3 TPS on the
 two seeds. Acceptance and first-shape JIT varied. Do not use the peak
 as a deployment estimate. Keep as an opt-in lead pending quality review.
+
+### StillDeadcode 2.11 GDN scan
+
+On physical GPU 1 the [control](scan-control.rows) and
+[2.11 experiment](scan-211.rows) matched input, output and final
+state hashes for all three synthetic lengths. Median latency in µs
+was 52.80 → 52.69 at 512, 161.26 → 161.93 at 2048 and 350.61 → 350.36
+at 4096. No material isolated gain. Keep the existing scan.
+From upstream/iqr-preview run the two run-tp1.sh modes scan-control
+and scan-211, then pass both stdout logs in that order to
+`python3 check_scan_pair.py`. This screen covers the BF16 scan only.
+
+### Matched vLLM TP1 width-seven panel
+
+Compare [native AMD](mx7.rows) ([dispatch](mx7.txt)) and
+[IQ5R](iqr-panel7.rows) using the same screen_model.py timing boundary,
+FP8 KV (2.5 GiB), DFlash2 width seven, 2304 block, full decode graphs,
+2048 prefill budget, disk Engram and identical request order. Run
+`IQR_QUARK=1 bash run-tp1.sh panel 7` then omit IQR_QUARK for IQ5R.
+These observations used separate sessions with IQ5R measured earlier.
+
+| Request | Native W4A16 | IQ5R |
+|---|---:|---:|
+| C# 768 generated, wall TPS | 106.3 | 145.7 |
+| Review 512 generated, wall TPS | 80.8 | 108.2 |
+| Fresh 8K decode TPS by seed order | 31.5 / 61.5 | 51.2 / 66.7 |
+| Repeated 8K decode TPS | 57.6 / 42.5 | 35.9 / 196.2 |
+| Model loading GiB | 22.50 | 24.05 |
+
+IQ5R leads both coding samples at a cost of 1.55 GiB more loaded memory.
+The two models needed 156 vs 150 drafts for implementation and 126 vs 132
+for review (AMD first). Both reached the output limits. Both returned 46
+and emitted get_weather text. Different quantization, table precision,
+continuations, JIT and system load limit attribution. Keep IQ5R first
+for further performance testing and retain AMD for memory headroom.
+No quality, parsed tool, or sustained throughput claim.
