@@ -189,3 +189,12 @@ that work strictly when the fixture excludes those IDs. Never use the
 control as a serving shortcut. The 3% relative L2 check is a gross
 layout smoke against FP32 without activation quantization, not a quality
 or model acceptance threshold.
+
+The current opt-in preview uses protected.py to replace only the selected
+BF16 rows after each packed projection. It reads the live offsets, so the
+graph may replay with changed expert IDs. It still pays for placeholder
+IQ5R math on these slots. Setting packed.sparse=False before capture
+retains the dense BF16 comparator. The two use different accumulation
+paths. Compare the recorded error as well as the timing before adoption.
+
+[Paired receipts](../../benchmarks/results/20261219-helper-tp1/routed-paired.txt)

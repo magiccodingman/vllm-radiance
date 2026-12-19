@@ -127,3 +127,33 @@ Prioritize the width-three IQ5R engine for follow-up. It differs from
 vLLM in runtime, draft, KV precision, table precision and cache sizing.
 These timings cannot isolate the weight format. No native vLLM .rad
 support is implied. Keep the native Quark path as a separate control.
+
+## IQ5R vLLM layer-22 experiment
+
+Run [check_routed.py](../../../upstream/iqr-preview/check_routed.py)
+using the preview README. Full TP1 table, checkpoint weights, synthetic
+BF16 inputs and synthetic top-8 routes. The four original BF16 experts
+are 91, 107, 140 and 183. Pinned libr4d SHA256
+5c14e0881b64d4f09ae2b94b0814b9a8a612270fcc9a284d4e7d223833645c7d.
+Baseline e8a01cdd unconditionally computed all four. The paired test
+uses the same inputs, capture mode and weights with and without
+route-selective BF16 projection. One row always selects all exceptions.
+GPU events bracket 20 graph replays per observation in ABBA order.
+Times include sorting, activation quantization and weighted reduction.
+They exclude the router, shared expert and everything outside this layer.
+
+| Input rows | Dense µs | Selective µs | Max relative L2 per row vs dense |
+|---:|---:|---:|---:|
+| 1 | 273, 260 | 151, 148 | 0.0294% |
+| 4 | 330, 326 | 253, 250 | 0 |
+| 128 | 1379, 3856 | 1184, 1193 | 0.0045% |
+| 2048 | 5245, 5265 | 3258, 3260 | 0.0671% |
+
+Discard the 128-row speed ratio due to control drift. Within each
+implementation replay matched eager. Against the separately decoded
+FP32 expert computation, which omits activation quantization, relative
+L2 was 0.97–1.11% across 1, 8, 128 rows. Retain as a performance lead
+only. No stock vLLM IQ5R or end-to-end speedup measured. Before serving,
+resolve other projection encodings and shared expert ownership, register
+the complete model loader and test real router integration and graph
+lifetime. Keep the adapter unregistered until that work is complete.

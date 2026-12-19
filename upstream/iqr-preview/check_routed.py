@@ -4,6 +4,9 @@ import ctypes
 import glob
 
 import torch
+from iq5r_experts import expert
+from radiance_iqr import index
+from routed import Routed
 from vllm.model_executor.layers.fused_moe.config import (
     FusedMoEConfig,
     FusedMoEParallelConfig,
@@ -11,10 +14,6 @@ from vllm.model_executor.layers.fused_moe.config import (
     RoutingMethodType,
 )
 from vllm.model_executor.layers.fused_moe.expert_map_manager import ExpertMapManager
-
-from iq5r_experts import expert
-from radiance_iqr import index
-from routed import Routed
 from vllm_iqr import IQ5RLayerConfig, RoutedExperts
 
 torch.set_num_threads(2)
@@ -79,6 +78,12 @@ with open(glob.glob("/models/*.rad")[0], "rb") as f:
         probs = torch.rand(m, 8).softmax(-1)
         device_args = [v.cuda() for v in (x, idx, probs)]
         out = op(*device_args).cpu().float()
+        packed.sparse = False
+        dense = op(*device_args).cpu().float()
+        packed.sparse = True
+        delta = ((out - dense).norm() / dense.norm()).item()
+        print("sparse_vs_dense", m, delta, flush=True)
+        assert delta < 0.01
         ref = torch.zeros_like(out)
         for i, w in refs.items():
             gate, up = (x.float() @ w["w13_weight"].T).chunk(2, -1)
@@ -139,6 +144,44 @@ with open(glob.glob("/models/*.rad")[0], "rb") as f:
                     "graph_us",
                     m,
                     "full" if j == 0 else "iq_only",
+                    round(a.elapsed_time(b) * 50, 2),
+                    flush=True,
+                )
+
+        # Realistic spread with guaranteed BF16 hits, same tensors for both paths.
+        indices = torch.rand(m, 256, device="cuda").topk(8).indices
+        indices[0] = torch.tensor(pool[-8:], device="cuda")
+        stream.wait_stream(torch.cuda.current_stream())
+        with torch.cuda.stream(stream):
+            graphs = []
+            outputs = []
+            for sparse in (False, True):
+                packed.sparse = sparse
+                expected = op(x, indices, probs)
+                graph = torch.cuda.CUDAGraph()
+                with torch.cuda.graph(graph, stream=stream):
+                    outputs.append(op(x, indices, probs))
+                graph.replay()
+                torch.testing.assert_close(outputs[-1], expected, atol=0, rtol=0)
+                graphs.append(graph)
+            base, candidate = [t.float() for t in outputs]
+            row_rel = (candidate - base).norm(dim=-1) / base.norm(dim=-1)
+            print("mixed_max_row_l2", m, row_rel.max().item(), flush=True)
+            assert row_rel.max().item() < 0.01
+            for j in (0, 1, 1, 0):
+                a, b = (
+                    torch.cuda.Event(enable_timing=True),
+                    torch.cuda.Event(enable_timing=True),
+                )
+                a.record()
+                for _ in range(20):
+                    graphs[j].replay()
+                b.record()
+                b.synchronize()
+                print(
+                    "mixed_graph_us",
+                    m,
+                    "sparse" if j else "dense",
                     round(a.elapsed_time(b) * 50, 2),
                     flush=True,
                 )

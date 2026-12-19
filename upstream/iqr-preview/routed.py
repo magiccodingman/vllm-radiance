@@ -3,8 +3,8 @@
 import ctypes as ct
 
 import torch
-
 from iq5r_experts import pack_native
+from protected import replace
 
 
 class Routed:
@@ -64,6 +64,18 @@ class Routed:
             ]
             self.tables[k] = (types, tables)
 
+        self.sparse = True
+        if self.protected:
+            self.keys = torch.tensor(
+                list(self.protected), device=self.device, dtype=torch.int32
+            )
+            self.bf_banks = [
+                torch.stack(group)
+                for group in zip(*self.protected.values(), strict=True)
+            ]
+            for j, i in enumerate(self.protected):
+                self.protected[i] = [bank[j] for bank in self.bf_banks]
+
     def _project(self, x, order, offsets, top):
         m, k = x.shape
         types, tables = self.tables[k]
@@ -89,6 +101,17 @@ class Routed:
         rc = self.fn(*args, work.data_ptr(), need)
         if rc:
             raise RuntimeError(("IQ5R kernel", k, rc))
+        if self.protected and self.sparse:
+            replace(
+                x,
+                self.bf_banks[int(k == 512)],
+                y,
+                offsets,
+                order,
+                self.keys,
+                top,
+                k == 512,
+            )
         return y
 
     def __call__(self, x, ids, probs):
@@ -122,7 +145,7 @@ class Routed:
         down = self._project(hidden, order, offsets, 1)
         result = torch.empty_like(down).index_copy_(0, order.long(), down)
         result = result.view(*ids.shape, -1)
-        for i, (w13, w2) in self.protected.items():
+        for i, (w13, w2) in () if self.sparse else self.protected.items():
             g, u = torch.nn.functional.linear(x, w13).chunk(2, -1)
             y = torch.nn.functional.linear(torch.nn.functional.silu(g) * u, w2)
             result = torch.where((ids == i).unsqueeze(-1), y.unsqueeze(1), result)
