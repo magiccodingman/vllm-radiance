@@ -2959,3 +2959,18 @@ and 79.43 seconds. Decode overlap was approximately 1.75 seconds.
 Avoid recommending cold long pairs for interactive latency. This is
 a workload boundary, with no matched stock comparison or resource
 savings claim. Peer and sampled action gates remain failed.
+
+## R-P78 · Per-owner head split rejected, fast C1 launch retained
+
+[Implementation and paired receipts](../numerical-assurance/IE027_SERVING.md#a02-owner-split-rejected)
+at 7f653b91297595d5b23c1073e71d978a1cb24446, owner image 6e3eaf04d6e9
+against R14 ff59bd7576ae. Same dual R9700 128K precision profile as R-P77.
+Reproduce the ordered panel followed by one warm and three measured
+2048+128 waves each at C1 and C2. The two-request change preserved native
+owner widths at the cost of another head projection and gather. C2 aggregate
+fell from 132.24 to 103.16 TPS across launches. First reported peer-second
+score change shifted from index 2 to 4, first token change stayed at 16.
+Reject. C1 bypassed the intervention and reached 151.41–155.25 decode TPS,
+median 155.15. Preserve the fast launch as a reference for future matched
+performance work. No causal speedup, stock comparison or memory saving
+established. Timing comparison is confounded by startup and warm history.
