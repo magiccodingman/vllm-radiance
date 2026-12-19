@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R118
+## Current decision at R119
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3880,3 +3880,38 @@ limit. Preserve that failure. This is a client option and does not
 resolve general instruction following or historical equivalence.
 Zero preemptions. Candidate stopped, d08e2271326f restored with HTTP
 200, smoke and stream DONE. Lease verified free. No production change.
+
+### R119 · Historical reference decision for the packaged candidate
+
+[Direct comparisons and source hashes](../../benchmarks/results/20261218-ie027/draw/reference-lineage.json).
+R39 covered earlier candidates. This comparison uses R63 integrated
+responses, including the deployed graph geometry and shared expert fixes.
+Run benchmarks/bin/check_qwen4_mtp_parity.py compare for each listed
+reference and arm in qualification scratch. With the same loader, count
+equal logprobs.top_logprobs lists per complete case and trial separately.
+
+| Reference | R63 target | R63 DFlash2 | R88 stock target |
+|---|---:|---:|---:|
+| Dec 5 | 6/12 | 6/12 | 12/12 |
+| Dec 9 A07 target | 12/12 | 12/12 | 6/12 |
+| Dec 9 A07 DFlash2 | 12/12 | 12/12 | 6/12 |
+
+Each R63 mode also reproduced all twelve complete top-five sequences
+from its corresponding December 9 mode. Cross-mode scores differ.
+Across 855 generated positions including repeats, the largest absolute
+selected-token log probability difference was 0.000007228 rounded up.
+All returned top-five sets matched. December 9 shows the same per-trial
+maxima. This does not establish full distribution or hidden state parity.
+
+**Owner decision requested.** Keep both archives immutable. I recommend
+using December 9 as the strict regression reference for the invariant
+profile and retaining December 5 as the strict stock-profile reference
+and an explicit cross-profile comparison. This would change the release
+criterion and requires explicit approval. Until then December 5 remains
+a failed gate. No claim that stock arithmetic is defective. R40 isolates
+the method change, R117 rejects a split, R108 shows neither output meets
+the literal raw instructions, and R113 establishes paired C# quality
+within the invariant profile only. It cannot establish quality relative
+to stock. If December 5 must remain binding for this profile, prioritize
+stock tool reliability and repeat concurrent and quality qualification
+on that alternative. Do not change the comparator or select seeds.
