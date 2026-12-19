@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R94
+## Current decision at R95
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3226,3 +3226,28 @@ when no final answer was delivered. Preserve this behavior when reporting
 the original grader score. Report completion separately and never present
 a passing intermediate snippet as evidence of a finished response.
 Keep all 20 grades pending. The pinned SDK remains absent on both hosts.
+
+### R95 native per-request reasoning budget
+
+[Paired client](../../benchmarks/results/20261218-ie027/draw/answer-budget/limited.py)
+and [16 channel receipts](../../benchmarks/results/20261218-ie027/draw/answer-budget/limited.jsonl).
+Repeat R84 on R61 with limited.py in place of effort.py. The only request
+change after the controls is thinking_token_budget set to one quarter
+of the original maximum completion tokens, rounded down. The default
+controls reproduced all eight R66 hashes, counts and finish reasons.
+Prompt lengths matched across arms. Session ie027-thinkbudget-SZcJ1gMH.
+
+| Setting | Nonblank answer | Normal stop | Length |
+|---|---:|---:|---:|
+| Default high on selected cutoffs | 0/8 | 0/8 | 8/8 |
+| High with native budget | 8/8 | 3/8 | 5/8 |
+| R84 thinking off | 8/8 | 6/8 | 2/8 |
+
+File edit, JSON and summarization stopped. All eight limited requests
+retained reasoning and generated answer text. The code request still
+reached 600 tokens. The budget is a possible explicit client option
+when answer space matters. Do not change the defaults or regrade R66.
+This panel tests answer presence and termination only. It cannot establish
+task quality or exact enforcement of the internal reasoning token count.
+Zero preemptions. Original endpoint restored with smoke and stream,
+HTTP 200 and lease free. Production remained stopped.
