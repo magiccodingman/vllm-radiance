@@ -2373,3 +2373,29 @@ synthetic C# declarations. Direct vs draft single-request decode was
 79.39 vs 116.97 TPS. Two active aggregate including prefill was 81.89
 vs 102.10 TPS. Draft C1 median TTFT 395 ms. Single-stream speed remains
 below target. These are short waves, not the owner benchmark.
+
+### R64 CPU placement crossover
+
+[Wave counters](../../benchmarks/results/20261218-ie027/draw/joint-cpu.json)
+from ie027-jointcpu-6YqPMgxF at e7a3411, R62 package. R42 waves.py and
+compare.py, same R29 controls, fixed cpu.max 100000 25000. After smoke
+alternate one and two requests at 2048/128, one warm pair then four
+measured pairs per phase. Use docker update --cpuset-cpus on the isolated
+candidate only. Verify cpuset.cpus.effective and cpu.max each phase.
+Ryzen 9600X CPUs 0–5 are distinct cores with siblings 6–11. Verify topology
+on every host. No change to CPU quota.
+
+| CPUs | Median C1 decode | C1 including prefill | C1 throttled periods | C2 aggregate |
+|---|---:|---:|---:|---:|
+| 0–11 | 154.45 | 106.95 | 51.5 | 142.50 |
+| 0–5 | 154.28 | 106.55 | 52 | 141.83 |
+| 1–4 | 199.31 | 125.54 | 14.5 | 142.37 |
+| 0–11 restored | 153.98 | 105.87 | 52 | 142.19 |
+
+All 40 waves matched historical prompt/output/finish maps. Across 32
+measured waves 96/99 draft tokens accepted per request on aggregate,
+zero preemptions. Throttles cover whole client invocations. Four cores
+increased median C1 TTFT from 0.37 to 0.39 seconds. Launch was already
+fast before changing placement. This leaves slow startup variance and
+general workload benefit open. Restored old service and verified smoke
+and lease release.

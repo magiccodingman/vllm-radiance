@@ -3103,3 +3103,13 @@ two submitted and 156.09 → 177.29 at eight submitted with two active.
 Weighted single-stream remained near 113 TPS. No additional CPU budget.
 Four concurrent lengths differed across launches. Keep experimental and
 investigate request scheduling before selection. No stock comparison.
+
+### R-P86 · IE027 four-core placement with 25 ms quota period
+
+[R64 evidence and reproduction](../numerical-assurance/IE027_SERVING.md#r64-cpu-placement-crossover).
+At e7a3411 on dual R9700, experimental image 5f00c2afaadc, restricting
+the running candidate to CPUs 1–4 raised C1 synthetic decode from
+154.45 to 199.31 TPS and full-request throughput from 106.95 to 125.54.
+Restored decode 153.98. No extra CPU quota, no C2 gain, slight TTFT cost.
+Identical output hashes on these waves. Compare against experimental
+wide placement only. Check cold starts and mixed workloads before adoption.
