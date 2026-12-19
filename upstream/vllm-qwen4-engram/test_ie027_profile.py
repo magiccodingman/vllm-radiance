@@ -83,6 +83,10 @@ class ProfileTest(unittest.TestCase):
         service.update(cpu_period=25000, cpu_quota=100000)
         self.assertEqual(period_service, service)
 
+        cmd.extend(["-f", str(HERE / "compose.ie027-four-core.yml")])
+        out = subprocess.check_output(cmd + ["config", "--format", "json"], env=env)
+        self.assertEqual(json.loads(out)["services"]["qwen4"], {**service, "cpuset": "1-4"})
+
 
 if __name__ == "__main__":
     unittest.main()

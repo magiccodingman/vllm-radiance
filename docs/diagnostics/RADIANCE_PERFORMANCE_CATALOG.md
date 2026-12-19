@@ -3113,3 +3113,10 @@ the running candidate to CPUs 1–4 raised C1 synthetic decode from
 Restored decode 153.98. No extra CPU quota, no C2 gain, slight TTFT cost.
 Identical output hashes on these waves. Compare against experimental
 wide placement only. Check cold starts and mixed workloads before adoption.
+
+[R65 cold container follow-up](../numerical-assurance/IE027_SERVING.md#r65-four-core-cold-container)
+on 75594624dfbc7b7c8a3bba6799fa3b64ee925303 reproduced the synthetic
+C1 gain with reversed phase order (199.64 → 161.95 → 200.18 TPS).
+Eight solo replay rates had median 127.04, with exact direct parity on
+the 24-request replay. Use the experimental four-core override only
+after checking topology. No evidence of universal 200 TPS serving.

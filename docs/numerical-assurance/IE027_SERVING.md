@@ -2399,3 +2399,25 @@ increased median C1 TTFT from 0.37 to 0.39 seconds. Launch was already
 fast before changing placement. This leaves slow startup variance and
 general workload benefit open. Restored old service and verified smoke
 and lease release.
+
+### R65 four-core cold container
+
+[Evidence](../../benchmarks/results/20261218-ie027/draw/cold-cpu.json)
+from ie027-coldcpu-aEOj312l. Start the R62 draft container with
+cpuset 1-4 from creation. Append compose.ie027-four-core.yml after
+compose.ie027-period.yml to reproduce this setting on ai-deploy after
+checking CPU topology. The live test used the same field inline in the
+period file. The separate override is render-tested. Omit to revert.
+No host CPU reservation or filesystem cache flush.
+
+Repeat R64 with placements 1-4, 0-11, 1-4. After one warm pair per
+phase, median C1 decode was 199.64, 161.95, 200.18 TPS. C1 including
+prefill was 125.30, 109.31, 125.28. C2 aggregate was 142.28, 140.44,
+144.71. All 30 waves matched R29. After restoring four cores repeat
+R62 draft replay. Use saved R62 direct receipts and counters as the
+direct comparison arm. Only draft ran here. All 24 matched, eight
+overlapping pairs, two active, no preemptions. Median of eight solo
+decode rates across four cases was 127.04 TPS vs 89.10 in R62.
+Separate launches confound that comparison. No attribution to placement
+alone or generalization to the full corpus. Endpoint smoke and release
+passed. Keep experimental pending broader workload results.
