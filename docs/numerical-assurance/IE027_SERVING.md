@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Release decision at R11
+## Release decision at R12
 
 Hold. Preserve A12, the historical oracle and the experimental control.
 The integrated ledger below describes one earlier session. These are
@@ -16,7 +16,7 @@ the latest dispositions across sessions for the group-four candidate.
 | Concurrent and speculative parity | Fail. Nine of 24 differing outputs. Focal C# is stable but the peer is order sensitive. Standalone follow-up requested in R05. |
 | Tool action | Fail. 29/30 with native and experimental renderers. R08 requests review. Client and open-object checks passed 40/40 each. |
 | Instruction screen | Bare output 3/9 chat and 0/9 raw. Three prompts, not independent suite scores. |
-| Structured retrieval | Pass within the 32K screen. Longer registered lengths and long-tool gate unqualified. Plain raw failures retained. |
+| Structured retrieval | Pass within the 32K screen. Longer retrieval lengths remain open. R12 passed the separate long-tool gate on the grammar derivative. Plain raw failures retained. |
 | GDN device resume | Pass on the 6144 profile including native scheduled steps. Host KV is outside this profile. |
 | Release and Qwen4 suites | Partial. See installed image contracts and manual entries in both qualification plans. Full standard benchmark, sustained stability and final restart qualification remain open. |
 | Speed | One short C1 reference reached 154.07 TPS on an earlier profile. No repeatable 150–157 TPS claim for the packaged candidate. |
@@ -856,3 +856,37 @@ the resulting image with the checkout mounted read-only as working directory.
 docker build --network none --pull=false --build-arg BASE=radiance-local:ie027-group4-okdhilex \
   -f upstream/vllm-qwen4-engram/Dockerfile.ie027-grammar -t ie027-grammar .
 ```
+
+## R12 long-context tool gate
+
+[All 12 requests](../../benchmarks/results/20261218-ie027/long-tool.jsonl)
+passed qwen4-long-context-tool-live on the R11 derivative. Auto and strict
+tools returned the expected arguments and finish reason in both body and
+stream modes. Strict streaming passed three times at each length. Actual
+prompts were 64,511–64,516 and 122,872–122,877 tokens. Each request reserved
+6,144 output tokens. Repeated prompts can reuse cache. Elapsed times include
+prefill, so these are neither decode rates nor matched latency comparisons.
+
+Only the image and context changed from the 32K integrated environment.
+Use the R11 image ID in the verified environment and render as follows.
+Use the existing guarded lane only for physical execution.
+
+```bash
+p=upstream/vllm-qwen4-engram
+IE027_RESEARCH_CONTEXT=131072 docker compose --env-file "$VERIFIED_ENV" -p ie027-review \
+  -f docker-compose.qwen4.example.yml -f docker-compose.qwen4.dflash2.example.yml \
+  -f "$p/compose.ie027.yml" -f "$p/compose.ie027-group4.yml" \
+  -f "$p/compose.ie027-grammar.yml" config --quiet
+python3 benchmarks/bin/run_long_context_tool_replay.py \
+  --base-url http://127.0.0.1:18746/v1 --model qwen4-amd-mxfp4-smoke \
+  --capture-root "$RUN_ROOT" --strict-stream-repeats 3 --capture-token-ids
+```
+
+ai-deploy run ie027-longtool-a1A9VCtV, source 5510914f1f55d927db6d2f583d7b3cb7a43f75fb.
+Environment SHA256 ef4d9c3aaaf1e2c1bb9d0118139b65b38c27e87a2b91160efd016dbd3c429a26.
+Session Compose SHA256 2f5ac6e4457e092a2fcd0aae612c7e29cb7710d620fb70d7d49ea233492114fa.
+Live smoke and whitespace checks passed. Zero preemptions observed.
+The requests ran serially. The planner's 2.33x estimate does not establish
+concurrent 128K capacity. This deterministic tool result does not clear
+sampled selection, peer parity or long retrieval. Original d08e2271326f
+restored with control smoke and stream completion, wrapper exit 0, lease free.

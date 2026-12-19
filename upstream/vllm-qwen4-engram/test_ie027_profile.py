@@ -48,6 +48,16 @@ class ProfileTest(unittest.TestCase):
         # the fixture path before hashing the archived service definition.
         self.assertEqual(fingerprint(service), "499843a7549fbfddca6375c7443b3d06c96903607f5b8ce36ebf63de6884c8fd")
 
+        # R12 changes just the image and context. Preserve all other fields.
+        env["IE027_RESEARCH_CONTEXT"] = "131072"
+        cmd.extend(["-f", str(HERE / "compose.ie027-grammar.yml")])
+        out = subprocess.check_output(cmd + ["config", "--format", "json"], env=env)
+        long_service = json.loads(out)["services"]["qwen4"]
+        service["image"] = "sha256:ff59bd7576ae7edf0c722c441f4a344735599c2dd8e59277c92418ad6200c97e"
+        args = service["command"]
+        args[args.index("--max-model-len=32768")] = "--max-model-len=131072"
+        self.assertEqual(long_service, service)
+
 
 if __name__ == "__main__":
     unittest.main()
