@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R36
+## Decision at R37
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
@@ -1647,3 +1647,34 @@ The reader returned the requested backend in each container and passed
 26/26 tests under both default pread and scoped io_uring.
 The original endpoint stayed healthy throughout the offline checks at
 the measured boundaries. No production configuration changed.
+
+## R37 repeated full-context pairs with the R31 stream override
+
+[Sanitized session](../../benchmarks/results/20261218-ie027/draw/envelope.json)
+on ai-deploy, ie027-envelope-0aoKrGaY. Use the R31 compose stack at
+131072 with the image from R36. Repeat R28 with the same retrieval and
+long-tool commands. Run gate/run_serving_capacity.py with --concurrency 2
+--output-tokens 256 for 65280 then three successive 130816 inputs,
+using the distinct salts in the receipt. All four waves reached two
+active requests and transiently queued one. Every request finished at
+length. No preemptions or scheduler sampling errors occurred.
+
+| Total tokens per request | First token times, faster / slower (s) | Wall (s) | Output TPS including prefill, aggregate | Median per-request decode TPS |
+|---|---:|---:|---:|---:|
+| 65536 | 14.85 / 35.35 | 37.75 | 13.56 | 58.84 |
+| 131072 A | 34.00 / 78.66 | 81.41 | 6.29 | 49.22 |
+| 131072 B | 33.83 / 76.18 | 78.66 | 6.51 | 54.40 |
+| 131072 C | 33.98 / 76.45 | 78.93 | 6.49 | 54.37 |
+
+Use two slots for throughput when both jobs can tolerate long prefill.
+Peak scheduler occupancy does not imply continuous simultaneous decoding.
+Three successive pairs establish repeatability over this short interval.
+They do not qualify an extended soak or larger active counts.
+
+GDN resumed 4352 cached tokens in all three cases with identical text
+and IDs. All six retrieval and twelve long tool cases passed. Session
+input manifest SHA256 483e3d6286ca6312438a161169385793d5eb37586fc42d43c4e7b9614bd5a7b5.
+Exit 0. The candidate stopped. The original d08e2271326f experimental
+endpoint passed restored health, chat, reasoning, tool and streaming
+checks (one finish and DONE). Lease reacquisition succeeded.
+Production stayed stopped.
