@@ -64,8 +64,8 @@ KV = SP / "vllm/v1/core/kv_cache_planning.py"
 # --- 1. thread vllm_config in so we can ask each spec what a request costs -------------------
 SIG_ANCHOR = (
     "def _get_kv_cache_groups_uniform_page_size(\n"
-    "    kv_cache_spec: dict[str, KVCacheSpec],\n"
-    ") -> list[KVCacheGroupSpec]:\n"
+    "    layer_configs: dict[str, KVCacheLayerConfig],\n"
+    ") -> list[KVCacheGroup]:\n"
 )
 SIG_NEW = (
     "def _radiance_pick_group_size(layer_buckets, spec_buckets, vllm_config, upstream):\n"
@@ -81,7 +81,7 @@ SIG_NEW = (
     "        return upstream\n"
     "    try:\n"
     "        sizes = [len(layers) for layers in layer_buckets]\n"
-    "        page = max(s.page_size_bytes for specs in spec_buckets for s in specs)\n"
+    "        page = max(s.spec.page_size_bytes for specs in spec_buckets for s in specs)\n"
     "        # Blocks one group of each bucket reserves for a worst-case request. This is the\n"
     "        # term upstream ignores: a full-attention group costs cdiv(max_model_len,\n"
     "        # block_size) blocks, a mamba group costs a handful, so splitting the expensive\n"
@@ -122,9 +122,9 @@ SIG_NEW = (
     "\n"
     "\n"
     "def _get_kv_cache_groups_uniform_page_size(\n"
-    "    kv_cache_spec: dict[str, KVCacheSpec],\n"
+    "    layer_configs: dict[str, KVCacheLayerConfig],\n"
     "    vllm_config=None,\n"
-    ") -> list[KVCacheGroupSpec]:\n"
+    ") -> list[KVCacheGroup]:\n"
 )
 
 # --- 2. use it ------------------------------------------------------------------------------
@@ -140,6 +140,7 @@ TAIL_NEW = (
     "    # The rule above assumes an n:1 layer pattern; 48 GDN + 16 full + 5 drafter is not one,\n"
     "    # and picking the smallest bucket (5) splits the 16 expensive full-attention layers\n"
     "    # across 4 groups. Search for the size that maximises usable cache instead.\n"
+    "    spec_buckets = [[layer_configs[name] for name in bucket] for bucket in layer_buckets]\n"
     "    group_size = _radiance_pick_group_size(\n"
     "        layer_buckets, spec_buckets, vllm_config, group_size\n"
     "    )\n"

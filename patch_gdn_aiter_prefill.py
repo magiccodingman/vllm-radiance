@@ -74,16 +74,22 @@ def main():
           'self._forward_method = self.forward_aiter\n', 'GDN HIP dispatch')
     apply(QWEN, '    def forward_aiter_flydsl(\n', METHOD + '    def forward_aiter_flydsl(\n',
           '    def forward_aiter(\n', 'GDN HIP method')
+    # Both checkpoint alignment and checkpoint dispatch must allow FLA fallback.
+    for prefix in ("                ", "        assert "):
+        old = prefix + 'self.gdn_prefill_backend in ("triton", "aiter_flydsl")'
+        new = prefix + 'self.gdn_prefill_backend in ("triton", "aiter_flydsl", "aiter")'
+        apply(QWEN, old, new, new, "GDN checkpoint FLA fallback")
     # Same metadata builder and chunk size for the HIP and FlyDSL VK pipelines.
     for path in (QWEN, META):
         source = path.read_text()
         anchor = 'self.gdn_prefill_backend == "aiter_flydsl"'
         replacement = 'self.gdn_prefill_backend in ("aiter_flydsl", "aiter")'
-        if replacement in source:
+        expected = 2 if path == META else 1
+        if source.count(replacement) == expected and anchor not in source:
             continue
         count = source.count(anchor)
-        if count != 1:
-            raise SystemExit(f"FAIL GDN schedule: {path}: {count} matches, expected 1")
+        if count != expected or replacement in source:
+            raise SystemExit(f"FAIL GDN schedule: {path}: {count} matches, expected {expected}")
         source = source.replace(anchor, replacement)
         import ast
         ast.parse(source)

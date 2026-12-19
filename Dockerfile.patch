@@ -4,12 +4,12 @@
 # Use this after changing guarded patches, hooks, configs, or the entrypoint. It
 # intentionally does not rebuild torch, Triton, AITER, or vLLM. It does rebuild
 # the small Radiance/libr4d HIP extensions with the base image's pinned hipcc.
-ARG BASE_IMAGE=vllm-radiance:1.2.0-rc1.vllm0.34.0
+ARG BASE_IMAGE=vllm-radiance:1.2.0-rc1.vllm0.35.0
 FROM ${BASE_IMAGE}
 
 USER root
-ARG RADIANCE_VERSION=1.2.0-rc1.vllm0.34.0
-RUN python -c 'import importlib.metadata as m; assert m.version("vllm") == "0.34.0", "This overlay requires the v0.34 base; use Dockerfile.dev for a source upgrade"'
+ARG RADIANCE_VERSION=1.2.0-rc1.vllm0.35.0
+RUN python -c 'import importlib.metadata as m; assert m.version("vllm") == "0.35.0", "This overlay requires the v0.35 base; use Dockerfile.dev for a source upgrade"'
 ARG R4D_VERSION=0.5.0+rdna4.451b136
 ARG R4D_COMMIT=e8de4bc1f3dbd608dcb8d3ffceb6b48acdf83bb7
 ARG BUILD_JOBS=2

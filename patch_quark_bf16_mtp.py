@@ -64,24 +64,19 @@ FC_NEW = '''        radiance_quark_bf16_mtp = _radiance_quark_bf16_mtp(quant_con
         )
 '''
 
-LAYERS_ANCHOR = '''        original_quant = vllm_config.quant_config
-        if quant_config and quant_config.get_name() not in ("modelopt_fp4",):
-            hf_qc = getattr(model_config.hf_config, "quantization_config", None)
-            if isinstance(hf_qc, dict):
-                dynamic = hf_qc.get("dynamic", {})
-                if any(k.startswith("-:") and "mtp" in k for k in dynamic):
-                    vllm_config.quant_config = None
+LAYERS_ANCHOR = '''        self.layers = torch.nn.ModuleList(
+            Qwen3_5DecoderLayer(
+                vllm_config,
 '''
-LAYERS_NEW = '''        original_quant = vllm_config.quant_config
-        # --- radiance (patch_quark_bf16_mtp.py): checkpoint BF16 MTP layers ---
+LAYERS_NEW = '''        # Radiance checkpoint BF16 MTP layers. Keep the target config intact.
+        layer_config = vllm_config
         if radiance_quark_bf16_mtp:
-            vllm_config.quant_config = None
-        elif quant_config and quant_config.get_name() not in ("modelopt_fp4",):
-            hf_qc = getattr(model_config.hf_config, "quantization_config", None)
-            if isinstance(hf_qc, dict):
-                dynamic = hf_qc.get("dynamic", {})
-                if any(k.startswith("-:") and "mtp" in k for k in dynamic):
-                    vllm_config.quant_config = None
+            from copy import copy
+            layer_config = copy(vllm_config)
+            layer_config.quant_config = None
+        self.layers = torch.nn.ModuleList(
+            Qwen3_5DecoderLayer(
+                layer_config,
 '''
 
 HEAD_ANCHOR = "        self.quant_config = vllm_config.quant_config\n"

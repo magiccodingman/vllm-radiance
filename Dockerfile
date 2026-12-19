@@ -9,7 +9,7 @@
 # build toolchain nor the wheels, which is most of the reason it is far smaller than the base.
 #
 # Candidate stack: AMD torch 2.13, AMD Triton 3.8, torchvision 0.28, AITER 0.1.26,
-# stable vLLM 0.33, compiled for gfx1201 against ROCm 10.0.
+# stable vLLM 0.35, compiled for gfx1201 against ROCm 10.0.
 # See docs/V033_UPGRADE.md for actual qualification and the deferred TP2 gate.
 ARG ROCM_BASE=rocm/dev-ubuntu-24.04:10.0.0-full@sha256:a90cf047f615abe70fbef83c64def0a2d549ef37a39c8ea545430aba4981b374
 ARG GFX_ARCH=gfx1201
@@ -33,19 +33,19 @@ ARG TRITON_VERSION=3.8.0
 ARG TORCHVISION_VERSION=0.28.0
 ARG AITER_COMMIT=84077b3c0461dac1f0f3f8b9590a9282e2035a2f
 ARG AITER_VERSION=0.1.26
-# vLLM 0.33 requires Transformers >=5.16.1; pin its lower stable boundary. Pin the
+# vLLM 0.35 requires Transformers >=5.16.1; pin its lower stable boundary. Pin the
 # exact tested release so rebuilds cannot silently change model-loading or
 # chat-template behavior.
 ARG TRANSFORMERS_VERSION=5.18.0
 # Structured-output qualification is specific to this grammar runtime. vLLM's
 # broad compatible range must not silently change the regression surface.
-ARG XGRAMMAR_VERSION=0.2.8
+ARG XGRAMMAR_VERSION=0.2.9
 ARG FLYDSL_VERSION=0.4.0
-# Stable vLLM 0.33 with native DFlash2; no DFlash source backport is applied.
+# Stable vLLM 0.35 with native DFlash2; no DFlash source backport is applied.
 # Pin the immutable tag target rather than resolving it
 # during each build; VLLM_VERSION is the wheel stamp.
-ARG VLLM_COMMIT=62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
-ARG VLLM_VERSION=0.34.0
+ARG VLLM_COMMIT=4cc0dd4cb95e7cbe783e2532778520cfda95b914
+ARG VLLM_VERSION=0.35.0
 # rocm-bandwidth-test for the startup topology/bandwidth sweep. Pinned to the NEWEST tag that still
 # has a plain CMakeLists: the rocm-7.x tags moved to a cmake framework that demands clang>=19 on PATH
 # plus vendored boost/fmt/curl submodules, none of which this tool needs.
@@ -85,7 +85,7 @@ ENV PATH=/opt/py/bin:$PATH
 # ignores `use_scm_version` and the wheel is stamped 0.0.0.
 RUN pip install -U pip wheel setuptools "setuptools-scm>=8.0" "cmake<4" ninja pybind11 numpy \
       pyyaml typing_extensions cffi requests
-# vLLM 0.33 builds its Python extensions with the pinned upstream Rust toolchain.
+# vLLM 0.35 builds its Python extensions with the pinned upstream Rust toolchain.
 ARG RUST_VERSION=1.95.0
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup.sh \
     && sh /tmp/rustup.sh -y --profile minimal --default-toolchain ${RUST_VERSION} \
@@ -434,7 +434,7 @@ RUN printf '%s\n' \
  && rm -f /tmp/_jit_probe.hip /tmp/_jit_probe.so \
  && echo "runtime JIT toolchain OK (hipcc + libstdc++ headers + Python.h + pybind11)"
 
-ARG RADIANCE_VERSION=1.2.0-rc1.vllm0.33.0
+ARG RADIANCE_VERSION=1.2.0-rc1.vllm0.35.0
 ENV RADIANCE_VERSION=${RADIANCE_VERSION}
 COPY VERSION /opt/radiance_version
 # Dormant worker-extension RPCs for explicit localhost-only qualification.

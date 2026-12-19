@@ -63,3 +63,23 @@ where inputs and paths are unchanged. Escalate any divergence with a minimal
 reproducer to the independent correctness lane. Run applicable final release
 gates before promotion. Use dedicated World7 scratch, check free space before
 builds and remove only owned disposable outputs. Never prune shared caches.
+
+## First source migration checkpoint
+
+Run `python tools/audit_overlays.py --source /audit/src --out /audit/fresh`
+with the clean 0.35 checkout and a new output path in the existing 0.34
+fixture image `sha256:cbc907d1142bbdd040c57258c0d3d74b2b9aaba41dc520533509bee9cd1b4735`.
+Use CPU-only runc, no devices or network, read-only image and repository,
+3 GiB memory with no swap and two CPU cores. Only scratch should be writable.
+This checks patch application and repeatability against source, not installed
+0.35 dependency compatibility. No hardware qualification.
+
+Initial audit found 11 failures among 37 scripts. The second passed 33
+including repeat application, with no syntax errors. It covered the new
+ROCm dispatch import, GDN checkpoint fallback, moved AITER module, copied
+BF16 MTP layer config, verified-width accounting, manager-based KV sizing
+and corrected XGrammar fixture location. MTP subsequently applied in a
+clean focused replay preserving the async copy handle alongside each row.
+Remaining failures are coordinated mmap registration, rank-sharded lifecycle
+and restore policy. Investigate manager ownership and draft block retention
+before changing those contracts. The candidate is not build-ready.

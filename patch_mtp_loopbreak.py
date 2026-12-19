@@ -21,11 +21,11 @@ def main():
     runner = GPU / "model_runner.py"
     insert(runner, "        num_spec_tokens = self.execute_model_state.num_spec_tokens_to_schedule\n",
            "        draft_widths = None\n", "MTP: clear proposal widths")
-    anchor = "            with use_workspace_lane(self._draft_workspace_lane):\n                draft_tokens = self.speculator.propose(\n"
+    anchor = "            with self.draft_context():\n                draft_tokens = self.speculator.propose(\n"
     replace(runner, anchor,
             "            from radiance_draft import v2_policy_scope\n"
             "            with (\n"
-            "                use_workspace_lane(self._draft_workspace_lane),\n"
+            "                self.draft_context(),\n"
             "                v2_policy_scope(self, input_batch, num_spec_tokens) as policy,\n"
             "            ):\n"
             "                draft_tokens = self.speculator.propose(\n",
@@ -49,9 +49,9 @@ def main():
             "                self._draft_tokens_by_req[req_id] = (\n"
             "                    num_draft_tokens if draft_widths is None else draft_widths[i]\n"
             "                )\n", "MTP: record proposal widths")
-    replace(handler, "        for req_id, row in zip(input_batch.req_ids, draft_tokens_np):\n            self._draft_tokens_by_req[req_id] = row\n",
+    replace(handler, "        for req_id, row in zip(input_batch.req_ids, draft_tokens_np):\n            self._draft_tokens_by_req[req_id] = (row, copy)\n",
             "        for i, (req_id, row) in enumerate(zip(input_batch.req_ids, draft_tokens_np)):\n"
-            "            self._draft_tokens_by_req[req_id] = row if draft_widths is None else row[:draft_widths[i]]\n",
+            "            self._draft_tokens_by_req[req_id] = (row if draft_widths is None else row[:draft_widths[i]], copy)\n",
             "MTP: respect proposal widths in grammar validation")
 
     insert(SPEC / "speculator.py", "        self._maybe_predict_acceptance(logits, idx_mapping, draft_step)\n",

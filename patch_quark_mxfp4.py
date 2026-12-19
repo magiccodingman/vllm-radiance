@@ -142,25 +142,25 @@ SUPPORTS_NEW = (
 
 # --- 3. aiter 0.1.17 moved the fp4 GEMM module, and gates fp4 on its own arch allowlist -----
 IMPORT_ANCHOR = (
-    "        from aiter.ops.triton.gemm_afp4wfp4 import (\n"
-    "            gemm_afp4wfp4,\n"
-    "            gemm_afp4wfp4_preshuffle,\n"
-    "        )\n"
+    "    from aiter.ops.triton.gemm_afp4wfp4 import (\n"
+    "        gemm_afp4wfp4,\n"
+    "        gemm_afp4wfp4_preshuffle,\n"
+    "    )\n"
 )
 IMPORT_NEW = (
-    "        # --- radiance (patch_quark_mxfp4.py): aiter 0.1.17 moved this module ---\n"
-    "        from aiter.ops.triton.gemm.basic.gemm_afp4wfp4 import (\n"
-    "            gemm_afp4wfp4,\n"
-    "            gemm_afp4wfp4_preshuffled_weight_scales as gemm_afp4wfp4_preshuffle,\n"
-    "        )\n"
+    "    # --- radiance (patch_quark_mxfp4.py): aiter 0.1.17 moved this module ---\n"
+    "    from aiter.ops.triton.gemm.basic.gemm_afp4wfp4 import (\n"
+    "        gemm_afp4wfp4,\n"
+    "        gemm_afp4wfp4_preshuffled_weight_scales as gemm_afp4wfp4_preshuffle,\n"
+    "    )\n"
     "\n"
-    "        # aiter allowlists gfx950/gfx1250 for fp4; gfx1201 lowers tl.dot_scaled correctly\n"
-    "        # (verified bit-identical against the emulated path), so relax the assert. Done\n"
-    "        # here, lazily, to keep aiter out of the plugin-load import graph.\n"
-    "        import aiter.ops.triton.utils._triton.arch_info as _radiance_arch\n"
+    "    # aiter allowlists gfx950/gfx1250 for fp4; gfx1201 lowers tl.dot_scaled correctly\n"
+    "    # (verified bit-identical against the emulated path), so relax the assert. Done\n"
+    "    # here, lazily, to keep aiter out of the plugin-load import graph.\n"
+    "    import aiter.ops.triton.utils._triton.arch_info as _radiance_arch\n"
     "\n"
-    "        if not _radiance_arch.is_fp4_avail():\n"
-    "            _radiance_arch.is_fp4_avail = lambda: True\n"
+    "    if not _radiance_arch.is_fp4_avail():\n"
+    "        _radiance_arch.is_fp4_avail = lambda: True\n"
 )
 
 
@@ -171,7 +171,11 @@ def main():
     apply(KA, SUPPORTS_ANCHOR, SUPPORTS_NEW,
           "[radiance] native MXFP4 enabled on gfx12x",
           "mxfp4: relax aiter's CDNA4 gate")
-    apply(KA, IMPORT_ANCHOR, IMPORT_NEW,
+    ops = SP / "vllm/_aiter_ops.py"
+    apply(ops, "from aiter.ops.triton.gemm_afp4wfp4 import _get_config",
+          "from aiter.ops.triton.gemm.basic.gemm_afp4wfp4 import _get_config",
+          "gemm.basic.gemm_afp4wfp4 import _get_config", "mxfp4: batch invariant config")
+    apply(ops, IMPORT_ANCHOR, IMPORT_NEW,
           "aiter 0.1.17 moved this module",
           "mxfp4: aiter moved-module + fp4 arch allowlist")
 
