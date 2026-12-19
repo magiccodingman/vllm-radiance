@@ -2196,3 +2196,15 @@ changed after output projection. The 36-delta readback-off control
 matched solo but has no measured join. Do not claim observer-independent
 reproduction or attribution of R52. R47 tested normalization alone
 before QSA was repaired. Re-evaluate their combination on this witness.
+
+### R55 — combined normalization and QSA at measured arrival
+
+[Combined comparison](../../benchmarks/results/20261218-ie027/draw/package/gdn180/combined.json)
+from ie027-combo180-83aWNpQ0-direct. Repeat R54 adding the R47
+layernorm.py read-only bind on the R52 image. Both dispatches logged
+58 rows and width one. Both 36-delta repeats joined at 132 and matched
+all measured layer 1 points and final hidden hashes through 158 on
+both ranks. All four late targets matched solo including finish and
+both channels, and peers retained their R52 fingerprints. The solo
+control ends at 400 tokens by length. No claim of task quality from
+parity, or of resolving R52 until repeated without instrumentation.

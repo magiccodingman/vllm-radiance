@@ -1,0 +1,68 @@
+{
+  "session": "ie027-combo180-83aWNpQ0",
+  "manifest": "45ecefbf3bf7b50acb230f0f4e22c355924620c30f0ed8a3e06db1af2ebb36cd",
+  "solo": [
+    true,
+    true
+  ],
+  "checks": {
+    "late-off": {
+      "r53": false,
+      "solo": true,
+      "r52_late": false,
+      "peer": true,
+      "length": 400,
+      "ranks": []
+    },
+    "late-36": {
+      "r53": false,
+      "solo": true,
+      "r52_late": false,
+      "peer": true,
+      "length": 400,
+      "ranks": [
+        {
+          "rank": 0,
+          "join": 132,
+          "changed": 0,
+          "first": []
+        },
+        {
+          "rank": 1,
+          "join": 132,
+          "changed": 0,
+          "first": []
+        }
+      ]
+    },
+    "late-36-repeat": {
+      "r53": false,
+      "solo": true,
+      "r52_late": false,
+      "peer": true,
+      "length": 400,
+      "ranks": [
+        {
+          "rank": 0,
+          "join": 132,
+          "changed": 0,
+          "first": []
+        },
+        {
+          "rank": 1,
+          "join": 132,
+          "changed": 0,
+          "first": []
+        }
+      ]
+    },
+    "late-36-control": {
+      "r53": false,
+      "solo": true,
+      "r52_late": false,
+      "peer": true,
+      "length": 400,
+      "ranks": []
+    }
+  }
+}
