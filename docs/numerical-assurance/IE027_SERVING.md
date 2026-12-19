@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R109
+## Current decision at R110
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3637,3 +3637,26 @@ Use explicit structured output for machine-consumed JSON.
 
 Smoke decode 2.202 s. Zero preemptions. Experimental candidate stopped,
 prior endpoint restored with smoke, stream DONE and HTTP 200, lease free.
+
+### R110 · Separate the C# smoke prompt and the historical benchmark
+
+[Archived commands and hashes](../../benchmarks/results/20261218-ie027/draw/historical-client.json).
+The R18 FP8 tokenizer decodes PROMPTS["original_csharp"] from
+check_qwen4_mtp_parity.py to “Write a detailed explanation of C# generic
+interfaces.” plus a newline. The same text appears in these ai-deploy
+qualification scratch scripts. Hashes refer to the observed files.
+
+| Script | SHA-256 |
+| --- | --- |
+| smoke_control.py | b701d9d1da13aeffce2269f2a6c7bdbda48f36cf5b40216229c0a6d495381a9f |
+| compare-control-decode.py | 067a8a2a99033b27f281bf6bc956ad38901297619ee35de11b19107357541400 |
+| probe-control-stop.py | cee4351a99835fbb281b1f8f156945f246e342d5affb9a35b7053252e536730e |
+
+The scripts use raw text, greedy sampling and a 64-token maximum.
+The parity witness uses token IDs and a 96-token maximum. Neither
+matches the archived benchmark's templated prompts, temperature 1,
+seed 3437 and 8192-token maximum. Of 42 final archive rows, 36 had
+positive prompt counts and none of those counts was 11. Exclude
+missing usage from that observation. Shared prompt wording cannot
+establish the original owner invocation. Preserve the separate BetterBench
+concurrency, C# grading and historical parity decisions until clarified.
