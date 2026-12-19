@@ -95,3 +95,35 @@ showed 1278/1926 accepted draft tokens on v13 and 1281/1863 on v03.
 All four returned the Seattle tool call and arithmetic result. Thinking
 disabled produced code on the speculative runs but both exhausted their
 output allowance. No compiled code or numerical equivalence claim.
+
+## Longer IQ5R runs and draft control
+
+Keep the d disk configuration and scoped profile. Set max-model-len
+131072 and max-num-seqs 4 for e and g, 262144 and 1 for f.
+Use width 3 except g (zero). The e cache was 5.86 GiB, f 2.81 GiB.
+Run the vLLM test sequence above on e and g, omitting chat on g.
+Use screen.py 32768x1 32768x2 32768x4 65536x1 65536x2 131072x1
+on e, then screen.py 262144x1 on f. The .long files record the waves.
+
+| IQ5R warm | 1K C1 decode TPS | 1K C4 aggregate wall TPS | 8K C1 TTFT s | 8K C1 decode TPS | 8K C1 wall TPS |
+|---|---:|---:|---:|---:|---:|
+| g target-only | 111.7 | 224.7 | 0.88 | 109.3 | 62.7 |
+| e DF2 width 3 | 167.9 | 278.2 | 0.94 | 158.2 | 73.3 |
+
+| Total | Submitted and completed waves | C1 first token s | C1 wall TPS |
+|---|---|---:|---:|
+| 32K | 1, 2, 4 | 3.43 | 32.8 |
+| 64K | 1, 2 | 6.91 | 17.4 |
+| 128K | 1 | 14.04 | 8.8 |
+| 256K | 1 | 28.91 | 4.3 |
+
+No forced preemptions recorded on e. No sustained concurrency claim.
+128K C1 accepted 93 of 96 proposed tokens. Synthetic continuations can
+be highly predictable, so avoid projecting those decode rates onto code.
+The long C# task reached the limit on e too. Asking only for the depth
+counter function without tests completed in 82 tokens (not compiled).
+
+Prioritize the width-three IQ5R engine for follow-up. It differs from
+vLLM in runtime, draft, KV precision, table precision and cache sizing.
+These timings cannot isolate the weight format. No native vLLM .rad
+support is implied. Keep the native Quark path as a separate control.

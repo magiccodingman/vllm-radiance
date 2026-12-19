@@ -8,27 +8,27 @@ for i, p in enumerate(
         "What is 19 plus 27?",
     ]
 ):
-    d = dict(
-        model="qwen4-35b-a3b",
-        messages=[dict(role="user", content=p)],
-        temperature=0,
-        max_tokens=1024 if i == 0 else 256,
-    )
+    d = {
+        "model": "qwen4-35b-a3b",
+        "messages": [{"role": "user", "content": p}],
+        "temperature": 0,
+        "max_tokens": 1024 if i == 0 else 256,
+    }
     if i == 0:
         d["chat_template_kwargs"] = {"enable_thinking": False}
     if i == 1:
         d["tools"] = [
-            dict(
-                type="function",
-                function=dict(
-                    name="get_weather",
-                    parameters=dict(
-                        type="object",
-                        properties=dict(city=dict(type="string")),
-                        required=["city"],
-                    ),
-                ),
-            )
+            {
+                "type": "function",
+                "function": {
+                    "name": "get_weather",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {"city": {"type": "string"}},
+                        "required": ["city"],
+                    },
+                },
+            }
         ]
     with u.urlopen(
         u.Request(

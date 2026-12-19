@@ -9,17 +9,19 @@ url = "http://127.0.0.1:18085/v1/completions"
 
 
 def one(i):
-    r = random.Random((360000 if "--warm" in sys.argv else 350000) + c * 100 + i + length)
-    p = [r.randrange(1000, 30000) for _ in range(length - 128)]
-    data = dict(
-        model="qwen4-35b-a3b",
-        prompt=p,
-        max_tokens=128,
-        temperature=0,
-        ignore_eos=True,
-        stream=True,
-        stream_options=dict(include_usage=True),
+    r = random.Random(
+        (360000 if "--warm" in sys.argv else 350000) + c * 100 + i + length
     )
+    p = [r.randrange(1000, 30000) for _ in range(length - 128)]
+    data = {
+        "model": "qwen4-35b-a3b",
+        "prompt": p,
+        "max_tokens": 128,
+        "temperature": 0,
+        "ignore_eos": True,
+        "stream": True,
+        "stream_options": {"include_usage": True},
+    }
     t = time.monotonic()
     times = []
     usage = None
@@ -41,9 +43,13 @@ def one(i):
     assert (
         usage and usage["prompt_tokens"] == len(p) and usage["completion_tokens"] == 128
     ), usage
-    return dict(
-        usage=usage, timing=timing, first=times[0], last=times[-1], chunks=len(times)
-    )
+    return {
+        "usage": usage,
+        "timing": timing,
+        "first": times[0],
+        "last": times[-1],
+        "chunks": len(times),
+    }
 
 
 for a in [s for s in sys.argv[1:] if s != "--warm"]:
@@ -51,4 +57,6 @@ for a in [s for s in sys.argv[1:] if s != "--warm"]:
     t = time.monotonic()
     with cf.ThreadPoolExecutor(c) as e:
         rows = list(e.map(one, range(c)))
-    print(json.dumps(dict(cell=a, wall=time.monotonic() - t, rows=rows)), flush=True)
+    print(
+        json.dumps({"cell": a, "wall": time.monotonic() - t, "rows": rows}), flush=True
+    )
