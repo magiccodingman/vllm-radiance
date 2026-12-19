@@ -90,7 +90,15 @@ class ProfileTest(unittest.TestCase):
         cmd.extend(["-f", str(HERE / "compose.ie027-joint.yml")])
         out = subprocess.check_output(cmd + ["config", "--format", "json"], env=env)
         service["image"] = "sha256:5f00c2afaadcc445990fa47dc6e6452c9f40029b0c060adb5425eec14b4498ec"
-        self.assertEqual(json.loads(out)["services"]["qwen4"], {**service, "cpuset": "1-4"})
+        final = json.loads(out)["services"]["qwen4"]
+        self.assertEqual(final, {**service, "cpuset": "1-4"})
+        # R76 ie027-fourverify-1FlGou2L/draft with seccomp path replaced
+        # by the fixture path. This independent pin also catches changes
+        # accidentally propagated through all incremental expectations.
+        self.assertEqual(
+            fingerprint(final),
+            "5b1bb58fd239aa49883c79a90c3a279840717be1814c24bc90edcaf906e1195b",
+        )
 
 
 if __name__ == "__main__":

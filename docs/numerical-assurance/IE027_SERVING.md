@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R77
+## Current decision at R78
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -2710,3 +2710,35 @@ R76 token for token and stopped correctly. Retain 6144. This comparison
 does not isolate a kernel or justify changing raw completion semantics.
 Restoration returned 0, original d08e2271326f healthy with streaming,
 candidate stopped and lock free.
+
+### R78 final profile reproduction
+
+The final [render test](../../upstream/vllm-qwen4-engram/test_ie027_profile.py)
+now compares the full override sequence against a separate R76 fingerprint.
+Reproduce on ai-deploy in ie027-fourverify-1FlGou2L/draft with the
+repository upstream/vllm-qwen4-engram directory on PYTHONPATH.
+
+```bash
+docker compose -p ie027-review --env-file candidate.env -f compose.yml \
+  -f compose.ie027-period.yml -f compose.ie027-four-core.yml \
+  -f compose.ie027-joint.yml config --format json |
+python3 -c '
+import json, sys
+from test_ie027_profile import fingerprint
+service = json.load(sys.stdin)["services"]["qwen4"]
+assert service["security_opt"] == ["seccomp=/nvme/lexar-1/workspace/scratch/qwen4-qualification/seccomp-engram-test.json"]
+service["security_opt"] = ["seccomp=/fixture/engram.json"]
+print(fingerprint(service))'
+sha256sum ../../seccomp-engram-test.json
+```
+
+Both renders yielded 5b1bb58fd239aa49883c79a90c3a279840717be1814c24bc90edcaf906e1195b.
+The host profile matched the [December live digest](../../benchmarks/results/20261204-qwen4-candidate/engram-seccomp-profile.json).
+The stopped R76 container retained the R61 image ID, CPUs 1-4, period
+25000, quota 100000 and memory limit 38654705664 bytes. Read-only
+mounts under /nvme/lexar-2/ai/models/qwen4-qualification were
+Qwen4-35B-A3B-Quark-MXFP4-3a6923b99623cdad0d42ad68935a7fbc7d85cce5
+and Qwen4-35B-A3B-Dflash2-cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7.
+The fingerprint excludes instance name, networks and mount sources.
+Check live paths independently at admission. No model weights were
+reread and no GPU workload was launched for this comparison.
