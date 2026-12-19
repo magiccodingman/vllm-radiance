@@ -4098,3 +4098,14 @@ in R61 nor redirecting the legacy imports to unrelated Qwen4 operators
 would test the active implementation. See R86 for the active GPU checks.
 No generic release pass, TP2 result from the one-card probes, or change
 to the original mandatory history comparisons is implied.
+
+### R127 · Reproduce the explicit formatting contract
+
+Run `python3 tools/radiance.py qualify qwen4` to list both
+`qwen4-raw-code-retrieval-live` and `qwen4-raw-code-retrieval-stream-live`.
+They exercise the existing R118 caller option without modifying raw,
+chat or JSON defaults. Preserve the separate plain control with
+`--mode plain --length 8192` and report its original first-line verdict.
+R118 supplied the physical evidence in split invocations. R127 ran the
+11 CPU stream and format tests and checked the expanded plan only.
+The R109 counts apply exclusively to the earlier registry.

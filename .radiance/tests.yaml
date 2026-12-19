@@ -185,11 +185,13 @@ profiles:
     - qwen4-chat-stream-tool-finish-image
     - raw-completion-structured-reasoning-image
     - qwen4-raw-json-retrieval-live
+    - qwen4-raw-code-retrieval-live
     - qwen4-peer-head-cpu
     - serving-capacity-clock-cpu
     - qwen4-ie027-profile-render
     - qwen4-raw-completion-stream-cpu
     - qwen4-raw-json-retrieval-stream-live
+    - qwen4-raw-code-retrieval-stream-live
     - qwen4-empty-tool-envelope-image
     - qwen4-long-context-tool-live
     - qwen4-history-cpu
@@ -1071,6 +1073,14 @@ tests:
   automatic: false
   ci: false
   description: Require correctly terminated raw JSON retrieval at 8K, 32K, 64K, and 128K without revealing the expected code in the schema.
+- id: qwen4-raw-code-retrieval-live
+  class: correctness
+  hardware: r9700-tp2
+  areas: [qwen4, parser, structured-output, long-context]
+  command: 'python benchmarks/bin/run_qwen4_retrieval_gate.py --base-url "http://127.0.0.1:$QWEN4_TEST_PORT" --model "$MODEL_NAME" --mode regex > "$RUN_ROOT/qwen4-raw-json-retrieval.jsonl"'
+  automatic: false
+  ci: false
+  description: Require exact bare-code text and normal stop with an explicit syntax constraint at all four retrieval lengths.
 - id: qwen4-mixed-owner-cpu
   class: contract
   hardware: cpu
@@ -1119,6 +1129,14 @@ tests:
   automatic: false
   ci: false
   description: Require exact assembled raw JSON and a normal terminal event with consistent token and usage accounting at 8K and 128K.
+- id: qwen4-raw-code-retrieval-stream-live
+  class: correctness
+  hardware: r9700-tp2
+  areas: [qwen4, parser, structured-output, long-context]
+  command: 'python benchmarks/bin/run_qwen4_retrieval_gate.py --base-url "http://127.0.0.1:$QWEN4_TEST_PORT" --model "$MODEL_NAME" --mode regex --stream --length 8192 130048 > "$RUN_ROOT/qwen4-raw-json-retrieval-stream.jsonl"'
+  automatic: false
+  ci: false
+  description: Require exact streamed bare-code text, normal stop and consistent usage at 8K and 128K.
 - id: qwen4-native-int64-image
   class: contract
   hardware: candidate-image
