@@ -2008,3 +2008,31 @@ and 254 solo. Keep 156 as timing-sensitive evidence only. Untraced
 arrival positions are unknown. These are pre-mask winners, not a
 claim of sampled IDs or proof of a specific kernel mechanism.
 Use 204 as the primary repair check and retain uninstrumented controls.
+
+### R46 — isolated admission diagnostic only
+
+[Client and receipts](../../benchmarks/results/20261218-ie027/draw/admission/)
+from ie027-admit-6SuBZb1Z and ie027-admit3-QUrTXxCW. R44 image,
+period and profiles, R45 client trigger after 24 nonempty deltas,
+no runner tap. Scope deviation: the temporary bind changed scheduler
+behavior despite the A01 scheduler exclusion. No scheduler change is
+included in the package. Scratch prepare.py SHA256
+7df0744be28b9ba39a06a7b12b328f21de81b2c671a80495247e547fed5b8232
+produced scheduler.py SHA256
+6915bc220d4dee6eb2f85054fe5fb9ac9287465dd28f11b49308b63d5c2f8eed.
+One active decode skipped one turn on arrival of a short waiting prompt.
+Four dispatches per arm. Analyze saved receipts with compare.py, lane
+name and R45 session directory. Keep the replay client for testing
+the ordinary mixed path.
+
+Both direct and width-three DFlash2 matched R45 untraced solo for
+both solo controls and all four late targets per arm (156 at 254
+tokens and 204 at 390). Matched fields include message hash, prompt
+length, reasoning and content hashes, output length and finish reason.
+All eight peers matched R45 late peers. Peer first token arrived
+before target completion in every pair (126–139 ms direct, 159–171 ms
+draft). Both peaked at two running with no preemption. Speculative
+counters advanced by 3537 drafted and 1476 accepted. No throughput
+claim. This alters both geometry and timing. It isolates a sufficient
+intervention for these two cases without identifying a kernel or
+qualifying a serving repair. Continue in mixed4 with stock scheduling.
