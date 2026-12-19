@@ -1,0 +1,114 @@
+{
+  "summaries": {
+    "ie027-standard8-wcSJd1Fu/draft": {
+      "fingerprint": "3310c9cf574fec641a3f730d710a6db28a13e6d2a6f731e121ca7e4d2f1cd8d8",
+      "single_with_warmups": {
+        "count": 96,
+        "finishes": {
+          "length": 80,
+          "stop": 16
+        },
+        "with_content": 48
+      },
+      "prefill": {
+        "count": 15,
+        "finishes": {
+          "stop": 14,
+          "length": 1
+        },
+        "with_content": 14
+      },
+      "concurrency": {
+        "count": 96,
+        "finishes": {
+          "length": 85,
+          "stop": 11
+        },
+        "with_content": 40
+      }
+    },
+    "ie027-fourstandard-3d4bGMr2/draft": {
+      "fingerprint": "1afdb042c823dd947ff598909ed031952c757a81603214150fff748856ca0771",
+      "single_with_warmups": {
+        "count": 96,
+        "finishes": {
+          "length": 80,
+          "stop": 16
+        },
+        "with_content": 48
+      },
+      "prefill": {
+        "count": 15,
+        "finishes": {
+          "stop": 14,
+          "length": 1
+        },
+        "with_content": 14
+      },
+      "concurrency": {
+        "count": 96,
+        "finishes": {
+          "length": 85,
+          "stop": 11
+        },
+        "with_content": 42
+      }
+    },
+    "ie027-hsastandard-QeiDXavy/draft": {
+      "fingerprint": "bd37eeca900d531bbd35c5196c04bc6ea2ab10949b8b6eb2b5dd5cd2a978ada1",
+      "single_with_warmups": {
+        "count": 96,
+        "finishes": {
+          "length": 80,
+          "stop": 16
+        },
+        "with_content": 48
+      },
+      "prefill": {
+        "count": 15,
+        "finishes": {
+          "stop": 14,
+          "length": 1
+        },
+        "with_content": 14
+      },
+      "concurrency": {
+        "count": 96,
+        "finishes": {
+          "length": 85,
+          "stop": 11
+        },
+        "with_content": 42
+      }
+    }
+  },
+  "against_first": {
+    "ie027-fourstandard-3d4bGMr2/draft": {
+      "messages_sha256": [],
+      "prompt_id": [],
+      "prompt_tokens": [],
+      "text_sha256": [
+        154,
+        163,
+        201,
+        206
+      ],
+      "completion_tokens": [],
+      "finish_reason": []
+    },
+    "ie027-hsastandard-QeiDXavy/draft": {
+      "messages_sha256": [],
+      "prompt_id": [],
+      "prompt_tokens": [],
+      "text_sha256": [
+        154,
+        163,
+        166,
+        201,
+        206
+      ],
+      "completion_tokens": [],
+      "finish_reason": []
+    }
+  }
+}

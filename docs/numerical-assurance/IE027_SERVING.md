@@ -4431,3 +4431,28 @@ Local research image sha256:9499a4711677b7c06388440988c911d4bda0511ec5f6881e800b
 returned installed utils.py SHA-256
 9ecd284521f94eba96da42bb836541cc9f507a3a85afcab94cc626490ea06025,
 byte-identical to R140–141. R141 used a bind mount, not this derivative.
+
+### IE-027 R142 · First packaged scalar-gate standard run
+
+[Standard results](../../benchmarks/results/20261218-ie027/draw/standard-r142.json)
+and [response comparison](../../benchmarks/results/20261218-ie027/draw/standard-r142-match.json).
+Repeat R66 with only the R141 derivative image. Session
+ie027-standard8-wcSJd1Fu, profile and runner unchanged. Run report.py
+on the session and draw/codegen/compare_standard.py with R142, R66,
+R132 draft directories in that order. Weighted decode 91.83 TPS,
+aggregate at submitted 1/2/4/8 of 86.54/152.71/170.40/175.11 TPS.
+Maximum active two, six queued, zero preemptions. All 207 requests
+completed at transport level. Accepted 50705/89517 proposals. R66 text
+hashes differed at 154, 163, 201 and 206. R132 additionally differed
+at 166. All lengths and finish reasons matched. R142 request 201
+reached length without content where R66 had content. Preserve this
+difference pending the target-only comparison.
+
+[Clock comparison](../../benchmarks/results/20261218-ie027/draw/clocks-r142.json).
+Run codegen/decode_clocks.py with R66, R132 and R142 draft directories.
+During single-request decode including warmups, sampled median power
+was 207/209 W in R66, 184/170 W in R132 and 182/171 W in R142. All
+samples reported 32 GT/s x8. Median GPU clocks were at least 3343 MHz
+on both devices across starts. Neither this correlation nor the slow
+smoke (2.187 seconds) identifies a cause. R142 restored d08e2271326f,
+exit zero, smoke, HTTP 200, stream and independent lease check passed.
