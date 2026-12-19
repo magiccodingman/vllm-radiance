@@ -125,10 +125,7 @@ class RadianceQuarkW4A16Experts(AiterW4A16ExpertsMonolithic):
         "Radiance Quark MXFP4 experts retain packed weights",
         "Quark W4A4 expert dispatch",
     )
-    apply(
-        quark,
-        "class QuarkOCP_MX_MoEMethod(QuarkMoEMethod):",
-        '''def _radiance_quark_mxfp4_moe(moe: FusedMoEConfig) -> bool:
+    dispatch = '''def _radiance_quark_mxfp4_moe(moe: FusedMoEConfig) -> bool:
     import os
 
     if os.environ.get("RADIANCE_QUARK_MXFP4_MOE") != "1" or not current_platform.is_rocm():
@@ -151,10 +148,17 @@ class RadianceQuarkW4A16Experts(AiterW4A16ExpertsMonolithic):
     )
 
 
-class QuarkOCP_MX_MoEMethod(QuarkMoEMethod):''',
-        "def _radiance_quark_mxfp4_moe(",
-        "Quark W4A16 dispatch scope",
+class QuarkOCP_MX_MoEMethod(QuarkMoEMethod):'''
+    # Patch-only builds may already contain the Qwen3.5-only function.
+    # Match its full body so unrelated dispatch changes fail closed.
+    previous = dispatch.replace(
+        'in ("qwen3_5_moe", "qwen4_exp")', '== "qwen3_5_moe"'
     )
+    source = quark.read_text()
+    anchor = "class QuarkOCP_MX_MoEMethod(QuarkMoEMethod):"
+    if "def _radiance_quark_mxfp4_moe(" in source:
+        anchor = previous
+    apply(quark, anchor, dispatch, dispatch, "Quark W4A16 dispatch scope")
 
 
 if __name__ == "__main__":

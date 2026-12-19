@@ -46,17 +46,21 @@ def check_dispatch_scope():
         for model_type, supported in (("qwen4_exp", True), ("qwen4_moe", False), ("qwen3_moe", False)):
             model.model_type = model_type
             assert dispatch(moe) is supported, model_type
-        model.model_type = "qwen3_5_moe"
-        for changes in (
-            {"activation": MoEActivation.SWIGLUOAI},
-            {"moe_backend": "triton"},
-            {"intermediate_size": 256},
-            {"moe_parallel_config": SimpleNamespace(tp_size=4)},
-            {"is_lora_enabled": True},
-        ):
-            assert not dispatch(SimpleNamespace(**(vars(moe) | changes))), changes
-        with patch.dict("os.environ", {"RADIANCE_QUARK_MXFP4_MOE": "0"}):
-            assert not dispatch(moe)
+        for supported_type in ("qwen3_5_moe", "qwen4_exp"):
+            model.model_type = supported_type
+            assert dispatch(SimpleNamespace(**(vars(moe) | {
+                "moe_parallel_config": SimpleNamespace(tp_size=1),
+            })))
+            for changes in (
+                {"activation": MoEActivation.SWIGLUOAI},
+                {"moe_backend": "triton"},
+                {"intermediate_size": 256},
+                {"moe_parallel_config": SimpleNamespace(tp_size=4)},
+                {"is_lora_enabled": True},
+            ):
+                assert not dispatch(SimpleNamespace(**(vars(moe) | changes))), changes
+            with patch.dict("os.environ", {"RADIANCE_QUARK_MXFP4_MOE": "0"}):
+                assert not dispatch(moe)
 
 
 def decode(packed, scales, values):

@@ -204,7 +204,7 @@ directories, profile defaults and historical receipts are preserved.
 
 | Existing work | 0.35 disposition |
 |---|---|
-| !56 at 6c8a03b3 | Preserve RDNA4 Quark expert packing, startup-memory changes, guarded W4A16 and stock controls. The existing model guard selects qwen3_5_moe. Verify actual Qwen4 dispatch before extending it. |
+| !56 at 6c8a03b3 | Preserve RDNA4 Quark expert packing, startup-memory changes, guarded W4A16 and stock controls. PR #52 extends the opt-in guard to qwen4_exp. Physical dispatch remains pending. |
 | !57 at 8ee3ec66 | Restore released MoE via #71659 including native tokenizer, renderer, reasoning, tools, QSA/GDN and upstream Transformers config translation. AMD PLE imports the shared disk implementation from the nvidia package. Retain RAM, direct reader, scoped seccomp and default native MTP. |
 | Decode work at 40f2015e | Carry ROCm DFlash2 feature taps and config in the compiled source. Preserve optional draft settings, explicit parser finish and raw completion behavior, LFM3 native precision, JSON filter, open-object and opt-in Int64 handling. Do not transfer historical TPS. |
 | Current deployment | No tracked Helm or Kubernetes manifest found on this base. Existing Compose profiles and entrypoint retained. Check external manifests against the changed CLI before deployment. |
@@ -324,3 +324,35 @@ fs_io_C, AMD Qwen4, host registration, MXFP4 and the platform probe.
 All four paged attention bindings were callable. All five parser checks
 passed with the device type supplied as above. This does not exercise
 the release compiler build, generate tokens or establish hardware parity.
+
+### GitHub PR #52 — Qwen4 Quark expert experiment
+
+[MrBabylonian's original commit](https://github.com/magiccodingman/vllm-radiance/pull/52/commits/2f7e0af2f44e0a7f5fd8a1f2a4f49badb68e575e)
+is a parent of d176d4f2. Preserve ancestry by merging without squash or
+rebase. The image a48b6e6a above predates this change. Rebuild or apply
+Dockerfile.patch before running. The follow-up migrates the known old
+dispatch body and refuses unknown variants. On a disposable copy of the
+image the migration and fresh 0.35 Quark module produced identical bytes,
+reapplication was unchanged and the mocked dispatch check passed.
+
+Use the existing Qwen4 experiment env file with the AMD Quark model,
+a distinct served name, BF16 disk Engram and the verified drafter.
+Set the drafter backend inside the speculative JSON as suggested in #52.
+The target backend alone does not specify the draft backend.
+
+```dotenv
+QWEN4_SPECULATIVE_CONFIG='{"method":"dflash","model":"/models/qwen4-dflash2","num_speculative_tokens":3,"draft_tensor_parallel_size":2,"attention_backend":"TRITON_ATTN"}'
+```
+
+```sh
+docker compose --env-file "$QWEN4_EXPERIMENT_ENV" -p qwen4-quark-test \
+  -f docker-compose.qwen4.example.yml \
+  -f docker-compose.qwen4.dflash2.example.yml \
+  -f docker-compose.qwen4.quark-dflash2.example.yml config
+```
+
+For the stock comparison set RADIANCE_QUARK_MXFP4_MOE=0 with all else
+fixed. Confirm actual loaded expert classes, activation precision and
+draft backend, then run the installed oracle and matched tool and decode
+checks. TP1 and TP2 in the dispatch test are mocked. No GPU result from
+the contributor transfers automatically to this build.
