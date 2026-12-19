@@ -2453,3 +2453,25 @@ but reached length. Just 14 and 11 returned content and stopped normally.
 This speed panel cannot establish completed-answer quality. Preserve
 these budgets and evaluate answer completion separately. Owner workload,
 raw retrieval and historical gates remain distinct.
+
+### R67 answer budget discriminator
+
+[Replay](../../benchmarks/results/20261218-ie027/draw/answer-budget/answer.py)
+and [hashes](../../benchmarks/results/20261218-ie027/draw/answer-budget/answers.jsonl)
+from ie027-answer-tJnPEzcz. Same cold four-core profile as R66. Use
+the R66 standard.json and pinned BetterBench path from the scratch
+session root. Run python answer.py ../ie027-fourstandard-3d4bGMr2/draft/receipts
+preflight to verify all 96 single-stream message hashes, including
+warmups. Replace preflight with run only during guarded serving. Select
+the first measured reasoning-only length finish per category. Only
+max_tokens changed in the request. Hash the streamed reasoning prefix
+independently of chunk boundaries. No raw responses retained.
+
+All eight original reasoning hashes matched exact UTF-8 prefixes at
+2048 output tokens allowed. Chat, code, file edit, JSON, math and
+summarization produced nonblank content and stopped after 1978, 1047,
+1539, 878, 228 and 194 total tokens respectively. Prose and reasoning
+still reached 2048 without content. This supports budget exhaustion
+for six sampled responses. Neither answer quality nor eventual completion
+of the other two follows. Do not reinterpret R66 or prescribe 2048 as a
+universal cap. Original endpoint restored, smoke and lease verified.
