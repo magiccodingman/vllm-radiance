@@ -54,6 +54,14 @@ def docker_patch_loop(source: str) -> list[str]:
 def check_stack(repo: Path, stack: dict[str, Any], errors: list[str]) -> None:
     source = (repo / "Dockerfile").read_text()
     args = docker_args(source)
+    candidate = (repo / "VERSION").read_text().strip()
+    for filename in ("Dockerfile", "Dockerfile.dev", "Dockerfile.patch"):
+        defaults = docker_args((repo / filename).read_text())
+        if defaults.get("RADIANCE_VERSION") != candidate:
+            errors.append(f"{filename}: default RADIANCE_VERSION must match VERSION")
+        for key in ("VLLM_VERSION", "VLLM_COMMIT", "XGRAMMAR_VERSION", "TRANSFORMERS_VERSION"):
+            if key in defaults and defaults[key] != args.get(key):
+                errors.append(f"{filename}: {key} differs from source build")
     components = stack.get("components")
     if not isinstance(components, list):
         errors.append("stack.yaml: components must be a list")
