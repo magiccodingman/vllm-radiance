@@ -1,0 +1,147 @@
+--- a/vllm/model_executor/warmup/qwen_triton_warmup.py
++++ b/vllm/model_executor/warmup/qwen_triton_warmup.py
+@@ -48,6 +48,7 @@
+     dt_bias: torch.Tensor
+     state_stride_token: int
+     state_dtype: torch.dtype
++    packed_gate_heads: int | None = None
+     fused_spec_decode: bool = False
+     # The FlashInfer prefill takes exp(g) straight from fused_post_conv_prep.
+     post_conv_g_exp: bool = False
+@@ -140,6 +141,14 @@
+             dt_bias=layer.dt_bias,
+             state_stride_token=int(ssm_state.stride(0)),
+             state_dtype=ssm_state.dtype,
++            # A replicated BA projection is split before slicing the local heads.
++            packed_gate_heads=(
++                None
++                if getattr(layer, "gqa_interleaved_layout", True)
++                else int(layer.num_v_heads)
++                if getattr(layer, "disable_tp_for_ba_proj", False)
++                else hv
++            ),
+             fused_spec_decode=bool(
+                 getattr(layer, "enable_fused_gdn_spec_decode", False)
+             ),
+@@ -271,23 +280,32 @@
+     ssm_state_indices = torch.empty((1, 1), dtype=torch.int32, device=device)
+     ssm_state_indices.zero_()
+ 
+-    fused_sigmoid_gating_delta_rule_update(
+-        A_log=config.a_log,
+-        a=a,
+-        b=b,
+-        dt_bias=config.dt_bias,
+-        q=q,
+-        k=k,
+-        v=v,
+-        beta=1.0,
+-        threshold=20.0,
+-        initial_state=state,
+-        inplace_final_state=True,
+-        cu_seqlens=cu_seqlens,
+-        ssm_state_indices=ssm_state_indices,
+-        use_qk_l2norm_in_kernel=True,
+-        is_kda=False,
+-    )
++    # Gate row strides are constexpr. Keep the contiguous specialization
++    # and also compile the views returned by the flat BA projection.
++    gates = [(a, b)]
++    if config.packed_gate_heads is not None:
++        ba = q.new_empty((1, 2 * config.packed_gate_heads))
++        b_view, a_view = ba.chunk(2, dim=-1)
++        gates.append((a_view[:, : config.hv], b_view[:, : config.hv]))
++
++    for a, b in gates:
++        fused_sigmoid_gating_delta_rule_update(
++            A_log=config.a_log,
++            a=a,
++            b=b,
++            dt_bias=config.dt_bias,
++            q=q,
++            k=k,
++            v=v,
++            beta=1.0,
++            threshold=20.0,
++            initial_state=state,
++            inplace_final_state=True,
++            cu_seqlens=cu_seqlens,
++            ssm_state_indices=ssm_state_indices,
++            use_qk_l2norm_in_kernel=True,
++            is_kda=False,
++        )
+ 
+ 
+ def _warm_fused_gdn_decode_post_conv_mtp_kernel(
+--- a/vllm/third_party/flash_linear_attention/ops/fused_sigmoid_gating.py
++++ b/vllm/third_party/flash_linear_attention/ops/fused_sigmoid_gating.py
+@@ -49,6 +49,8 @@
+     BV: tl.constexpr,
+     stride_init_state_token: tl.constexpr,
+     stride_final_state_token: tl.constexpr,
++    stride_a: tl.constexpr,
++    stride_b: tl.constexpr,
+     stride_indices_seq: tl.constexpr,
+     stride_indices_tok: tl.constexpr,
+     USE_INITIAL_STATE: tl.constexpr,  # whether to use initial state
+@@ -87,13 +89,13 @@
+ 
+     p_A_log = A_log + i_hv
+     if not IS_KDA:
+-        p_a = a + bos * HV + i_hv
++        p_a = a + bos * stride_a + i_hv
+         p_dt_bias = dt_bias + i_hv
+     else:
+         p_a = a + (bos * HV + i_hv) * K + o_k
+         p_dt_bias = dt_bias + i_hv * K + o_k
+ 
+-    p_b = b + bos * HV + i_hv
++    p_b = b + bos * stride_b + i_hv
+     p_o = o + ((i_k * all + bos) * HV + i_hv) * V + o_v
+ 
+     mask_k = o_k < K
+@@ -177,8 +179,8 @@
+         p_k += H * K
+         p_o += HV * V
+         p_v += HV * V
+-        p_b += HV
+-        p_a += HV
++        p_b += stride_b
++        p_a += stride_a
+ 
+ 
+ def fused_sigmoid_gating_delta_rule_update(
+@@ -242,11 +244,22 @@
+     else:
+         stride_indices_seq, stride_indices_tok = ssm_state_indices.stride()
+ 
++    # Qwen splits a packed [tokens, 2 * HV] projection into two gate views.
++    if (
++        not is_kda
++        and a.shape == b.shape == (B * T, HV)
++        and a.stride(1) == b.stride(1) == 1
++    ):
++        stride_a, stride_b = a.stride(0), b.stride(0)
++    else:
++        a, b = a.contiguous(), b.contiguous()
++        stride_a = stride_b = HV
++
+     grid = (NK, NV, N * HV)
+     fused_sigmoid_gating_delta_rule_update_kernel[grid](
+         A_log=A_log,
+-        a=a.contiguous(),
+-        b=b.contiguous(),
++        a=a,
++        b=b,
+         dt_bias=dt_bias,
+         beta=beta,
+         threshold=threshold,
+@@ -271,6 +284,8 @@
+         BV=BV,
+         stride_init_state_token=stride_init_state_token,
+         stride_final_state_token=stride_final_state_token,
++        stride_a=stride_a,
++        stride_b=stride_b,
+         stride_indices_seq=stride_indices_seq,
+         stride_indices_tok=stride_indices_tok,
+         INPLACE_FINAL_STATE=inplace_final_state,
