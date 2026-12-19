@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R88
+## Current decision at R89
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3068,3 +3068,30 @@ selection. Reject the stock pair for this package without spending a
 second run on speculation. Retain the historical failure on the invariant
 pair. No preemptions. The original endpoint passed restoration smoke,
 streaming and HTTP 200. The test container stopped and the lease was free.
+
+### R89 locate the stock action misses before parsing
+
+[Wire comparison](../../benchmarks/results/20261218-ie027/draw/stock-tool-wire.json)
+from ie027-wirestock-k2W86FHL. Repeat R88 through the same 12/12
+December capture, then the first 14 calls with only return_token_ids
+added. Preserve the full R88 score. This is a diagnostic prefix.
+
+All 14 responses matched the R88 reasoning, content, ordered function
+names and argument strings, finish and stop reasons. The checkpoint
+vocabulary decoded explicit keypress function headers on 1, 11 and 14
+and click on the other eleven. The original R88 responses had no token
+IDs. This replay rules out a parser rename on the reproduced misses.
+It leaves sampling, masking and target logits upstream of parsing open.
+Do not rewrite actions or narrow the requested tool set.
+
+Run against private run directories and the verified AMD checkpoint.
+
+```bash
+python3 benchmarks/results/20261218-ie027/draw/compare_tool_tokens.py \
+  "$R88/direct/tool" "$R89/direct/tool" "$QWEN4_MODEL_DIR" 14
+```
+
+Replacing only the first captured ID sequence in memory with the second
+one caused a wire mismatch at attempt one as expected. No raw text is
+included in the receipt. Session exit zero, test container stopped,
+d08e2271326f restored with smoke, HTTP 200, stream DONE and lock free.
