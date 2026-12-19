@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R108
+## Current decision at R109
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -42,6 +42,72 @@ ID and four distinct cores before use. Run test_ie027_profile.py for a
 render-only configuration comparison. Live R68 used the same R61 image
 by environment substitution in the scratch compose file. Restore the
 preserved experimental service after removing candidate workloads.
+
+### R109 · Operating limits and review decision
+
+Keep the R61 image experimental. Use one active request for interactive
+coding and at most two for concurrent evaluation. For short structured
+answers, request a schema. With raw completions, preserve reasoning
+boundaries and treat missing final content as incomplete. The optional
+2048 thinking budget recovered two application cutoffs in R96. Its
+task quality remains ungraded. Do not change the default.
+
+[Standard workload](../../benchmarks/results/20261218-ie027/draw/four-standard.json),
+24 requests per submission level. TPS includes reasoning. Aggregate
+rates include prefill. Peak running and waiting are separate maxima.
+
+| Submitted | Peak running | Peak waiting | Aggregate output TPS | Median per-request decode TPS | TTFT median / p95, seconds |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 | 0 | 140.50 | 160.62 | 0.17 / 0.19 |
+| 2 | 2 | 1 | 157.88 | 97.07 | 0.26 / 2.37 |
+| 4 | 2 | 2 | 171.88 | 97.31 | 4.61 / 7.98 |
+| 8 | 2 | 6 | 167.29 | 96.32 | 13.39 / 19.11 |
+
+Four submissions increased aggregate output by 8.9% over two and added
+4.35 s to median TTFT. Avoid that queue for interactive use. Across
+the complete R66 workload, 50677 of 89607 draft tokens were accepted.
+Peak sampled card memory was 17.34 and 17.28 GiB. These observations
+do not qualify larger cache allocations. R101 measured 78.02–128.74
+decode TPS on three matched application prompts. Do not promise the
+152.37 weighted standard rate on every restart.
+
+[Long prompt pairs](../../benchmarks/results/20261218-ie027/draw/four-long.json)
+used fresh synthetic prompts and 256 output tokens per request.
+
+| Input per request | Pairs | Peak active | Aggregate output TPS | Median TTFT per pair, seconds |
+| ---: | ---: | ---: | ---: | ---: |
+| 65280 | 1 | 2 | 13.24 | 24.73 |
+| 130816 | 3 | 2 | 6.45–6.68 | 52.97–54.08 |
+
+At 131072 total tokens the two output streams overlapped for only
+2.52–2.57 s per pair. Budget up to 75.43 s observed TTFT for the
+slower request. The [1263 s mixed soak](../../benchmarks/results/20261218-ie027/draw/four-soak.json)
+completed 192 requests with no preemptions or memory-limit events.
+Its short output windows cannot establish sustained long-answer rates.
+
+[Qwen4 plan](../../benchmarks/results/20261218-ie027/draw/qwen4-review-r109.json)
+records 39 passes across 42 entries. Eleven automatic checks ran with
+python3 tools/radiance.py qualify qwen4 --run-auto. The newly included
+R107 render check ran manually. The receipt distinguishes retained
+evidence from fresh results. LFM3, host KV retention and native MTP
+were not run in this profile. The separate
+[release plan](../../benchmarks/results/20261218-ie027/draw/review-gates.json)
+retains its failed and partial checks. Neither count grants acceptance.
+
+**Outstanding decisions and inputs**
+
+* Recover the original owner runner, exact invocation, suite revision
+  and thresholds. No substitute is authorized. R104 covers only the
+  separately archived C# application set.
+* Obtain authorization for the pinned SDK and trusted restore before
+  grading the saved responses. Preserve both R94 cutoff flags.
+* Keep the December 6/12 mismatch and raw 8192 formatting failure
+  open. R108 establishes that matching the archive would not by itself
+  deliver correct formatting. The stock alternative also missed sampled
+  tools. No historical reference change is recommended on this evidence.
+* Preserve R87 legacy failures. Native replacements cover different
+  validation boundaries. Review release applicability explicitly before
+  any promotion. No merge or deployment is authorized here.
 
 ### R107 · Reproduce the archived client profile
 
