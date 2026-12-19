@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """CPU negative controls for the client-shaped wire gate itself."""
 import io
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
 import json
 import unittest
 from run_client_tool_gate import PACKAGE, collect_stream, fixtures, validate
@@ -13,6 +18,42 @@ def call(args=None, name='keypress'):
 
 
 class GateContracts(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('jq'), 'shell gate requires jq')
+    def test_single_click_fixture(self):
+        script = Path(__file__).with_name('run_tool_schema_gate.sh')
+        args = dict(ref='e12', confidence=1, reasoning='OK', stepComplete=True)
+        click = dict(type='function', **call(args, 'click'))
+        cases = [
+            ([click], 'tool_calls', 1, True),
+            ([click, click], 'tool_calls', 1, False),
+            ([click, call()], 'tool_calls', 1, False),
+            ([click], 'length', 1, False),
+            ([click], 'tool_calls', 2, False),
+        ]
+        for change in (dict(stepFailed=True), dict(stepComplete=False),
+                       dict(stepFailed=None), dict(extra=1), dict(ref='e13')):
+            action = dict(type='function', **call(args | change, 'click'))
+            cases.append(([action], 'tool_calls', 1, False))
+        with tempfile.TemporaryDirectory() as root:
+            curl = Path(root) / 'curl'
+            curl.write_text('#!/bin/sh\necho "$REPLY_JSON"\n')
+            curl.chmod(0o700)
+            for i, (calls, finish, count, expected) in enumerate(cases):
+                choice = dict(finish_reason=finish, message=dict(tool_calls=calls))
+                run = Path(root) / str(i)
+                env = dict(os.environ, PATH=root + ':' + os.environ['PATH'],
+                           MODEL_NAME='fixture', RUN_DIR=str(run), ATTEMPTS='1',
+                           REPLY_JSON=json.dumps(dict(choices=[choice] * count)))
+                with self.subTest(case=i):
+                    result = subprocess.run(['bash', script], env=env, capture_output=True)
+                    row = json.loads((run / 'results.jsonl').read_text())
+                    self.assertIs(row['completed_click'], expected)
+                    summary = json.loads((run / 'summary.json').read_text())
+                    self.assertEqual(summary['completed_clicks'], int(expected))
+                    self.assertEqual(result.returncode, int(not row['pass']), result.stderr)
+                    if i == 1:
+                        self.assertTrue(row['pass'])  # Preserve historical schema scoring.
+
     def test_valid_parallel(self):
         self.assertEqual(validate('keypress_parallel', [call(), call()], 'tool_calls'), [])
 

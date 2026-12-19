@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R114
+## Current decision at R115
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3763,3 +3763,21 @@ two CPUs, 6 GiB memory and swap limit equal to memory. Set
 RADIANCE_QWEN_INT64_BOUND_COMPAT=1. Exit 0. In a separate CPU
 container setting VLLM_ENFORCE_STRICT_TOOL_CALLING=0 failed the new
 dispatch assertion as expected. No live service changes or legacy waiver.
+
+### R115 · Single-click completion
+
+[Saved response audit](../../benchmarks/results/20261218-ie027/draw/single-click.json)
+uses the jq expression in benchmarks/bin/run_tool_schema_gate.sh with
+--argjson attempt 0 on each panel's raw JSON files. The manifest digest
+hashes the output of sha256sum *.json in that directory. No new inference.
+The historical pass and exit status are unchanged. The separate completed_click
+diagnostic also requires one choice, one function call, a tool finish,
+declared fields only and a completed step without a failure flag.
+
+R63 direct and draft each scored 30/30 historically and 29/30 completed.
+R73 both scored 30/30 on both measures. R88 stock direct scored 27/30
+and 26/30. All three incremental misses clicked e12 but reported
+stepComplete false. These are sampled outputs and do not isolate a
+speculation effect. Never rewrite a model's reported completion flag.
+Run python3 benchmarks/bin/check_client_tool_gate.py with jq installed
+for offline controls including duplicate actions and truncated finishes.
