@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 # Workstation-specific, explicit GPU 1 research runs only.
 set -euo pipefail
+script=screen_model.py
+image=sha256:45227477f526e555e94bffcaef85ed13ef624dd414d0255da29b9cc8aa7e42ef
 case "${1:-}" in
+    scan-control) mode=(); script=check_scan.py ;;
+    scan-211) mode=(); script=check_scan.py
+        image=sha256:7613daa5d57c26f045696dec68cafc120abcb5d2856cd4acc3989bf2b8ddfe77 ;;
+    hc) mode=(); script=check_hc.py
+        image=sha256:1e00c0ee0415078424bb11b0cd8eff69be6910ddd0aae58d14348e3e2497d4f4 ;;
     prefill) mode=(-e IQR_PREFILL=1) ;;
     panel) mode=() ;;
     capacity) mode=(-e IQR_CAPACITY=1) ;;
     long) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1) ;;
-    *) echo 'usage: run-tp1.sh {prefill|panel|capacity|long} [3|7] [2048|4096]' >&2; exit 2 ;;
+    *) echo 'usage: run-tp1.sh {prefill|panel|capacity|long|scan-control|scan-211|hc} [3|7] [2048|4096]' >&2; exit 2 ;;
 esac
 width=${2:-3}
 batch=${3:-2048}
@@ -16,7 +23,6 @@ preview=$(cd "$(dirname "$0")" && pwd)
 models=/mnt/world7/AI/Models
 scratch=/mnt/world7/Scratch/radiance-helper-v035-01
 run=$scratch/tp1
-image=sha256:45227477f526e555e94bffcaef85ed13ef624dd414d0255da29b9cc8aa7e42ef
 docker image inspect "$image" >/dev/null
 echo "229d60195cccdee8eddfd16d11449e07d409194af33c56111fcf78d83313a6d0  $run/ring.json" | sha256sum -c -
 mountpoint -q /mnt/world7
@@ -43,4 +49,4 @@ exec docker run --rm --pull never --name rh-iqr-native --network none --shm-size
     -v "$models/Qwen4-35B-A3B-IQ5R-V4-StillDeadcode:/models:ro" \
     -v "$scratch/sdbuild:/build:ro" -v "$scratch/bridge.so:/oracle.so:ro" \
     -v "$scratch/combined.so:/routed.so:ro" -v "$preview:/preview:ro" \
-    --entrypoint python "$image" /preview/screen_model.py
+    --entrypoint python "$image" "/preview/$script"

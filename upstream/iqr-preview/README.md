@@ -340,3 +340,23 @@ SHA-256 values in that order are
 c1d34bde2ecc177a1ce17aa04695abfbb0512bdf7d2de8121f45cefc5f4d389d.
 Keep the other preview files out of this comparison. See the
 [results and limitations](../../benchmarks/results/20261219-helper-tp1/README.md#rdna4-hyperconnection-screen-pr-74287).
+
+### GDN scan-only comparison
+
+Run the two images sequentially after confirming GPU 1 availability.
+The launcher also accepts hc for the combined-image isolated HC test.
+
+```bash
+D=upstream/iqr-preview
+bash "$D/run-tp1.sh" scan-control > "$W/tp1/scan-control.log"
+bash "$D/run-tp1.sh" scan-211 > "$W/tp1/scan-211.log"
+python3 "$D/check_scan_pair.py" "$W/tp1/scan-control.log" "$W/tp1/scan-211.log"
+```
+
+The seeded single-sequence fixture uses 16 key heads and 32 value heads,
+normalized BF16 Q/K, KKT solve, chunk-local cumulative gates and nonzero
+FP32 state. It checks eager vs graph output and final state. GPU events
+time only the scan with three groups of 40 graph replays per length.
+The reader rejects mismatched operands, kernel entry point, output or
+state before comparing medians. This does not measure full prefill or
+validate all recurrence paths.
