@@ -4350,3 +4350,31 @@ Other speculative visits to this position do not share its history.
 Raw scores for IDs 11 and 1892 were 22.125 and 21.875 solo, 21.375 and
 21.875 paired on both ranks. This reproduces the wire margins exactly.
 Endpoint restored, smoke, HTTP 200, stream and lease checks passed.
+
+### IE-027-R138 — Grouped observer efficiency checkpoint
+
+Under benchmarks/results/20261218-ie027/draw see efficiency-r138.json for
+monotonic stamps and sites-r138.json for the accepted-row digest receipt.
+Use the R136 draft scratch layout, copy admission/landmarks/prepare.py as
+landmarks.orig, retain model.orig and runner.orig, and run codegen/sites.py
+once on the adapted R136 peer_head.py and compose file. Bind generated
+modules read-only into the pinned image. Run codegen/offline_sites.py in
+the CPU sandbox with scratch mounted at /probe (mock architecture for
+imports only). Nine existing peer tests and the axis/ownership fixture passed.
+An unmocked CPU model import required ROCm discovery. Both real ranks ran.
+
+Inside the guarded session after smoke, run R135 replay.py into
+draft/unmarked/receipts then R136 replay.py into draft/receipts using
+the same standard25 history. Feed both rank JSONL traces to
+codegen/assess_sites.py from the session root. Feed session-timing.tsv
+files prefixed individually with “R<number> <scratch-name>” lines in
+R133–138 order to codegen/efficiency.py. R137 start is incomplete.
+
+R135+136 took 633.66 s separately. R138 took 355.34 s with recording
+disabled then enabled in one instrumented graph. This saves one start
+and one restoration for compatible observations. Retain clean starts for
+true uninstrumented controls, package changes and startup variance.
+All 12 receipts per panel matched, including eight focal ID sequences
+and available scores through index 406. No repair or serving speed claim.
+Supervisor exit 0, original d08e2271326f restored, smoke passed, HTTP 200,
+four stream chunks including two content and one finish event, lock free.
