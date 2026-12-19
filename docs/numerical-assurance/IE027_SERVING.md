@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R99
+## Current decision at R100
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3348,3 +3348,29 @@ on the smaller panel, not the cause of the earlier gap. No matched
 fast arm was observed. Do not infer a CPU or GPU bottleneck solely
 from utilization. Both containers stopped, the original endpoint passed
 smoke, HTTP 200 and stream checks, and the lease was released.
+
+### R100 same-task decode comparison
+
+[All 32 qualifying windows](../../benchmarks/results/20261218-ie027/draw/application-windows.json).
+Run application_windows.py via stdin in the ai-deploy qualification
+scratch root. Join the serial HTTP completion count after one smoke
+completion with the R81 and R82 client order. Use only log intervals
+with one active request, zero waiting, zero finished and zero prompt
+throughput. Require one graph shape per window and three proposed
+tokens per recorded full-graph execution. Reproduced on the original
+unbudgeted inputs. The two panels have different preceding requests.
+
+| Task | Run | Windows | Median output TPS | Median proposed TPS | Accepted |
+|---|---|---:|---:|---:|---:|
+| 3 | R81 | 6 | 118.60 | 155.395 | 45.23% |
+| 3 | R82 | 10 | 72.35 | 94.20 | 44.89% |
+| 14 | R81 | 6 | 116.95 | 154.645 | 40.95% |
+| 14 | R82 | 10 | 70.05 | 94.18 | 41.43% |
+
+Every selected interval used FULL, four actual and four padded tokens
+with zero added rows. Both startup logs listed PYNCCL for TP. Neither
+run recorded prefix hits or preemptions. The difference persists on
+the same tasks with nearly identical acceptance. Graph fallback and
+lower acceptance do not explain the observed gap. The logs do not
+identify device kernel timings, collective transport, or GPU clock
+behavior on the fast run. No change to PCIe or driver settings.
