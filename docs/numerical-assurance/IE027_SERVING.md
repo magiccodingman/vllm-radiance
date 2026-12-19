@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R79
+## Current decision at R80
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -13,7 +13,8 @@ answer completion. See R68 for the two-slot envelope. The original owner
 harness, historical 6/12, raw formatting and current-image
 quality qualification remain open. R69 passed the mixed-context soak.
 R70 scored 15/16 in both modes on the archived C# exact subset.
-R79 scored 1/3 on EF in both modes. Three Razor and 20 application tasks remain.
+R79 scored 1/3 on EF in both modes. R80 scored 3/3 on Razor in both modes.
+The 20 application tasks remain ungraded on this candidate.
 
 For the opt-in ai-deploy candidate set IE027_RESEARCH_CONTEXT=131072.
 Use docker-compose.qwen4.example.yml and docker-compose.qwen4.dflash2.example.yml
@@ -2784,3 +2785,33 @@ the workstation has the mounted SDK. The 20 application tasks require
 the pinned SDK manifest 548d93f8, whose verified Linux amd64 config
 2588552431551649d5503c5553b6a6300586f25310697ad2bdc6cb702f18bbb9
 is absent on both hosts, including untagged images. No images pulled.
+
+### R80 Razor component quality
+
+[Sanitized grades](../../benchmarks/results/20261218-ie027/draw/razor-summary.json)
+from ie027-razor-ywycNmES. Repeat R79 serving and completion calls
+for the three Razor cases in framework order. Use the unchanged original
+bench.py settings and completion function. Compare response bytes before
+grading. Retain raw code and compiler output only in private scratch.
+
+On ai-deploy use the existing magiccodingman/vllm-radiance image at
+sha256:b73bf3e41bc0a1cf7aaa5935bebe31123f549639e69b61a3ffa81acd5f7313e0.
+Stage the original workstation /usr/lib/dotnet tree in private scratch.
+From each tree's parent verify the digest recorded in the receipt using
+`find dotnet -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum`.
+Copy the five library mounts listed by grader.docker_box with symlinks
+dereferenced. For razor.execute pass the original docker_box command
+with only the read-only host sources redirected to these files, Docker
+invoked via sudo -n and --pull=never. Preserve all container paths,
+network isolation, resource limits and test logic. First require all
+three fixture references to pass. Apply grader.extract_source and run
+the original static render tests independently for each arm after
+endpoint restoration. All six compiled and passed, with identical final
+text and extracted source across modes. All finished normally.
+
+1126 generated tokens per arm. Total client request times 15.09 s direct
+and 9.01 s DFlash2, one run each excluding grading. 686/1320 proposed
+tokens accepted. Zero preemptions. Original endpoint restored and smoke
+tested, stream and HTTP 200 verified, candidates stopped, lease released.
+Together with R79 this gives 4/6 framework tasks per mode across two
+sessions. Both EF failures stand. This does not identify the owner suite.
