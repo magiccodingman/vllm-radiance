@@ -8,6 +8,7 @@ ARG VLLM_COMMIT=4cc0dd4cb95e7cbe783e2532778520cfda95b914
 ARG VLLM_VERSION=0.35.0
 ARG TRANSFORMERS_VERSION=5.18.0
 ARG XGRAMMAR_VERSION=0.2.9
+ARG R4D_UPSTREAM_COMMIT=451b136874084650992668bed9e8662deb58de88
 ARG R4D_VERSION=0.5.0+rdna4.451b136
 ARG R4D_COMMIT=e8de4bc1f3dbd608dcb8d3ffceb6b48acdf83bb7
 ARG BUILD_JOBS=2
@@ -54,6 +55,7 @@ ARG TRANSFORMERS_VERSION
 ARG XGRAMMAR_VERSION
 ARG R4D_VERSION
 ARG R4D_COMMIT
+ARG R4D_UPSTREAM_COMMIT
 ARG BUILD_JOBS
 ARG RADIANCE_VERSION=1.2.0-rc1.vllm0.35.0
 ENV RADIANCE_VERSION=${RADIANCE_VERSION} \
@@ -114,10 +116,10 @@ RUN apt-get update \
  && patch --dry-run -p1 < /opt/patches/r4d_radiance_extras.patch \
  && patch -p1 < /opt/patches/r4d_radiance_extras.patch \
  && mkdir -p /tmp/radiance-maintained \
- && curl -fsSL "https://codeberg.org/StillDeadcode/radiance/archive/451b136874084650992668bed9e8662deb58de88.tar.gz" \
+ && curl -fsSL "https://codeberg.org/StillDeadcode/radiance/archive/${R4D_UPSTREAM_COMMIT}.tar.gz" \
       | tar -xzf - -C /tmp/radiance-maintained --strip-components=1 \
  && python /opt/patches/prepare_r4d.py --legacy /tmp/libr4d --upstream /tmp/radiance-maintained \
-      --version "${R4D_VERSION}" --upstream-commit 451b136874084650992668bed9e8662deb58de88 \
+      --version "${R4D_VERSION}" --upstream-commit "${R4D_UPSTREAM_COMMIT}" \
  && GFX_ARCH=gfx1201 JOBS=${BUILD_JOBS} OUT=${SP}/r4d.so ./build.sh \
  && WANT=$(echo "${R4D_VERSION}" | sed 's/^v//') \
  && python -c "import sys, torch, r4d; assert r4d.__version__ == sys.argv[1]; assert hasattr(r4d, 'ar_oneshot_2rank_exact_nq')" "$WANT" \
@@ -134,6 +136,7 @@ RUN INC=$(python -m pybind11 --includes); \
       $INC /opt/patches/radiance_mxfp4_fp8.hip -o ${SP}/radiance_mxfp4_fp8.so \
  && python -c "import torch, radiance_mxfp4_fp8 as m; assert all(hasattr(m, n) for n in ('launch', 'launch_at', 'set_decode_scratch', 'launch_add_rms_quant', 'launch_silu_mul_quant', 'launch_gdn_norm_quant')); import radiance_mxfp4; assert hasattr(torch.ops.radiance, 'mxfp4_linear_pq')"
 
+COPY radiance_platform_probe.py ${SP}/
 COPY radiance_preamble.py /opt/radiance_preamble.py
 COPY radiance_entrypoint.sh /opt/radiance_entrypoint.sh
 COPY VERSION /opt/radiance_version

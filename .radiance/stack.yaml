@@ -78,6 +78,7 @@ components:
   repository: https://codeberg.org/StillDeadcode/libr4d.git
   commit: e8de4bc1f3dbd608dcb8d3ffceb6b48acdf83bb7
   docker_args:
+    R4D_UPSTREAM_COMMIT: 451b136874084650992668bed9e8662deb58de88
     R4D_VERSION: 0.5.0+rdna4.451b136
     R4D_COMMIT: e8de4bc1f3dbd608dcb8d3ffceb6b48acdf83bb7
   build: source-with-maintained-family-adapter

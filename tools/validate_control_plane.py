@@ -58,7 +58,13 @@ def check_stack(repo: Path, stack: dict[str, Any], errors: list[str]) -> None:
     if f"IMAGE=vllm-radiance:{candidate}" not in (repo / ".env.example").read_text().split():
         errors.append(".env.example: candidate image example must match VERSION")
     for filename in ("Dockerfile", "Dockerfile.dev", "Dockerfile.patch"):
-        defaults = docker_args((repo / filename).read_text())
+        recipe = (repo / filename).read_text()
+        defaults = docker_args(recipe)
+        if "COPY radiance_platform_probe.py " not in recipe:
+            errors.append(f"{filename}: missing opt-in platform qualification probe")
+        for key in ("R4D_COMMIT", "R4D_UPSTREAM_COMMIT", "R4D_VERSION"):
+            if defaults.get(key) != args.get(key):
+                errors.append(f"{filename}: {key} differs from source build")
         if defaults.get("RADIANCE_VERSION") != candidate:
             errors.append(f"{filename}: default RADIANCE_VERSION must match VERSION")
         for key in ("VLLM_VERSION", "VLLM_COMMIT", "XGRAMMAR_VERSION", "TRANSFORMERS_VERSION"):

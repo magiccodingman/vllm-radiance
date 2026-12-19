@@ -284,3 +284,13 @@ in the parser process only. This checks syntax, not engine construction,
 actual dispatch or the end-to-end entrypoint. The Docker Hub examples also
 contained a removed drafter key absent from the installed SpeculativeConfig.
 Removed it from seven examples. Historical unpadding gains do not transfer.
+
+### Image variants
+
+The source, development and patch recipes now share the maintained RDNA4
+revision argument, legacy ABI pin and version. Control-plane validation
+compares the defaults and requires each image to carry the current opt-in
+platform probe. Copying the probe enables no RPC or runtime override.
+The wheel metadata already pins compressed-tensors 0.20.1 and tensorizer
+2.12.1. Dockerfile.dev-aiter is an archived 0.28 experiment, excluded from
+the 0.35 build matrix. Reuse its historical checkout only for reproduction.
