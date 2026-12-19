@@ -80,12 +80,12 @@
       "evidence": "R68"
     },
     "qwen-open-object-image": {
-      "status": "pass",
-      "evidence": "R71"
+      "status": "fail-import",
+      "evidence": "R87 exit 1, legacy _normalize_qwen_tool_schemas unavailable"
     },
     "qwen-tool-grammar-image": {
-      "status": "pass",
-      "evidence": "R71"
+      "status": "fail-contract",
+      "evidence": "R87 exit 1, rounded maximum silently accepted by default at tag construction"
     },
     "client-tool-gate-cpu": {
       "status": "pass",

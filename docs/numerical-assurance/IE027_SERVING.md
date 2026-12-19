@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R86
+## Current decision at R87
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -17,6 +17,7 @@ R79 scored 1/3 on EF in both modes. R80 scored 3/3 on Razor in both modes.
 R81 captured all 20 application tasks in both modes. Grading remains pending.
 R82 confirmed two unfinished thinking blocks in the DFlash2 replay.
 R85 retained high reasoning for coding after off scored 14/22 versus 19/22.
+R87 confirmed three scheduled resumes and corrected two legacy image gate failures in the ledger.
 
 For the opt-in ai-deploy candidate set IE027_RESEARCH_CONTEXT=131072.
 Use docker-compose.qwen4.example.yml and docker-compose.qwen4.dflash2.example.yml
@@ -3013,3 +3014,38 @@ No selected pytest cases skipped. These are isolated operator checks.
 Use R68 for serving at 2176 blocks. R72 inactive backend import failures
 remain recorded. Original endpoint restored, smoke and stream passed,
 HTTP 200, diagnostic container stopped and lease released.
+
+### R87 scheduled resume and release ledger correction
+
+On R61 (5f00c2afaadc), the four-core 131072 profile with only iteration
+logging added passed three independent 8715-token cold and resumed
+comparisons. Each cold prefill scheduled 4352 then 4363 tokens. Each
+4353-token primer enabled reuse of 4352 tokens on resume, leaving a
+single 4363-token prefill under the 6144 budget. The guarded run exited
+zero. The draft stopped, d08e2271326f returned HTTP 200 and completed a
+stream with two content chunks, one finish and DONE. The lease was free.
+
+Recompute the [schedule receipt](../../benchmarks/results/20261218-ie027/draw/native/gdn-verified.json)
+from ordered native events stripped of logger prefixes and timing.
+
+```bash
+d=benchmarks/results/20261218-ie027/draw/native
+python3 benchmarks/bin/check_gdn_prefix_resume_live_steps.py "$d/gdn-steps.json" "$d/gdn-iterations.log.txt"
+```
+
+R71 used --native-registry for both checks. Credit those passes only to
+qwen4-native-open-object-image and qwen4-native-grammar-image. The exact
+legacy commands below each exited 1 offline on the same installed image.
+
+```bash
+python benchmarks/bin/check_qwen_open_object_schema.py
+python benchmarks/bin/check_qwen_tool_grammar_image.py
+```
+
+The registry lacks the legacy _normalize_qwen_tool_schemas import.
+The second test expects rejection of a rounded maximum during tag
+construction. The native test checks rejection during grammar validation
+instead. This distinction explains why the two results can coexist.
+The [release ledger](../../benchmarks/results/20261218-ie027/draw/review-gates.json)
+now records 32 passes, four import failures, one contract failure,
+three related checks and two unrun gates. No release criteria changed.
