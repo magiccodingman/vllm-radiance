@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Release decision at R12
+## Release decision at R13
 
 Hold. Preserve A12, the historical oracle and the experimental control.
 The integrated ledger below describes one earlier session. These are
@@ -16,7 +16,7 @@ the latest dispositions across sessions for the group-four candidate.
 | Concurrent and speculative parity | Fail. Nine of 24 differing outputs. Focal C# is stable but the peer is order sensitive. Standalone follow-up requested in R05. |
 | Tool action | Fail. 29/30 with native and experimental renderers. R08 requests review. Client and open-object checks passed 40/40 each. |
 | Instruction screen | Bare output 3/9 chat and 0/9 raw. Three prompts, not independent suite scores. |
-| Structured retrieval | Pass within the 32K screen. Longer retrieval lengths remain open. R12 passed the separate long-tool gate on the grammar derivative. Plain raw failures retained. |
+| Structured retrieval | R13 passed registered JSON body and stream through 130,048 input tokens. R12 passed the separate long-tool gate on the grammar derivative. Plain raw failures retained. |
 | GDN device resume | Pass on the 6144 profile including native scheduled steps. Host KV is outside this profile. |
 | Release and Qwen4 suites | Partial. See installed image contracts and manual entries in both qualification plans. Full standard benchmark, sustained stability and final restart qualification remain open. |
 | Speed | One short C1 reference reached 154.07 TPS on an earlier profile. No repeatable 150–157 TPS claim for the packaged candidate. |
@@ -890,3 +890,49 @@ The requests ran serially. The planner's 2.33x estimate does not establish
 concurrent 128K capacity. This deterministic tool result does not clear
 sampled selection, peer parity or long retrieval. Original d08e2271326f
 restored with control smoke and stream completion, wrapper exit 0, lease free.
+
+## R13 retrieval and concurrent cold prompts
+
+Same image and configuration as R12, fresh guarded session
+ie027-retrieve-9Sex0IS5 from 3dc6c0844a7cd2dd8e7a17d76d92a0371b7db6af.
+The [body](../../benchmarks/results/20261218-ie027/long-context/body.jsonl)
+and [stream](../../benchmarks/results/20261218-ie027/long-context/stream.jsonl)
+JSON retrieval gates passed all six cases with exact input IDs, expected
+values and normal stops. Both 130,048-token cases retrieved the code
+at offset 54,632. The schema specified the format only.
+
+One cold pair per length, synthetic C# declarations, 256 output tokens
+each. Times and rates in first-token order. Aggregate includes prefill.
+Overlap estimates use per-request clocks started after the same barrier.
+
+| Total per request | TTFT s | Decode TPS | Longest gaps s | Decode overlap s | Elapsed s | Aggregate output TPS |
+|---|---|---|---|---|---|---|
+| [65,536](../../benchmarks/results/20261218-ie027/long-context/pair-65280.json) | 15.16 / 36.58 | 10.89 / 103.52 | 5.80 / 0.06 | 1.99 | 39.05 | 13.11 |
+| [131,072](../../benchmarks/results/20261218-ie027/long-context/pair-130816.json) | 34.67 / 79.43 | 5.48 / 89.23 | 2.74 / 0.32 | 1.75 | 82.29 | 6.22 |
+
+Each wave submitted and completed two requests. Scheduler samples peaked at
+two running and one waiting at different times. Zero preemptions and cached
+prompt tokens. Accepted draft tokens were 359/453 and 348/480. These short
+overlaps demonstrate feasibility only. Avoid simultaneous cold long prompts
+for latency-sensitive work. No sustained limit or quality inference from
+ignore-EOS generation. The delay is consistent with prefill interference.
+Timing alone cannot establish its exact cause.
+
+Run the registered qwen4-raw-json-retrieval-live and
+qwen4-raw-json-retrieval-stream-live commands first. On success use
+the archived ai-deploy gate/run_serving_capacity.py, now preserved verbatim
+as [the repository runner](../../benchmarks/bin/run_serving_capacity.py)
+with SHA256 8d7e47d0f63448cc0c269fdd1ad1e3487cf78c806a131132936295e6969cc3d9.
+
+```bash
+for n in 65280 130816; do
+  python3 benchmarks/bin/run_serving_capacity.py --model qwen4-amd-mxfp4-smoke \
+    --input-tokens "$n" --output-tokens 256 --concurrency 2 \
+    --salt "${FRESH_RUN_ID:?}-$n" --output "$RUN_ROOT/pair-$n.json" || break
+  curl -fsS --max-time 4 http://127.0.0.1:18746/metrics |
+    awk '/^vllm:num_preemptions_total[{ ]/ {seen++; if ($NF+0!=0) bad=1} END {exit !(seen && !bad)}' || break
+done
+```
+
+Control restored with health HTTP 200, smoke and stream success, exit 0,
+watchdog exited and exclusive lock free. No production change.
