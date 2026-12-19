@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R84
+## Current decision at R85
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -16,6 +16,7 @@ R70 scored 15/16 in both modes on the archived C# exact subset.
 R79 scored 1/3 on EF in both modes. R80 scored 3/3 on Razor in both modes.
 R81 captured all 20 application tasks in both modes. Grading remains pending.
 R82 confirmed two unfinished thinking blocks in the DFlash2 replay.
+R85 retained high reasoning for coding after off scored 14/22 versus 19/22.
 
 For the opt-in ai-deploy candidate set IE027_RESEARCH_CONTEXT=131072.
 Use docker-compose.qwen4.example.yml and docker-compose.qwen4.dflash2.example.yml
@@ -2951,3 +2952,36 @@ reasoning requests reserve additional generation space. These are
 completion observations only. No answer-quality, speed or default change.
 Retain R66 as measured. Zero preemptions. Original d08e2271326f restored
 with smoke, streaming, HTTP 200 and lease free.
+
+### R85 thinking-off quality cost
+
+[Per-task grades](../../benchmarks/results/20261218-ie027/draw/thinking-quality.json)
+from ie027-off-XJ60DHhN. Keep high reasoning for the tested C# workload.
+The R84 short-response result does not support turning thinking off by
+default. Off produced normal stops with zero parsed reasoning characters
+on all 22 tasks but regressed six grades while recovering one.
+
+| Task group | Prior high | Off |
+|---|---:|---:|
+| Exact C# questions | 15/16 | 13/16 |
+| EF | 1/3 | 0/3 |
+| Razor | 3/3 | 1/3 |
+| Total | 19/22 | 14/22 |
+
+Off recovered exact item 12 but lost items 3, 5 and 10. EF 0 and 2
+compiled and failed at runtime. EF 1 and Razor 0 and 2 failed compilation.
+The smaller output count (1364 vs 16006) includes the prior high EF
+cutoff and says nothing about kernel speed. One observation per case
+and mode, no statistical or cross-model claim.
+
+Repeat R82 draft serving with the pinned bench-depth.py completion
+function, changing only the template reasoning_effort from high to off
+in a private diagnostic copy. Require the final prompt ID to be the
+thinking closer. Check R70 and R79 task order and sampling settings
+before generation. Run depth, EF and Razor in order, seed 3437 and
+8192-token cap. Use the original exact comparator, isolated R79
+relay and R80 render grader. Compare to those earlier DFlash2 runs,
+which used separate sessions. This is a diagnostic comparison outside
+the owner acceptance gate. No baseline changes. Draft accepted 884
+of 1467 proposals and no preemptions occurred. Restored d08e2271326f,
+smoke, streaming and HTTP 200 passed, lease released after grading.
