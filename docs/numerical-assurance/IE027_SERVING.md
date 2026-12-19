@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R115
+## Current decision at R117
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3781,3 +3781,74 @@ stepComplete false. These are sampled outputs and do not isolate a
 speculation effect. Never rewrite a model's reported completion flag.
 Run python3 benchmarks/bin/check_client_tool_gate.py with jq installed
 for offline controls including duplicate actions and truncated finishes.
+
+### R116 · QKVZ graph boundary screen
+
+[Direct receipt](../../benchmarks/results/20261218-ie027/draw/graph-split.json).
+R63 first diverges from R88 on short C# at generated index zero and
+compact JSON at index 16. Test whether retaining the invariant projection
+at all graph capture sizes while restoring the original method for larger
+operations recovers history without losing tool behavior. This boundary
+uses physical rows, so a decode grouped with a large prefill can cross it.
+No request content or sampling parameters determine dispatch.
+
+Repeat R88, re-enable the layer 0 and 1 assignment from R40, saving the
+bound stock apply before redirect. Inside invariant_qkvz return the saved
+method for x.shape[0] > 8. Keep capture sizes 1, 2, 4, 8. Run the original
+tool gate only if the twelve archived outputs match.
+
+The Python branch reproduced all twelve stock traces including every
+returned top-five dictionary. Tool results.jsonl also matched R88 byte
+for byte, 27/30. The compiled range was 1–6144 with backed dynamic shapes
+and evaluate_guards false. These results do not establish execution of
+the intended small-row path. Reject the bare Python branch. Endpoint
+d08e2271326f restored, smoke and stream passed, lease verified free.
+
+### R117 · Reject mixed projection arithmetic at the graph boundary
+
+[Direct receipt](../../benchmarks/results/20261218-ie027/draw/op-split.json).
+Repeat R116 replacing the Python branch with this offline custom op
+inside the AMD layer initializer immediately before assigning invariant_qkvz
+to projection.quant_method.apply. This preserves runtime selection when
+compiling a single dynamic range. Do not install in serving.
+
+```python
+                stock_apply = projection.quant_method.apply
+                op_name = f"radiance::diagnostic_qkvz_{self.layer_idx}"
+                seen_shapes = set()
+
+                @torch.library.custom_op(op_name, mutates_args=())
+                def split_op(x: torch.Tensor, weight: torch.Tensor) -> torch.Tensor:
+                    m = x.shape[0]
+                    if x.ndim != 2 or weight.data_ptr() != projection.weight.data_ptr():
+                        raise RuntimeError("Unexpected QKVZ operands")
+                    if m not in seen_shapes:
+                        print("IE027_QKVZ", op_name, m, "stock" if m > 8 else "invariant", flush=True)
+                        seen_shapes.add(m)
+                    if m > 8:
+                        return stock_apply(projection, x, None)
+                    return linear_batch_invariant(x, weight, None)
+
+                @split_op.register_fake
+                def fake_split(x, weight):
+                    return x.new_empty((x.shape[0], weight.shape[0]))
+
+                def invariant_qkvz(layer, x, bias=None):
+                    if bias is not None or x.dtype != torch.bfloat16 or layer.weight.dtype != torch.bfloat16:
+                        raise RuntimeError("Expected bias-free BF16 QKVZ")
+                    return split_op(x, layer.weight)
+```
+
+Both layer IDs logged two observations per size. The logs do not label
+ranks or count graph replays. Sizes 1, 2, 4, 8 selected invariant at
+capture. Prompt sizes 11, 17, 18, 23 selected stock. First-token top-five
+dictionaries matched R88 in all twelve trials. Only language-neutral
+remained exact. First differing token indices against stock were 12
+(original C#), 13 (short C#), 12 (compact JSON) in each of three trials.
+The effect therefore extends into decode even with matched initial
+scores. This is not proof that all hidden states matched.
+
+Stop at 3/12. No tool or speculative follow-up. No setting based on
+request contents or gate-specific lengths is acceptable. Keep R61.
+Both experimental containers stopped. The original d08e2271326f
+endpoint passed restoration checks including streaming. Lease free.
