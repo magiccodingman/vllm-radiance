@@ -4401,3 +4401,33 @@ both orders and an alternate peer. All 20 responses matched R134 direct
 text hashes, lengths and finish. The eight recorded target sequences
 matched the old 600-token solo IDs. Both panels had real overlap.
 No independent throughput or integrated release claim.
+
+### IE-027 R141 · Matched serving regression and candidate packaging
+
+[Paired receipts](../../benchmarks/results/20261218-ie027/draw/matched-r141.json)
+from ie027-regression-gfDH4lIQ. Start with R134 two-mode scratch,
+apply the read-only R140 module in both lanes. Copy R62 replay.py
+as previous.py. Run draw/codegen/plan_panel.py once in scratch before
+hashing inputs. Preflight both clients against R134's standard25 history,
+then use the same guarded supervisor. Run codegen/compare_panel.py from
+scratch with the receipt helper on the import path after both arms.
+
+All 48 primary responses in each mode matched across modes on complete
+reasoning and content hashes, token counts and finish reasons. Both queued
+waves, held-out 184–191, alternate peers and repeats included. All 24
+prior responses matched R62 direct and each other. All 14 explicit pairs
+per arm overlapped. Two running and two waiting observed, zero preemptions.
+18,483/32,673 proposals accepted. Draft smoke decode 2.474 s warned.
+Both modes reached length with reasoning only on 163 and 166. Each arm
+had 27/72 responses with content and 16/72 stop finishes. These are
+capped parity probes. Do not treat them as completed applications.
+Supervisor exit zero, d08e2271326f restored with smoke and stream,
+health 200 and lock independently reacquired.
+
+From upstream/vllm-qwen4-engram/ie027/mixed_qsa use docker build
+--network none --pull=false -f Dockerfile.gate8 with build arg
+BASE=radiance-local:ie027-joint-4e5b89b after verifying R61 SHA.
+Local research image sha256:9499a4711677b7c06388440988c911d4bda0511ec5f6881e800b2d3f6294ccd4
+returned installed utils.py SHA-256
+9ecd284521f94eba96da42bb836541cc9f507a3a85afcab94cc626490ea06025,
+byte-identical to R140–141. R141 used a bind mount, not this derivative.
