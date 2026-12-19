@@ -1217,3 +1217,16 @@ Only 1/30 complete call payload hashes matched across arms. This small
 panel does not establish distribution equivalence or isolate the causes
 of different sampled arguments. Preserve the original 29/30 unseeded
 failure. The acceptance gate must still run on the integrated candidate.
+
+### R21 — eager matched order
+
+Use R14 with --enforce-eager instead of compilation and graph metrics.
+Generate utils.py via dispatch_inventory.py against the pinned installed
+wrapper and mount it over that module only. The logger records shapes,
+not frequencies or device kernel symbols. [Observed dispatch](../../benchmarks/results/20261218-ie027/eagerpeer/shapes.txt)
+includes twelve eight-row group-four descriptors. N1 and vocabulary
+N124160 took the SWMMAC branch at eight rows. Separate interventions
+above did not fix the decision. The [order gate](../../benchmarks/results/20261218-ie027/eagerpeer/order.json)
+failed in ie027-eagerpeer-yqPooc5D. Eager peer solo reproduced 4752
+and peer second reproduced 803 at index 16 in all three repeats.
+Graph replay is unnecessary to reproduce that failure.
