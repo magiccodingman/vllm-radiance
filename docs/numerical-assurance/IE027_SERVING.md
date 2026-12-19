@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R105
+## Current decision at R106
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3479,3 +3479,32 @@ The changed CPU plan and control-plane validation passed. Changes to
 qwen4_completion.py now select this suite. No live malformed stream
 was established. Existing aggregate records cannot prove the original
 choice indices. Apply this check during the next integrated run.
+
+### R106 · Live retrieval with strict choice ownership
+
+[Five commands and original responses](../../benchmarks/results/20261218-ie027/draw/retrieval-r106)
+from ie027-retrieval-m4DCYnXD. Repeat R99 first arm alone using
+72f65a5fdeb11a2c99ad1058b9ded82b45e6d1bc. After smoke, put the R102
+reader and run_qwen4_retrieval_gate.py (as retrieval.py, SHA-256
+b7be9b78db30bcacab3919bbf0a33376eb7785dd8f05a223b3e61d1c6c2f16a1)
+in the session parent. Invoke panel.sh with the first arm directory
+under a 420 s timeout in place of the client wait. This archival driver
+collects failures as well as successes. Its exit is not the gate result.
+
+| Endpoint and response | Streaming | Non-streaming |
+| --- | --- | --- |
+| Raw JSON 8192 | pass | pass |
+| Raw JSON 130048 | pass | untested here |
+| Chat plain and JSON 8192 | 2/2 | 2/2 |
+| Raw plain 8192 | fail | fail |
+
+All four matched pairs agree on input hash, output IDs, visible answer
+and finish. Raw plain begins with a sentence containing the correct code
+and ends at length 48. A stream assembly repair cannot resolve that
+failure. The registered streaming JSON gate passed with normal stops.
+For callers requiring an exact code, use the tested schema or native
+chat. Do not reinterpret the raw prompt or truncate its response.
+
+Observed smoke decode 2.221 s, zero preemptions. Candidate stopped,
+original d08e2271326f restored with smoke, stream DONE and health 200.
+Lease free, production remained stopped. Session exit zero.
