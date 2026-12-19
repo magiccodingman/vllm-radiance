@@ -2119,3 +2119,32 @@ Installed amd/ops/qsa.py SHA256
 selects the tile width and target split count using query rows times
 local KV heads. Test the existing mixed4 boundary at this call while
 preserving the block table, request mappings and native cache writes.
+
+### R51 — separate sparse launches in mixed4
+
+[Direct and DFlash2 results](../../benchmarks/results/20261218-ie027/draw/admission/split/)
+from ie027-qsplit-YL1nQGiJ and ie027-qsplit3-95EwAib3. R44 profiles,
+stock scheduler, no observer. Use the R46 client and compare script
+with R45 controls. Only the installed AMD qsa.py changed, via read-only
+bind. Both files and the [experimental installer](../../upstream/vllm-qwen4-engram/ie027/mixed_qsa/install.py)
+output hashed to 6ff77ac34096346c1d19ba99b2ed30bed6abb3eed226c67fd320e4a4b515c31f.
+For image qualification use the R26 base and mixed_qsa Dockerfile with
+that directory as build context and BASE set to the local pinned tag.
+Run python3 test_split.py in that directory. Activation requires the
+existing RADIANCE_MIXED4=1 ownership scope. No change to reference,
+admission, KV storage, selector, or index ordering.
+
+On this TP2 geometry one local KV head means the 56/58 direct and
+59/61 speculative rows use native block_n 64 and target 8 splits as
+a unit. Separate launches restore block_n 16 and target 64 for the
+leading 1/4 rows. The implementation caps actual splits by useful tiles.
+The tail uses native prompt geometry and the original request IDs
+and shared block table. TP0 confirmed dispatch at all four sizes.
+
+All four late targets per mode matched R45 untraced solo including
+reasoning, content, length and finish, with all eight peer controls
+matching and overlapping. Peak two running, zero preemptions. First
+peer TTFT 3132 ms direct and 2491 ms speculative, subsequent 136–154
+and 160–175 ms respectively. Investigate first-use costs separately.
+Limited to two cases, two repeats and bind-mounted code. Recheck
+the broader replay and integrated gates on a built image.
