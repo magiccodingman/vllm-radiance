@@ -181,6 +181,7 @@ profiles:
     - qwen4-chat-stream-tool-finish-image
     - raw-completion-structured-reasoning-image
     - qwen4-raw-json-retrieval-live
+    - serving-capacity-clock-cpu
     - qwen4-raw-completion-stream-cpu
     - qwen4-raw-json-retrieval-stream-live
     - qwen4-empty-tool-envelope-image
@@ -1063,6 +1064,14 @@ tests:
   automatic: false
   ci: false
   description: Require correctly terminated raw JSON retrieval at 8K, 32K, 64K, and 128K without revealing the expected code in the schema.
+- id: serving-capacity-clock-cpu
+  class: contract
+  hardware: cpu
+  areas: [qwen4]
+  command: python -m unittest discover -s tests -p test_serving_capacity_clock.py
+  automatic: true
+  ci: false
+  description: Distinguish queued submissions from overlapping token streams on a common wave clock.
 - id: qwen4-raw-completion-stream-cpu
   class: contract
   hardware: cpu

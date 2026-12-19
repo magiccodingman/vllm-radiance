@@ -84,7 +84,27 @@ def prompt_batch(args):
     return prompts
 
 
-def measure(args, index, ids, barrier):
+def stream_overlap(requests):
+    """Wall time with N open first-to-last token intervals, including stalls."""
+    if any("error" in row for row in requests):
+        return None
+    events = []
+    for row in requests:
+        start = row["submitted_s"]
+        chunks = row["chunks"]
+        events.extend(((start + chunks[0][0], 1), (start + chunks[-1][0], -1)))
+    durations = {}
+    previous = 0.0
+    active = 0
+    for t, change in sorted(events):
+        if active and t > previous:
+            durations[active] = durations.get(active, 0.0) + t - previous
+        previous = t
+        active += change
+    return durations
+
+
+def measure(args, index, ids, barrier, epoch):
     started = None
     chunks = []
     output = []
@@ -122,6 +142,7 @@ def measure(args, index, ids, barrier):
         decode_time = chunks[-1][0] - ttft
         return {
             "request": index, "prompt_ids_sha256": token_hash(ids),
+            "submitted_s": started - epoch[0],
             "output_ids_sha256": token_hash(output), "usage": usage, "finish_reason": finish,
             "ttft_s": ttft, "decode_tps": (len(output) - first_tokens) / decode_time if decode_time else None,
             "chunks": chunks,
@@ -250,18 +271,19 @@ def main():
             server_before = server_snapshot(args.endpoint)
         except (OSError, ValueError) as error:
             server_error = str(error)
-    barrier = Barrier(args.concurrency + 1)
+    # The barrier action runs once before any waiting thread can return.
+    epoch = []
+    barrier = Barrier(args.concurrency + 1, action=lambda: epoch.append(time.monotonic()))
     samples, errors = [], []
     stop = Event()
     sampler = Thread(target=sample_scheduler, args=(args.endpoint, stop, samples, errors))
     sampler.start()
     try:
         with ThreadPoolExecutor(max_workers=args.concurrency) as workers:
-            jobs = [workers.submit(measure, args, i, ids, barrier) for i, ids in enumerate(prompts)]
-            start = time.monotonic()
+            jobs = [workers.submit(measure, args, i, ids, barrier, epoch) for i, ids in enumerate(prompts)]
             barrier.wait(timeout=20)
             requests = [job.result() for job in jobs]
-            elapsed = time.monotonic() - start
+            elapsed = time.monotonic() - epoch[0]
     finally:
         stop.set()
         sampler.join()
@@ -277,7 +299,7 @@ def main():
     decode_rates = [row["decode_tps"] for row in completed if row["decode_tps"] is not None]
     with args.output.open("x") as stream:
         json.dump({
-            "schema": 1, "model": args.model, "salt": args.salt, "input_tokens": args.input_tokens,
+            "schema": 2, "model": args.model, "salt": args.salt, "input_tokens": args.input_tokens,
             "output_tokens": args.output_tokens, "submitted": args.concurrency,
             "completed": len(completed), "elapsed_s": elapsed,
             "request_timeout_s": args.request_timeout,
@@ -286,6 +308,7 @@ def main():
             "median_ttft_s": median(ttfts) if ttfts else None,
             "p95_ttft_s": ttfts[ceil(0.95 * len(ttfts)) - 1] if ttfts else None,
             "median_request_decode_tps": median(decode_rates) if decode_rates else None,
+            "seconds_by_open_stream_count": stream_overlap(requests),
             "peak_active": max((row["running"] for row in samples), default=None),
             "peak_queued": max((row["waiting"] for row in samples), default=None),
             "scheduler_samples": len(samples), "sampling_errors": errors, "requests": requests,

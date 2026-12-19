@@ -1,0 +1,37 @@
+import io
+from threading import Barrier
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from benchmarks.bin import run_serving_capacity as runner
+
+
+def row(offset, first, last):
+    return {"submitted_s": offset, "chunks": [(first, 1), (last, 1)]}
+
+
+class CapacityClockTest(unittest.TestCase):
+    def test_queue_and_touching_boundaries(self):
+        self.assertEqual(runner.stream_overlap([row(0, 1, 5), row(4, 1, 5)]), {1: 8})
+        self.assertEqual(runner.stream_overlap([row(0, 1, 5), row(0, 9, 10)]), {1: 5})
+
+    def test_overlap_and_instantaneous_chunk(self):
+        rows = [row(0, 1, 5), row(1, 2, 5), row(2, 2, 2)]
+        self.assertEqual(runner.stream_overlap(rows), {1: 3, 2: 2})
+        self.assertIsNone(runner.stream_overlap(rows + [{"error": "timeout"}]))
+
+    def test_worker_uses_shared_origin_and_local_ttft(self):
+        args = SimpleNamespace(endpoint="http://localhost", model="fixture",
+                               output_tokens=2, salt="test", request_timeout=5)
+        wire = io.BytesIO(
+            b'data: {"choices":[{"token_ids":[1]}]}\n'
+            b'data: {"choices":[{"token_ids":[2],"finish_reason":"length"}],'
+            b'"usage":{"prompt_tokens":1,"completion_tokens":2}}\n'
+            b'data: [DONE]\n')
+        with patch.object(runner, "post", return_value=wire), patch.object(
+                runner.time, "monotonic", side_effect=[103, 105, 106]):
+            result = runner.measure(args, 0, [9], Barrier(1), [100])
+        self.assertEqual(result["submitted_s"], 3)
+        self.assertEqual(result["ttft_s"], 2)
+        self.assertEqual(result["chunks"], [(2, 1), (3, 1)])

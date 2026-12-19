@@ -921,7 +921,7 @@ Timing alone cannot establish its exact cause.
 Run the registered qwen4-raw-json-retrieval-live and
 qwen4-raw-json-retrieval-stream-live commands first. On success use
 the archived ai-deploy gate/run_serving_capacity.py, now preserved verbatim
-as [the repository runner](../../benchmarks/bin/run_serving_capacity.py)
+as [the R13 runner](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/a1ce18777e32c11a4aa33cc4dbd1a35474cce0b9/benchmarks/bin/run_serving_capacity.py)
 with SHA256 8d7e47d0f63448cc0c269fdd1ad1e3487cf78c806a131132936295e6969cc3d9.
 
 ```bash
@@ -957,3 +957,30 @@ revision, thinking mode, endpoint protocol and grading thresholds. For
 an external token-ID client, recover its pinned invocation, tokenizer,
 task manifest and grading contract directly. Keep private material on
 the authorized host. No substitute benchmark counts toward this gate.
+
+### Interpreting subsequent capacity receipts
+
+The [current runner](../../benchmarks/bin/run_serving_capacity.py) emits
+wave schema 2. Prompt bundles remain schema 1. A single barrier timestamp
+sets the origin for elapsed time and each request's submitted_s. TTFT and
+chunk timestamps are still relative to that request. Add submitted_s
+before comparing chunk times across requests. seconds_by_open_stream_count
+groups positive wall time from first to last token by number of overlapping
+streams. It excludes queue-only waits and instantaneous single chunks,
+includes stalls inside a stream and is null on incomplete waves. It measures
+client-visible overlap. Use peak_active and peak_queued separately for
+scheduler activity. Historical wave estimates remain unchanged.
+
+### R46 transfer boundaries on the R11 package
+
+* The installed ROCm wrapper checks batch-invariant and AITER dispatch
+  before the group-four branch. The eight-row branch requires a 2D input.
+  No higher-rank input is split by the hook. Graph shape alone cannot count
+  how often a particular kernel ran.
+* The [installed normalization experiment](IE026_A08_INTEGRATION.md#post-normalization-capture-boundary)
+  required a verifier observer at layer 13 in a different image. The
+  tested arithmetic did not restore full verifier logits. The experiment
+  does not justify enabling a model-wide FP64 route here.
+* Competitive QSA traversal and the group-four wrapper do not extend
+  authenticated prefill ownership to grouped verification. The original
+  ownership checks remain intact. No additional route was enabled.
