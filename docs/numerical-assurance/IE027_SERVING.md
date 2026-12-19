@@ -781,3 +781,34 @@ swap allowance. Default container security reported pread, 26 passed.
 The scoped Engram seccomp profile reported io_uring, 26 passed. This
 does not establish GPU staging parity or sampled tool selection. Service
 remained online and returned HTTP 200. The lease was independently free.
+
+### Instruction accuracy is separate from parity
+
+The source of original_csharp in the maintained gate is commit
+05a13418183cfa50eeb3c810b1af40642a45d5e8. It preserves one 11-token
+witness. The gate also contains three string prompts. It does not specify
+the owner's full task set, grading invocation or acceptance thresholds.
+The separate CsharpDataBuilder benchmark records inspected were Qwen3.8
+runs. No private suite content is included here.
+
+[Diagnostic scores](../../benchmarks/results/20261218-ie027/instructions.json)
+in order: ie027-greedy-RvIUCpvI (8K target-only), ie027-group4-1RCSdrE2
+(32K DFlash2 raw), ie027-instruct-01dQ5nef (same group-four profile, chat).
+Each used check_qwen4_mtp_parity.py SHA-256
+5a0198fb1cafa665843a820304716f9b387d39b2b7075fcdd2fbc54230c1233f.
+Use PYTHONPATH=benchmarks/bin with instructions.py PATH for an existing
+witness JSONL, or append --capture-model qwen4-amd-mxfp4-smoke with a fresh
+PATH on the guarded local endpoint. The latter sends the three literal
+instructions as user messages, thinking disabled, no schema, greedy seed
+20260823 and 96 output tokens. No score is assigned to the token-only case.
+
+Both raw arms scored 0/9 despite matching each other. They produced
+explanations instead of a declaration or JSON, and multiple-choice text
+for arithmetic. Chat scored 3/9. All arithmetic replies were 41. All
+C# and JSON replies contained the requested declaration and compact object
+inside Markdown fences, failing bare-output checks. Every case repeated
+identically within its arm. These are three prompts repeated three times,
+not nine independent tasks. The declaration matcher checks the direct
+positional record form only. Do not rewrite responses or apply this
+diagnostic as a substitute for owner grading. The original endpoint
+restored with exit 0, HTTP 200, one streaming finish and the lease free.
