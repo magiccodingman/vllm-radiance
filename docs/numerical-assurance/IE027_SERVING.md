@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R40
+## Decision at R41
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
@@ -1808,3 +1808,43 @@ This explains the short historical split under matched eager conditions.
 It does not show which route is more accurate or whether stock projection
 preserves concurrent and speculative agreement. Keep the invariant route
 in the review profile pending integrated controls.
+
+## R41 paired early GDN QKVZ decision
+
+Keep the invariant projection in the experimental review profile. The
+[stock projection](../../benchmarks/results/20261218-ie027/draw/stock-qkvz.json)
+restored December 5 greedy answers but failed mandatory sampled tool
+selection in both direct and DFlash2 execution. The
+[invariant control](../../benchmarks/results/20261218-ie027/draw/fixed-qkvz.json)
+passed both tool runs. Historical equivalence remains open.
+
+| QKVZ | Dec 5 direct / draft | Direct vs draft short | Natural | Tool direct / draft | C1 direct / draft decode TPS | C2 direct / draft aggregate TPS |
+|---|---|---|---|---|---|---|
+| Stock | 12/12 each | 12/12 | 24/24 | 28/30 each | 60.12 / 158.80 | 74.55 / 132.19 |
+| Invariant | 6/12 each | 12/12 | 24/24 | 30/30 each | 60.11 / 115.47 | 74.77 / 100.78 |
+
+The exact same unseeded request was used throughout. Within each
+configuration direct and speculative results.jsonl hashes matched.
+Stock selected keypress on attempts 2 and 21 instead of click. No
+retries or seed changes. Within-mode repeat and submission-order checks
+passed. Both chat lengths returned exact answers in all arms. All raw
+answers contained the requested code but exceeded the requested format
+and reached length. The invariant 32512 raw first line passed separately.
+
+Reproduce on the R31 image and stream setting, R33 aligned direct and
+draft profiles (effective 2176), fresh containers. Bind model.py read-only
+as in R40, first with the assignment removed and then with the unchanged
+file in both modes. Confirm model.sha and block size. For each launch
+run smoke, short capture, the five R33 order modes three times each,
+R31 2048/128 C1 then C2 warmup and three waves each, 30 unchanged
+run_tool_schema_gate.sh attempts, R33 plain raw then chat retrieval.
+Compare using check_order.py, export_order.py and verify_outputs.py.
+Session IDs ie027-stockqkvz-QXhaMpn8 and ie027-fixedqkvz-nUtNJrKC.
+Both exited zero with no preemptions. Session exit covers restoration,
+not subgate acceptance. Original endpoint restored and smoke tested,
+leases reacquired and released. No production changes.
+
+See R-P83 for costs. Historical output agreement alone would select
+a profile with a measured tool regression. Neither profile clears both
+contracts. Keep the Dec 5 result and avoid attributing these two tool
+misses to the speculative verifier.

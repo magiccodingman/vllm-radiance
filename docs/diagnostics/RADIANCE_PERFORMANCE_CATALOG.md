@@ -3064,3 +3064,19 @@ from 106.33 to 147.99 TPS. Eight submissions reached 156.09 with six
 waiting and median TTFT 12.835 s. Favor two for interactive use. No
 stock speedup, correctness grade or resource saving inferred. Preserve
 the workload separately from synthetic 2K decode and long-context tests.
+
+## R-P83 · IE027 R41 stock early GDN input projection
+
+[R41 controls and replay](../numerical-assurance/IE027_SERVING.md#r41-paired-early-gdn-qkvz-decision)
+and [acceptance deltas](../../benchmarks/results/20261218-ie027/draw/qkvz-acceptance.json).
+Use cfb6b6574d59cb4dc8ca6143fad5f27b04c00ad4 R40 one-line ablation on
+69627fa234b6 with R31 stream override. Integrated TP2 graph serving,
+2048 input plus 128 output. Three measured C1 draft waves were
+157.69–158.81 TPS versus 115.45–115.48 invariant. Median C2 wall
+output 132.19 versus 100.78 TPS. C1 accepted 288/288 versus 288/297
+draft tokens, C2 576/585 versus 576/591. Direct rates were nearly
+unchanged. Single launch per arm, fixed order. Earlier invariant
+launches reached 154 TPS. Launch variability and arithmetic effects
+are confounded. No repeatable speedup or resource saving claimed.
+Reject for serving because both stock arms missed two tool actions.
+Preserve as a diagnostic control for graph timing and historical parity.
