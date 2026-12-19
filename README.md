@@ -198,7 +198,7 @@ TP2 gates and the separate single-card evidence are in the
 Choose exactly one mode. `RADIANCE_SPECULATIVE_CONFIG` contains either MTP or DFlash; the modes are not
 cumulative.
 
-When moving an existing deployment to vLLM 0.34, remove `VLLM_USE_V2_MODEL_RUNNER`
+When moving an existing deployment to vLLM 0.35, remove `VLLM_USE_V2_MODEL_RUNNER`
 from environment overrides and `disable_padded_drafter_batch` from speculative JSON.
 Check both private Compose overrides and command-line flags.
 

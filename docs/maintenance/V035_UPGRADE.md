@@ -271,3 +271,16 @@ and script. Add these read-only mounts before the image name.
 -v /mnt/world7/AI/Models/Qwen4-35B-A3B-Quark-MXFP4-amd:/model:ro \
 -v /mnt/world7/AI/Models/Qwen4-35B-A3B-FP8-Qwen:/fp8:ro
 ```
+
+### Compose CLI compatibility
+
+Rendered with Docker Compose v5.1.2 and an empty env file, then passed
+commands to the installed wheel's make_arg_parser and validate_parsed_serve_args.
+Default Qwen, LFM3, Quark MoE, Qwen4 MTP1 and the documented Qwen4 DFlash2
+TP2 width-three override passed. Included the entrypoint's fixed KV flag
+and explicit FP8 weight argument where configured. CPU-only detection stopped
+in DeviceConfig without a device. Set current_platform.device_type to cuda
+in the parser process only. This checks syntax, not engine construction,
+actual dispatch or the end-to-end entrypoint. The Docker Hub examples also
+contained a removed drafter key absent from the installed SpeculativeConfig.
+Removed it from seven examples. Historical unpadding gains do not transfer.

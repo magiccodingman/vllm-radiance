@@ -55,6 +55,8 @@ def check_stack(repo: Path, stack: dict[str, Any], errors: list[str]) -> None:
     source = (repo / "Dockerfile").read_text()
     args = docker_args(source)
     candidate = (repo / "VERSION").read_text().strip()
+    if f"IMAGE=vllm-radiance:{candidate}" not in (repo / ".env.example").read_text().split():
+        errors.append(".env.example: candidate image example must match VERSION")
     for filename in ("Dockerfile", "Dockerfile.dev", "Dockerfile.patch"):
         defaults = docker_args((repo / filename).read_text())
         if defaults.get("RADIANCE_VERSION") != candidate:
