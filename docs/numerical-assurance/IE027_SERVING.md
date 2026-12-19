@@ -2594,3 +2594,28 @@ pytest passed 19 tests plus three subtests.
 No GPU devices or network in these containers. Dispatch selection does
 not establish native arithmetic. The original experimental endpoint
 returned HTTP 200 before and after. Lease released.
+
+### R72 native release checks
+
+Session ie027-native-aCQCmsAe on R61 image at 0cd10fb. Input
+manifest d3d9b489eb261bc31cff7053d75319dac66de43aca47d4050c38b0f9e47df10d.
+Under the guarded lease use the registry commands in order below, one
+visible gfx1201 (0000:03:00.0), offline, four CPUs, 12 GiB memory, no
+container swap. Use each command's own status. The wrapper exited zero
+after restoring the endpoint and does not aggregate check failures.
+
+| Registry gate | Exit | Evidence |
+|---|---:|---|
+| quark-mxfp4-moe-native | 0 | [12/12 cases](../../benchmarks/results/20261218-ie027/draw/native/quark.json), max relative error 0.2923% |
+| dflash-independent-noise-native | 0 | [Greedy exact](../../benchmarks/results/20261218-ie027/draw/native/noise.json), max native target error 0.001725 |
+| gdn-extreme-decay-native | 1 | Missing radiance_gdn at import |
+| gdn-extreme-decay-h24-native | 1 | Missing radiance_gdn at import |
+| r4d-attention-native | 1 | Missing r4d at import |
+
+The last three libr4d contracts did not execute numerical comparisons.
+Preserve those failures. R68 draft/start.log records Triton/FLA prefill,
+Triton speculative GDN, 30 GDN_ATTN layers and ten QWEN4_EXP_QSA_TRITON
+FP8 KV layers. Quark selected AITER_TRITON_MXFP4_BF16. Installing an
+alternate backend to run those three tests would change the tested stack.
+These isolated passes cannot certify end-to-end sampling or TP2 reduction.
+Restored d08e2271326f, smoke passed and lease free.
