@@ -207,3 +207,31 @@ were reported in these synthetic waves. The C# continuation matched
 the graph-only text. The geography continuation changed from Lyon to
 London after the same initial Paris response. Greedy parity is open.
 No release or default change.
+
+### DFlash2 width and workload screen
+
+Also set IQR_PANEL=1 and IQR_WIDTH=3 or 7 in the graph + draft run above.
+The width-seven default failed because 2240 is not divisible by the QSA
+ring capacity of 12. The [startup receipts](iqr-width.txt) show width
+three at 2176 and width seven at an explicit 2304. These are two usable
+preview configurations with different cache layouts. No global override.
+
+| Single request | [Width 3](iqr-panel3.rows) | [Width 7](iqr-panel7.rows) |
+|---|---:|---:|
+| C# implementation wall TPS | 91.2 | 145.7 |
+| C# review wall TPS | 91.8 | 108.2 |
+| Implementation drafts / accepted / proposed | 235 / 533 / 705 | 150 / 621 / 1050 |
+| Review drafts / accepted / proposed | 174 / 339 / 522 | 132 / 385 / 924 |
+| Fresh 8K decode TPS, seeds 360000 / 350000 | 57.6 / 113.8 | 51.2 / 66.7 |
+| Repeat 8K decode TPS, same order | 37.1 / 115.9 | 35.9 / 196.2 |
+
+Both coding samples hit output limits (768 and 512). Wall TPS includes
+chat rendering and prefill. The generated programs were not compiled.
+Both runs answered 46 and emitted a Seattle get_weather call in raw text.
+No API parsing or function execution tested. Log stats enabled. First
+shape compilation, variable host I/O and changed continuations can affect
+these single observations. The repeats had 6528 and 6912 cached tokens
+respectively. At width seven, 35/637 proposals were accepted on the slow
+repeat and 106/140 on the fast one. Acceptance tracks much of this spread
+but does not establish a cause for all of it. Prefer testing seven for
+coding, keep three for low-acceptance controls. Neither is a new default.

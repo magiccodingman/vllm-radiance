@@ -13,11 +13,15 @@ torch.set_num_threads(1)
 assert torch.cuda.device_count() == 1
 graph = os.environ.get("IQR_GRAPH") == "1"
 draft = os.environ.get("IQR_DFLASH") == "1"
+width = int(os.getenv("IQR_WIDTH", "3"))
+panel = os.getenv("IQR_PANEL") == "1"
 llm = LLM(
+    block_size=2304 if draft and width == 7 else None,
+    disable_log_stats=not panel,
     speculative_config={
         "model": "/draft",
         "method": "dflash",
-        "num_speculative_tokens": 3,
+        "num_speculative_tokens": width,
         "draft_tensor_parallel_size": 1,
         "attention_backend": "TRITON_ATTN",
         "draft_load_config": {"load_format": "safetensors"},
@@ -34,7 +38,9 @@ llm = LLM(
     compilation_config={
         "mode": 0,
         "cudagraph_mode": "FULL_DECODE_ONLY",
-        "cudagraph_capture_sizes": [4, 8, 16] if draft else [1, 2, 4],
+        "cudagraph_capture_sizes": [(width + 1) * n for n in (1, 2, 4)]
+        if draft
+        else [1, 2, 4],
     }
     if graph
     else {},
@@ -68,6 +74,7 @@ def run(length, c, seed):
     params = SamplingParams(temperature=0, ignore_eos=True, max_tokens=128)
     first = {}
     results = {}
+    before = metrics()
     start = time.perf_counter()
     for i, prompt in enumerate(prompts):
         engine.add_request(f"{seed}-{length}-{c}-{i}", prompt, params)
@@ -97,6 +104,8 @@ def run(length, c, seed):
         json.dumps(
             {
                 "seed": seed,
+                "stats": delta(before),
+                "width": width if draft else 0,
                 "graph": graph,
                 "draft": draft,
                 "length": length,
@@ -110,6 +119,93 @@ def run(length, c, seed):
         flush=True,
     )
 
+
+def metrics():
+    if not panel:
+        return {}
+    result = {}
+    for metric in llm.get_metrics():
+        if metric.name.startswith("vllm:spec_decode_num_"):
+            name = metric.name.split("_num_")[-1]
+            if name == "verified_tokens_per_pos":
+                continue  # individual labelled counters, not a single total
+            if hasattr(metric, "values"):
+                result.update(
+                    {f"{name}_{i}": int(v) for i, v in enumerate(metric.values)}
+                )
+            else:
+                result[name] = int(metric.value)
+    return result
+
+
+def delta(before):
+    return {k: v - before.get(k, 0) for k, v in metrics().items()}
+
+
+def chat(name, prompt, limit, tools=None):
+    before = metrics()
+    start = time.perf_counter()
+    request = llm.chat(
+        [{"role": "user", "content": prompt}],
+        sampling_params=SamplingParams(temperature=0, max_tokens=limit),
+        tools=tools,
+        chat_template_kwargs={"enable_thinking": False},
+        use_tqdm=False,
+    )[0]
+    wall = time.perf_counter() - start
+    out = request.outputs[0]
+    print(
+        "IQCHAT",
+        json.dumps(
+            {
+                "name": name,
+                "width": width if draft else 0,
+                "wall": wall,
+                "tokens": len(out.token_ids),
+                "prompt": len(request.prompt_token_ids),
+                "finish": out.finish_reason,
+                "text": out.text,
+                "stats": delta(before),
+            }
+        ),
+        flush=True,
+    )
+
+
+if panel:
+    for seed in (360000, 350000, 360000, 350000):
+        run(8192, 1, seed)
+    chat("chat", "What is 19 plus 27?", 64)
+    chat(
+        "tool",
+        "Call get_weather for Seattle.",
+        128,
+        [
+            {
+                "type": "function",
+                "function": {
+                    "name": "get_weather",
+                    "description": "Get local weather",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {"city": {"type": "string"}},
+                        "required": ["city"],
+                    },
+                },
+            }
+        ],
+    )
+    chat(
+        "coding",
+        "Write a C# function to validate a balanced sequence of parentheses. Include tests.",
+        768,
+    )
+    chat(
+        "review",
+        "Review this C# method for thread safety. Explain the race and provide a fixed implementation with a short test. static Dictionary<string,int> hits=new(); static void Hit(string key) { hits[key]=hits.GetValueOrDefault(key)+1; }",
+        512,
+    )
+    raise SystemExit(0)
 
 for seed in (360000, 350000):
     for length, c in ((1024, 1), (1024, 4), (8192, 1)):
