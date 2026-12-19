@@ -4,11 +4,11 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Release decision at R13
+## Release decision at R14
 
 Hold. Preserve A12, the historical oracle and the experimental control.
 The integrated ledger below describes one earlier session. These are
-the latest dispositions across sessions for the group-four candidate.
+the dispositions across sessions. R14 below distinguishes the 128K derivative from the earlier 32K reference.
 
 | Requirement | Evidence and decision |
 |---|---|
@@ -984,3 +984,43 @@ scheduler activity. Historical wave estimates remain unchanged.
 * Competitive QSA traversal and the group-four wrapper do not extend
   authenticated prefill ownership to grouped verification. The original
   ownership checks remain intact. No additional route was enabled.
+
+## R14 combined 128K image screen
+
+[Acceptance receipt](../../benchmarks/results/20261218-ie027/acceptance.json)
+on ai-deploy ie027-accept-3opObXzc. Hold. Use the R12 configuration
+and source 72fb0631a0a3558761d2c7f934b9fd0c4377145e. After fresh start
+run smoke and whitespace, then tool-schema-live, client-tool-live and
+open-object-tool-live in order. Both wire suites passed 40/40.
+Sampled required tools failed 29/30 with keypress on attempt two.
+
+The request hash and all 30 ordered responses matched the earlier 32K
+integrated run on reasoning, content, function names and argument strings,
+finish and completion count. Compare the canonical sequence hashes in
+the receipt. This is one reproduced sequence. It does not provide 60
+independent trials or establish the cause of repeated sampling.
+
+Use the ordered pair protocol above, same capture client SHA256
+27eef7af04adabce622dc9330e2fd2d8a51c99dbd6480e445f37e7d6b58287fa.
+The C# focal request matched solo 9/9 per pairing. The peer matched
+solo 0/9 per pairing. Independent grouped and peer-first repeat pairs
+matched 1/3 each. Peer-second matched 3/3 internally. No same-image
+target-only equivalence claim. This within-image failure already rules
+out promotion.
+
+Then use the schema 2 runner at 2048 input and 128 output for C1 then
+C2. For each use fresh salts, cN-{warm,measured,second,third}.json
+under parameter, excluding warm from medians. Aggregate includes prefill.
+TTFT and decode are medians of per-wave request medians.
+
+| Submitted | Decode TPS | Aggregate output TPS | TTFT s | Accepted / drafted |
+|---|---|---|---|---|
+| 1 | 100.70 | 75.18 | 0.441 | 288/297 |
+| 2 | 99.79 | 132.24 | 0.618 | 576/591 |
+
+C2 open stream overlap was 1.075–1.085 s across measured waves.
+Zero preemptions. High acceptance on synthetic declarations alone cannot
+explain the remaining gap to the single-request speed target. To reproduce
+the sanitized receipt, run summarize_acceptance.py CURRENT_ROOT PRIOR_ROOT
+from the results directory against this session and ie027-integrated-tQ7crWft.
+Original endpoint restored, smoke and stream passed, HTTP 200, wrapper exit 0 and lease free.
