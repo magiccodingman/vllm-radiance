@@ -4597,3 +4597,22 @@ This is parity under bounded generation, not application quality.
 All three retrieval records agree except elapsed time. Both modes
 still fail plain formatting. See standard-r151.json and retrieval-r151.jsonl.
 Both runs exited zero and restored d08e2271326f with smoke, streaming, HTTP 200 and free lease.
+
+### R152 integrated paired checks
+
+[Receipts](../../benchmarks/results/20261218-ie027/draw/integrated-r152)
+for ie027-integrated-h7dOT2OJ. Use the R151 direct and R150 draft
+compose profiles in sequence with the R63 joint panel and four-core
+override. Reproduce the R125 history loop with invariant direct and
+draft for this session. Run check_order.py on panel-direct and
+panel-draft, with parameter pointing to each lane's five order folders.
+
+Each mode matched 12/12 on both December 9 captures, 6/12 on December 5,
+passed the natural order comparisons and 30/30 tool-schema attempts.
+DFlash2 passed 40/40 client-tool, 40/40 open-object, alternating
+whitespace and 3/3 GDN resume cases. Both modes produced identical IDs
+for each retrieval input. Chat passed both lengths. Plain 32512 passed,
+plain 8192 failed first-line formatting in both. Session exit zero
+indicates clean orchestration, not a release pass. Restoration took
+73.33 seconds. Original d08e2271326f passed smoke, streaming and HTTP
+200, and the exclusive lease was independently reacquired and released.
