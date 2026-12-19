@@ -178,3 +178,17 @@ docker run --rm --runtime=runc --network none --cpus=2 \
   magiccodingman/vllm-radiance@sha256:bb1989fbfd55f2c5c7b862c6ac75e7e29d6f5fa1a28855f0b06cf6cb4f166069 \
   /work/install.sh
 ```
+
+## Deferred experiment — MoE expert weight offloading
+
+After GPU access returns and the resident baseline is stable, test Qwen4
+Quark MXFP4 on R9700 TP1 first, then TP2. Keep zero weight offload as the
+default. Compare [v0.35 parameter selection](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/offload.py)
+using a small per-GPU UVA budget with `--cpu-offload-params experts` and,
+where supported, grouped asynchronous prefetch with `--offload-params experts`.
+Verify actual selected tensors, packed weights and scales, ROCm support and
+native dispatch. Parameter selection alone does not imply hot/cold expert
+routing or CPU computation. Keep FP8 KV, Engram placement and draft settings
+fixed. Measure output quality, VRAM recovered, host RAM, PCIe traffic, TTFT,
+decode TPS and sustained active concurrency. Then spend recovered VRAM on
+KV and check whether extra context or concurrency justifies the latency cost.
