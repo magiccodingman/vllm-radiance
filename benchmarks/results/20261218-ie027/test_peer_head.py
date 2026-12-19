@@ -5,6 +5,7 @@ import unittest
 
 from assess_discard import validate_exchange
 from assess_flip import select
+from peer_head import trailing_solo
 from assess_peer_head import assess, check_owner
 
 
@@ -91,6 +92,14 @@ class PeerHistory(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_exchange(capture, 0, "second", trial)
             capture["after"][i][j] -= 1
+
+    def test_drain_boundary(self):
+        calls = {"peeronly": 8}
+        self.assertTrue(trailing_solo("second", ["peer-0"], calls))
+        for owners in (["ordered-1"], ["peer-0", "ordered-1"], ["peer-0", "peer-0"]):
+            self.assertFalse(trailing_solo("second", owners, calls))
+        for count in ({"peeronly": 7}, {"peeronly": 8, "second": 1}):
+            self.assertFalse(trailing_solo("second", ["peer-0"], count))
 
     def test_probe_drift_rejected(self):
         (self.root / "parameter/on/second.json").write_text("{}")

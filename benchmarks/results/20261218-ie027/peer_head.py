@@ -35,6 +35,12 @@ def install(path, taps=False):
     path.with_name("model_runner.py").write_text(text)
 
 
+def trailing_solo(mode, owners, calls):
+    # Only the prior, already captured request may drain across the marker.
+    return (mode == "second" and owners == ["peer-0"]
+            and calls.get("peeronly", 0) >= 8 and not calls.get("second", 0))
+
+
 def observe(batch, logits, hidden, sharded, aux=None):
     marker = ROOT / "enabled"
     if not marker.is_file():
@@ -59,6 +65,8 @@ def observe(batch, logits, hidden, sharded, aux=None):
         if not match:
             raise ValueError("unexpected owner")
         owners.append(match[1])
+    if FLIP and trailing_solo(mode, owners, CALLS):
+        return
     if not set(owners).issubset(expected) or len(set(owners)) != len(owners):
         raise ValueError("unexpected peers")
     # The engine can schedule either request alone. Never attribute
