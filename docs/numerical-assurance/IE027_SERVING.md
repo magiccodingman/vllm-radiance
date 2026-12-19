@@ -2054,3 +2054,26 @@ matched. Case 156 returned 340 twice vs 254 solo. Case 204 returned
 TTFT 2908 ms vs 151 ms on repeat. No matched speed conclusion.
 Keep this out of the serving profile. The result rules out sufficiency
 of this normalization split, not an interaction with earlier operations.
+
+### R48 — direct mixed convolution shadow
+
+[Check and observations](../../benchmarks/results/20261218-ie027/draw/admission/conv/)
+from ie027-conv-lsNamgsp. The installed container sets
+VLLM_ENABLE_FLA_PACKED_RECURRENT_DECODE=0. Its direct-only and
+mixed non-spec branches use the same fused sigmoid recurrence under
+the ordinary non-ReplaySSM path, but different convolution calls.
+R44 direct on stock scheduling, no R47 patch. Extract the image's
+vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py
+as original.py, run prepare.py and mount the generated file read-only
+over that module. Run the R46 client and compare against R45. Extract
+the lines after the IE027 conv marker in the worker log.
+
+On the leading decode row, compare native single-token update using a
+compact state copy in slot one against the normal mixed convolution.
+At layers 0–2 both ranks reported zero unequal output and state elements
+for both arrivals and both repeats (24 comparisons). This tests numeric
+equality with copied strides, not bit patterns or live slot addressing.
+Case 204 retained the R45 untraced late hashes twice and differed from
+solo twice. Case 156 again matched neither untraced length. No evidence
+to change these convolutions. This cannot rule out divergent inputs,
+other sites or later operations. No timing claim from a synchronizing tap.
