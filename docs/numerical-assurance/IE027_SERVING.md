@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R98
+## Current decision at R99
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3324,3 +3324,27 @@ to R81. Panel lengths and order differ. The smoke timing is a lead,
 not an admission threshold or a reason to discard slower launches.
 For a matched follow-up hold inputs constant across starts and capture
 per-process affinity, cgroup throttling and GPU clocks during decode.
+
+### R99 two matched restarts
+
+[Host and engine deltas](../../benchmarks/results/20261218-ie027/draw/start-pair.json)
+from ie027-startpair-tC4Y1Aap. Repeat R96 on two sequential fresh
+containers, unchanged kernel cache. In each arm run monitor_starts.py
+with the container cgroup directory as argument from the arm directory,
+writing monitor.jsonl during the client window. Require identical
+report bytes and raw IDs and text against R96 before marking matched
+and client-done. Run compare_starts.py from the parent via stdin.
+
+Both arms reproduced all 7860 IDs, 3180 rounds and 4682 accepted
+proposals without preemption. Average round times 31.97 and 31.78 ms
+yielded decode sums 101.66 and 101.05 s, close to direct 101.54 s.
+Both GPUs recorded 96% median busy and median reported clocks of
+3401–3407 MHz. Process leaders allowed CPUs 1–4 in all samples.
+Cgroup throttling occurred in 1383/4484 and 1429/4525 periods but
+accumulated just 1.13 and 0.73 seconds over the client windows.
+
+Neither run recovered the R81 rate. This establishes repeatability
+on the smaller panel, not the cause of the earlier gap. No matched
+fast arm was observed. Do not infer a CPU or GPU bottleneck solely
+from utilization. Both containers stopped, the original endpoint passed
+smoke, HTTP 200 and stream checks, and the lease was released.
