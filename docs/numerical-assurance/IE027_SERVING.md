@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R83
+## Current decision at R84
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -2918,3 +2918,36 @@ observed chat delta channels directly. A content hash establishes at
 least one nonempty string, not nonblank text, quality or task success.
 The unchanged weighted 152.37 TPS includes reasoning and partial answers.
 See R67 for the independent budget comparison.
+
+### R84 short chat budgets and native thinking
+
+[Paired replay](../../benchmarks/results/20261218-ie027/draw/answer-budget/effort.py)
+and [channel receipts](../../benchmarks/results/20261218-ie027/draw/answer-budget/effort.jsonl).
+Repeat R67 using effort.py instead of answer.py. Keep answer.py beside
+the new script. Session ie027-effort-emOM0zMr used the R66 image and
+four-core profile. This intentionally selects one prior reasoning-only
+cutoff per category, so it cannot estimate a corpus success rate.
+
+All eight default controls reproduced R66 channel hashes, prompt and
+output counts and finish reasons. Then add only the request field
+`"chat_template_kwargs": {"enable_thinking": false}`. This added
+one rendered token per prompt. Keep original messages, caps, seed and
+sampling. All eight emitted nonblank content without reasoning.
+
+| Category | Original cap | Off tokens | Off finish | R67 default with 2048 cap |
+|---|---:|---:|---|---|
+| Chat | 200 | 200 | length | stop |
+| Code | 600 | 408 | stop | stop |
+| File edit | 500 | 118 | stop | stop |
+| JSON | 200 | 76 | stop | stop |
+| Math | 120 | 84 | stop | stop |
+| Prose | 900 | 900 | length | length |
+| Reasoning | 600 | 473 | stop | length |
+| Summarization | 120 | 35 | stop | stop |
+
+Consider explicit thinking-off for tight interactive budgets where the
+caller wants an immediate answer. Inspect finish_reason even then. For
+reasoning requests reserve additional generation space. These are
+completion observations only. No answer-quality, speed or default change.
+Retain R66 as measured. Zero preemptions. Original d08e2271326f restored
+with smoke, streaming, HTTP 200 and lease free.
