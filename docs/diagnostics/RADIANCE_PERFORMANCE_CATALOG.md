@@ -3120,3 +3120,13 @@ C1 gain with reversed phase order (199.64 → 161.95 → 200.18 TPS).
 Eight solo replay rates had median 127.04, with exact direct parity on
 the 24-request replay. Use the experimental four-core override only
 after checking topology. No evidence of universal 200 TPS serving.
+
+### R-P87 · IE027 integrated standard workload
+
+[R66 full panel](../numerical-assurance/IE027_SERVING.md#r66-standard-workload-on-four-cores)
+at b869b77241ebcf44381d2e487fbd8ee42c721d2c measured 152.37 weighted
+single-stream decode TPS vs 112.55 on experimental R43. Two submitted
+aggregate fell 163.08 to 157.88. Keep the four-core option experimental.
+Reasoning counts in the benchmark, 41/80 measured solo responses lacked
+answer text at length. Multiple changes and cold-launch variation limit
+attribution. No stock or completed-task speed claim.

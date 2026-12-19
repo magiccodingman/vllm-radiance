@@ -2421,3 +2421,35 @@ decode rates across four cases was 127.04 TPS vs 89.10 in R62.
 Separate launches confound that comparison. No attribution to placement
 alone or generalization to the full corpus. Endpoint smoke and release
 passed. Keep experimental pending broader workload results.
+
+### R66 standard workload on four cores
+
+[Sanitized evidence](../../benchmarks/results/20261218-ie027/draw/four-standard.json)
+from ie027-fourstandard-3d4bGMr2 at b869b77241ebcf44381d2e487fbd8ee42c721d2c.
+Repeat R43 with R62 image, append R65 four-core override, assert effective
+cpuset 1-4 and cpu.max 100000 25000. Use R62 receipt runner with
+RADIANCE_BETTERBENCH_TEXT_HASHES=1. No server instrumentation. Standard
+phase 572.87 s. All 207 requests completed, no preemptions. Accepted
+50677 of 89607 draft tokens. Restored d08e2271326f, smoke and lease passed.
+
+| Submitted | Peak running | Peak queued | Aggregate TPS | TTFT median / p95 ms |
+|---|---:|---:|---:|---:|
+| 1 | 1 | 0 | 140.50 | 173 / 193 |
+| 2 | 2 | 1 | 157.88 | 255 / 2368 |
+| 4 | 2 | 2 | 171.88 | 4610 / 7982 |
+| 8 | 2 | 6 | 167.29 | 13390 / 19109 |
+
+Weighted single-stream decode 152.37 TPS vs R43 112.55. Runtime changes,
+launch, client hashing and placement differ. Avoid attributing the whole
+gain to placement. Peak throughput here came with substantial queueing.
+All 207 prompt IDs and lengths matched R43. Only 156, 172, 180 and 204
+changed output length. All four now match R62 direct solo on message
+hash, both channel hashes, prompt and output counts and finish.
+
+BetterBench counts reasoning within each corpus max_tokens. Excluding
+warmups and prefill, 41/80 single and 54/96 concurrency requests hit
+length with reasoning only. Another 25 and 31 respectively had content
+but reached length. Just 14 and 11 returned content and stopped normally.
+This speed panel cannot establish completed-answer quality. Preserve
+these budgets and evaluate answer completion separately. Owner workload,
+raw retrieval and historical gates remain distinct.
