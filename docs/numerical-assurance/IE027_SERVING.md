@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R97
+## Current decision at R98
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -3298,3 +3298,29 @@ fresh launches without a separate budget warmup. Do not attribute the
 difference to budget processing or extrapolate R66 throughput here.
 The direct container stopped and d08e2271326f passed smoke, HTTP 200
 and stream completion. Lease free. No production action.
+
+### R98 launch variability predates reasoning budgets
+
+[Three archived launches](../../benchmarks/results/20261218-ie027/draw/application-rounds.json).
+From the ai-deploy qualification scratch root run application_rounds.py
+from the same evidence directory via python3 on stdin. The normalized
+Compose stack, candidate environment, cpu.max and smoke script matched.
+Every smoke recorded 191 generated tokens, 64 drafts and 132 acceptances.
+
+| Serial panel | Smoke decode s | Accepted / proposed | Decode ms per round |
+|---|---:|---:|---:|
+| R81 all 20 | 1.524 | 20552 / 42429 | 19.35 |
+| R82 three, original | 2.248 | 9434 / 21594 | 31.84 |
+| R96 three, budgeted | 2.397 | 4682 / 9540 | 32.31 |
+
+Divide the delta of request_decode_time_seconds_sum by the delta of
+spec_decode_num_drafts_total. This estimates amortized serial decode cost,
+including host and verification work. It is not isolated drafter latency.
+R96 emitted 7860 tokens in 3180 rounds. To beat the R97 direct decode
+time of 101.542 s at that count required less than 31.93 ms per round.
+The earlier R82 run already approached this cost without any budget.
+Lower acceptance alone cannot explain the slower R96 rounds relative
+to R81. Panel lengths and order differ. The smoke timing is a lead,
+not an admission threshold or a reason to discard slower launches.
+For a matched follow-up hold inputs constant across starts and capture
+per-process affinity, cgroup throttling and GPU clocks during decode.
