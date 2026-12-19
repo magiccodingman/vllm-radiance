@@ -2988,3 +2988,37 @@ These synthetic prompts are exceptionally draft-friendly. The comparison
 is against corrected target-only execution, not old speculative serving.
 Block geometry differs. No resource savings claim. Tool action 29/30.
 Retain scoped normalization and mixed projections for further qualification.
+
+## R-P80 · IE027 R29 reader crossover and fast launch
+
+[Wave receipts](../../benchmarks/results/20261218-ie027/draw/crossover.json)
+from ai-deploy ie027-cross-XhGRSNRP. Use the [R28 profile](../numerical-assurance/IE027_SERVING.md)
+at 02751a41a0c00d3d6f1734350d90809a31e76a6f, image
+69627fa234b68370ecbcd345c2c13cf822a12191bdeb134f94561e8cc423d1fe.
+This compares two experimental settings of the same candidate.
+Keep the four-CPU quota, queue depth 16, PyNCCL and graph settings.
+Change only disk_offload_threads in QWEN4_ENGRAM_CONFIG across fresh
+launches in table order. Confirm io_uring thread count in startup logs.
+After smoke, alternate C1 and C2 using the R13 capacity runner, 2048
+input and 128 generated tokens, fresh salt per wave. Discard one warm
+pair then measure four pairs per launch. Report medians across waves.
+
+| Reader threads | C1 decode TPS | C1 TTFT s | C2 aggregate TPS | C2 TTFT s |
+|---|---|---|---|---|
+| 16 A1 | 92.51 | .396 | 128.67 | .639 |
+| 2 B1 | 111.73 | .396 | 102.07 | .629 |
+| 2 B2 | 107.01 | .395 | 101.32 | .645 |
+| 16 A2 | 151.91 | .400 | 130.25 | .643 |
+
+All 32 measured waves matched output IDs by prompt within concurrency,
+with no preemptions or prefix hits. C1 accepted 96/99 each. C2 accepted
+192/198 except B2 fourth and A2 first, both 192/195. Peak sampled VRAM
+17.01 GiB or less per card (100 ms host sampling during the waves).
+Every observed CPU quota period showed throttling. The two 16-thread
+launches each read 192,380,928 bytes across measured C1 waves according
+to container I/O accounting. Their median sampled GPU clocks were
+2976/3035 and 2760/2748 MHz. Neither higher clocks nor greater acceptance
+explains A2's faster decode. C1 ranged from 150.26 to 155.2 on A2 alone.
+Keep 16 for now. Fewer readers did not reliably recover C1 or improve
+paired throughput here. No sustained speed, resource savings or general
+causal claim. Separate target and draft time before further tuning.

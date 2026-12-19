@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Decision at R28
+## Decision at R29
 
 **Hold for integrated qualification.** The R26 experimental image now
 passes the two-prompt natural order comparison and the tool panel after
@@ -21,7 +21,7 @@ and grading contract before treating any task results as acceptance.
   objects 40/40 and all four whitespace cases. Run the R14 sequence
   through open-object on R26. The logger confirmed sampled verification.
 * The R26 measured synthetic greedy median was 115.5 TPS for one request
-  and 101.5 aggregate for two. The 150–157 TPS goal remains open.
+  and 101.5 aggregate for two. R29 reached 151.91 on one launch only.
   Historical short-suite and plain retrieval failures still require review.
   R28 passed prefix resume, JSON retrieval and long tools on this image.
 
@@ -1425,3 +1425,10 @@ Both requests completed in each wave, peak two active and one queued
 at separate instants, zero cached input tokens and zero preemptions.
 For latency-sensitive work stagger cold long prompts. These waves establish
 feasibility. Sustained load and owner workload acceptance remain open.
+
+## R29 · Warm crossover
+
+[Performance catalog R-P80](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md#r-p80--ie027-r29-reader-crossover-and-fast-launch)
+records measured throughput and reproduction. Retain the existing
+16-thread reader. The current candidate achieved 151.91 median decode
+TPS on one launch and 92.51 on another. Reliable recovery remains open.
