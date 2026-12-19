@@ -1,0 +1,671 @@
+{
+  "cpu_run": "ie027-legacy-FmYkWt4P",
+  "hardware_run": "ie027-compat-uQlB9BFb",
+  "tests": {
+    "check_qwen_open_object_schema.py": "f39b077a3c16fc135ca5c6a3c2cf26732710fb3dafcc3ca8cc3c1fa1045460e5",
+    "check_qwen_tool_grammar_image.py": "591fd61494c9d1c85ed5397832b7629cb489083d0dbc882278f5ef245d43c6d3",
+    "check_gdn_extreme_decay.py": "31e018b580d8e87125e330b03ef22f1ea80483cb6c4ba8aa096516bc7f4070f4",
+    "check_r4d_attention_native.py": "367b917e34131e1ab4c34985d3c81f142b0c1da5fdb8c8afd6beb9b5624f03a7"
+  },
+  "cpu": {
+    "sha256:d7a0a698dac8966e07faf903e66384987b60a9694a85338e0233994cb5e903a3": {
+      "args": [],
+      "checks": {
+        "check_qwen_open_object_schema.py": {
+          "log_sha256": "7deed424ec80c8e0774dce78d992687022e03571e26f60556e643d8192f448aa",
+          "result": "qwen open nested-object structural-tag regression check: PASS"
+        },
+        "check_qwen_tool_grammar_image.py": {
+          "log_sha256": "1733fdee7105232b60f0a427323d2c2738ef0e7b21dc0181a09348f941e95b0b",
+          "result": "Installed Qwen grammar compiler contracts: PASS (12 Chat/Responses combinations)"
+        }
+      }
+    },
+    "sha256:b73bf3e41bc0a1cf7aaa5935bebe31123f549639e69b61a3ffa81acd5f7313e0": {
+      "args": [],
+      "checks": {
+        "check_qwen_open_object_schema.py": {
+          "log_sha256": "d25981dc95c93e523ffc47928b8566880895276d47d9811375e15a03e0feae1e",
+          "result": "qwen open nested-object structural-tag regression check: PASS"
+        },
+        "check_qwen_tool_grammar_image.py": {
+          "log_sha256": "e70613baec337fa92cddc92be8d6493e1874200f86ae9aaf6b9d4e2a02a4074f",
+          "result": "Installed Qwen grammar compiler contracts: PASS (12 Chat/Responses combinations)"
+        }
+      }
+    },
+    "sha256:5f00c2afaadcc445990fa47dc6e6452c9f40029b0c060adb5425eec14b4498ec": {
+      "args": [
+        "--native-registry"
+      ],
+      "checks": {
+        "check_qwen_open_object_schema.py": {
+          "log_sha256": "7deed424ec80c8e0774dce78d992687022e03571e26f60556e643d8192f448aa",
+          "result": "qwen open nested-object structural-tag regression check: PASS"
+        },
+        "check_qwen_tool_grammar_image.py": {
+          "log_sha256": "1733fdee7105232b60f0a427323d2c2738ef0e7b21dc0181a09348f941e95b0b",
+          "result": "Installed Qwen grammar compiler contracts: PASS (12 Chat/Responses combinations)"
+        }
+      }
+    }
+  },
+  "native_image": "sha256:d7a0a698dac8966e07faf903e66384987b60a9694a85338e0233994cb5e903a3",
+  "pci": "0000:03:00.0",
+  "native": {
+    "attention": {
+      "exit_code": 0,
+      "sha256": "2eabf470e5d423dfd1a45b9006e8f21aee4cc0e4d6fd35862ac8aecb8e559110",
+      "report": {
+        "status": "NATIVE_ATTENTION_PASS_NOT_PERFORMANCE",
+        "r4d_version": "0.5.0+rdna4.451b136",
+        "maintained_commit": "451b136874084650992668bed9e8662deb58de88",
+        "extension_sha256": "2042dd952238361a9d5f321a2e320204a07467f61f3aeda94cf04e1570e15bbf",
+        "device": "AMD Radeon AI PRO R9700",
+        "cases": [
+          {
+            "kv_dtype": "bf16",
+            "q_len": 1,
+            "contexts": [
+              17,
+              33
+            ],
+            "kernel": "attn_decode_h256_gqa6_bf16kv",
+            "relative_error": 0.0017193255202558571,
+            "maximum_absolute_error": 0.0020211080902566847,
+            "changed_input_graph_relative_error": 0.0017581898344870774
+          },
+          {
+            "kv_dtype": "bf16",
+            "q_len": 7,
+            "contexts": [
+              65,
+              129
+            ],
+            "kernel": "attn_decode_h256_gqa6_bf16kv",
+            "relative_error": 0.0017379214367530184,
+            "maximum_absolute_error": 0.0011357085315418791,
+            "changed_input_graph_relative_error": 0.001766150141445526
+          },
+          {
+            "kv_dtype": "bf16",
+            "q_len": 10,
+            "contexts": [
+              1025,
+              769
+            ],
+            "kernel": "attn_decode_h256_gqa6_bf16kv",
+            "relative_error": 0.0017407125229304762,
+            "maximum_absolute_error": 0.00027712469696546116,
+            "changed_input_graph_relative_error": 0.001765509476505907
+          },
+          {
+            "kv_dtype": "bf16",
+            "q_len": 17,
+            "contexts": [
+              129,
+              193
+            ],
+            "kernel": "attn_prefill_h256_gqa6_bf16kv",
+            "relative_error": 0.0016860916276497792,
+            "maximum_absolute_error": 0.000521452856835497,
+            "changed_input_graph_relative_error": 0.0016926060216434133
+          },
+          {
+            "kv_dtype": "bf16",
+            "q_len": 65,
+            "contexts": [
+              257,
+              193
+            ],
+            "kernel": "attn_prefill_h256_gqa6_bf16kv",
+            "relative_error": 0.0016750939173009972,
+            "maximum_absolute_error": 0.0009879765781459215,
+            "changed_input_graph_relative_error": 0.0016884393283810501
+          },
+          {
+            "kv_dtype": "bf16",
+            "q_len": 129,
+            "contexts": [
+              513,
+              385
+            ],
+            "kernel": "attn_prefill_h256_gqa6_bf16kv",
+            "relative_error": 0.0016832491481250458,
+            "maximum_absolute_error": 0.0005087807893259244,
+            "changed_input_graph_relative_error": 0.0016929372124927682
+          },
+          {
+            "kv_dtype": "fp8",
+            "q_len": 1,
+            "contexts": [
+              17,
+              33
+            ],
+            "kernel": "attn_decode_h256_gqa6_fp8kv",
+            "relative_error": 0.001745990616028309,
+            "maximum_absolute_error": 0.0016368810531799394,
+            "changed_input_graph_relative_error": 0.0017411195293638067
+          },
+          {
+            "kv_dtype": "fp8",
+            "q_len": 7,
+            "contexts": [
+              65,
+              129
+            ],
+            "kernel": "attn_decode_h256_gqa6_fp8kv",
+            "relative_error": 0.0017282925091874758,
+            "maximum_absolute_error": 0.0010255780312283802,
+            "changed_input_graph_relative_error": 0.0017510646090191833
+          },
+          {
+            "kv_dtype": "fp8",
+            "q_len": 10,
+            "contexts": [
+              1025,
+              769
+            ],
+            "kernel": "attn_decode_h256_gqa6_fp8kv",
+            "relative_error": 0.0017377451391001298,
+            "maximum_absolute_error": 0.00029161567744392936,
+            "changed_input_graph_relative_error": 0.0017618155422570816
+          },
+          {
+            "kv_dtype": "fp8",
+            "q_len": 17,
+            "contexts": [
+              129,
+              193
+            ],
+            "kernel": "attn_prefill_h256_gqa6_fp8kv",
+            "relative_error": 0.001685723902414878,
+            "maximum_absolute_error": 0.0005285048321373165,
+            "changed_input_graph_relative_error": 0.001698209588144993
+          },
+          {
+            "kv_dtype": "fp8",
+            "q_len": 65,
+            "contexts": [
+              257,
+              193
+            ],
+            "kernel": "attn_prefill_h256_gqa6_fp8kv",
+            "relative_error": 0.0016785676136155203,
+            "maximum_absolute_error": 0.0005345113463821605,
+            "changed_input_graph_relative_error": 0.0016925233075521522
+          },
+          {
+            "kv_dtype": "fp8",
+            "q_len": 129,
+            "contexts": [
+              513,
+              385
+            ],
+            "kernel": "attn_prefill_h256_gqa6_fp8kv",
+            "relative_error": 0.0016834987415071875,
+            "maximum_absolute_error": 0.0005022368212700135,
+            "changed_input_graph_relative_error": 0.0016933914877774144
+          }
+        ]
+      }
+    },
+    "gdn": {
+      "exit_code": 0,
+      "sha256": "3ef97d4af969665686a102fc82d64290fd3ea0d34bd5330981b24b3bc0b5ea90",
+      "report": {
+        "complete": true,
+        "reference": "independent FP64 sequential gated delta recurrence",
+        "r4d_sha256": "2042dd952238361a9d5f321a2e320204a07467f61f3aeda94cf04e1570e15bbf",
+        "elapsed_seconds": 0.8709487129817717,
+        "all_within_one_percent": true,
+        "scan_library_sha256": null,
+        "graph_capture": {
+          "replays": 3,
+          "changed_query_inputs": true,
+          "output_relative_error": 0.0034754448523427023,
+          "state_relative_error": 0.00296086338342713,
+          "within_one_percent": true
+        },
+        "cases": [
+          {
+            "tokens": 65,
+            "heads": 48,
+            "query_heads": 16,
+            "sequence_lengths": [
+              65
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 0.02,
+            "maximum_chunk_decay_span": 1.26,
+            "output_relative_error": 0.0034079626298034954,
+            "state_relative_error": 0.0029254528407373784,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 128,
+            "heads": 48,
+            "query_heads": 16,
+            "sequence_lengths": [
+              128
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 1.0,
+            "maximum_chunk_decay_span": 63.0,
+            "output_relative_error": 0.0029075746514553645,
+            "state_relative_error": 0.001716759370832228,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 128,
+            "heads": 48,
+            "query_heads": 16,
+            "sequence_lengths": [
+              128
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 2.5,
+            "maximum_chunk_decay_span": 157.5,
+            "output_relative_error": 0.0026873411529723668,
+            "state_relative_error": 0.0011306198463164991,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 128,
+            "heads": 48,
+            "query_heads": 16,
+            "sequence_lengths": [
+              128
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 3.2,
+            "maximum_chunk_decay_span": 201.60000000000002,
+            "output_relative_error": 0.002543707433960862,
+            "state_relative_error": 0.0010970839024615655,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 128,
+            "heads": 48,
+            "query_heads": 16,
+            "sequence_lengths": [
+              128
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 8.0,
+            "maximum_chunk_decay_span": 504.0,
+            "output_relative_error": 0.002331754218493603,
+            "state_relative_error": 1.762996994034693e-05,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 257,
+            "heads": 48,
+            "query_heads": 16,
+            "sequence_lengths": [
+              257
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 0.02,
+            "maximum_chunk_decay_span": 1.26,
+            "output_relative_error": 0.003534623931370833,
+            "state_relative_error": 0.0030047577015280143,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 257,
+            "heads": 48,
+            "query_heads": 16,
+            "sequence_lengths": [
+              257
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 3.2,
+            "maximum_chunk_decay_span": 201.60000000000002,
+            "output_relative_error": 0.002529318220994355,
+            "state_relative_error": 0.001021914452635437,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 1024,
+            "heads": 48,
+            "query_heads": 16,
+            "sequence_lengths": [
+              1024
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 0.02,
+            "maximum_chunk_decay_span": 1.26,
+            "output_relative_error": 0.003567971505628182,
+            "state_relative_error": 0.003062395161662438,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 128,
+            "heads": 48,
+            "query_heads": 16,
+            "sequence_lengths": [
+              128
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 32.0,
+            "maximum_chunk_decay_span": 2016.0,
+            "output_relative_error": 0.002323951385019039,
+            "state_relative_error": 2.7934810381597088e-08,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 128,
+            "heads": 48,
+            "query_heads": 16,
+            "sequence_lengths": [
+              128
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 10000,
+            "negative_log_decay_per_token": 2.5,
+            "maximum_chunk_decay_span": 157.5,
+            "output_relative_error": 0.002687993264507333,
+            "state_relative_error": 0.0013717940801645865,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 195,
+            "heads": 48,
+            "query_heads": 16,
+            "sequence_lengths": [
+              65,
+              130
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 0.02,
+            "maximum_chunk_decay_span": 1.26,
+            "output_relative_error": 0.003468610682015717,
+            "state_relative_error": 0.0029639325451990862,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 195,
+            "heads": 48,
+            "query_heads": 16,
+            "sequence_lengths": [
+              65,
+              130
+            ],
+            "mixed_head_decay": true,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 3.2,
+            "maximum_chunk_decay_span": 201.60000000000002,
+            "output_relative_error": 0.0034754414898539154,
+            "state_relative_error": 0.00296086338342713,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          }
+        ]
+      }
+    },
+    "h24": {
+      "exit_code": 0,
+      "sha256": "931de264ad83d819cb2e12203ce18035559a46ba8bb27d205591d86de65f6041",
+      "report": {
+        "complete": true,
+        "reference": "independent FP64 sequential gated delta recurrence",
+        "r4d_sha256": "2042dd952238361a9d5f321a2e320204a07467f61f3aeda94cf04e1570e15bbf",
+        "elapsed_seconds": 0.49178722698707134,
+        "all_within_one_percent": true,
+        "scan_library_sha256": null,
+        "graph_capture": {
+          "replays": 3,
+          "changed_query_inputs": true,
+          "output_relative_error": 0.003474097595697023,
+          "state_relative_error": 0.002953374947046965,
+          "within_one_percent": true
+        },
+        "cases": [
+          {
+            "tokens": 65,
+            "heads": 24,
+            "query_heads": 8,
+            "sequence_lengths": [
+              65
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 0.02,
+            "maximum_chunk_decay_span": 1.26,
+            "output_relative_error": 0.003423193726809616,
+            "state_relative_error": 0.0029213356056859703,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 128,
+            "heads": 24,
+            "query_heads": 8,
+            "sequence_lengths": [
+              128
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 1.0,
+            "maximum_chunk_decay_span": 63.0,
+            "output_relative_error": 0.0029033883236970572,
+            "state_relative_error": 0.0017671045940610545,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 128,
+            "heads": 24,
+            "query_heads": 8,
+            "sequence_lengths": [
+              128
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 2.5,
+            "maximum_chunk_decay_span": 157.5,
+            "output_relative_error": 0.00263421895745892,
+            "state_relative_error": 0.0012407904535058957,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 128,
+            "heads": 24,
+            "query_heads": 8,
+            "sequence_lengths": [
+              128
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 3.2,
+            "maximum_chunk_decay_span": 201.60000000000002,
+            "output_relative_error": 0.002575408232120314,
+            "state_relative_error": 0.0010866465291722589,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 128,
+            "heads": 24,
+            "query_heads": 8,
+            "sequence_lengths": [
+              128
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 8.0,
+            "maximum_chunk_decay_span": 504.0,
+            "output_relative_error": 0.0023276643887560544,
+            "state_relative_error": 1.3492834934115446e-05,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 257,
+            "heads": 24,
+            "query_heads": 8,
+            "sequence_lengths": [
+              257
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 0.02,
+            "maximum_chunk_decay_span": 1.26,
+            "output_relative_error": 0.003542379239607681,
+            "state_relative_error": 0.0030092559844534187,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 257,
+            "heads": 24,
+            "query_heads": 8,
+            "sequence_lengths": [
+              257
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 3.2,
+            "maximum_chunk_decay_span": 201.60000000000002,
+            "output_relative_error": 0.0025823644344533554,
+            "state_relative_error": 0.0009555779109527414,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 1024,
+            "heads": 24,
+            "query_heads": 8,
+            "sequence_lengths": [
+              1024
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 0.02,
+            "maximum_chunk_decay_span": 1.26,
+            "output_relative_error": 0.0035707963394073926,
+            "state_relative_error": 0.0030543959291488665,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 128,
+            "heads": 24,
+            "query_heads": 8,
+            "sequence_lengths": [
+              128
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 32.0,
+            "maximum_chunk_decay_span": 2016.0,
+            "output_relative_error": 0.002357160078723146,
+            "state_relative_error": 2.7717189510752248e-08,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 128,
+            "heads": 24,
+            "query_heads": 8,
+            "sequence_lengths": [
+              128
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 10000,
+            "negative_log_decay_per_token": 2.5,
+            "maximum_chunk_decay_span": 157.5,
+            "output_relative_error": 0.002697016588409795,
+            "state_relative_error": 0.0012706268224903577,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 195,
+            "heads": 24,
+            "query_heads": 8,
+            "sequence_lengths": [
+              65,
+              130
+            ],
+            "mixed_head_decay": false,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 0.02,
+            "maximum_chunk_decay_span": 1.26,
+            "output_relative_error": 0.0034817612382730275,
+            "state_relative_error": 0.002966687239413296,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          },
+          {
+            "tokens": 195,
+            "heads": 24,
+            "query_heads": 8,
+            "sequence_lengths": [
+              65,
+              130
+            ],
+            "mixed_head_decay": true,
+            "value_amplitude": 1,
+            "negative_log_decay_per_token": 3.2,
+            "maximum_chunk_decay_span": 201.60000000000002,
+            "output_relative_error": 0.00347409754141986,
+            "state_relative_error": 0.002953374947046965,
+            "finite": true,
+            "guards_intact": true,
+            "within_one_percent": true
+          }
+        ]
+      }
+    }
+  },
+  "restore_exit": 0,
+  "stream_sha256": "94d66eed3c1d4d09be97f1f092f71e8db4df263f77526b277d4e322f2e69a2d2",
+  "scope": "Separate legacy package only for libr4d. R72 and R87 original failures on R61 retained in review-gates.json."
+}

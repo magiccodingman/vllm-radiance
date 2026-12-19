@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R125
+## Current decision at R126
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -18,6 +18,7 @@ R81 captured all 20 application tasks in both modes. R113 grades the saved pairs
 R82 confirmed two unfinished thinking blocks in the DFlash2 replay.
 R85 retained high reasoning for coding after off scored 14/22 versus 19/22.
 R87 confirmed three scheduled resumes and corrected two legacy image gate failures in the ledger.
+R126 passed the legacy checks on the legacy package and the native registry checks on R61. See the package boundary below.
 R101 reproduced 128.74 and 78.02 output TPS on identical application outputs. Startup variability remains open.
 
 ### R113 · Owner quality decision
@@ -4072,3 +4073,28 @@ done
 The history command checks all three pinned digests before grading.
 It never chooses a reference by score. qwen4-history-cpu exercises
 the selection matrix, corrupt cross-reference and incomplete candidate.
+
+### R126 · Legacy compatibility by installed package
+
+[Per-image commands, script hashes and hardware results](../../benchmarks/results/20261218-ie027/draw/compatibility-r126.json).
+Run the two Python scripts in the CPU section from benchmarks/bin inside
+each pinned image, offline, with the listed arguments. The two legacy
+images passed original open-object normalization and all 12 Chat/Responses
+compiler combinations each. R61 passed the native registry variant of
+both checks. Equal PASS text does not imply identical internal assertions.
+See R122 for where the native implementation enforces integer limits.
+
+On ai-deploy, expose only PCI 0000:03:00.0 to the pinned d7a0a698dac8
+legacy image under the experimental lease. Run the registered commands
+for gdn-extreme-decay-native, gdn-extreme-decay-h24-native and
+r4d-attention-native in order. Each passed all 12 cases on the installed
+libr4d extension. Both GDN geometries met the independent FP64 criterion.
+The previous experimental endpoint passed restoration smoke, HTTP 200
+and streaming DONE. The lease was independently reacquired and released.
+
+This preserves the legacy package as a separate tested path. The R72
+and R87 failures remain in review-gates.json. Neither installing libr4d
+in R61 nor redirecting the legacy imports to unrelated Qwen4 operators
+would test the active implementation. See R86 for the active GPU checks.
+No generic release pass, TP2 result from the one-card probes, or change
+to the original mandatory history comparisons is implied.
