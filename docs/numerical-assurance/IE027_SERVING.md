@@ -2077,3 +2077,26 @@ Case 204 retained the R45 untraced late hashes twice and differed from
 solo twice. Case 156 again matched neither untraced length. No evidence
 to change these convolutions. This cannot rule out divergent inputs,
 other sites or later operations. No timing claim from a synchronizing tap.
+
+### R49 — first measured change across layer 3 QSA
+
+[Probe, client and comparison](../../benchmarks/results/20261218-ie027/draw/admission/landmarks/)
+from ie027-landmarks-BtrkSXiF. R44 direct profile on unchanged
+scheduling. Adapted early_peer boundaries with persistent-address
+non-checkpoint buffers for graph replay. Extract installed
+vllm/models/qwen4_exp/amd/model.py as model.orig and
+vllm/v1/worker/gpu/model_runner.py as original.py. Run prepare.py,
+mount both generated files read-only over their originals and mount
+private trace/ at /ie027-trace. Run the supplied R45 client variant
+then analyze.py with the R45 session directory. The off cases disable
+readback only. Independent R45 untraced channel controls are mandatory.
+
+All eight case 204 records matched historical controls, including both
+287-token late replies and the 390-token solo. At position 118 both
+ranks and both repeats matched solo at all 32 sampled boundaries.
+At 119 with query offsets [0,1,56], layers 0–2 still matched at all
+four boundaries. Layer 3 attention input matched and output changed
+on both ranks in both repeats. Position stamps passed. Installed
+dispatch identified layer 3 as QWEN4_EXP_QSA_TRITON with FP8 KV.
+This locates a boundary, not a specific kernel or cache cause. Compare
+projection and attention-core outputs there before changing dispatch.
