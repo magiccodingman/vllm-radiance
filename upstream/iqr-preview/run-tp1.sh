@@ -32,6 +32,7 @@ case "${1:-}" in
         if [[ $1 == recheck ]]; then mode+=(-e IQR_RECHECK=1); fi
         ;;
     shared-check) mode=(); script=check_shared.py ;;
+    tier-check) mode=(); script=check_tier.py; IQR_TRANSPORT=lane4 ;;
     gather) mode=(); script=check_gather.py ;;
     transport) mode=(); script=check_transport.py ;;
     scan-control) mode=(); script=check_scan.py ;;
@@ -62,7 +63,7 @@ case "${1:-}" in
     shared) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1) ;;
     agents) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_AGENTS=1) ;;
     long) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1) ;;
-    *) echo 'usage: run-tp1.sh {global|global-control|recheck|short-ceiling|long-ceiling|early-ceiling|trace-ceiling|bracket-ceiling|slots-ceiling|reader8-ceiling|reader16-ceiling|causal-ceiling|sync-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling|prefill|panel|causal-check|balanced-http|lane4-http|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|shared-check|gather|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
+    *) echo 'usage: run-tp1.sh {global|global-control|recheck|short-ceiling|long-ceiling|early-ceiling|trace-ceiling|bracket-ceiling|slots-ceiling|reader8-ceiling|reader16-ceiling|causal-ceiling|sync-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling|prefill|panel|causal-check|balanced-http|lane4-http|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|shared-check|tier-check|gather|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
 esac
 width=${2:-3}
 batch=${3:-2048}

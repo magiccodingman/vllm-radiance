@@ -1,4 +1,5 @@
 """Offline TP1 routing observability. Only synthetic workloads are traced."""
+
 import json
 import os
 
@@ -20,10 +21,12 @@ class Trace:
     def record(self, ids):
         flat = ids.flatten()
         if flat.numel() > 256:
-            self.prefill.scatter_add_(0, flat.long(), torch.ones_like(flat, dtype=torch.int32))
+            self.prefill.scatter_add_(
+                0, flat.long(), torch.ones_like(flat, dtype=torch.int32)
+            )
         else:
             idx = self.step % 512
-            self.ids[:, :flat.numel()].index_copy_(0, idx, flat.byte().view(1, -1))
+            self.ids[:, : flat.numel()].index_copy_(0, idx, flat.byte().view(1, -1))
             self.width.index_fill_(0, idx, flat.numel())
             self.step.add_(1)
 
@@ -47,13 +50,47 @@ def dump(name):
     widths = torch.stack([t.width[:n] for t in traces]).cpu().numpy()
     assert (widths == widths[0]).all() and (widths > 0).all()
     dest = "/tier/" + name + ".npz"
-    np.savez_compressed(dest, widths=widths[0],
-                        ids=torch.stack([t.ids[:n] for t in traces]).cpu().numpy(),
-                        prefill=torch.stack([t.prefill for t in traces]).cpu().numpy())
+    np.savez_compressed(
+        dest,
+        widths=widths[0],
+        ids=torch.stack([t.ids[:n] for t in traces]).cpu().numpy(),
+        prefill=torch.stack([t.prefill for t in traces]).cpu().numpy(),
+    )
     print("IQTRACE", name, n, os.stat(dest).st_size, flush=True)
 
 
 def ledger(layer, tensors, protected):
     if not layer:
-        print("IQBANK", json.dumps({k: t[1].numel() for k, t in tensors[0].items()}), flush=True)
+        print(
+            "IQBANK",
+            json.dumps({k: t[1].numel() for k, t in tensors[0].items()}),
+            flush=True,
+        )
     print("IQKEEP", layer, sorted(protected), flush=True)
+
+
+def split_bank(rows, cold, keep, device, storage):
+    """Preserve the kernel's original ID mapping including odd/even parity."""
+    from vllm.utils.torch_utils import get_accelerator_view_from_cpu_tensor
+
+    if not cold or cold & keep or not cold < set(range(len(rows))):
+        raise ValueError("invalid cold set")
+    hot = sorted(set(range(len(rows))) - cold - keep)
+    if not hot:
+        raise ValueError("at least one packed resident expert required")
+    cold = sorted(cold)
+    gpu = torch.stack([rows[i] for i in hot]).to(device)
+    host = torch.empty(
+        (len(cold), *rows[0].shape), dtype=rows[0].dtype, device="cpu", pin_memory=True
+    )
+    torch.stack([rows[i] for i in cold], out=host)
+    mapped = get_accelerator_view_from_cpu_tensor(host)
+    if not host.is_pinned() or mapped.device != device or mapped.shape != host.shape:
+        raise RuntimeError("expected mapped pinned storage")
+    storage.extend([gpu, host, mapped])
+    # Protected experts replace their dummy result after the grouped kernel.
+    pointers = [gpu.data_ptr()] * len(rows)
+    for group, bank in [(hot, gpu), (cold, mapped)]:
+        for i, row in zip(group, bank, strict=True):
+            pointers[i] = row.data_ptr()
+    return pointers

@@ -11,7 +11,9 @@ from protected import replace
 
 
 class Routed:
-    def __init__(self, plugin, adapter, host, f, weights, layer, ids, workers=1):
+    def __init__(
+        self, plugin, adapter, host, f, weights, layer, ids, workers=1, cold=None
+    ):
         self.plugin = ct.CDLL(plugin)
         self.lib = ct.CDLL(adapter)
         self.fn = self.lib.routed
@@ -36,6 +38,7 @@ class Routed:
         self.trace = None
         if os.getenv("IQR_CEILING") == "trace-ceiling":
             from tier import Trace
+
             self.trace = Trace(layer, self.device)
         self.storage = []
         self.protected = {}
@@ -57,6 +60,7 @@ class Routed:
                 tensors[i] = dummy
             if self.trace:
                 from tier import ledger
+
                 ledger(layer, tensors, protected)
             types = []
             banks = []
@@ -68,7 +72,15 @@ class Routed:
                 ):
                     raise ValueError("incompatible packed layouts")
                 types.append(dtype)
-                bank = torch.stack([t[name][1] for t in tensors]).to(self.device)
+                rows = [t[name][1] for t in tensors]
+                if cold and name == "weight":
+                    from tier import split_bank
+
+                    banks.append(
+                        split_bank(rows, cold, protected, self.device, self.storage)
+                    )
+                    continue
+                bank = torch.stack(rows).to(self.device)
                 self.storage.append(bank)
                 banks.append([row.data_ptr() for row in bank])
             tables = [

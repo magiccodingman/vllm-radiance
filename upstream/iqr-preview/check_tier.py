@@ -1,0 +1,76 @@
+"""Compare checkpoint-backed resident and host-mapped IQ5R with graph reuse."""
+
+import ctypes
+import glob
+import json
+
+import torch
+import vllm._custom_ops  # noqa: F401
+
+from radiance_iqr import index
+from routed import Routed
+
+
+def main():
+    assert torch.cuda.device_count() == 1
+    assert torch.cuda.get_device_properties(0).gcnArchName.startswith("gfx1201")
+    torch.manual_seed(913)
+    torch.set_num_threads(1)
+    with open(glob.glob("/models/*.rad")[0], "rb") as f:
+        args = (
+            "/build/radiance_home/kernels/libr4d.so",
+            "/routed.so",
+            ctypes.CDLL("/oracle.so"),
+            f,
+            index(f),
+            22,
+            list(range(256)),
+        )
+        resident = Routed(*args, workers=6)
+        cold = set(range(64))
+        mapped = Routed(*args, workers=6, cold=cold)
+    print("IQHOST", sum(t.nbytes for t in mapped.storage if t.is_cpu), flush=True)
+    for m in (4, 32, 256):
+        x = torch.randn(m, 2048, device="cuda", dtype=torch.bfloat16)
+        routes = torch.arange(8, device="cuda").repeat(m, 1)
+        probs = torch.rand(m, 8, device="cuda").softmax(-1)
+        pair = []
+        for op in (resident, mapped):
+            op(x, routes, probs)
+            g = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(g, stream=torch.cuda.current_stream()):
+                y = op(x, routes, probs)
+            pair.append((g, y))
+        for name, ids in [
+            ("hot", routes + 64),
+            ("mixed", torch.rand(m, 256, device="cuda").argsort()[:, :8]),
+            (
+                "protected",
+                routes.new_tensor([91, 107, 140, 183, 0, 1, 64, 65]).expand(m, -1),
+            ),
+            ("cold", routes.clone()),
+            ("restore", routes + 64),
+        ]:
+            routes.copy_(ids)
+            times = []
+            for graph, _ in pair:
+                graph.replay()
+                a, b = [torch.cuda.Event(enable_timing=True) for _ in range(2)]
+                a.record()
+                for _ in range(8):
+                    graph.replay()
+                b.record()
+                b.synchronize()
+                times.append(a.elapsed_time(b) / 8)
+            diff = int((pair[0][1] != pair[1][1]).sum())
+            print(
+                "IQPAIR",
+                json.dumps({"m": m, "name": name, "diffs": diff, "ms": times}),
+                flush=True,
+            )
+            if diff:
+                raise RuntimeError("host tier changed expert output")
+
+
+with torch.cuda.stream(torch.cuda.Stream()):
+    main()
