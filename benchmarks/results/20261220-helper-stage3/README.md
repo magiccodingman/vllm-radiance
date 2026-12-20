@@ -242,3 +242,38 @@ Solo chat matched with either placement but differed with HC, and
 concurrent chat varied across sessions. The HC trial's first C16
 wave also had 4.33 s p95 to first content. No HC promotion.
 Keep the resident control until a workload actually needs extra cache.
+
+[Reinvesting memory](ram-kv.json) raised KV to 12032 MiB on each GPU
+with migration. At 24 × 8K wall throughput was 241 TPS and sampled KV
+fell from 66% resident to 56%. At 16 × 32K wall throughput was 61.8,
+peak KV 57%, with 16 active. [Whole-device peak](ram-kv-resources.json)
+over both waves was 30.02 GiB. The 24-job chat repeats were 668/678.
+The extra room is measurable. A higher maximum active count with
+offload has not been established by these two waves.
+
+## Draft and GDN screen
+
+Use the named variants at 2cca3f45. Keep 24 slots, 10 GiB KV and
+6,144 prefill. Use 2112 blocks without a draft, 2304 at width seven,
+2176 at width three. Adjust the GDN histogram threshold to twice the
+block minus one. Each arm passed the functional and device resume
+gates. Compare the same 7,680 input IDs and 512 generated per request.
+Acceptance is total accepted divided by proposed on this synthetic
+capacity wave. These high ratios are not estimates for agentic chat.
+
+| Arm | Solo chat | C24 chat waves | 24 × 8K TPS | Active | KV | Accepted / proposed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Target only](no-draft.json) | 30.7 | 388 / 495 | 178.2 | 24 | 25% | — |
+| [BF16 w3](control.json) | 87.4 | 658 / 698 | 249.6 | 24 | 66% | 9023 / 9807 |
+| [FP8 w3](draft-fp8.json) | 93.0 | 668 / 697 | 248.4 | 24 | 66% | 8983 / 9918 |
+| [BF16 w7](draft7.json) | 94.8 | 344 / 535 | 213.7 | 20 | 99% | 10319 / 14049 |
+| [BF16 w3 GDN variant](gdn.json) | 88.8 | 720 / 735 | 249.2 | 24 | 67% | 9026 / 9840 |
+
+The FP8 draft reported ROCmFP8ScaledMMLinearKernel on 31 linears
+and 13.22 GiB model load per rank versus 13.36 GiB. Width seven
+uses more graph rows and a different block. Queueing and new-shape
+warmup contribute to lower burst rates. Keep BF16 width three as
+the single experimental default. Test the GDN flags as a pair,
+VLLM_GDN_DECODE_KERNEL=cuda and VLLM_ENABLE_FLA_PACKED_RECURRENT_DECODE=1.
+The decode symbol was not captured, and changing flags alone does not
+establish dispatch or parity. The capacity result was neutral.

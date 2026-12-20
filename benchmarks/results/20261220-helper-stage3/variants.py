@@ -76,3 +76,41 @@ def experiment(service, scratch, variant):
         raise ValueError(f"missing controls: {list(updates)}")
     service["command"] = output
     return block, waves
+
+
+def independent_pair(service):
+    """Split admission across two workers. Keep one global host cap and lock."""
+    entry = Path(__file__).resolve().with_name("pair_launch.py")
+    service["volumes"].append(dict(type="bind", source=str(entry), target="/pair_launch.py",
+                                   read_only=True))
+    service["entrypoint"] = ["python", "-S", "/pair_launch.py"]
+    first, = service["ports"]
+    if first["host_ip"] != "127.0.0.1" or first["published"] != "18746":
+        raise ValueError("unexpected loopback port")
+    service["ports"].append(dict(first, target=8001, published="18747"))
+    env = service["environment"]
+    if env["ROCR_VISIBLE_DEVICES"] != "0,1":
+        raise ValueError("unexpected GPU assignment")
+    env["RADIANCE_USE_R4D_AR"] = "0"
+    env.pop("IQR_TP2_PACK_CACHE")
+    args = service["command"]
+    for i, arg in enumerate(args):
+        key, _, value = arg.partition("=")
+        if key == "--speculative-config":
+            spec = json.loads(value)
+            spec["draft_tensor_parallel_size"] = 1
+            args[i] = key + "=" + json.dumps(spec)
+        elif key == "--compilation-config":
+            cfg = json.loads(value)
+            cfg["cudagraph_capture_sizes"] = [4, 8, 16, 32]
+            args[i] = key + "=" + json.dumps(cfg)
+        elif key == "--custom-histogram-buckets":
+            args[i] = key + '={"iteration_tokens":[4351,4608]}'
+        else:
+            args[i] = {
+                "--tensor-parallel-size=2": "--tensor-parallel-size=1",
+                "--max-num-batched-tokens=6144": "--max-num-batched-tokens=4608",
+                "--kv-cache-memory-bytes=10737418240": "--kv-cache-memory-bytes=3221225472",
+                "--max-num-seqs=24": "--max-num-seqs=8",
+                "--max-model-len=262144": "--max-model-len=131072",
+            }.get(arg, arg)
