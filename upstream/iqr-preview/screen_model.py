@@ -36,8 +36,9 @@ if long_run:
 kv_mib = 4608 if more_kv else 4096 if capacity else 3072 if prefill else 2560
 sizes = (1, 2, 4, 8) if capacity else (1, 2, 4)
 global_trial = os.getenv("IQR_GLOBAL") == "1"
+ceiling = os.getenv("IQR_CEILING")
 if global_trial:
-    context = 262144
+    context = 16384 if ceiling == "short-ceiling" else 262144
 elif os.getenv("IQR_DENSITY") == "1":
     # One fixed scheduler for short bursts and long-context headroom.
     context = 262144
@@ -292,6 +293,8 @@ if global_trial:
 
     assert llm.llm_engine.vllm_config.cache_config.block_size == 2176
     workload_panel(llm, metrics, delta, reads)
+    if ceiling:
+        raise SystemExit(0)
     if os.getenv("IQR_RECHECK") == "1":
         run(32768, 1, 391000, 128, "between")
         workload_panel(llm, metrics, delta, reads)

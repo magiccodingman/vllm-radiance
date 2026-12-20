@@ -663,3 +663,13 @@ and preemptions in the receipts. Compare two independent TP1 engines
 only after TP2 is stable. Coordinate changes with AI Deploy Builder
 before reconciling branches. Leave alternate bit bands, Next Flash
 offload, and other model experiments in their existing later stages.
+
+### Stage 2D · GPU 1 performance recovery
+
+On the same draft MR, compare short-ceiling and long-ceiling with
+the Stage 2C global settings. Time the target and BF16 DFlash2
+separately, using a separate profiled replay after uninstrumented
+measurements. Investigate context, memory, graph dispatch and experts
+according to measured cost. Use matched prefill and streaming controls
+for promising changes. Retain one experimental default and the 256K
+path. No other hardware or changes to production defaults.

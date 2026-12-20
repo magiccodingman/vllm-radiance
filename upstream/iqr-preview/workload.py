@@ -260,6 +260,13 @@ def panel(llm, metrics, delta, reads):
         wave("review", [review], 512)
         wave("coding", [coding], 768)
         if candidate:
+            if os.getenv("IQR_CEILING"):
+                from verification import capture_target
+
+                wave("timed-coding", [coding], 768, timed=True)
+                core = llm.llm_engine.engine_core.engine_core
+                with capture_target(core.model_executor.driver_worker.worker.model_runner):
+                    wave("profile-coding", [coding], 96)
             return
         wave("timed-coding", [coding], 768, timed=True)
         if density:
