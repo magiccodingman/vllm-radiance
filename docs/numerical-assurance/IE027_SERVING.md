@@ -5055,3 +5055,29 @@ In both modes only 40/96 concurrency requests had visible content,
 Sessions ie027-tiestandard-pRM2SuA8 and ie027-tietarget-6UiE4Wo6
 both restored d08e2271326f with smoke, streaming, HTTP health and free
 lease. Release review remains open.
+
+### R172–173 owner quality comparison on the packaged candidate
+
+[Paired report](../../benchmarks/results/20261218-ie027/draw/owner-r173.json).
+Repeat R153 and R154 with R169 ties and R163 queue flags, the R170
+image and qwen4-dev served name. R172 ie027-tieowner-pzPt4lPy direct
+and R173 ie027-tieowner-TP3RH3pS draft. From draw use the R164
+private procedure separately for changed application outputs on both
+arms. Run compare_owner_replay.py with the absolute Experiments prefix
+ie027-r172-FUA2j7rT for both arguments followed by changed-r173.json
+then changed-r172.json. Each grade receipt is bound to its own raw file.
+This paired report preserves changed EF text when the fresh EF relay
+grade is available and still requires its historical pass/fail result.
+Historical match and fresh paired match are separate fields.
+Swapping grade receipts is rejected. R154 and R164 still reproduce
+their original report bytes.
+
+Both modes scored 37/42 with identical failing indices, responses
+and finishes across modes. Against R113 each matched 39/42.
+EF index 1 and application 3 and 14 changed. All three again hit
+8192 and failed fresh grading. No changed response inherited its
+previous grade. Each arm generated 50704 tokens. Total request time
+668.53 s direct versus 422.71 s DFlash2 (1.582×). This excludes
+grading, server startup and restoration. DFlash2 accepted 29773/63402
+proposals including smoke. Neither arm preempted. Both restored
+d08e2271326f with smoke, HTTP 200, stream DONE and free lease.

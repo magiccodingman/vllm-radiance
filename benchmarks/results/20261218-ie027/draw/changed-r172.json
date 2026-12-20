@@ -1,0 +1,36 @@
+{
+  "records_sha256": "78f384c4b19e294b2839c4c66639c1156f79fd71584a6d1867807386e9f5496b",
+  "image": "mcr.microsoft.com/dotnet/sdk@sha256:548d93f8a18a1acbe6cc127bc4f47281430d34a9e35c18afa80a8d6741c2adc3",
+  "changes": [
+    {
+      "index": 3,
+      "contract_sha256": "ae48386adea7589971a42aca5235cfc2c0e011f76050b494b9e86d384aa37c7f",
+      "finish": "length",
+      "response_sha256": "556d1eec0af159aa0a636c36841365603039c66012964e0f030401b065144970",
+      "source_sha256": "6d62f318b822d9883657ef1452fff4d7525b69189f57f06cd65db0ef4701b5ba",
+      "original_source_sha256": "4b2b0255fd3a80b60b2e64e09d79c0de306b576be861160571dde25e30d99ad4",
+      "grade": {
+        "passed": false,
+        "status": "failed",
+        "failureKind": "dotnet-command-failed",
+        "exitCode": 1,
+        "durationMilliseconds": 1768
+      }
+    },
+    {
+      "index": 14,
+      "contract_sha256": "b0cbc5410727ffd58a2aedb5094be5f17b16870a314c65f7c6e1db0002b6f1de",
+      "finish": "length",
+      "response_sha256": "cc2b86624916ad77c6d9077f6ab3987e7e0e920d041f24372e450fb6c6cc6841",
+      "source_sha256": "d5c52b31d88391485bc7e09a8e905477a2d093e8a88e927b481315bfce4a3244",
+      "original_source_sha256": "e4ae1a6eaae6c15a3d9d0cc66f95fc46352dfb1884084c6dfd2e3ec6122492d9",
+      "grade": {
+        "passed": false,
+        "status": "failed",
+        "failureKind": "dotnet-command-failed",
+        "exitCode": 1,
+        "durationMilliseconds": 1575
+      }
+    }
+  ]
+}
