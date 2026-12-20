@@ -1,0 +1,170 @@
+{
+  "run": "ie026-a12-independent-stock-prefill-census.kn0kFzLI",
+  "independent_focal_prompt": true,
+  "observer_preserved_wire": true,
+  "original_physical_geometry_preserved": true,
+  "ranks": {
+    "0": {
+      "layouts": [
+        {
+          "step": 3,
+          "slot": 0,
+          "query_starts": [
+            0,
+            32
+          ]
+        },
+        {
+          "step": 6,
+          "slot": 1,
+          "query_starts": [
+            0,
+            31,
+            63
+          ]
+        },
+        {
+          "step": 12,
+          "slot": 1,
+          "query_starts": [
+            0,
+            31,
+            63
+          ]
+        },
+        {
+          "step": 21,
+          "slot": 0,
+          "query_starts": [
+            0,
+            32
+          ]
+        }
+      ],
+      "first_unequal_block": {
+        "3": null,
+        "6": 0,
+        "12": 0,
+        "21": null
+      },
+      "score_changes": {
+        "3": {
+          "hidden": 0,
+          "logits": 0,
+          "argmax_agrees": true
+        },
+        "6": {
+          "hidden": 2030,
+          "logits": 246020,
+          "argmax_agrees": true
+        },
+        "12": {
+          "hidden": 2030,
+          "logits": 246020,
+          "argmax_agrees": true
+        },
+        "21": {
+          "hidden": 0,
+          "logits": 0,
+          "argmax_agrees": true
+        }
+      }
+    },
+    "1": {
+      "layouts": [
+        {
+          "step": 3,
+          "slot": 0,
+          "query_starts": [
+            0,
+            32
+          ]
+        },
+        {
+          "step": 6,
+          "slot": 1,
+          "query_starts": [
+            0,
+            31,
+            63
+          ]
+        },
+        {
+          "step": 12,
+          "slot": 1,
+          "query_starts": [
+            0,
+            31,
+            63
+          ]
+        },
+        {
+          "step": 21,
+          "slot": 0,
+          "query_starts": [
+            0,
+            32
+          ]
+        }
+      ],
+      "first_unequal_block": {
+        "3": null,
+        "6": 0,
+        "12": 0,
+        "21": null
+      },
+      "score_changes": {
+        "3": {
+          "hidden": 0,
+          "logits": 0,
+          "argmax_agrees": true
+        },
+        "6": {
+          "hidden": 2030,
+          "logits": 246020,
+          "argmax_agrees": true
+        },
+        "12": {
+          "hidden": 2030,
+          "logits": 246020,
+          "argmax_agrees": true
+        },
+        "21": {
+          "hidden": 0,
+          "logits": 0,
+          "argmax_agrees": true
+        }
+      }
+    }
+  },
+  "wire_comparisons": {
+    "paired_first": {
+      "csharp-checked": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      },
+      "python-arithmetic": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": false
+      }
+    },
+    "paired_reversed": {
+      "python-arithmetic": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": false
+      },
+      "csharp-checked": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      }
+    }
+  }
+}

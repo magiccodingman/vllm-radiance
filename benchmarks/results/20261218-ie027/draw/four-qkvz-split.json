@@ -1,0 +1,185 @@
+{
+  "session": "ie027-qkvzsplit-Awmji1Px",
+  "image": "sha256:5f00c2afaadcc445990fa47dc6e6452c9f40029b0c060adb5425eec14b4498ec",
+  "inv0": {
+    "archive": {
+      "compared": 12,
+      "matched": 6,
+      "differences": [
+        {
+          "case": "short_csharp",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text",
+            "finish_reason"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text",
+            "finish_reason"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text",
+            "finish_reason"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        }
+      ]
+    },
+    "tools": {
+      "run_id": "20261219T120843Z_tool-schema-gate",
+      "completed_utc": "2026-12-19T12:09:40Z",
+      "attempts": 30,
+      "passes": 29,
+      "failures": 1,
+      "pass": false
+    },
+    "failed": [
+      {
+        "attempt": 8,
+        "pass": false,
+        "name": "click"
+      }
+    ],
+    "sha256": {
+      "inputs.sha256": "b6ee43bda09843d5986fe68f0eb691d0aa9ef22d38b76ae7bb089a703e45561c",
+      "model.py": "e690cd4879fe109dc9d1fbb9f2eff1019d2c9351d2cbd3b7084cf17e731fd372",
+      "witness.jsonl": "e594ddde7d0677ba397a1df4c4b9848dfa7ddabf8ec45a2ae9dde9db40e251cb",
+      "tool/results.jsonl": "d6535a1d08849d6cadef718b763ef285f2cb4b8f00eed91252b7cec6211da1c6"
+    }
+  },
+  "inv1": {
+    "archive": {
+      "compared": 12,
+      "matched": 3,
+      "differences": [
+        {
+          "case": "original_csharp",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "original_csharp",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "original_csharp",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        }
+      ]
+    },
+    "tools": {
+      "run_id": "20261219T121223Z_tool-schema-gate",
+      "completed_utc": "2026-12-19T12:13:20Z",
+      "attempts": 30,
+      "passes": 29,
+      "failures": 1,
+      "pass": false
+    },
+    "failed": [
+      {
+        "attempt": 6,
+        "pass": false,
+        "name": "keypress"
+      }
+    ],
+    "sha256": {
+      "inputs.sha256": "2fecb5f69d6d2a6559c5e7babf431218ff01b99c71408f7d06d605b6ab31b2e5",
+      "model.py": "cb5570ce1ee2599811d6b71a38aa0b164aa1fa8bc1ec5fd13f66cea14777c6eb",
+      "witness.jsonl": "003205d49937debb5bf978b8ad225369e452d0e61caf62fd74dd849c07450e55",
+      "tool/results.jsonl": "04ad0e486d5cbf0519130855bec4dacf648d3325c507672cdaa27d8b2645ff5c"
+    }
+  }
+}

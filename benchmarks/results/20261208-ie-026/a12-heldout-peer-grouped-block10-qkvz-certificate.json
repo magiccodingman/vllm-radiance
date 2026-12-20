@@ -1,0 +1,67 @@
+{
+  "run": "ie026-a12-head-peer-block10.5lV0BEfo",
+  "position": 49,
+  "frozen_stock_exact": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": {
+    "0": {
+      "weight_sha256": "2bb856ffe109c14f801dc3ea25bae4732ec360fd970a938ff6f6a32ede531278",
+      "input_sha256": "f90cf5099ebe1daa654dc95d4288e8a65f47febd9cce454e66bdc9bfa17cc98a",
+      "reference_sha256": "9591ef3659dc2542a49134991ac614a54960b27bf7ba49f03af445e2b5181362",
+      "certified_words": 6144,
+      "stock_sha256": {
+        "solo": "fd37edaaf6b91c9d701d7b1b1b59a4e7a07091659f701cd2c0c2625f9508cb87",
+        "grouped": "ee5a5f301d41153571571b4f3d0fbe9544589e5c8ce13a200a03a00c0c980e4f"
+      },
+      "stock_to_reference": {
+        "solo": 1,
+        "grouped": 1
+      },
+      "stock_solo_to_grouped": 2,
+      "stock_changes_by_section": {
+        "q": 1,
+        "k": 0,
+        "v": 1,
+        "z": 0
+      },
+      "reference_changed_indices": {
+        "solo": [
+          196
+        ],
+        "grouped": [
+          2126
+        ]
+      }
+    },
+    "1": {
+      "weight_sha256": "e82f744f0255e5725921af7c9f733ea631151ae4b8192bd89cc3d3dbfb150ba7",
+      "input_sha256": "f90cf5099ebe1daa654dc95d4288e8a65f47febd9cce454e66bdc9bfa17cc98a",
+      "reference_sha256": "e222fdef8da5dc84731d5de202794b73b4cd1a9b22a2e3b5de366878c69ab66f",
+      "certified_words": 6144,
+      "stock_sha256": {
+        "solo": "e222fdef8da5dc84731d5de202794b73b4cd1a9b22a2e3b5de366878c69ab66f",
+        "grouped": "e222fdef8da5dc84731d5de202794b73b4cd1a9b22a2e3b5de366878c69ab66f"
+      },
+      "stock_to_reference": {
+        "solo": 0,
+        "grouped": 0
+      },
+      "stock_solo_to_grouped": 0,
+      "stock_changes_by_section": {
+        "q": 0,
+        "k": 0,
+        "v": 0,
+        "z": 0
+      },
+      "reference_changed_indices": {
+        "solo": [],
+        "grouped": []
+      }
+    }
+  }
+}

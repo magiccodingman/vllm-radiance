@@ -1,0 +1,248 @@
+{
+  "capture": "private",
+  "layer": 12,
+  "ranks": [
+    {
+      "rank": 0,
+      "native_grouped_exact": true,
+      "first_grouped_row_isolation_exact": true,
+      "effective_entry_exact": true,
+      "grouped_with_serial_entry": {
+        "output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "next_state": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "serial_and_r4d": {
+        "unrounded_packed_candidate": false,
+        "fp64": {
+          "rounded_beta": {
+            "serial_output": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "serial_state": {
+              "exact": false,
+              "max_abs": 2.9802322387695312E-8,
+              "relative_l2": 5.125670814752436E-8
+            },
+            "r4d_output": {
+              "exact": false,
+              "max_abs": 0.000003814697265625,
+              "relative_l2": 0.00047701737426474646
+            },
+            "r4d_state": {
+              "exact": false,
+              "max_abs": 0.00011932849884033203,
+              "relative_l2": 0.00030973332378009385
+            }
+          },
+          "unrounded_beta": {
+            "serial_output": {
+              "exact": false,
+              "max_abs": 0.000003814697265625,
+              "relative_l2": 0.00047698940023239566
+            },
+            "serial_state": {
+              "exact": false,
+              "max_abs": 0.00011935830116271973,
+              "relative_l2": 0.00030971945036263696
+            },
+            "r4d_output": {
+              "exact": false,
+              "max_abs": 1.1920928955078125E-7,
+              "relative_l2": 0.000004236159109549098
+            },
+            "r4d_state": {
+              "exact": false,
+              "max_abs": 2.9802322387695312E-8,
+              "relative_l2": 4.7970776149131865E-8
+            }
+          }
+        },
+        "serial_replay": {
+          "output": {
+            "exact": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "state": {
+            "exact": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          }
+        },
+        "r4d": {
+          "1": {
+            "verifier_output_exact": true,
+            "output_vs_native": {
+              "exact": false,
+              "max_abs": 0.000003814697265625,
+              "relative_l2": 0.00047701737426474646
+            },
+            "state_vs_native": {
+              "exact": false,
+              "max_abs": 0.00011935830116271973,
+              "relative_l2": 0.0003097422765483195
+            }
+          },
+          "4": {
+            "verifier_output_exact": true,
+            "output_vs_native": {
+              "exact": false,
+              "max_abs": 0.000003814697265625,
+              "relative_l2": 0.00047701737426474646
+            },
+            "state_vs_native": {
+              "exact": false,
+              "max_abs": 0.00011935830116271973,
+              "relative_l2": 0.0003097422765483195
+            }
+          }
+        },
+        "r4d_width_output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "r4d_width_state": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "native_grouped_exact": true,
+      "first_grouped_row_isolation_exact": true,
+      "effective_entry_exact": true,
+      "grouped_with_serial_entry": {
+        "output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "next_state": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "serial_and_r4d": {
+        "unrounded_packed_candidate": false,
+        "fp64": {
+          "rounded_beta": {
+            "serial_output": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "serial_state": {
+              "exact": false,
+              "max_abs": 4.470348358154297E-8,
+              "relative_l2": 6.31108967749361E-8
+            },
+            "r4d_output": {
+              "exact": false,
+              "max_abs": 0.0000152587890625,
+              "relative_l2": 0.001568971407888762
+            },
+            "r4d_state": {
+              "exact": false,
+              "max_abs": 0.0005023479461669922,
+              "relative_l2": 0.0011066765958780028
+            }
+          },
+          "unrounded_beta": {
+            "serial_output": {
+              "exact": false,
+              "max_abs": 0.0000152587890625,
+              "relative_l2": 0.0015688758454492635
+            },
+            "serial_state": {
+              "exact": false,
+              "max_abs": 0.0005023777484893799,
+              "relative_l2": 0.0011066452094190304
+            },
+            "r4d_output": {
+              "exact": false,
+              "max_abs": 3.725290298461914E-9,
+              "relative_l2": 1.605983443706833E-7
+            },
+            "r4d_state": {
+              "exact": false,
+              "max_abs": 1.4901161193847656E-8,
+              "relative_l2": 6.807027295681668E-8
+            }
+          }
+        },
+        "serial_replay": {
+          "output": {
+            "exact": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          },
+          "state": {
+            "exact": true,
+            "max_abs": 0.0,
+            "relative_l2": 0.0
+          }
+        },
+        "r4d": {
+          "1": {
+            "verifier_output_exact": true,
+            "output_vs_native": {
+              "exact": false,
+              "max_abs": 0.0000152587890625,
+              "relative_l2": 0.001568971407888762
+            },
+            "state_vs_native": {
+              "exact": false,
+              "max_abs": 0.0005023777484893799,
+              "relative_l2": 0.0011066684341538712
+            }
+          },
+          "4": {
+            "verifier_output_exact": true,
+            "output_vs_native": {
+              "exact": false,
+              "max_abs": 0.0000152587890625,
+              "relative_l2": 0.001568971407888762
+            },
+            "state_vs_native": {
+              "exact": false,
+              "max_abs": 0.0005023777484893799,
+              "relative_l2": 0.0011066684341538712
+            }
+          }
+        },
+        "r4d_width_output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "r4d_width_state": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      }
+    }
+  ],
+  "run": "ie026-q38-layer12-recurrent-native.73iLW8Dt",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

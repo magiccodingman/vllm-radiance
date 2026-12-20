@@ -1,0 +1,140 @@
+{
+  "run": "ie026-a11-stock-length-factorial-ASZQQuig",
+  "prefill_budget": 2048,
+  "device_block_tokens": 2176,
+  "single_stream": true,
+  "output_tokens": 32,
+  "stock_observer_absent": true,
+  "series": {
+    "64": {
+      "prompt_sha256": "ba4b92ec595d90ce9e1e45d82f500f87f3b1f732fdd7a536f58fa7dc84258f52",
+      "pairs": [
+        {
+          "exact_tokens": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0.0,
+          "exact_top": true
+        },
+        {
+          "exact_tokens": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0.0,
+          "exact_top": true
+        },
+        {
+          "exact_tokens": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0.0,
+          "exact_top": true
+        }
+      ]
+    },
+    "2016": {
+      "prompt_sha256": "e6aa061af4c4851a4652b0c7304365e0ce9fbb768e774108a11afca14c7f728b",
+      "pairs": [
+        {
+          "exact_tokens": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0.0,
+          "exact_top": true
+        },
+        {
+          "exact_tokens": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0.0,
+          "exact_top": true
+        },
+        {
+          "exact_tokens": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0.0,
+          "exact_top": true
+        }
+      ]
+    },
+    "2056": {
+      "prompt_sha256": "f12e8b91bf67d120ad5a2d1ac6b0c5f3b4b5115bcacf7421877c009b93dda9a7",
+      "pairs": [
+        {
+          "exact_tokens": true,
+          "changed_selected": 31,
+          "first_selected": 0,
+          "max_abs": 0.0029977988451719284,
+          "exact_top": false
+        },
+        {
+          "exact_tokens": true,
+          "changed_selected": 31,
+          "first_selected": 0,
+          "max_abs": 0.0017101271077990532,
+          "exact_top": false
+        },
+        {
+          "exact_tokens": true,
+          "changed_selected": 32,
+          "first_selected": 0,
+          "max_abs": 0.0028953654691576958,
+          "exact_top": false
+        }
+      ]
+    },
+    "2164": {
+      "prompt_sha256": "8695f64dc84c36a4201adc39f9edf56eae495fd8a78639b3bdd9469634dfb160",
+      "pairs": [
+        {
+          "exact_tokens": true,
+          "changed_selected": 31,
+          "first_selected": 0,
+          "max_abs": 0.0005741931963711977,
+          "exact_top": false
+        },
+        {
+          "exact_tokens": true,
+          "changed_selected": 32,
+          "first_selected": 0,
+          "max_abs": 0.0006740076933056116,
+          "exact_top": false
+        },
+        {
+          "exact_tokens": true,
+          "changed_selected": 30,
+          "first_selected": 1,
+          "max_abs": 0.0008691779803484678,
+          "exact_top": false
+        }
+      ]
+    }
+  },
+  "private_wire_sha256": {
+    "2016-0.json": "2f8c43597751c1fcbbb44266be357fa010bd527f4ca64791fa8d35f9968ba67e",
+    "2016-1.json": "2f8c43597751c1fcbbb44266be357fa010bd527f4ca64791fa8d35f9968ba67e",
+    "2016-2.json": "2f8c43597751c1fcbbb44266be357fa010bd527f4ca64791fa8d35f9968ba67e",
+    "2056-0.json": "69918d1ecfb5f3d4bdb13a1cc493f7d4aa5ccd441130bca48c281bc1a3972048",
+    "2056-1.json": "ec6d1b5c4ac95cde851f8d5342b925b39456f25c6338696e579bb3acf2335cca",
+    "2056-2.json": "f0154ddb33abda47ac8add1f09105113252ceb2f0ad267ecb69bc79471b0030c",
+    "2164-0.json": "fb1aa6e65e998d30ac31200db2345d5b2fbcda37136345771ae7c12527d9d716",
+    "2164-1.json": "2db2ec6473a03d0194538693b6d156152e7bc8921397300e955e053d957ddd20",
+    "2164-2.json": "56182a886417c8b9ec801d273bfc2663d1b554dc1457305b4409a2c7bf38803e",
+    "64-0.json": "9807fe95b42f44c07fe7a490994190a47aaa592f5751db86da51ffba582f0244",
+    "64-1.json": "9807fe95b42f44c07fe7a490994190a47aaa592f5751db86da51ffba582f0244",
+    "64-2.json": "9807fe95b42f44c07fe7a490994190a47aaa592f5751db86da51ffba582f0244"
+  },
+  "restoration": {
+    "exit": 0,
+    "health": 200,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "lease_released": true
+  },
+  "interpretation": "First selected-token score can vary with an uninstrumented 2056-token prompt. The entire 2056+32 sequence stays below the 2176-token recurrent boundary. Exact stock score variability begins above the tested prefill budget in this fixture. Same-prompt budget crossover is needed before assigning causality."
+}

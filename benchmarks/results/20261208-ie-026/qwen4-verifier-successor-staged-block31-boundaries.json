@@ -1,0 +1,218 @@
+{
+  "ranks": {
+    "0": {
+      "frontier31.attention_injection": [],
+      "frontier31.attention_residual": [
+        56
+      ],
+      "frontier31.attention_return": [
+        56
+      ],
+      "frontier31.carried_block": [],
+      "frontier31.carried_injection": [],
+      "frontier31.carried_residual": [],
+      "frontier31.experts_input": [
+        56
+      ],
+      "frontier31.experts_output": [
+        56
+      ],
+      "frontier31.mlp_injection": [
+        56
+      ],
+      "frontier31.mlp_input": [
+        56
+      ],
+      "frontier31.mlp_residual": [
+        56
+      ],
+      "frontier31.mlp_result": [
+        56
+      ],
+      "frontier31.routed_before_combine": [
+        56
+      ],
+      "frontier31.router_logits": [
+        56
+      ],
+      "frontier31.shared_output": [
+        56
+      ],
+      "layer31.attention_input": [
+        56
+      ],
+      "layer31.attention_result": [
+        56
+      ],
+      "layer31.attn_hc_block_in": [],
+      "layer31.attn_hc_down": [
+        56
+      ],
+      "layer31.attn_hc_injection_in": [],
+      "layer31.attn_hc_injection_out": [],
+      "layer31.attn_hc_norm": [],
+      "layer31.attn_hc_residual_in": [],
+      "layer31.attn_hc_residual_out": [],
+      "layer31.attn_hc_silu": [
+        56
+      ],
+      "layer31.attn_hc_up": [
+        56
+      ],
+      "layer31.mlp_hc_block_in": [
+        56
+      ],
+      "layer31.mlp_hc_down": [
+        56
+      ],
+      "layer31.mlp_hc_injection_in": [],
+      "layer31.mlp_hc_injection_out": [],
+      "layer31.mlp_hc_norm": [
+        56
+      ],
+      "layer31.mlp_hc_residual_in": [],
+      "layer31.mlp_hc_residual_out": [
+        56
+      ],
+      "layer31.mlp_hc_silu": [
+        56
+      ],
+      "layer31.mlp_hc_up": [
+        56
+      ],
+      "layer31.mlp_input": [
+        56
+      ],
+      "qsa31.attention-result": [
+        56
+      ],
+      "qsa31.out_local": [
+        53,
+        56
+      ],
+      "qsa31.projection-input": [
+        56
+      ],
+      "qsa31.raw-qkv": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "qsa31.selected": []
+    },
+    "1": {
+      "frontier31.attention_injection": [],
+      "frontier31.attention_residual": [
+        56
+      ],
+      "frontier31.attention_return": [
+        56
+      ],
+      "frontier31.carried_block": [],
+      "frontier31.carried_injection": [],
+      "frontier31.carried_residual": [],
+      "frontier31.experts_input": [
+        56
+      ],
+      "frontier31.experts_output": [
+        56
+      ],
+      "frontier31.mlp_injection": [
+        56
+      ],
+      "frontier31.mlp_input": [
+        56
+      ],
+      "frontier31.mlp_residual": [
+        56
+      ],
+      "frontier31.mlp_result": [
+        56
+      ],
+      "frontier31.routed_before_combine": [
+        56
+      ],
+      "frontier31.router_logits": [
+        56
+      ],
+      "frontier31.shared_output": [
+        56
+      ],
+      "layer31.attention_input": [
+        56
+      ],
+      "layer31.attention_result": [
+        56
+      ],
+      "layer31.attn_hc_block_in": [],
+      "layer31.attn_hc_down": [
+        56
+      ],
+      "layer31.attn_hc_injection_in": [],
+      "layer31.attn_hc_injection_out": [],
+      "layer31.attn_hc_norm": [],
+      "layer31.attn_hc_residual_in": [],
+      "layer31.attn_hc_residual_out": [],
+      "layer31.attn_hc_silu": [
+        56
+      ],
+      "layer31.attn_hc_up": [
+        56
+      ],
+      "layer31.mlp_hc_block_in": [
+        56
+      ],
+      "layer31.mlp_hc_down": [
+        56
+      ],
+      "layer31.mlp_hc_injection_in": [],
+      "layer31.mlp_hc_injection_out": [],
+      "layer31.mlp_hc_norm": [
+        56
+      ],
+      "layer31.mlp_hc_residual_in": [],
+      "layer31.mlp_hc_residual_out": [
+        56
+      ],
+      "layer31.mlp_hc_silu": [
+        56
+      ],
+      "layer31.mlp_hc_up": [
+        56
+      ],
+      "layer31.mlp_input": [
+        56
+      ],
+      "qsa31.attention-result": [
+        56
+      ],
+      "qsa31.out_local": [
+        54,
+        56
+      ],
+      "qsa31.projection-input": [
+        56
+      ],
+      "qsa31.raw-qkv": [
+        55,
+        56
+      ],
+      "qsa31.selected": []
+    }
+  },
+  "restored_streams": {
+    "solo": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mixed": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

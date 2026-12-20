@@ -1,0 +1,275 @@
+{
+  "run": "ie026-a12-layer23-boundary.xaoa39h6",
+  "frozen_control": "ie026-a12-layer22-output-apply.59x0a9jr",
+  "comparisons": [
+    {
+      "rank": 0,
+      "paired_step": 7,
+      "solo_step": 4,
+      "different_exits": [
+        "exit.23.block",
+        "exit.24.block",
+        "layer23.attention_result",
+        "layer23.mlp_hc_block_in",
+        "layer23.mlp_hc_down",
+        "layer23.mlp_hc_norm",
+        "layer23.mlp_hc_residual_out",
+        "layer23.mlp_hc_silu",
+        "layer23.mlp_hc_up",
+        "layer23.mlp_input",
+        "layer23.mlp_result",
+        "qsa23.attention-result",
+        "qsa23.effective-qkv",
+        "qsa23.main-query",
+        "qsa23.projection-input",
+        "qsa23.projection-output",
+        "qsa23.raw-qkv"
+      ],
+      "first_different_block": "exit.23.block",
+      "entry_state_exact": {
+        "convolution_sha256": false,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "rank": 0,
+      "paired_step": 7,
+      "solo_step": 22,
+      "different_exits": [
+        "exit.23.block",
+        "exit.24.block",
+        "layer23.attention_result",
+        "layer23.mlp_hc_block_in",
+        "layer23.mlp_hc_down",
+        "layer23.mlp_hc_norm",
+        "layer23.mlp_hc_residual_out",
+        "layer23.mlp_hc_silu",
+        "layer23.mlp_hc_up",
+        "layer23.mlp_input",
+        "layer23.mlp_result",
+        "qsa23.attention-result",
+        "qsa23.effective-qkv",
+        "qsa23.main-query",
+        "qsa23.projection-input",
+        "qsa23.projection-output",
+        "qsa23.raw-qkv"
+      ],
+      "first_different_block": "exit.23.block",
+      "entry_state_exact": {
+        "convolution_sha256": false,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "rank": 0,
+      "paired_step": 13,
+      "solo_step": 4,
+      "different_exits": [
+        "exit.23.block",
+        "exit.24.block",
+        "layer23.attention_result",
+        "layer23.mlp_hc_block_in",
+        "layer23.mlp_hc_down",
+        "layer23.mlp_hc_norm",
+        "layer23.mlp_hc_residual_out",
+        "layer23.mlp_hc_silu",
+        "layer23.mlp_hc_up",
+        "layer23.mlp_input",
+        "layer23.mlp_result",
+        "qsa23.attention-result",
+        "qsa23.effective-qkv",
+        "qsa23.main-query",
+        "qsa23.projection-input",
+        "qsa23.projection-output",
+        "qsa23.raw-qkv"
+      ],
+      "first_different_block": "exit.23.block",
+      "entry_state_exact": {
+        "convolution_sha256": false,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "rank": 0,
+      "paired_step": 13,
+      "solo_step": 22,
+      "different_exits": [
+        "exit.23.block",
+        "exit.24.block",
+        "layer23.attention_result",
+        "layer23.mlp_hc_block_in",
+        "layer23.mlp_hc_down",
+        "layer23.mlp_hc_norm",
+        "layer23.mlp_hc_residual_out",
+        "layer23.mlp_hc_silu",
+        "layer23.mlp_hc_up",
+        "layer23.mlp_input",
+        "layer23.mlp_result",
+        "qsa23.attention-result",
+        "qsa23.effective-qkv",
+        "qsa23.main-query",
+        "qsa23.projection-input",
+        "qsa23.projection-output",
+        "qsa23.raw-qkv"
+      ],
+      "first_different_block": "exit.23.block",
+      "entry_state_exact": {
+        "convolution_sha256": false,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 7,
+      "solo_step": 4,
+      "different_exits": [
+        "exit.23.block",
+        "exit.24.block",
+        "layer23.attention_result",
+        "layer23.mlp_hc_block_in",
+        "layer23.mlp_hc_down",
+        "layer23.mlp_hc_norm",
+        "layer23.mlp_hc_residual_out",
+        "layer23.mlp_hc_silu",
+        "layer23.mlp_hc_up",
+        "layer23.mlp_input",
+        "layer23.mlp_result",
+        "qsa23.effective-qkv",
+        "qsa23.main-query",
+        "qsa23.projection-output",
+        "qsa23.raw-qkv"
+      ],
+      "first_different_block": "exit.23.block",
+      "entry_state_exact": {
+        "convolution_sha256": false,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 7,
+      "solo_step": 22,
+      "different_exits": [
+        "exit.23.block",
+        "exit.24.block",
+        "layer23.attention_result",
+        "layer23.mlp_hc_block_in",
+        "layer23.mlp_hc_down",
+        "layer23.mlp_hc_norm",
+        "layer23.mlp_hc_residual_out",
+        "layer23.mlp_hc_silu",
+        "layer23.mlp_hc_up",
+        "layer23.mlp_input",
+        "layer23.mlp_result",
+        "qsa23.effective-qkv",
+        "qsa23.main-query",
+        "qsa23.projection-output",
+        "qsa23.raw-qkv"
+      ],
+      "first_different_block": "exit.23.block",
+      "entry_state_exact": {
+        "convolution_sha256": false,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 13,
+      "solo_step": 4,
+      "different_exits": [
+        "exit.23.block",
+        "exit.24.block",
+        "layer23.attention_result",
+        "layer23.mlp_hc_block_in",
+        "layer23.mlp_hc_down",
+        "layer23.mlp_hc_norm",
+        "layer23.mlp_hc_residual_out",
+        "layer23.mlp_hc_silu",
+        "layer23.mlp_hc_up",
+        "layer23.mlp_input",
+        "layer23.mlp_result",
+        "qsa23.effective-qkv",
+        "qsa23.main-query",
+        "qsa23.projection-output",
+        "qsa23.raw-qkv"
+      ],
+      "first_different_block": "exit.23.block",
+      "entry_state_exact": {
+        "convolution_sha256": false,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 13,
+      "solo_step": 22,
+      "different_exits": [
+        "exit.23.block",
+        "exit.24.block",
+        "layer23.attention_result",
+        "layer23.mlp_hc_block_in",
+        "layer23.mlp_hc_down",
+        "layer23.mlp_hc_norm",
+        "layer23.mlp_hc_residual_out",
+        "layer23.mlp_hc_silu",
+        "layer23.mlp_hc_up",
+        "layer23.mlp_input",
+        "layer23.mlp_result",
+        "qsa23.effective-qkv",
+        "qsa23.main-query",
+        "qsa23.projection-output",
+        "qsa23.raw-qkv"
+      ],
+      "first_different_block": "exit.23.block",
+      "entry_state_exact": {
+        "convolution_sha256": false,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    }
+  ],
+  "first_attempt": {
+    "run": "ie026-a12-layer23-boundary.gue1op_k",
+    "cause": "capture cap at layer23.mlp_hc_up",
+    "retry": "retained block exits and existing replay receipts, omitted earlier detailed tensor taps"
+  }
+}

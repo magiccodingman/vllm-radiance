@@ -1,0 +1,22 @@
+--- a/qwen4-model.py
++++ b/qwen4-model.py
+@@ -200,2 +200,19 @@
+             self.shared_expert.gate_up_proj.register_forward_hook(carry_gate_up)
++        if prefix.endswith(".layers.3.mlp") and self.shared_expert is not None:
++            from vllm.v1.worker.gpu.radiance_grouped_observer import (
++                capture_successor_shared3, observe_target_layer,
++            )
++
++            def observe_shared_projection(kind):
++                def observe(module, inputs, output):
++                    result = output[0] if isinstance(output, tuple) else output
++                    observe_target_layer(f"successor.layer3.shared.{kind}.input", inputs[0])
++                    observe_target_layer(f"successor.layer3.shared.{kind}.output", result)
++                    capture_successor_shared3(inputs[0], module.weight, result, kind=kind)
++                return observe
++
++            self.shared_expert.gate_up_proj.register_forward_hook(observe_shared_projection("gate-up"))
++            self.shared_expert.down_proj.register_forward_hook(observe_shared_projection("down"))
++            self.shared_expert.expert_gate.register_forward_hook(observe_shared_projection("gate"))
++
+         if prefix.endswith(".layers.15.mlp"):

@@ -1,0 +1,88 @@
+{
+  "run": "ie027-target-AnqgJ6mg",
+  "ordered": {
+    "within_solo_focal": {
+      "pairs": 3,
+      "tokens_text_finish": 3,
+      "top": 3,
+      "selected": 3,
+      "max_selected_delta": 0.0
+    },
+    "within_grouped_focal": {
+      "pairs": 3,
+      "tokens_text_finish": 3,
+      "top": 1,
+      "selected": 1,
+      "max_selected_delta": 0.0010235896334052086
+    },
+    "within_grouped_peer": {
+      "pairs": 3,
+      "tokens_text_finish": 3,
+      "top": 1,
+      "selected": 1,
+      "max_selected_delta": 0.007842637598514557
+    },
+    "solo_vs_grouped_focal": {
+      "pairs": 9,
+      "tokens_text_finish": 9,
+      "top": 0,
+      "selected": 0,
+      "max_selected_delta": 0.00110617745667696
+    },
+    "wire_sha256": {
+      "solo/0": "85a8f5387878af133b797dda2dec16ff8f767adf5de525de4dba411b02154969",
+      "solo/1": "85a8f5387878af133b797dda2dec16ff8f767adf5de525de4dba411b02154969",
+      "solo/2": "85a8f5387878af133b797dda2dec16ff8f767adf5de525de4dba411b02154969",
+      "grouped/0": "a9dcdc4afb134ead1a490fc7577ee4257dbe6b4c839aebf12db4a573b5c3d480",
+      "grouped/1": "a9dcdc4afb134ead1a490fc7577ee4257dbe6b4c839aebf12db4a573b5c3d480",
+      "grouped/2": "4455d05a01d13e807160c94e97fc2c29a888e514f1cdd02c9432370a154085ce"
+    },
+    "C1": {
+      "peak_active": 1.0,
+      "peak_queued": 0.0,
+      "aggregate_output_tps": 45.10532258791313,
+      "median_request_decode_tps": 50.2603895007939,
+      "median_ttft_s": 0.3107033720007166,
+      "server_metric_error": null,
+      "server_metric_deltas": {
+        "num_preemptions_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0
+      },
+      "sampling_errors": []
+    },
+    "C2": {
+      "peak_active": 2.0,
+      "peak_queued": 0.0,
+      "aggregate_output_tps": 52.439270257256744,
+      "median_request_decode_tps": 29.004488881555037,
+      "median_ttft_s": 0.4747655449900776,
+      "server_metric_error": null,
+      "server_metric_deltas": {
+        "num_preemptions_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0
+      },
+      "sampling_errors": []
+    }
+  },
+  "target_vs_dflash": {
+    "solo_focal": {
+      "pairs": 9,
+      "tokens_text_finish": 9,
+      "top": 9,
+      "selected": 9,
+      "max_selected_delta": 0.0
+    },
+    "grouped_focal": {
+      "pairs": 9,
+      "tokens_text_finish": 9,
+      "top": 0,
+      "selected": 0,
+      "max_selected_delta": 0.0007570032030344009
+    },
+    "grouped_peer": {
+      "pairs": 9,
+      "tokens_text_finish": 9,
+      "top": 0,
+      "selected": 0,
+      "max_selected_delta": 0.016629105433821678
+    }
+  }
+}

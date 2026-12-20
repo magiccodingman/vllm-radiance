@@ -1,0 +1,58 @@
+{
+  "run": "ie026-q38-norm-apply.v5kZkIvJ",
+  "frozen_verifier": "ie026-q38-norm-attn.HhxDq0Fa",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "rows": [
+    {
+      "rank": 0,
+      "position": 14,
+      "norm_output_exact": true,
+      "output_parity": {
+        "norm": true,
+        "gate_up": true,
+        "activation": true,
+        "down": true,
+        "mlp": true
+      },
+      "layer_five_decoder_exact": true,
+      "prior_first_unequal_layer": 5,
+      "decoder": {
+        "output_offset": 3,
+        "context_position": 14,
+        "same_exposed_embedding": true,
+        "first_unequal_layer": 7,
+        "unequal_layer_count": 57,
+        "hidden_exact": false,
+        "logits_exact": false
+      }
+    },
+    {
+      "rank": 1,
+      "position": 14,
+      "norm_output_exact": true,
+      "output_parity": {
+        "norm": true,
+        "gate_up": true,
+        "activation": true,
+        "down": true,
+        "mlp": true
+      },
+      "layer_five_decoder_exact": true,
+      "prior_first_unequal_layer": 5,
+      "decoder": {
+        "output_offset": 3,
+        "context_position": 14,
+        "same_exposed_embedding": true,
+        "first_unequal_layer": 7,
+        "unequal_layer_count": 57,
+        "hidden_exact": false,
+        "logits_exact": false
+      }
+    }
+  ]
+}

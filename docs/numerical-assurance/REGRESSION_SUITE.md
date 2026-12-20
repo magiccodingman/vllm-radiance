@@ -131,3 +131,111 @@ native prefill geometry, unpadded decode steps, and visibility of
 returned-logprob differences even when the token IDs match. To
 exercise actual graph dispatch, run the matched hardware panel in
 [model qualification](MODEL_QUALIFICATION.md).
+
+### Cross-layer GDN convolution replay
+
+Use the [later-layer capture stage](../../benchmarks/results/20261208-ie-026/stage_qwen38_next_conv.py)
+when an authenticated decoder trace shows the same GDN failure signature
+at a later site. This experimental stage reuses the private convolution
+collector. It preserves the earlier interventions and adds observations
+at layers 4 and 5. Keep the previously passing controls and the marked
+position attached to the same worker configuration and image.
+
+1. Admit the target with `assess_qwen38_later_conv.py CONTRACT TARGET`
+   before launching the verifier. If any frozen wire changes, retain
+   the failure and stop the capture sequence.
+2. Admit the pair with
+   `assess_qwen38_later_conv.py CONTRACT TARGET VERIFIER`. The primary
+   layer must retain identical raw operands and the historical distinct
+   outputs. The additional layer may already have divergent inputs.
+3. Run `replay_qwen38_family_conv.py TARGET VERIFIER RANK --layer4-contract CONTRACT`
+   for each rank inside the matching installed image. Mount the sealed
+   archives read-only at the paths recorded in their manifests. Require
+   exact reproduction of both native routes before interpreting the
+   single-row R4D comparison.
+
+Use the guarded GPU fence for the capture and replay. Publish the
+fingerprints, dimensions and comparison outcomes. Retain tensors in
+private scratch. Interpret a replay on one role's operands as a
+controlled arithmetic comparison, even if the roles had different
+inputs in the live request.
+
+### Ordered GDN cohorts
+
+For a repeated GDN signature on the pinned TP2 position-15 fixture,
+capture several compatible sites in one verifier worker. The
+[packet grader](../../benchmarks/results/20261208-ie-026/assess_qwen38_gdn_segment_packet.py)
+authenticates the new packets against the frozen wire, exact historical
+traces, and each request's owned physical slots. Use `--next-cohort` for
+layers 8–10 and 12–14 or `--middle-cohort` for layers 16–18, 20–22,
+24–26 and 28–30. Each option selects a sealed capture and a pinned
+architecture list.
+
+Run `replay_segment` and `replay_segment_convolution` in the matching
+installed image against the admitted cohort. Retain the convolution
+and recurrence receipts separately. Confirm the native verifier,
+compact output, logical shift and recurrent next state at each site
+before assembling a live candidate. Use the same cohort option with
+`assess_qwen38_segment_joint.py` to grade the live target against its
+predecessor. Require both ranks to match the independently replayed
+operands before either writes the live cache. At the first rejection,
+retain the differing fields and preserve stock execution for later
+sites in that packet. Report both the per-site admissions and the
+first unequal decoder layer.
+
+### Speculative packet rollover
+
+The [packet rollover observer](../../benchmarks/results/20261208-ie-026/qwen38_packet_rollover.py)
+records a bounded interval of verifier rows and the first successor
+packet. Use the [rollover grader](../../benchmarks/results/20261208-ie-026/assess_qwen38_packet_rollover.py)
+with the matching target and verifier run directories after their
+original wires and endpoint restoration pass.
+
+A position can appear in two packets. Preserve both occurrences,
+identify whether each was committed from the following scheduler
+boundary, and compare positions only over shared token history. For
+the position-17 witness, offset 3 of the packet beginning at 14 is
+provisional. Offset 0 of the packet beginning at 17 is the candidate
+committed occurrence. Require the recorded accepted count and native
+slot map to select the predecessor state before comparing its digest.
+A physical slot number alone cannot prove logical state continuity.
+
+### Held-out normalization at BF16 rounding boundaries
+
+Replay the authenticated fixture without starting a model server. Use
+the installed image that captured the original words, and mount the
+private capture read-only. The serial and verifier arms must agree
+on hidden input, residual, weight and epsilon before attributing a
+difference to normalization.
+
+```sh
+python benchmarks/results/20261208-ie-026/replay_qwen38_norm17.py \
+  "$CAPTURE_ROOT" --position 12 --layer 5 --combined-capture --resolve-rounding
+```
+
+The driver verifies both original stock outputs before running the
+candidate. It checks M1, M4, a relocated focal row, and an eight-row
+panel with duplicated rows. The optional rounding pass compares the
+actual BF16 words directly to a Decimal calculation when GPU and
+CPU casts disagree. Preserve stock words and report ties. Require
+full-row agreement with the intended live oracle before a scoped
+substitution. The [position-12 layer-5 receipt](../../benchmarks/results/20261208-ie-026/qwen38-holdout-layer5-norm-rounding.json)
+records a verified near-midpoint discrepancy on both physical ranks.
+The [normalization issue entry](../known-issues/RMSNORM-BATCH-SHAPE-001.md)
+records applicability limits. This is a hardware research diagnostic.
+
+For a live Qwen3.8 candidate on the guarded experimental endpoint, use
+`check_qwen38_holdout_prefix.py mtp CANDIDATE.json ARCHIVE --position-scores
+--candidate-reference qwen38-holdout-score-rows.json` from the IE-026 evidence
+directory. Use the frozen private archive and scored receipt from the same
+fixture. The collector compares natural output and all three forced-prefix
+windows to the serial reference, retains repeatability and speculation
+counters, and writes failed numerical comparisons to the receipt. The
+forced-panel verdict covers token IDs and reported top-five scores. Pair this
+receipt with route and geometry evidence to prove the candidate was active.
+
+For the existing position-12 diagnostic only, add `--marked-window 1/4`.
+The runner issues one marked request and checks exact unmarked output and
+scheduler counters before and after it. The marked result is reported
+separately from the ordinary panel. The other two windows do not exercise
+the position-12 intervention.

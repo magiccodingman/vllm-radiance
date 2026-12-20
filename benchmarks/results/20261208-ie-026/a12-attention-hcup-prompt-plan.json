@@ -1,0 +1,151 @@
+{
+  "stock_capture": "ie026-a12-hcup-prompt-capture-Psq861w9",
+  "stock_scope": "M2164 solo and M2292 mixed. Stock scheduler missed M2168. All three solo and both M2292 grouped wire receipts matched preserved stock byte-for-byte.",
+  "capture_revision": "5fb1f72c",
+  "cohort_revision": "bc561aca",
+  "causal_span": [
+    0,
+    2164
+  ],
+  "capture_geometry": [
+    2164,
+    2164,
+    2164,
+    2164,
+    2292,
+    2292
+  ],
+  "guard_restoration": {
+    "capture_exit": 1,
+    "reason": "strict outer gate rejected schedule missing M2168",
+    "capture_restored": true,
+    "isolated_plan_exit": 0,
+    "isolated_plan_restored": true,
+    "lease_free_before_candidate": true
+  },
+  "checkpoint_replay": {
+    "sha256": "153c689f2c7a9d5004a2ba6a545f5ed535857c707145d58909fe035b09bc36dd",
+    "ranks": [
+      {
+        "rank": 0,
+        "weight_sha256": "02beac42df6f8461cd4492f3f463955dd11da0d80e3e9bc41592a89c844903fc",
+        "plan": [
+          {
+            "rows": 2164,
+            "start": 0,
+            "span": 2164,
+            "input_sha256": "9bec5153c6f11403b4a07e9d400e942c7a4d1fc2be84e1bb3ba5af1bbefa628e",
+            "gate_sha256": "b0b881fd91a8170e7c9355c9a9b1270382ca66e19cad402790c8cfeff3e31d38",
+            "disputed_coordinates": 1514,
+            "expected_gate_sha256": "ba879da14a9cd4425a95f54ae77f5565336aff5e4db0ef4747d847376dd7d96c",
+            "updated": 789
+          },
+          {
+            "rows": 2292,
+            "start": 128,
+            "span": 2164,
+            "input_sha256": "9b4876947379aae6b0738f00b457794514dada326301daaefb8556c9ea6581b0",
+            "gate_sha256": "0ff8d1efece9fe657d57ebd04a59aa354b82fea178d00cc2b57e879ad87be7a3",
+            "disputed_coordinates": 1514,
+            "expected_gate_sha256": "ba879da14a9cd4425a95f54ae77f5565336aff5e4db0ef4747d847376dd7d96c",
+            "updated": 726
+          }
+        ],
+        "mixed": [
+          {
+            "m": 2292,
+            "changed": 1514,
+            "tail_blocks": [
+              {
+                "start": 2048,
+                "stop": 2112,
+                "differing_words": 47
+              },
+              {
+                "start": 2112,
+                "stop": 2164,
+                "differing_words": 43
+              }
+            ]
+          },
+          {
+            "m": 2292,
+            "changed": 1514,
+            "tail_blocks": [
+              {
+                "start": 2048,
+                "stop": 2112,
+                "differing_words": 47
+              },
+              {
+                "start": 2112,
+                "stop": 2164,
+                "differing_words": 43
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rank": 1,
+        "weight_sha256": "02beac42df6f8461cd4492f3f463955dd11da0d80e3e9bc41592a89c844903fc",
+        "plan": [
+          {
+            "rows": 2164,
+            "start": 0,
+            "span": 2164,
+            "input_sha256": "9bec5153c6f11403b4a07e9d400e942c7a4d1fc2be84e1bb3ba5af1bbefa628e",
+            "gate_sha256": "b0b881fd91a8170e7c9355c9a9b1270382ca66e19cad402790c8cfeff3e31d38",
+            "disputed_coordinates": 1514,
+            "expected_gate_sha256": "ba879da14a9cd4425a95f54ae77f5565336aff5e4db0ef4747d847376dd7d96c",
+            "updated": 789
+          },
+          {
+            "rows": 2292,
+            "start": 128,
+            "span": 2164,
+            "input_sha256": "9b4876947379aae6b0738f00b457794514dada326301daaefb8556c9ea6581b0",
+            "gate_sha256": "0ff8d1efece9fe657d57ebd04a59aa354b82fea178d00cc2b57e879ad87be7a3",
+            "disputed_coordinates": 1514,
+            "expected_gate_sha256": "ba879da14a9cd4425a95f54ae77f5565336aff5e4db0ef4747d847376dd7d96c",
+            "updated": 726
+          }
+        ],
+        "mixed": [
+          {
+            "m": 2292,
+            "changed": 1514,
+            "tail_blocks": [
+              {
+                "start": 2048,
+                "stop": 2112,
+                "differing_words": 47
+              },
+              {
+                "start": 2112,
+                "stop": 2164,
+                "differing_words": 43
+              }
+            ]
+          },
+          {
+            "m": 2292,
+            "changed": 1514,
+            "tail_blocks": [
+              {
+                "start": 2048,
+                "stop": 2112,
+                "differing_words": 47
+              },
+              {
+                "start": 2112,
+                "stop": 2164,
+                "differing_words": 43
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

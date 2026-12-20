@@ -1,0 +1,154 @@
+{
+  "run": "ie026-a12-packed-routes.KZvkBP0r",
+  "image": "sha256:d56c7e8556848c8e0d04c5150f28a0eeec19b95ff036830aa7e0fbd13d2bb731",
+  "revision": "e066192e",
+  "stock_archived_exact": true,
+  "ranks": [
+    {
+      "rank": 0,
+      "weight_sha256": "ccc176ca4bc8fd788a73b5277c1f56672531ac9aba02e38e079c30c75520ea43",
+      "focal_input_sha256": "91ed48678c02b65c8a13c4aa8fc7493d8e857e94ba824b0de3859daff04beb6d",
+      "reference_sha256": "fc00168c20145eb00b6fc763d3fdaa2fb6b9b2d54db8cca52e0a49d6d7cc28f3",
+      "certified_words": 24576,
+      "routes": {
+        "torch_linear": [
+          {
+            "rows": 4,
+            "focal_start": 0,
+            "stock_sha256": "3417cbb90e8e6c22aedb950e98c58118aa02e9ed72968c1c424f3b71f4609633",
+            "result_sha256": "3a547e72a87efb087c608089b8650c9add78b673b1cbf1f1b69e4b7eb7e6e320",
+            "words_different_from_own_solo": 0,
+            "words_different_from_reference": 4,
+            "max_abs_error": 0.0001220703125,
+            "max_bf16_word_distance": 1
+          },
+          {
+            "rows": 8,
+            "focal_start": 0,
+            "stock_sha256": "80155064d1f886eaa61ee323ed9843b08cad100057d1e2761b81d6ee20f00a87",
+            "result_sha256": "3a547e72a87efb087c608089b8650c9add78b673b1cbf1f1b69e4b7eb7e6e320",
+            "words_different_from_own_solo": 0,
+            "words_different_from_reference": 4,
+            "max_abs_error": 0.0001220703125,
+            "max_bf16_word_distance": 1
+          },
+          {
+            "rows": 8,
+            "focal_start": 4,
+            "stock_sha256": "881087d8f1c4d8c8033a86619ac4b90fa6b07e36327dbf9387eb14de485a782e",
+            "result_sha256": "3a547e72a87efb087c608089b8650c9add78b673b1cbf1f1b69e4b7eb7e6e320",
+            "words_different_from_own_solo": 0,
+            "words_different_from_reference": 4,
+            "max_abs_error": 0.0001220703125,
+            "max_bf16_word_distance": 1
+          }
+        ],
+        "stock_m8": [
+          {
+            "rows": 4,
+            "focal_start": 0,
+            "stock_sha256": "3417cbb90e8e6c22aedb950e98c58118aa02e9ed72968c1c424f3b71f4609633",
+            "result_sha256": "05a2fc61de3f5aeeba8d5b3be0a037ab1fa5ed67877739226da1b73c39d9b443",
+            "words_different_from_own_solo": 0,
+            "words_different_from_reference": 6,
+            "max_abs_error": 0.0078125,
+            "max_bf16_word_distance": 8
+          },
+          {
+            "rows": 8,
+            "focal_start": 0,
+            "stock_sha256": "80155064d1f886eaa61ee323ed9843b08cad100057d1e2761b81d6ee20f00a87",
+            "result_sha256": "05a2fc61de3f5aeeba8d5b3be0a037ab1fa5ed67877739226da1b73c39d9b443",
+            "words_different_from_own_solo": 0,
+            "words_different_from_reference": 6,
+            "max_abs_error": 0.0078125,
+            "max_bf16_word_distance": 8
+          },
+          {
+            "rows": 8,
+            "focal_start": 4,
+            "stock_sha256": "881087d8f1c4d8c8033a86619ac4b90fa6b07e36327dbf9387eb14de485a782e",
+            "result_sha256": "05a2fc61de3f5aeeba8d5b3be0a037ab1fa5ed67877739226da1b73c39d9b443",
+            "words_different_from_own_solo": 0,
+            "words_different_from_reference": 6,
+            "max_abs_error": 0.0078125,
+            "max_bf16_word_distance": 8
+          }
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "weight_sha256": "9faf3e3c0bee87de4f5a91e693716ac07ca56c4b1e305556244497d7213dd4a0",
+      "focal_input_sha256": "91ed48678c02b65c8a13c4aa8fc7493d8e857e94ba824b0de3859daff04beb6d",
+      "reference_sha256": "4454038534cef41ada589157c79bf57f5b94a0377e60bf9a7db2f67cf734f4d5",
+      "certified_words": 24576,
+      "routes": {
+        "torch_linear": [
+          {
+            "rows": 4,
+            "focal_start": 0,
+            "stock_sha256": "0afbf11da4ba12067ba4e80aca466ec09fa846651da7ca485f887425ab010d29",
+            "result_sha256": "80758e1a23e3dc10fd63e5ef6ca7760c74d4462cb1b07efb128b7909c34471aa",
+            "words_different_from_own_solo": 0,
+            "words_different_from_reference": 4,
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 1
+          },
+          {
+            "rows": 8,
+            "focal_start": 0,
+            "stock_sha256": "19a1c0f0ed0b71509cfe7969c86ac484d5befbf5fbf088cc18b57339ea27f29f",
+            "result_sha256": "80758e1a23e3dc10fd63e5ef6ca7760c74d4462cb1b07efb128b7909c34471aa",
+            "words_different_from_own_solo": 0,
+            "words_different_from_reference": 4,
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 1
+          },
+          {
+            "rows": 8,
+            "focal_start": 4,
+            "stock_sha256": "ea246ff96e527cddeafed4e0388eaeffcb75c3840eb31b51e9107967430d6719",
+            "result_sha256": "80758e1a23e3dc10fd63e5ef6ca7760c74d4462cb1b07efb128b7909c34471aa",
+            "words_different_from_own_solo": 0,
+            "words_different_from_reference": 4,
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 1
+          }
+        ],
+        "stock_m8": [
+          {
+            "rows": 4,
+            "focal_start": 0,
+            "stock_sha256": "0afbf11da4ba12067ba4e80aca466ec09fa846651da7ca485f887425ab010d29",
+            "result_sha256": "b1af7549fd6558622a175a55941614a909864ff6680f41a5bdcfd57e58d748b0",
+            "words_different_from_own_solo": 0,
+            "words_different_from_reference": 5,
+            "max_abs_error": 0.0009765625,
+            "max_bf16_word_distance": 1
+          },
+          {
+            "rows": 8,
+            "focal_start": 0,
+            "stock_sha256": "19a1c0f0ed0b71509cfe7969c86ac484d5befbf5fbf088cc18b57339ea27f29f",
+            "result_sha256": "b1af7549fd6558622a175a55941614a909864ff6680f41a5bdcfd57e58d748b0",
+            "words_different_from_own_solo": 0,
+            "words_different_from_reference": 5,
+            "max_abs_error": 0.0009765625,
+            "max_bf16_word_distance": 1
+          },
+          {
+            "rows": 8,
+            "focal_start": 4,
+            "stock_sha256": "ea246ff96e527cddeafed4e0388eaeffcb75c3840eb31b51e9107967430d6719",
+            "result_sha256": "b1af7549fd6558622a175a55941614a909864ff6680f41a5bdcfd57e58d748b0",
+            "words_different_from_own_solo": 0,
+            "words_different_from_reference": 5,
+            "max_abs_error": 0.0009765625,
+            "max_bf16_word_distance": 1
+          }
+        ]
+      }
+    }
+  ]
+}

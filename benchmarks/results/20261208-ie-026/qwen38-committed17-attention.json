@@ -1,0 +1,36 @@
+[
+  {
+    "rank": 0,
+    "stages": {
+      "qkv": {
+        "inputs": true,
+        "output": true
+      },
+      "core": {
+        "inputs": true,
+        "output": false
+      },
+      "output": {
+        "inputs": false,
+        "output": false
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "stages": {
+      "qkv": {
+        "inputs": true,
+        "output": true
+      },
+      "core": {
+        "inputs": true,
+        "output": false
+      },
+      "output": {
+        "inputs": false,
+        "output": false
+      }
+    }
+  }
+]

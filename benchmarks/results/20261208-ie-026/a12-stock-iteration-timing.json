@@ -1,0 +1,705 @@
+{
+  "run": "ie026-a12-iteration-OEAh0rpT",
+  "archive": "ie026-a11-stock-abba-TzhsZCgO",
+  "arms": {
+    "a1": {
+      "server_log_sha256": "631ed1793613e9208b5b6710873fbb1fd6c6f2f14ac23b9ed69c372b512c479a",
+      "waves": [
+        {
+          "sha256": "e68ddcdb6ad89bf06593e70519bbd15fc33c65807beadf4302685fbec367dc72",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 117.24749651574875,
+          "aggregate_tps": 90.01803182362411,
+          "ttft_s": 0.3385076389531605,
+          "wall_s": 1.4219373319647275,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 96.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 96.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "archive_match": {
+            "prompt_ids": true,
+            "output_ids": true,
+            "counters": true
+          },
+          "archive_sha256": "cd9ac27389922c975316cf3a594133edd430f9ed9d95a28980b213afaa1824d1",
+          "archive_decode_tps": 115.47728566144433,
+          "server_phases": {
+            "queue_s": 4.053901648148894e-05,
+            "prefill_s": 0.31689774501137435,
+            "decode_s": 1.0834046640084125,
+            "draft_rounds": 32.0,
+            "observed_intervals": 32.0,
+            "at_most_25ms": 0.0,
+            "at_most_50ms": 32.0,
+            "snapshot_sha256": {
+              "2048-c1-r0.prom": "8fce5f2d02b1cc887174741fcce19d23f62378a38851cf5e4e36cdbcb5536ee4",
+              "2048-c1-r1.prom": "9fc54a4b4a5a548593bc7ccc0b8e9b8d16aadd6218710560128571c0396f922c"
+            }
+          },
+          "observed_four_token_iterations": [
+            {
+              "index": 35,
+              "elapsed_ms": 37.98
+            },
+            {
+              "index": 36,
+              "elapsed_ms": 31.03
+            },
+            {
+              "index": 37,
+              "elapsed_ms": 42.78
+            },
+            {
+              "index": 38,
+              "elapsed_ms": 31.31
+            },
+            {
+              "index": 39,
+              "elapsed_ms": 38.57
+            },
+            {
+              "index": 40,
+              "elapsed_ms": 30.92
+            },
+            {
+              "index": 41,
+              "elapsed_ms": 30.87
+            },
+            {
+              "index": 42,
+              "elapsed_ms": 30.99
+            },
+            {
+              "index": 43,
+              "elapsed_ms": 36.66
+            },
+            {
+              "index": 44,
+              "elapsed_ms": 30.93
+            },
+            {
+              "index": 45,
+              "elapsed_ms": 30.99
+            },
+            {
+              "index": 46,
+              "elapsed_ms": 38.44
+            },
+            {
+              "index": 47,
+              "elapsed_ms": 31.34
+            },
+            {
+              "index": 48,
+              "elapsed_ms": 31.18
+            },
+            {
+              "index": 49,
+              "elapsed_ms": 36.82
+            },
+            {
+              "index": 50,
+              "elapsed_ms": 31.42
+            },
+            {
+              "index": 51,
+              "elapsed_ms": 31.12
+            },
+            {
+              "index": 52,
+              "elapsed_ms": 38.22
+            },
+            {
+              "index": 53,
+              "elapsed_ms": 31.13
+            },
+            {
+              "index": 54,
+              "elapsed_ms": 31.26
+            },
+            {
+              "index": 55,
+              "elapsed_ms": 37.91
+            },
+            {
+              "index": 56,
+              "elapsed_ms": 31.26
+            },
+            {
+              "index": 57,
+              "elapsed_ms": 31.28
+            },
+            {
+              "index": 58,
+              "elapsed_ms": 36.73
+            },
+            {
+              "index": 59,
+              "elapsed_ms": 31.24
+            },
+            {
+              "index": 60,
+              "elapsed_ms": 31.33
+            },
+            {
+              "index": 61,
+              "elapsed_ms": 37.26
+            },
+            {
+              "index": 62,
+              "elapsed_ms": 31.02
+            },
+            {
+              "index": 63,
+              "elapsed_ms": 31.11
+            },
+            {
+              "index": 64,
+              "elapsed_ms": 38.43
+            },
+            {
+              "index": 65,
+              "elapsed_ms": 31.33
+            },
+            {
+              "index": 66,
+              "elapsed_ms": 31.35
+            },
+            {
+              "index": 67,
+              "elapsed_ms": 37.45
+            }
+          ],
+          "median_iteration_ms": 31.33
+        },
+        {
+          "sha256": "1a9d7fa269e6ea76ddfdee3c00f6f31ff00a5af06c91e888b47b78bd564de3b3",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 113.84036483239944,
+          "aggregate_tps": 87.89612963376281,
+          "ttft_s": 0.3404104849905707,
+          "wall_s": 1.456264348991681,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 99.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "archive_match": {
+            "prompt_ids": true,
+            "output_ids": true,
+            "counters": true
+          },
+          "archive_sha256": "517073bc2391842fcd2d6638fb10be172150bb501cb1602f6480c33e2a1c37a1",
+          "archive_decode_tps": 112.70437419631526,
+          "server_phases": {
+            "queue_s": 3.605900565162301e-05,
+            "prefill_s": 0.33792423002887517,
+            "decode_s": 1.116103968990501,
+            "draft_rounds": 33.0,
+            "observed_intervals": 33.0,
+            "at_most_25ms": 0.0,
+            "at_most_50ms": 33.0,
+            "snapshot_sha256": {
+              "2048-c1-r1.prom": "9fc54a4b4a5a548593bc7ccc0b8e9b8d16aadd6218710560128571c0396f922c",
+              "2048-c1-r2.prom": "3de06bba68305f5d608fe69e1aa2cd349cdd83a06ba354300df930f864d91e4f"
+            }
+          },
+          "observed_four_token_iterations": [
+            {
+              "index": 69,
+              "elapsed_ms": 37.95
+            },
+            {
+              "index": 70,
+              "elapsed_ms": 31.3
+            },
+            {
+              "index": 71,
+              "elapsed_ms": 42.33
+            },
+            {
+              "index": 72,
+              "elapsed_ms": 31.04
+            },
+            {
+              "index": 73,
+              "elapsed_ms": 37.52
+            },
+            {
+              "index": 74,
+              "elapsed_ms": 31.78
+            },
+            {
+              "index": 75,
+              "elapsed_ms": 31.09
+            },
+            {
+              "index": 76,
+              "elapsed_ms": 30.91
+            },
+            {
+              "index": 77,
+              "elapsed_ms": 37.38
+            },
+            {
+              "index": 78,
+              "elapsed_ms": 31.03
+            },
+            {
+              "index": 79,
+              "elapsed_ms": 30.81
+            },
+            {
+              "index": 80,
+              "elapsed_ms": 38.66
+            },
+            {
+              "index": 81,
+              "elapsed_ms": 31.3
+            },
+            {
+              "index": 82,
+              "elapsed_ms": 31.47
+            },
+            {
+              "index": 83,
+              "elapsed_ms": 36.51
+            },
+            {
+              "index": 84,
+              "elapsed_ms": 31.22
+            },
+            {
+              "index": 85,
+              "elapsed_ms": 31.17
+            },
+            {
+              "index": 86,
+              "elapsed_ms": 37.83
+            },
+            {
+              "index": 87,
+              "elapsed_ms": 31.33
+            },
+            {
+              "index": 88,
+              "elapsed_ms": 30.84
+            },
+            {
+              "index": 89,
+              "elapsed_ms": 37.74
+            },
+            {
+              "index": 90,
+              "elapsed_ms": 31.07
+            },
+            {
+              "index": 91,
+              "elapsed_ms": 31.27
+            },
+            {
+              "index": 92,
+              "elapsed_ms": 37.43
+            },
+            {
+              "index": 93,
+              "elapsed_ms": 31.33
+            },
+            {
+              "index": 94,
+              "elapsed_ms": 31.01
+            },
+            {
+              "index": 95,
+              "elapsed_ms": 38.47
+            },
+            {
+              "index": 96,
+              "elapsed_ms": 31.25
+            },
+            {
+              "index": 97,
+              "elapsed_ms": 30.98
+            },
+            {
+              "index": 98,
+              "elapsed_ms": 37.87
+            },
+            {
+              "index": 99,
+              "elapsed_ms": 31.21
+            },
+            {
+              "index": 100,
+              "elapsed_ms": 37.01
+            }
+          ],
+          "median_iteration_ms": 31.314999999999998
+        }
+      ]
+    },
+    "a2": {
+      "server_log_sha256": "0dce5d3bb67c61331d3b6fd86acc215010af6b177414a062dc62d9bb50d92a4a",
+      "waves": [
+        {
+          "sha256": "89335b8d8ca9387fc457e6d10529e75f17ed8c6cbc8fb7d03c95b005da278215",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 157.85502122366236,
+          "aggregate_tps": 115.02832296682608,
+          "ttft_s": 0.30803866096539423,
+          "wall_s": 1.112769417988602,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 96.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 96.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "archive_match": {
+            "prompt_ids": true,
+            "output_ids": true,
+            "counters": false
+          },
+          "archive_sha256": "f1e5babc554cda533284e3deae1ee70038655c4ce35386eae5726f421d59c6b9",
+          "archive_decode_tps": 154.09255334599646,
+          "server_phases": {
+            "queue_s": 4.618900129571557e-05,
+            "prefill_s": 0.3053872579475865,
+            "decode_s": 0.8048030360369012,
+            "draft_rounds": 32.0,
+            "observed_intervals": 32.0,
+            "at_most_25ms": 23.0,
+            "at_most_50ms": 32.0,
+            "snapshot_sha256": {
+              "2048-c1-r0.prom": "22682036e9759fc3341b5582d3347cc5d7acdf1f4a4e0578db6239301d78ccb8",
+              "2048-c1-r1.prom": "8d485570ff746099602bb44e3804b6c2ce083db02d9b2c58abc7eb8387ea2db0"
+            }
+          },
+          "observed_four_token_iterations": [
+            {
+              "index": 36,
+              "elapsed_ms": 26.39
+            },
+            {
+              "index": 37,
+              "elapsed_ms": 19.82
+            },
+            {
+              "index": 38,
+              "elapsed_ms": 19.85
+            },
+            {
+              "index": 39,
+              "elapsed_ms": 37.72
+            },
+            {
+              "index": 40,
+              "elapsed_ms": 19.96
+            },
+            {
+              "index": 41,
+              "elapsed_ms": 19.58
+            },
+            {
+              "index": 42,
+              "elapsed_ms": 19.48
+            },
+            {
+              "index": 43,
+              "elapsed_ms": 40.4
+            },
+            {
+              "index": 44,
+              "elapsed_ms": 19.98
+            },
+            {
+              "index": 45,
+              "elapsed_ms": 19.71
+            },
+            {
+              "index": 46,
+              "elapsed_ms": 19.72
+            },
+            {
+              "index": 47,
+              "elapsed_ms": 40.74
+            },
+            {
+              "index": 48,
+              "elapsed_ms": 20.14
+            },
+            {
+              "index": 49,
+              "elapsed_ms": 19.91
+            },
+            {
+              "index": 50,
+              "elapsed_ms": 19.45
+            },
+            {
+              "index": 51,
+              "elapsed_ms": 40.9
+            },
+            {
+              "index": 52,
+              "elapsed_ms": 20.2
+            },
+            {
+              "index": 53,
+              "elapsed_ms": 19.7
+            },
+            {
+              "index": 54,
+              "elapsed_ms": 19.8
+            },
+            {
+              "index": 55,
+              "elapsed_ms": 39.84
+            },
+            {
+              "index": 56,
+              "elapsed_ms": 20.16
+            },
+            {
+              "index": 57,
+              "elapsed_ms": 19.81
+            },
+            {
+              "index": 58,
+              "elapsed_ms": 19.67
+            },
+            {
+              "index": 59,
+              "elapsed_ms": 40.16
+            },
+            {
+              "index": 60,
+              "elapsed_ms": 21.0
+            },
+            {
+              "index": 61,
+              "elapsed_ms": 19.74
+            },
+            {
+              "index": 62,
+              "elapsed_ms": 19.62
+            },
+            {
+              "index": 63,
+              "elapsed_ms": 39.78
+            },
+            {
+              "index": 64,
+              "elapsed_ms": 20.17
+            },
+            {
+              "index": 65,
+              "elapsed_ms": 19.63
+            },
+            {
+              "index": 66,
+              "elapsed_ms": 19.61
+            },
+            {
+              "index": 67,
+              "elapsed_ms": 40.87
+            },
+            {
+              "index": 68,
+              "elapsed_ms": 20.18
+            }
+          ],
+          "median_iteration_ms": 19.96
+        },
+        {
+          "sha256": "897485004762f1b90845a289e40739159edca5f7a2552cde20333148d42114bd",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 153.28335955538313,
+          "aggregate_tps": 112.8885601109115,
+          "ttft_s": 0.30509617301868275,
+          "wall_s": 1.1338615699787624,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 99.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "archive_match": {
+            "prompt_ids": true,
+            "output_ids": true,
+            "counters": true
+          },
+          "archive_sha256": "e67e02f32dceb8d39e10e7178c21a53a8ecd1d40762e6669741c149e9a0a5eb3",
+          "archive_decode_tps": 154.01214591681185,
+          "server_phases": {
+            "queue_s": 3.749999450519681e-05,
+            "prefill_s": 0.30258754797978327,
+            "decode_s": 0.8289004639955238,
+            "draft_rounds": 33.0,
+            "observed_intervals": 33.0,
+            "at_most_25ms": 24.0,
+            "at_most_50ms": 33.0,
+            "snapshot_sha256": {
+              "2048-c1-r1.prom": "8d485570ff746099602bb44e3804b6c2ce083db02d9b2c58abc7eb8387ea2db0",
+              "2048-c1-r2.prom": "38fdb1d7ff89b3d10ea601048e4e7cf42c697c9328c56ebf823a42b4efc03671"
+            }
+          },
+          "observed_four_token_iterations": [
+            {
+              "index": 70,
+              "elapsed_ms": 26.48
+            },
+            {
+              "index": 71,
+              "elapsed_ms": 19.65
+            },
+            {
+              "index": 72,
+              "elapsed_ms": 21.03
+            },
+            {
+              "index": 73,
+              "elapsed_ms": 40.29
+            },
+            {
+              "index": 74,
+              "elapsed_ms": 20.09
+            },
+            {
+              "index": 75,
+              "elapsed_ms": 19.61
+            },
+            {
+              "index": 76,
+              "elapsed_ms": 19.71
+            },
+            {
+              "index": 77,
+              "elapsed_ms": 39.82
+            },
+            {
+              "index": 78,
+              "elapsed_ms": 19.91
+            },
+            {
+              "index": 79,
+              "elapsed_ms": 19.65
+            },
+            {
+              "index": 80,
+              "elapsed_ms": 19.59
+            },
+            {
+              "index": 81,
+              "elapsed_ms": 41.46
+            },
+            {
+              "index": 82,
+              "elapsed_ms": 20.2
+            },
+            {
+              "index": 83,
+              "elapsed_ms": 19.86
+            },
+            {
+              "index": 84,
+              "elapsed_ms": 19.73
+            },
+            {
+              "index": 85,
+              "elapsed_ms": 40.27
+            },
+            {
+              "index": 86,
+              "elapsed_ms": 20.23
+            },
+            {
+              "index": 87,
+              "elapsed_ms": 19.87
+            },
+            {
+              "index": 88,
+              "elapsed_ms": 19.9
+            },
+            {
+              "index": 89,
+              "elapsed_ms": 39.36
+            },
+            {
+              "index": 90,
+              "elapsed_ms": 20.51
+            },
+            {
+              "index": 91,
+              "elapsed_ms": 19.79
+            },
+            {
+              "index": 92,
+              "elapsed_ms": 19.61
+            },
+            {
+              "index": 93,
+              "elapsed_ms": 40.23
+            },
+            {
+              "index": 94,
+              "elapsed_ms": 19.93
+            },
+            {
+              "index": 95,
+              "elapsed_ms": 19.65
+            },
+            {
+              "index": 96,
+              "elapsed_ms": 19.88
+            },
+            {
+              "index": 97,
+              "elapsed_ms": 40.6
+            },
+            {
+              "index": 98,
+              "elapsed_ms": 19.69
+            },
+            {
+              "index": 99,
+              "elapsed_ms": 19.83
+            },
+            {
+              "index": 100,
+              "elapsed_ms": 19.6
+            },
+            {
+              "index": 101,
+              "elapsed_ms": 41.18
+            },
+            {
+              "index": 102,
+              "elapsed_ms": 20.34
+            }
+          ],
+          "median_iteration_ms": 19.91
+        }
+      ]
+    }
+  },
+  "image": "sha256:cf476bed24357598ee2396811dfe8029053cab49c12b074b07eae082b073f0e8",
+  "observer": "--enable-logging-iteration-details",
+  "restoration": {
+    "exit_code": 0,
+    "health_http": 200,
+    "stream_done": true,
+    "lease_reacquired": true,
+    "control_smoke": "control-smoke-MHdhPCAk"
+  }
+}

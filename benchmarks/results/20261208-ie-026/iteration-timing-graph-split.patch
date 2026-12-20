@@ -1,0 +1,145 @@
+--- a/iteration_timing.py
++++ b/iteration_timing.py
+@@ -19,6 +19,7 @@
+ from collections import deque
+ from collections.abc import Callable, Iterator
+ from contextlib import contextmanager
++from contextvars import ContextVar
+ from dataclasses import dataclass
+ from functools import wraps
+ from itertools import count
+@@ -37,6 +38,14 @@
+     from vllm.v1.outputs import KVConnectorOutput
+ 
+ logger = init_logger(__name__)
++_active_timer: ContextVar[IterationTimer | None] = ContextVar("radiance_iteration_timer", default=None)
++
++
++def mark_graph_boundary(*, entering: bool) -> None:
++    timer = _active_timer.get()
++    if timer is not None:
++        timer.mark_graph_boundary(entering=entering)
++
+ 
+ 
+ @contextmanager
+@@ -66,10 +75,29 @@
+     is_dummy: bool
+     start: torch.Event
+     end: torch.Event
++    target_end: torch.Event | None
++    graph_start: torch.Event | None
++    graph_end: torch.Event | None
+ 
+     def read(self) -> SchedulerIterationDetails:
+         """Read the elapsed time. Both events must have completed."""
+         details = self.details
++        if self.target_end is not None:
++            logger.info(
++                "Radiance split iteration(%d): target=%.3f ms, sample_and_draft=%.3f ms, full=%.3f ms",
++                self.index,
++                self.start.elapsed_time(self.target_end),
++                self.target_end.elapsed_time(self.end),
++                self.start.elapsed_time(self.end),
++            )
++        if self.graph_start is not None and self.graph_end is not None and self.target_end is not None:
++            logger.info(
++                "Radiance graph iteration(%d): preparation=%.3f ms, replay=%.3f ms, target_tail=%.3f ms",
++                self.index,
++                self.start.elapsed_time(self.graph_start),
++                self.graph_start.elapsed_time(self.graph_end),
++                self.graph_end.elapsed_time(self.target_end),
++            )
+         return SchedulerIterationDetails(
+             iteration_index=self.index,
+             num_ctx_requests=details.num_ctx_requests,
+@@ -93,6 +121,9 @@
+     def __init__(self) -> None:
+         self._indices = count()
+         self._started: tuple[IterationDetails, bool, torch.Event | None] | None = None
++        self._target_end: torch.Event | None = None
++        self._graph_start: torch.Event | None = None
++        self._graph_end: torch.Event | None = None
+         self._pending: deque[_TimedIteration] = deque()
+ 
+     def start(self, details: IterationDetails | None, is_dummy: bool = False) -> None:
+@@ -100,10 +131,33 @@
+ 
+         Without a scheduling snapshot the iteration is not timed.
+         """
++        self._target_end = None
++        self._graph_start = self._graph_end = None
+         self._started = (
+             None if details is None else (details, is_dummy, _record_event())
+         )
+ 
++    def mark_graph_boundary(self, *, entering: bool) -> None:
++        if entering:
++            self._graph_start = _record_event()
++        else:
++            self._graph_end = _record_event()
++
++    def eligible_graph_step(self) -> bool:
++        if self._started is None:
++            return False
++        details, is_dummy, start = self._started
++        return start is not None and not is_dummy and (
++            details.num_ctx_requests,
++            details.num_generation_requests,
++            details.num_generation_tokens,
++        ) == (0, 1, 4)
++
++    def mark_target_end(self) -> None:
++        """Split only four-token speculative generation steps."""
++        if self.eligible_graph_step():
++            self._target_end = _record_event()
++
+     def finish(self) -> None:
+         if self._started is None:
+             return
+@@ -112,7 +166,7 @@
+         # An iteration whose timing failed keeps its index, so the gap shows.
+         index, end = next(self._indices), _record_event()
+         if start is not None and end is not None:
+-            self._pending.append(_TimedIteration(index, details, is_dummy, start, end))
++            self._pending.append(_TimedIteration(index, details, is_dummy, start, end, self._target_end, self._graph_start, self._graph_end))
+ 
+     def take_ready(self) -> list[SchedulerIterationDetails]:
+         """Pop the oldest iterations whose GPU work has completed."""
+@@ -151,9 +205,19 @@
+ 
+     @wraps(execute_model)
+     def wrapper(self, scheduler_output: SchedulerOutput, *args, **kwargs):
+-        if self.iteration_timer is not None:
+-            self.iteration_timer.start(scheduler_output.iteration_details)
+-        return execute_model(self, scheduler_output, *args, **kwargs)
++        timer = self.iteration_timer
++        if timer is None:
++            return execute_model(self, scheduler_output, *args, **kwargs)
++        timer.start(scheduler_output.iteration_details)
++        token = _active_timer.set(timer) if timer.eligible_graph_step() else None
++        try:
++            output = execute_model(self, scheduler_output, *args, **kwargs)
++            if output is None:
++                timer.mark_target_end()
++            return output
++        finally:
++            if token is not None:
++                _active_timer.reset(token)
+ 
+     return wrapper
+ 
+--- a/model_runner.py
++++ b/model_runner.py
+@@ -2191,7 +2191,11 @@
+             self.kv_connector.pre_forward(
+                 scheduler_output, input_batch, attn_metadata=attn_metadata
+             )
++            from vllm.v1.worker.iteration_timing import mark_graph_boundary
++
++            mark_graph_boundary(entering=True)
+             model_output = self.cudagraph_manager.run_fullgraph(batch_desc)
++            mark_graph_boundary(entering=False)
+         else:
+             # For piecewise and eager mode, just call model().
+             batch_descriptor = BatchDescriptor(

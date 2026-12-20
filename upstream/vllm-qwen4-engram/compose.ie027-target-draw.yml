@@ -1,0 +1,6 @@
+# Research only. Apply after the mixed profile.
+services:
+  qwen4:
+    image: sha256:69627fa234b68370ecbcd345c2c13cf822a12191bdeb134f94561e8cc423d1fe
+    environment:
+      RADIANCE_TARGET_DRAW: "1"

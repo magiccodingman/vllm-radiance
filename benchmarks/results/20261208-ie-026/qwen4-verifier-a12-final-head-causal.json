@@ -1,0 +1,136 @@
+{
+  "run": "ie026-a12-final-head-causal.QWEMhV3q",
+  "exit_status": 0,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "observer_off_exact": true,
+  "lease_released": true,
+  "ranks": {
+    "0": {
+      "hidden_sha256": "9bd0ddd677905fe3eee465886a0ed7436e933c8c04dddb0ab8b46552f743b921",
+      "target_logits_sha256": "7c14bbb528841587d6fad53a98e93c0023feef328b1bfa14d4343f3b24cf5726",
+      "accepted_wire_exact": true,
+      "accepted_count": 3,
+      "rejected_count": 1,
+      "arms": [
+        {
+          "rank": 0,
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "output_sha256": "34d358c66f54b2801aed7171e3e708a242fb95b43ebfacda546a3a99c2ce38a1",
+          "peers_exact": true,
+          "max_tile_columns": 6144,
+          "max_declared_tile_workspace_bytes": 38129764,
+          "project_and_copy_gpu_ms": 36.94044494628906,
+          "project_and_copy_wall_ms": 37.277522998920176,
+          "whole_sample_buffer_exact_to_first": true
+        },
+        {
+          "rank": 0,
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "output_sha256": "34d358c66f54b2801aed7171e3e708a242fb95b43ebfacda546a3a99c2ce38a1",
+          "peers_exact": true,
+          "max_tile_columns": 6144,
+          "max_declared_tile_workspace_bytes": 38129764,
+          "project_and_copy_gpu_ms": 3.246809959411621,
+          "project_and_copy_wall_ms": 3.350701001181733,
+          "whole_sample_buffer_exact_to_first": false
+        },
+        {
+          "rank": 0,
+          "step": 13,
+          "slot": 1,
+          "rows": 8,
+          "output_sha256": "34d358c66f54b2801aed7171e3e708a242fb95b43ebfacda546a3a99c2ce38a1",
+          "peers_exact": true,
+          "max_tile_columns": 6144,
+          "max_declared_tile_workspace_bytes": 38129764,
+          "project_and_copy_gpu_ms": 3.2613799571990967,
+          "project_and_copy_wall_ms": 3.3599519993003923,
+          "whole_sample_buffer_exact_to_first": false
+        },
+        {
+          "rank": 0,
+          "step": 19,
+          "slot": 0,
+          "rows": 4,
+          "output_sha256": "34d358c66f54b2801aed7171e3e708a242fb95b43ebfacda546a3a99c2ce38a1",
+          "peers_exact": true,
+          "max_tile_columns": 6144,
+          "max_declared_tile_workspace_bytes": 38129764,
+          "project_and_copy_gpu_ms": 3.271960973739624,
+          "project_and_copy_wall_ms": 3.479380000499077,
+          "whole_sample_buffer_exact_to_first": false
+        }
+      ]
+    },
+    "1": {
+      "hidden_sha256": "9bd0ddd677905fe3eee465886a0ed7436e933c8c04dddb0ab8b46552f743b921",
+      "target_logits_sha256": "7c14bbb528841587d6fad53a98e93c0023feef328b1bfa14d4343f3b24cf5726",
+      "accepted_wire_exact": true,
+      "accepted_count": 3,
+      "rejected_count": 1,
+      "arms": [
+        {
+          "rank": 1,
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "output_sha256": "9470be8acc31f39240cd7b49c6e8133ed72d619b384e017aed856b7823e6297a",
+          "peers_exact": true,
+          "max_tile_columns": 6144,
+          "max_declared_tile_workspace_bytes": 38129764,
+          "project_and_copy_gpu_ms": 36.8511848449707,
+          "project_and_copy_wall_ms": 37.193195003055735,
+          "whole_sample_buffer_exact_to_first": true
+        },
+        {
+          "rank": 1,
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "output_sha256": "9470be8acc31f39240cd7b49c6e8133ed72d619b384e017aed856b7823e6297a",
+          "peers_exact": true,
+          "max_tile_columns": 6144,
+          "max_declared_tile_workspace_bytes": 38129764,
+          "project_and_copy_gpu_ms": 3.2686328887939453,
+          "project_and_copy_wall_ms": 3.371061000507325,
+          "whole_sample_buffer_exact_to_first": false
+        },
+        {
+          "rank": 1,
+          "step": 13,
+          "slot": 1,
+          "rows": 8,
+          "output_sha256": "9470be8acc31f39240cd7b49c6e8133ed72d619b384e017aed856b7823e6297a",
+          "peers_exact": true,
+          "max_tile_columns": 6144,
+          "max_declared_tile_workspace_bytes": 38129764,
+          "project_and_copy_gpu_ms": 3.2460830211639404,
+          "project_and_copy_wall_ms": 3.3430219991714694,
+          "whole_sample_buffer_exact_to_first": false
+        },
+        {
+          "rank": 1,
+          "step": 19,
+          "slot": 0,
+          "rows": 4,
+          "output_sha256": "9470be8acc31f39240cd7b49c6e8133ed72d619b384e017aed856b7823e6297a",
+          "peers_exact": true,
+          "max_tile_columns": 6144,
+          "max_declared_tile_workspace_bytes": 38129764,
+          "project_and_copy_gpu_ms": 3.2386229038238525,
+          "project_and_copy_wall_ms": 3.363242001796607,
+          "whole_sample_buffer_exact_to_first": false
+        }
+      ]
+    }
+  }
+}

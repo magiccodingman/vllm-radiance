@@ -1,0 +1,249 @@
+{
+  "run": "ie026-a12-qsa23-gdn6.JIgHN0H0",
+  "ranks": {
+    "0": {
+      "weight_sha256": "1c770b690a03b4801da0ce8b8feddb312f8d3a08273b321ce596333f4050b35f",
+      "positions": {
+        "49": {
+          "input_exact": true,
+          "stock_qkv_different_words": 2,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [
+              2692,
+              3776
+            ],
+            "grouped": []
+          }
+        },
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [
+              2861
+            ],
+            "grouped": []
+          }
+        },
+        "51": {
+          "input_exact": true,
+          "stock_qkv_different_words": 0,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          }
+        },
+        "52": {
+          "input_exact": true,
+          "stock_qkv_different_words": 3,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [
+              590,
+              1756
+            ],
+            "grouped": [
+              3231
+            ]
+          }
+        }
+      },
+      "causal_rows": [
+        {
+          "position": 49,
+          "payload": "gdn-qkv-layer-6-position-49-rank-0.bf16",
+          "reference_sha256": "4dcd7e41db196629aad2bdaddb312c0b015558cd650e087e82e17e66bd136bc9",
+          "input_sha256": "3e5be08e47cac7324c1f2b294d368a42fbba96d99843c8d63c974e65d994c889",
+          "arms": {
+            "solo": {
+              "packed_sha256": "14ebe005bdf021abfa5fd0bb3b02cdbbde35895cc8be37a997be2d88de0c3a3e",
+              "coordinates": [
+                2692,
+                3776
+              ]
+            },
+            "grouped": {
+              "packed_sha256": "d8f408bd925100bb29d1513bc0c7bd0892c135f5e4f7e6d02759beea42b5c3e4",
+              "coordinates": []
+            }
+          }
+        },
+        {
+          "position": 50,
+          "payload": "gdn-qkv-layer-6-position-50-rank-0.bf16",
+          "reference_sha256": "704d84537fbb3425401fe06b1ead6e742682d0f98068bf2337865215a1121290",
+          "input_sha256": "e809cfcdfc8d091d5498250d6ba10c82b6302e58968bebf8774ca2ff2024727a",
+          "arms": {
+            "solo": {
+              "packed_sha256": "c20393fa95a127a02e779da2991c882c039391472e8c26d9c43ac7ab63a54ee3",
+              "coordinates": [
+                2861
+              ]
+            },
+            "grouped": {
+              "packed_sha256": "153428c9bf7d8c9dc5ae55b46e9ac2edb2acb5322e221d6313564bcedc103e43",
+              "coordinates": []
+            }
+          }
+        },
+        {
+          "position": 52,
+          "payload": "gdn-qkv-layer-6-position-52-rank-0.bf16",
+          "reference_sha256": "7176d2034d95e5efb236b317bb9dc10af493253e2b245a8e1d05d3499bd799ae",
+          "input_sha256": "3a41d6d79d5578941999a22cbd8632082880f4aac440f001a9ff5bb5e592b94c",
+          "arms": {
+            "solo": {
+              "packed_sha256": "e5cc4a77418e8a71fe766acd3865aed4d9212135e54f905363d0fcad2cc3a70e",
+              "coordinates": [
+                590,
+                1756
+              ]
+            },
+            "grouped": {
+              "packed_sha256": "13432cb572e914237bf7c703adfdd1c4a4f12bfbebc99d7f97d1b386f4aedcfe",
+              "coordinates": [
+                3231
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "1": {
+      "weight_sha256": "57b88ac065a35c0454acfd5d269497a9f3514ecbf7e3bf22e4f508e850d88f44",
+      "positions": {
+        "49": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              2358
+            ]
+          }
+        },
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [
+              3839
+            ],
+            "grouped": [
+              3839,
+              3971
+            ]
+          }
+        },
+        "51": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              3674
+            ]
+          }
+        },
+        "52": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [
+              4022
+            ],
+            "grouped": [
+              4022
+            ]
+          }
+        }
+      },
+      "causal_rows": [
+        {
+          "position": 49,
+          "payload": "gdn-qkv-layer-6-position-49-rank-1.bf16",
+          "reference_sha256": "b531c6ba245b19cfb28ce5dc0c074942b01f0a10d61c7d42bc7e1ac9f3fba930",
+          "input_sha256": "3e5be08e47cac7324c1f2b294d368a42fbba96d99843c8d63c974e65d994c889",
+          "arms": {
+            "solo": {
+              "packed_sha256": "71e89fdb19e1bd8b61450c95448e2ce6e530a2efd5fdf5e708e5ab7e58a3d1a6",
+              "coordinates": []
+            },
+            "grouped": {
+              "packed_sha256": "fedf0b8a37449f01675a2217a6987ec81c0018c8355530359a78078e4d769004",
+              "coordinates": [
+                2358
+              ]
+            }
+          }
+        },
+        {
+          "position": 50,
+          "payload": "gdn-qkv-layer-6-position-50-rank-1.bf16",
+          "reference_sha256": "b2bb6236808baaf0fa9814809552afa0a8046c7f4489c4658764a0ec3da33c3c",
+          "input_sha256": "e809cfcdfc8d091d5498250d6ba10c82b6302e58968bebf8774ca2ff2024727a",
+          "arms": {
+            "solo": {
+              "packed_sha256": "2f8360b40b596f869418af4ee2945c3e1efdf291b90850d1a8c6abd0011ad82c",
+              "coordinates": [
+                3839
+              ]
+            },
+            "grouped": {
+              "packed_sha256": "ca3f32054f872f5eeacea779ac89168b7869db2231347acbb6a6fa1f866648c4",
+              "coordinates": [
+                3839,
+                3971
+              ]
+            }
+          }
+        },
+        {
+          "position": 51,
+          "payload": "gdn-qkv-layer-6-position-51-rank-1.bf16",
+          "reference_sha256": "dd45383b11fe8f5790bf5c0a5c2f0f2f25dba79891501e5c12a9f0201319f17a",
+          "input_sha256": "b026b5f03dcdff6d7929b7bcb1cfcab21383ff62d95c10d6cf516d0fa66ba86f",
+          "arms": {
+            "solo": {
+              "packed_sha256": "6552048af9db5ad3117a1c8a6914db692abae55dba5fcc2eb9f99e10fccea0fa",
+              "coordinates": []
+            },
+            "grouped": {
+              "packed_sha256": "f93eab364d5ed78943128a423ea06faa5da0571f33050b7438dd1051bf366b71",
+              "coordinates": [
+                3674
+              ]
+            }
+          }
+        },
+        {
+          "position": 52,
+          "payload": "gdn-qkv-layer-6-position-52-rank-1.bf16",
+          "reference_sha256": "f3d7d42c75036933ebad58fbcf4b59dd956c309892a0ef3bb9adbd003661dd1b",
+          "input_sha256": "3a41d6d79d5578941999a22cbd8632082880f4aac440f001a9ff5bb5e592b94c",
+          "arms": {
+            "solo": {
+              "packed_sha256": "bb13f57d960a4f1ce88c5bc544d0f4928ae1547df5acc89880b3670a5a2913ff",
+              "coordinates": [
+                4022
+              ]
+            },
+            "grouped": {
+              "packed_sha256": "4a51c71b88de55367f08f6e3528164105cc6545698d9f02a4c597b283cf3b541",
+              "coordinates": [
+                4022
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "run": "ie026-q38-position12-layer7-attention.08s2mpd4",
+  "control": "ie026-q38-layer6-joint.9lx2ny7x",
+  "verifier": "ie026-q38-position12-paged-causal.sfs7nnqj",
+  "frozen_trace_exact": true,
+  "fidelity": {
+    "control": {
+      "wire": true,
+      "rank0.jsonl": true,
+      "layers-rank0.jsonl": true,
+      "rank1.jsonl": true,
+      "layers-rank1.jsonl": true
+    },
+    "mtp": {
+      "wire": true,
+      "rank0.jsonl": true,
+      "layers-rank0.jsonl": true,
+      "rank1.jsonl": true,
+      "layers-rank1.jsonl": true
+    }
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "layer": 7,
+  "position": 12,
+  "ranks": [
+    {
+      "rank": 0,
+      "stages_exact": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "fp8_cache_exact": {
+        "length": true,
+        "scales": true,
+        "keys": true,
+        "values": true
+      },
+      "paged_replay": {
+        "verifier_vs_stock_verifier": false,
+        "verifier_vs_stock_serial": true
+      }
+    },
+    {
+      "rank": 1,
+      "stages_exact": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "fp8_cache_exact": {
+        "length": true,
+        "scales": true,
+        "keys": true,
+        "values": true
+      },
+      "paged_replay": {
+        "verifier_vs_stock_verifier": false,
+        "verifier_vs_stock_serial": true
+      }
+    }
+  ]
+}

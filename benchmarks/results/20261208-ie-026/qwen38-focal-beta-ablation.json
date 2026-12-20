@@ -1,0 +1,224 @@
+{
+  "run": "ie026-q38-beta-ablation.Y5kfvSWm",
+  "kernel_sha256": "6aa4c29c21576536314f4cf2e1787902f0ad2ed57d8a622d995ad59d7407dc57",
+  "ranks": [
+    {
+      "rank": 0,
+      "result": {
+        "unrounded_packed_candidate": true,
+        "fp64": {
+          "rounded_beta": {
+            "serial_output": {
+              "exact": false,
+              "max_abs": 0.001953125,
+              "relative_l2": 0.0005856879834651483
+            },
+            "serial_state": {
+              "exact": false,
+              "max_abs": 0.02203655242919922,
+              "relative_l2": 0.0005310546445145952
+            },
+            "r4d_output": {
+              "exact": false,
+              "max_abs": 0.001953125,
+              "relative_l2": 0.0005856879834651483
+            },
+            "r4d_state": {
+              "exact": false,
+              "max_abs": 0.022034645080566406,
+              "relative_l2": 0.0005310436394167317
+            }
+          },
+          "unrounded_beta": {
+            "serial_output": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "serial_state": {
+              "exact": false,
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 6.034058581784785e-08
+            },
+            "r4d_output": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "r4d_state": {
+              "exact": false,
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 6.060389042205668e-08
+            }
+          }
+        },
+        "serial_replay": {
+          "output": {
+            "exact": false,
+            "max_abs": 0.001953125,
+            "relative_l2": 0.0005856879834651483
+          },
+          "state": {
+            "exact": false,
+            "max_abs": 0.022035598754882812,
+            "relative_l2": 0.0005310487849176203
+          },
+          "verifier_output_exact": true,
+          "verifier_state_exact": false
+        },
+        "r4d": {
+          "1": {
+            "verifier_output_exact": true,
+            "verifier_state_exact": true,
+            "output_vs_native": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "state_vs_native": {
+              "exact": false,
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 4.637555580793247e-08
+            }
+          },
+          "4": {
+            "verifier_output_exact": true,
+            "verifier_state_exact": true,
+            "output_vs_native": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "state_vs_native": {
+              "exact": false,
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 4.637555580793247e-08
+            }
+          }
+        },
+        "r4d_width_output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "r4d_width_state": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "result": {
+        "unrounded_packed_candidate": true,
+        "fp64": {
+          "rounded_beta": {
+            "serial_output": {
+              "exact": false,
+              "max_abs": 6.103515625e-05,
+              "relative_l2": 3.100585500770443e-05
+            },
+            "serial_state": {
+              "exact": false,
+              "max_abs": 0.010718822479248047,
+              "relative_l2": 0.00031404774164015947
+            },
+            "r4d_output": {
+              "exact": false,
+              "max_abs": 6.103515625e-05,
+              "relative_l2": 3.100585500770443e-05
+            },
+            "r4d_state": {
+              "exact": false,
+              "max_abs": 0.010718345642089844,
+              "relative_l2": 0.0003140437523684466
+            }
+          },
+          "unrounded_beta": {
+            "serial_output": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "serial_state": {
+              "exact": false,
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 5.318982284342619e-08
+            },
+            "r4d_output": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "r4d_state": {
+              "exact": false,
+              "max_abs": 1.9073486328125e-06,
+              "relative_l2": 5.724731371912511e-08
+            }
+          }
+        },
+        "serial_replay": {
+          "output": {
+            "exact": false,
+            "max_abs": 6.103515625e-05,
+            "relative_l2": 3.100585496553321e-05
+          },
+          "state": {
+            "exact": false,
+            "max_abs": 0.010718822479248047,
+            "relative_l2": 0.0003140507630328557
+          },
+          "verifier_output_exact": true,
+          "verifier_state_exact": false
+        },
+        "r4d": {
+          "1": {
+            "verifier_output_exact": true,
+            "verifier_state_exact": true,
+            "output_vs_native": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "state_vs_native": {
+              "exact": false,
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 5.08610810393631e-08
+            }
+          },
+          "4": {
+            "verifier_output_exact": true,
+            "verifier_state_exact": true,
+            "output_vs_native": {
+              "exact": true,
+              "max_abs": 0.0,
+              "relative_l2": 0.0
+            },
+            "state_vs_native": {
+              "exact": false,
+              "max_abs": 3.814697265625e-06,
+              "relative_l2": 5.08610810393631e-08
+            }
+          }
+        },
+        "r4d_width_output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "r4d_width_state": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      }
+    }
+  ],
+  "restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

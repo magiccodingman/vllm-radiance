@@ -1,0 +1,72 @@
+{
+  "run": "ie026-a12-pos52-hc19-retry.Zw9mcJzN",
+  "baseline": "ie026-a12-pos52-mlp14-causal.9OEdjxJA",
+  "position": 48,
+  "vocab_size": 248320,
+  "ranks": {
+    "0": {
+      "weight_sha256": "447e22475719e15e4021dce0bf9c474c81374f8877a796c99f7fc5a5888d285d",
+      "input_sha256": "318b37ad9e874a83f0e0cbb4d662a2a3171e056b1168bef2f519ce4f24436ee5",
+      "reference_sha256": "9daac18d57d01a3e235ac86f8a1f9122f7f8ddf9d6299d5e39625f1baa16ec4c",
+      "certified_words": 124160,
+      "stock_words_different": 26,
+      "solo": {
+        "stock_sha256": "ea68603eea348a34b287a2302dc7840bc923049b6adccc21b1cfe74a0888ef37",
+        "differences_vs_reference": 8
+      },
+      "mixed": {
+        "stock_sha256": "b7285b10f725144f23a9eb20064dc51a8dd20a42b9c4c46e5908c9d9e7ad1ccf",
+        "differences_vs_reference": 28
+      }
+    },
+    "1": {
+      "weight_sha256": "5a490b0f7c4b3ea70b133b195e65bb1e135b8db66b570a1e536de1ba959c07ff",
+      "input_sha256": "318b37ad9e874a83f0e0cbb4d662a2a3171e056b1168bef2f519ce4f24436ee5",
+      "reference_sha256": "b3d0dfaa74d8607710d377a9568e57907381f76395fa17974649e929019c93b5",
+      "certified_words": 124160,
+      "stock_words_different": 23,
+      "solo": {
+        "stock_sha256": "a132c860001f9e7d69620abe6228ae9bb0333329c8874de9c8a13420b9b90c81",
+        "differences_vs_reference": 8
+      },
+      "mixed": {
+        "stock_sha256": "f07c459dbdae5abac500db96f6468412a12eca0db03c67403f7ee262dc589017",
+        "differences_vs_reference": 22
+      }
+    }
+  },
+  "stock_vs_reference": {
+    "solo": {
+      "changed_bf16_words": 16,
+      "max_absolute_logit_delta": 0.03125,
+      "top1_agrees": true,
+      "top20_order_agrees": true,
+      "canonical_top1_margin": 1.9375,
+      "stock_top1_margin": 1.9375,
+      "kl_canonical_to_stock": 2.92806840383141e-13,
+      "total_variation": 2.154338150302656e-10
+    },
+    "grouped": {
+      "changed_bf16_words": 50,
+      "max_absolute_logit_delta": 0.03125,
+      "top1_agrees": true,
+      "top20_order_agrees": true,
+      "canonical_top1_margin": 1.9375,
+      "stock_top1_margin": 1.9375,
+      "kl_canonical_to_stock": 8.52931351009345e-12,
+      "total_variation": 2.4416714461721315e-09
+    }
+  },
+  "rank_assembly_matches_raw_logits": true,
+  "weight_fingerprint_position": 49,
+  "stock_placement_delta": {
+    "changed_bf16_words": 49,
+    "max_absolute_logit_delta": 0.03125,
+    "top1_agrees": true,
+    "top20_order_agrees": true,
+    "canonical_top1_margin": 1.9375,
+    "stock_top1_margin": 1.9375,
+    "kl_canonical_to_stock": 8.812935943430204e-12,
+    "total_variation": 2.6066709393612115e-09
+  }
+}

@@ -1,0 +1,21 @@
+--- a/hc_up_dense_live.py
++++ b/hc_up_dense_live.py
+@@ -19,8 +19,17 @@
+ 
+ 
+ def guard_prefix(root):
+-    if {p.name for p in root.glob("*intervene-enabled")} != PREFIX_CORRECTIONS:
++    markers = {p.name for p in root.glob("*intervene-enabled")}
++    if markers == PREFIX_CORRECTIONS:
++        return
++    continuation = "qsa-layer3-attention-combine-intervene-enabled"
++    if markers != PREFIX_CORRECTIONS | {continuation}:
+         raise ValueError("dense live HC requires exactly the frozen causal prefix")
++    expected = {'0': '3e3c97ae5aac9fbb3729a26cd9580ed7f8713575fd185d9888b94bd5525475f3', '1': '6622df1029af0ba29cccd80c1f73b94b2e7c486a7ca2d8ae94b49e5eea67795d'}
++    for rank, digest in expected.items():
++        plan = root / f"hc-up-layer3-attention-plan-rank-{rank}.json"
++        if not plan.is_file() or plan.stat().st_size > 128 * 1024 or sha256(plan.read_bytes()).hexdigest() != digest:
++            raise ValueError("dense live HC successor plan differs from the sealed recipe")
+ 
+ 
+ def apply_focal(focal, candidate, mode, digest, target=LIVE_DIGEST):

@@ -1,0 +1,322 @@
+{
+  "run": "ie026-a12-block26-boundary.InvjHuAG",
+  "predecessor": "ie026-a12-block23-output-causal.E5uAlRA7",
+  "observer_off_exact": true,
+  "accepted_wire_exact": true,
+  "raw_logits_unchanged": true,
+  "all_exit_fingerprints_unchanged": true,
+  "ranks": {
+    "0": {
+      "observed_sites": [
+        "layer26.input",
+        "layer26.carried_block",
+        "layer26.carried_injection",
+        "layer26.attn_hc_residual_in",
+        "layer26.attn_hc_block_in",
+        "layer26.attn_hc_injection_in",
+        "layer26.attn_hc_residual_out",
+        "layer26.attn_hc_norm",
+        "layer26.attn_hc_down",
+        "layer26.attn_hc_injection_out",
+        "layer26.attn_hc_silu",
+        "layer26.attn_hc_up",
+        "layer26.attention_input",
+        "gdn26.qkv",
+        "gdn26.a",
+        "gdn26.b",
+        "gdn26.conv",
+        "gdn26.recurrent",
+        "gdn26.z",
+        "gdn26.normalized",
+        "gdn26.out_local",
+        "gdn26.out_reduced",
+        "layer26.attention_result",
+        "layer26.mlp_input",
+        "layer26.mlp_result",
+        "exit.26.block"
+      ],
+      "differences": [
+        {},
+        {
+          "layer26.attn_hc_down": [
+            49
+          ],
+          "layer26.attn_hc_silu": [
+            49
+          ],
+          "layer26.attn_hc_up": [
+            49
+          ],
+          "layer26.attention_input": [
+            49
+          ],
+          "gdn26.qkv": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn26.a": [
+            49
+          ],
+          "gdn26.conv": [
+            46,
+            48,
+            49
+          ],
+          "gdn26.recurrent": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn26.z": [
+            49
+          ],
+          "gdn26.normalized": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn26.out_local": [
+            46,
+            49
+          ],
+          "gdn26.out_reduced": [
+            46,
+            49
+          ],
+          "layer26.attention_result": [
+            46,
+            49
+          ],
+          "layer26.mlp_input": [
+            46,
+            49
+          ],
+          "layer26.mlp_result": [
+            46,
+            49
+          ],
+          "exit.26.block": [
+            46,
+            49
+          ]
+        },
+        {
+          "layer26.attn_hc_down": [
+            49
+          ],
+          "layer26.attn_hc_silu": [
+            49
+          ],
+          "layer26.attn_hc_up": [
+            49
+          ],
+          "layer26.attention_input": [
+            49
+          ],
+          "gdn26.qkv": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn26.a": [
+            49
+          ],
+          "gdn26.conv": [
+            46,
+            48,
+            49
+          ],
+          "gdn26.recurrent": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn26.z": [
+            49
+          ],
+          "gdn26.normalized": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn26.out_local": [
+            46,
+            49
+          ],
+          "gdn26.out_reduced": [
+            46,
+            49
+          ],
+          "layer26.attention_result": [
+            46,
+            49
+          ],
+          "layer26.mlp_input": [
+            46,
+            49
+          ],
+          "layer26.mlp_result": [
+            46,
+            49
+          ],
+          "exit.26.block": [
+            46,
+            49
+          ]
+        },
+        {}
+      ]
+    },
+    "1": {
+      "observed_sites": [
+        "layer26.input",
+        "layer26.carried_block",
+        "layer26.carried_injection",
+        "layer26.attn_hc_residual_in",
+        "layer26.attn_hc_block_in",
+        "layer26.attn_hc_injection_in",
+        "layer26.attn_hc_residual_out",
+        "layer26.attn_hc_norm",
+        "layer26.attn_hc_down",
+        "layer26.attn_hc_injection_out",
+        "layer26.attn_hc_silu",
+        "layer26.attn_hc_up",
+        "layer26.attention_input",
+        "gdn26.qkv",
+        "gdn26.a",
+        "gdn26.b",
+        "gdn26.conv",
+        "gdn26.recurrent",
+        "gdn26.z",
+        "gdn26.normalized",
+        "gdn26.out_local",
+        "gdn26.out_reduced",
+        "layer26.attention_result",
+        "layer26.mlp_input",
+        "layer26.mlp_result",
+        "exit.26.block"
+      ],
+      "differences": [
+        {},
+        {
+          "layer26.attn_hc_down": [
+            49
+          ],
+          "layer26.attn_hc_silu": [
+            49
+          ],
+          "layer26.attn_hc_up": [
+            49
+          ],
+          "layer26.attention_input": [
+            49
+          ],
+          "gdn26.qkv": [
+            46,
+            47,
+            49
+          ],
+          "gdn26.conv": [
+            49
+          ],
+          "gdn26.recurrent": [
+            49
+          ],
+          "gdn26.z": [
+            49
+          ],
+          "gdn26.normalized": [
+            49
+          ],
+          "gdn26.out_local": [
+            47,
+            49
+          ],
+          "gdn26.out_reduced": [
+            46,
+            49
+          ],
+          "layer26.attention_result": [
+            46,
+            49
+          ],
+          "layer26.mlp_input": [
+            46,
+            49
+          ],
+          "layer26.mlp_result": [
+            46,
+            49
+          ],
+          "exit.26.block": [
+            46,
+            49
+          ]
+        },
+        {
+          "layer26.attn_hc_down": [
+            49
+          ],
+          "layer26.attn_hc_silu": [
+            49
+          ],
+          "layer26.attn_hc_up": [
+            49
+          ],
+          "layer26.attention_input": [
+            49
+          ],
+          "gdn26.qkv": [
+            46,
+            47,
+            49
+          ],
+          "gdn26.conv": [
+            49
+          ],
+          "gdn26.recurrent": [
+            49
+          ],
+          "gdn26.z": [
+            49
+          ],
+          "gdn26.normalized": [
+            49
+          ],
+          "gdn26.out_local": [
+            47,
+            49
+          ],
+          "gdn26.out_reduced": [
+            46,
+            49
+          ],
+          "layer26.attention_result": [
+            46,
+            49
+          ],
+          "layer26.mlp_input": [
+            46,
+            49
+          ],
+          "layer26.mlp_result": [
+            46,
+            49
+          ],
+          "exit.26.block": [
+            46,
+            49
+          ]
+        },
+        {}
+      ]
+    }
+  }
+}

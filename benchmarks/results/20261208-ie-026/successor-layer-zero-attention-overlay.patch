@@ -1,0 +1,20 @@
+--- a/model.py
++++ b/model.py
+@@ -851,6 +851,8 @@
+             from vllm.v1.worker.gpu.radiance_grouped_observer import captures_layer39_boundary
+             if captures_layer39_boundary():
+                 observe_target_layer("layer39.attention_input", block_input)
++        if self.layer_idx == 0:
++            observe_target_layer("successor.layer0.attention_input", block_input)
+         if aux_taps is not None:
+             aux_taps.append(block_input.clone())
+         if self.layer_type == "linear_attention":
+@@ -863,6 +865,8 @@
+         else:
+             raise ValueError("Invalid layer_type")
+ 
++        if self.layer_idx == 0:
++            observe_target_layer("successor.layer0.attention_result", attn_out)
+         if observe_first_layer:
+             observe_target_layer("attention_result", attn_out)
+         if self.layer_idx == 3:

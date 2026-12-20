@@ -1,0 +1,74 @@
+{
+  "ranks": {
+    "0": {
+      "receipt_sha256": {
+        "solo": "c5e1ad8866d48bc1c85c821a04411c47b05214e807351e6f29eadb319942a996",
+        "mixed": "78633ce89692e3654f81bb952a8600d3c51500940f36c8638b2076abb8b2217e"
+      },
+      "weight": {
+        "sha256": "447e22475719e15e4021dce0bf9c474c81374f8877a796c99f7fc5a5888d285d",
+        "shape": [
+          124160,
+          2048
+        ],
+        "dtype": "torch.bfloat16"
+      },
+      "differing_rows": {
+        "final.block_in": [],
+        "final.injection_in": [],
+        "final.multistream": [],
+        "final.residual_in": [],
+        "final.sample": [],
+        "lm-head.hidden": [],
+        "lm-head.local": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "local_differing_words": [
+        46,
+        50,
+        46,
+        35
+      ],
+      "raw_target_logits_exact": false
+    },
+    "1": {
+      "receipt_sha256": {
+        "solo": "88b2e2341f46e5e2cfc67c01337b983b9f6283f63d63ed23fada1fac9e4b585d",
+        "mixed": "a906a409663bed5f71f7bd3c8c38127b203f257caf5752282636ae3644ee88c5"
+      },
+      "weight": {
+        "sha256": "5a490b0f7c4b3ea70b133b195e65bb1e135b8db66b570a1e536de1ba959c07ff",
+        "shape": [
+          124160,
+          2048
+        ],
+        "dtype": "torch.bfloat16"
+      },
+      "differing_rows": {
+        "final.block_in": [],
+        "final.injection_in": [],
+        "final.multistream": [],
+        "final.residual_in": [],
+        "final.sample": [],
+        "lm-head.hidden": [],
+        "lm-head.local": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "local_differing_words": [
+        38,
+        49,
+        46,
+        38
+      ],
+      "raw_target_logits_exact": false
+    }
+  }
+}

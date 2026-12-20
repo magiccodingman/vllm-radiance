@@ -1,0 +1,187 @@
+{
+  "observer_off_exact": true,
+  "accepted_wire_exact": true,
+  "prior_exits_exact": true,
+  "ranks": {
+    "0": [
+      {
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true,
+        "raw_logits_exact_to_prior": true,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "reader_application": {
+          "rank": 0,
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "c402cd2b6954cf4103dc69abcff2bb0fb997753bfd420d044d6fbef6579f4cb0",
+          "stock_sha256": "17123da576da3eff6a2d7a15172c00e52602a6228df7471241ad19fb3171b0e5"
+        },
+        "writer_application": null
+      },
+      {
+        "first_unequal_exit": 23,
+        "raw_logits_exact_to_solo": false,
+        "raw_logits_exact_to_prior": false,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "reader_application": {
+          "rank": 0,
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "c402cd2b6954cf4103dc69abcff2bb0fb997753bfd420d044d6fbef6579f4cb0",
+          "stock_sha256": "a7b7cfe33215b28b658f25c1aae93ad9f6c57837d17dd9feb0cef6cdeda5f961"
+        },
+        "writer_application": null
+      },
+      {
+        "first_unequal_exit": 23,
+        "raw_logits_exact_to_solo": false,
+        "raw_logits_exact_to_prior": false,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "reader_application": {
+          "rank": 0,
+          "step": 12,
+          "slot": 1,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "c402cd2b6954cf4103dc69abcff2bb0fb997753bfd420d044d6fbef6579f4cb0",
+          "stock_sha256": "a7b7cfe33215b28b658f25c1aae93ad9f6c57837d17dd9feb0cef6cdeda5f961"
+        },
+        "writer_application": null
+      },
+      {
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true,
+        "raw_logits_exact_to_prior": true,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "reader_application": {
+          "rank": 0,
+          "step": 17,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "c402cd2b6954cf4103dc69abcff2bb0fb997753bfd420d044d6fbef6579f4cb0",
+          "stock_sha256": "17123da576da3eff6a2d7a15172c00e52602a6228df7471241ad19fb3171b0e5"
+        },
+        "writer_application": null
+      }
+    ],
+    "1": [
+      {
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true,
+        "raw_logits_exact_to_prior": true,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "reader_application": {
+          "rank": 1,
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "af49a8f54c83ad791d569e53087cc31c81588a8ea61040e7fe9acaee2e09a849",
+          "stock_sha256": "1dec7e03dcaa403185cf0ed6c276e423809e37db2ad07210ca48070d1d9087a8"
+        },
+        "writer_application": {
+          "rank": 1,
+          "step": 0,
+          "reference_step": 0,
+          "slot": 0,
+          "positions": [
+            44
+          ],
+          "canonical_sha256": "f3c8b3aadec6a9fcec4a2d6621851032678e5b295fc5b93739f49bf3980af392",
+          "peers_exact": true
+        }
+      },
+      {
+        "first_unequal_exit": 23,
+        "raw_logits_exact_to_solo": false,
+        "raw_logits_exact_to_prior": false,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "reader_application": {
+          "rank": 1,
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "af49a8f54c83ad791d569e53087cc31c81588a8ea61040e7fe9acaee2e09a849",
+          "stock_sha256": "af49a8f54c83ad791d569e53087cc31c81588a8ea61040e7fe9acaee2e09a849"
+        },
+        "writer_application": {
+          "rank": 1,
+          "step": 6,
+          "reference_step": 6,
+          "slot": 0,
+          "positions": [
+            44
+          ],
+          "canonical_sha256": "f3c8b3aadec6a9fcec4a2d6621851032678e5b295fc5b93739f49bf3980af392",
+          "peers_exact": true
+        }
+      },
+      {
+        "first_unequal_exit": 23,
+        "raw_logits_exact_to_solo": false,
+        "raw_logits_exact_to_prior": false,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "reader_application": {
+          "rank": 1,
+          "step": 12,
+          "slot": 1,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "af49a8f54c83ad791d569e53087cc31c81588a8ea61040e7fe9acaee2e09a849",
+          "stock_sha256": "af49a8f54c83ad791d569e53087cc31c81588a8ea61040e7fe9acaee2e09a849"
+        },
+        "writer_application": {
+          "rank": 1,
+          "step": 11,
+          "reference_step": 12,
+          "slot": 1,
+          "positions": [
+            44
+          ],
+          "canonical_sha256": "f3c8b3aadec6a9fcec4a2d6621851032678e5b295fc5b93739f49bf3980af392",
+          "peers_exact": true
+        }
+      },
+      {
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true,
+        "raw_logits_exact_to_prior": true,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "reader_application": {
+          "rank": 1,
+          "step": 17,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "af49a8f54c83ad791d569e53087cc31c81588a8ea61040e7fe9acaee2e09a849",
+          "stock_sha256": "1dec7e03dcaa403185cf0ed6c276e423809e37db2ad07210ca48070d1d9087a8"
+        },
+        "writer_application": {
+          "rank": 1,
+          "step": 16,
+          "reference_step": 18,
+          "slot": 0,
+          "positions": [
+            44
+          ],
+          "canonical_sha256": "f3c8b3aadec6a9fcec4a2d6621851032678e5b295fc5b93739f49bf3980af392",
+          "peers_exact": true
+        }
+      }
+    ]
+  }
+}

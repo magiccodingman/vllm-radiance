@@ -1,0 +1,6649 @@
+{
+  "run": "ie026-qwen4-verifier-gdn13-native.qj01xk4j",
+  "image": "sha256:fb6af2f468d038c2b3548d57e8cd8725e92a935c2dc4d4b2e8ceb95c7245aba9",
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "1306361ed725ed875925248a576077339fcc3f01aafa29912353977f0b68bf57",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "wire_bracket_exact": false,
+  "off_controls_exact": true,
+  "field_matches": {
+    "on": {
+      "solo_before": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_first": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": false,
+          "text": false,
+          "finish_reason": true,
+          "logprobs": false
+        }
+      },
+      "paired_reversed": {
+        "transaction-retry": {
+          "token_ids": false,
+          "text": false,
+          "finish_reason": true,
+          "logprobs": false
+        },
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "solo_after": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      }
+    },
+    "off-after": {
+      "solo_before": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_first": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_reversed": {
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "solo_after": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      }
+    }
+  },
+  "counters": {
+    "off-before": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    },
+    "on": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 27.0,
+        "drafted": 81.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 27.0,
+        "drafted": 81.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    },
+    "off-after": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    }
+  },
+  "rank_records": [
+    22,
+    22
+  ],
+  "rank_semantics_match": true,
+  "rank_slot_vectors_match": true,
+  "cache_group_counts": {
+    "7": 22
+  },
+  "draft_width_shapes": {
+    "(3,)": 16,
+    "(3, 3)": 6
+  },
+  "shared_solo_paired_packet_signatures": 6,
+  "gdn_entry": {
+    "layer": 13,
+    "steps": 4,
+    "matches": [
+      {
+        "rank": 0,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 3,
+        "solo_owner_slot": 0,
+        "mixed_step": 6,
+        "mixed_owner_slot": 1,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 0,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 3,
+        "solo_owner_slot": 0,
+        "mixed_step": 11,
+        "mixed_owner_slot": 0,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 0,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 19,
+        "solo_owner_slot": 0,
+        "mixed_step": 6,
+        "mixed_owner_slot": 1,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 0,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 19,
+        "solo_owner_slot": 0,
+        "mixed_step": 11,
+        "mixed_owner_slot": 0,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 1,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 3,
+        "solo_owner_slot": 0,
+        "mixed_step": 6,
+        "mixed_owner_slot": 1,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 1,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 3,
+        "solo_owner_slot": 0,
+        "mixed_step": 11,
+        "mixed_owner_slot": 0,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 1,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 19,
+        "solo_owner_slot": 0,
+        "mixed_step": 6,
+        "mixed_owner_slot": 1,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 1,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 19,
+        "solo_owner_slot": 0,
+        "mixed_step": 11,
+        "mixed_owner_slot": 0,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      }
+    ],
+    "storage_extent_recorded": true,
+    "bundle_sha256": "82320ece3161282d3654d1e158d650c5568a009bb1594aa2d277e0ee54fadb35"
+  },
+  "first_proposals": {
+    "scheduler_binding": {
+      "scheduler_placeholder": 28
+    },
+    "comparisons": [
+      {
+        "position": 58,
+        "solo_step": 0,
+        "paired_step": 6,
+        "paired_slot": 0,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 58,
+        "solo_step": 0,
+        "paired_step": 11,
+        "paired_slot": 1,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 49,
+        "solo_step": 3,
+        "paired_step": 6,
+        "paired_slot": 1,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 49,
+        "solo_step": 3,
+        "paired_step": 11,
+        "paired_slot": 0,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 58,
+        "solo_step": 16,
+        "paired_step": 6,
+        "paired_slot": 0,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 58,
+        "solo_step": 16,
+        "paired_step": 11,
+        "paired_slot": 1,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 49,
+        "solo_step": 19,
+        "paired_step": 6,
+        "paired_slot": 1,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 49,
+        "solo_step": 19,
+        "paired_step": 11,
+        "paired_slot": 0,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      }
+    ]
+  },
+  "draft_features": {
+    "records_by_rank": [
+      8,
+      8
+    ],
+    "comparisons": [
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "solo_step": 0,
+        "paired_step": 6,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "solo_step": 0,
+        "paired_step": 11,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "solo_step": 3,
+        "paired_step": 6,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "solo_step": 3,
+        "paired_step": 11,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "solo_step": 16,
+        "paired_step": 6,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "solo_step": 16,
+        "paired_step": 11,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "solo_step": 19,
+        "paired_step": 6,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "solo_step": 19,
+        "paired_step": 11,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "solo_step": 0,
+        "paired_step": 6,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "solo_step": 0,
+        "paired_step": 11,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "solo_step": 3,
+        "paired_step": 6,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "solo_step": 3,
+        "paired_step": 11,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "solo_step": 16,
+        "paired_step": 6,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "solo_step": 16,
+        "paired_step": 11,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "solo_step": 19,
+        "paired_step": 6,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "solo_step": 19,
+        "paired_step": 11,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      }
+    ],
+    "bundle_sha256": "62f7a0f540cf751f1ed3ce1616e89e4524fdab1d3967d05bed0d678b6838e719"
+  },
+  "draft_query": {
+    "receipts": 16,
+    "comparisons": [
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      }
+    ],
+    "bundle_sha256": "59be1f1baf7fdb55cf1f5480a11d136a78bb4d07564affaa7ef6dad3a41db22b",
+    "context_bundle_sha256": "38477f135ef27d6e082fbc49206234eaadc2dc20343c77dc1f01bd9cb7f0688d",
+    "cache_bundle_sha256": "986d56985ef005508ed55578d1bda84c1ae7a1e9ce09bcdfd5be1205f23e2eab",
+    "cache_writer_slots_match_reader": true,
+    "detailed_first_layer": true,
+    "layer_bundle_sha256": "7926affa97544bd653f900fbf791c866411432ab1c9ff10d3e75cd33ebeaa1c8",
+    "scaled_mm_bundle_sha256": "1c33461b2f9ed273187d6703a226084ef47e24fb47064f02a175e4e002df28cd",
+    "substitution_bundle_sha256": "29731c0282e1bda571b7a8575dcad7f43ffffb1dc16a2b1ad2a2bf0010ac0d0e",
+    "substitution_controls_pass": true
+  },
+  "target_verifier": {
+    "records_by_rank": [
+      4,
+      4
+    ],
+    "comparisons": [
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 6,
+        "peer_slot": 1,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          3
+        ],
+        "rejected_counts": [
+          1,
+          1
+        ],
+        "sampled_ids_exact": true,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.125,
+            1.375,
+            8.0625,
+            0.375
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 11,
+        "peer_slot": 0,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          3
+        ],
+        "rejected_counts": [
+          1,
+          1
+        ],
+        "sampled_ids_exact": true,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.125,
+            1.375,
+            8.0625,
+            0.375
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 19,
+        "peer_step": 6,
+        "peer_slot": 1,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          3
+        ],
+        "rejected_counts": [
+          1,
+          1
+        ],
+        "sampled_ids_exact": true,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.125,
+            1.375,
+            8.0625,
+            0.375
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 19,
+        "peer_step": 11,
+        "peer_slot": 0,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          3
+        ],
+        "rejected_counts": [
+          1,
+          1
+        ],
+        "sampled_ids_exact": true,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.125,
+            1.375,
+            8.0625,
+            0.375
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 6,
+        "peer_slot": 1,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          3
+        ],
+        "rejected_counts": [
+          1,
+          1
+        ],
+        "sampled_ids_exact": true,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.125,
+            1.375,
+            8.0625,
+            0.375
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 11,
+        "peer_slot": 0,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          3
+        ],
+        "rejected_counts": [
+          1,
+          1
+        ],
+        "sampled_ids_exact": true,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.125,
+            1.375,
+            8.0625,
+            0.375
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 19,
+        "peer_step": 6,
+        "peer_slot": 1,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          3
+        ],
+        "rejected_counts": [
+          1,
+          1
+        ],
+        "sampled_ids_exact": true,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.125,
+            1.375,
+            8.0625,
+            0.375
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 19,
+        "peer_step": 11,
+        "peer_slot": 0,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          3
+        ],
+        "rejected_counts": [
+          1,
+          1
+        ],
+        "sampled_ids_exact": true,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.125,
+            1.375,
+            8.0625,
+            0.375
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      }
+    ],
+    "bundle_sha256": "2f4d4a576acc2a7daf2c730d3d8c2a97b20f82be4bb3a13021ff73276ff4e31b"
+  },
+  "target_layers": {
+    "sites_compared": 115,
+    "comparisons": [
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_site": "gdn.qkv",
+        "first_differing_exit": null,
+        "differing_row_indices": {
+          "gdn.qkv": "2",
+          "qsa.raw-qkv": "0123",
+          "qsa.out_local": "0123",
+          "gdn4.qkvz_raw": "013",
+          "gdn4.out_local": "1",
+          "hc4.down": "0"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 11,
+        "first_differing_site": "gdn.qkv",
+        "first_differing_exit": null,
+        "differing_row_indices": {
+          "gdn.qkv": "2",
+          "qsa.raw-qkv": "0123",
+          "qsa.out_local": "0123",
+          "gdn4.qkvz_raw": "013",
+          "gdn4.out_local": "1",
+          "hc4.down": "0"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 19,
+        "peer_step": 6,
+        "first_differing_site": "gdn.qkv",
+        "first_differing_exit": null,
+        "differing_row_indices": {
+          "gdn.qkv": "2",
+          "qsa.raw-qkv": "0123",
+          "qsa.out_local": "0123",
+          "gdn4.qkvz_raw": "013",
+          "gdn4.out_local": "1",
+          "hc4.down": "0"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 19,
+        "peer_step": 11,
+        "first_differing_site": "gdn.qkv",
+        "first_differing_exit": null,
+        "differing_row_indices": {
+          "gdn.qkv": "2",
+          "qsa.raw-qkv": "0123",
+          "qsa.out_local": "0123",
+          "gdn4.qkvz_raw": "013",
+          "gdn4.out_local": "1",
+          "hc4.down": "0"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_site": "gdn.qkv",
+        "first_differing_exit": null,
+        "differing_row_indices": {
+          "gdn.qkv": "12",
+          "gdn.conv": "3",
+          "gdn.recurrent": "3",
+          "gdn.out_local": "023",
+          "qsa.out_local": "0",
+          "gdn4.qkvz_raw": "0",
+          "gdn4.out_local": "013",
+          "hc4.down": "0",
+          "gdn13.normalized": "1"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 11,
+        "first_differing_site": "gdn.qkv",
+        "first_differing_exit": null,
+        "differing_row_indices": {
+          "gdn.qkv": "12",
+          "gdn.conv": "3",
+          "gdn.recurrent": "3",
+          "gdn.out_local": "023",
+          "qsa.out_local": "0",
+          "gdn4.qkvz_raw": "0",
+          "gdn4.out_local": "013",
+          "hc4.down": "0",
+          "gdn13.normalized": "1"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 19,
+        "peer_step": 6,
+        "first_differing_site": "gdn.qkv",
+        "first_differing_exit": null,
+        "differing_row_indices": {
+          "gdn.qkv": "12",
+          "gdn.conv": "3",
+          "gdn.recurrent": "3",
+          "gdn.out_local": "023",
+          "qsa.out_local": "0",
+          "gdn4.qkvz_raw": "0",
+          "gdn4.out_local": "013",
+          "hc4.down": "0",
+          "gdn13.normalized": "1"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 19,
+        "peer_step": 11,
+        "first_differing_site": "gdn.qkv",
+        "first_differing_exit": null,
+        "differing_row_indices": {
+          "gdn.qkv": "12",
+          "gdn.conv": "3",
+          "gdn.recurrent": "3",
+          "gdn.out_local": "023",
+          "qsa.out_local": "0",
+          "gdn4.qkvz_raw": "0",
+          "gdn4.out_local": "013",
+          "hc4.down": "0",
+          "gdn13.normalized": "1"
+        }
+      }
+    ],
+    "bundle_sha256": "44217e72759bc4366e3911d55ac8e31fafc3cf3e208da7a0bc54f20bdbd59ee7",
+    "stock_baseline_bundle_sha256": "62f3e0dbcbdf282749d0d6fafa3ffb56329e7c6e6304e4ad86aa701e7eb4b35e",
+    "stock_baseline_run": "ie026-qwen4-target-gdn-projection.wpga9nvz",
+    "stock_focal_operands_and_outputs_exact": true,
+    "peer_local_rows_unchanged": true,
+    "verifier_vs_stock": [
+      {
+        "rank": 0,
+        "step": 3,
+        "target_logits_exact": true,
+        "sampled_ids_exact": true
+      },
+      {
+        "rank": 0,
+        "step": 6,
+        "target_logits_exact": false,
+        "sampled_ids_exact": false
+      },
+      {
+        "rank": 0,
+        "step": 11,
+        "target_logits_exact": false,
+        "sampled_ids_exact": false
+      },
+      {
+        "rank": 0,
+        "step": 19,
+        "target_logits_exact": true,
+        "sampled_ids_exact": true
+      },
+      {
+        "rank": 1,
+        "step": 3,
+        "target_logits_exact": true,
+        "sampled_ids_exact": true
+      },
+      {
+        "rank": 1,
+        "step": 6,
+        "target_logits_exact": false,
+        "sampled_ids_exact": false
+      },
+      {
+        "rank": 1,
+        "step": 11,
+        "target_logits_exact": false,
+        "sampled_ids_exact": false
+      },
+      {
+        "rank": 1,
+        "step": 19,
+        "target_logits_exact": true,
+        "sampled_ids_exact": true
+      }
+    ],
+    "qsa_baseline_bundle_sha256": "621c334d40795c0c10032fcc1d85fa8214c2bb8b3580e58fcc5a58bacedeb2e8",
+    "qsa_baseline_run": "ie026-qwen4-gdn-carry-qsa.GsYpEHk3",
+    "qsa_baseline_focal_operands_and_stock_outputs_exact": true,
+    "qsa_peer_local_rows_unchanged": true,
+    "qsa_output_baseline_run": "ie026-qwen4-gdn-qsa-substitution.srOTMUFE",
+    "qsa_output_baseline_bundle_sha256": "e3fb7868a0f46a58a61db88efb25eff34e9d9b5eaef75e82d25be6ccee4ae1ba",
+    "qsa_output_baseline_exact": true,
+    "qsa_output_peer_local_rows_unchanged": true,
+    "gdn_four_baseline_run": "ie026-qwen4-verifier-layer4.aRMY4zZT",
+    "gdn_four_baseline_bundle_sha256": "f5ea0d03ced33124e1f117e45c899e5c62064037e50f7ca82338d75084113f2d",
+    "gdn_four_peer_rows_unchanged": true,
+    "hc_four_baseline_run": "ie026-qwen4-verifier-layer4-replay.5RE4nrAR",
+    "hc_four_baseline_bundle_sha256": "b0ccd35cc9a32c3f0d9ec3dbc313ed00edf91f89acbbc1a270ba9761c812d2da",
+    "hc_four_peer_rows_unchanged": true,
+    "hc_four_down_baseline_run": "ie026-qwen4-verifier-hc4.MRHASBPL",
+    "hc_four_down_baseline_bundle_sha256": "4c4df84b0823b5529cf61a9ea3674f217f1efaa31ea96d1607b6ceec4b88bded",
+    "hc_four_down_peer_rows_unchanged": true,
+    "gdn_norm_baseline_run": "ie026-qwen4-verifier-gdn13-carried.7pyEOn2z",
+    "gdn_norm_fp64_reference": [
+      {
+        "activation": "sigmoid",
+        "epsilon": 1e-06,
+        "forward_method": "forward_hip",
+        "gate_dtype": "torch.bfloat16",
+        "gate_strides": [
+          6144,
+          128,
+          1
+        ],
+        "input_dtype": "torch.bfloat16",
+        "input_strides": [
+          2048,
+          128,
+          1
+        ],
+        "output_dtype": "torch.bfloat16",
+        "rank": 1,
+        "shadow_row_sha256": [
+          "f1fcdc445c067042b41fe4d0e0fad8475c915ca1d24f75c673e84d6bad348fe1",
+          "ea1a752ce80cf0f0594b2d4551dc2cb9a79fe4a5b9dd7e2ec104cae507800b8a",
+          "f1668effffeb56652844fba6c292ce0ef8381c78d8b4298ccc97701e4c8f8a95",
+          "d69260f624c6a1f3d9b31df9cf0f7cbfb52335b5e0431a3c1d26e920964a2510"
+        ],
+        "shadow_vs_fp64_max_abs": [
+          0.0009053127534096039,
+          0.00044611058761626077,
+          0.0004871729000384961,
+          0.0008670666560995355
+        ],
+        "shadow_vs_fp64_rounded_differences": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadow_vs_stock_differences": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shape": [
+          4,
+          16,
+          128
+        ],
+        "slot": 0,
+        "step": 3,
+        "stock_vs_fp64_max_abs": [
+          0.0009053127534096039,
+          0.00044611058761626077,
+          0.0004871729000384961,
+          0.0008670666560995355
+        ],
+        "stock_vs_fp64_rounded_differences": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "weight_dtype": "torch.bfloat16",
+        "weight_sha256": "12f360df8539626a87041f0d9d78f34d8feddd848687f67b3289f90fad1e0d30"
+      },
+      {
+        "activation": "sigmoid",
+        "epsilon": 1e-06,
+        "forward_method": "forward_hip",
+        "gate_dtype": "torch.bfloat16",
+        "gate_strides": [
+          6144,
+          128,
+          1
+        ],
+        "input_dtype": "torch.bfloat16",
+        "input_strides": [
+          2048,
+          128,
+          1
+        ],
+        "output_dtype": "torch.bfloat16",
+        "rank": 1,
+        "shadow_row_sha256": [
+          "f1fcdc445c067042b41fe4d0e0fad8475c915ca1d24f75c673e84d6bad348fe1",
+          "ea1a752ce80cf0f0594b2d4551dc2cb9a79fe4a5b9dd7e2ec104cae507800b8a",
+          "f1668effffeb56652844fba6c292ce0ef8381c78d8b4298ccc97701e4c8f8a95",
+          "d69260f624c6a1f3d9b31df9cf0f7cbfb52335b5e0431a3c1d26e920964a2510"
+        ],
+        "shadow_vs_fp64_max_abs": [
+          0.0009053127534096039,
+          0.00044611058761626077,
+          0.0004871729000384961,
+          0.0008670666560995355
+        ],
+        "shadow_vs_fp64_rounded_differences": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadow_vs_stock_differences": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "shape": [
+          8,
+          16,
+          128
+        ],
+        "slot": 1,
+        "step": 6,
+        "stock_vs_fp64_max_abs": [
+          0.0009053127534096039,
+          0.00044611058761626077,
+          0.0004871729000384961,
+          0.0008670666560995355
+        ],
+        "stock_vs_fp64_rounded_differences": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "weight_dtype": "torch.bfloat16",
+        "weight_sha256": "12f360df8539626a87041f0d9d78f34d8feddd848687f67b3289f90fad1e0d30"
+      },
+      {
+        "activation": "sigmoid",
+        "epsilon": 1e-06,
+        "forward_method": "forward_hip",
+        "gate_dtype": "torch.bfloat16",
+        "gate_strides": [
+          6144,
+          128,
+          1
+        ],
+        "input_dtype": "torch.bfloat16",
+        "input_strides": [
+          2048,
+          128,
+          1
+        ],
+        "output_dtype": "torch.bfloat16",
+        "rank": 1,
+        "shadow_row_sha256": [
+          "f1fcdc445c067042b41fe4d0e0fad8475c915ca1d24f75c673e84d6bad348fe1",
+          "ea1a752ce80cf0f0594b2d4551dc2cb9a79fe4a5b9dd7e2ec104cae507800b8a",
+          "f1668effffeb56652844fba6c292ce0ef8381c78d8b4298ccc97701e4c8f8a95",
+          "d69260f624c6a1f3d9b31df9cf0f7cbfb52335b5e0431a3c1d26e920964a2510"
+        ],
+        "shadow_vs_fp64_max_abs": [
+          0.0009053127534096039,
+          0.00044611058761626077,
+          0.0004871729000384961,
+          0.0008670666560995355
+        ],
+        "shadow_vs_fp64_rounded_differences": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadow_vs_stock_differences": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "shape": [
+          8,
+          16,
+          128
+        ],
+        "slot": 0,
+        "step": 11,
+        "stock_vs_fp64_max_abs": [
+          0.0009053127534096039,
+          0.00044611058761626077,
+          0.0004871729000384961,
+          0.0008670666560995355
+        ],
+        "stock_vs_fp64_rounded_differences": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "weight_dtype": "torch.bfloat16",
+        "weight_sha256": "12f360df8539626a87041f0d9d78f34d8feddd848687f67b3289f90fad1e0d30"
+      },
+      {
+        "activation": "sigmoid",
+        "epsilon": 1e-06,
+        "forward_method": "forward_hip",
+        "gate_dtype": "torch.bfloat16",
+        "gate_strides": [
+          6144,
+          128,
+          1
+        ],
+        "input_dtype": "torch.bfloat16",
+        "input_strides": [
+          2048,
+          128,
+          1
+        ],
+        "output_dtype": "torch.bfloat16",
+        "rank": 1,
+        "shadow_row_sha256": [
+          "f1fcdc445c067042b41fe4d0e0fad8475c915ca1d24f75c673e84d6bad348fe1",
+          "ea1a752ce80cf0f0594b2d4551dc2cb9a79fe4a5b9dd7e2ec104cae507800b8a",
+          "f1668effffeb56652844fba6c292ce0ef8381c78d8b4298ccc97701e4c8f8a95",
+          "d69260f624c6a1f3d9b31df9cf0f7cbfb52335b5e0431a3c1d26e920964a2510"
+        ],
+        "shadow_vs_fp64_max_abs": [
+          0.0009053127534096039,
+          0.00044611058761626077,
+          0.0004871729000384961,
+          0.0008670666560995355
+        ],
+        "shadow_vs_fp64_rounded_differences": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shadow_vs_stock_differences": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shape": [
+          4,
+          16,
+          128
+        ],
+        "slot": 0,
+        "step": 19,
+        "stock_vs_fp64_max_abs": [
+          0.0009053127534096039,
+          0.00044611058761626077,
+          0.0004871729000384961,
+          0.0008670666560995355
+        ],
+        "stock_vs_fp64_rounded_differences": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "weight_dtype": "torch.bfloat16",
+        "weight_sha256": "12f360df8539626a87041f0d9d78f34d8feddd848687f67b3289f90fad1e0d30"
+      }
+    ],
+    "gdn_norm_peer_rows_unchanged": true,
+    "gdn_native_shadow_wire_exact": true,
+    "gdn_native_shadow_baseline_run": "ie026-qwen4-verifier-gdn13-norm.BY6DIjJL",
+    "gdn_native_shadow_comparisons": [
+      {
+        "solo_step": 3,
+        "mixed_step": 6,
+        "rows_exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "solo_step": 3,
+        "mixed_step": 11,
+        "rows_exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "solo_step": 19,
+        "mixed_step": 6,
+        "rows_exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "solo_step": 19,
+        "mixed_step": 11,
+        "rows_exact": [
+          true,
+          true,
+          true,
+          true
+        ]
+      }
+    ],
+    "exit_layers_compared": 11,
+    "exit_layer_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "relocated_physical_cache_packets": {
+      "ie026-qwen4-target-gdn-projection.wpga9nvz": [
+        [
+          0,
+          19
+        ],
+        [
+          1,
+          19
+        ]
+      ],
+      "ie026-qwen4-gdn-carry-qsa.GsYpEHk3": [
+        [
+          0,
+          19
+        ],
+        [
+          1,
+          19
+        ]
+      ],
+      "ie026-qwen4-verifier-gdn13-carried.7pyEOn2z": [
+        [
+          0,
+          11
+        ],
+        [
+          1,
+          11
+        ]
+      ]
+    },
+    "remapped_observer_steps": {
+      "ie026-qwen4-target-gdn-projection.wpga9nvz": [
+        [
+          0,
+          10,
+          11
+        ],
+        [
+          0,
+          17,
+          19
+        ],
+        [
+          1,
+          10,
+          11
+        ],
+        [
+          1,
+          17,
+          19
+        ]
+      ],
+      "ie026-qwen4-gdn-carry-qsa.GsYpEHk3": [
+        [
+          0,
+          10,
+          11
+        ],
+        [
+          0,
+          17,
+          19
+        ],
+        [
+          1,
+          10,
+          11
+        ],
+        [
+          1,
+          17,
+          19
+        ]
+      ],
+      "ie026-qwen4-gdn-qsa-substitution.srOTMUFE": [
+        [
+          0,
+          10,
+          11
+        ],
+        [
+          0,
+          17,
+          19
+        ],
+        [
+          1,
+          10,
+          11
+        ],
+        [
+          1,
+          17,
+          19
+        ]
+      ],
+      "ie026-qwen4-verifier-layer4.aRMY4zZT": [
+        [
+          0,
+          12,
+          11
+        ],
+        [
+          0,
+          21,
+          19
+        ],
+        [
+          1,
+          12,
+          11
+        ],
+        [
+          1,
+          21,
+          19
+        ]
+      ],
+      "ie026-qwen4-verifier-gdn13-carried.7pyEOn2z": [
+        [
+          0,
+          9,
+          11
+        ],
+        [
+          0,
+          15,
+          19
+        ],
+        [
+          1,
+          9,
+          11
+        ],
+        [
+          1,
+          15,
+          19
+        ]
+      ]
+    }
+  },
+  "projection_family": {
+    "panels": [
+      {
+        "rank": 0,
+        "step": 6,
+        "sites": {
+          "10.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "10.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "10.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "10.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "10.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "10.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.self_attn.attn.qkv": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                4608
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "11.self_attn.o_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "12.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "12.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "13.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "13.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "14.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "14.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "15.self_attn.attn.qkv": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                4608
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "15.self_attn.o_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "16.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "16.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "5.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "5.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "5.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "5.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "5.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "5.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "6.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "6.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "6.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "6.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "6.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "6.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.self_attn.attn.qkv": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                4608
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "7.self_attn.o_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "8.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "8.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "8.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "8.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "8.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "8.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "9.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "9.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "9.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "9.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "9.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "9.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          }
+        }
+      },
+      {
+        "rank": 0,
+        "step": 11,
+        "sites": {
+          "10.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "10.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "10.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "10.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "10.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "10.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.self_attn.attn.qkv": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                4608
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "11.self_attn.o_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "12.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "12.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "13.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "13.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "14.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "14.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "15.self_attn.attn.qkv": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                4608
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "15.self_attn.o_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "16.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "16.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "5.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "5.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "5.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "5.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "5.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "5.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "6.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "6.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "6.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "6.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "6.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "6.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.self_attn.attn.qkv": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                4608
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "7.self_attn.o_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "8.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "8.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "8.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "8.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "8.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "8.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "9.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "9.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "9.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "9.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "9.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "9.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          }
+        }
+      },
+      {
+        "rank": 1,
+        "step": 6,
+        "sites": {
+          "10.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "10.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "10.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "10.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "10.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "10.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.self_attn.attn.qkv": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                4608
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "11.self_attn.o_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "12.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "12.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "13.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "13.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "14.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "14.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "15.self_attn.attn.qkv": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                4608
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "15.self_attn.o_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "16.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "16.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "5.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "5.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "5.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "5.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "5.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "5.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "6.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "6.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "6.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "6.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "6.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "6.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.self_attn.attn.qkv": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                4608
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "7.self_attn.o_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "8.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "8.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "8.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "8.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "8.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "8.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "9.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "9.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "9.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "9.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "9.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "9.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          }
+        }
+      },
+      {
+        "rank": 1,
+        "step": 11,
+        "sites": {
+          "10.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "10.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "10.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "10.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "10.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "10.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "11.self_attn.attn.qkv": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                4608
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "11.self_attn.o_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "12.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "12.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "13.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "13.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "14.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "14.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "15.self_attn.attn.qkv": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                4608
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "15.self_attn.o_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "16.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "16.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "5.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "5.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "5.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "5.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "5.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "5.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "6.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "6.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "6.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "6.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "6.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "6.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "7.self_attn.attn.qkv": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                4608
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "7.self_attn.o_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "8.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "8.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "8.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              2,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "8.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              1
+            ],
+            "replay_differing_rows": []
+          },
+          "8.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "8.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "9.attn_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "9.attn_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "9.linear_attn.out_proj.out": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                2048
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              1,
+              2
+            ],
+            "replay_differing_rows": []
+          },
+          "9.linear_attn.qkvz": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [
+              0,
+              3
+            ],
+            "replay_differing_rows": []
+          },
+          "9.mlp_hyper_connection.input_mix_weight_up.down": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                8192
+              ],
+              [
+                8,
+                256
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          },
+          "9.mlp_hyper_connection.input_mix_weight_up.up": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                256
+              ],
+              [
+                8,
+                8192
+              ]
+            ],
+            "input_exact": true,
+            "stock_differing_rows": [],
+            "replay_differing_rows": []
+          }
+        }
+      }
+    ],
+    "bundle_sha256": "a3e21e1004758fd98b12f08f2b076948c26dee189e91275acd4bf99bd3e51e47"
+  },
+  "packet_bundle_sha256": "7bea06b3d987817f32655c35aed7e9019e19343821b44cb6ef5fb4f0f99f6092"
+}

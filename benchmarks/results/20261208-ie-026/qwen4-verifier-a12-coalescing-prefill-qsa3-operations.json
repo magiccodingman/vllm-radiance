@@ -1,0 +1,141 @@
+{
+  "run": "ie026-a12-coalescing-prefill-qsa3-operations.gvlRc9hP",
+  "baseline": "ie026-a12-coalescing-prefill-qsa3-residual.wgMOFYQS",
+  "frozen_census_exact": true,
+  "prior_projection_receipts_exact": 32,
+  "phases": {
+    "0": {
+      "frontier.qsa3.raw-qkv": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.qsa3.effective-qkv": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.qsa3.projection-input": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.qsa3.projection-output": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "value"
+          ],
+          [
+            "value"
+          ],
+          []
+        ]
+      }
+    },
+    "1": {
+      "frontier.qsa3.raw-qkv": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.qsa3.effective-qkv": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.qsa3.projection-input": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.qsa3.projection-output": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "value"
+          ],
+          [
+            "value"
+          ],
+          []
+        ]
+      }
+    }
+  },
+  "exit_status": 0,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "original_health_verified": true,
+  "exclusive_lease_reacquired": true
+}

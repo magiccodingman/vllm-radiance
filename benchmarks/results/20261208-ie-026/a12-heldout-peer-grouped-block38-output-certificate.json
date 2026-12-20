@@ -1,0 +1,60 @@
+{
+  "run": "ie026-a12-block38-residual.wlFl68Uu",
+  "results": [
+    {
+      "layer": 38,
+      "position": 50,
+      "ranks": {
+        "0": {
+          "input_exact": true,
+          "weight_sha256": "b0fc8d46d4d8d9a44db041679c53a3c0397ded998c6b21c9d56234b7e4be2945",
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              2036
+            ]
+          },
+          "payload": {
+            "name": "post-packed-out-layer-38-position-50-rank-0.bf16",
+            "reference_sha256": "39177ac0ada288cc5e16237c67575fa2c0e01bdcd03610d98e1d686738c70155",
+            "input_sha256": "7d7cdd0b49a3c7a439fdd6c61e0fb2fb07fde88789ceb1feecae57adaaefeb0c",
+            "stock_sha256": {
+              "solo": "39177ac0ada288cc5e16237c67575fa2c0e01bdcd03610d98e1d686738c70155",
+              "grouped": "2f227743d88b686852a92453f0ac1f9e49661e3bfcfa1bc6f2d465ebf78eee59"
+            }
+          }
+        },
+        "1": {
+          "input_exact": true,
+          "weight_sha256": "a1bb1903c8774bd04f8e3a234a6ee9f081ca7b96653a808225cd1c18f959994b",
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              1255
+            ]
+          },
+          "payload": {
+            "name": "post-packed-out-layer-38-position-50-rank-1.bf16",
+            "reference_sha256": "36ac51e2896138e68ca761c1f3deff6e4e776e3c6ef306a6104cc52ffe49a553",
+            "input_sha256": "ea208c17f258081db6421aabeae2532058681df8bda552f4290bd41a2fae1aea",
+            "stock_sha256": {
+              "solo": "36ac51e2896138e68ca761c1f3deff6e4e776e3c6ef306a6104cc52ffe49a553",
+              "grouped": "9b6dc75761f630012ce3ad34317f97359a98d611b773dfa4566990a13b990993"
+            }
+          }
+        }
+      },
+      "reduced_equals_rounded_stock_sum": {
+        "solo": true,
+        "grouped": true
+      }
+    }
+  ],
+  "after_packed": true
+}

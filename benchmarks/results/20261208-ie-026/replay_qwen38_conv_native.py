@@ -7,7 +7,14 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from assess_qwen38_conv_arithmetic import digest, load, round_finite_bf16
+from assess_qwen38_conv_arithmetic import (
+    CAPTURED_LAYERS,
+    capture_path,
+    digest,
+    load,
+    load_frame,
+    round_finite_bf16,
+)
 
 
 def bounded_storage(shape, strides, *, dtype, device):
@@ -101,8 +108,8 @@ def serial_controls(entry, parts, expected):
     }
 
 
-def single_row_experiment(root, entry, parts, rank, pos):
-    _, verifier = load(root, "mtp", rank, pos)
+def single_row_experiment(verifier_root, entry, parts, rank, pos, *, layer=0):
+    _, verifier = load(verifier_root, "mtp", rank, pos, layer=layer)
     stock, stock_state = replay(entry, parts, "control", capture_state=True)
     candidate, candidate_state = replay(
         entry, parts, "control", single_row_r4d=True, capture_state=True,
@@ -116,21 +123,70 @@ def single_row_experiment(root, entry, parts, rank, pos):
     }
 
 
+def position15_replay(control_root, verifier_root, rank):
+    from assess_qwen38_pos15_raw import assess
+    from assess_qwen38_position15 import read
+
+    outputs = {}
+    for mode, root in (("control", control_root), ("mtp", verifier_root)):
+        assess(mode, root)
+        capture = root / "capture" / mode
+        frame = next(
+            frame for frame in read(capture / f"gdn0-rank{rank}.jsonl")
+            if 15 in frame["positions"]
+        )
+        path = capture / f"conv-rank{rank}-pos15.pt"
+        entry, expected = load_frame(path, frame, rank, 15, frame["positions"].index(15))
+        parts = torch.load(path, map_location="cpu", weights_only=True)["qkv"]
+        stock, state = replay(entry, parts, mode, capture_state=True)
+        if digest(stock) != digest(expected):
+            raise ValueError(f"native {mode} replay differs for rank {rank}")
+        outputs[mode] = (entry, parts, stock, state)
+
+    entry, parts, serial, state = outputs["control"]
+    verifier_entry, _, verifier, _ = outputs["mtp"]
+    for key in ("history", "current", "weight", "bias"):
+        left, right = entry[key], verifier_entry[key]
+        if (left is None) != (right is None) or (left is not None and digest(left) != digest(right)):
+            raise ValueError(f"position-15 operand differs: {key}")
+    candidate, candidate_state = replay(
+        entry, parts, "control", single_row_r4d=True, capture_state=True,
+    )
+    expected_state = torch.cat((entry["history"][:, 1:], entry["current"][:, None]), dim=-1)
+    return {
+        "rank": rank,
+        "position": 15,
+        "native_replays_exact": True,
+        "candidate_vs_verifier_different": int((candidate.view(torch.int16) != verifier.view(torch.int16)).sum()),
+        "candidate_vs_serial_different": int((candidate.view(torch.int16) != serial.view(torch.int16)).sum()),
+        "serial_state_exact": digest(state) == digest(expected_state),
+        "candidate_state_exact": digest(candidate_state) == digest(expected_state),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_root", type=Path)
+    parser.add_argument("--position", type=int, action="append",
+                        help="Captured context position to replay, repeatable (default 14 and 26)")
+    parser.add_argument("--layer", type=int, choices=CAPTURED_LAYERS, default=0)
+    parser.add_argument("--verifier-root", type=Path)
     parser.add_argument("--serial-controls", action="store_true")
     parser.add_argument("--single-row-r4d", action="store_true")
     args = parser.parse_args()
+    positions = args.position or (14, 26)
+    if len(positions) != len(set(positions)) or any(pos < 0 for pos in positions):
+        parser.error("captured positions must be nonnegative and unique")
+    verifier_root = args.verifier_root or args.run_root
     output = []
     for rank in (0, 1):
         torch.cuda.set_device(rank)
         if torch.cuda.get_device_properties(rank).gcnArchName.split(":")[0] != "gfx1201":
             raise ValueError("native convolution replay requires gfx1201")
-        for pos in (14, 26):
-            for mode in ("control", "mtp"):
-                entry, expected = load(args.run_root, mode, rank, pos)
-                path = args.run_root / "capture" / mode / f"conv-rank{rank}-pos{pos}.pt"
+        for pos in positions:
+            for mode, root in (("control", args.run_root), ("mtp", verifier_root)):
+                entry, expected = load(root, mode, rank, pos, layer=args.layer)
+                path = capture_path(root / "capture" / mode, args.layer, rank, pos)
                 parts = torch.load(path, map_location="cpu", weights_only=True)["qkv"]
                 actual = replay(entry, parts, mode)
                 row = dict(rank=rank, position=pos, mode=mode,
@@ -144,7 +200,9 @@ def main():
                 if args.single_row_r4d and mode == "control":
                     if not row["exact"]:
                         raise ValueError("single-row experiment requires an exact serial replay")
-                    row["single_row_r4d"] = single_row_experiment(args.run_root, entry, parts, rank, pos)
+                    row["single_row_r4d"] = single_row_experiment(
+                        verifier_root, entry, parts, rank, pos, layer=args.layer,
+                    )
                 output.append(row)
     print(json.dumps(output, indent=2))
 

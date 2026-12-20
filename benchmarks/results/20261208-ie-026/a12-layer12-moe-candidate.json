@@ -1,0 +1,297 @@
+{
+  "run": "ie026-a12-layer12-moe-intervention-candidate-dFTyWZTt",
+  "frozen": "ie026-a12-layer12-moe-capture-6IaZEGmu",
+  "mode": "candidate",
+  "wires": [
+    {
+      "wave": 0,
+      "rows": 2164,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 31,
+        "first_selected": 0,
+        "max_abs": 0.0008853774052113295,
+        "exact_top": false
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    },
+    {
+      "wave": 1,
+      "rows": 2164,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 31,
+        "first_selected": 0,
+        "max_abs": 0.0008853774052113295,
+        "exact_top": false
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    },
+    {
+      "wave": 2,
+      "rows": 2164,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 31,
+        "first_selected": 0,
+        "max_abs": 0.0008853774052113295,
+        "exact_top": false
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    },
+    {
+      "wave": 3,
+      "rows": 2168,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 31,
+        "first_selected": 1,
+        "max_abs": 0.0006080877501517534,
+        "exact_top": false
+      }
+    },
+    {
+      "wave": 4,
+      "rows": 2292,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 30,
+        "first_selected": 0,
+        "max_abs": 0.0007895382586866617,
+        "exact_top": false
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0004232481587678194,
+        "exact_top": false
+      }
+    },
+    {
+      "wave": 5,
+      "rows": 2292,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 30,
+        "first_selected": 0,
+        "max_abs": 0.0007895382586866617,
+        "exact_top": false
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0004232481587678194,
+        "exact_top": false
+      }
+    }
+  ],
+  "ranks": [
+    {
+      "rank": 0,
+      "readbacks": 10,
+      "waves": [
+        {
+          "wave": 0,
+          "rows": 2164,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": null
+        },
+        {
+          "wave": 1,
+          "rows": 2164,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": null
+        },
+        {
+          "wave": 2,
+          "rows": 2164,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": null
+        },
+        {
+          "wave": 3,
+          "rows": 2168,
+          "changed_blocks_vs_solo": {
+            "router-effective": 34,
+            "shared-down_proj-effective": 34,
+            "shared-output": 34,
+            "experts-output": 34,
+            "final-output": 34
+          },
+          "first_remaining_decoder_sample": "0:attention-input"
+        },
+        {
+          "wave": 4,
+          "rows": 2292,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": "13:attention-input"
+        },
+        {
+          "wave": 5,
+          "rows": 2292,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": "13:attention-input"
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "readbacks": 10,
+      "waves": [
+        {
+          "wave": 0,
+          "rows": 2164,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": null
+        },
+        {
+          "wave": 1,
+          "rows": 2164,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": null
+        },
+        {
+          "wave": 2,
+          "rows": 2164,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": null
+        },
+        {
+          "wave": 3,
+          "rows": 2168,
+          "changed_blocks_vs_solo": {
+            "router-effective": 34,
+            "shared-down_proj-effective": 34,
+            "shared-output": 34,
+            "experts-output": 34,
+            "final-output": 34
+          },
+          "first_remaining_decoder_sample": "0:attention-input"
+        },
+        {
+          "wave": 4,
+          "rows": 2292,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": "13:attention-input"
+        },
+        {
+          "wave": 5,
+          "rows": 2292,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": "13:attention-input"
+        }
+      ]
+    }
+  ]
+}

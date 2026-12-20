@@ -1,0 +1,43 @@
+{
+  "archived_run": "ie026-qwen38-native-verifier-retry-Us477Nis",
+  "ranks": [
+    {
+      "rank": 0,
+      "serial_trace_sha256": "fd57aa26fe859f925c6b7df1848fb3224153fad4f5220a0a06979718ce0a6dc3",
+      "verifier_trace_sha256": "e3ecf9367cbe9329ffad338b235410e55940b4dc38139651b0f6fa4584a64d40",
+      "context_position": 26,
+      "output_offset": 13,
+      "verifier_step": 4,
+      "packet_positions": [
+        25,
+        26,
+        27,
+        28
+      ],
+      "packet_row": 1,
+      "target_input_exact": true,
+      "hidden_exact": false,
+      "logits_exact": false,
+      "top_token_exact": false
+    },
+    {
+      "rank": 1,
+      "serial_trace_sha256": "4f0f82f64d27fee496d6c3135c932af9f9bfa6a92867f948db8dde75717777be",
+      "verifier_trace_sha256": "d11cd5a27b23f52645042211d44ff44346fd18f7765acf9ae9f0b7ac7235cbc1",
+      "context_position": 26,
+      "output_offset": 13,
+      "verifier_step": 4,
+      "packet_positions": [
+        25,
+        26,
+        27,
+        28
+      ],
+      "packet_row": 1,
+      "target_input_exact": true,
+      "hidden_exact": false,
+      "logits_exact": false,
+      "top_token_exact": false
+    }
+  ]
+}

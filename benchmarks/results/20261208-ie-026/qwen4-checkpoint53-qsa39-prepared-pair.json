@@ -1,0 +1,445 @@
+{
+  "runs": {
+    "solo": "ie026-a12-qsa39-prepared-solo.el_kv1kr",
+    "mixed": "ie026-a12-qsa39-prepared-mixed.ch0c0k4_"
+  },
+  "ranks": {
+    "0": {
+      "within_arm": {
+        "solo": {
+          "reduced_output_differing_rows": [],
+          "block_differing_rows": {
+            "34": [],
+            "35": [],
+            "36": [],
+            "37": [],
+            "38": [],
+            "39": [
+              1
+            ]
+          },
+          "layer39_input_differing_rows": [],
+          "raw_target_logits_exact": false
+        },
+        "mixed": {
+          "reduced_output_differing_rows": [],
+          "block_differing_rows": {
+            "34": [],
+            "35": [],
+            "36": [],
+            "37": [],
+            "38": [],
+            "39": [
+              1
+            ]
+          },
+          "layer39_input_differing_rows": [],
+          "raw_target_logits_exact": false
+        }
+      },
+      "receipt_sha256": {
+        "solo": "b45678b427daed0f8830feb12e1dfa6f416357f70fe661fddc219038adc26a87",
+        "mixed": "195d5bccafc7c43e8a8d882338ceebeca0256d7666d0df6093fc208a748b72e8"
+      },
+      "layer35_boundary_differing_rows": {
+        "layer28.upstream.frontier35.attention_input": [],
+        "layer28.upstream.frontier35.attention_return": [],
+        "layer28.upstream.frontier35.block": [],
+        "layer28.upstream.frontier35.injection": [],
+        "layer28.upstream.frontier35.mlp_input": [],
+        "layer28.upstream.frontier35.residual": []
+      },
+      "layers": {
+        "35": {
+          "stage_differing_rows": {
+            "input": [],
+            "raw-qkv": [
+              0,
+              2,
+              3
+            ],
+            "effective-qkv": [],
+            "selected": [],
+            "attention-result": [],
+            "projection-input": [],
+            "out_local": [
+              1,
+              2,
+              3
+            ],
+            "out_reduced": [],
+            "projection-output": []
+          },
+          "projections": {
+            "qkv": {
+              "weight_sha256": "13cda783d6e88c38b626f77150e55c0194cef0cbd619e049b60af8317d25ac1d",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                1,
+                0,
+                2,
+                1
+              ],
+              "solo_vs_cpu": [
+                1,
+                0,
+                0,
+                1
+              ],
+              "mixed_vs_cpu": [
+                2,
+                0,
+                2,
+                1
+              ],
+              "cpu_certified_words": 18432
+            },
+            "out": {
+              "weight_sha256": "70755014ab35413e03823a2fcafe6cc5761290c984bec66088b610118abd7292",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                0,
+                1,
+                2,
+                1
+              ],
+              "solo_vs_cpu": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "mixed_vs_cpu": [
+                0,
+                1,
+                1,
+                1
+              ],
+              "cpu_certified_words": 8192
+            }
+          }
+        },
+        "39": {
+          "stage_differing_rows": {
+            "input": [],
+            "raw-qkv": [
+              1
+            ],
+            "effective-qkv": [],
+            "selected": [],
+            "attention-result": [],
+            "projection-input": [],
+            "out_local": [
+              2
+            ],
+            "out_reduced": [
+              1,
+              2
+            ],
+            "projection-output": [
+              1,
+              2
+            ]
+          },
+          "projections": {
+            "qkv": {
+              "weight_sha256": "40b69217d082878e743f3d0b4cf4e3382581637751dbb52ae08ce65efeab0b2a",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                0,
+                1,
+                0,
+                0
+              ],
+              "solo_vs_cpu": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "mixed_vs_cpu": [
+                0,
+                1,
+                0,
+                0
+              ],
+              "cpu_certified_words": 18432
+            },
+            "out": {
+              "weight_sha256": "0fc68275a91a7580f892257cd9c73f40e243b0681b0f201e7e74aa151c5d49a6",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "solo_vs_cpu": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "mixed_vs_cpu": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "cpu_certified_words": 8192
+            }
+          }
+        }
+      },
+      "first_unequal_block": null,
+      "block_differing_rows": {
+        "34": [],
+        "35": [],
+        "36": [],
+        "37": [],
+        "38": [],
+        "39": []
+      },
+      "raw_target_logits_exact": false
+    },
+    "1": {
+      "within_arm": {
+        "solo": {
+          "reduced_output_differing_rows": [],
+          "block_differing_rows": {
+            "34": [],
+            "35": [],
+            "36": [],
+            "37": [],
+            "38": [],
+            "39": [
+              1
+            ]
+          },
+          "layer39_input_differing_rows": [],
+          "raw_target_logits_exact": false
+        },
+        "mixed": {
+          "reduced_output_differing_rows": [],
+          "block_differing_rows": {
+            "34": [],
+            "35": [],
+            "36": [],
+            "37": [],
+            "38": [],
+            "39": [
+              1
+            ]
+          },
+          "layer39_input_differing_rows": [],
+          "raw_target_logits_exact": false
+        }
+      },
+      "receipt_sha256": {
+        "solo": "508950bb8e4405038da53d208fc5955b94975a14c211cc767bc9488506362a68",
+        "mixed": "1c079fef28f7ab7288db597b18041222d80c71cd1ef6ace19f15ac074c91b251"
+      },
+      "layer35_boundary_differing_rows": {
+        "layer28.upstream.frontier35.attention_input": [],
+        "layer28.upstream.frontier35.attention_return": [],
+        "layer28.upstream.frontier35.block": [],
+        "layer28.upstream.frontier35.injection": [],
+        "layer28.upstream.frontier35.mlp_input": [],
+        "layer28.upstream.frontier35.residual": []
+      },
+      "layers": {
+        "35": {
+          "stage_differing_rows": {
+            "input": [],
+            "raw-qkv": [
+              0,
+              1,
+              2
+            ],
+            "effective-qkv": [],
+            "selected": [],
+            "attention-result": [],
+            "projection-input": [],
+            "out_local": [
+              1,
+              3
+            ],
+            "out_reduced": [],
+            "projection-output": []
+          },
+          "projections": {
+            "qkv": {
+              "weight_sha256": "a75887dcaa9deeb0d67706f549da01509056d8a7510a9e9bb886460b2f4b02ac",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                2,
+                3,
+                2,
+                0
+              ],
+              "solo_vs_cpu": [
+                1,
+                3,
+                2,
+                0
+              ],
+              "mixed_vs_cpu": [
+                1,
+                2,
+                2,
+                0
+              ],
+              "cpu_certified_words": 18432
+            },
+            "out": {
+              "weight_sha256": "089489824af091e370c005c3bc18e1a5c0015fe822698a4c48a4220fed77c4ed",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                0,
+                1,
+                0,
+                1
+              ],
+              "solo_vs_cpu": [
+                0,
+                1,
+                0,
+                0
+              ],
+              "mixed_vs_cpu": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "cpu_certified_words": 8192
+            }
+          }
+        },
+        "39": {
+          "stage_differing_rows": {
+            "input": [],
+            "raw-qkv": [
+              0,
+              1
+            ],
+            "effective-qkv": [],
+            "selected": [],
+            "attention-result": [],
+            "projection-input": [],
+            "out_local": [
+              1,
+              2
+            ],
+            "out_reduced": [
+              1,
+              2
+            ],
+            "projection-output": [
+              1,
+              2
+            ]
+          },
+          "projections": {
+            "qkv": {
+              "weight_sha256": "70a18e56ee5b0fe7f08d789901b39612c8a44155a7d550e2c6f4712b532ad522",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "solo_vs_cpu": [
+                0,
+                1,
+                0,
+                0
+              ],
+              "mixed_vs_cpu": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "cpu_certified_words": 18432
+            },
+            "out": {
+              "weight_sha256": "e17432d6c92ed0334433382e12511938694a7a316c75b6bdc613d0927212fb5c",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                0,
+                3,
+                2,
+                0
+              ],
+              "solo_vs_cpu": [
+                0,
+                1,
+                1,
+                0
+              ],
+              "mixed_vs_cpu": [
+                0,
+                2,
+                2,
+                0
+              ],
+              "cpu_certified_words": 8192
+            }
+          }
+        }
+      },
+      "first_unequal_block": null,
+      "block_differing_rows": {
+        "34": [],
+        "35": [],
+        "36": [],
+        "37": [],
+        "38": [],
+        "39": []
+      },
+      "raw_target_logits_exact": false
+    }
+  }
+}

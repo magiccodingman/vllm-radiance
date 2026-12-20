@@ -1,0 +1,424 @@
+{
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "observer_off_exact": true,
+  "accepted_wire_exact": true,
+  "ranks": {
+    "0": [
+      {
+        "rows": 4,
+        "receipt": {
+          "rank": 0,
+          "step": 0,
+          "reference_step": 0,
+          "slot": 0,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "4f7bcf781f98cc1474c3c70534c2c3d7dbf207249e43d7cf708bed3e421a60ab",
+          "peers_exact": true
+        },
+        "raw_logits": "d49346df36856ba7aff4561cb432fa2ffd0ab446f55640cfaaebbbf7898c0aa0",
+        "writer20_out": [
+          "d83c0fbcfdf682b8130de36be13efc044b7814ba4a60c1e0dea391032ff47d65",
+          "5288fe15bfd7514a59cec6afc9d6e6adbfedf8573cd7958e76bb1bc290bf60e2"
+        ],
+        "writer21_input": [
+          "486e2e81dc9ecd13c205ba8379f4289a285da3b6227ca7781bfd5aececb03aaf",
+          "2ac31cd7a48c584937135150286fd8347e1ed59e59870f1b6e92fbcdb5c09458"
+        ],
+        "history": "f1b761de5acf598365114355e9321ea4a9c3035dfc6d5068459b63d776628b23",
+        "recurrent": "a3e9d26fe41a23eca4d08578700d24f67d773a19e680bff930db82a1c292b470",
+        "lineage": {
+          "writer_step": 0,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "writer20_out_exact": true,
+        "writer21_input_exact": true,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "raw_logits_exact": true,
+        "first_unequal_exit": null
+      },
+      {
+        "rows": 8,
+        "receipt": {
+          "rank": 0,
+          "step": 6,
+          "reference_step": 6,
+          "slot": 0,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "4f7bcf781f98cc1474c3c70534c2c3d7dbf207249e43d7cf708bed3e421a60ab",
+          "peers_exact": true
+        },
+        "raw_logits": "f4c01ac3248290f50d84cd6975a1d0a8a1e310139c10e8393fc81329f9c00535",
+        "writer20_out": [
+          "d83c0fbcfdf682b8130de36be13efc044b7814ba4a60c1e0dea391032ff47d65",
+          "5288fe15bfd7514a59cec6afc9d6e6adbfedf8573cd7958e76bb1bc290bf60e2"
+        ],
+        "writer21_input": [
+          "486e2e81dc9ecd13c205ba8379f4289a285da3b6227ca7781bfd5aececb03aaf",
+          "2ac31cd7a48c584937135150286fd8347e1ed59e59870f1b6e92fbcdb5c09458"
+        ],
+        "history": "d02e989a73bcd0fcb544c59f8e1f4c7d80d779b8d6f83501c5b926a365e0a977",
+        "recurrent": "a3e9d26fe41a23eca4d08578700d24f67d773a19e680bff930db82a1c292b470",
+        "lineage": {
+          "writer_step": 6,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            44
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": [
+            44
+          ]
+        },
+        "writer20_out_exact": true,
+        "writer21_input_exact": true,
+        "history_exact": false,
+        "recurrent_exact": true,
+        "raw_logits_exact": false,
+        "first_unequal_exit": 21
+      },
+      {
+        "rows": 8,
+        "receipt": {
+          "rank": 0,
+          "step": 11,
+          "reference_step": 12,
+          "slot": 1,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "4f7bcf781f98cc1474c3c70534c2c3d7dbf207249e43d7cf708bed3e421a60ab",
+          "peers_exact": true
+        },
+        "raw_logits": "f4c01ac3248290f50d84cd6975a1d0a8a1e310139c10e8393fc81329f9c00535",
+        "writer20_out": [
+          "d83c0fbcfdf682b8130de36be13efc044b7814ba4a60c1e0dea391032ff47d65",
+          "5288fe15bfd7514a59cec6afc9d6e6adbfedf8573cd7958e76bb1bc290bf60e2"
+        ],
+        "writer21_input": [
+          "486e2e81dc9ecd13c205ba8379f4289a285da3b6227ca7781bfd5aececb03aaf",
+          "2ac31cd7a48c584937135150286fd8347e1ed59e59870f1b6e92fbcdb5c09458"
+        ],
+        "history": "d02e989a73bcd0fcb544c59f8e1f4c7d80d779b8d6f83501c5b926a365e0a977",
+        "recurrent": "a3e9d26fe41a23eca4d08578700d24f67d773a19e680bff930db82a1c292b470",
+        "lineage": {
+          "writer_step": 11,
+          "owner_slot": 1,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            44
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": [
+            44
+          ]
+        },
+        "writer20_out_exact": true,
+        "writer21_input_exact": true,
+        "history_exact": false,
+        "recurrent_exact": true,
+        "raw_logits_exact": false,
+        "first_unequal_exit": 21
+      },
+      {
+        "rows": 4,
+        "receipt": {
+          "rank": 0,
+          "step": 16,
+          "reference_step": 18,
+          "slot": 0,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "4f7bcf781f98cc1474c3c70534c2c3d7dbf207249e43d7cf708bed3e421a60ab",
+          "peers_exact": true
+        },
+        "raw_logits": "d49346df36856ba7aff4561cb432fa2ffd0ab446f55640cfaaebbbf7898c0aa0",
+        "writer20_out": [
+          "d83c0fbcfdf682b8130de36be13efc044b7814ba4a60c1e0dea391032ff47d65",
+          "5288fe15bfd7514a59cec6afc9d6e6adbfedf8573cd7958e76bb1bc290bf60e2"
+        ],
+        "writer21_input": [
+          "486e2e81dc9ecd13c205ba8379f4289a285da3b6227ca7781bfd5aececb03aaf",
+          "2ac31cd7a48c584937135150286fd8347e1ed59e59870f1b6e92fbcdb5c09458"
+        ],
+        "history": "f1b761de5acf598365114355e9321ea4a9c3035dfc6d5068459b63d776628b23",
+        "recurrent": "a3e9d26fe41a23eca4d08578700d24f67d773a19e680bff930db82a1c292b470",
+        "lineage": {
+          "writer_step": 16,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "writer20_out_exact": true,
+        "writer21_input_exact": true,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "raw_logits_exact": true,
+        "first_unequal_exit": null
+      }
+    ],
+    "1": [
+      {
+        "rows": 4,
+        "receipt": {
+          "rank": 1,
+          "step": 0,
+          "reference_step": 0,
+          "slot": 0,
+          "positions": [
+            45
+          ],
+          "canonical_sha256": "2989c838b7920329ad01fa59076da9d907172cbea0158adb19c69d623364f656",
+          "peers_exact": true
+        },
+        "raw_logits": "d49346df36856ba7aff4561cb432fa2ffd0ab446f55640cfaaebbbf7898c0aa0",
+        "writer20_out": [
+          "d83c0fbcfdf682b8130de36be13efc044b7814ba4a60c1e0dea391032ff47d65",
+          "5288fe15bfd7514a59cec6afc9d6e6adbfedf8573cd7958e76bb1bc290bf60e2"
+        ],
+        "writer21_input": [
+          "486e2e81dc9ecd13c205ba8379f4289a285da3b6227ca7781bfd5aececb03aaf",
+          "2ac31cd7a48c584937135150286fd8347e1ed59e59870f1b6e92fbcdb5c09458"
+        ],
+        "history": "b8c7017bff108bdf2b010063aba07b14ec4755224d82ff5caae97ce87a147cd6",
+        "recurrent": "b10daa516676deb115a3a50976a448f5b7c38517f34bbfe21fb1d81e2e066c7b",
+        "lineage": {
+          "writer_step": 0,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "writer20_out_exact": true,
+        "writer21_input_exact": true,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "raw_logits_exact": true,
+        "first_unequal_exit": null
+      },
+      {
+        "rows": 8,
+        "receipt": {
+          "rank": 1,
+          "step": 6,
+          "reference_step": 6,
+          "slot": 0,
+          "positions": [
+            45
+          ],
+          "canonical_sha256": "2989c838b7920329ad01fa59076da9d907172cbea0158adb19c69d623364f656",
+          "peers_exact": true
+        },
+        "raw_logits": "f4c01ac3248290f50d84cd6975a1d0a8a1e310139c10e8393fc81329f9c00535",
+        "writer20_out": [
+          "d83c0fbcfdf682b8130de36be13efc044b7814ba4a60c1e0dea391032ff47d65",
+          "5288fe15bfd7514a59cec6afc9d6e6adbfedf8573cd7958e76bb1bc290bf60e2"
+        ],
+        "writer21_input": [
+          "486e2e81dc9ecd13c205ba8379f4289a285da3b6227ca7781bfd5aececb03aaf",
+          "2ac31cd7a48c584937135150286fd8347e1ed59e59870f1b6e92fbcdb5c09458"
+        ],
+        "history": "92b75080cfd92f470d1b5003c6453762edd8573e3c016c6fe8e7755d1b8ee60f",
+        "recurrent": "b10daa516676deb115a3a50976a448f5b7c38517f34bbfe21fb1d81e2e066c7b",
+        "lineage": {
+          "writer_step": 6,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            45
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "writer20_out_exact": true,
+        "writer21_input_exact": true,
+        "history_exact": false,
+        "recurrent_exact": true,
+        "raw_logits_exact": false,
+        "first_unequal_exit": 21
+      },
+      {
+        "rows": 8,
+        "receipt": {
+          "rank": 1,
+          "step": 11,
+          "reference_step": 12,
+          "slot": 1,
+          "positions": [
+            45
+          ],
+          "canonical_sha256": "2989c838b7920329ad01fa59076da9d907172cbea0158adb19c69d623364f656",
+          "peers_exact": true
+        },
+        "raw_logits": "f4c01ac3248290f50d84cd6975a1d0a8a1e310139c10e8393fc81329f9c00535",
+        "writer20_out": [
+          "d83c0fbcfdf682b8130de36be13efc044b7814ba4a60c1e0dea391032ff47d65",
+          "5288fe15bfd7514a59cec6afc9d6e6adbfedf8573cd7958e76bb1bc290bf60e2"
+        ],
+        "writer21_input": [
+          "486e2e81dc9ecd13c205ba8379f4289a285da3b6227ca7781bfd5aececb03aaf",
+          "2ac31cd7a48c584937135150286fd8347e1ed59e59870f1b6e92fbcdb5c09458"
+        ],
+        "history": "92b75080cfd92f470d1b5003c6453762edd8573e3c016c6fe8e7755d1b8ee60f",
+        "recurrent": "b10daa516676deb115a3a50976a448f5b7c38517f34bbfe21fb1d81e2e066c7b",
+        "lineage": {
+          "writer_step": 11,
+          "owner_slot": 1,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            45
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "writer20_out_exact": true,
+        "writer21_input_exact": true,
+        "history_exact": false,
+        "recurrent_exact": true,
+        "raw_logits_exact": false,
+        "first_unequal_exit": 21
+      },
+      {
+        "rows": 4,
+        "receipt": {
+          "rank": 1,
+          "step": 16,
+          "reference_step": 18,
+          "slot": 0,
+          "positions": [
+            45
+          ],
+          "canonical_sha256": "2989c838b7920329ad01fa59076da9d907172cbea0158adb19c69d623364f656",
+          "peers_exact": true
+        },
+        "raw_logits": "d49346df36856ba7aff4561cb432fa2ffd0ab446f55640cfaaebbbf7898c0aa0",
+        "writer20_out": [
+          "d83c0fbcfdf682b8130de36be13efc044b7814ba4a60c1e0dea391032ff47d65",
+          "5288fe15bfd7514a59cec6afc9d6e6adbfedf8573cd7958e76bb1bc290bf60e2"
+        ],
+        "writer21_input": [
+          "486e2e81dc9ecd13c205ba8379f4289a285da3b6227ca7781bfd5aececb03aaf",
+          "2ac31cd7a48c584937135150286fd8347e1ed59e59870f1b6e92fbcdb5c09458"
+        ],
+        "history": "b8c7017bff108bdf2b010063aba07b14ec4755224d82ff5caae97ce87a147cd6",
+        "recurrent": "b10daa516676deb115a3a50976a448f5b7c38517f34bbfe21fb1d81e2e066c7b",
+        "lineage": {
+          "writer_step": 16,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "writer20_out_exact": true,
+        "writer21_input_exact": true,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "raw_logits_exact": true,
+        "first_unequal_exit": null
+      }
+    ]
+  }
+}

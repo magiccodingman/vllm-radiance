@@ -1,0 +1,114 @@
+{
+  "run": "ie026-a12-tail-gdn2-gdn36.AQuU4PVq",
+  "layer": 36,
+  "rank": 1,
+  "position": 52,
+  "packed_coordinate": 755,
+  "operand": "q",
+  "q_coordinate": 755,
+  "controls": {
+    "unchanged": {
+      "stock_reproduced": true,
+      "peers_exact": true,
+      "stock_different_words": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "corrected_different_words": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "corrected_state_different_words": 0,
+      "slot_sensitivity": {
+        "stock": {
+          "unread_slot": 7,
+          "native_read_slot_positive_control": 4,
+          "unread_slot_input": "observed",
+          "unread_all_output_exact": true,
+          "unread_all_written_slots_exact": true,
+          "positive_peer_output_changes": 7410,
+          "positive_focal_output_exact": true,
+          "positive_state_write_changed": true
+        },
+        "corrected_q": {
+          "unread_slot": 7,
+          "native_read_slot_positive_control": 4,
+          "unread_slot_input": "observed",
+          "unread_all_output_exact": true,
+          "unread_all_written_slots_exact": true,
+          "positive_peer_output_changes": 7410,
+          "positive_focal_output_exact": true,
+          "positive_state_write_changed": true
+        }
+      }
+    },
+    "matched_q": {
+      "stock_reproduced": true,
+      "peers_exact": true,
+      "stock_different_words": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "corrected_different_words": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "corrected_state_different_words": 0,
+      "slot_sensitivity": {
+        "stock": {
+          "unread_slot": 7,
+          "native_read_slot_positive_control": 4,
+          "unread_slot_input": "observed",
+          "unread_all_output_exact": true,
+          "unread_all_written_slots_exact": true,
+          "positive_peer_output_changes": 7410,
+          "positive_focal_output_exact": true,
+          "positive_state_write_changed": true
+        },
+        "corrected_q": {
+          "unread_slot": 7,
+          "native_read_slot_positive_control": 4,
+          "unread_slot_input": "observed",
+          "unread_all_output_exact": true,
+          "unread_all_written_slots_exact": true,
+          "positive_peer_output_changes": 7410,
+          "positive_focal_output_exact": true,
+          "positive_state_write_changed": true
+        }
+      }
+    }
+  },
+  "replay": "ie026-a12-gdn36-observed-slot.zJeXsDw6",
+  "strict_binding": {
+    "source": "ie026-a12-gdn36-rejected-slot.VtBqgbGH",
+    "base_initial_sha256": "26e666ec76817a98fc6444fa2f6b5b321992596d7995c4da77d4fba78cd0f0f2",
+    "variant_initial_sha256": "e314e0d1fd80d1b9e5048365a087b462f6e8d0daa52cc4c7693bff80289d3f32",
+    "slot7_sha256": "2602f6e8bdd7c22138cca8a39a1249435d54030032b34ca199cba7e87320b9fd",
+    "strict_initial_slots": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      7
+    ],
+    "native_read_slots": [
+      0,
+      4
+    ]
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

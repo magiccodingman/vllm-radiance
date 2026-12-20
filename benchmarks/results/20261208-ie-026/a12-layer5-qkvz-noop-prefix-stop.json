@@ -1,0 +1,14 @@
+{
+  "run": "ie026-a12-layer5-gdn-qkvz-noop-q0AreIDL",
+  "phase": "first solo prefill",
+  "mode": "noop",
+  "exit_status": 1,
+  "cause": "earlier HC prefix allowlist rejected the newly staged downstream layer-five marker",
+  "server_log_sha256": "5828afdb6d207817e83e9307d6cd2e4bc264b35f82b5a5640ff1b0f72b1d49f8",
+  "candidate_started": false,
+  "restoration": {
+    "health_http": 200,
+    "stream_receipt_sha256": "94d66eed3c1d4d09be97f1f092f71e8db4df263f77526b277d4e322f2e69a2d2",
+    "lease_reacquired": true
+  }
+}

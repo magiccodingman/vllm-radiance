@@ -1,0 +1,119 @@
+{
+  "run": "ie026-a12-tail-head52-causal.BjrNXX4C",
+  "predecessor": "ie026-a12-head51-causal.WNkzMbA4",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "stock_bracket_exact": true,
+  "peer_full_logit_rows_exact": 16,
+  "position52_full_logits_exact": true,
+  "position52_focal_logit_sha256": {
+    "solo": "3619a6ee35735651ca38a4373147f2eb9167b7029fc8de3269d02a9c81ff4084",
+    "grouped": "3619a6ee35735651ca38a4373147f2eb9167b7029fc8de3269d02a9c81ff4084"
+  },
+  "different_logit_positions": [
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63
+  ],
+  "first_mismatched_block_exits": {
+    "52": {
+      "0": null,
+      "1": null
+    },
+    "53": {
+      "0": 5,
+      "1": 5
+    },
+    "54": {
+      "0": 3,
+      "1": 3
+    },
+    "55": {
+      "0": 4,
+      "1": 4
+    },
+    "56": {
+      "0": 4,
+      "1": 4
+    },
+    "57": {
+      "0": 3,
+      "1": 3
+    },
+    "58": {
+      "0": 3,
+      "1": 3
+    },
+    "59": {
+      "0": 4,
+      "1": 4
+    },
+    "60": {
+      "0": 3,
+      "1": 3
+    },
+    "61": {
+      "0": 4,
+      "1": 4
+    },
+    "62": {
+      "0": 4,
+      "1": 4
+    },
+    "63": {
+      "0": 2,
+      "1": 2
+    }
+  },
+  "head52_receipts": {
+    "solo:0": {
+      "changed": 45,
+      "effective_sha256": "bc02640124eed3f43825c7a7df96071e7f337419e6d57d5165e55f887c126212",
+      "index": 3,
+      "peer_rows_exact": true,
+      "position": 52,
+      "rank": 0,
+      "rows": 4
+    },
+    "solo:1": {
+      "changed": 34,
+      "effective_sha256": "32d7fd03d6c20a20e2e5d66b820b2bf1fe5b95dbdf2fe3d1c5da693003319a99",
+      "index": 3,
+      "peer_rows_exact": true,
+      "position": 52,
+      "rank": 1,
+      "rows": 4
+    },
+    "grouped:0": {
+      "changed": 31,
+      "effective_sha256": "bc02640124eed3f43825c7a7df96071e7f337419e6d57d5165e55f887c126212",
+      "index": 3,
+      "peer_rows_exact": true,
+      "position": 52,
+      "rank": 0,
+      "rows": 8
+    },
+    "grouped:1": {
+      "changed": 18,
+      "effective_sha256": "32d7fd03d6c20a20e2e5d66b820b2bf1fe5b95dbdf2fe3d1c5da693003319a99",
+      "index": 3,
+      "peer_rows_exact": true,
+      "position": 52,
+      "rank": 1,
+      "rows": 8
+    }
+  },
+  "canonical_head52_assembled_sha256": "3619a6ee35735651ca38a4373147f2eb9167b7029fc8de3269d02a9c81ff4084"
+}

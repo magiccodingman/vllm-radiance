@@ -70,9 +70,19 @@ for attempt in $(seq 1 "$ATTEMPTS"); do
             and ($args | has("stepComplete"))
             and ($args.ref == "e12")
           ),
+          single_completed_action: (
+            (.choices | type == "array" and length == 1)
+            and .choices[0].finish_reason == "tool_calls"
+            and ($calls | type == "array" and length == 1)
+            and $calls[0].type == "function"
+            and $args.stepComplete == true
+            and (($args | has("stepFailed") | not) or $args.stepFailed == false)
+            and (($args | keys) - ["confidence","reasoning","ref","stepComplete","stepFailed"] == [])
+          ),
           name: $function.name,
           arguments: $args
         }
+    | .completed_click = (.pass and .single_completed_action)
     ) catch {attempt:$attempt,pass:false,error:.}
   ' "$response")
   printf '%s\n' "$result" >>"$RUN_DIR/results.jsonl"
@@ -84,12 +94,13 @@ for attempt in $(seq 1 "$ATTEMPTS"); do
 done
 
 jq -n \
+  --argjson completed_clicks "$(jq -s '[.[] | select(.completed_click == true)] | length' "$RUN_DIR/results.jsonl")" \
   --arg run_id "$RUN_ID" \
   --arg completed_utc "$(date -u +%FT%TZ)" \
   --argjson attempts "$ATTEMPTS" \
   --argjson passes "$passes" \
   --argjson failures "$failures" \
-  '{run_id:$run_id,completed_utc:$completed_utc,attempts:$attempts,passes:$passes,failures:$failures,pass:($failures == 0)}' \
+  '{completed_clicks:$completed_clicks,run_id:$run_id,completed_utc:$completed_utc,attempts:$attempts,passes:$passes,failures:$failures,pass:($failures == 0)}' \
   >"$RUN_DIR/summary.json"
 
 jq . "$RUN_DIR/summary.json"

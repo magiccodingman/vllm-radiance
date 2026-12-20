@@ -1,0 +1,798 @@
+{
+  "run": "ie026-a12-transport-huvZPCR6",
+  "order": [
+    "a1",
+    "b1",
+    "b2",
+    "a2"
+  ],
+  "arms": {
+    "a1": {
+      "p2p_disabled": true,
+      "environment_sha256": "95d63dedc229d5a580acd10f201bc7af541459bf077f8670ca9a015bbeba571f",
+      "channel_transport_lines": [
+        "Channel 00 : 0[3000] -> 1[6000] via SHM/direct/direct",
+        "Channel 00 : 1[6000] -> 0[3000] via SHM/direct/direct",
+        "Channel 01 : 0[3000] -> 1[6000] via SHM/direct/direct",
+        "Channel 01 : 1[6000] -> 0[3000] via SHM/direct/direct"
+      ],
+      "server_log_sha256": "2006789f312c7c1666763a06b11e92594438307ce88ff6d104cda1e7052a7574",
+      "waves": [
+        {
+          "sha256": "4a26e39ec4c57edf481c02a1362ac84a4db6dec086fa57bd14a22c0718ba450e",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 116.75067740513715,
+          "aggregate_tps": 89.72554470007297,
+          "ttft_s": 0.33851833299922873,
+          "wall_s": 1.4265725599980215,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 96.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 96.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "decode_clock_sample_count": 5,
+          "median_decode_clocks_hz": {
+            "0000:03:00.0": {
+              "sclk": 3144000000,
+              "mclk": 1258000000
+            },
+            "0000:06:00.0": {
+              "sclk": 3126000000,
+              "mclk": 1258000000
+            }
+          },
+          "server_phases": {
+            "queue_s": 4.140899909543805e-05,
+            "prefill_s": 0.335628013999667,
+            "decode_s": 1.0880144170005224,
+            "draft_rounds": 32.0,
+            "observed_intervals": 32.0,
+            "at_most_25ms": 0.0,
+            "at_most_50ms": 32.0,
+            "snapshot_sha256": {
+              "2048-c1-r0.prom": "1fb9fe9cd6385d37cfbb7cbf2d2de7de0e7c2f13ceba23e6ba02eb615d63c91e",
+              "2048-c1-r1.prom": "8628fbadb9fbdd69ddce29cf8a19f27a82e508b209b7663dbd4d8ea32b439b8e"
+            }
+          },
+          "timing_ms": {
+            "iterations": 33,
+            "first_decode_replay_ms": 26.539,
+            "first_decode_iteration": 35,
+            "selected_round": {
+              "index": 35,
+              "elapsed_ms": 37.65,
+              "target_ms": 34.012,
+              "sample_and_draft_ms": 3.638,
+              "preparation_ms": 7.446,
+              "replay_ms": 26.539,
+              "target_tail_ms": 0.026,
+              "offloader_sync_ms": 0.001,
+              "graph_enqueue_ms": 0.207
+            },
+            "total_phase_ms": {
+              "target": 995.6320000000001,
+              "sample_and_draft": 119.801,
+              "preparation": 120.636,
+              "replay": 874.129,
+              "target_tail": 0.858,
+              "offloader_sync": 0.023,
+              "graph_enqueue": 5.218
+            },
+            "p95_phase_ms": {
+              "target": 35.051,
+              "sample_and_draft": 3.714,
+              "preparation": 8.453,
+              "replay": 26.907,
+              "target_tail": 0.028,
+              "offloader_sync": 0.001,
+              "graph_enqueue": 0.214
+            },
+            "later_decode_replay_median_ms": 26.448999999999998,
+            "target": 27.301,
+            "sample_and_draft": 3.617,
+            "preparation": 0.8,
+            "replay": 26.45,
+            "target_tail": 0.026,
+            "offloader_sync": 0.001,
+            "graph_enqueue": 0.144
+          }
+        },
+        {
+          "sha256": "55a10c2d82214c33bc8cf71d12c06184f96cf0e19dbae4007746a178d596176f",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 117.56473312553015,
+          "aggregate_tps": 89.78886739886543,
+          "ttft_s": 0.3450749590010673,
+          "wall_s": 1.4255664839984092,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 96.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 96.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "decode_clock_sample_count": 5,
+          "median_decode_clocks_hz": {
+            "0000:03:00.0": {
+              "sclk": 3153000000,
+              "mclk": 1258000000
+            },
+            "0000:06:00.0": {
+              "sclk": 3132000000,
+              "mclk": 1258000000
+            }
+          },
+          "server_phases": {
+            "queue_s": 4.350999734015204e-05,
+            "prefill_s": 0.31881094600248616,
+            "decode_s": 1.0804312959990057,
+            "draft_rounds": 32.0,
+            "observed_intervals": 32.0,
+            "at_most_25ms": 0.0,
+            "at_most_50ms": 32.0,
+            "snapshot_sha256": {
+              "2048-c1-r1.prom": "8628fbadb9fbdd69ddce29cf8a19f27a82e508b209b7663dbd4d8ea32b439b8e",
+              "2048-c1-r2.prom": "a0fc4deb37fb964b43af0bc619174a6410a817b3a7d4fecc251c2534bba03e8c"
+            }
+          },
+          "timing_ms": {
+            "iterations": 31,
+            "first_decode_replay_ms": 26.527,
+            "first_decode_iteration": 69,
+            "selected_round": {
+              "index": 69,
+              "elapsed_ms": 37.83,
+              "target_ms": 34.201,
+              "sample_and_draft_ms": 3.624,
+              "preparation_ms": 7.648,
+              "replay_ms": 26.527,
+              "target_tail_ms": 0.026,
+              "offloader_sync_ms": 0.001,
+              "graph_enqueue_ms": 0.206
+            },
+            "total_phase_ms": {
+              "target": 927.523,
+              "sample_and_draft": 111.995,
+              "preparation": 105.365,
+              "replay": 821.344,
+              "target_tail": 0.8109999999999999,
+              "offloader_sync": 0.024,
+              "graph_enqueue": 4.894
+            },
+            "p95_phase_ms": {
+              "target": 35.235,
+              "sample_and_draft": 3.637,
+              "preparation": 8.367,
+              "replay": 26.915,
+              "target_tail": 0.027,
+              "offloader_sync": 0.001,
+              "graph_enqueue": 0.22
+            },
+            "later_decode_replay_median_ms": 26.4805,
+            "target": 27.349,
+            "sample_and_draft": 3.613,
+            "preparation": 0.87,
+            "replay": 26.482,
+            "target_tail": 0.026,
+            "offloader_sync": 0.001,
+            "graph_enqueue": 0.144
+          }
+        }
+      ]
+    },
+    "b1": {
+      "p2p_disabled": false,
+      "environment_sha256": "a87561b6c3eb182973ab0649815d30f43e469be489641041675497f0e391c113",
+      "channel_transport_lines": [
+        "Channel 00/0 : 0[3000] -> 1[6000] via P2P/IPC",
+        "Channel 00/0 : 1[6000] -> 0[3000] via P2P/IPC",
+        "Channel 01/0 : 0[3000] -> 1[6000] via P2P/IPC",
+        "Channel 01/0 : 1[6000] -> 0[3000] via P2P/IPC"
+      ],
+      "server_log_sha256": "34668469ed7dd73295a7c3971e26277a226756f137207873afd78e79389f532c",
+      "waves": [
+        {
+          "sha256": "7cc92aa2c35c1c8c534a74cbe70f52f40df9ec49f31d40d3df9054fbf9d82836",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 115.44902205847255,
+          "aggregate_tps": 88.35675121209937,
+          "ttft_s": 0.3483976450006594,
+          "wall_s": 1.4486725490023673,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 99.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "decode_clock_sample_count": 5,
+          "median_decode_clocks_hz": {
+            "0000:03:00.0": {
+              "sclk": 2758000000,
+              "mclk": 1258000000
+            },
+            "0000:06:00.0": {
+              "sclk": 2773000000,
+              "mclk": 1258000000
+            }
+          },
+          "server_phases": {
+            "queue_s": 4.495900066103786e-05,
+            "prefill_s": 0.3453861579982913,
+            "decode_s": 1.1004542400005448,
+            "draft_rounds": 33.0,
+            "observed_intervals": 33.0,
+            "at_most_25ms": 2.0,
+            "at_most_50ms": 33.0,
+            "snapshot_sha256": {
+              "2048-c1-r0.prom": "863d45c09d8e79a5b92ef515da48a5f0b480139b16776ac8ca5c007b4c7075db",
+              "2048-c1-r1.prom": "8a5410c23ddcf4d7727aa2d5a2e3b45221b75825cf460c91da303b052195cbeb"
+            }
+          },
+          "timing_ms": {
+            "iterations": 34,
+            "first_decode_replay_ms": 23.101,
+            "first_decode_iteration": 35,
+            "selected_round": {
+              "index": 35,
+              "elapsed_ms": 62.19,
+              "target_ms": 58.342,
+              "sample_and_draft_ms": 3.844,
+              "preparation_ms": 35.235,
+              "replay_ms": 23.101,
+              "target_tail_ms": 0.005,
+              "offloader_sync_ms": 0.001,
+              "graph_enqueue_ms": 0.208
+            },
+            "total_phase_ms": {
+              "target": 1027.945,
+              "sample_and_draft": 125.736,
+              "preparation": 258.413,
+              "replay": 769.354,
+              "target_tail": 0.17,
+              "offloader_sync": 0.029,
+              "graph_enqueue": 5.812
+            },
+            "p95_phase_ms": {
+              "target": 42.616,
+              "sample_and_draft": 3.86,
+              "preparation": 19.584,
+              "replay": 23.332,
+              "target_tail": 0.005,
+              "offloader_sync": 0.001,
+              "graph_enqueue": 0.239
+            },
+            "later_decode_replay_median_ms": 22.487,
+            "target": 23.3185,
+            "sample_and_draft": 3.736,
+            "preparation": 0.8645,
+            "replay": 22.491999999999997,
+            "target_tail": 0.005,
+            "offloader_sync": 0.001,
+            "graph_enqueue": 0.1575
+          }
+        },
+        {
+          "sha256": "6ba5575c0667cab0010784ec8b8d4268d90a66c93eb83a16f9faaac202a851a2",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 116.3560981008354,
+          "aggregate_tps": 89.77902491507484,
+          "ttft_s": 0.3340206449975085,
+          "wall_s": 1.4257227689995489,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 96.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 96.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "decode_clock_sample_count": 5,
+          "median_decode_clocks_hz": {
+            "0000:03:00.0": {
+              "sclk": 2747000000,
+              "mclk": 1258000000
+            },
+            "0000:06:00.0": {
+              "sclk": 2766000000,
+              "mclk": 1258000000
+            }
+          },
+          "server_phases": {
+            "queue_s": 5.224900087341666e-05,
+            "prefill_s": 0.30848911099747056,
+            "decode_s": 1.09148827700119,
+            "draft_rounds": 32.0,
+            "observed_intervals": 32.0,
+            "at_most_25ms": 5.0,
+            "at_most_50ms": 31.0,
+            "snapshot_sha256": {
+              "2048-c1-r1.prom": "8a5410c23ddcf4d7727aa2d5a2e3b45221b75825cf460c91da303b052195cbeb",
+              "2048-c1-r2.prom": "58d3bc5a76235a048efe776134766254282786887ef407d6680e230106318caf"
+            }
+          },
+          "timing_ms": {
+            "iterations": 32,
+            "first_decode_replay_ms": 22.254,
+            "first_decode_iteration": 70,
+            "selected_round": {
+              "index": 70,
+              "elapsed_ms": 33.54,
+              "target_ms": 29.792,
+              "sample_and_draft_ms": 3.744,
+              "preparation_ms": 7.534,
+              "replay_ms": 22.254,
+              "target_tail_ms": 0.005,
+              "offloader_sync_ms": 0.001,
+              "graph_enqueue_ms": 0.259
+            },
+            "total_phase_ms": {
+              "target": 949.446,
+              "sample_and_draft": 120.494,
+              "preparation": 227.842,
+              "replay": 721.444,
+              "target_tail": 0.16,
+              "offloader_sync": 0.027,
+              "graph_enqueue": 5.606
+            },
+            "p95_phase_ms": {
+              "target": 42.978,
+              "sample_and_draft": 3.852,
+              "preparation": 20.003,
+              "replay": 23.155,
+              "target_tail": 0.005,
+              "offloader_sync": 0.001,
+              "graph_enqueue": 0.259
+            },
+            "later_decode_replay_median_ms": 22.519,
+            "target": 23.3305,
+            "sample_and_draft": 3.74,
+            "preparation": 0.8465,
+            "replay": 22.508499999999998,
+            "target_tail": 0.005,
+            "offloader_sync": 0.001,
+            "graph_enqueue": 0.159
+          }
+        }
+      ]
+    },
+    "b2": {
+      "p2p_disabled": false,
+      "environment_sha256": "a87561b6c3eb182973ab0649815d30f43e469be489641041675497f0e391c113",
+      "channel_transport_lines": [
+        "Channel 00/0 : 0[3000] -> 1[6000] via P2P/IPC",
+        "Channel 00/0 : 1[6000] -> 0[3000] via P2P/IPC",
+        "Channel 01/0 : 0[3000] -> 1[6000] via P2P/IPC",
+        "Channel 01/0 : 1[6000] -> 0[3000] via P2P/IPC"
+      ],
+      "server_log_sha256": "504c35d9d2e541de3f15a94ad372b5c7b54195d993497a67d67cdc5baac5c066",
+      "waves": [
+        {
+          "sha256": "fe0ae53c5745024de7faf6a73a43d79507873c3950da631c80b9cc7ea0a77859",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 111.44925282472094,
+          "aggregate_tps": 88.5285770271471,
+          "ttft_s": 0.3060867730018799,
+          "wall_s": 1.4458608089989866,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 99.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "decode_clock_sample_count": 5,
+          "median_decode_clocks_hz": {
+            "0000:03:00.0": {
+              "sclk": 2759000000,
+              "mclk": 1258000000
+            },
+            "0000:06:00.0": {
+              "sclk": 2776000000,
+              "mclk": 1258000000
+            }
+          },
+          "server_phases": {
+            "queue_s": 3.9489998016506433e-05,
+            "prefill_s": 0.30347680800332455,
+            "decode_s": 1.1397630859974015,
+            "draft_rounds": 33.0,
+            "observed_intervals": 33.0,
+            "at_most_25ms": 0.0,
+            "at_most_50ms": 32.0,
+            "snapshot_sha256": {
+              "2048-c1-r0.prom": "8df34c89318f8459ebb374c22595c0c31b37100b6f4bfc3d407949ba8ad4b37a",
+              "2048-c1-r1.prom": "ec2c72a4a1702bd07f93c3af288d41a6b871fe05177dda17f798e0f81f9b4e69"
+            }
+          },
+          "timing_ms": {
+            "iterations": 34,
+            "first_decode_replay_ms": 23.822,
+            "first_decode_iteration": 35,
+            "selected_round": {
+              "index": 35,
+              "elapsed_ms": 64.4,
+              "target_ms": 60.631,
+              "sample_and_draft_ms": 3.769,
+              "preparation_ms": 36.792,
+              "replay_ms": 23.822,
+              "target_tail_ms": 0.017,
+              "offloader_sync_ms": 0.001,
+              "graph_enqueue_ms": 0.207
+            },
+            "total_phase_ms": {
+              "target": 1038.486,
+              "sample_and_draft": 123.258,
+              "preparation": 266.669,
+              "replay": 771.102,
+              "target_tail": 0.713,
+              "offloader_sync": 0.032,
+              "graph_enqueue": 6.088
+            },
+            "p95_phase_ms": {
+              "target": 43.253,
+              "sample_and_draft": 3.774,
+              "preparation": 20.086,
+              "replay": 23.514,
+              "target_tail": 0.027,
+              "offloader_sync": 0.001,
+              "graph_enqueue": 0.341
+            },
+            "later_decode_replay_median_ms": 22.42,
+            "target": 23.3915,
+            "sample_and_draft": 3.6515,
+            "preparation": 0.87,
+            "replay": 22.467,
+            "target_tail": 0.026,
+            "offloader_sync": 0.001,
+            "graph_enqueue": 0.157
+          }
+        },
+        {
+          "sha256": "894487840d77e2d8aefdd7ccd1cc881faac27ffd1b0c2a6cfcb9e77a0e425497",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 115.39061936583529,
+          "aggregate_tps": 89.47480570652364,
+          "ttft_s": 0.32964926199929323,
+          "wall_s": 1.4305703040008666,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 99.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "decode_clock_sample_count": 5,
+          "median_decode_clocks_hz": {
+            "0000:03:00.0": {
+              "sclk": 2767000000,
+              "mclk": 1258000000
+            },
+            "0000:06:00.0": {
+              "sclk": 2786000000,
+              "mclk": 1258000000
+            }
+          },
+          "server_phases": {
+            "queue_s": 3.474899858701974e-05,
+            "prefill_s": 0.32696684899929096,
+            "decode_s": 1.100519069001166,
+            "draft_rounds": 33.0,
+            "observed_intervals": 33.0,
+            "at_most_25ms": 0.0,
+            "at_most_50ms": 33.0,
+            "snapshot_sha256": {
+              "2048-c1-r1.prom": "ec2c72a4a1702bd07f93c3af288d41a6b871fe05177dda17f798e0f81f9b4e69",
+              "2048-c1-r2.prom": "a09ceb0fefaddfdd092d2b1edb483cc776ced219c45c66ba8f46cdfab943afaf"
+            }
+          },
+          "timing_ms": {
+            "iterations": 33,
+            "first_decode_replay_ms": 22.09,
+            "first_decode_iteration": 70,
+            "selected_round": {
+              "index": 70,
+              "elapsed_ms": 33.16,
+              "target_ms": 29.506,
+              "sample_and_draft_ms": 3.65,
+              "preparation_ms": 7.401,
+              "replay_ms": 22.09,
+              "target_tail_ms": 0.016,
+              "offloader_sync_ms": 0.002,
+              "graph_enqueue_ms": 0.33
+            },
+            "total_phase_ms": {
+              "target": 958.267,
+              "sample_and_draft": 121.457,
+              "preparation": 212.816,
+              "replay": 744.752,
+              "target_tail": 0.7,
+              "offloader_sync": 0.03,
+              "graph_enqueue": 5.806
+            },
+            "p95_phase_ms": {
+              "target": 43.189,
+              "sample_and_draft": 3.783,
+              "preparation": 19.924,
+              "replay": 23.53,
+              "target_tail": 0.027,
+              "offloader_sync": 0.001,
+              "graph_enqueue": 0.33
+            },
+            "later_decode_replay_median_ms": 22.383000000000003,
+            "target": 23.257,
+            "sample_and_draft": 3.649,
+            "preparation": 0.853,
+            "replay": 22.373,
+            "target_tail": 0.026,
+            "offloader_sync": 0.001,
+            "graph_enqueue": 0.158
+          }
+        }
+      ]
+    },
+    "a2": {
+      "p2p_disabled": true,
+      "environment_sha256": "95d63dedc229d5a580acd10f201bc7af541459bf077f8670ca9a015bbeba571f",
+      "channel_transport_lines": [
+        "Channel 00 : 0[3000] -> 1[6000] via SHM/direct/direct",
+        "Channel 00 : 1[6000] -> 0[3000] via SHM/direct/direct",
+        "Channel 01 : 0[3000] -> 1[6000] via SHM/direct/direct",
+        "Channel 01 : 1[6000] -> 0[3000] via SHM/direct/direct"
+      ],
+      "server_log_sha256": "3358f94fd4122081fec32a32359b8ca6298ff8b7452784cdaae61f16704c5512",
+      "waves": [
+        {
+          "sha256": "52722042173106e15937662d44791bc3309d259f306a58f5cf1caedea2c70e03",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 115.43535632042234,
+          "aggregate_tps": 88.29834751703382,
+          "ttft_s": 0.34918864100109204,
+          "wall_s": 1.449630753002566,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 99.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "decode_clock_sample_count": 5,
+          "median_decode_clocks_hz": {
+            "0000:03:00.0": {
+              "sclk": 2706000000,
+              "mclk": 1258000000
+            },
+            "0000:06:00.0": {
+              "sclk": 2681000000,
+              "mclk": 1258000000
+            }
+          },
+          "server_phases": {
+            "queue_s": 3.704000118887052e-05,
+            "prefill_s": 0.3460668749976321,
+            "decode_s": 1.100372362001508,
+            "draft_rounds": 33.0,
+            "observed_intervals": 33.0,
+            "at_most_25ms": 10.0,
+            "at_most_50ms": 33.0,
+            "snapshot_sha256": {
+              "2048-c1-r0.prom": "6318b2c0a799a0c4fa82adfe25cd6a138f17defce11ae068a7d5b51105b7656a",
+              "2048-c1-r1.prom": "637eda66f13ff6bcec988034b32d70ee3eb7d324f0f992bbeb0175b26cbea4bd"
+            }
+          },
+          "timing_ms": {
+            "iterations": 34,
+            "first_decode_replay_ms": 21.875,
+            "first_decode_iteration": 35,
+            "selected_round": {
+              "index": 35,
+              "elapsed_ms": 58.56,
+              "target_ms": 54.861,
+              "sample_and_draft_ms": 3.696,
+              "preparation_ms": 32.959,
+              "replay_ms": 21.875,
+              "target_tail_ms": 0.027,
+              "offloader_sync_ms": 0.001,
+              "graph_enqueue_ms": 0.263
+            },
+            "total_phase_ms": {
+              "target": 1028.35,
+              "sample_and_draft": 122.18299999999999,
+              "preparation": 288.771,
+              "replay": 738.9350000000001,
+              "target_tail": 0.642,
+              "offloader_sync": 0.022,
+              "graph_enqueue": 5.993
+            },
+            "p95_phase_ms": {
+              "target": 45.084,
+              "sample_and_draft": 3.697,
+              "preparation": 22.933,
+              "replay": 22.313,
+              "target_tail": 0.027,
+              "offloader_sync": 0.001,
+              "graph_enqueue": 0.263
+            },
+            "later_decode_replay_median_ms": 21.664,
+            "target": 22.5125,
+            "sample_and_draft": 3.6405,
+            "preparation": 0.8474999999999999,
+            "replay": 21.679000000000002,
+            "target_tail": 0.017,
+            "offloader_sync": 0.001,
+            "graph_enqueue": 0.151
+          }
+        },
+        {
+          "sha256": "0425c38b4cefcb3c936282d91806d43a8c737a458439768393cea6d208282419",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 121.5142599975617,
+          "aggregate_tps": 92.73444993768967,
+          "ttft_s": 0.334913899001549,
+          "wall_s": 1.380285320999974,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 96.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 96.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "decode_clock_sample_count": 5,
+          "median_decode_clocks_hz": {
+            "0000:03:00.0": {
+              "sclk": 2704000000,
+              "mclk": 1258000000
+            },
+            "0000:06:00.0": {
+              "sclk": 2681000000,
+              "mclk": 1258000000
+            }
+          },
+          "server_phases": {
+            "queue_s": 3.6719000490847975e-05,
+            "prefill_s": 0.33233069500056445,
+            "decode_s": 1.0454339600000822,
+            "draft_rounds": 32.0,
+            "observed_intervals": 32.0,
+            "at_most_25ms": 9.0,
+            "at_most_50ms": 31.0,
+            "snapshot_sha256": {
+              "2048-c1-r1.prom": "637eda66f13ff6bcec988034b32d70ee3eb7d324f0f992bbeb0175b26cbea4bd",
+              "2048-c1-r2.prom": "5d132720c75d0d9f473cddb4d95c714f276a9df16e2dbe119d26ff9c537b6153"
+            }
+          },
+          "timing_ms": {
+            "iterations": 32,
+            "first_decode_replay_ms": 21.287,
+            "first_decode_iteration": 70,
+            "selected_round": {
+              "index": 70,
+              "elapsed_ms": 32.39,
+              "target_ms": 28.777,
+              "sample_and_draft_ms": 3.614,
+              "preparation_ms": 7.474,
+              "replay_ms": 21.287,
+              "target_tail_ms": 0.016,
+              "offloader_sync_ms": 0.001,
+              "graph_enqueue_ms": 0.253
+            },
+            "total_phase_ms": {
+              "target": 927.489,
+              "sample_and_draft": 116.564,
+              "preparation": 235.599,
+              "replay": 691.331,
+              "target_tail": 0.559,
+              "offloader_sync": 0.031,
+              "graph_enqueue": 5.985
+            },
+            "p95_phase_ms": {
+              "target": 44.773,
+              "sample_and_draft": 3.693,
+              "preparation": 22.594,
+              "replay": 22.295,
+              "target_tail": 0.027,
+              "offloader_sync": 0.001,
+              "graph_enqueue": 0.254
+            },
+            "later_decode_replay_median_ms": 21.531,
+            "target": 22.383000000000003,
+            "sample_and_draft": 3.629,
+            "preparation": 0.8785000000000001,
+            "replay": 21.5155,
+            "target_tail": 0.016,
+            "offloader_sync": 0.001,
+            "graph_enqueue": 0.1865
+          }
+        }
+      ]
+    }
+  },
+  "medians": {
+    "a1": {
+      "decode_tps": 117.15770526533365,
+      "graph_replay_ms": 26.466
+    },
+    "b1": {
+      "decode_tps": 115.90256007965397,
+      "graph_replay_ms": 22.500249999999998
+    },
+    "b2": {
+      "decode_tps": 113.41993609527812,
+      "graph_replay_ms": 22.42
+    },
+    "a2": {
+      "decode_tps": 118.47480815899202,
+      "graph_replay_ms": 21.597250000000003
+    }
+  },
+  "pairs": {
+    "a1-b1": [
+      {
+        "exact": {
+          "prompt_ids": true,
+          "output_ids": true,
+          "counters": false,
+          "draft_rounds": false
+        },
+        "peer_minus_stock_replay_ms": -3.958000000000002,
+        "peer_minus_stock_decode_tps": -1.301655346664603
+      },
+      {
+        "exact": {
+          "prompt_ids": true,
+          "output_ids": true,
+          "counters": true,
+          "draft_rounds": true
+        },
+        "peer_minus_stock_replay_ms": -3.9735000000000014,
+        "peer_minus_stock_decode_tps": -1.2086350246947575
+      }
+    ],
+    "a2-b2": [
+      {
+        "exact": {
+          "prompt_ids": true,
+          "output_ids": true,
+          "counters": true,
+          "draft_rounds": true
+        },
+        "peer_minus_stock_replay_ms": 0.7879999999999967,
+        "peer_minus_stock_decode_tps": -3.9861034957014
+      },
+      {
+        "exact": {
+          "prompt_ids": true,
+          "output_ids": true,
+          "counters": false,
+          "draft_rounds": false
+        },
+        "peer_minus_stock_replay_ms": 0.8575000000000017,
+        "peer_minus_stock_decode_tps": -6.123640631726403
+      }
+    ]
+  },
+  "channel_transport_observed": {
+    "a1": true,
+    "b1": true,
+    "b2": true,
+    "a2": true
+  },
+  "image": "sha256:cf476bed24357598ee2396811dfe8029053cab49c12b074b07eae082b073f0e8",
+  "retained_compiler_cache_run": "ie026-a12-roctx-serving-IBU7O0H1",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "lease_released": true
+}

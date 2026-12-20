@@ -1,0 +1,5 @@
+# R130 experimental only. Omit and recreate the container for ROCm profiling.
+services:
+  qwen4:
+    environment:
+      HSA_TOOLS_DISABLE_REGISTER: "1"

@@ -1,0 +1,80 @@
+{
+  "run_id": "ie026-a12-gdn30-qkv.uBggRLPg",
+  "image": "sha256:d56c7e8556848c8e0d04c5150f28a0eeec19b95ff036830aa7e0fbd13d2bb731",
+  "off_controls_exact": true,
+  "wire_bracket_exact": false,
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "46e5914deb442b2da90ce9106cd4a3f91ca2a43517ae33da28f05afd7dedd8c4",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "common_archived_records": {
+    "family": 272,
+    "packet": 36,
+    "target-layer": 8,
+    "target-verifier": 8
+  },
+  "target_layers": {
+    "bundle_sha256": "0bb7a69c5e2a4e01f0bfe29bbc3197a1389515804da7711453240335760bc8a0",
+    "gdn29_replay_upstream_boundaries_exact": true,
+    "diagnostic_off_wires_and_upstream_boundaries_exact": true,
+    "comparisons": [
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.30.residual",
+        "gdn30_qkv_differing_rows": "01"
+      },
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 9,
+        "first_differing_exit": "exit.30.residual",
+        "gdn30_qkv_differing_rows": "01"
+      },
+      {
+        "rank": 0,
+        "solo_step": 15,
+        "peer_step": 6,
+        "first_differing_exit": "exit.30.residual",
+        "gdn30_qkv_differing_rows": "01"
+      },
+      {
+        "rank": 0,
+        "solo_step": 15,
+        "peer_step": 9,
+        "first_differing_exit": "exit.30.residual",
+        "gdn30_qkv_differing_rows": "01"
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.30.residual",
+        "gdn30_qkv_differing_rows": "013"
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 9,
+        "first_differing_exit": "exit.30.residual",
+        "gdn30_qkv_differing_rows": "013"
+      },
+      {
+        "rank": 1,
+        "solo_step": 15,
+        "peer_step": 6,
+        "first_differing_exit": "exit.30.residual",
+        "gdn30_qkv_differing_rows": "013"
+      },
+      {
+        "rank": 1,
+        "solo_step": 15,
+        "peer_step": 9,
+        "first_differing_exit": "exit.30.residual",
+        "gdn30_qkv_differing_rows": "013"
+      }
+    ]
+  }
+}

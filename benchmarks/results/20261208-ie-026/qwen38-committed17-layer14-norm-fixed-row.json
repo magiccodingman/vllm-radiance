@@ -1,0 +1,132 @@
+[
+  {
+    "rank": 0,
+    "candidates": {
+      "fixed_row_fp32": [
+        {
+          "rows": 1,
+          "focal": 0,
+          "focal_vs_serial": 1,
+          "panel_vs_fp64": 1,
+          "residual_vs_fp64": 0
+        },
+        {
+          "rows": 4,
+          "focal": 0,
+          "focal_vs_serial": 1,
+          "panel_vs_fp64": 2,
+          "residual_vs_fp64": 0
+        },
+        {
+          "rows": 4,
+          "focal": 3,
+          "focal_vs_serial": 1,
+          "panel_vs_fp64": 2,
+          "residual_vs_fp64": 0
+        },
+        {
+          "rows": 8,
+          "focal": 2,
+          "focal_vs_serial": 1,
+          "panel_vs_fp64": 4,
+          "residual_vs_fp64": 0
+        }
+      ],
+      "fixed_row_fp64": [
+        {
+          "rows": 1,
+          "focal": 0,
+          "focal_vs_serial": 0,
+          "panel_vs_fp64": 0,
+          "residual_vs_fp64": 0
+        },
+        {
+          "rows": 4,
+          "focal": 0,
+          "focal_vs_serial": 0,
+          "panel_vs_fp64": 0,
+          "residual_vs_fp64": 0
+        },
+        {
+          "rows": 4,
+          "focal": 3,
+          "focal_vs_serial": 0,
+          "panel_vs_fp64": 0,
+          "residual_vs_fp64": 0
+        },
+        {
+          "rows": 8,
+          "focal": 2,
+          "focal_vs_serial": 0,
+          "panel_vs_fp64": 0,
+          "residual_vs_fp64": 0
+        }
+      ]
+    }
+  },
+  {
+    "rank": 1,
+    "candidates": {
+      "fixed_row_fp32": [
+        {
+          "rows": 1,
+          "focal": 0,
+          "focal_vs_serial": 1,
+          "panel_vs_fp64": 1,
+          "residual_vs_fp64": 0
+        },
+        {
+          "rows": 4,
+          "focal": 0,
+          "focal_vs_serial": 1,
+          "panel_vs_fp64": 2,
+          "residual_vs_fp64": 0
+        },
+        {
+          "rows": 4,
+          "focal": 3,
+          "focal_vs_serial": 1,
+          "panel_vs_fp64": 2,
+          "residual_vs_fp64": 0
+        },
+        {
+          "rows": 8,
+          "focal": 2,
+          "focal_vs_serial": 1,
+          "panel_vs_fp64": 4,
+          "residual_vs_fp64": 0
+        }
+      ],
+      "fixed_row_fp64": [
+        {
+          "rows": 1,
+          "focal": 0,
+          "focal_vs_serial": 0,
+          "panel_vs_fp64": 0,
+          "residual_vs_fp64": 0
+        },
+        {
+          "rows": 4,
+          "focal": 0,
+          "focal_vs_serial": 0,
+          "panel_vs_fp64": 0,
+          "residual_vs_fp64": 0
+        },
+        {
+          "rows": 4,
+          "focal": 3,
+          "focal_vs_serial": 0,
+          "panel_vs_fp64": 0,
+          "residual_vs_fp64": 0
+        },
+        {
+          "rows": 8,
+          "focal": 2,
+          "focal_vs_serial": 0,
+          "panel_vs_fp64": 0,
+          "residual_vs_fp64": 0
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,83 @@
+{
+  "direct": {
+    "panels": {
+      "depth": {
+        "records_sha256": "ef6fd716f10f509d64b0d4b3c8a6dc86755cb65d47575caf316d932a369db553",
+        "matched": 16,
+        "seconds": 67.37107469102193,
+        "tokens": 5004,
+        "passed": 15,
+        "grade": "fresh"
+      },
+      "EF": {
+        "records_sha256": "7312566da9c60e95b56aa14d85eb2f97b6d3a9b6e7ff47e82a9ddbf96a8ca5b2",
+        "matched": 3,
+        "seconds": 128.69952979200752,
+        "tokens": 9876,
+        "passed": 1,
+        "grade": "fresh"
+      },
+      "Razor": {
+        "records_sha256": "8e614e3a9aaf7807830dfbec291d5be66c6e25d858ad96abe51f41fceb2b32fb",
+        "matched": 3,
+        "seconds": 15.093578048996278,
+        "tokens": 1126,
+        "passed": 3,
+        "grade": "R113 identical answer"
+      },
+      "application": {
+        "records_sha256": "ff0959a73eb3dfbca2d9d44780a28a3c4f1cdf8235ff4ea7824cecb79bcb9d98",
+        "matched": 20,
+        "seconds": 458.9342312120134,
+        "tokens": 34698,
+        "passed": 18,
+        "grade": "R113 identical answer"
+      }
+    },
+    "client_seconds": 670.0984137440391,
+    "passed": 37
+  },
+  "draft": {
+    "panels": {
+      "depth": {
+        "records_sha256": "02744205a4489b7a5a21face144839d819b325fbeb21cc7a8a1db1f0f530c0ee",
+        "matched": 16,
+        "seconds": 43.709081594934105,
+        "tokens": 5004,
+        "passed": 15,
+        "grade": "fresh"
+      },
+      "EF": {
+        "records_sha256": "f29c71fba6a26b625de16669bafc8de6faca9016fdd5e751f25e144a37de0963",
+        "matched": 3,
+        "seconds": 84.21645645301032,
+        "tokens": 9876,
+        "passed": 1,
+        "grade": "fresh"
+      },
+      "Razor": {
+        "records_sha256": "324f3545890da236245e715d3dc8d2728778c372cc80b0872fc5dcb85ce30338",
+        "matched": 3,
+        "seconds": 9.075057755995658,
+        "tokens": 1126,
+        "passed": 3,
+        "grade": "R113 identical answer"
+      },
+      "application": {
+        "records_sha256": "594b73c612a65ccd7b6a6a214c9f6e5bb9639aa1f8b8808d688acecbf3bf90dc",
+        "matched": 19,
+        "seconds": 287.9434068790433,
+        "tokens": 34698,
+        "passed": 18,
+        "grade": "fresh changed, retained identical",
+        "changed_indices": [
+          14
+        ],
+        "exact_parity": false
+      }
+    },
+    "client_seconds": 424.9440026829834,
+    "passed": 37
+  },
+  "speedup": 1.5769099211030535
+}

@@ -1,0 +1,216 @@
+{
+  "run": "ie026-a12-hcup-causal-WKrlzvFi",
+  "control": "ie026-a12-attention-mix-yTCWg9br",
+  "intervention_revision": "7dc12f4e",
+  "assessor_revision": "0b288bf1",
+  "first_focal_rows": 128,
+  "changed_gate_words_per_rank_and_execution": 23,
+  "guarded_mixed_executions_per_rank": 2,
+  "stock_and_candidate_fidelity_sha256": "afe388d8bf04993c947fdaa928214fdf4847f2bb6a1725477bbd477a24af97a3",
+  "scope": "M2292, positions 0\u2013127 at the layer-zero attention HC up projection. Observed full attention-input history through position 2048, sampled later boundaries, and returned 32-token responses. Full logits and correction of later undisputed or disputed positions were not tested.",
+  "result": {
+    "ranks": [
+      [
+        {
+          "rows": 2164,
+          "changed_attention_input_blocks": [],
+          "first_sampled_boundary_change": null,
+          "changed_sampled_boundaries": 0
+        },
+        {
+          "rows": 2164,
+          "changed_attention_input_blocks": [],
+          "first_sampled_boundary_change": null,
+          "changed_sampled_boundaries": 0
+        },
+        {
+          "rows": 2164,
+          "changed_attention_input_blocks": [],
+          "first_sampled_boundary_change": null,
+          "changed_sampled_boundaries": 0
+        },
+        {
+          "rows": 2168,
+          "changed_attention_input_blocks": [],
+          "first_sampled_boundary_change": null,
+          "changed_sampled_boundaries": 0
+        },
+        {
+          "rows": 2292,
+          "changed_attention_input_blocks": [],
+          "first_sampled_boundary_change": null,
+          "changed_sampled_boundaries": 0
+        },
+        {
+          "rows": 2292,
+          "changed_attention_input_blocks": [],
+          "first_sampled_boundary_change": null,
+          "changed_sampled_boundaries": 0
+        }
+      ],
+      [
+        {
+          "rows": 2164,
+          "changed_attention_input_blocks": [],
+          "first_sampled_boundary_change": null,
+          "changed_sampled_boundaries": 0
+        },
+        {
+          "rows": 2164,
+          "changed_attention_input_blocks": [],
+          "first_sampled_boundary_change": null,
+          "changed_sampled_boundaries": 0
+        },
+        {
+          "rows": 2164,
+          "changed_attention_input_blocks": [],
+          "first_sampled_boundary_change": null,
+          "changed_sampled_boundaries": 0
+        },
+        {
+          "rows": 2168,
+          "changed_attention_input_blocks": [],
+          "first_sampled_boundary_change": null,
+          "changed_sampled_boundaries": 0
+        },
+        {
+          "rows": 2292,
+          "changed_attention_input_blocks": [],
+          "first_sampled_boundary_change": null,
+          "changed_sampled_boundaries": 0
+        },
+        {
+          "rows": 2292,
+          "changed_attention_input_blocks": [],
+          "first_sampled_boundary_change": null,
+          "changed_sampled_boundaries": 0
+        }
+      ]
+    ],
+    "wire": [
+      {
+        "rows": 2164,
+        "arm": "solo",
+        "roles": {
+          "focal": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 0,
+            "first_selected": null,
+            "max_abs": 0,
+            "exact_top": true
+          }
+        }
+      },
+      {
+        "rows": 2164,
+        "arm": "solo",
+        "roles": {
+          "focal": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 0,
+            "first_selected": null,
+            "max_abs": 0,
+            "exact_top": true
+          }
+        }
+      },
+      {
+        "rows": 2164,
+        "arm": "solo",
+        "roles": {
+          "focal": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 0,
+            "first_selected": null,
+            "max_abs": 0,
+            "exact_top": true
+          }
+        }
+      },
+      {
+        "rows": 2168,
+        "arm": "grouped",
+        "roles": {
+          "focal": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 0,
+            "first_selected": null,
+            "max_abs": 0,
+            "exact_top": true
+          },
+          "peer": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 0,
+            "first_selected": null,
+            "max_abs": 0,
+            "exact_top": true
+          }
+        }
+      },
+      {
+        "rows": 2292,
+        "arm": "grouped",
+        "roles": {
+          "focal": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 0,
+            "first_selected": null,
+            "max_abs": 0,
+            "exact_top": true
+          },
+          "peer": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 0,
+            "first_selected": null,
+            "max_abs": 0,
+            "exact_top": true
+          }
+        }
+      },
+      {
+        "rows": 2292,
+        "arm": "grouped",
+        "roles": {
+          "focal": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 0,
+            "first_selected": null,
+            "max_abs": 0,
+            "exact_top": true
+          },
+          "peer": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 0,
+            "first_selected": null,
+            "max_abs": 0,
+            "exact_top": true
+          }
+        }
+      }
+    ]
+  },
+  "restoration": {
+    "exit_status": 0,
+    "stream_done": true,
+    "health_verified": true,
+    "lease_released_before_isolated_followup": true
+  }
+}

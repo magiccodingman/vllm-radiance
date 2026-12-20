@@ -1,0 +1,367 @@
+{
+  "checkpoint": 53,
+  "comparisons": [
+    {
+      "entry_state_exact": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "recurrent_sha256": true
+      },
+      "new_sites": [],
+      "paired_step": 7,
+      "rank": 0,
+      "remaining_sites": [
+        "attn_hc8.down",
+        "exit.08.block",
+        "exit.08.residual",
+        "exit.09.block",
+        "exit.10.block",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn8.conv",
+        "gdn8.normalized",
+        "gdn8.out_local",
+        "gdn8.out_reduced",
+        "gdn8.qkv",
+        "gdn8.recurrent",
+        "layer8.attention_result",
+        "layer8.mlp_input",
+        "layer8.mlp_result"
+      ],
+      "restored_sites": [
+        "attn_hc8.effective_up",
+        "attn_hc8.mixed",
+        "attn_hc8.silu",
+        "attn_hc8.up",
+        "gdn8.a",
+        "gdn8.b",
+        "gdn8.z",
+        "layer8.attention_input"
+      ],
+      "solo_step": 4,
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "entry_state_exact": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "recurrent_sha256": true
+      },
+      "new_sites": [],
+      "paired_step": 7,
+      "rank": 0,
+      "remaining_sites": [
+        "attn_hc8.down",
+        "exit.08.block",
+        "exit.08.residual",
+        "exit.09.block",
+        "exit.10.block",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn8.conv",
+        "gdn8.normalized",
+        "gdn8.out_local",
+        "gdn8.out_reduced",
+        "gdn8.qkv",
+        "gdn8.recurrent",
+        "layer8.attention_result",
+        "layer8.mlp_input",
+        "layer8.mlp_result"
+      ],
+      "restored_sites": [
+        "attn_hc8.effective_up",
+        "attn_hc8.mixed",
+        "attn_hc8.silu",
+        "attn_hc8.up",
+        "gdn8.a",
+        "gdn8.b",
+        "gdn8.z",
+        "layer8.attention_input"
+      ],
+      "solo_step": 22,
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "entry_state_exact": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "recurrent_sha256": true
+      },
+      "new_sites": [],
+      "paired_step": 13,
+      "rank": 0,
+      "remaining_sites": [
+        "attn_hc8.down",
+        "exit.08.block",
+        "exit.08.residual",
+        "exit.09.block",
+        "exit.10.block",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn8.conv",
+        "gdn8.normalized",
+        "gdn8.out_local",
+        "gdn8.out_reduced",
+        "gdn8.qkv",
+        "gdn8.recurrent",
+        "layer8.attention_result",
+        "layer8.mlp_input",
+        "layer8.mlp_result"
+      ],
+      "restored_sites": [
+        "attn_hc8.effective_up",
+        "attn_hc8.mixed",
+        "attn_hc8.silu",
+        "attn_hc8.up",
+        "gdn8.a",
+        "gdn8.b",
+        "gdn8.z",
+        "layer8.attention_input"
+      ],
+      "solo_step": 4,
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "entry_state_exact": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "recurrent_sha256": true
+      },
+      "new_sites": [],
+      "paired_step": 13,
+      "rank": 0,
+      "remaining_sites": [
+        "attn_hc8.down",
+        "exit.08.block",
+        "exit.08.residual",
+        "exit.09.block",
+        "exit.10.block",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn8.conv",
+        "gdn8.normalized",
+        "gdn8.out_local",
+        "gdn8.out_reduced",
+        "gdn8.qkv",
+        "gdn8.recurrent",
+        "layer8.attention_result",
+        "layer8.mlp_input",
+        "layer8.mlp_result"
+      ],
+      "restored_sites": [
+        "attn_hc8.effective_up",
+        "attn_hc8.mixed",
+        "attn_hc8.silu",
+        "attn_hc8.up",
+        "gdn8.a",
+        "gdn8.b",
+        "gdn8.z",
+        "layer8.attention_input"
+      ],
+      "solo_step": 22,
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "entry_state_exact": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "recurrent_sha256": true
+      },
+      "new_sites": [],
+      "paired_step": 7,
+      "rank": 1,
+      "remaining_sites": [
+        "attn_hc8.down",
+        "exit.08.block",
+        "exit.08.residual",
+        "exit.09.block",
+        "exit.10.block",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn8.out_local",
+        "gdn8.out_reduced",
+        "layer8.attention_result",
+        "layer8.mlp_input",
+        "layer8.mlp_result"
+      ],
+      "restored_sites": [
+        "attn_hc8.effective_up",
+        "attn_hc8.mixed",
+        "attn_hc8.silu",
+        "attn_hc8.up",
+        "gdn8.b",
+        "gdn8.conv",
+        "gdn8.normalized",
+        "gdn8.qkv",
+        "gdn8.recurrent",
+        "gdn8.z",
+        "layer8.attention_input"
+      ],
+      "solo_step": 4,
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "entry_state_exact": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "recurrent_sha256": true
+      },
+      "new_sites": [],
+      "paired_step": 7,
+      "rank": 1,
+      "remaining_sites": [
+        "attn_hc8.down",
+        "exit.08.block",
+        "exit.08.residual",
+        "exit.09.block",
+        "exit.10.block",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn8.out_local",
+        "gdn8.out_reduced",
+        "layer8.attention_result",
+        "layer8.mlp_input",
+        "layer8.mlp_result"
+      ],
+      "restored_sites": [
+        "attn_hc8.effective_up",
+        "attn_hc8.mixed",
+        "attn_hc8.silu",
+        "attn_hc8.up",
+        "gdn8.b",
+        "gdn8.conv",
+        "gdn8.normalized",
+        "gdn8.qkv",
+        "gdn8.recurrent",
+        "gdn8.z",
+        "layer8.attention_input"
+      ],
+      "solo_step": 22,
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "entry_state_exact": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "recurrent_sha256": true
+      },
+      "new_sites": [],
+      "paired_step": 13,
+      "rank": 1,
+      "remaining_sites": [
+        "attn_hc8.down",
+        "exit.08.block",
+        "exit.08.residual",
+        "exit.09.block",
+        "exit.10.block",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn8.out_local",
+        "gdn8.out_reduced",
+        "layer8.attention_result",
+        "layer8.mlp_input",
+        "layer8.mlp_result"
+      ],
+      "restored_sites": [
+        "attn_hc8.effective_up",
+        "attn_hc8.mixed",
+        "attn_hc8.silu",
+        "attn_hc8.up",
+        "gdn8.b",
+        "gdn8.conv",
+        "gdn8.normalized",
+        "gdn8.qkv",
+        "gdn8.recurrent",
+        "gdn8.z",
+        "layer8.attention_input"
+      ],
+      "solo_step": 4,
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "entry_state_exact": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "recurrent_sha256": true
+      },
+      "new_sites": [],
+      "paired_step": 13,
+      "rank": 1,
+      "remaining_sites": [
+        "attn_hc8.down",
+        "exit.08.block",
+        "exit.08.residual",
+        "exit.09.block",
+        "exit.10.block",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn8.out_local",
+        "gdn8.out_reduced",
+        "layer8.attention_result",
+        "layer8.mlp_input",
+        "layer8.mlp_result"
+      ],
+      "restored_sites": [
+        "attn_hc8.effective_up",
+        "attn_hc8.mixed",
+        "attn_hc8.silu",
+        "attn_hc8.up",
+        "gdn8.b",
+        "gdn8.conv",
+        "gdn8.normalized",
+        "gdn8.qkv",
+        "gdn8.recurrent",
+        "gdn8.z",
+        "layer8.attention_input"
+      ],
+      "solo_step": 22,
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    }
+  ],
+  "evidence_sha256": {
+    "canonical": {
+      "on-positions.json": "4b6b41a3bebbb1148248ec336ed0666b3a09ae2ad5bc497384c64648777d4a76",
+      "on.json": "0e99341881ff01e28b9dc7ebb28b5cc9e4980664455acdf5a537784da20779ba"
+    },
+    "noop": {
+      "on-positions.json": "4b6b41a3bebbb1148248ec336ed0666b3a09ae2ad5bc497384c64648777d4a76",
+      "on.json": "0e99341881ff01e28b9dc7ebb28b5cc9e4980664455acdf5a537784da20779ba"
+    },
+    "stock": {
+      "on-positions.json": "4b6b41a3bebbb1148248ec336ed0666b3a09ae2ad5bc497384c64648777d4a76",
+      "on.json": "0e99341881ff01e28b9dc7ebb28b5cc9e4980664455acdf5a537784da20779ba"
+    }
+  }
+}

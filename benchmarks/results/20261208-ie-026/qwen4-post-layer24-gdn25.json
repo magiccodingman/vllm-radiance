@@ -1,0 +1,222 @@
+{
+  "run": "ie026-qwen4-verifier-gdn25.Fb0OcIp7",
+  "image": "sha256:d56c7e8556848c8e0d04c5150f28a0eeec19b95ff036830aa7e0fbd13d2bb731",
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "7d148d9feff139228384c5ebb2f2853461793ebec61a73b9d6ad11b4d5af60e9",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "off_controls_exact": true,
+  "packet_bundle_sha256": "c334065e078df4e08d6bbd38361e30ca628a4fec8af7a6f336a2d6553c2da31b",
+  "target_layers": {
+    "exit_layer_indices": [
+      0,
+      1,
+      2,
+      3,
+      13,
+      25
+    ],
+    "bundle_sha256": "9b95944c716ef8e3d9cfd65ea8d47c9c926198b110425e5fd19bf886fd75b3b8",
+    "comparisons": [
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.25.residual",
+        "differing_row_indices": {
+          "exit.25.residual": "2",
+          "exit.25.block": "2",
+          "layer25.attention_result": "2",
+          "layer25.mlp_input": "2",
+          "gdn25.qkv": "123",
+          "gdn25.conv": "13",
+          "gdn25.z": "2",
+          "gdn25.out_local": "23",
+          "gdn25.out_reduced": "2"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 9,
+        "first_differing_exit": "exit.25.residual",
+        "differing_row_indices": {
+          "exit.25.residual": "2",
+          "exit.25.block": "2",
+          "layer25.attention_result": "2",
+          "layer25.mlp_input": "2",
+          "gdn25.qkv": "123",
+          "gdn25.conv": "13",
+          "gdn25.z": "2",
+          "gdn25.out_local": "23",
+          "gdn25.out_reduced": "2"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 15,
+        "peer_step": 6,
+        "first_differing_exit": "exit.25.residual",
+        "differing_row_indices": {
+          "exit.25.residual": "2",
+          "exit.25.block": "2",
+          "layer25.attention_result": "2",
+          "layer25.mlp_input": "2",
+          "gdn25.qkv": "123",
+          "gdn25.conv": "13",
+          "gdn25.z": "2",
+          "gdn25.out_local": "23",
+          "gdn25.out_reduced": "2"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 15,
+        "peer_step": 9,
+        "first_differing_exit": "exit.25.residual",
+        "differing_row_indices": {
+          "exit.25.residual": "2",
+          "exit.25.block": "2",
+          "layer25.attention_result": "2",
+          "layer25.mlp_input": "2",
+          "gdn25.qkv": "123",
+          "gdn25.conv": "13",
+          "gdn25.z": "2",
+          "gdn25.out_local": "23",
+          "gdn25.out_reduced": "2"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.25.residual",
+        "differing_row_indices": {
+          "exit.25.residual": "2",
+          "exit.25.block": "2",
+          "layer25.attention_result": "2",
+          "layer25.mlp_input": "2",
+          "gdn25.qkv": "0",
+          "gdn25.conv": "1",
+          "gdn25.z": "2",
+          "gdn25.normalized": "2",
+          "gdn25.out_local": "02",
+          "gdn25.out_reduced": "2"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 9,
+        "first_differing_exit": "exit.25.residual",
+        "differing_row_indices": {
+          "exit.25.residual": "2",
+          "exit.25.block": "2",
+          "layer25.attention_result": "2",
+          "layer25.mlp_input": "2",
+          "gdn25.qkv": "0",
+          "gdn25.conv": "1",
+          "gdn25.z": "2",
+          "gdn25.normalized": "2",
+          "gdn25.out_local": "02",
+          "gdn25.out_reduced": "2"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 15,
+        "peer_step": 6,
+        "first_differing_exit": "exit.25.residual",
+        "differing_row_indices": {
+          "exit.25.residual": "2",
+          "exit.25.block": "2",
+          "layer25.attention_result": "2",
+          "layer25.mlp_input": "2",
+          "gdn25.qkv": "0",
+          "gdn25.conv": "1",
+          "gdn25.z": "2",
+          "gdn25.normalized": "2",
+          "gdn25.out_local": "02",
+          "gdn25.out_reduced": "2"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 15,
+        "peer_step": 9,
+        "first_differing_exit": "exit.25.residual",
+        "differing_row_indices": {
+          "exit.25.residual": "2",
+          "exit.25.block": "2",
+          "layer25.attention_result": "2",
+          "layer25.mlp_input": "2",
+          "gdn25.qkv": "0",
+          "gdn25.conv": "1",
+          "gdn25.z": "2",
+          "gdn25.normalized": "2",
+          "gdn25.out_local": "02",
+          "gdn25.out_reduced": "2"
+        }
+      }
+    ]
+  },
+  "verifier": [
+    {
+      "rank": 0,
+      "solo_step": 3,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 3,
+      "peer_step": 9,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 15,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 15,
+      "peer_step": 9,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 3,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 3,
+      "peer_step": 9,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 15,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 15,
+      "peer_step": 9,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    }
+  ]
+}

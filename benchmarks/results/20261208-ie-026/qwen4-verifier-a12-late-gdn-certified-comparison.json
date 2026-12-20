@@ -1,0 +1,313 @@
+{
+  "peer_source": "synthetic relocation controls",
+  "timing_control": "paired eager torch linear, excluding plan construction",
+  "cells": [
+    {
+      "layer": 37,
+      "rank": 0,
+      "kind": "qkvz",
+      "words": 24576,
+      "exact_sha256": "1815eb4222d573d6b349bffc3853cd203aa47ccc87504e93643d8265fe926954",
+      "geometries": [
+        {
+          "rows": 4,
+          "focal_start": 0,
+          "focal_sha256": "1815eb4222d573d6b349bffc3853cd203aa47ccc87504e93643d8265fe926954",
+          "workspace_bytes": 38129764,
+          "prepared_candidate_us": 61.87465190887451,
+          "torch_linear_us": 18.47815066576004,
+          "certified_paths": {
+            "exact-certified-nine-k128": {
+              "warm_us": 61.87465190887451,
+              "workspace_bytes": 38129764
+            },
+            "exact-certified-eight-corrected-k128": {
+              "warm_us": 59.82459783554077,
+              "workspace_bytes": 38178948
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "warm_us": 60.71860194206238,
+              "workspace_bytes": 38031556
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 4,
+          "focal_sha256": "1815eb4222d573d6b349bffc3853cd203aa47ccc87504e93643d8265fe926954",
+          "workspace_bytes": 38363332,
+          "prepared_candidate_us": 62.89460062980652,
+          "torch_linear_us": 20.722199976444244,
+          "certified_paths": {
+            "exact-certified-nine-k128": {
+              "warm_us": 62.89460062980652,
+              "workspace_bytes": 38363332
+            },
+            "exact-certified-eight-corrected-k128": {
+              "warm_us": 63.05059790611267,
+              "workspace_bytes": 38412548
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "warm_us": 62.32860088348389,
+              "workspace_bytes": 38166820
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 0,
+          "focal_sha256": "1815eb4222d573d6b349bffc3853cd203aa47ccc87504e93643d8265fe926954",
+          "workspace_bytes": 38363332,
+          "prepared_candidate_us": 58.68905186653137,
+          "torch_linear_us": 18.48820000886917,
+          "certified_paths": {
+            "exact-certified-nine-k128": {
+              "warm_us": 58.68905186653137,
+              "workspace_bytes": 38363332
+            },
+            "exact-certified-eight-corrected-k128": {
+              "warm_us": 58.74859690666199,
+              "workspace_bytes": 38412548
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "warm_us": 57.39060044288635,
+              "workspace_bytes": 38166820
+            }
+          }
+        }
+      ]
+    },
+    {
+      "layer": 37,
+      "rank": 1,
+      "kind": "qkvz",
+      "words": 24576,
+      "exact_sha256": "d484a546b5ba2f1f4676d304fdf19d943d3224a3a7a1d893a4376da4ca697a80",
+      "geometries": [
+        {
+          "rows": 4,
+          "focal_start": 0,
+          "focal_sha256": "d484a546b5ba2f1f4676d304fdf19d943d3224a3a7a1d893a4376da4ca697a80",
+          "workspace_bytes": 38129764,
+          "prepared_candidate_us": 60.0306510925293,
+          "torch_linear_us": 18.85419934988022,
+          "certified_paths": {
+            "exact-certified-nine-k128": {
+              "warm_us": 60.0306510925293,
+              "workspace_bytes": 38129764
+            },
+            "exact-certified-eight-corrected-k128": {
+              "warm_us": 55.79259991645813,
+              "workspace_bytes": 38178948
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "warm_us": 56.472647190093994,
+              "workspace_bytes": 38031556
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 4,
+          "focal_sha256": "d484a546b5ba2f1f4676d304fdf19d943d3224a3a7a1d893a4376da4ca697a80",
+          "workspace_bytes": 38363332,
+          "prepared_candidate_us": 59.48464870452881,
+          "torch_linear_us": 19.880250096321106,
+          "certified_paths": {
+            "exact-certified-nine-k128": {
+              "warm_us": 59.48464870452881,
+              "workspace_bytes": 38363332
+            },
+            "exact-certified-eight-corrected-k128": {
+              "warm_us": 61.25065088272095,
+              "workspace_bytes": 38412548
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "warm_us": 60.63665151596069,
+              "workspace_bytes": 38166820
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 0,
+          "focal_sha256": "d484a546b5ba2f1f4676d304fdf19d943d3224a3a7a1d893a4376da4ca697a80",
+          "workspace_bytes": 38363332,
+          "prepared_candidate_us": 57.716649770736694,
+          "torch_linear_us": 20.186199247837067,
+          "certified_paths": {
+            "exact-certified-nine-k128": {
+              "warm_us": 57.716649770736694,
+              "workspace_bytes": 38363332
+            },
+            "exact-certified-eight-corrected-k128": {
+              "warm_us": 59.642648696899414,
+              "workspace_bytes": 38412548
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "warm_us": 57.08264708518982,
+              "workspace_bytes": 38166820
+            }
+          }
+        }
+      ]
+    },
+    {
+      "layer": 38,
+      "rank": 0,
+      "kind": "qkvz",
+      "words": 24576,
+      "exact_sha256": "067503eae5e1bfb5443c2fc0390aebca5ef9b71f58bb9d3ea5a15ca329dedee9",
+      "geometries": [
+        {
+          "rows": 4,
+          "focal_start": 0,
+          "focal_sha256": "067503eae5e1bfb5443c2fc0390aebca5ef9b71f58bb9d3ea5a15ca329dedee9",
+          "workspace_bytes": 38129764,
+          "prepared_candidate_us": 56.652551889419556,
+          "torch_linear_us": 20.718200504779816,
+          "certified_paths": {
+            "exact-certified-nine-k128": {
+              "warm_us": 56.652551889419556,
+              "workspace_bytes": 38129764
+            },
+            "exact-certified-eight-corrected-k128": {
+              "warm_us": 59.934598207473755,
+              "workspace_bytes": 38178948
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "warm_us": 56.59254789352417,
+              "workspace_bytes": 38031556
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 4,
+          "focal_sha256": "067503eae5e1bfb5443c2fc0390aebca5ef9b71f58bb9d3ea5a15ca329dedee9",
+          "workspace_bytes": 38363332,
+          "prepared_candidate_us": 60.75659990310669,
+          "torch_linear_us": 20.00019997358322,
+          "certified_paths": {
+            "exact-certified-nine-k128": {
+              "warm_us": 60.75659990310669,
+              "workspace_bytes": 38363332
+            },
+            "exact-certified-eight-corrected-k128": {
+              "warm_us": 59.968602657318115,
+              "workspace_bytes": 38412548
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "warm_us": 60.30060052871704,
+              "workspace_bytes": 38166820
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 0,
+          "focal_sha256": "067503eae5e1bfb5443c2fc0390aebca5ef9b71f58bb9d3ea5a15ca329dedee9",
+          "workspace_bytes": 38363332,
+          "prepared_candidate_us": 57.84655213356018,
+          "torch_linear_us": 19.27019953727722,
+          "certified_paths": {
+            "exact-certified-nine-k128": {
+              "warm_us": 57.84655213356018,
+              "workspace_bytes": 38363332
+            },
+            "exact-certified-eight-corrected-k128": {
+              "warm_us": 57.542550563812256,
+              "workspace_bytes": 38412548
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "warm_us": 57.716602087020874,
+              "workspace_bytes": 38166820
+            }
+          }
+        }
+      ]
+    },
+    {
+      "layer": 38,
+      "rank": 1,
+      "kind": "qkvz",
+      "words": 24576,
+      "exact_sha256": "31350641c349def086b65d3425a4f4b11e2d47790b6918d6abffb3866dff2067",
+      "geometries": [
+        {
+          "rows": 4,
+          "focal_start": 0,
+          "focal_sha256": "31350641c349def086b65d3425a4f4b11e2d47790b6918d6abffb3866dff2067",
+          "workspace_bytes": 38129764,
+          "prepared_candidate_us": 56.06459975242615,
+          "torch_linear_us": 18.53419989347458,
+          "certified_paths": {
+            "exact-certified-nine-k128": {
+              "warm_us": 56.06459975242615,
+              "workspace_bytes": 38129764
+            },
+            "exact-certified-eight-corrected-k128": {
+              "warm_us": 56.71659708023071,
+              "workspace_bytes": 38178948
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "warm_us": 56.62260055541992,
+              "workspace_bytes": 38031556
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 4,
+          "focal_sha256": "31350641c349def086b65d3425a4f4b11e2d47790b6918d6abffb3866dff2067",
+          "workspace_bytes": 38363332,
+          "prepared_candidate_us": 59.07664895057678,
+          "torch_linear_us": 19.84419971704483,
+          "certified_paths": {
+            "exact-certified-nine-k128": {
+              "warm_us": 59.07664895057678,
+              "workspace_bytes": 38363332
+            },
+            "exact-certified-eight-corrected-k128": {
+              "warm_us": 61.48465275764465,
+              "workspace_bytes": 38412548
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "warm_us": 60.05064845085144,
+              "workspace_bytes": 38166820
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 0,
+          "focal_sha256": "31350641c349def086b65d3425a4f4b11e2d47790b6918d6abffb3866dff2067",
+          "workspace_bytes": 38363332,
+          "prepared_candidate_us": 58.31664800643921,
+          "torch_linear_us": 19.39619928598404,
+          "certified_paths": {
+            "exact-certified-nine-k128": {
+              "warm_us": 58.31664800643921,
+              "workspace_bytes": 38363332
+            },
+            "exact-certified-eight-corrected-k128": {
+              "warm_us": 57.86064863204956,
+              "workspace_bytes": 38412548
+            },
+            "exact-certified-adaptive-int32-k128": {
+              "warm_us": 57.9226016998291,
+              "workspace_bytes": 38166820
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "lease_released": true
+}

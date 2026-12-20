@@ -1,0 +1,141 @@
+{
+  "observations": {
+    "solo": {
+      "run": "ie026-a12-shared31-causal-solo.Xc5SMZNL",
+      "control": "ie026-a12-shared31-solo.8FIGlZil",
+      "ranks": {
+        "0": {
+          "receipt_sha256": "4bd5554781c54c5f04ca27411f501ed875982b3e18e3b217f3625489a097a4d8",
+          "prepared_rank0_matches_cpu_and_peers": true,
+          "raw_target_logits_exact_vs_same_arm_stock": false
+        },
+        "1": {
+          "receipt_sha256": "09941886a3bdf7a713b17fca0f1dad62866c9d5f1e7c4e72a3bee9d6ef4dadb5",
+          "prepared_rank0_matches_cpu_and_peers": false,
+          "raw_target_logits_exact_vs_same_arm_stock": false
+        }
+      }
+    },
+    "mixed": {
+      "run": "ie026-a12-shared31-causal-mixed.IeYqbHEk",
+      "control": "ie026-a12-shared31-mixed.EmMCt5ar",
+      "ranks": {
+        "0": {
+          "receipt_sha256": "34615c7b6ac025b39ae284f6a9913f7957f4aa69a3353715584a230acc716887",
+          "prepared_rank0_matches_cpu_and_peers": true,
+          "raw_target_logits_exact_vs_same_arm_stock": true
+        },
+        "1": {
+          "receipt_sha256": "66e75082b4fb9f0907435b6de7f74432e933461ec0cae0fcfb684a19000e7917",
+          "prepared_rank0_matches_cpu_and_peers": false,
+          "raw_target_logits_exact_vs_same_arm_stock": true
+        }
+      }
+    }
+  },
+  "comparison": {
+    "0": {
+      "matched_sites": 33,
+      "differing_focal_rows": {
+        "exit.32.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.33.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.34.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.35.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.36.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.37.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.38.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.39.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.shared31.gate-up.output": [
+          1
+        ]
+      },
+      "earliest_unequal_block": 32,
+      "raw_target_logits_exact": false
+    },
+    "1": {
+      "matched_sites": 34,
+      "differing_focal_rows": {
+        "exit.32.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.33.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.34.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.35.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.36.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.37.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.38.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.39.block": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "earliest_unequal_block": 32,
+      "raw_target_logits_exact": false
+    }
+  }
+}

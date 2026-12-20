@@ -1,0 +1,172 @@
+{
+  "session": "ie027-focal-dhSZjVK1",
+  "cases": {
+    "156": {
+      "solo-off": {
+        "length": 254,
+        "finish": "stop",
+        "channels": {
+          "content": "a49228b58b02cbfadfcd3f8d348158507e04df68c57fb9ed6c823ae3022a66ac",
+          "reasoning": "ec58ad87584db56b2da47b4bec337707c535be1d9ab52750f1da4887c74eceb4"
+        }
+      },
+      "solo": {
+        "length": 254,
+        "finish": "stop",
+        "channels": {
+          "content": "a49228b58b02cbfadfcd3f8d348158507e04df68c57fb9ed6c823ae3022a66ac",
+          "reasoning": "ec58ad87584db56b2da47b4bec337707c535be1d9ab52750f1da4887c74eceb4"
+        },
+        "extra_scheduled": 1
+      },
+      "late-off": {
+        "length": 221,
+        "finish": "stop",
+        "channels": {
+          "content": "9154e2510a20100a366a65d2237a5f88666cfefa62f802a63e5a45eba9119a15",
+          "reasoning": "a4a45c9169c22244eb18cb6e97f85b2d68cc0c93bf2ba6919347569ebc913886"
+        }
+      },
+      "late": {
+        "length": 340,
+        "finish": "stop",
+        "channels": {
+          "content": "e2137d6613cc3c3a4a73bf981dee2aec61571eeeb25252d47d71abaa17a53236",
+          "reasoning": "c83f8427d843cec2ddc4aca9d93b9e227763fbcbd8dfbee134250bef7707f771"
+        },
+        "extra_scheduled": 0,
+        "join": {
+          "step": 26,
+          "j": 0,
+          "widths": [
+            1,
+            57
+          ],
+          "pos": 119
+        },
+        "first": {
+          "hidden": 26,
+          "logits": 26,
+          "winner": 90
+        },
+        "flip_margins": [
+          0.125,
+          0.25
+        ],
+        "same_as_late_off": false
+      },
+      "late-repeat": {
+        "length": 340,
+        "finish": "stop",
+        "channels": {
+          "content": "e2137d6613cc3c3a4a73bf981dee2aec61571eeeb25252d47d71abaa17a53236",
+          "reasoning": "c83f8427d843cec2ddc4aca9d93b9e227763fbcbd8dfbee134250bef7707f771"
+        },
+        "extra_scheduled": 1,
+        "join": {
+          "step": 26,
+          "j": 0,
+          "widths": [
+            1,
+            57
+          ],
+          "pos": 119
+        },
+        "first": {
+          "hidden": 26,
+          "logits": 26,
+          "winner": 90
+        },
+        "flip_margins": [
+          0.125,
+          0.25
+        ],
+        "same_as_late_off": false
+      }
+    },
+    "204": {
+      "solo-off": {
+        "length": 390,
+        "finish": "stop",
+        "channels": {
+          "content": "a9da6699507dfe9ad743c82d1fb71bbb9a447370e0daa4d66c8eb198de459969",
+          "reasoning": "22bcec7d838e9fb8e25fd21b7715795d6b05b502fab6908749e2888a23ddb99f"
+        }
+      },
+      "solo": {
+        "length": 390,
+        "finish": "stop",
+        "channels": {
+          "content": "a9da6699507dfe9ad743c82d1fb71bbb9a447370e0daa4d66c8eb198de459969",
+          "reasoning": "22bcec7d838e9fb8e25fd21b7715795d6b05b502fab6908749e2888a23ddb99f"
+        },
+        "extra_scheduled": 1
+      },
+      "late-off": {
+        "length": 287,
+        "finish": "stop",
+        "channels": {
+          "content": "3dd1119174c8a58e41ac3ea6b367d7ce9760291f767a44716fbd8189b1e3464d",
+          "reasoning": "951a1d553cecd14fa05446f3011fb6443d8ff7286766fd636ab12e35778887a1"
+        }
+      },
+      "late": {
+        "length": 287,
+        "finish": "stop",
+        "channels": {
+          "content": "3dd1119174c8a58e41ac3ea6b367d7ce9760291f767a44716fbd8189b1e3464d",
+          "reasoning": "951a1d553cecd14fa05446f3011fb6443d8ff7286766fd636ab12e35778887a1"
+        },
+        "extra_scheduled": 1,
+        "join": {
+          "step": 26,
+          "j": 0,
+          "widths": [
+            1,
+            55
+          ],
+          "pos": 119
+        },
+        "first": {
+          "hidden": 26,
+          "logits": 26,
+          "winner": 49
+        },
+        "flip_margins": [
+          0.625,
+          0.0
+        ],
+        "same_as_late_off": true
+      },
+      "late-repeat": {
+        "length": 287,
+        "finish": "stop",
+        "channels": {
+          "content": "3dd1119174c8a58e41ac3ea6b367d7ce9760291f767a44716fbd8189b1e3464d",
+          "reasoning": "951a1d553cecd14fa05446f3011fb6443d8ff7286766fd636ab12e35778887a1"
+        },
+        "extra_scheduled": 1,
+        "join": {
+          "step": 26,
+          "j": 0,
+          "widths": [
+            1,
+            55
+          ],
+          "pos": 119
+        },
+        "first": {
+          "hidden": 26,
+          "logits": 26,
+          "winner": 49
+        },
+        "flip_margins": [
+          0.625,
+          0.0
+        ],
+        "same_as_late_off": true
+      }
+    }
+  },
+  "manifest": "e8d8a76fb14d0c9e091894161dc996146b2ebef90b6b4467799907a56aab0281"
+}

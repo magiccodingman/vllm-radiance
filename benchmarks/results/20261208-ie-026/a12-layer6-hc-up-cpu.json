@@ -1,0 +1,113 @@
+{
+  "run": "ie026-a12-layer6-attention-hc-replay-Y0imdHLx",
+  "frozen_trace": "ie026-a12-layer5-native-weights-AorrUohK",
+  "wires_exact": 6,
+  "ranks": [
+    {
+      "rank": 0,
+      "site": "layer6-attention",
+      "geometry": [
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2168,
+          4
+        ],
+        [
+          2292,
+          128
+        ],
+        [
+          2292,
+          128
+        ]
+      ],
+      "weight_sha256": "9851528d1b4850245b239d4e6f7d02d9306eac2bb05551457c3133f28331af42",
+      "exact_reference": [
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "differing_words": 129,
+          "exact_reference_agreement": {
+            "mixed": 52,
+            "solo": 69,
+            "neither": 8
+          }
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "differing_words": 129,
+          "exact_reference_agreement": {
+            "mixed": 52,
+            "solo": 69,
+            "neither": 8
+          }
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "site": "layer6-attention",
+      "geometry": [
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2168,
+          4
+        ],
+        [
+          2292,
+          128
+        ],
+        [
+          2292,
+          128
+        ]
+      ],
+      "weight_sha256": "9851528d1b4850245b239d4e6f7d02d9306eac2bb05551457c3133f28331af42",
+      "exact_reference": [
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "differing_words": 129,
+          "exact_reference_agreement": {
+            "mixed": 52,
+            "solo": 69,
+            "neither": 8
+          }
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "differing_words": 129,
+          "exact_reference_agreement": {
+            "mixed": 52,
+            "solo": 69,
+            "neither": 8
+          }
+        }
+      ]
+    }
+  ]
+}

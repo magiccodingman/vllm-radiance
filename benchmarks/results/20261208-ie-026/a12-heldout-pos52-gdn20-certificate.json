@@ -1,0 +1,108 @@
+{
+  "run": "ie026-a12-head48-gdn20.nJgQegPF",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "stock_bracket_exact": true,
+  "peer_full_logit_rows_exact": 16,
+  "recurrence": {
+    "0": {
+      "convolution_input_differences": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "convolution_output_differences": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "recurrent_output_differences": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "focal_entry_state_exact": true,
+      "focal_written_state_exact": true
+    },
+    "1": {
+      "convolution_input_differences": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "convolution_output_differences": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "recurrent_output_differences": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "focal_entry_state_exact": true,
+      "focal_written_state_exact": true
+    }
+  },
+  "output": [
+    {
+      "layer": 20,
+      "position": 52,
+      "ranks": {
+        "0": {
+          "input_exact": true,
+          "weight_sha256": "cc4e65fd98001fe0552b4bdbf783e2d0dfed85c7d091c912207e9a45151f11ad",
+          "stock_different_words": 5,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [
+              1836
+            ],
+            "grouped": [
+              138,
+              184,
+              255,
+              434,
+              1836
+            ]
+          },
+          "payload": {
+            "name": "post-packed-out-layer-20-position-52-rank-0.bf16",
+            "reference_sha256": "5d823dc4d09a1b3283aa46dcc6af70cf530d2f02a86e2c51ecd8818cfa7f7d75",
+            "input_sha256": "5f7841a8c384c9d4a78fc0ad78039936569313edd8ba56015c6bfdb14e16d70f",
+            "stock_sha256": {
+              "solo": "d6de6548723485c4e25eb6e38e721a49d3fbfea734a0ab804327a3f3fb87b290",
+              "grouped": "887cf36b59ecd3f39395d4cbe9e1d58b3fd4ef4a70e69bcb26fdb2a117d1e6db"
+            }
+          }
+        },
+        "1": {
+          "input_exact": true,
+          "weight_sha256": "500d6fd96a9bc6fb942398497665559094b91c9f97461395df1b59e1a4607022",
+          "stock_different_words": 0,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          }
+        }
+      },
+      "reduced_equals_rounded_stock_sum": {
+        "solo": true,
+        "grouped": true
+      }
+    }
+  ]
+}

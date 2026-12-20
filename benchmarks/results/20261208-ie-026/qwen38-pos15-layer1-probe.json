@@ -1,0 +1,60 @@
+[
+  {
+    "rank": 0,
+    "stage_equal": {
+      "input_norm.inputs": true,
+      "input_norm.output": true,
+      "input": true,
+      "qkvz": true,
+      "ba": true,
+      "conv_current": true,
+      "convolution_operands": true,
+      "convolution_split": false,
+      "effective_entry": true,
+      "core": false,
+      "z": true,
+      "norm": false,
+      "output": false,
+      "post_norm.inputs": false,
+      "post_norm.output": false,
+      "mlp_gate_up.inputs": false,
+      "mlp_gate_up.output": false,
+      "mlp_down.inputs": false,
+      "mlp_down.output": false,
+      "mlp.inputs": false,
+      "mlp.output": false
+    },
+    "first_reported_difference": "convolution_split",
+    "convolution_inputs_equal": true,
+    "recurrence_entry_equal": true
+  },
+  {
+    "rank": 1,
+    "stage_equal": {
+      "input_norm.inputs": true,
+      "input_norm.output": true,
+      "input": true,
+      "qkvz": true,
+      "ba": true,
+      "conv_current": true,
+      "convolution_operands": true,
+      "convolution_split": false,
+      "effective_entry": true,
+      "core": false,
+      "z": true,
+      "norm": false,
+      "output": false,
+      "post_norm.inputs": false,
+      "post_norm.output": false,
+      "mlp_gate_up.inputs": false,
+      "mlp_gate_up.output": false,
+      "mlp_down.inputs": false,
+      "mlp_down.output": false,
+      "mlp.inputs": false,
+      "mlp.output": false
+    },
+    "first_reported_difference": "convolution_split",
+    "convolution_inputs_equal": true,
+    "recurrence_entry_equal": true
+  }
+]

@@ -1,0 +1,156 @@
+{
+  "cases": {
+    "before": {
+      "wire_sha256": "866ab84ab85a8c25e0038dbcf9ae9a9e037cc6e577a108d28f381ce9820e7642",
+      "counters": {
+        "drafts": 14.0,
+        "drafted": 42.0,
+        "accepted": 18.0
+      }
+    },
+    "marked": {
+      "wire_sha256": "7c506adce1d34abeb8dbb6715fb101ba1d7ad4c62d5fa23c83bd17547189c05c",
+      "counters": {
+        "drafts": 14.0,
+        "drafted": 42.0,
+        "accepted": 18.0
+      }
+    },
+    "repeat": {
+      "wire_sha256": "7c506adce1d34abeb8dbb6715fb101ba1d7ad4c62d5fa23c83bd17547189c05c",
+      "counters": {
+        "drafts": 14.0,
+        "drafted": 42.0,
+        "accepted": 18.0
+      }
+    },
+    "after": {
+      "wire_sha256": "866ab84ab85a8c25e0038dbcf9ae9a9e037cc6e577a108d28f381ce9820e7642",
+      "counters": {
+        "drafts": 14.0,
+        "drafted": 42.0,
+        "accepted": 18.0
+      }
+    }
+  },
+  "stock_repeats_exact": true,
+  "marked_repeats_exact": true,
+  "marked_exact_stock": false,
+  "marked_prefill_expected_mode": true,
+  "projection_receipts": [
+    {
+      "site": "main_qkv",
+      "rank": 0,
+      "request": "cmpl-ie026-mhm-cert-1601-0-af6dc574",
+      "mode": "cert",
+      "rows": 58,
+      "graph_mode": "NONE",
+      "focal_start": 0,
+      "focal_rows": 58,
+      "certified_ms": 17.717403411865234,
+      "temporary_bytes": 31586164,
+      "exact_crosscheck": false
+    },
+    {
+      "site": "gdn_qkvz",
+      "rank": 0,
+      "request": "cmpl-ie026-mhm-cert-1601-0-af6dc574",
+      "mode": "cert",
+      "rows": 58,
+      "graph_mode": "NONE",
+      "focal_start": 0,
+      "focal_rows": 58,
+      "certified_ms": 25.732088088989258,
+      "temporary_bytes": 41995636,
+      "exact_crosscheck": false
+    },
+    {
+      "site": "main_qkv",
+      "rank": 0,
+      "request": "cmpl-ie026-mhm-cert-1602-0-b4068d43",
+      "mode": "cert",
+      "rows": 58,
+      "graph_mode": "NONE",
+      "focal_start": 0,
+      "focal_rows": 58,
+      "certified_ms": 0.1871819943189621,
+      "temporary_bytes": 31586164,
+      "exact_crosscheck": false
+    },
+    {
+      "site": "gdn_qkvz",
+      "rank": 0,
+      "request": "cmpl-ie026-mhm-cert-1602-0-b4068d43",
+      "mode": "cert",
+      "rows": 58,
+      "graph_mode": "NONE",
+      "focal_start": 0,
+      "focal_rows": 58,
+      "certified_ms": 0.15832099318504333,
+      "temporary_bytes": 41995636,
+      "exact_crosscheck": false
+    },
+    {
+      "site": "main_qkv",
+      "rank": 1,
+      "request": "cmpl-ie026-mhm-cert-1601-0-af6dc574",
+      "mode": "cert",
+      "rows": 58,
+      "graph_mode": "NONE",
+      "focal_start": 0,
+      "focal_rows": 58,
+      "certified_ms": 17.719886779785156,
+      "temporary_bytes": 31586164,
+      "exact_crosscheck": false
+    },
+    {
+      "site": "gdn_qkvz",
+      "rank": 1,
+      "request": "cmpl-ie026-mhm-cert-1601-0-af6dc574",
+      "mode": "cert",
+      "rows": 58,
+      "graph_mode": "NONE",
+      "focal_start": 0,
+      "focal_rows": 58,
+      "certified_ms": 25.73419952392578,
+      "temporary_bytes": 41995636,
+      "exact_crosscheck": false
+    },
+    {
+      "site": "main_qkv",
+      "rank": 1,
+      "request": "cmpl-ie026-mhm-cert-1602-0-b4068d43",
+      "mode": "cert",
+      "rows": 58,
+      "graph_mode": "NONE",
+      "focal_start": 0,
+      "focal_rows": 58,
+      "certified_ms": 0.18765200674533844,
+      "temporary_bytes": 31586164,
+      "exact_crosscheck": false
+    },
+    {
+      "site": "gdn_qkvz",
+      "rank": 1,
+      "request": "cmpl-ie026-mhm-cert-1602-0-b4068d43",
+      "mode": "cert",
+      "rows": 58,
+      "graph_mode": "NONE",
+      "focal_start": 0,
+      "focal_rows": 58,
+      "certified_ms": 0.15222199261188507,
+      "temporary_bytes": 41995636,
+      "exact_crosscheck": false
+    }
+  ],
+  "run": "ie026-qwen4-marked-certified-mtp.EWv0gsIQ",
+  "image": "sha256:78ce0628f83efc2708978d64b37a9f29367f7238259d5342507573558c97c9be",
+  "stock_baseline_exact": true,
+  "candidate_sha256": "773eccfc1fbfc5861c67fe12abdb8f1d6151e35425343c823a4aa793865c00da",
+  "restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

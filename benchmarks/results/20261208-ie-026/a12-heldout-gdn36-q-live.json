@@ -1,0 +1,132 @@
+{
+  "run": "ie026-a12-tail-gdn36-q-only.4TidIl03",
+  "predecessor": "ie026-a12-head51-causal.WNkzMbA4",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "stock_bracket_exact": true,
+  "peer_full_logit_rows_exact": 16,
+  "position52_full_logits_exact": false,
+  "different_logit_positions": [
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63
+  ],
+  "first_mismatched_block_exits": {
+    "52": {
+      "0": 39,
+      "1": 39
+    },
+    "53": {
+      "0": 5,
+      "1": 5
+    },
+    "54": {
+      "0": 3,
+      "1": 3
+    },
+    "55": {
+      "0": 4,
+      "1": 4
+    },
+    "56": {
+      "0": 4,
+      "1": 4
+    },
+    "57": {
+      "0": 3,
+      "1": 3
+    },
+    "58": {
+      "0": 3,
+      "1": 3
+    },
+    "59": {
+      "0": 4,
+      "1": 4
+    },
+    "60": {
+      "0": 3,
+      "1": 3
+    },
+    "61": {
+      "0": 4,
+      "1": 4
+    },
+    "62": {
+      "0": 4,
+      "1": 4
+    },
+    "63": {
+      "0": 2,
+      "1": 2
+    }
+  },
+  "gdn36_q_receipts": {
+    "solo": {
+      "coordinates": [
+        []
+      ],
+      "output_sha256": "6e38315dfd4f130f1a623dd67b1e18a1f7bb6c6acfd41b2aa9e907cb720ac2de",
+      "position51_sha256": "68ff4f3c94bd5fbd3da10f112009467962521b171420131289b54bf99f6e241a",
+      "position52_sha256": "b778bbf2228b261d577dbe78512e4f7b113902edbac33773caa9c8c6124dbdde",
+      "positions": [
+        52
+      ],
+      "rank": 1,
+      "rows": 4,
+      "written_sha256": "b33f4fb3196ea8498b5053b3ac8c7f651e83e13e43f4115e63ddaf6e28e54b5d"
+    },
+    "grouped": {
+      "coordinates": [
+        [
+          755
+        ]
+      ],
+      "output_sha256": "95feb7abcde074737907f34d2b3be9a25a256434522052c485c6dff6db084e0a",
+      "position51_sha256": "68ff4f3c94bd5fbd3da10f112009467962521b171420131289b54bf99f6e241a",
+      "position52_sha256": "b778bbf2228b261d577dbe78512e4f7b113902edbac33773caa9c8c6124dbdde",
+      "positions": [
+        52
+      ],
+      "rank": 1,
+      "rows": 8,
+      "written_sha256": "743e57a148df7963dac2c1358b32f15324e84e6a03d4aee15116a4bd413d9c85"
+    }
+  },
+  "combined_attempt": {
+    "result": "rejected",
+    "reason": "Block 32 history replay lost its authenticated operands or state",
+    "restored_stream": true,
+    "reproducer": "ie026-a12-tail-qsa3-gdn36-auth-fields.ZemVWaGI",
+    "reproducer_exit_status": 1,
+    "authentication_failure": {
+      "block": 32,
+      "arm": "grouped",
+      "rank": 1,
+      "fields": [
+        "initial_state"
+      ]
+    }
+  },
+  "forced_history_cpu_tests": 31,
+  "position52_block39_boundary": {
+    "attention_path_exact_both_ranks": true,
+    "shared_expert_input_exact_both_ranks": true,
+    "shared_gate_up_exact_rank_0": true,
+    "shared_gate_up_exact_rank_1": false,
+    "routed_expert_output_exact_both_ranks": true
+  }
+}

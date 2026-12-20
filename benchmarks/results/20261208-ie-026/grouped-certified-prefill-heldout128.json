@@ -1,0 +1,69 @@
+{
+  "run": "ie026-grouped-heldout128.fQLEC44e",
+  "image": "sha256:84d4c4d37ad7644d6e4ce9931bc6626ddb4ad8385ba670dd66adb0627be9ac53",
+  "TP": 2,
+  "graph": "NONE",
+  "prompt_tokens_per_request": 128,
+  "output_tokens_per_request": 1,
+  "solo_grouped": [
+    {
+      "mode": "stock",
+      "focal_first": true,
+      "wire_exact": false,
+      "token_exact": true,
+      "emitted_logprob_abs_delta": 0.328022301197052,
+      "exact_projection_receipts": 0
+    },
+    {
+      "mode": "check",
+      "focal_first": true,
+      "wire_exact": false,
+      "token_exact": true,
+      "emitted_logprob_abs_delta": 0.13409161567687988,
+      "exact_projection_receipts": 4
+    },
+    {
+      "mode": "cert",
+      "focal_first": true,
+      "wire_exact": false,
+      "token_exact": true,
+      "emitted_logprob_abs_delta": 0.13409161567687988,
+      "exact_projection_receipts": 0
+    },
+    {
+      "mode": "stock",
+      "focal_first": false,
+      "wire_exact": false,
+      "token_exact": true,
+      "emitted_logprob_abs_delta": 0.328022301197052,
+      "exact_projection_receipts": 0
+    },
+    {
+      "mode": "check",
+      "focal_first": false,
+      "wire_exact": false,
+      "token_exact": true,
+      "emitted_logprob_abs_delta": 0.13409161567687988,
+      "exact_projection_receipts": 4
+    },
+    {
+      "mode": "cert",
+      "focal_first": false,
+      "wire_exact": false,
+      "token_exact": true,
+      "emitted_logprob_abs_delta": 0.13409161567687988,
+      "exact_projection_receipts": 0
+    }
+  ],
+  "peer_wire_exact_all_modes_slots": true,
+  "focal_grouped_wire_exact_across_slots": {
+    "stock": true,
+    "check": true,
+    "cert": true
+  },
+  "artifacts": {
+    "solo-grouped-comparison.json": "d58dd01d22f11d83374feadc9b14f1885fedf2088e30144ada91b076b7788a42",
+    "solo-serving.json": "d8ee80f3b1764c3c54c8d10c3ada168f2856dae15f3cef7ad6c610532e2d6054",
+    "grouped-serving.json": "d6b0841fd892f84488e4ee630a9e99bb84dd99ab4c6c828e9d14f0f9a2d674fb"
+  }
+}

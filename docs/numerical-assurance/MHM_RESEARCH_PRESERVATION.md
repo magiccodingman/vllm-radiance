@@ -79,3 +79,11 @@ selection passed 37 tests at
 `2a64dc809cf083281d7ff7f2707fcfd05a2ac792`. These checks cover
 preservation and the named CPU reference contracts. Hardware and
 serving claims still require their matching runtime receipts.
+
+The three BF16 research modules adapted for the qualified reusable
+workspace and full-range diagnostic remain preserved under
+`benchmarks/conformance/research_archive/mhm005/`. Their manifest
+entries retain the original Git blob identities. The active modules
+under `benchmarks/conformance/native/` contain the adaptations from
+`67fd189f`, `d0f67c9f` and `e561f082`. The preservation check reads the original
+archive bytes and does not substitute the active modules for that evidence.

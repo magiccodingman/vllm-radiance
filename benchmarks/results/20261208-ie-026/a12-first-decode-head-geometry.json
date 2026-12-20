@@ -1,0 +1,298 @@
+{
+  "ranks": {
+    "0": {
+      "native": {
+        "placements": [
+          {
+            "rows": 1,
+            "focal_start": 0,
+            "gpu_us": 905.6349754333496,
+            "exact_differences": 10,
+            "focal_differences_from_live_stock": 0
+          },
+          {
+            "rows": 2,
+            "focal_start": 0,
+            "gpu_us": 907.8108787536621,
+            "exact_differences": 23
+          },
+          {
+            "rows": 4,
+            "focal_start": 0,
+            "gpu_us": 825.3499031066895,
+            "exact_differences": 23,
+            "focal_differences_from_live_stock": 0
+          },
+          {
+            "rows": 4,
+            "focal_start": 3,
+            "gpu_us": 825.5779266357422,
+            "exact_differences": 23
+          },
+          {
+            "rows": 8,
+            "focal_start": 4,
+            "gpu_us": 841.4780616760254,
+            "exact_differences": 23
+          },
+          {
+            "rows": 16,
+            "focal_start": 15,
+            "gpu_us": 843.5061454772949,
+            "exact_differences": 23
+          }
+        ],
+        "cross_shape_differences": 29
+      },
+      "batch_invariant": {
+        "placements": [
+          {
+            "rows": 1,
+            "focal_start": 0,
+            "gpu_us": 1843.3660507202148,
+            "exact_differences": 29,
+            "focal_differences_from_live_stock": 31
+          },
+          {
+            "rows": 2,
+            "focal_start": 0,
+            "gpu_us": 1809.3215942382812,
+            "exact_differences": 29
+          },
+          {
+            "rows": 4,
+            "focal_start": 0,
+            "gpu_us": 1782.7211380004883,
+            "exact_differences": 29,
+            "focal_differences_from_live_stock": 29
+          },
+          {
+            "rows": 4,
+            "focal_start": 3,
+            "gpu_us": 1771.7212677001953,
+            "exact_differences": 29
+          },
+          {
+            "rows": 8,
+            "focal_start": 4,
+            "gpu_us": 1758.5168838500977,
+            "exact_differences": 29
+          },
+          {
+            "rows": 16,
+            "focal_start": 15,
+            "gpu_us": 1860.5140686035156,
+            "exact_differences": 29
+          }
+        ],
+        "cross_shape_differences": 0
+      },
+      "fixed_four_rows": {
+        "placements": [
+          {
+            "rows": 1,
+            "focal_start": 0,
+            "gpu_us": 837.537956237793,
+            "exact_differences": 23,
+            "focal_differences_from_live_stock": 29
+          },
+          {
+            "rows": 2,
+            "focal_start": 0,
+            "gpu_us": 838.621997833252,
+            "exact_differences": 23
+          },
+          {
+            "rows": 4,
+            "focal_start": 0,
+            "gpu_us": 831.4059257507324,
+            "exact_differences": 23,
+            "focal_differences_from_live_stock": 0
+          },
+          {
+            "rows": 4,
+            "focal_start": 3,
+            "gpu_us": 829.5219421386719,
+            "exact_differences": 23
+          },
+          {
+            "rows": 8,
+            "focal_start": 4,
+            "gpu_us": 1661.5036010742188,
+            "exact_differences": 23
+          },
+          {
+            "rows": 16,
+            "focal_start": 15,
+            "gpu_us": 3312.6476287841797,
+            "exact_differences": 23
+          }
+        ],
+        "cross_shape_differences": 0
+      },
+      "staged_tiled": {
+        "rows": 1,
+        "max_tile_columns": 6144,
+        "exact_differences": 0,
+        "sum_of_warm_tile_gpu_us": 1273.3309864997864,
+        "max_declared_tile_workspace_bytes": 37954588
+      }
+    },
+    "1": {
+      "native": {
+        "placements": [
+          {
+            "rows": 1,
+            "focal_start": 0,
+            "gpu_us": 897.303295135498,
+            "exact_differences": 12,
+            "focal_differences_from_live_stock": 0
+          },
+          {
+            "rows": 2,
+            "focal_start": 0,
+            "gpu_us": 904.8713684082031,
+            "exact_differences": 40
+          },
+          {
+            "rows": 4,
+            "focal_start": 0,
+            "gpu_us": 825.710391998291,
+            "exact_differences": 40,
+            "focal_differences_from_live_stock": 0
+          },
+          {
+            "rows": 4,
+            "focal_start": 3,
+            "gpu_us": 824.9903678894043,
+            "exact_differences": 40
+          },
+          {
+            "rows": 8,
+            "focal_start": 4,
+            "gpu_us": 843.3586120605469,
+            "exact_differences": 24
+          },
+          {
+            "rows": 16,
+            "focal_start": 15,
+            "gpu_us": 843.8547134399414,
+            "exact_differences": 40
+          }
+        ],
+        "cross_shape_differences": 41
+      },
+      "batch_invariant": {
+        "placements": [
+          {
+            "rows": 1,
+            "focal_start": 0,
+            "gpu_us": 1735.2699279785156,
+            "exact_differences": 33,
+            "focal_differences_from_live_stock": 34
+          },
+          {
+            "rows": 2,
+            "focal_start": 0,
+            "gpu_us": 1772.3663330078125,
+            "exact_differences": 33
+          },
+          {
+            "rows": 4,
+            "focal_start": 0,
+            "gpu_us": 1741.4419174194336,
+            "exact_differences": 33,
+            "focal_differences_from_live_stock": 43
+          },
+          {
+            "rows": 4,
+            "focal_start": 3,
+            "gpu_us": 1761.5381240844727,
+            "exact_differences": 33
+          },
+          {
+            "rows": 8,
+            "focal_start": 4,
+            "gpu_us": 1764.994239807129,
+            "exact_differences": 33
+          },
+          {
+            "rows": 16,
+            "focal_start": 15,
+            "gpu_us": 1782.0503234863281,
+            "exact_differences": 33
+          }
+        ],
+        "cross_shape_differences": 0
+      },
+      "fixed_four_rows": {
+        "placements": [
+          {
+            "rows": 1,
+            "focal_start": 0,
+            "gpu_us": 834.8864555358887,
+            "exact_differences": 40,
+            "focal_differences_from_live_stock": 41
+          },
+          {
+            "rows": 2,
+            "focal_start": 0,
+            "gpu_us": 836.3064765930176,
+            "exact_differences": 40
+          },
+          {
+            "rows": 4,
+            "focal_start": 0,
+            "gpu_us": 829.6744346618652,
+            "exact_differences": 40,
+            "focal_differences_from_live_stock": 0
+          },
+          {
+            "rows": 4,
+            "focal_start": 3,
+            "gpu_us": 830.0463676452637,
+            "exact_differences": 40
+          },
+          {
+            "rows": 8,
+            "focal_start": 4,
+            "gpu_us": 1663.9890670776367,
+            "exact_differences": 40
+          },
+          {
+            "rows": 16,
+            "focal_start": 15,
+            "gpu_us": 3321.390151977539,
+            "exact_differences": 40
+          }
+        ],
+        "cross_shape_differences": 0
+      },
+      "staged_tiled": {
+        "rows": 1,
+        "max_tile_columns": 6144,
+        "exact_differences": 0,
+        "sum_of_warm_tile_gpu_us": 1192.7819073200226,
+        "max_declared_tile_workspace_bytes": 37954588
+      }
+    }
+  },
+  "peer_source": "synthetic flipped and negated focal row",
+  "staged_timing_excludes": [
+    "plan construction",
+    "tile copies",
+    "scheduling"
+  ],
+  "run": "ie026-a12-first-head-geometry.aw68kLFH",
+  "implementation": "7ff7ce97",
+  "reference": "a12-first-decode-head-reference.json",
+  "lifecycle": {
+    "exit_status": 0,
+    "restored_stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

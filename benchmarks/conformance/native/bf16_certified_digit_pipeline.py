@@ -183,7 +183,14 @@ class Pipeline:
         self.count = torch.zeros((), device=device, dtype=torch.int32)
         self.low_a = torch.empty((m, 2), device=device, dtype=torch.int32) if low_stats else None
         self.low_b = torch.empty((n, 2), device=device, dtype=torch.int32) if low_stats else None
+        self.pack_weights(weight)
+
+    def pack_weights(self, weight):
+        if (weight.shape != (self.n, self.k) or weight.device != self.weight.device
+                or weight.dtype != self.weight.dtype or not weight.is_contiguous()):
+            raise ValueError("weight does not match the allocated pipeline")
         run_pack(weight, self.weight_digits, self.weight_meta, self.low_b)
+        self.weight = weight
 
     def packing(self, inputs=None):
         run_pack(self.x if inputs is None else inputs, self.digits, self.meta, self.low_a)

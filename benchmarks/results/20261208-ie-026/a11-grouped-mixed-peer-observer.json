@@ -1,0 +1,53 @@
+{
+  "run": "ie026-a11-mixed-observer-txwTsq1y",
+  "image": "sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e",
+  "summary": {
+    "differences": {
+      "focal": [],
+      "peer": []
+    },
+    "rank_matches": true,
+    "records_by_rank": [
+      32,
+      32
+    ],
+    "mixed": 31,
+    "shapes": [
+      [
+        "FULL",
+        8,
+        8,
+        [
+          0,
+          4,
+          8
+        ],
+        [
+          0,
+          4,
+          8
+        ],
+        31
+      ]
+    ]
+  },
+  "private_evidence_sha256": {
+    "off.json": "71c208a12b6616ae5247491ad0f0b2bea6ec15b85754f6bc253910201a7f19ae",
+    "on.json": "71c208a12b6616ae5247491ad0f0b2bea6ec15b85754f6bc253910201a7f19ae",
+    "model_runner.py": "3811bcdd83caa4e820c0924c880f5358c033eed488256b7a6e98bcf5c97e2bab",
+    "radiance_grouped_observer.py": "eab2a1f1be35a7d3b0524949b3795ff673f5b6dabfd4a2313f98f69103191a4f",
+    "gate/capture_mixed.py": "520c30833c20cffffd404387e26c3e178aa68dd7fd4353125c54342458136f7d"
+  },
+  "restoration": {
+    "exit": 0,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "health": 200,
+    "lease_released": true
+  },
+  "scope": "Two concurrent cold synthetic prompts with fresh cache salts; host row and logits ranges, no state lineage or new admission."
+}

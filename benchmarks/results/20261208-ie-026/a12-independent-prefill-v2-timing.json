@@ -1,0 +1,66 @@
+{
+  "stock": {
+    "run": "ie026-a12-independent-prefill-v2.lF5o2l2B",
+    "timing_sha256": "8903b5f6e239479d66a9f9001bab99fab595b81753c56ad2ecd4032063284a13",
+    "stage_ms": {
+      "transition": 116.164635,
+      "off-before": 967.561544,
+      "on": 917.830128,
+      "off-after": 917.990576,
+      "drain": 160.358326
+    },
+    "requests_per_wave": 8
+  },
+  "decoder": {
+    "run": "ie026-a12-independent-prefill-v2-decoder.lHMLLEp7",
+    "timing_sha256": "83f62e26f411283baf42bfe8a59d81e9eb4e6a93307c71cec157d7f9507413a6",
+    "stage_ms": {
+      "transition": 122.556505,
+      "off-before": 917.73274,
+      "on": 2119.55691,
+      "off-after": 870.973842,
+      "drain": 188.233118
+    },
+    "requests_per_wave": 8
+  },
+  "decoder_and_head": {
+    "run": "ie026-a12-independent-prefill-v2-head.OzEabJEf",
+    "timing_sha256": "85822300bd0afee47d308ea36a8548c00fc7a9d65e80b7703c601d326bce451e",
+    "stage_ms": {
+      "transition": 117.635078,
+      "off-before": 967.782149,
+      "on": 3573.244396,
+      "off-after": 917.960355,
+      "drain": 182.638882
+    },
+    "requests_per_wave": 8
+  },
+  "per_rank_decoder_window_gpu_event_ms": {
+    "0": {
+      "3": 29.380756378173828,
+      "6": 8.57178695499897,
+      "12": 8.868729948997498,
+      "21": 8.587351933121681
+    },
+    "1": {
+      "3": 27.915698245167732,
+      "6": 9.358409985899925,
+      "12": 27.046650752425194,
+      "21": 8.425557941198349
+    }
+  },
+  "per_rank_head_gpu_event_ms": {
+    "0": {
+      "3": 22.96245002746582,
+      "6": 4.578978061676025,
+      "12": 4.385526180267334,
+      "21": 4.364716053009033
+    },
+    "1": {
+      "3": 27.37191390991211,
+      "6": 4.47396183013916,
+      "12": 4.441091060638428,
+      "21": 4.3304901123046875
+    }
+  }
+}

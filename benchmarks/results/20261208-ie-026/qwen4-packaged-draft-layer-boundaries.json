@@ -1,0 +1,1375 @@
+{
+  "run": "ie026-qwen4-draft-layer.5zqCoV5F",
+  "image": "sha256:fb6af2f468d038c2b3548d57e8cd8725e92a935c2dc4d4b2e8ceb95c7245aba9",
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "wire_bracket_exact": true,
+  "field_matches": {
+    "on": {
+      "solo_before": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_first": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_reversed": {
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "solo_after": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      }
+    },
+    "off-after": {
+      "solo_before": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_first": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_reversed": {
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "solo_after": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      }
+    }
+  },
+  "counters": {
+    "off-before": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    },
+    "on": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    },
+    "off-after": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    }
+  },
+  "rank_records": [
+    20,
+    20
+  ],
+  "rank_semantics_match": true,
+  "rank_slot_vectors_match": true,
+  "cache_group_counts": {
+    "7": 20
+  },
+  "draft_width_shapes": {
+    "(3,)": 14,
+    "(3, 3)": 6
+  },
+  "shared_solo_paired_packet_signatures": 3,
+  "gdn_entry": null,
+  "first_proposals": {
+    "scheduler_binding": {
+      "scheduler_placeholder": 26
+    },
+    "comparisons": [
+      {
+        "position": 58,
+        "solo_step": 0,
+        "paired_step": 6,
+        "paired_slot": 0,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 58,
+        "solo_step": 0,
+        "paired_step": 10,
+        "paired_slot": 1,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 49,
+        "solo_step": 3,
+        "paired_step": 6,
+        "paired_slot": 1,
+        "seed_exact": true,
+        "draft_proposal_exact": false
+      },
+      {
+        "position": 49,
+        "solo_step": 3,
+        "paired_step": 10,
+        "paired_slot": 0,
+        "seed_exact": true,
+        "draft_proposal_exact": false
+      },
+      {
+        "position": 58,
+        "solo_step": 14,
+        "paired_step": 6,
+        "paired_slot": 0,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 58,
+        "solo_step": 14,
+        "paired_step": 10,
+        "paired_slot": 1,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 49,
+        "solo_step": 17,
+        "paired_step": 6,
+        "paired_slot": 1,
+        "seed_exact": true,
+        "draft_proposal_exact": false
+      },
+      {
+        "position": 49,
+        "solo_step": 17,
+        "paired_step": 10,
+        "paired_slot": 0,
+        "seed_exact": true,
+        "draft_proposal_exact": false
+      }
+    ]
+  },
+  "draft_features": {
+    "records_by_rank": [
+      8,
+      8
+    ],
+    "comparisons": [
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "solo_step": 0,
+        "paired_step": 6,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "solo_step": 0,
+        "paired_step": 10,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "solo_step": 3,
+        "paired_step": 6,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": false
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "solo_step": 3,
+        "paired_step": 10,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": false
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "solo_step": 14,
+        "paired_step": 6,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "solo_step": 14,
+        "paired_step": 10,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "solo_step": 17,
+        "paired_step": 6,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": false
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "solo_step": 17,
+        "paired_step": 10,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": false
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "solo_step": 0,
+        "paired_step": 6,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "solo_step": 0,
+        "paired_step": 10,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "solo_step": 3,
+        "paired_step": 6,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": false
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "solo_step": 3,
+        "paired_step": 10,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": false
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "solo_step": 14,
+        "paired_step": 6,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "solo_step": 14,
+        "paired_step": 10,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "solo_step": 17,
+        "paired_step": 6,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": false
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "solo_step": 17,
+        "paired_step": 10,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": false
+      }
+    ],
+    "bundle_sha256": "e9038b291edfe73dc9003b849baf7a17dba3b9381acec6ba8e794aa1ac98f20e"
+  },
+  "draft_query": {
+    "receipts": 16,
+    "comparisons": [
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/layer_output"
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/layer_output"
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": false,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/layer_output"
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": false,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/layer_output"
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/layer_output"
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/layer_output"
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": false,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/layer_output"
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": false,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/layer_output"
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/layer_output"
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/layer_output"
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": false,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/layer_output"
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": false,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/layer_output"
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/layer_output"
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/layer_output"
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": false,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/layer_output"
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": false,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/layer_output"
+      }
+    ],
+    "bundle_sha256": "c8eae0b7a9b0d9d1931c1151fa93117a5d0ff10fe28796a3a4b949ff3b4c788b",
+    "context_bundle_sha256": "a801620e8c0cdb02219608f84a02861b536f388b428d458b04dfdd38b4e36016",
+    "cache_bundle_sha256": "abd4caecd15b3548f1b766b170d6a6605fc6e294ba5ff55301ecd75dfe1a754d",
+    "cache_writer_slots_match_reader": true,
+    "detailed_first_layer": false,
+    "layer_bundle_sha256": "1d676ff33568ecc67802ed7df7f6a480b2e7050fa45ec71a4c662d77b6c0c44b"
+  },
+  "packet_bundle_sha256": "9e194588e40d3b7f859ec589d0af7c2f821a9570e3fc05371e8513eed7c6573f"
+}

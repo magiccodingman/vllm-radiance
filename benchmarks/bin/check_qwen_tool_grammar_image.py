@@ -18,7 +18,7 @@ from vllm.sampling_params import SamplingParams, StructuredOutputsParams
 from vllm.tool_parsers.structural_tag_registry import get_model_structural_tag
 
 
-def main():
+def main(native=False):
     for key in ("RADIANCE_QWEN_AUTO_TOOL_GRAMMAR", "RADIANCE_QWEN_INT64_BOUND_COMPAT"):
         os.environ.pop(key, None)
     schema = {"type": "object", "properties": {"request": {
@@ -40,11 +40,29 @@ def main():
 
     assert get_model_structural_tag("qwen_3_coder", [tool()], "auto", False) is None
     assert get_model_structural_tag("qwen_3_coder", [tool(False)], "auto", False) is None
-    try:
-        get_model_structural_tag("qwen_3_coder", [tool(True)], "auto", False)
-        raise AssertionError("rounded maximum silently accepted by default")
-    except ValueError as exc:
-        assert "Int64 range" in str(exc)
+    if native:
+        from vllm.tool_parsers.tool_strict_level import ToolStrictLevel
+        from vllm.v1.structured_output.backend_xgrammar import validate_xgrammar_grammar
+
+        for responses in (False, True):
+            value = tool(True, responses=responses)
+            before = value.model_dump()
+            tag = get_model_structural_tag("qwen_3_coder", [value], "auto", False)
+            params = SamplingParams(structured_outputs=StructuredOutputsParams(
+                structural_tag=tag.model_dump_json()))
+            try:
+                validate_xgrammar_grammar(params)
+            except VLLMValidationError as exc:
+                assert "precision loss at 64-bit boundary" in str(exc.__cause__), exc
+            else:
+                raise AssertionError("rounded maximum silently accepted by default")
+            assert value.model_dump() == before and schema == original
+    else:
+        try:
+            get_model_structural_tag("qwen_3_coder", [tool(True)], "auto", False)
+            raise AssertionError("rounded maximum silently accepted by default")
+        except ValueError as exc:
+            assert "Int64 range" in str(exc)
     os.environ["RADIANCE_QWEN_AUTO_TOOL_GRAMMAR"] = "1"
     os.environ["RADIANCE_QWEN_INT64_BOUND_COMPAT"] = "1"
     forced = ChatCompletionNamedToolChoiceParam.model_validate(
@@ -54,7 +72,8 @@ def main():
             for reasoning in (False, True):
                 value = tool(responses=responses)
                 before = value.model_dump()
-                tag = get_model_structural_tag("qwen_3_coder", [value], choice, reasoning)
+                options = {"strict_level": ToolStrictLevel.PARAMETER} if native else {}
+                tag = get_model_structural_tag("qwen_3_coder", [value], choice, reasoning, **options)
                 assert tag is not None
                 raw = tag.model_dump_json()
                 assert '9223372036854775807' in raw
@@ -64,7 +83,8 @@ def main():
         # explicit non-strict tools must still leave argument schemas free.
         value = tool(False, responses=responses)
         before = value.model_dump()
-        tag = get_model_structural_tag("qwen_3_coder", [value], "auto", False)
+        options = {"strict_level": ToolStrictLevel.FUNCTION} if native else {}
+        tag = get_model_structural_tag("qwen_3_coder", [value], "auto", False, **options)
         assert tag is not None
         raw = tag.model_dump_json()
         assert '9223372036854775807' not in raw
@@ -124,9 +144,11 @@ def check_native_int64():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--native-int64", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--native-int64", action="store_true")
+    mode.add_argument("--native-registry", action="store_true")
     args = parser.parse_args()
     if args.native_int64:
         check_native_int64()
     else:
-        main()
+        main(native=args.native_registry)

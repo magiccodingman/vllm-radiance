@@ -1,0 +1,62 @@
+{
+  "run": "ie026-q38-causal17-fresh-FukL5BJB",
+  "manifests": [
+    "34095bcb726e97b1ae6543dbe8218dbf16b57224d9a9c0ec52f20ef99c88a0ad",
+    "97692d5514af38e08c3e887df9d4929105b1242df14c85cbb740d16c40425a77"
+  ],
+  "grade": {
+    "results": [
+      {
+        "rank": 0,
+        "serial_decoder_exact": {
+          "0": true,
+          "1": true,
+          "2": true,
+          "3": true
+        },
+        "later_packets": [
+          [
+            21,
+            22,
+            23,
+            24
+          ]
+        ]
+      },
+      {
+        "rank": 1,
+        "serial_decoder_exact": {
+          "0": true,
+          "1": true,
+          "2": true,
+          "3": true
+        },
+        "later_packets": [
+          [
+            21,
+            22,
+            23,
+            24
+          ]
+        ]
+      }
+    ],
+    "candidate_wire_changed": true
+  },
+  "restoration": [
+    {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  ],
+  "health": true,
+  "lease_released": true
+}

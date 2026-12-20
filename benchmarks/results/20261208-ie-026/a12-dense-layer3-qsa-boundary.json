@@ -1,0 +1,644 @@
+{
+  "run": "ie026-a12-dense-layer3-qsa-k01ZPWu5",
+  "frozen": "ie026-a12-layer2-native-route-08bo6cww",
+  "exact_full_wires": 6,
+  "exact_decoder_records_per_rank": 1680,
+  "primary_witnesses": {
+    "0": [
+      {
+        "attention_family_changed_blocks": {
+          "entry": 0,
+          "pending-output": 0,
+          "pending-injection": 0,
+          "combine-combined": 0,
+          "combine-normalized": 0,
+          "combine-down": 0,
+          "combine-silu": 0,
+          "combine-up": 34,
+          "combine-output": 31,
+          "attention-input": 31,
+          "attention-output": 34
+        },
+        "first_attention_family_difference": "combine-up",
+        "wave": 4,
+        "changed_blocks": {
+          "input": 31,
+          "raw-qkv": 34,
+          "effective-qkv": 34,
+          "attention-result": 34,
+          "projection-input": 34,
+          "projection-output": 34
+        },
+        "changed_input_intervals": [
+          [
+            0,
+            64
+          ],
+          [
+            64,
+            128
+          ],
+          [
+            128,
+            192
+          ],
+          [
+            192,
+            256
+          ],
+          [
+            256,
+            320
+          ],
+          [
+            320,
+            384
+          ],
+          [
+            448,
+            512
+          ],
+          [
+            512,
+            576
+          ],
+          [
+            576,
+            640
+          ],
+          [
+            640,
+            704
+          ],
+          [
+            704,
+            768
+          ],
+          [
+            768,
+            832
+          ],
+          [
+            832,
+            896
+          ],
+          [
+            896,
+            960
+          ],
+          [
+            960,
+            1024
+          ],
+          [
+            1024,
+            1088
+          ],
+          [
+            1088,
+            1152
+          ],
+          [
+            1152,
+            1216
+          ],
+          [
+            1216,
+            1280
+          ],
+          [
+            1344,
+            1408
+          ],
+          [
+            1408,
+            1472
+          ],
+          [
+            1472,
+            1536
+          ],
+          [
+            1536,
+            1600
+          ],
+          [
+            1664,
+            1728
+          ],
+          [
+            1728,
+            1792
+          ],
+          [
+            1792,
+            1856
+          ],
+          [
+            1856,
+            1920
+          ],
+          [
+            1920,
+            1984
+          ],
+          [
+            1984,
+            2048
+          ],
+          [
+            2048,
+            2112
+          ],
+          [
+            2112,
+            2164
+          ]
+        ],
+        "same_input_operation_attribution_admitted": false,
+        "first_difference": "input"
+      },
+      {
+        "attention_family_changed_blocks": {
+          "entry": 0,
+          "pending-output": 0,
+          "pending-injection": 0,
+          "combine-combined": 0,
+          "combine-normalized": 0,
+          "combine-down": 0,
+          "combine-silu": 0,
+          "combine-up": 34,
+          "combine-output": 31,
+          "attention-input": 31,
+          "attention-output": 34
+        },
+        "first_attention_family_difference": "combine-up",
+        "wave": 5,
+        "changed_blocks": {
+          "input": 31,
+          "raw-qkv": 34,
+          "effective-qkv": 34,
+          "attention-result": 34,
+          "projection-input": 34,
+          "projection-output": 34
+        },
+        "changed_input_intervals": [
+          [
+            0,
+            64
+          ],
+          [
+            64,
+            128
+          ],
+          [
+            128,
+            192
+          ],
+          [
+            192,
+            256
+          ],
+          [
+            256,
+            320
+          ],
+          [
+            320,
+            384
+          ],
+          [
+            448,
+            512
+          ],
+          [
+            512,
+            576
+          ],
+          [
+            576,
+            640
+          ],
+          [
+            640,
+            704
+          ],
+          [
+            704,
+            768
+          ],
+          [
+            768,
+            832
+          ],
+          [
+            832,
+            896
+          ],
+          [
+            896,
+            960
+          ],
+          [
+            960,
+            1024
+          ],
+          [
+            1024,
+            1088
+          ],
+          [
+            1088,
+            1152
+          ],
+          [
+            1152,
+            1216
+          ],
+          [
+            1216,
+            1280
+          ],
+          [
+            1344,
+            1408
+          ],
+          [
+            1408,
+            1472
+          ],
+          [
+            1472,
+            1536
+          ],
+          [
+            1536,
+            1600
+          ],
+          [
+            1664,
+            1728
+          ],
+          [
+            1728,
+            1792
+          ],
+          [
+            1792,
+            1856
+          ],
+          [
+            1856,
+            1920
+          ],
+          [
+            1920,
+            1984
+          ],
+          [
+            1984,
+            2048
+          ],
+          [
+            2048,
+            2112
+          ],
+          [
+            2112,
+            2164
+          ]
+        ],
+        "same_input_operation_attribution_admitted": false,
+        "first_difference": "input"
+      }
+    ],
+    "1": [
+      {
+        "attention_family_changed_blocks": {
+          "entry": 0,
+          "pending-output": 0,
+          "pending-injection": 0,
+          "combine-combined": 0,
+          "combine-normalized": 0,
+          "combine-down": 0,
+          "combine-silu": 0,
+          "combine-up": 34,
+          "combine-output": 31,
+          "attention-input": 31,
+          "attention-output": 34
+        },
+        "first_attention_family_difference": "combine-up",
+        "wave": 4,
+        "changed_blocks": {
+          "input": 31,
+          "raw-qkv": 34,
+          "effective-qkv": 34,
+          "attention-result": 34,
+          "projection-input": 34,
+          "projection-output": 34
+        },
+        "changed_input_intervals": [
+          [
+            0,
+            64
+          ],
+          [
+            64,
+            128
+          ],
+          [
+            128,
+            192
+          ],
+          [
+            192,
+            256
+          ],
+          [
+            256,
+            320
+          ],
+          [
+            320,
+            384
+          ],
+          [
+            448,
+            512
+          ],
+          [
+            512,
+            576
+          ],
+          [
+            576,
+            640
+          ],
+          [
+            640,
+            704
+          ],
+          [
+            704,
+            768
+          ],
+          [
+            768,
+            832
+          ],
+          [
+            832,
+            896
+          ],
+          [
+            896,
+            960
+          ],
+          [
+            960,
+            1024
+          ],
+          [
+            1024,
+            1088
+          ],
+          [
+            1088,
+            1152
+          ],
+          [
+            1152,
+            1216
+          ],
+          [
+            1216,
+            1280
+          ],
+          [
+            1344,
+            1408
+          ],
+          [
+            1408,
+            1472
+          ],
+          [
+            1472,
+            1536
+          ],
+          [
+            1536,
+            1600
+          ],
+          [
+            1664,
+            1728
+          ],
+          [
+            1728,
+            1792
+          ],
+          [
+            1792,
+            1856
+          ],
+          [
+            1856,
+            1920
+          ],
+          [
+            1920,
+            1984
+          ],
+          [
+            1984,
+            2048
+          ],
+          [
+            2048,
+            2112
+          ],
+          [
+            2112,
+            2164
+          ]
+        ],
+        "same_input_operation_attribution_admitted": false,
+        "first_difference": "input"
+      },
+      {
+        "attention_family_changed_blocks": {
+          "entry": 0,
+          "pending-output": 0,
+          "pending-injection": 0,
+          "combine-combined": 0,
+          "combine-normalized": 0,
+          "combine-down": 0,
+          "combine-silu": 0,
+          "combine-up": 34,
+          "combine-output": 31,
+          "attention-input": 31,
+          "attention-output": 34
+        },
+        "first_attention_family_difference": "combine-up",
+        "wave": 5,
+        "changed_blocks": {
+          "input": 31,
+          "raw-qkv": 34,
+          "effective-qkv": 34,
+          "attention-result": 34,
+          "projection-input": 34,
+          "projection-output": 34
+        },
+        "changed_input_intervals": [
+          [
+            0,
+            64
+          ],
+          [
+            64,
+            128
+          ],
+          [
+            128,
+            192
+          ],
+          [
+            192,
+            256
+          ],
+          [
+            256,
+            320
+          ],
+          [
+            320,
+            384
+          ],
+          [
+            448,
+            512
+          ],
+          [
+            512,
+            576
+          ],
+          [
+            576,
+            640
+          ],
+          [
+            640,
+            704
+          ],
+          [
+            704,
+            768
+          ],
+          [
+            768,
+            832
+          ],
+          [
+            832,
+            896
+          ],
+          [
+            896,
+            960
+          ],
+          [
+            960,
+            1024
+          ],
+          [
+            1024,
+            1088
+          ],
+          [
+            1088,
+            1152
+          ],
+          [
+            1152,
+            1216
+          ],
+          [
+            1216,
+            1280
+          ],
+          [
+            1344,
+            1408
+          ],
+          [
+            1408,
+            1472
+          ],
+          [
+            1472,
+            1536
+          ],
+          [
+            1536,
+            1600
+          ],
+          [
+            1664,
+            1728
+          ],
+          [
+            1728,
+            1792
+          ],
+          [
+            1792,
+            1856
+          ],
+          [
+            1856,
+            1920
+          ],
+          [
+            1920,
+            1984
+          ],
+          [
+            1984,
+            2048
+          ],
+          [
+            2048,
+            2112
+          ],
+          [
+            2112,
+            2164
+          ]
+        ],
+        "same_input_operation_attribution_admitted": false,
+        "first_difference": "input"
+      }
+    ]
+  },
+  "historical_silu_reuse": {
+    "control": "ie026-a12-layer3-qsa-panel-ZBfuC83f",
+    "ranks": [
+      0,
+      1
+    ],
+    "rows": [
+      2164,
+      2292
+    ],
+    "descriptor_matches": true,
+    "matching_blocks_per_rank_and_geometry": 0,
+    "blocks_per_history": 34
+  },
+  "restoration": {
+    "exit_code": 0,
+    "stream_done": true,
+    "lease_reacquired": true,
+    "control_smoke": "control-smoke-dfWpFEO6"
+  }
+}

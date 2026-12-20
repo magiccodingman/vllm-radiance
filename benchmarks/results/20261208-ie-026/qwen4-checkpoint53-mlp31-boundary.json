@@ -1,0 +1,66 @@
+{
+  "runs": {
+    "solo": "ie026-a12-mlp31-solo.WaOfHQ17",
+    "mixed": "ie026-a12-mlp31-mixed.Zjw6LIAX"
+  },
+  "ranks": {
+    "0": {
+      "first_observed_unequal_stage": "shared_output",
+      "differing_focal_row_offsets": {
+        "carried_residual": [],
+        "carried_block": [],
+        "carried_injection": [],
+        "attention_residual": [],
+        "attention_injection": [],
+        "attention_return": [],
+        "mlp_residual": [],
+        "mlp_input": [],
+        "mlp_injection": [],
+        "router_logits": [],
+        "shared_output": [
+          1
+        ],
+        "experts_input": [],
+        "routed_before_combine": [],
+        "experts_output": [
+          1
+        ],
+        "mlp_result": [
+          1
+        ]
+      },
+      "source_receipt_sha256": {
+        "solo": "76e27d203f811426c547ac6f15b611d11fdb99f3e12228ccc84ad35f68156be2",
+        "mixed": "fccd7ba497b6d64b3dd4108fef3a8cfec6a39398881a11640433e0b9d58aa9ef"
+      }
+    },
+    "1": {
+      "first_observed_unequal_stage": "experts_output",
+      "differing_focal_row_offsets": {
+        "carried_residual": [],
+        "carried_block": [],
+        "carried_injection": [],
+        "attention_residual": [],
+        "attention_injection": [],
+        "attention_return": [],
+        "mlp_residual": [],
+        "mlp_input": [],
+        "mlp_injection": [],
+        "router_logits": [],
+        "shared_output": [],
+        "experts_input": [],
+        "routed_before_combine": [],
+        "experts_output": [
+          1
+        ],
+        "mlp_result": [
+          1
+        ]
+      },
+      "source_receipt_sha256": {
+        "solo": "8dbb2d41ef7742bdbdfc1fadda1e167da84fc9be39acb74d06bf3bb27cebbfcf",
+        "mixed": "5658664ba4e67551a9b406352b80eebffce1956367fd83cb6dbdaf5336b58a5a"
+      }
+    }
+  }
+}

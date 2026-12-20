@@ -9,6 +9,10 @@ import numpy as np
 import torch
 
 
+LAYER_NAMED_CAPTURES = (9, 10, 12, 13, 14, 16, 17)
+CAPTURED_LAYERS = (0, 1, 2, 4, 5, 6, 8, *LAYER_NAMED_CAPTURES)
+
+
 def digest(value):
     return sha256(value.detach().cpu().contiguous().view(torch.uint8).numpy()).hexdigest()
 
@@ -49,12 +53,23 @@ def arithmetic(window, weight, bias):
     }
 
 
-def load(root, mode, rank, position):
+def capture_path(folder, layer, rank, position):
+    prefix = f"conv-layer{layer}" if layer in LAYER_NAMED_CAPTURES else "conv"
+    return folder / f"{prefix}-rank{rank}-pos{position}.pt"
+
+
+def load(root, mode, rank, position, *, layer=0):
     folder = root / "capture" / mode
-    frames = [json.loads(line) for line in (folder / f"gdn0-rank{rank}.jsonl").read_text().splitlines()]
+    frames = [json.loads(line) for line in (folder / f"gdn{layer}-rank{rank}.jsonl").read_text().splitlines()]
     hit, = [(frame, frame["positions"].index(position)) for frame in frames if position in frame["positions"]]
     frame, index = hit
-    path = folder / f"conv-rank{rank}-pos{position}.pt"
+    path = capture_path(folder, layer, rank, position)
+    return load_frame(path, frame, rank, position, index)
+
+
+def load_frame(path, frame, rank, position, index):
+    if frame["positions"][index] != position or path.is_symlink():
+        raise ValueError("private frame binding mismatch")
     if path.stat().st_size > 1024**2 or path.stat().st_mode & 0o077:
         raise ValueError("private convolution data outside the size or permission bound")
     sample = torch.load(path, map_location="cpu", weights_only=True)
@@ -70,9 +85,13 @@ def load(root, mode, rank, position):
     return e, torch.cat(sample["qkv"])
 
 
-def compare(root, rank, position):
-    control, serial = load(root, "control", rank, position)
-    verify, verifier = load(root, "mtp", rank, position)
+def compare(root, rank, position, *, layer=0):
+    control, serial = load(root, "control", rank, position, layer=layer)
+    verify, verifier = load(root, "mtp", rank, position, layer=layer)
+    return compare_operands(control, serial, verify, verifier, rank, position)
+
+
+def compare_operands(control, serial, verify, verifier, rank, position):
     for key in ("current", "history", "weight", "bias"):
         a, b = control[key], verify[key]
         if (a is None) != (b is None) or (a is not None and digest(a) != digest(b)):
@@ -102,8 +121,15 @@ def compare(root, rank, position):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_root", type=Path)
+    parser.add_argument("--position", type=int, action="append",
+                        help="Captured context position to replay, repeatable (default 14 and 26)")
+    parser.add_argument("--layer", type=int, choices=CAPTURED_LAYERS, default=0)
     args = parser.parse_args()
-    print(json.dumps({"rows": [compare(args.run_root, rank, pos) for rank in (0, 1) for pos in (14, 26)],
+    positions = args.position or (14, 26)
+    if len(positions) != len(set(positions)) or any(pos < 0 for pos in positions):
+        parser.error("captured positions must be nonnegative and unique")
+    print(json.dumps({"rows": [compare(args.run_root, rank, pos, layer=args.layer)
+                               for rank in (0, 1) for pos in positions],
                       "scope": "CPU arithmetic models, not device SiLU instruction reproduction"}, indent=2))
 
 

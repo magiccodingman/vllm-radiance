@@ -1,0 +1,127 @@
+{
+  "run": "ie026-a12-dense-layer4-qkvz-replay-Ufbk7JOv",
+  "capture": "ie026-a12-dense-layer4-hcup-apply-WkvkNUck",
+  "ranks": {
+    "0": {
+      "layer": 4,
+      "rank": 0,
+      "weight_sha256": "f124a36d85cb69199322f0adbae20ac36c10ba7b2b3e87a6d30af9f8566c7f6a",
+      "observations": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true
+        }
+      ],
+      "disputed_coordinates": 2710,
+      "independent_disputed_panel": {
+        "solo": 60,
+        "mixed": 51,
+        "neither": 13
+      },
+      "certified_tiled": {
+        "max_rows_per_tile": 512,
+        "planned_workspace_bytes": 164606412,
+        "focal_sha256": {
+          "2164": "7521f58bdb70737ca306c61ed4d645cacd76861b4c999125385ae39315abbe50",
+          "2292": "7521f58bdb70737ca306c61ed4d645cacd76861b4c999125385ae39315abbe50"
+        },
+        "exact_cross_shape": true,
+        "independent_checked_words": 188,
+        "independent_mismatches": {
+          "2164": 0,
+          "2292": 0
+        }
+      }
+    },
+    "1": {
+      "layer": 4,
+      "rank": 1,
+      "weight_sha256": "619b42833fb35ecf0d82fe31017a76763c8c2adeff06a2bcb54483d8f869df06",
+      "observations": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true
+        }
+      ],
+      "disputed_coordinates": 2375,
+      "independent_disputed_panel": {
+        "solo": 60,
+        "mixed": 60,
+        "neither": 5
+      },
+      "certified_tiled": {
+        "max_rows_per_tile": 512,
+        "planned_workspace_bytes": 164606412,
+        "focal_sha256": {
+          "2164": "5207eb049036e8ade670a3a9ece994db5763da9964f8a116a297b8ea93f7eaac",
+          "2292": "5207eb049036e8ade670a3a9ece994db5763da9964f8a116a297b8ea93f7eaac"
+        },
+        "exact_cross_shape": true,
+        "independent_checked_words": 189,
+        "independent_mismatches": {
+          "2164": 0,
+          "2292": 0
+        }
+      }
+    }
+  },
+  "restoration": {
+    "exit_code": 0,
+    "health_http": 200,
+    "stream_done": true,
+    "lease_reacquired": true,
+    "control_smoke": "control-smoke-7fi3MVsD"
+  }
+}

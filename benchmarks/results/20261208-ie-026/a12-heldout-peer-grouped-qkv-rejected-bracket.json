@@ -1,0 +1,14 @@
+{
+  "run": "ie026-a12-head-peer-qkv-causal.uMHwTJBa",
+  "position": 49,
+  "status": "rejected_unstable_frozen_stock_bracket",
+  "changed_query_index": {"solo": 3798, "grouped": 4085},
+  "local_peer_rows_exact": true,
+  "stock_before_mismatched_frozen_committed_positions": {
+    "focal": [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63],
+    "peer": [57]
+  },
+  "stock_after_mismatched_frozen_committed_positions": {"focal": [], "peer": []},
+  "grouped_intervention_mismatched_frozen_committed_positions": {"focal": [], "peer": []},
+  "restored_stream": {"done": true, "chunks": 4, "content_chunks": 2, "finish_events": 1}
+}

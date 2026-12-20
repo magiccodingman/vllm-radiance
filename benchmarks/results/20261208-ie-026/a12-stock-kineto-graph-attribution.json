@@ -1,0 +1,234 @@
+{
+  "ranks": [
+    {
+      "file": "fixed-2k-decode_dp0_pp0_tp0_pcp0_dcp0_ep0_rank0.1797120495756844801.pt.trace.json.gz",
+      "sha256": "0835bf7ed38f8f7045650b26872996bff5e4363200aa8e372d2a2e1772d22b74",
+      "graphs": [
+        {
+          "correlation": 201,
+          "inside_target_execute": true,
+          "runtime_call_us": 1015.122,
+          "gpu_kernel_count": 1608,
+          "stream_kernel_counts": {
+            "1": 1368,
+            "2": 240
+          },
+          "gpu_kernel_span_us": 18309.3681640625,
+          "gpu_kernel_union_us": 12431.5224609375,
+          "nccl_kernel_count": 81,
+          "nccl_kernel_union_us": 1954.37890625
+        },
+        {
+          "correlation": 379,
+          "inside_target_execute": false,
+          "runtime_call_us": 184.147,
+          "gpu_kernel_count": 281,
+          "stream_kernel_counts": {
+            "1": 281
+          },
+          "gpu_kernel_span_us": 2763.9833984375,
+          "gpu_kernel_union_us": 1851.8173828125,
+          "nccl_kernel_count": 13,
+          "nccl_kernel_union_us": 266.1923828125
+        },
+        {
+          "correlation": 563,
+          "inside_target_execute": true,
+          "runtime_call_us": 1111.09,
+          "gpu_kernel_count": 1608,
+          "stream_kernel_counts": {
+            "1": 1368,
+            "2": 240
+          },
+          "gpu_kernel_span_us": 17826.6435546875,
+          "gpu_kernel_union_us": 12047.6591796875,
+          "nccl_kernel_count": 81,
+          "nccl_kernel_union_us": 1917.2060546875
+        },
+        {
+          "correlation": 745,
+          "inside_target_execute": false,
+          "runtime_call_us": 195.517,
+          "gpu_kernel_count": 281,
+          "stream_kernel_counts": {
+            "1": 281
+          },
+          "gpu_kernel_span_us": 2690.984375,
+          "gpu_kernel_union_us": 1808.224609375,
+          "nccl_kernel_count": 13,
+          "nccl_kernel_union_us": 261.5888671875
+        },
+        {
+          "correlation": 929,
+          "inside_target_execute": true,
+          "runtime_call_us": 1094.231,
+          "gpu_kernel_count": 1608,
+          "stream_kernel_counts": {
+            "1": 1368,
+            "2": 240
+          },
+          "gpu_kernel_span_us": 17413.78125,
+          "gpu_kernel_union_us": 11728.009765625,
+          "nccl_kernel_count": 81,
+          "nccl_kernel_union_us": 1886.177734375
+        },
+        {
+          "correlation": 1111,
+          "inside_target_execute": false,
+          "runtime_call_us": 169.556,
+          "gpu_kernel_count": 281,
+          "stream_kernel_counts": {
+            "1": 281
+          },
+          "gpu_kernel_span_us": 2701.384765625,
+          "gpu_kernel_union_us": 1815.42578125,
+          "nccl_kernel_count": 13,
+          "nccl_kernel_union_us": 271.0263671875
+        },
+        {
+          "correlation": 1295,
+          "inside_target_execute": true,
+          "runtime_call_us": 1167.849,
+          "gpu_kernel_count": 1608,
+          "stream_kernel_counts": {
+            "1": 1368,
+            "2": 240
+          },
+          "gpu_kernel_span_us": 18436.44921875,
+          "gpu_kernel_union_us": 12447.6572265625,
+          "nccl_kernel_count": 81,
+          "nccl_kernel_union_us": 2087.6611328125
+        },
+        {
+          "correlation": 1492,
+          "inside_target_execute": false,
+          "runtime_call_us": 168.707,
+          "gpu_kernel_count": 281,
+          "stream_kernel_counts": {
+            "1": 281
+          },
+          "gpu_kernel_span_us": 2781.4638671875,
+          "gpu_kernel_union_us": 1866.0546875,
+          "nccl_kernel_count": 13,
+          "nccl_kernel_union_us": 280.5498046875
+        }
+      ],
+      "gpu_kernels_without_graph_launch": 316
+    },
+    {
+      "file": "fixed-2k-decode_dp0_pp0_tp1_pcp0_dcp0_ep1_rank1.1797120495756912050.pt.trace.json.gz",
+      "sha256": "7e794dff4451bfa3ac879f79898f4bccd43a5d1f7531360c846e11f83574f53c",
+      "graphs": [
+        {
+          "correlation": 206,
+          "inside_target_execute": true,
+          "runtime_call_us": 1045.552,
+          "gpu_kernel_count": 1608,
+          "stream_kernel_counts": {
+            "1": 1368,
+            "2": 240
+          },
+          "gpu_kernel_span_us": 18320.751953125,
+          "gpu_kernel_union_us": 12480.52734375,
+          "nccl_kernel_count": 81,
+          "nccl_kernel_union_us": 1981.3837890625
+        },
+        {
+          "correlation": 371,
+          "inside_target_execute": false,
+          "runtime_call_us": 185.886,
+          "gpu_kernel_count": 281,
+          "stream_kernel_counts": {
+            "1": 281
+          },
+          "gpu_kernel_span_us": 2772.068359375,
+          "gpu_kernel_union_us": 1854.1357421875,
+          "nccl_kernel_count": 13,
+          "nccl_kernel_union_us": 265.109375
+        },
+        {
+          "correlation": 564,
+          "inside_target_execute": true,
+          "runtime_call_us": 1077.561,
+          "gpu_kernel_count": 1608,
+          "stream_kernel_counts": {
+            "1": 1368,
+            "2": 240
+          },
+          "gpu_kernel_span_us": 17875.427734375,
+          "gpu_kernel_union_us": 12116.8740234375,
+          "nccl_kernel_count": 81,
+          "nccl_kernel_union_us": 2040.251953125
+        },
+        {
+          "correlation": 737,
+          "inside_target_execute": false,
+          "runtime_call_us": 176.347,
+          "gpu_kernel_count": 281,
+          "stream_kernel_counts": {
+            "1": 281
+          },
+          "gpu_kernel_span_us": 2690.7470703125,
+          "gpu_kernel_union_us": 1806.509765625,
+          "nccl_kernel_count": 13,
+          "nccl_kernel_union_us": 257.349609375
+        },
+        {
+          "correlation": 930,
+          "inside_target_execute": true,
+          "runtime_call_us": 1076.701,
+          "gpu_kernel_count": 1608,
+          "stream_kernel_counts": {
+            "1": 1368,
+            "2": 240
+          },
+          "gpu_kernel_span_us": 17444.7021484375,
+          "gpu_kernel_union_us": 11616.603515625,
+          "nccl_kernel_count": 81,
+          "nccl_kernel_union_us": 1868.611328125
+        },
+        {
+          "correlation": 1103,
+          "inside_target_execute": false,
+          "runtime_call_us": 177.916,
+          "gpu_kernel_count": 281,
+          "stream_kernel_counts": {
+            "1": 281
+          },
+          "gpu_kernel_span_us": 2700.0673828125,
+          "gpu_kernel_union_us": 1809.03125,
+          "nccl_kernel_count": 13,
+          "nccl_kernel_union_us": 258.4296875
+        },
+        {
+          "correlation": 1296,
+          "inside_target_execute": true,
+          "runtime_call_us": 1427.655,
+          "gpu_kernel_count": 1608,
+          "stream_kernel_counts": {
+            "1": 1368,
+            "2": 240
+          },
+          "gpu_kernel_span_us": 18391.724609375,
+          "gpu_kernel_union_us": 12548.8154296875,
+          "nccl_kernel_count": 81,
+          "nccl_kernel_union_us": 2250.7021484375
+        },
+        {
+          "correlation": 1484,
+          "inside_target_execute": false,
+          "runtime_call_us": 199.356,
+          "gpu_kernel_count": 281,
+          "stream_kernel_counts": {
+            "1": 281
+          },
+          "gpu_kernel_span_us": 2780.66796875,
+          "gpu_kernel_union_us": 1867.8193359375,
+          "nccl_kernel_count": 13,
+          "nccl_kernel_union_us": 280.3896484375
+        }
+      ],
+      "gpu_kernels_without_graph_launch": 316
+    }
+  ]
+}

@@ -58,3 +58,19 @@ Reassess the strategy at unexplained performance regressions, observer
 fidelity failures and repeated low-yield tests. Escalate proposed
 changes to numerical contracts, hardware, scope or release behavior
 with measured alternatives and the smallest next discriminator.
+
+### Confirm sparse localization with full focal history
+
+Use sparse row hashes to identify an interval for closer inspection.
+Before attributing the first difference to an operation, hash every
+request-owned row at the adjacent boundaries and verify that the
+instrumented run preserves the frozen response and prior state
+receipts. Check logical positions in both physical placements and
+retain a short-peer control. Carry both the first sparse mismatch
+and the first full-history mismatch in the report.
+
+In the layer-twelve Qwen4 QKVZ intervention, sparse hashes first
+flagged layer-thirteen attention input. Full history showed 31
+differing blocks at the layer-twelve MLP input, while its preceding
+attention output matched. That earlier boundary changed which
+operation needed isolation. [Matched serving receipt](../../benchmarks/results/20261208-ie-026/a12-layer12-qkvz-candidate.json).

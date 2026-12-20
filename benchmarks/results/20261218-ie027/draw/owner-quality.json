@@ -1,0 +1,49 @@
+{
+  "panels": {
+    "depth": {
+      "count": 16,
+      "direct": 15,
+      "draft": 15,
+      "failed_indices": [
+        12
+      ]
+    },
+    "application": {
+      "count": 20,
+      "direct": 18,
+      "draft": 18,
+      "failed_indices": [
+        3,
+        14
+      ]
+    },
+    "EF": {
+      "count": 3,
+      "direct": 1,
+      "draft": 1,
+      "failed_indices": [
+        1,
+        2
+      ]
+    },
+    "Razor": {
+      "count": 3,
+      "direct": 3,
+      "draft": 3,
+      "failed_indices": []
+    }
+  },
+  "paired_final_answers": 42,
+  "direct": 37,
+  "draft": 37,
+  "application_image": "mcr.microsoft.com/dotnet/sdk@sha256:548d93f8a18a1acbe6cc127bc4f47281430d34a9e35c18afa80a8d6741c2adc3",
+  "observed_sdk": "10.0.301",
+  "source_sha256": {
+    "four-quality.json": "78b6124fe67618efb6df2252f63417619db2773d442497398bcd473963f7e762",
+    "application.json": "00a7ed7f42f22a8378cb47d9e3cd7fe987ac2e56b7eadc2d17a972028c5ff89c",
+    "application-preflight.json": "5c3e552e0e04cff33c936edaee17df8c519bc176a92e20d44fa3b5fe24a175b0",
+    "application-grades.jsonl": "840326b23d2806235f0df5b850d85733b6bad5b94202488f22c270d511785995",
+    "ef-summary.json": "d4c096889d15c40772a8873cd4761d2c73de04e4a1173043f6c1808f257ac2c1",
+    "razor-summary.json": "d8341f4d625ee0fa83685fe839734a5bf7b17570cbc14fc5a81e5a35466a5af3"
+  }
+}

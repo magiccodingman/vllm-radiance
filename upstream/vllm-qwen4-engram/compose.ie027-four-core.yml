@@ -1,0 +1,5 @@
+# IE027 experiment on ai-deploy only. Append after compose.ie027-period.yml.
+# Check lscpu -e=CPU,CORE before use. CPUs 1-4 must span four physical cores.
+services:
+  qwen4:
+    cpuset: "1-4"

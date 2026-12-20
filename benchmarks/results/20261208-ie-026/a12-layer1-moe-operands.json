@@ -1,0 +1,334 @@
+{
+  "capture_id": "ie026-a12-layer1-moe-operands-gAvbJ5QH",
+  "frozen_observer_fidelity": true,
+  "ranks": [
+    {
+      "rank": 0,
+      "samples": [
+        {
+          "sample": 0,
+          "router_and_shared_gate": {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "04db1386deb36658e00e745f445f5c17fc9b2083b95b949abdde7aa8d7b58840",
+            "focal_start": 0
+          },
+          "shared_down": {
+            "shape": [
+              2164,
+              256
+            ],
+            "sha256": "6dc1d2aea1ac02e9d9a1db89dc77f17ab6e82c110529467bb69ac9527d6a7a21",
+            "focal_start": 0
+          }
+        },
+        {
+          "sample": 1,
+          "router_and_shared_gate": {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "04db1386deb36658e00e745f445f5c17fc9b2083b95b949abdde7aa8d7b58840",
+            "focal_start": 0
+          },
+          "shared_down": {
+            "shape": [
+              2164,
+              256
+            ],
+            "sha256": "6dc1d2aea1ac02e9d9a1db89dc77f17ab6e82c110529467bb69ac9527d6a7a21",
+            "focal_start": 0
+          }
+        },
+        {
+          "sample": 2,
+          "router_and_shared_gate": {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "04db1386deb36658e00e745f445f5c17fc9b2083b95b949abdde7aa8d7b58840",
+            "focal_start": 0
+          },
+          "shared_down": {
+            "shape": [
+              2164,
+              256
+            ],
+            "sha256": "6dc1d2aea1ac02e9d9a1db89dc77f17ab6e82c110529467bb69ac9527d6a7a21",
+            "focal_start": 0
+          }
+        },
+        {
+          "sample": 4,
+          "router_and_shared_gate": {
+            "shape": [
+              2292,
+              2048
+            ],
+            "sha256": "d9210f314aa3a38b51eab8d0699f20acf3845645e9a5e56f3c92aa88797537d4",
+            "focal_start": 128
+          },
+          "shared_down": {
+            "shape": [
+              2292,
+              256
+            ],
+            "sha256": "31dd26274de268a282d7c8a0204cff586da47fd36da37dbfb62c2e90fdfe15e1",
+            "focal_start": 128
+          }
+        },
+        {
+          "sample": 5,
+          "router_and_shared_gate": {
+            "shape": [
+              2292,
+              2048
+            ],
+            "sha256": "d9210f314aa3a38b51eab8d0699f20acf3845645e9a5e56f3c92aa88797537d4",
+            "focal_start": 128
+          },
+          "shared_down": {
+            "shape": [
+              2292,
+              256
+            ],
+            "sha256": "31dd26274de268a282d7c8a0204cff586da47fd36da37dbfb62c2e90fdfe15e1",
+            "focal_start": 128
+          }
+        }
+      ],
+      "weights": {
+        "router": {
+          "dtype": "torch.bfloat16",
+          "rank": 0,
+          "sha256": "fec85f22b8281c63d67ae8d2f559a81803d44e930ab21f3395447cb6e782aa6f",
+          "shape": [
+            256,
+            2048
+          ],
+          "stage": "router",
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "shared-down_proj": {
+          "dtype": "torch.bfloat16",
+          "rank": 0,
+          "sha256": "1f669a364fd1ae399f920eb1c6deb0db08d20dee978450665e5fa06bdbc87c7e",
+          "shape": [
+            2048,
+            256
+          ],
+          "stage": "shared-down_proj",
+          "stride": [
+            256,
+            1
+          ]
+        },
+        "shared-gate": {
+          "dtype": "torch.bfloat16",
+          "rank": 0,
+          "sha256": "efe9b6784fc7d1078a4bba165aa603d6533e7e894ce7b99be9497316ea31d9c5",
+          "shape": [
+            1,
+            2048
+          ],
+          "stage": "shared-gate",
+          "stride": [
+            2048,
+            1
+          ]
+        }
+      },
+      "exact_focal_operands": {
+        "router-input": {
+          "1": true,
+          "2": true,
+          "4": true,
+          "5": true
+        },
+        "shared-down_proj-input": {
+          "1": true,
+          "2": true,
+          "4": true,
+          "5": true
+        },
+        "shared-gate-input": {
+          "1": true,
+          "2": true,
+          "4": true,
+          "5": true
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "samples": [
+        {
+          "sample": 0,
+          "router_and_shared_gate": {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "04db1386deb36658e00e745f445f5c17fc9b2083b95b949abdde7aa8d7b58840",
+            "focal_start": 0
+          },
+          "shared_down": {
+            "shape": [
+              2164,
+              256
+            ],
+            "sha256": "3a5351d658a84b0df8ce52b570303325d7ba4037d542f7cd4a0b27080b1d5cda",
+            "focal_start": 0
+          }
+        },
+        {
+          "sample": 1,
+          "router_and_shared_gate": {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "04db1386deb36658e00e745f445f5c17fc9b2083b95b949abdde7aa8d7b58840",
+            "focal_start": 0
+          },
+          "shared_down": {
+            "shape": [
+              2164,
+              256
+            ],
+            "sha256": "3a5351d658a84b0df8ce52b570303325d7ba4037d542f7cd4a0b27080b1d5cda",
+            "focal_start": 0
+          }
+        },
+        {
+          "sample": 2,
+          "router_and_shared_gate": {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "04db1386deb36658e00e745f445f5c17fc9b2083b95b949abdde7aa8d7b58840",
+            "focal_start": 0
+          },
+          "shared_down": {
+            "shape": [
+              2164,
+              256
+            ],
+            "sha256": "3a5351d658a84b0df8ce52b570303325d7ba4037d542f7cd4a0b27080b1d5cda",
+            "focal_start": 0
+          }
+        },
+        {
+          "sample": 4,
+          "router_and_shared_gate": {
+            "shape": [
+              2292,
+              2048
+            ],
+            "sha256": "d9210f314aa3a38b51eab8d0699f20acf3845645e9a5e56f3c92aa88797537d4",
+            "focal_start": 128
+          },
+          "shared_down": {
+            "shape": [
+              2292,
+              256
+            ],
+            "sha256": "fe1eefd03264c80fc8e9271c5a1121aebf52742cc340809703ea88075b1ace68",
+            "focal_start": 128
+          }
+        },
+        {
+          "sample": 5,
+          "router_and_shared_gate": {
+            "shape": [
+              2292,
+              2048
+            ],
+            "sha256": "d9210f314aa3a38b51eab8d0699f20acf3845645e9a5e56f3c92aa88797537d4",
+            "focal_start": 128
+          },
+          "shared_down": {
+            "shape": [
+              2292,
+              256
+            ],
+            "sha256": "fe1eefd03264c80fc8e9271c5a1121aebf52742cc340809703ea88075b1ace68",
+            "focal_start": 128
+          }
+        }
+      ],
+      "weights": {
+        "router": {
+          "dtype": "torch.bfloat16",
+          "rank": 1,
+          "sha256": "fec85f22b8281c63d67ae8d2f559a81803d44e930ab21f3395447cb6e782aa6f",
+          "shape": [
+            256,
+            2048
+          ],
+          "stage": "router",
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "shared-down_proj": {
+          "dtype": "torch.bfloat16",
+          "rank": 1,
+          "sha256": "7e6b4591cb78f0439fa6f5e3ec7f59068f5e891d681a6174c37eaff66ba9775c",
+          "shape": [
+            2048,
+            256
+          ],
+          "stage": "shared-down_proj",
+          "stride": [
+            256,
+            1
+          ]
+        },
+        "shared-gate": {
+          "dtype": "torch.bfloat16",
+          "rank": 1,
+          "sha256": "efe9b6784fc7d1078a4bba165aa603d6533e7e894ce7b99be9497316ea31d9c5",
+          "shape": [
+            1,
+            2048
+          ],
+          "stage": "shared-gate",
+          "stride": [
+            2048,
+            1
+          ]
+        }
+      },
+      "exact_focal_operands": {
+        "router-input": {
+          "1": true,
+          "2": true,
+          "4": true,
+          "5": true
+        },
+        "shared-down_proj-input": {
+          "1": true,
+          "2": true,
+          "4": true,
+          "5": true
+        },
+        "shared-gate-input": {
+          "1": true,
+          "2": true,
+          "4": true,
+          "5": true
+        }
+      }
+    }
+  ]
+}

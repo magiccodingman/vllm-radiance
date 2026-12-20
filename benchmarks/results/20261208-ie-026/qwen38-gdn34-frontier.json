@@ -1,0 +1,842 @@
+{
+  "run": "ie026-q38-gdn34.XlffYwmU",
+  "reference": "ie026-q38-attn-fifteen.dczoIJ4u",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "decoder": [
+        {
+          "output_offset": 2,
+          "context_position": 13,
+          "same_exposed_embedding": true,
+          "first_unequal_layer": 35,
+          "unequal_layer_count": 29,
+          "hidden_exact": false,
+          "logits_exact": false
+        },
+        {
+          "output_offset": 3,
+          "context_position": 14,
+          "same_exposed_embedding": true,
+          "first_unequal_layer": 35,
+          "unequal_layer_count": 29,
+          "hidden_exact": false,
+          "logits_exact": false
+        }
+      ],
+      "attention": [
+        {
+          "position": 13,
+          "layer": 15,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 19,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 23,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 27,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 31,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 15,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 19,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 23,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 27,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 31,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        }
+      ],
+      "gdn_until_first_difference": [
+        {
+          "position": 13,
+          "layer": 12,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 13,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 14,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 16,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 17,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 18,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 20,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 21,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 22,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 24,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 25,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 26,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 28,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 29,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 30,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 32,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 33,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 34,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 12,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 13,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 14,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 16,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 17,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 18,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 20,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 21,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 22,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 24,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 25,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 26,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 28,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 29,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 30,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 32,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 33,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 34,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "decoder": [
+        {
+          "output_offset": 2,
+          "context_position": 13,
+          "same_exposed_embedding": true,
+          "first_unequal_layer": 35,
+          "unequal_layer_count": 29,
+          "hidden_exact": false,
+          "logits_exact": false
+        },
+        {
+          "output_offset": 3,
+          "context_position": 14,
+          "same_exposed_embedding": true,
+          "first_unequal_layer": 35,
+          "unequal_layer_count": 29,
+          "hidden_exact": false,
+          "logits_exact": false
+        }
+      ],
+      "attention": [
+        {
+          "position": 13,
+          "layer": 15,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 19,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 23,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 27,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 31,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 15,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 19,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 23,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 27,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 31,
+          "applied": true,
+          "serial_qkv_exact": true,
+          "serial_query_exact": true,
+          "serial_cache_exact": true,
+          "serial_paged_exact": true,
+          "output_projection_exact": true
+        }
+      ],
+      "gdn_until_first_difference": [
+        {
+          "position": 13,
+          "layer": 12,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 13,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 14,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 16,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 17,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 18,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 20,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 21,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 22,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 24,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 25,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 26,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 28,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 29,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 30,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 32,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 33,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 13,
+          "layer": 34,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 12,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 13,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 14,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 16,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 17,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 18,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 20,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 21,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 22,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 24,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 25,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 26,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 28,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 29,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 30,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 32,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 33,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        },
+        {
+          "position": 14,
+          "layer": 34,
+          "first_unequal_stage": null,
+          "convolution_history_carry_exact": true,
+          "recurrent_entry_exact": true,
+          "recurrent_exit_exact": true
+        }
+      ]
+    }
+  ]
+}

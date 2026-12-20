@@ -1,0 +1,86 @@
+{
+  "run": "ie026-a12-head-peer-shared5-gdn20.JsxsGUH0",
+  "shared5_position": 52,
+  "shared5": {
+    "0": {
+      "input_exact": true,
+      "stock_different_words": 0,
+      "reference_different_words": 0,
+      "weight_sha256": "83d7dec096665f85c7baa29ba78540c4bab8c1f257fcd4510367797cb0e3cbd8",
+      "stock_vs_reference_indices": {
+        "solo": [],
+        "grouped": []
+      }
+    },
+    "1": {
+      "input_exact": true,
+      "stock_different_words": 1,
+      "reference_different_words": 0,
+      "weight_sha256": "1ebbb5ce75a2bc20f035e61f4b6284b840118fa7c22b00d277b1e23b9d4fbc73",
+      "stock_vs_reference_indices": {
+        "solo": [],
+        "grouped": [
+          354
+        ]
+      }
+    }
+  },
+  "packed_gdn20": {
+    "0": {
+      "weight_sha256": "4de666eeae871550247062df1c4dbf32494bae83bda44593a9a7675671f24271",
+      "positions": {
+        "49": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [
+              985
+            ],
+            "grouped": [
+              985,
+              4009
+            ]
+          }
+        },
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 0,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          }
+        }
+      },
+      "causal_rows": []
+    },
+    "1": {
+      "weight_sha256": "eafe95ded364c2db48b4244c084a61ae6e6cb14c301ef4cdff1cce56a1e0c25d",
+      "positions": {
+        "49": {
+          "input_exact": true,
+          "stock_qkv_different_words": 0,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          }
+        },
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 2,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              228,
+              754
+            ]
+          }
+        }
+      },
+      "causal_rows": []
+    }
+  }
+}

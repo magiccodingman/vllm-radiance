@@ -1,0 +1,79 @@
+{
+  "run": "ie026-grouped-hc128.rBtkZ28Y",
+  "control": "ie026-grouped-boundary128.xKJKYdg3",
+  "wires_exact": true,
+  "boundary_pairs": [
+    {
+      "rank": 0,
+      "grouped_offset": 0,
+      "first_difference": {
+        "layer": 0,
+        "stage": "mlp-input",
+        "changed_ranges": [
+          [
+            0,
+            64
+          ],
+          [
+            64,
+            128
+          ]
+        ]
+      }
+    },
+    {
+      "rank": 0,
+      "grouped_offset": 128,
+      "first_difference": {
+        "layer": 0,
+        "stage": "mlp-input",
+        "changed_ranges": [
+          [
+            0,
+            64
+          ],
+          [
+            64,
+            128
+          ]
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "grouped_offset": 0,
+      "first_difference": {
+        "layer": 0,
+        "stage": "mlp-input",
+        "changed_ranges": [
+          [
+            0,
+            64
+          ],
+          [
+            64,
+            128
+          ]
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "grouped_offset": 128,
+      "first_difference": {
+        "layer": 0,
+        "stage": "mlp-input",
+        "changed_ranges": [
+          [
+            0,
+            64
+          ],
+          [
+            64,
+            128
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "run": "ie026-a12-layer12-gdn-history-retention-KKraI1zu",
+  "probe_off": "ie026-a12-layer12-gdn-history-jJiXL6NZ",
+  "exact_probe_off_wires": 6,
+  "exact_decoder_traces": 2,
+  "ranks": [
+    {
+      "rank": 0,
+      "waves": [
+        {
+          "wave": 0,
+          "rows": 2164,
+          "changes": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "unobserved": [],
+          "first_difference": null,
+          "packed_input": {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "16f69bd7a0c9660ad7762e6a9b99085ce751ae67cc8f99105c61f90bdb9415b4",
+            "focal_start": 0
+          }
+        },
+        {
+          "wave": 1,
+          "rows": 2164,
+          "changes": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "unobserved": [],
+          "first_difference": null,
+          "packed_input": {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "16f69bd7a0c9660ad7762e6a9b99085ce751ae67cc8f99105c61f90bdb9415b4",
+            "focal_start": 0
+          }
+        },
+        {
+          "wave": 2,
+          "rows": 2164,
+          "changes": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "unobserved": [],
+          "first_difference": null,
+          "packed_input": {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "16f69bd7a0c9660ad7762e6a9b99085ce751ae67cc8f99105c61f90bdb9415b4",
+            "focal_start": 0
+          }
+        },
+        {
+          "wave": 3,
+          "rows": 2168,
+          "changes": {
+            "input": 34,
+            "qkvz": 34,
+            "ba": 34,
+            "core": 34,
+            "gate-z": 34,
+            "normalized": 34
+          },
+          "unobserved": [
+            "post-conv"
+          ],
+          "first_difference": "input",
+          "packed_input": {
+            "shape": [
+              2168,
+              2048
+            ],
+            "sha256": "d78c364b79e6a83ab04184d11e68912536b3d12f323e85ea57c820d0b3897a94",
+            "focal_start": 4
+          }
+        },
+        {
+          "wave": 4,
+          "rows": 2292,
+          "changes": {
+            "input": 0,
+            "qkvz": 34,
+            "ba": 0,
+            "post-conv": 34,
+            "core": 34,
+            "gate-z": 34,
+            "normalized": 34
+          },
+          "unobserved": [],
+          "first_difference": "qkvz",
+          "packed_input": {
+            "shape": [
+              2292,
+              2048
+            ],
+            "sha256": "100d859f532779230455c57340fe3d232eb054068435abbd194f32a50fe1a7bb",
+            "focal_start": 128
+          }
+        },
+        {
+          "wave": 5,
+          "rows": 2292,
+          "changes": {
+            "input": 0,
+            "qkvz": 34,
+            "ba": 0,
+            "post-conv": 34,
+            "core": 34,
+            "gate-z": 34,
+            "normalized": 34
+          },
+          "unobserved": [],
+          "first_difference": "qkvz",
+          "packed_input": {
+            "shape": [
+              2292,
+              2048
+            ],
+            "sha256": "100d859f532779230455c57340fe3d232eb054068435abbd194f32a50fe1a7bb",
+            "focal_start": 128
+          }
+        }
+      ],
+      "weight": {
+        "dtype": "torch.bfloat16",
+        "layer": 12,
+        "rank": 0,
+        "sha256": "8f6a0219af1904066336b6303faf36e520f5c03f2f760603afc7e56279d24381",
+        "shape": [
+          6144,
+          2048
+        ],
+        "stage": "qkvz",
+        "stride": [
+          2048,
+          1
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "waves": [
+        {
+          "wave": 0,
+          "rows": 2164,
+          "changes": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "unobserved": [],
+          "first_difference": null,
+          "packed_input": {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "16f69bd7a0c9660ad7762e6a9b99085ce751ae67cc8f99105c61f90bdb9415b4",
+            "focal_start": 0
+          }
+        },
+        {
+          "wave": 1,
+          "rows": 2164,
+          "changes": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "unobserved": [],
+          "first_difference": null,
+          "packed_input": {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "16f69bd7a0c9660ad7762e6a9b99085ce751ae67cc8f99105c61f90bdb9415b4",
+            "focal_start": 0
+          }
+        },
+        {
+          "wave": 2,
+          "rows": 2164,
+          "changes": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "unobserved": [],
+          "first_difference": null,
+          "packed_input": {
+            "shape": [
+              2164,
+              2048
+            ],
+            "sha256": "16f69bd7a0c9660ad7762e6a9b99085ce751ae67cc8f99105c61f90bdb9415b4",
+            "focal_start": 0
+          }
+        },
+        {
+          "wave": 3,
+          "rows": 2168,
+          "changes": {
+            "input": 34,
+            "qkvz": 34,
+            "ba": 34,
+            "core": 34,
+            "gate-z": 34,
+            "normalized": 34
+          },
+          "unobserved": [
+            "post-conv"
+          ],
+          "first_difference": "input",
+          "packed_input": {
+            "shape": [
+              2168,
+              2048
+            ],
+            "sha256": "d78c364b79e6a83ab04184d11e68912536b3d12f323e85ea57c820d0b3897a94",
+            "focal_start": 4
+          }
+        },
+        {
+          "wave": 4,
+          "rows": 2292,
+          "changes": {
+            "input": 0,
+            "qkvz": 34,
+            "ba": 0,
+            "post-conv": 34,
+            "core": 34,
+            "gate-z": 34,
+            "normalized": 34
+          },
+          "unobserved": [],
+          "first_difference": "qkvz",
+          "packed_input": {
+            "shape": [
+              2292,
+              2048
+            ],
+            "sha256": "100d859f532779230455c57340fe3d232eb054068435abbd194f32a50fe1a7bb",
+            "focal_start": 128
+          }
+        },
+        {
+          "wave": 5,
+          "rows": 2292,
+          "changes": {
+            "input": 0,
+            "qkvz": 34,
+            "ba": 0,
+            "post-conv": 34,
+            "core": 34,
+            "gate-z": 34,
+            "normalized": 34
+          },
+          "unobserved": [],
+          "first_difference": "qkvz",
+          "packed_input": {
+            "shape": [
+              2292,
+              2048
+            ],
+            "sha256": "100d859f532779230455c57340fe3d232eb054068435abbd194f32a50fe1a7bb",
+            "focal_start": 128
+          }
+        }
+      ],
+      "weight": {
+        "dtype": "torch.bfloat16",
+        "layer": 12,
+        "rank": 1,
+        "sha256": "02b51efa7d02324b83401925cec491380ac1fb1ee9c4779a775e9288f93e288e",
+        "shape": [
+          6144,
+          2048
+        ],
+        "stage": "qkvz",
+        "stride": [
+          2048,
+          1
+        ]
+      }
+    }
+  ]
+}

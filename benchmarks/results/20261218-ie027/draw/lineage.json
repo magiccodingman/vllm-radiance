@@ -1,0 +1,312 @@
+{
+  "dec5": {
+    "path": "qwen4-phase2-9hTy70hW/amd-mxfp4-dflash-precision-3zl7jTVP/tp2-direct/parity.jsonl",
+    "image": "sha256:cf476bed24357598ee2396811dfe8029053cab49c12b074b07eae082b073f0e8",
+    "checkpoint": "Qwen4-35B-A3B-Quark-MXFP4-3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+    "context": 8192,
+    "prefill": 2048,
+    "block": 2112,
+    "sha256": "124884bd039e758cc27094619e83c0fbfb464e11d67a7c0f8bf6dc4fe60176c7",
+    "strict_matches": {
+      "dec5": 12,
+      "a07": 6,
+      "r33_direct": 6
+    },
+    "first_changes": {}
+  },
+  "dec5_graph": {
+    "path": "qwen4-phase2-9hTy70hW/amd-mxfp4-tp2-direct-tool-replay-rLag4OYT/tp2-direct/parity.jsonl",
+    "image": "sha256:cf476bed24357598ee2396811dfe8029053cab49c12b074b07eae082b073f0e8",
+    "checkpoint": "Qwen4-35B-A3B-Quark-MXFP4-3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+    "context": 131072,
+    "prefill": 2048,
+    "block": 2112,
+    "sha256": "5a0b3d360eda0d7b1d2bc55c781cf5a4c00d970d7c57b8329a65496f23091396",
+    "strict_matches": {
+      "dec5": 12,
+      "a07": 6,
+      "r33_direct": 6
+    },
+    "first_changes": {}
+  },
+  "a07": {
+    "path": "ie026-a07-target-only-LiFUNyfT/parity.jsonl",
+    "image": "sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e",
+    "checkpoint": "Qwen4-35B-A3B-Quark-MXFP4-3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+    "context": 8192,
+    "prefill": 2048,
+    "block": 2112,
+    "sha256": "8eb230b9339218713bc12a18ec5ae7b4f24c02fbebcff9507abba0e5387e97b1",
+    "strict_matches": {
+      "dec5": 6,
+      "a07": 12,
+      "r33_direct": 12
+    },
+    "first_changes": {
+      "short_csharp": [
+        {
+          "trial": 0,
+          "position": 0,
+          "historical_gap": 0.875,
+          "observed_gap": 0.1875
+        },
+        {
+          "trial": 1,
+          "position": 0,
+          "historical_gap": 0.875,
+          "observed_gap": 0.1875
+        },
+        {
+          "trial": 2,
+          "position": 0,
+          "historical_gap": 0.875,
+          "observed_gap": 0.1875
+        }
+      ],
+      "compact_json": [
+        {
+          "trial": 0,
+          "position": 16,
+          "historical_gap": 0.125,
+          "observed_gap": 0.125
+        },
+        {
+          "trial": 1,
+          "position": 16,
+          "historical_gap": 0.125,
+          "observed_gap": 0.125
+        },
+        {
+          "trial": 2,
+          "position": 16,
+          "historical_gap": 0.125,
+          "observed_gap": 0.125
+        }
+      ]
+    }
+  },
+  "a07_draft": {
+    "path": "ie026-a07-dflash3-gates-P975YYMT/parity.jsonl",
+    "image": "sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e",
+    "checkpoint": "Qwen4-35B-A3B-Quark-MXFP4-3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+    "context": 8192,
+    "prefill": 2048,
+    "block": 2176,
+    "sha256": "75323e1458bee484a264a122fb7b132bf355a24462d3fbaefba22e52ca8958d5",
+    "strict_matches": {
+      "dec5": 6,
+      "a07": 12,
+      "r33_direct": 12
+    },
+    "first_changes": {
+      "short_csharp": [
+        {
+          "trial": 0,
+          "position": 0,
+          "historical_gap": 0.875,
+          "observed_gap": 0.1875
+        },
+        {
+          "trial": 1,
+          "position": 0,
+          "historical_gap": 0.875,
+          "observed_gap": 0.1875
+        },
+        {
+          "trial": 2,
+          "position": 0,
+          "historical_gap": 0.875,
+          "observed_gap": 0.1875
+        }
+      ],
+      "compact_json": [
+        {
+          "trial": 0,
+          "position": 16,
+          "historical_gap": 0.125,
+          "observed_gap": 0.125
+        },
+        {
+          "trial": 1,
+          "position": 16,
+          "historical_gap": 0.125,
+          "observed_gap": 0.125
+        },
+        {
+          "trial": 2,
+          "position": 16,
+          "historical_gap": 0.125,
+          "observed_gap": 0.125
+        }
+      ]
+    }
+  },
+  "r33_direct": {
+    "path": "ie027-short-fldF3Yxv/direct/witness.jsonl",
+    "image": "sha256:69627fa234b68370ecbcd345c2c13cf822a12191bdeb134f94561e8cc423d1fe",
+    "checkpoint": "Qwen4-35B-A3B-Quark-MXFP4-3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+    "context": 131072,
+    "prefill": 6144,
+    "block": 2112,
+    "sha256": "bbd59ae6ff25d6243e1d4424722979b66e2bb0530d668d0efd9adf4d49731279",
+    "strict_matches": {
+      "dec5": 6,
+      "a07": 12,
+      "r33_direct": 12
+    },
+    "first_changes": {
+      "short_csharp": [
+        {
+          "trial": 0,
+          "position": 0,
+          "historical_gap": 0.875,
+          "observed_gap": 0.1875
+        },
+        {
+          "trial": 1,
+          "position": 0,
+          "historical_gap": 0.875,
+          "observed_gap": 0.1875
+        },
+        {
+          "trial": 2,
+          "position": 0,
+          "historical_gap": 0.875,
+          "observed_gap": 0.1875
+        }
+      ],
+      "compact_json": [
+        {
+          "trial": 0,
+          "position": 16,
+          "historical_gap": 0.125,
+          "observed_gap": 0.125
+        },
+        {
+          "trial": 1,
+          "position": 16,
+          "historical_gap": 0.125,
+          "observed_gap": 0.125
+        },
+        {
+          "trial": 2,
+          "position": 16,
+          "historical_gap": 0.125,
+          "observed_gap": 0.125
+        }
+      ]
+    }
+  },
+  "r33_aligned": {
+    "path": "ie027-aligned-xeK2jlGS/direct/witness.jsonl",
+    "image": "sha256:69627fa234b68370ecbcd345c2c13cf822a12191bdeb134f94561e8cc423d1fe",
+    "checkpoint": "Qwen4-35B-A3B-Quark-MXFP4-3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+    "context": 131072,
+    "prefill": 6144,
+    "block": 2176,
+    "sha256": "c3e9641b51a5bf420d4c6e0bd4297ed7f98fd65418ac5c382decb664e2757245",
+    "strict_matches": {
+      "dec5": 6,
+      "a07": 12,
+      "r33_direct": 12
+    },
+    "first_changes": {
+      "short_csharp": [
+        {
+          "trial": 0,
+          "position": 0,
+          "historical_gap": 0.875,
+          "observed_gap": 0.1875
+        },
+        {
+          "trial": 1,
+          "position": 0,
+          "historical_gap": 0.875,
+          "observed_gap": 0.1875
+        },
+        {
+          "trial": 2,
+          "position": 0,
+          "historical_gap": 0.875,
+          "observed_gap": 0.1875
+        }
+      ],
+      "compact_json": [
+        {
+          "trial": 0,
+          "position": 16,
+          "historical_gap": 0.125,
+          "observed_gap": 0.125
+        },
+        {
+          "trial": 1,
+          "position": 16,
+          "historical_gap": 0.125,
+          "observed_gap": 0.125
+        },
+        {
+          "trial": 2,
+          "position": 16,
+          "historical_gap": 0.125,
+          "observed_gap": 0.125
+        }
+      ]
+    }
+  },
+  "r33_draft": {
+    "path": "ie027-short-fldF3Yxv/draft/witness.jsonl",
+    "image": "sha256:69627fa234b68370ecbcd345c2c13cf822a12191bdeb134f94561e8cc423d1fe",
+    "checkpoint": "Qwen4-35B-A3B-Quark-MXFP4-3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+    "context": 131072,
+    "prefill": 6144,
+    "block": 2176,
+    "sha256": "48f398c00ba3fcaa608287f338e22c012d41fc07eeeda4d9f2bf634bcff3d57d",
+    "strict_matches": {
+      "dec5": 6,
+      "a07": 12,
+      "r33_direct": 12
+    },
+    "first_changes": {
+      "short_csharp": [
+        {
+          "trial": 0,
+          "position": 0,
+          "historical_gap": 0.875,
+          "observed_gap": 0.1875
+        },
+        {
+          "trial": 1,
+          "position": 0,
+          "historical_gap": 0.875,
+          "observed_gap": 0.1875
+        },
+        {
+          "trial": 2,
+          "position": 0,
+          "historical_gap": 0.875,
+          "observed_gap": 0.1875
+        }
+      ],
+      "compact_json": [
+        {
+          "trial": 0,
+          "position": 16,
+          "historical_gap": 0.125,
+          "observed_gap": 0.125
+        },
+        {
+          "trial": 1,
+          "position": 16,
+          "historical_gap": 0.125,
+          "observed_gap": 0.125
+        },
+        {
+          "trial": 2,
+          "position": 16,
+          "historical_gap": 0.125,
+          "observed_gap": 0.125
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "recurrence": [
+    {
+      "layer": 5,
+      "rank": 0,
+      "entry": "b7d2545498bfa4a1f509eff7512707b5fbf7f91c3f50d7ecb409902d32149992",
+      "next": "fc8b80d8becded8b7dbc41cc0c708e47f795ac04f60bd9f8e3518a19fea2a05d",
+      "output": "c9cf67e3efd87a1a143c1065e4d875d735bd91b3f8762f7b6942f5238c634af2"
+    },
+    {
+      "layer": 6,
+      "rank": 0,
+      "entry": "b385aab1986427c251c4a7ced5b8ab5838709493cc6f616d8a05f1f5e69fcf9c",
+      "next": "f953e32057cf09ccd4e27c4c3529fb71479bad589ebd4eac50fd4144d6252e47",
+      "output": "4aa4382b2d839553ee2c3bd7be9c31ba995b7c5916b39089aed0b0c0f2d4239b"
+    },
+    {
+      "layer": 5,
+      "rank": 1,
+      "entry": "5f18562e41604ab5fe60fd6e110e1a68eeb35f0550eff9dc12a616794404f37c",
+      "next": "49b684985f83de179025ca012586fb502e3e9d367e821f3bce3c57efe031a6c8",
+      "output": "962cd7713bc4842243808f7e53ad34460423ae5086e69420b213a2686a0b7738"
+    },
+    {
+      "layer": 6,
+      "rank": 1,
+      "entry": "ad0c334b9746989177ead0dd963e1a3737ab3c35957f823b8f93288e44272c73",
+      "next": "a951db3c955c2aae5aa2a83cb229bf72bf35447744c048470f6085a912f244cf",
+      "output": "c263d195cabae941304acad917e782cae6d07bd23d3b8a488dcff841620ed263"
+    }
+  ],
+  "convolution": [
+    {
+      "layer": 5,
+      "rank": 0,
+      "current": "25db295f6f41c61851a3a7c3906ac4a90353af981da35ae43cc7e4eb0606cc6b",
+      "history": "11f4e59ae0514941dd79b6ab6838b1e6c311fb211c3765d511c99fea81a3ff56",
+      "weight": "fa27b1451931c19a34834f5af499321bd02fd530c6738a76a4f1f4c4da0c379d",
+      "stock_output": "ce55ceabd52576aee8a3e7e394edbe79deebcf37f76fdde1f70adcaa2f5d8e95",
+      "verifier_output": "f751791ad6afa863790ac66aabe15134a8cf8fc6472b8d211b1e599dc5306f89",
+      "single_row_output": "f751791ad6afa863790ac66aabe15134a8cf8fc6472b8d211b1e599dc5306f89",
+      "serial_next": "f68e04b9c932c1d41c4f4adef49643071bbaecc214440145d911b34694a78ee6",
+      "strides": [
+        1048576,
+        1,
+        5120
+      ],
+      "bias": null
+    },
+    {
+      "layer": 6,
+      "rank": 0,
+      "current": "1a80923fd7a3578f0f97dc7b101f5faeb295b62b22383c6a71b829a75b50ba48",
+      "history": "69714d9ed0d766c1a28a9ada280c239f0be40b3b67fb6abfbb9c8cd3c04e8d5a",
+      "weight": "9906a2d7a9ab736d0c97f77b27b3c4aebe5ce82a5dddf065aa888fb9b203439b",
+      "stock_output": "de2e519bf13e1570213d379e24c48b507a0e5ce5d6a3ae2695e663c70b5a38eb",
+      "verifier_output": "033a65e6bb571dcc0f0bc925501ba04142ab3fb4d08af9eaf25981c62c890fae",
+      "single_row_output": "033a65e6bb571dcc0f0bc925501ba04142ab3fb4d08af9eaf25981c62c890fae",
+      "serial_next": "80c9beb539a194b110beb6ca7469664959dc43f102b758a7da99f0b240ddc419",
+      "strides": [
+        1048576,
+        1,
+        5120
+      ],
+      "bias": null
+    },
+    {
+      "layer": 5,
+      "rank": 1,
+      "current": "0fe7c929d9bc5ab50cc73831fc0c1943b30db56c198990446797c5d431b6cb45",
+      "history": "e98b8ade4d74d1bd4e13ba6f41dfc9e4b2b24ef383a72a4a0b9f326aa2acfbd3",
+      "weight": "afc6b60de10dcf62b89adf0646eff10679109730bc4a3172ad80640a5d40f181",
+      "stock_output": "1c275d94197c8eda057c121cc4af7da1798f01c751cae861475d68c5feda2f12",
+      "verifier_output": "e2914a2d74dbe2af591fa5aef8abc4e3e19425168ae6ba5408a98cd7d17b7cb8",
+      "single_row_output": "e2914a2d74dbe2af591fa5aef8abc4e3e19425168ae6ba5408a98cd7d17b7cb8",
+      "serial_next": "67d54934ad7446688a3dacf143f7ae22ca4c6cb546818ae1a634170f3c9af35c",
+      "strides": [
+        1048576,
+        1,
+        5120
+      ],
+      "bias": null
+    },
+    {
+      "layer": 6,
+      "rank": 1,
+      "current": "e4cd5160f89affb4f8e49d5fc2a98419c9380caf310912925596fe11f7dd86d0",
+      "history": "bc289cdbc5b552c02b13bd31a112755e745562b5f18bcf2265a608a3e3f652b7",
+      "weight": "48a57e9730ad283577e3d6cd3aa0ed4dcb3c5516113597b4fd729a61e049cbd8",
+      "stock_output": "a56bb3f3182ec8e84289105a7ecd6f25ef04b99c5200b4bd09e306379caf8a7a",
+      "verifier_output": "e368e5c57e9d7319c8889c5bc47a722120a0ee230eb6bf81613fd2927948e0c1",
+      "single_row_output": "e368e5c57e9d7319c8889c5bc47a722120a0ee230eb6bf81613fd2927948e0c1",
+      "serial_next": "496175c43888aa3352a782b8ce7a686b2f3dbb235053e4b40b2492537c1b3072",
+      "strides": [
+        1048576,
+        1,
+        5120
+      ],
+      "bias": null
+    }
+  ]
+}

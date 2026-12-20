@@ -1,0 +1,66 @@
+{
+  "run": "ie026-a12-gdn30-solo-replay.mfl864Qu",
+  "revision": "52b42be5",
+  "stable_solo": true,
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "43bdfb0315e259f5d0f8855c5cde4684f752a8544b8f14d91f0d739421ea9b6d"
+  },
+  "strict_on_wire_accepted": false,
+  "off_after_executed": false,
+  "candidate_observer_drained": false,
+  "comparison_to_layer29_only": {
+    "solo_before": {
+      "counter_deltas": {
+        "drafts": 0.0,
+        "drafted": 0.0,
+        "accepted": 0.0
+      },
+      "changed_fields": {
+        "csharp-first-duplicate": [],
+        "transaction-retry": []
+      }
+    },
+    "paired_first": {
+      "counter_deltas": {
+        "drafts": 2.0,
+        "drafted": 6.0,
+        "accepted": -3.0
+      },
+      "changed_fields": {
+        "csharp-first-duplicate": [],
+        "transaction-retry": [
+          "logprobs",
+          "text",
+          "token_ids"
+        ]
+      }
+    },
+    "paired_reversed": {
+      "counter_deltas": {
+        "drafts": 2.0,
+        "drafted": 6.0,
+        "accepted": -3.0
+      },
+      "changed_fields": {
+        "transaction-retry": [
+          "logprobs",
+          "text",
+          "token_ids"
+        ],
+        "csharp-first-duplicate": []
+      }
+    },
+    "solo_after": {
+      "counter_deltas": {
+        "drafts": 0.0,
+        "drafted": 0.0,
+        "accepted": 0.0
+      },
+      "changed_fields": {
+        "csharp-first-duplicate": [],
+        "transaction-retry": []
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "run": "ie026-a11-state-observer-mZAzTees",
+  "image": "sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e",
+  "wire": {
+    "compared": 12,
+    "matched": 12,
+    "differences": []
+  },
+  "paired": {
+    "logprob_compared": 12,
+    "logprob_differences": [],
+    "records_by_rank": {
+      "0": 8,
+      "1": 8
+    }
+  },
+  "rank_summaries": {
+    "0": {
+      "frames": 8,
+      "groups": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "offsets": [
+        0,
+        1,
+        2
+      ],
+      "cross_column_copies": 0,
+      "frames_sha256": "52e82d3f1ee6a764770959faae57d1dbee59eda1413f8c933c04d9ad77870ecb"
+    },
+    "1": {
+      "frames": 8,
+      "groups": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "offsets": [
+        0,
+        1,
+        2
+      ],
+      "cross_column_copies": 0,
+      "frames_sha256": "85f109ff632459fddacfc1c8c1f98a2c1cd4582822b865c83fba80f6825eb879"
+    }
+  },
+  "private_evidence_sha256": {
+    "off.jsonl": "329f59da5516f81174de0dd4b17ab48f1a6a22f128b5b3bc28a22f39be33e17e",
+    "on.jsonl": "655e75aafc607ae01eb28f119b78e62ff9ff711bc9e102934389eeddf286cafc",
+    "model_runner.py": "ea6d49d479974519c0cd447c6152e9288e55ba14f2b5e31a8785fcea66c37e87",
+    "radiance_grouped_observer.py": "58f932d4518fc09af6e69d03b0c3ec6d7de113aa1108fdbb5fbbed2d00a9890d"
+  },
+  "restoration": {
+    "exit": 0,
+    "health": 200,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "lease_released": true
+  },
+  "limits": [
+    "Single active request and same-column accesses only.",
+    "Captured physical block selection, not actual state bytes, producer arithmetic or allocator generation."
+  ]
+}

@@ -1,0 +1,4 @@
+ARG BASE
+FROM ${BASE}
+RUN --mount=type=bind,source=install_gate8.py,target=/tmp/install_gate8.py,readonly \
+    PYTHONDONTWRITEBYTECODE=1 python3 /tmp/install_gate8.py

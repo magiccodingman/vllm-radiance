@@ -1,0 +1,77 @@
+{
+  "frozen_baseline_commit": "7021411b45f9012216116aa78d217ba5777e0d84",
+  "baseline_run": "ie026-a12-gdn32-k-causal.YtuzTaer",
+  "failure": {
+    "block": 3,
+    "position": 49,
+    "rank": 0,
+    "gate": "First-decode QKV operand certificate mismatch"
+  },
+  "attempts": [
+    {
+      "run": "ie026-a12-tail-family-probes.vUvUeu11",
+      "exit_status": 1,
+      "stream_restored": true,
+      "change": "Batched later GDN/QSA probes and tail shared-expert intervention"
+    },
+    {
+      "run": "ie026-a12-tail-family-probe-off.zSbLBAFj",
+      "exit_status": 1,
+      "stream_restored": true,
+      "change": "Removed the redundant early Block 2 device-side QKVZ snapshot"
+    }
+  ],
+  "matched_prior_solo_vs_first_failed_capture": {
+    "block": 2,
+    "wave_start": 49,
+    "native_rows": 4,
+    "ranks": [
+      0,
+      1
+    ],
+    "packed_input_bits_exact": true,
+    "packed_output_bits_exact": true,
+    "weight_sha256_exact": true,
+    "convolution_input_output_and_state_write_bits_exact": true,
+    "readable_convolution_entry_bits_exact": true
+  },
+  "digest_rejection": {
+    "run": "ie026-a12-tail-family-guard-receipt.9aVdIyMe",
+    "receipt": {
+      "expected": {
+        "input": "40952687349df42eee63e8ad7a49393287b062e13660835f0e9035de188e0612",
+        "position": 49,
+        "stock": "bb5992d9cd60da3ec0afb31a2f8fcdbb246e4d6a4d26c51b59835151477b4605",
+        "weight": "567ca3ffd647be8c73ee7f71d6bcfc630547eff56f1e608d1f46523cc3729a3c"
+      },
+      "index": 0,
+      "observed": {
+        "input": "9ee8b88657d4d53f2340709894de1235ecf516f155e1879eaff9a24db282d09b",
+        "position": 49,
+        "stock": "fb8410d97b26ea9ec7c4a50a716764be4f3f15c2d09d4bea044fafc20d995f9b",
+        "weight": "567ca3ffd647be8c73ee7f71d6bcfc630547eff56f1e608d1f46523cc3729a3c"
+      },
+      "placement": "solo",
+      "rank": 0,
+      "rows": 4
+    }
+  },
+  "resolution": {
+    "source": "diagnostic projection-width selector",
+    "primary_exception": {
+      "rank": 1,
+      "block": 2,
+      "type": "AttributeError",
+      "detail": "Integer layer identifier passed to startswith"
+    },
+    "correlated_failed_runs": [
+      "vUvUeu11",
+      "zSbLBAFj",
+      "9aVdIyMe",
+      "4LKgzXof"
+    ],
+    "rank0_observation": "Block 2 local projection matched the frozen digest, but the recorded reduced output equaled the local projection rather than the frozen two-rank result",
+    "rank0_guard": "The downstream Block 3 QKV certificate correctly rejected the changed input",
+    "correction": "Use the existing explicit identifier-to-width map for new string descriptors and established integer layer identifiers"
+  }
+}

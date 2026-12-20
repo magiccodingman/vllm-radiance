@@ -1,0 +1,153 @@
+{
+  "run": "ie026-q38-paged-natural.9xQVCM40",
+  "exit_status": 0,
+  "restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "dispatch_logged": {
+    "control": false,
+    "mtp": true
+  },
+  "comparison": {
+    "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41": {
+      "first_token_difference": null,
+      "first_top_logprobs_difference": 0,
+      "first_chosen_logprob_difference": 0
+    },
+    "2e5863f9a33908a71dc9ccac51d6be6977cc001c811562556ab38df69c81c70d": {
+      "first_token_difference": null,
+      "first_top_logprobs_difference": 0,
+      "first_chosen_logprob_difference": 0
+    },
+    "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee": {
+      "first_token_difference": 39,
+      "first_top_logprobs_difference": 0,
+      "first_chosen_logprob_difference": 0
+    }
+  },
+  "stock": {
+    "mode": "mtp",
+    "metrics": {
+      "vllm:spec_decode_num_drafts_total": 94,
+      "vllm:spec_decode_num_draft_tokens_total": 282,
+      "vllm:spec_decode_num_accepted_tokens_total": 202
+    },
+    "cases": {
+      "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41": {
+        "result": {
+          "ids": "18f817a87f6590fa82a8016f1f5b908ea6ba002cbd0c8323e89ce38190e65853",
+          "text": "43f900f415e57a889c408cef6c384f093630857ee78b5a84dde2c4e836481dc9",
+          "finish_reason": "length",
+          "output_tokens": 48,
+          "logprobs_sha256": "447d7100bc970b852822b8e4f7e1bdc32f99e1ed6538820e749c7575a2741edf"
+        },
+        "repeat": {
+          "ids": "18f817a87f6590fa82a8016f1f5b908ea6ba002cbd0c8323e89ce38190e65853",
+          "text": "43f900f415e57a889c408cef6c384f093630857ee78b5a84dde2c4e836481dc9",
+          "finish_reason": "length",
+          "output_tokens": 48,
+          "logprobs_sha256": "447d7100bc970b852822b8e4f7e1bdc32f99e1ed6538820e749c7575a2741edf"
+        },
+        "repeat_exact": true
+      },
+      "2e5863f9a33908a71dc9ccac51d6be6977cc001c811562556ab38df69c81c70d": {
+        "result": {
+          "ids": "4e8d5ad4af98197716ae061816bb984082c88acc9971adcade5ffbc5fdf697d0",
+          "text": "a8d0025f9d65bdee048879cdc6c034ce52a7a12e79a67aa5de002351aa42f7f1",
+          "finish_reason": "length",
+          "output_tokens": 48,
+          "logprobs_sha256": "2192b4c64d44800c07daf7b9106677559ae372593b8be21443ef79ba2c82b2de"
+        },
+        "repeat": {
+          "ids": "4e8d5ad4af98197716ae061816bb984082c88acc9971adcade5ffbc5fdf697d0",
+          "text": "a8d0025f9d65bdee048879cdc6c034ce52a7a12e79a67aa5de002351aa42f7f1",
+          "finish_reason": "length",
+          "output_tokens": 48,
+          "logprobs_sha256": "2192b4c64d44800c07daf7b9106677559ae372593b8be21443ef79ba2c82b2de"
+        },
+        "repeat_exact": true
+      },
+      "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee": {
+        "result": {
+          "ids": "3f17d14d174baf78777aa743a4f06dab7040d245ad601b633abeccad492fea95",
+          "text": "ca4415b5a68c804a2a559792be039cffdd50ad010f7fad459cd9f4fd0f77cbda",
+          "finish_reason": "length",
+          "output_tokens": 48,
+          "logprobs_sha256": "9fa2cf6f85a7453490939aa08463e7bf8bf6c7443cc34dc4baeb3f148e8f6638"
+        },
+        "repeat": {
+          "ids": "3f17d14d174baf78777aa743a4f06dab7040d245ad601b633abeccad492fea95",
+          "text": "ca4415b5a68c804a2a559792be039cffdd50ad010f7fad459cd9f4fd0f77cbda",
+          "finish_reason": "length",
+          "output_tokens": 48,
+          "logprobs_sha256": "9fa2cf6f85a7453490939aa08463e7bf8bf6c7443cc34dc4baeb3f148e8f6638"
+        },
+        "repeat_exact": true
+      }
+    }
+  },
+  "candidate": {
+    "mode": "mtp",
+    "metrics": {
+      "vllm:spec_decode_num_drafts_total": 94,
+      "vllm:spec_decode_num_draft_tokens_total": 282,
+      "vllm:spec_decode_num_accepted_tokens_total": 200
+    },
+    "cases": {
+      "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41": {
+        "result": {
+          "ids": "18f817a87f6590fa82a8016f1f5b908ea6ba002cbd0c8323e89ce38190e65853",
+          "text": "43f900f415e57a889c408cef6c384f093630857ee78b5a84dde2c4e836481dc9",
+          "finish_reason": "length",
+          "output_tokens": 48,
+          "logprobs_sha256": "25a46765cbda89c2bc75525d312f6d7c42e1552eb4f25a30fb17a17cd22e52ef"
+        },
+        "repeat": {
+          "ids": "18f817a87f6590fa82a8016f1f5b908ea6ba002cbd0c8323e89ce38190e65853",
+          "text": "43f900f415e57a889c408cef6c384f093630857ee78b5a84dde2c4e836481dc9",
+          "finish_reason": "length",
+          "output_tokens": 48,
+          "logprobs_sha256": "25a46765cbda89c2bc75525d312f6d7c42e1552eb4f25a30fb17a17cd22e52ef"
+        },
+        "repeat_exact": true
+      },
+      "2e5863f9a33908a71dc9ccac51d6be6977cc001c811562556ab38df69c81c70d": {
+        "result": {
+          "ids": "4e8d5ad4af98197716ae061816bb984082c88acc9971adcade5ffbc5fdf697d0",
+          "text": "a8d0025f9d65bdee048879cdc6c034ce52a7a12e79a67aa5de002351aa42f7f1",
+          "finish_reason": "length",
+          "output_tokens": 48,
+          "logprobs_sha256": "4f6a6e5bbe446209f1995c8fc3f360ce51c3d3a6bca0df62930573a072181984"
+        },
+        "repeat": {
+          "ids": "4e8d5ad4af98197716ae061816bb984082c88acc9971adcade5ffbc5fdf697d0",
+          "text": "a8d0025f9d65bdee048879cdc6c034ce52a7a12e79a67aa5de002351aa42f7f1",
+          "finish_reason": "length",
+          "output_tokens": 48,
+          "logprobs_sha256": "4f6a6e5bbe446209f1995c8fc3f360ce51c3d3a6bca0df62930573a072181984"
+        },
+        "repeat_exact": true
+      },
+      "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee": {
+        "result": {
+          "ids": "774b9b141118cf4ee66b91d0b59b0c957dd3c4a633338a6b864fd93b3d226c52",
+          "text": "150fe1198beb5edc816ced49b6ccbbd865e57b6ebb64855c4eb9bed03c26d37b",
+          "finish_reason": "length",
+          "output_tokens": 48,
+          "logprobs_sha256": "8c2e9f776793147e326aa25e279c24479ff23287619aebfd82b4de8fd56dc809"
+        },
+        "repeat": {
+          "ids": "774b9b141118cf4ee66b91d0b59b0c957dd3c4a633338a6b864fd93b3d226c52",
+          "text": "150fe1198beb5edc816ced49b6ccbbd865e57b6ebb64855c4eb9bed03c26d37b",
+          "finish_reason": "length",
+          "output_tokens": 48,
+          "logprobs_sha256": "8c2e9f776793147e326aa25e279c24479ff23287619aebfd82b4de8fd56dc809"
+        },
+        "repeat_exact": true
+      }
+    }
+  }
+}

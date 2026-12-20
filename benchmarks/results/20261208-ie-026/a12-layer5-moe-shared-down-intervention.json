@@ -1,0 +1,203 @@
+{
+  "run": "ie026-a12-layer5-moe-intervention-crLED3mE",
+  "frozen": "ie026-a12-layer5-native-routes-EHh8nOAk",
+  "site": "shared-down_proj",
+  "ranks": [
+    {
+      "rank": 0,
+      "readbacks": 5,
+      "waves": [
+        {
+          "wave": 4,
+          "final_changed_ranges_vs_live_solo": [
+            [
+              448,
+              512
+            ],
+            [
+              1152,
+              1216
+            ],
+            [
+              1600,
+              1664
+            ]
+          ],
+          "changed_blocks_vs_stock": {
+            "router": 0,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 0,
+            "shared-gate": 0,
+            "shared-output": 34,
+            "experts-output": 28,
+            "final-output": 28
+          },
+          "changed_blocks_vs_live_solo": {
+            "router": 23,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 34,
+            "shared-gate": 0,
+            "shared-output": 0,
+            "experts-output": 3,
+            "final-output": 3
+          }
+        },
+        {
+          "wave": 5,
+          "final_changed_ranges_vs_live_solo": [
+            [
+              448,
+              512
+            ],
+            [
+              1152,
+              1216
+            ],
+            [
+              1600,
+              1664
+            ]
+          ],
+          "changed_blocks_vs_stock": {
+            "router": 0,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 0,
+            "shared-gate": 0,
+            "shared-output": 34,
+            "experts-output": 28,
+            "final-output": 28
+          },
+          "changed_blocks_vs_live_solo": {
+            "router": 23,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 34,
+            "shared-gate": 0,
+            "shared-output": 0,
+            "experts-output": 3,
+            "final-output": 3
+          }
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "readbacks": 5,
+      "waves": [
+        {
+          "wave": 4,
+          "final_changed_ranges_vs_live_solo": [
+            [
+              448,
+              512
+            ],
+            [
+              1152,
+              1216
+            ],
+            [
+              1600,
+              1664
+            ]
+          ],
+          "changed_blocks_vs_stock": {
+            "router": 0,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 0,
+            "shared-gate": 0,
+            "shared-output": 34,
+            "experts-output": 28,
+            "final-output": 28
+          },
+          "changed_blocks_vs_live_solo": {
+            "router": 23,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 34,
+            "shared-gate": 0,
+            "shared-output": 0,
+            "experts-output": 3,
+            "final-output": 3
+          }
+        },
+        {
+          "wave": 5,
+          "final_changed_ranges_vs_live_solo": [
+            [
+              448,
+              512
+            ],
+            [
+              1152,
+              1216
+            ],
+            [
+              1600,
+              1664
+            ]
+          ],
+          "changed_blocks_vs_stock": {
+            "router": 0,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 0,
+            "shared-gate": 0,
+            "shared-output": 34,
+            "experts-output": 28,
+            "final-output": 28
+          },
+          "changed_blocks_vs_live_solo": {
+            "router": 23,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 34,
+            "shared-gate": 0,
+            "shared-output": 0,
+            "experts-output": 3,
+            "final-output": 3
+          }
+        }
+      ]
+    }
+  ],
+  "wire": [
+    {
+      "repeat": 1,
+      "peer_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.002209268044680357,
+        "exact_top": false
+      }
+    },
+    {
+      "repeat": 2,
+      "peer_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.002209268044680357,
+        "exact_top": false
+      }
+    }
+  ]
+}

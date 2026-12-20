@@ -1,0 +1,55 @@
+{
+  "run": "ie027-gap-FNdbeIBV",
+  "accepted": false,
+  "reason": "within-run probe drift",
+  "peer_exact": true,
+  "companion_changed": [
+    "logprobs"
+  ],
+  "exploratory": [
+    [
+      [
+        5,
+        "norm",
+        1
+      ],
+      [
+        5,
+        "out_proj",
+        0
+      ],
+      [
+        5,
+        "out_proj",
+        1
+      ],
+      [
+        5,
+        "attention",
+        0
+      ]
+    ],
+    [
+      [
+        5,
+        "out_proj",
+        1
+      ],
+      [
+        5,
+        "attention",
+        0
+      ],
+      [
+        5,
+        "mixed",
+        0
+      ],
+      [
+        5,
+        "shared",
+        0
+      ]
+    ]
+  ]
+}

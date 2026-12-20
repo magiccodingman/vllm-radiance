@@ -1,0 +1,433 @@
+{
+  "run": "isolated-inventory-MAq0zSMs",
+  "ranks": [
+    {
+      "rank": 0,
+      "sites": [
+        {
+          "site": "router",
+          "weight_sha256": "fec85f22b8281c63d67ae8d2f559a81803d44e930ab21f3395447cb6e782aa6f",
+          "weight_layout": "unsharded",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ],
+          "disputed_coordinates": 34,
+          "plan_status": "within-coordinate-bound",
+          "full_intervention_plan": [
+            {
+              "rows": 2164,
+              "start": 0,
+              "span": 2164,
+              "input_sha256": "04db1386deb36658e00e745f445f5c17fc9b2083b95b949abdde7aa8d7b58840",
+              "gate_sha256": "ba5e78048dd2dfe3ae659faef6a957da0e9d9464154a1ec31d20274919be7878",
+              "disputed_coordinates": 34,
+              "expected_gate_sha256": "daca6509a910fbd97bf9f80f97ba763708151cc95e0264a6455e982c451e9e82",
+              "update_count": 19
+            },
+            {
+              "rows": 2292,
+              "start": 128,
+              "span": 2164,
+              "input_sha256": "d9210f314aa3a38b51eab8d0699f20acf3845645e9a5e56f3c92aa88797537d4",
+              "gate_sha256": "1605de053fef92dc7d82cb2feddac980b81746668c8afdb5f95bd9b269d665f0",
+              "disputed_coordinates": 34,
+              "expected_gate_sha256": "daca6509a910fbd97bf9f80f97ba763708151cc95e0264a6455e982c451e9e82",
+              "update_count": 15
+            }
+          ]
+        },
+        {
+          "site": "shared-down_proj",
+          "weight_sha256": "1f669a364fd1ae399f920eb1c6deb0db08d20dee978450665e5fa06bdbc87c7e",
+          "weight_layout": "tp2-input-columns",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ],
+          "disputed_coordinates": 556,
+          "plan_status": "within-coordinate-bound",
+          "full_intervention_plan": [
+            {
+              "rows": 2164,
+              "start": 0,
+              "span": 2164,
+              "input_sha256": "6dc1d2aea1ac02e9d9a1db89dc77f17ab6e82c110529467bb69ac9527d6a7a21",
+              "gate_sha256": "245d77b424227231d7fa9dbc0dc984b5d5ff2c447bc65756eb1a263fa6f0bffd",
+              "disputed_coordinates": 556,
+              "expected_gate_sha256": "8dec428517d7e937c05f688ae3eb36d0ed6cb5c61b8e5a7fe8d713eae3aa85c9",
+              "update_count": 311
+            },
+            {
+              "rows": 2292,
+              "start": 128,
+              "span": 2164,
+              "input_sha256": "31dd26274de268a282d7c8a0204cff586da47fd36da37dbfb62c2e90fdfe15e1",
+              "gate_sha256": "10aa2f799837dffc95b899f57128824187b5a673ca96c6115c48c478ef282689",
+              "disputed_coordinates": 556,
+              "expected_gate_sha256": "8dec428517d7e937c05f688ae3eb36d0ed6cb5c61b8e5a7fe8d713eae3aa85c9",
+              "update_count": 269
+            }
+          ]
+        },
+        {
+          "site": "shared-gate",
+          "weight_sha256": "efe9b6784fc7d1078a4bba165aa603d6533e7e894ce7b99be9497316ea31d9c5",
+          "weight_layout": "unsharded",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ],
+          "disputed_coordinates": 0,
+          "plan_status": "stock-invariant"
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "sites": [
+        {
+          "site": "router",
+          "weight_sha256": "fec85f22b8281c63d67ae8d2f559a81803d44e930ab21f3395447cb6e782aa6f",
+          "weight_layout": "unsharded",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ],
+          "disputed_coordinates": 34,
+          "plan_status": "within-coordinate-bound",
+          "full_intervention_plan": [
+            {
+              "rows": 2164,
+              "start": 0,
+              "span": 2164,
+              "input_sha256": "04db1386deb36658e00e745f445f5c17fc9b2083b95b949abdde7aa8d7b58840",
+              "gate_sha256": "ba5e78048dd2dfe3ae659faef6a957da0e9d9464154a1ec31d20274919be7878",
+              "disputed_coordinates": 34,
+              "expected_gate_sha256": "daca6509a910fbd97bf9f80f97ba763708151cc95e0264a6455e982c451e9e82",
+              "update_count": 19
+            },
+            {
+              "rows": 2292,
+              "start": 128,
+              "span": 2164,
+              "input_sha256": "d9210f314aa3a38b51eab8d0699f20acf3845645e9a5e56f3c92aa88797537d4",
+              "gate_sha256": "1605de053fef92dc7d82cb2feddac980b81746668c8afdb5f95bd9b269d665f0",
+              "disputed_coordinates": 34,
+              "expected_gate_sha256": "daca6509a910fbd97bf9f80f97ba763708151cc95e0264a6455e982c451e9e82",
+              "update_count": 15
+            }
+          ]
+        },
+        {
+          "site": "shared-down_proj",
+          "weight_sha256": "7e6b4591cb78f0439fa6f5e3ec7f59068f5e891d681a6174c37eaff66ba9775c",
+          "weight_layout": "tp2-input-columns",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ],
+          "disputed_coordinates": 533,
+          "plan_status": "within-coordinate-bound",
+          "full_intervention_plan": [
+            {
+              "rows": 2164,
+              "start": 0,
+              "span": 2164,
+              "input_sha256": "3a5351d658a84b0df8ce52b570303325d7ba4037d542f7cd4a0b27080b1d5cda",
+              "gate_sha256": "e63b1bea7b126767c212d2b9ecb0e290fd786dab010c19a4fe026e86e81333d3",
+              "disputed_coordinates": 533,
+              "expected_gate_sha256": "0b0e6206eb1ee765eb6b5c58993d48dd4e5ffbb90edfcd225398dd0c3dd5f323",
+              "update_count": 293
+            },
+            {
+              "rows": 2292,
+              "start": 128,
+              "span": 2164,
+              "input_sha256": "fe1eefd03264c80fc8e9271c5a1121aebf52742cc340809703ea88075b1ace68",
+              "gate_sha256": "ee3bd403094fe3add15be8f7b1101a5bfd6c95c504f580dbbf2bead1be8fd450",
+              "disputed_coordinates": 533,
+              "expected_gate_sha256": "0b0e6206eb1ee765eb6b5c58993d48dd4e5ffbb90edfcd225398dd0c3dd5f323",
+              "update_count": 266
+            }
+          ]
+        },
+        {
+          "site": "shared-gate",
+          "weight_sha256": "efe9b6784fc7d1078a4bba165aa603d6533e7e894ce7b99be9497316ea31d9c5",
+          "weight_layout": "unsharded",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ],
+          "disputed_coordinates": 0,
+          "plan_status": "stock-invariant"
+        }
+      ]
+    }
+  ],
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

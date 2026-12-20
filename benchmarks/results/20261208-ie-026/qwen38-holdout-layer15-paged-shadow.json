@@ -1,0 +1,76 @@
+{
+  "run": "ie026-q38-layer15-paged-shadow.wlAAIMre",
+  "serial_reference": "ie026-q38-layer14-joint.PySyPex4",
+  "verifier_reference": "ie026-q38-layer12-14-operands.27XBAlqQ",
+  "layer": 15,
+  "position": 12,
+  "observer_fidelity": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "attention": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "cache": {
+        "keys": true,
+        "values": true,
+        "scales": true
+      },
+      "capture_sha256": {
+        "control": "96e0e64f82475bcda829a035b850d66c9e3115dd8c5895c2dc877640120fba57",
+        "mtp": "635f28d934b4c1a600db86e6e794ef351477d236edfc9141ff2688b2b38e0226"
+      },
+      "paged_shadow": {
+        "matches_serial": true,
+        "matches_verifier": false
+      }
+    },
+    {
+      "rank": 1,
+      "attention": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "cache": {
+        "keys": true,
+        "values": true,
+        "scales": true
+      },
+      "capture_sha256": {
+        "control": "fa0b6a2edb107209a26fbd7fcdc5e5a3aa9714b502ac93d2b3d029cf37e8889a",
+        "mtp": "9c22ff1339fd8b2b0046b28d557d3a41ef4efec13e480f7a7b91e1f503888db1"
+      },
+      "paged_shadow": {
+        "matches_serial": true,
+        "matches_verifier": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "scope": "authenticated immediate mixed focal diagnostic only",
+  "completed_paired_causal_bracket": false,
+  "panel3_probe_off_before_sha256": {
+    "gdn34-qkvz-mixed": {
+      "off-before.json": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+      "off-before-positions.json": "edec9974ccf7dbc4a4045a03c0bea34be27d8520e4bf3e7bec014270ce42bd22"
+    },
+    "qsa-tail-mixed": {
+      "off-before.json": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+      "off-before-positions.json": "edec9974ccf7dbc4a4045a03c0bea34be27d8520e4bf3e7bec014270ce42bd22"
+    },
+    "qsa35-qkv-mixed": {
+      "off-before.json": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+      "off-before-positions.json": "edec9974ccf7dbc4a4045a03c0bea34be27d8520e4bf3e7bec014270ce42bd22"
+    }
+  },
+  "ranks": {
+    "0": {
+      "immediate_receipt_sha256": [
+        "7d3c15f70c01a2a9db9c34a95ffc1b830724e6a4acc566809a5303e498495cc3",
+        "627207c51f1018166af658bc1b6c2ad73143bc8ce6f560d647297b6db41abaa6",
+        "b0489a8b27cbc40ec302ea7cc9e05a46a3f9b7866b9ec267d6c7393cb99c1979"
+      ],
+      "focal_replacement_and_stock_peers_exact": true,
+      "causal_vs_prior_mixed_differing_rows": {
+        "exit.34.block": [],
+        "exit.35.block": [
+          0,
+          1,
+          3
+        ],
+        "exit.36.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.37.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.38.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.39.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.qsa35.input": [],
+        "layer28.upstream.qsa35.raw-qkv": [],
+        "layer28.upstream.qsa35.effective-qkv": [
+          0,
+          2,
+          3
+        ],
+        "layer28.upstream.qsa35.selected": [],
+        "layer28.upstream.qsa35.projection-input": [
+          0,
+          3
+        ],
+        "layer28.upstream.qsa35.out_local": [
+          0,
+          3
+        ],
+        "layer28.upstream.qsa35.out_reduced": [
+          0,
+          1,
+          3
+        ]
+      },
+      "causal_vs_uncorrected_solo_differing_rows": {
+        "exit.34.block": [],
+        "exit.35.block": [
+          0,
+          1
+        ],
+        "exit.36.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.37.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.38.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.39.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.qsa35.input": [],
+        "layer28.upstream.qsa35.raw-qkv": [
+          0,
+          2,
+          3
+        ],
+        "layer28.upstream.qsa35.effective-qkv": [
+          0,
+          3
+        ],
+        "layer28.upstream.qsa35.selected": [],
+        "layer28.upstream.qsa35.projection-input": [
+          0
+        ],
+        "layer28.upstream.qsa35.out_local": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.qsa35.out_reduced": [
+          0,
+          1,
+          3
+        ]
+      },
+      "target_logits_equal_prior_mixed": false
+    },
+    "1": {
+      "immediate_receipt_sha256": [
+        "952b52295a2e4ba4e9c3bad568e952e18ed3c81b8adf8966a46993faaf6e4584",
+        "ca0efeb1a457be210780895c315eb82d988137fc9d21b8f204276b2b1c2dba25",
+        "5273973d4980143c56aaac45716b697397716575862c83d414541db87c541b7f"
+      ],
+      "focal_replacement_and_stock_peers_exact": true,
+      "causal_vs_prior_mixed_differing_rows": {
+        "exit.34.block": [],
+        "exit.35.block": [
+          0,
+          1,
+          3
+        ],
+        "exit.36.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.37.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.38.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.39.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.qsa35.input": [],
+        "layer28.upstream.qsa35.raw-qkv": [],
+        "layer28.upstream.qsa35.effective-qkv": [
+          0,
+          1,
+          2
+        ],
+        "layer28.upstream.qsa35.selected": [],
+        "layer28.upstream.qsa35.projection-input": [
+          1
+        ],
+        "layer28.upstream.qsa35.out_local": [
+          1
+        ],
+        "layer28.upstream.qsa35.out_reduced": [
+          0,
+          1,
+          3
+        ]
+      },
+      "causal_vs_uncorrected_solo_differing_rows": {
+        "exit.34.block": [],
+        "exit.35.block": [
+          0,
+          1
+        ],
+        "exit.36.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.37.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.38.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.39.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.qsa35.input": [],
+        "layer28.upstream.qsa35.raw-qkv": [
+          0,
+          1,
+          2
+        ],
+        "layer28.upstream.qsa35.effective-qkv": [
+          0,
+          1,
+          2
+        ],
+        "layer28.upstream.qsa35.selected": [],
+        "layer28.upstream.qsa35.projection-input": [
+          1
+        ],
+        "layer28.upstream.qsa35.out_local": [
+          1,
+          3
+        ],
+        "layer28.upstream.qsa35.out_reduced": [
+          0,
+          1,
+          3
+        ]
+      },
+      "target_logits_equal_prior_mixed": false
+    }
+  }
+}

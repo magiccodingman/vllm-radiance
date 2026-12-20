@@ -1,0 +1,45 @@
+{
+  "status": "rejected",
+  "ranks": [
+    {
+      "rank": 0,
+      "position": 18,
+      "rejected_at_layer": 10,
+      "mismatched_operands": [],
+      "first_unequal_layer": null,
+      "committed_before_rejection": {
+        "17": {
+          "exact_decoder_layers": 64,
+          "wire": {
+            "token": true,
+            "hidden_sha256": true,
+            "logits_sha256": true,
+            "top_ids": true,
+            "top_scores": true
+          }
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "position": 18,
+      "rejected_at_layer": 10,
+      "mismatched_operands": [
+        "a"
+      ],
+      "first_unequal_layer": null,
+      "committed_before_rejection": {
+        "17": {
+          "exact_decoder_layers": 64,
+          "wire": {
+            "token": true,
+            "hidden_sha256": true,
+            "logits_sha256": true,
+            "top_ids": true,
+            "top_scores": true
+          }
+        }
+      }
+    }
+  ]
+}

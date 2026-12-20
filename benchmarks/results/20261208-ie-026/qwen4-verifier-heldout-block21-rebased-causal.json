@@ -1,0 +1,72 @@
+{
+  "observer_off_exact": true,
+  "prior_exits_exact": true,
+  "ranks": {
+    "0": [
+      {
+        "case": 0,
+        "first_unequal_exit": null,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "raw_logits_exact": true
+      },
+      {
+        "case": 1,
+        "first_unequal_exit": 22,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "raw_logits_exact": false
+      },
+      {
+        "case": 2,
+        "first_unequal_exit": 22,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "raw_logits_exact": false
+      },
+      {
+        "case": 3,
+        "first_unequal_exit": null,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "raw_logits_exact": true
+      }
+    ],
+    "1": [
+      {
+        "case": 0,
+        "first_unequal_exit": null,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "raw_logits_exact": true
+      },
+      {
+        "case": 1,
+        "first_unequal_exit": 22,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "raw_logits_exact": false
+      },
+      {
+        "case": 2,
+        "first_unequal_exit": 22,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "raw_logits_exact": false
+      },
+      {
+        "case": 3,
+        "first_unequal_exit": null,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "raw_logits_exact": true
+      }
+    ]
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

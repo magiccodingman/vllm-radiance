@@ -5,8 +5,6 @@ import json
 from pathlib import Path
 
 import torch
-from radiance_gdn import recurrent_update
-from vllm.third_party.flash_linear_attention.ops import fused_recurrent_gated_delta_rule_packed_decode
 
 
 def digest(value):
@@ -43,7 +41,10 @@ def reference(entry, heads, groups, *, rounded_beta):
     return out.to(entry["native_output"].dtype), state.to(entry["entry_state"].dtype)
 
 
-def replay(entry, verifier_expected, *, unrounded=False):
+def replay(entry, verifier_expected, *, unrounded=False, verifier_state_expected=None):
+    from radiance_gdn import recurrent_update
+    from vllm.third_party.flash_linear_attention.ops import fused_recurrent_gated_delta_rule_packed_decode
+
     packed, a, b, A, dt = (entry[key].cuda() for key in ("packed", "a", "b", "A_log", "dt_bias"))
     initial = entry["entry_state"].cuda()
     heads = a.shape[-1]
@@ -81,6 +82,8 @@ def replay(entry, verifier_expected, *, unrounded=False):
         retained[width] = (out[0].clone(), pool[1].clone())
         results[width] = {
             "verifier_output_exact": digest(out[0]) == verifier_expected,
+            **({"verifier_state_exact": digest(pool[1]) == verifier_state_expected}
+               if verifier_state_expected is not None else {}),
             "output_vs_native": stats(out[0], native[0, 0]),
             "state_vs_native": stats(pool[1], state[1]),
         }
@@ -93,7 +96,12 @@ def replay(entry, verifier_expected, *, unrounded=False):
             "r4d_output": stats(retained[4][0], out),
             "r4d_state": stats(retained[4][1], final),
         }
-    return {"unrounded_packed_candidate": unrounded, "fp64": comparisons, "serial_replay": {"output": native_out, "state": native_state},
+    native_replay = {"output": native_out, "state": native_state}
+    if unrounded:
+        native_replay["verifier_output_exact"] = digest(native[0, 0]) == verifier_expected
+        if verifier_state_expected is not None:
+            native_replay["verifier_state_exact"] = digest(state[1]) == verifier_state_expected
+    return {"unrounded_packed_candidate": unrounded, "fp64": comparisons, "serial_replay": native_replay,
             "r4d": results,
             "r4d_width_output": stats(retained[1][0], retained[4][0]),
             "r4d_width_state": stats(retained[1][1], retained[4][1])}
@@ -106,6 +114,8 @@ def main():
     p.add_argument("entry_digest")
     p.add_argument("verifier_digest")
     p.add_argument("--unrounded", action="store_true")
+    p.add_argument("--expected-r4d-state")
+    p.add_argument("--expected-packed")
     args = p.parse_args()
     path = args.capture / f"recurrent-rank{args.rank}.pt"
     info = path.stat()
@@ -114,8 +124,11 @@ def main():
     entry = torch.load(path, map_location="cpu", weights_only=True)
     if digest(entry["entry_state"]) != args.entry_digest:
         raise ValueError("recurrence state changed since the live receipt")
+    if args.expected_packed is not None and digest(entry["packed"]) != args.expected_packed:
+        raise ValueError("packed recurrence input changed since the live receipt")
     torch.cuda.set_device(args.rank)
-    print(json.dumps(dict(rank=args.rank, result=replay(entry, args.verifier_digest, unrounded=args.unrounded)),
+    print(json.dumps(dict(rank=args.rank, result=replay(entry, args.verifier_digest, unrounded=args.unrounded,
+                                                   verifier_state_expected=args.expected_r4d_state)),
                      indent=2, allow_nan=False))
 
 

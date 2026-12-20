@@ -1,0 +1,189 @@
+{
+  "checkpoint": 53,
+  "comparisons": [
+    {
+      "rank": 0,
+      "paired_step": 7,
+      "solo_step": 4,
+      "different_exits": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local",
+        "gdn14.out_reduced",
+        "layer14.attention_result"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      },
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      }
+    },
+    {
+      "rank": 0,
+      "paired_step": 7,
+      "solo_step": 22,
+      "different_exits": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local",
+        "gdn14.out_reduced",
+        "layer14.attention_result"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      },
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      }
+    },
+    {
+      "rank": 0,
+      "paired_step": 13,
+      "solo_step": 4,
+      "different_exits": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local",
+        "gdn14.out_reduced",
+        "layer14.attention_result"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      },
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      }
+    },
+    {
+      "rank": 0,
+      "paired_step": 13,
+      "solo_step": 22,
+      "different_exits": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local",
+        "gdn14.out_reduced",
+        "layer14.attention_result"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      },
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 7,
+      "solo_step": 4,
+      "different_exits": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local",
+        "gdn14.out_reduced",
+        "layer14.attention_result"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      },
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 7,
+      "solo_step": 22,
+      "different_exits": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local",
+        "gdn14.out_reduced",
+        "layer14.attention_result"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      },
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 13,
+      "solo_step": 4,
+      "different_exits": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local",
+        "gdn14.out_reduced",
+        "layer14.attention_result"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      },
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 13,
+      "solo_step": 22,
+      "different_exits": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local",
+        "gdn14.out_reduced",
+        "layer14.attention_result"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      },
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      }
+    }
+  ]
+}

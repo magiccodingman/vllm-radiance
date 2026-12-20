@@ -1,0 +1,86 @@
+--- a/iteration_timing.py
++++ b/iteration_timing.py
+@@ -23,6 +23,7 @@
+ from dataclasses import dataclass
+ from functools import wraps
+ from itertools import count
++from time import perf_counter_ns
+ from typing import TYPE_CHECKING
+ 
+ import torch
+@@ -49,6 +50,19 @@
+ 
+ 
+ @contextmanager
++def graph_host_phase(phase: str) -> Iterator[None]:
++    timer = _active_timer.get()
++    if timer is None:
++        yield
++        return
++    start = perf_counter_ns()
++    try:
++        yield
++    finally:
++        timer.host_ns[phase] = perf_counter_ns() - start
++
++
++@contextmanager
+ def _drop_on_cuda_error() -> Iterator[None]:
+     """Timing must never fail a step: a CUDA error drops the affected record."""
+     try:
+@@ -78,6 +92,7 @@
+     target_end: torch.Event | None
+     graph_start: torch.Event | None
+     graph_end: torch.Event | None
++    host_ns: dict[str, int]
+ 
+     def read(self) -> SchedulerIterationDetails:
+         """Read the elapsed time. Both events must have completed."""
+@@ -98,6 +113,13 @@
+                 self.graph_start.elapsed_time(self.graph_end),
+                 self.graph_end.elapsed_time(self.target_end),
+             )
++        if self.host_ns.keys() == {"offloader_sync", "graph_enqueue"}:
++            logger.info(
++                "Radiance graph host iteration(%d): offloader_sync=%.3f ms, graph_enqueue=%.3f ms",
++                self.index,
++                self.host_ns["offloader_sync"] / 1e6,
++                self.host_ns["graph_enqueue"] / 1e6,
++            )
+         return SchedulerIterationDetails(
+             iteration_index=self.index,
+             num_ctx_requests=details.num_ctx_requests,
+@@ -132,6 +154,7 @@
+         Without a scheduling snapshot the iteration is not timed.
+         """
+         self._target_end = None
++        self.host_ns: dict[str, int] = {}
+         self._graph_start = self._graph_end = None
+         self._started = (
+             None if details is None else (details, is_dummy, _record_event())
+@@ -166,7 +189,7 @@
+         # An iteration whose timing failed keeps its index, so the gap shows.
+         index, end = next(self._indices), _record_event()
+         if start is not None and end is not None:
+-            self._pending.append(_TimedIteration(index, details, is_dummy, start, end, self._target_end, self._graph_start, self._graph_end))
++            self._pending.append(_TimedIteration(index, details, is_dummy, start, end, self._target_end, self._graph_start, self._graph_end, self.host_ns))
+ 
+     def take_ready(self) -> list[SchedulerIterationDetails]:
+         """Pop the oldest iterations whose GPU work has completed."""
+--- a/cudagraph_utils.py
++++ b/cudagraph_utils.py
+@@ -608,8 +608,12 @@
+         # H2D copies on copy_stream that the graph's captured events
+         # cannot see. Without this, replay could overwrite static buffers
+         # while those copies are still in flight.
+-        get_offloader().sync_prev_onload()
+-        self.graphs[desc].replay()
++        from vllm.v1.worker.iteration_timing import graph_host_phase
++
++        with graph_host_phase("offloader_sync"):
++            get_offloader().sync_prev_onload()
++        with graph_host_phase("graph_enqueue"):
++            self.graphs[desc].replay()
+ 
+     def init_breakable_cg_runner(
+         self, model: nn.Module, key_fn: Callable[..., Hashable] | None = None

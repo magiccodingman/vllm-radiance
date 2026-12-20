@@ -1,0 +1,229 @@
+{
+  "peer_source": "synthetic relocation controls",
+  "timing_control": "paired eager torch linear, excluding plan construction",
+  "cells": [
+    {
+      "layer": 37,
+      "rank": 0,
+      "kind": "qkvz",
+      "words": 24576,
+      "exact_sha256": "1815eb4222d573d6b349bffc3853cd203aa47ccc87504e93643d8265fe926954",
+      "geometries": [
+        {
+          "rows": 4,
+          "focal_start": 0,
+          "focal_sha256": "1815eb4222d573d6b349bffc3853cd203aa47ccc87504e93643d8265fe926954",
+          "workspace_bytes": 38129764,
+          "prepared_candidate_us": 55.03854751586914,
+          "torch_linear_us": 18.42219978570938,
+          "changed_focal_zero_and_other_rows_exact": true
+        },
+        {
+          "rows": 8,
+          "focal_start": 4,
+          "focal_sha256": "1815eb4222d573d6b349bffc3853cd203aa47ccc87504e93643d8265fe926954",
+          "workspace_bytes": 38363332,
+          "prepared_candidate_us": 63.340651988983154,
+          "torch_linear_us": 21.00220024585724,
+          "changed_focal_zero_and_other_rows_exact": true
+        },
+        {
+          "rows": 8,
+          "focal_start": 0,
+          "focal_sha256": "1815eb4222d573d6b349bffc3853cd203aa47ccc87504e93643d8265fe926954",
+          "workspace_bytes": 38363332,
+          "prepared_candidate_us": 57.59454965591431,
+          "torch_linear_us": 18.48219931125641,
+          "changed_focal_zero_and_other_rows_exact": true
+        },
+        {
+          "rows": 6,
+          "focal_start": 2,
+          "focal_sha256": "1815eb4222d573d6b349bffc3853cd203aa47ccc87504e93643d8265fe926954",
+          "workspace_bytes": 38246548,
+          "prepared_candidate_us": 60.69459915161133,
+          "torch_linear_us": 20.736199617385864,
+          "changed_focal_zero_and_other_rows_exact": true
+        },
+        {
+          "rows": 6,
+          "focal_start": 0,
+          "focal_sha256": "1815eb4222d573d6b349bffc3853cd203aa47ccc87504e93643d8265fe926954",
+          "workspace_bytes": 38246548,
+          "prepared_candidate_us": 61.91859841346741,
+          "torch_linear_us": 20.89425027370453,
+          "changed_focal_zero_and_other_rows_exact": true
+        }
+      ]
+    },
+    {
+      "layer": 37,
+      "rank": 1,
+      "kind": "qkvz",
+      "words": 24576,
+      "exact_sha256": "d484a546b5ba2f1f4676d304fdf19d943d3224a3a7a1d893a4376da4ca697a80",
+      "geometries": [
+        {
+          "rows": 4,
+          "focal_start": 0,
+          "focal_sha256": "d484a546b5ba2f1f4676d304fdf19d943d3224a3a7a1d893a4376da4ca697a80",
+          "workspace_bytes": 38129764,
+          "prepared_candidate_us": 54.866647720336914,
+          "torch_linear_us": 18.352200090885162,
+          "changed_focal_zero_and_other_rows_exact": true
+        },
+        {
+          "rows": 8,
+          "focal_start": 4,
+          "focal_sha256": "d484a546b5ba2f1f4676d304fdf19d943d3224a3a7a1d893a4376da4ca697a80",
+          "workspace_bytes": 38363332,
+          "prepared_candidate_us": 59.794700145721436,
+          "torch_linear_us": 19.894249737262726,
+          "changed_focal_zero_and_other_rows_exact": true
+        },
+        {
+          "rows": 8,
+          "focal_start": 0,
+          "focal_sha256": "d484a546b5ba2f1f4676d304fdf19d943d3224a3a7a1d893a4376da4ca697a80",
+          "workspace_bytes": 38363332,
+          "prepared_candidate_us": 57.294148206710815,
+          "torch_linear_us": 18.51225048303604,
+          "changed_focal_zero_and_other_rows_exact": true
+        },
+        {
+          "rows": 6,
+          "focal_start": 2,
+          "focal_sha256": "d484a546b5ba2f1f4676d304fdf19d943d3224a3a7a1d893a4376da4ca697a80",
+          "workspace_bytes": 38246548,
+          "prepared_candidate_us": 58.592647314071655,
+          "torch_linear_us": 19.786250591278076,
+          "changed_focal_zero_and_other_rows_exact": true
+        },
+        {
+          "rows": 6,
+          "focal_start": 0,
+          "focal_sha256": "d484a546b5ba2f1f4676d304fdf19d943d3224a3a7a1d893a4376da4ca697a80",
+          "workspace_bytes": 38246548,
+          "prepared_candidate_us": 58.720701932907104,
+          "torch_linear_us": 19.93425041437149,
+          "changed_focal_zero_and_other_rows_exact": true
+        }
+      ]
+    },
+    {
+      "layer": 38,
+      "rank": 0,
+      "kind": "qkvz",
+      "words": 24576,
+      "exact_sha256": "067503eae5e1bfb5443c2fc0390aebca5ef9b71f58bb9d3ea5a15ca329dedee9",
+      "geometries": [
+        {
+          "rows": 4,
+          "focal_start": 0,
+          "focal_sha256": "067503eae5e1bfb5443c2fc0390aebca5ef9b71f58bb9d3ea5a15ca329dedee9",
+          "workspace_bytes": 38129764,
+          "prepared_candidate_us": 55.77154755592346,
+          "torch_linear_us": 18.486200273036957,
+          "changed_focal_zero_and_other_rows_exact": true
+        },
+        {
+          "rows": 8,
+          "focal_start": 4,
+          "focal_sha256": "067503eae5e1bfb5443c2fc0390aebca5ef9b71f58bb9d3ea5a15ca329dedee9",
+          "workspace_bytes": 38363332,
+          "prepared_candidate_us": 59.27460193634033,
+          "torch_linear_us": 18.3741495013237,
+          "changed_focal_zero_and_other_rows_exact": true
+        },
+        {
+          "rows": 8,
+          "focal_start": 0,
+          "focal_sha256": "067503eae5e1bfb5443c2fc0390aebca5ef9b71f58bb9d3ea5a15ca329dedee9",
+          "workspace_bytes": 38363332,
+          "prepared_candidate_us": 61.43460273742676,
+          "torch_linear_us": 20.794199407100677,
+          "changed_focal_zero_and_other_rows_exact": true
+        },
+        {
+          "rows": 6,
+          "focal_start": 2,
+          "focal_sha256": "067503eae5e1bfb5443c2fc0390aebca5ef9b71f58bb9d3ea5a15ca329dedee9",
+          "workspace_bytes": 38246548,
+          "prepared_candidate_us": 60.486602783203125,
+          "torch_linear_us": 20.638200640678406,
+          "changed_focal_zero_and_other_rows_exact": true
+        },
+        {
+          "rows": 6,
+          "focal_start": 0,
+          "focal_sha256": "067503eae5e1bfb5443c2fc0390aebca5ef9b71f58bb9d3ea5a15ca329dedee9",
+          "workspace_bytes": 38246548,
+          "prepared_candidate_us": 60.57659983634949,
+          "torch_linear_us": 20.754200220108032,
+          "changed_focal_zero_and_other_rows_exact": true
+        }
+      ]
+    },
+    {
+      "layer": 38,
+      "rank": 1,
+      "kind": "qkvz",
+      "words": 24576,
+      "exact_sha256": "31350641c349def086b65d3425a4f4b11e2d47790b6918d6abffb3866dff2067",
+      "geometries": [
+        {
+          "rows": 4,
+          "focal_start": 0,
+          "focal_sha256": "31350641c349def086b65d3425a4f4b11e2d47790b6918d6abffb3866dff2067",
+          "workspace_bytes": 38129764,
+          "prepared_candidate_us": 55.492597818374634,
+          "torch_linear_us": 18.414199352264404,
+          "changed_focal_zero_and_other_rows_exact": true
+        },
+        {
+          "rows": 8,
+          "focal_start": 4,
+          "focal_sha256": "31350641c349def086b65d3425a4f4b11e2d47790b6918d6abffb3866dff2067",
+          "workspace_bytes": 38363332,
+          "prepared_candidate_us": 56.421101093292236,
+          "torch_linear_us": 18.302199244499207,
+          "changed_focal_zero_and_other_rows_exact": true
+        },
+        {
+          "rows": 8,
+          "focal_start": 0,
+          "focal_sha256": "31350641c349def086b65d3425a4f4b11e2d47790b6918d6abffb3866dff2067",
+          "workspace_bytes": 38363332,
+          "prepared_candidate_us": 59.33715105056763,
+          "torch_linear_us": 19.776199758052826,
+          "changed_focal_zero_and_other_rows_exact": true
+        },
+        {
+          "rows": 6,
+          "focal_start": 2,
+          "focal_sha256": "31350641c349def086b65d3425a4f4b11e2d47790b6918d6abffb3866dff2067",
+          "workspace_bytes": 38246548,
+          "prepared_candidate_us": 58.89664888381958,
+          "torch_linear_us": 19.892199337482452,
+          "changed_focal_zero_and_other_rows_exact": true
+        },
+        {
+          "rows": 6,
+          "focal_start": 0,
+          "focal_sha256": "31350641c349def086b65d3425a4f4b11e2d47790b6918d6abffb3866dff2067",
+          "workspace_bytes": 38246548,
+          "prepared_candidate_us": 58.432596921920776,
+          "torch_linear_us": 19.922250509262085,
+          "changed_focal_zero_and_other_rows_exact": true
+        }
+      ]
+    }
+  ],
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "lease_released": true
+}

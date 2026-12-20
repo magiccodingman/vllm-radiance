@@ -1,0 +1,67 @@
+{
+  "run": "ie026-a12-head-peer-moe5-gdn18-monolithic.eCWAfYwh",
+  "moe5_position": 52,
+  "moe5_different_boundaries": {
+    "0": [],
+    "1": [
+      "mlp5.shared_output"
+    ]
+  },
+  "packed_gdn18": {
+    "0": {
+      "weight_sha256": "8139f2ec02cddd39af39678fa3ddac64851af6ba3d0a119a26866560c1c6abed",
+      "positions": {
+        "49": {
+          "input_exact": true,
+          "stock_qkv_different_words": 0,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [
+              1870
+            ],
+            "grouped": [
+              1870
+            ]
+          }
+        },
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 2,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              3768,
+              3947
+            ]
+          }
+        }
+      },
+      "causal_rows": []
+    },
+    "1": {
+      "weight_sha256": "ca5c3c44497e799afcff3100dd11446655067195fdedf185fc753aa822616a63",
+      "positions": {
+        "49": {
+          "input_exact": true,
+          "stock_qkv_different_words": 0,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          }
+        },
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 0,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          }
+        }
+      },
+      "causal_rows": []
+    }
+  }
+}

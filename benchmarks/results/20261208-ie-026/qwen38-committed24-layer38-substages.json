@@ -1,0 +1,126 @@
+{
+  "run": "ie026-q38-position24-layer38-cXZuK5sP",
+  "position": 24,
+  "layer": 38,
+  "frozen_controls_verified": true,
+  "ranks": [
+    {
+      "rank": 0,
+      "gdn_exact": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution": null,
+        "convolution_split": null,
+        "core": true,
+        "z": true,
+        "norm": true,
+        "output": false
+      },
+      "decoder_exact": {
+        "input_norm": {
+          "args": true,
+          "kwargs": true,
+          "output": true
+        },
+        "post_norm": {
+          "args": false,
+          "kwargs": true,
+          "output": false
+        },
+        "gate_up": {
+          "args": false,
+          "kwargs": true,
+          "output": false
+        },
+        "down": {
+          "args": false,
+          "kwargs": true,
+          "output": false
+        }
+      },
+      "gdn_output_stages_complete": true,
+      "gdn_observed": {
+        "control": [
+          "input",
+          "qkvz",
+          "ba",
+          "convolution",
+          "core",
+          "z",
+          "norm",
+          "output"
+        ],
+        "mtp": [
+          "input",
+          "qkvz",
+          "ba",
+          "convolution_split",
+          "core",
+          "z",
+          "norm",
+          "output"
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "gdn_exact": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution": null,
+        "convolution_split": null,
+        "core": true,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "decoder_exact": {
+        "input_norm": {
+          "args": true,
+          "kwargs": true,
+          "output": true
+        },
+        "post_norm": {
+          "args": false,
+          "kwargs": true,
+          "output": false
+        },
+        "gate_up": {
+          "args": false,
+          "kwargs": true,
+          "output": false
+        },
+        "down": {
+          "args": false,
+          "kwargs": true,
+          "output": false
+        }
+      },
+      "gdn_output_stages_complete": true,
+      "gdn_observed": {
+        "control": [
+          "input",
+          "qkvz",
+          "ba",
+          "convolution",
+          "core",
+          "z",
+          "norm",
+          "output"
+        ],
+        "mtp": [
+          "input",
+          "qkvz",
+          "ba",
+          "convolution_split",
+          "core",
+          "z",
+          "norm",
+          "output"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,394 @@
+{
+  "run": "ie026-a12-dense-layer3-hcup-retry-9yR1uCcX",
+  "frozen": "ie026-a12-dense-layer3-hcup-gdc2Not5",
+  "primary_witnesses": {
+    "0": [
+      {
+        "attention_family_changed_blocks": {
+          "entry": 0,
+          "pending-output": 0,
+          "pending-injection": 0,
+          "combine-combined": 0,
+          "combine-normalized": 0,
+          "combine-down": 0,
+          "combine-silu": 0,
+          "combine-up": 34,
+          "combine-output": 0,
+          "attention-input": 0,
+          "attention-output": 34
+        },
+        "first_attention_family_difference": "combine-up",
+        "wave": 4,
+        "changed_blocks": {
+          "input": 0,
+          "raw-qkv": 34,
+          "effective-qkv": 34,
+          "attention-result": 34,
+          "projection-input": 34,
+          "projection-output": 34
+        },
+        "changed_input_intervals": [],
+        "same_input_operation_attribution_admitted": true,
+        "first_difference": "raw-qkv"
+      },
+      {
+        "attention_family_changed_blocks": {
+          "entry": 0,
+          "pending-output": 0,
+          "pending-injection": 0,
+          "combine-combined": 0,
+          "combine-normalized": 0,
+          "combine-down": 0,
+          "combine-silu": 0,
+          "combine-up": 34,
+          "combine-output": 0,
+          "attention-input": 0,
+          "attention-output": 34
+        },
+        "first_attention_family_difference": "combine-up",
+        "wave": 5,
+        "changed_blocks": {
+          "input": 0,
+          "raw-qkv": 34,
+          "effective-qkv": 34,
+          "attention-result": 34,
+          "projection-input": 34,
+          "projection-output": 34
+        },
+        "changed_input_intervals": [],
+        "same_input_operation_attribution_admitted": true,
+        "first_difference": "raw-qkv"
+      }
+    ],
+    "1": [
+      {
+        "attention_family_changed_blocks": {
+          "entry": 0,
+          "pending-output": 0,
+          "pending-injection": 0,
+          "combine-combined": 0,
+          "combine-normalized": 0,
+          "combine-down": 0,
+          "combine-silu": 0,
+          "combine-up": 34,
+          "combine-output": 0,
+          "attention-input": 0,
+          "attention-output": 34
+        },
+        "first_attention_family_difference": "combine-up",
+        "wave": 4,
+        "changed_blocks": {
+          "input": 0,
+          "raw-qkv": 34,
+          "effective-qkv": 34,
+          "attention-result": 34,
+          "projection-input": 34,
+          "projection-output": 34
+        },
+        "changed_input_intervals": [],
+        "same_input_operation_attribution_admitted": true,
+        "first_difference": "raw-qkv"
+      },
+      {
+        "attention_family_changed_blocks": {
+          "entry": 0,
+          "pending-output": 0,
+          "pending-injection": 0,
+          "combine-combined": 0,
+          "combine-normalized": 0,
+          "combine-down": 0,
+          "combine-silu": 0,
+          "combine-up": 34,
+          "combine-output": 0,
+          "attention-input": 0,
+          "attention-output": 34
+        },
+        "first_attention_family_difference": "combine-up",
+        "wave": 5,
+        "changed_blocks": {
+          "input": 0,
+          "raw-qkv": 34,
+          "effective-qkv": 34,
+          "attention-result": 34,
+          "projection-input": 34,
+          "projection-output": 34
+        },
+        "changed_input_intervals": [],
+        "same_input_operation_attribution_admitted": true,
+        "first_difference": "raw-qkv"
+      }
+    ]
+  },
+  "readback": {
+    "ranks": [
+      {
+        "rank": 0,
+        "batch_rows": [
+          2164,
+          2164,
+          2164,
+          2168,
+          2292,
+          2292
+        ],
+        "repeats": [
+          {
+            "sample": 0,
+            "rows": 2164,
+            "changed_blocks": {
+              "entry": 0,
+              "pending-output": 0,
+              "pending-injection": 0,
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 0,
+              "combine-output": 0,
+              "attention-input": 0,
+              "attention-output": 0
+            }
+          },
+          {
+            "sample": 1,
+            "rows": 2164,
+            "changed_blocks": {
+              "entry": 0,
+              "pending-output": 0,
+              "pending-injection": 0,
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 0,
+              "combine-output": 0,
+              "attention-input": 0,
+              "attention-output": 0
+            }
+          },
+          {
+            "sample": 2,
+            "rows": 2164,
+            "changed_blocks": {
+              "entry": 0,
+              "pending-output": 0,
+              "pending-injection": 0,
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 0,
+              "combine-output": 0,
+              "attention-input": 0,
+              "attention-output": 0
+            }
+          },
+          {
+            "sample": 4,
+            "rows": 2292,
+            "changed_blocks": {
+              "entry": 0,
+              "pending-output": 0,
+              "pending-injection": 0,
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 34,
+              "combine-output": 0,
+              "attention-input": 0,
+              "attention-output": 34
+            }
+          },
+          {
+            "sample": 5,
+            "rows": 2292,
+            "changed_blocks": {
+              "entry": 0,
+              "pending-output": 0,
+              "pending-injection": 0,
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 34,
+              "combine-output": 0,
+              "attention-input": 0,
+              "attention-output": 34
+            }
+          }
+        ]
+      },
+      {
+        "rank": 1,
+        "batch_rows": [
+          2164,
+          2164,
+          2164,
+          2168,
+          2292,
+          2292
+        ],
+        "repeats": [
+          {
+            "sample": 0,
+            "rows": 2164,
+            "changed_blocks": {
+              "entry": 0,
+              "pending-output": 0,
+              "pending-injection": 0,
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 0,
+              "combine-output": 0,
+              "attention-input": 0,
+              "attention-output": 0
+            }
+          },
+          {
+            "sample": 1,
+            "rows": 2164,
+            "changed_blocks": {
+              "entry": 0,
+              "pending-output": 0,
+              "pending-injection": 0,
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 0,
+              "combine-output": 0,
+              "attention-input": 0,
+              "attention-output": 0
+            }
+          },
+          {
+            "sample": 2,
+            "rows": 2164,
+            "changed_blocks": {
+              "entry": 0,
+              "pending-output": 0,
+              "pending-injection": 0,
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 0,
+              "combine-output": 0,
+              "attention-input": 0,
+              "attention-output": 0
+            }
+          },
+          {
+            "sample": 4,
+            "rows": 2292,
+            "changed_blocks": {
+              "entry": 0,
+              "pending-output": 0,
+              "pending-injection": 0,
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 34,
+              "combine-output": 0,
+              "attention-input": 0,
+              "attention-output": 34
+            }
+          },
+          {
+            "sample": 5,
+            "rows": 2292,
+            "changed_blocks": {
+              "entry": 0,
+              "pending-output": 0,
+              "pending-injection": 0,
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 34,
+              "combine-output": 0,
+              "attention-input": 0,
+              "attention-output": 34
+            }
+          }
+        ]
+      }
+    ],
+    "focal_wire": [
+      {
+        "sample": 4,
+        "focal": {
+          "exact_tokens": true,
+          "exact_text": true,
+          "exact_finish": true,
+          "changed_selected": 31,
+          "first_selected": 0,
+          "max_abs": 0.000980107404757291,
+          "exact_top": false
+        },
+        "peer_vs_frozen": {
+          "exact_tokens": true,
+          "exact_text": true,
+          "exact_finish": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0.0,
+          "exact_top": true
+        }
+      },
+      {
+        "sample": 5,
+        "focal": {
+          "exact_tokens": true,
+          "exact_text": true,
+          "exact_finish": true,
+          "changed_selected": 31,
+          "first_selected": 0,
+          "max_abs": 0.000980107404757291,
+          "exact_top": false
+        },
+        "peer_vs_frozen": {
+          "exact_tokens": true,
+          "exact_text": true,
+          "exact_finish": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0.0,
+          "exact_top": true
+        }
+      }
+    ],
+    "full_grouped_repeat_count": 2
+  },
+  "held_out_wire_exact": true,
+  "pre_correction_decoder_prefix_exact": true,
+  "first_attempt": {
+    "run": "ie026-a12-dense-layer3-hcup-apply-VzbpGsRq",
+    "status": "rejected_before_first_wire",
+    "reason": "Frozen upstream marker set rejected the successor marker"
+  },
+  "historical_qsa_reuse": {
+    "ranks": [
+      0,
+      1
+    ],
+    "rows": [
+      2164,
+      2292
+    ],
+    "descriptor_matches": true,
+    "matching_history_blocks": 0,
+    "blocks_per_history": 34
+  },
+  "restoration": {
+    "exit_code": 0,
+    "health_http": 200,
+    "stream_done": true,
+    "lease_reacquired": true,
+    "control_smoke": "control-smoke-dcUOu2hI"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "cases": {
+    "solo_before": {
+      "fields": {
+        "csharp-first-duplicate": {
+          "token_ids": "f044a7d0b734cc162378919779a3ba2fcc6166538300dba266df45cc17b18feb",
+          "text": "b78532572a08261cbc0c918d293a0d4fb83b1a83e9dacef857e52efbd4b5c78b",
+          "finish_reason": "30f825decffd0dc7f2f4a7e3b65fd154fb6bccf6bf5eb834d02154107cdf4d82",
+          "logprobs": "fa4f8aa6398586b4fb99bed03aee5fe16d4955462d1cf5d7a41fe3222b2ff02e"
+        },
+        "transaction-retry": {
+          "token_ids": "f0d0e023f9b1a4da91c19ac15cf2ea71427f0e4a8cf70397527d67c360d80af7",
+          "text": "391552c099c101b131feaf24c5795a6a15bc8ec82015424e0d2b4274a369a0bf",
+          "finish_reason": "30f825decffd0dc7f2f4a7e3b65fd154fb6bccf6bf5eb834d02154107cdf4d82",
+          "logprobs": "ac8ba325972be2aa2d7c26474f233223a089ea84efaf86a236a198e63eb73fb3"
+        }
+      },
+      "counters": {
+        "drafts": 0.0,
+        "drafted": 0.0,
+        "accepted": 0.0
+      }
+    },
+    "paired_first": {
+      "fields": {
+        "csharp-first-duplicate": {
+          "token_ids": "f044a7d0b734cc162378919779a3ba2fcc6166538300dba266df45cc17b18feb",
+          "text": "b78532572a08261cbc0c918d293a0d4fb83b1a83e9dacef857e52efbd4b5c78b",
+          "finish_reason": "30f825decffd0dc7f2f4a7e3b65fd154fb6bccf6bf5eb834d02154107cdf4d82",
+          "logprobs": "fa4f8aa6398586b4fb99bed03aee5fe16d4955462d1cf5d7a41fe3222b2ff02e"
+        },
+        "transaction-retry": {
+          "token_ids": "f0d0e023f9b1a4da91c19ac15cf2ea71427f0e4a8cf70397527d67c360d80af7",
+          "text": "391552c099c101b131feaf24c5795a6a15bc8ec82015424e0d2b4274a369a0bf",
+          "finish_reason": "30f825decffd0dc7f2f4a7e3b65fd154fb6bccf6bf5eb834d02154107cdf4d82",
+          "logprobs": "ac8ba325972be2aa2d7c26474f233223a089ea84efaf86a236a198e63eb73fb3"
+        }
+      },
+      "counters": {
+        "drafts": 0.0,
+        "drafted": 0.0,
+        "accepted": 0.0
+      }
+    },
+    "paired_reversed": {
+      "fields": {
+        "transaction-retry": {
+          "token_ids": "f0d0e023f9b1a4da91c19ac15cf2ea71427f0e4a8cf70397527d67c360d80af7",
+          "text": "391552c099c101b131feaf24c5795a6a15bc8ec82015424e0d2b4274a369a0bf",
+          "finish_reason": "30f825decffd0dc7f2f4a7e3b65fd154fb6bccf6bf5eb834d02154107cdf4d82",
+          "logprobs": "ac8ba325972be2aa2d7c26474f233223a089ea84efaf86a236a198e63eb73fb3"
+        },
+        "csharp-first-duplicate": {
+          "token_ids": "f044a7d0b734cc162378919779a3ba2fcc6166538300dba266df45cc17b18feb",
+          "text": "b78532572a08261cbc0c918d293a0d4fb83b1a83e9dacef857e52efbd4b5c78b",
+          "finish_reason": "30f825decffd0dc7f2f4a7e3b65fd154fb6bccf6bf5eb834d02154107cdf4d82",
+          "logprobs": "fa4f8aa6398586b4fb99bed03aee5fe16d4955462d1cf5d7a41fe3222b2ff02e"
+        }
+      },
+      "counters": {
+        "drafts": 0.0,
+        "drafted": 0.0,
+        "accepted": 0.0
+      }
+    },
+    "solo_after": {
+      "fields": {
+        "csharp-first-duplicate": {
+          "token_ids": "f044a7d0b734cc162378919779a3ba2fcc6166538300dba266df45cc17b18feb",
+          "text": "b78532572a08261cbc0c918d293a0d4fb83b1a83e9dacef857e52efbd4b5c78b",
+          "finish_reason": "30f825decffd0dc7f2f4a7e3b65fd154fb6bccf6bf5eb834d02154107cdf4d82",
+          "logprobs": "fa4f8aa6398586b4fb99bed03aee5fe16d4955462d1cf5d7a41fe3222b2ff02e"
+        },
+        "transaction-retry": {
+          "token_ids": "f0d0e023f9b1a4da91c19ac15cf2ea71427f0e4a8cf70397527d67c360d80af7",
+          "text": "391552c099c101b131feaf24c5795a6a15bc8ec82015424e0d2b4274a369a0bf",
+          "finish_reason": "30f825decffd0dc7f2f4a7e3b65fd154fb6bccf6bf5eb834d02154107cdf4d82",
+          "logprobs": "ac8ba325972be2aa2d7c26474f233223a089ea84efaf86a236a198e63eb73fb3"
+        }
+      },
+      "counters": {
+        "drafts": 0.0,
+        "drafted": 0.0,
+        "accepted": 0.0
+      }
+    }
+  },
+  "stable_solo": true,
+  "comparisons": {
+    "paired_first": {
+      "csharp-first-duplicate": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": true
+      },
+      "transaction-retry": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": true
+      }
+    },
+    "paired_reversed": {
+      "transaction-retry": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": true
+      },
+      "csharp-first-duplicate": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": true
+      }
+    }
+  },
+  "run": "ie026-qwen4-prompt-end.kA5It1Y4",
+  "image": "sha256:fb6af2f468d038c2b3548d57e8cd8725e92a935c2dc4d4b2e8ceb95c7245aba9",
+  "launch_sha256": "4b469a5fed4cb068079c6b6160ac995f6ecd56dc18d56082bc765e779e25c8a4",
+  "scheduler_log_sha256": "76c29dd5769d317b0cd00b9dd571c1b20799eed766410a8352e8d48300815fd1",
+  "max_generated_tokens": 1,
+  "observed_paired_prefill_iterations": 2
+}

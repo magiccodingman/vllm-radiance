@@ -1,0 +1,594 @@
+{
+  "ranks": {
+    "0": {
+      "unobserved_sites": [],
+      "cases": [
+        {
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "changed_positions": {
+            "layer8.input": [],
+            "layer8.carried_block": [],
+            "layer8.carried_injection": [],
+            "layer8.attention_input": [],
+            "gdn8.qkv": [],
+            "gdn8.a": [],
+            "gdn8.b": [],
+            "gdn8.conv": [],
+            "gdn8.recurrent": [],
+            "gdn8.z": [],
+            "gdn8.normalized": [],
+            "gdn8.out_local": [],
+            "gdn8.out_reduced": [],
+            "layer8.attention_result": [],
+            "layer8.mlp_input": [],
+            "layer8.mlp_result": [],
+            "exit.08.block": []
+          },
+          "first_observed_difference": null,
+          "operands": {
+            "weight_sha256": "9a6a28cf05ef4c6a96e153a489745aa749b9dcf3489c52cb82857676df8ec930",
+            "input_sha256": "aecd77cbfed2d1b5ab3082d82a59b415f4fc7804550156f0f66b4f3660c73351",
+            "canonical_sha256": "dd5530a897bdbaa9ea652d0eb98c906f12fe31c845fda9e7ef62e735d63197ff",
+            "stock_sha256": "02a5724835fa3928a33c60296aa218620747282439bdb304449d726667834253",
+            "stock_words_from_solo": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              2,
+              0,
+              0,
+              1
+            ],
+            "accepted_count_exact": true,
+            "history_exact": true,
+            "recurrent_exact": true,
+            "history_sha256": "7272442a59687852c033baa0578a217e86a9e0c652282e355242d0cc72bebd30",
+            "recurrent_sha256": "60d6525f1a7df7338feb39c2a2ab3f3b6ff30dafdc3414407c6270fcfd14f5c8"
+          }
+        },
+        {
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "changed_positions": {
+            "layer8.input": [],
+            "layer8.carried_block": [],
+            "layer8.carried_injection": [],
+            "layer8.attention_input": [],
+            "gdn8.qkv": [
+              49
+            ],
+            "gdn8.a": [],
+            "gdn8.b": [],
+            "gdn8.conv": [
+              46,
+              47,
+              48
+            ],
+            "gdn8.recurrent": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.z": [],
+            "gdn8.normalized": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.out_local": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.out_reduced": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.attention_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.mlp_input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.mlp_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.08.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "first_observed_difference": "gdn8.qkv",
+          "operands": {
+            "weight_sha256": "9a6a28cf05ef4c6a96e153a489745aa749b9dcf3489c52cb82857676df8ec930",
+            "input_sha256": "aecd77cbfed2d1b5ab3082d82a59b415f4fc7804550156f0f66b4f3660c73351",
+            "canonical_sha256": "dd5530a897bdbaa9ea652d0eb98c906f12fe31c845fda9e7ef62e735d63197ff",
+            "stock_sha256": "7c35395b10dd289a51a96a0463b0963bf0f64a0c1e0308bc3d2f608d1bf885d7",
+            "stock_words_from_solo": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "stock_words_from_canonical": [
+              2,
+              0,
+              0,
+              2
+            ],
+            "accepted_count_exact": true,
+            "history_exact": false,
+            "recurrent_exact": false,
+            "history_sha256": "87fc33447a3f8edf05572b8cfb4dcb855a2ccc3f70b6ceaca2f1ced91dc172bb",
+            "recurrent_sha256": "1d3e7da9e8abd51994e46bf519ffb57931b803118621d2a099376c681f44a02f"
+          }
+        },
+        {
+          "step": 10,
+          "slot": 1,
+          "rows": 8,
+          "changed_positions": {
+            "layer8.input": [],
+            "layer8.carried_block": [],
+            "layer8.carried_injection": [],
+            "layer8.attention_input": [],
+            "gdn8.qkv": [
+              49
+            ],
+            "gdn8.a": [],
+            "gdn8.b": [],
+            "gdn8.conv": [
+              46,
+              47,
+              48
+            ],
+            "gdn8.recurrent": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.z": [],
+            "gdn8.normalized": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.out_local": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.out_reduced": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.attention_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.mlp_input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.mlp_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.08.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "first_observed_difference": "gdn8.qkv",
+          "operands": {
+            "weight_sha256": "9a6a28cf05ef4c6a96e153a489745aa749b9dcf3489c52cb82857676df8ec930",
+            "input_sha256": "aecd77cbfed2d1b5ab3082d82a59b415f4fc7804550156f0f66b4f3660c73351",
+            "canonical_sha256": "dd5530a897bdbaa9ea652d0eb98c906f12fe31c845fda9e7ef62e735d63197ff",
+            "stock_sha256": "7c35395b10dd289a51a96a0463b0963bf0f64a0c1e0308bc3d2f608d1bf885d7",
+            "stock_words_from_solo": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "stock_words_from_canonical": [
+              2,
+              0,
+              0,
+              2
+            ],
+            "accepted_count_exact": true,
+            "history_exact": false,
+            "recurrent_exact": false,
+            "history_sha256": "87fc33447a3f8edf05572b8cfb4dcb855a2ccc3f70b6ceaca2f1ced91dc172bb",
+            "recurrent_sha256": "1d3e7da9e8abd51994e46bf519ffb57931b803118621d2a099376c681f44a02f"
+          }
+        },
+        {
+          "step": 13,
+          "slot": 0,
+          "rows": 4,
+          "changed_positions": {
+            "layer8.input": [],
+            "layer8.carried_block": [],
+            "layer8.carried_injection": [],
+            "layer8.attention_input": [],
+            "gdn8.qkv": [],
+            "gdn8.a": [],
+            "gdn8.b": [],
+            "gdn8.conv": [],
+            "gdn8.recurrent": [],
+            "gdn8.z": [],
+            "gdn8.normalized": [],
+            "gdn8.out_local": [],
+            "gdn8.out_reduced": [],
+            "layer8.attention_result": [],
+            "layer8.mlp_input": [],
+            "layer8.mlp_result": [],
+            "exit.08.block": []
+          },
+          "first_observed_difference": null,
+          "operands": {
+            "weight_sha256": "9a6a28cf05ef4c6a96e153a489745aa749b9dcf3489c52cb82857676df8ec930",
+            "input_sha256": "aecd77cbfed2d1b5ab3082d82a59b415f4fc7804550156f0f66b4f3660c73351",
+            "canonical_sha256": "dd5530a897bdbaa9ea652d0eb98c906f12fe31c845fda9e7ef62e735d63197ff",
+            "stock_sha256": "02a5724835fa3928a33c60296aa218620747282439bdb304449d726667834253",
+            "stock_words_from_solo": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              2,
+              0,
+              0,
+              1
+            ],
+            "accepted_count_exact": true,
+            "history_exact": true,
+            "recurrent_exact": true,
+            "history_sha256": "7272442a59687852c033baa0578a217e86a9e0c652282e355242d0cc72bebd30",
+            "recurrent_sha256": "60d6525f1a7df7338feb39c2a2ab3f3b6ff30dafdc3414407c6270fcfd14f5c8"
+          }
+        }
+      ]
+    },
+    "1": {
+      "unobserved_sites": [],
+      "cases": [
+        {
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "changed_positions": {
+            "layer8.input": [],
+            "layer8.carried_block": [],
+            "layer8.carried_injection": [],
+            "layer8.attention_input": [],
+            "gdn8.qkv": [],
+            "gdn8.a": [],
+            "gdn8.b": [],
+            "gdn8.conv": [],
+            "gdn8.recurrent": [],
+            "gdn8.z": [],
+            "gdn8.normalized": [],
+            "gdn8.out_local": [],
+            "gdn8.out_reduced": [],
+            "layer8.attention_result": [],
+            "layer8.mlp_input": [],
+            "layer8.mlp_result": [],
+            "exit.08.block": []
+          },
+          "first_observed_difference": null,
+          "operands": {
+            "weight_sha256": "db540ed132d7f7a488d33cd88e8b6dd3862f1933f9d0994918ae94c37553480e",
+            "input_sha256": "aecd77cbfed2d1b5ab3082d82a59b415f4fc7804550156f0f66b4f3660c73351",
+            "canonical_sha256": "2ac0966e67e1a01e554c6ed17ecbd6e30be1866d8a6b06e9244f498be490bb60",
+            "stock_sha256": "aab0fad13596bdd2312a27d85b83d9efa308c3358c8a0c9e4e77ff5f54568875",
+            "stock_words_from_solo": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "accepted_count_exact": true,
+            "history_exact": true,
+            "recurrent_exact": true,
+            "history_sha256": "c7390a4b7e0784992a1421a15964213130468ce4724c08c8be713420251b7737",
+            "recurrent_sha256": "19e2c92e8478568d02c444d1f88d8758881e9955145e9774a26e1b3c25c44f7a"
+          }
+        },
+        {
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "changed_positions": {
+            "layer8.input": [],
+            "layer8.carried_block": [],
+            "layer8.carried_injection": [],
+            "layer8.attention_input": [],
+            "gdn8.qkv": [
+              46,
+              47,
+              48
+            ],
+            "gdn8.a": [],
+            "gdn8.b": [],
+            "gdn8.conv": [
+              46,
+              47,
+              48
+            ],
+            "gdn8.recurrent": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.z": [],
+            "gdn8.normalized": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.out_local": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.out_reduced": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.attention_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.mlp_input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.mlp_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.08.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "first_observed_difference": "gdn8.qkv",
+          "operands": {
+            "weight_sha256": "db540ed132d7f7a488d33cd88e8b6dd3862f1933f9d0994918ae94c37553480e",
+            "input_sha256": "aecd77cbfed2d1b5ab3082d82a59b415f4fc7804550156f0f66b4f3660c73351",
+            "canonical_sha256": "2ac0966e67e1a01e554c6ed17ecbd6e30be1866d8a6b06e9244f498be490bb60",
+            "stock_sha256": "7974ad0bf76e43d7c7976ec4c0662353b327fbaf958437e1b8764a3c012dcc28",
+            "stock_words_from_solo": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "stock_words_from_canonical": [
+              1,
+              1,
+              1,
+              0
+            ],
+            "accepted_count_exact": true,
+            "history_exact": false,
+            "recurrent_exact": false,
+            "history_sha256": "30309539a13c7580b6078a6e7b0bff2e6c100e47898440b42933893e6917ec2d",
+            "recurrent_sha256": "47a54c3e66d6676adf31135961deb957f61a9884fb0260907c104be17fc0e607"
+          }
+        },
+        {
+          "step": 10,
+          "slot": 1,
+          "rows": 8,
+          "changed_positions": {
+            "layer8.input": [],
+            "layer8.carried_block": [],
+            "layer8.carried_injection": [],
+            "layer8.attention_input": [],
+            "gdn8.qkv": [
+              46,
+              47,
+              48
+            ],
+            "gdn8.a": [],
+            "gdn8.b": [],
+            "gdn8.conv": [
+              46,
+              47,
+              48
+            ],
+            "gdn8.recurrent": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.z": [],
+            "gdn8.normalized": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.out_local": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.out_reduced": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.attention_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.mlp_input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.mlp_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.08.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "first_observed_difference": "gdn8.qkv",
+          "operands": {
+            "weight_sha256": "db540ed132d7f7a488d33cd88e8b6dd3862f1933f9d0994918ae94c37553480e",
+            "input_sha256": "aecd77cbfed2d1b5ab3082d82a59b415f4fc7804550156f0f66b4f3660c73351",
+            "canonical_sha256": "2ac0966e67e1a01e554c6ed17ecbd6e30be1866d8a6b06e9244f498be490bb60",
+            "stock_sha256": "7974ad0bf76e43d7c7976ec4c0662353b327fbaf958437e1b8764a3c012dcc28",
+            "stock_words_from_solo": [
+              1,
+              2,
+              1,
+              0
+            ],
+            "stock_words_from_canonical": [
+              1,
+              1,
+              1,
+              0
+            ],
+            "accepted_count_exact": true,
+            "history_exact": false,
+            "recurrent_exact": false,
+            "history_sha256": "30309539a13c7580b6078a6e7b0bff2e6c100e47898440b42933893e6917ec2d",
+            "recurrent_sha256": "47a54c3e66d6676adf31135961deb957f61a9884fb0260907c104be17fc0e607"
+          }
+        },
+        {
+          "step": 13,
+          "slot": 0,
+          "rows": 4,
+          "changed_positions": {
+            "layer8.input": [],
+            "layer8.carried_block": [],
+            "layer8.carried_injection": [],
+            "layer8.attention_input": [],
+            "gdn8.qkv": [],
+            "gdn8.a": [],
+            "gdn8.b": [],
+            "gdn8.conv": [],
+            "gdn8.recurrent": [],
+            "gdn8.z": [],
+            "gdn8.normalized": [],
+            "gdn8.out_local": [],
+            "gdn8.out_reduced": [],
+            "layer8.attention_result": [],
+            "layer8.mlp_input": [],
+            "layer8.mlp_result": [],
+            "exit.08.block": []
+          },
+          "first_observed_difference": null,
+          "operands": {
+            "weight_sha256": "db540ed132d7f7a488d33cd88e8b6dd3862f1933f9d0994918ae94c37553480e",
+            "input_sha256": "aecd77cbfed2d1b5ab3082d82a59b415f4fc7804550156f0f66b4f3660c73351",
+            "canonical_sha256": "2ac0966e67e1a01e554c6ed17ecbd6e30be1866d8a6b06e9244f498be490bb60",
+            "stock_sha256": "aab0fad13596bdd2312a27d85b83d9efa308c3358c8a0c9e4e77ff5f54568875",
+            "stock_words_from_solo": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "accepted_count_exact": true,
+            "history_exact": true,
+            "recurrent_exact": true,
+            "history_sha256": "c7390a4b7e0784992a1421a15964213130468ce4724c08c8be713420251b7737",
+            "recurrent_sha256": "19e2c92e8478568d02c444d1f88d8758881e9955145e9774a26e1b3c25c44f7a"
+          }
+        }
+      ]
+    }
+  },
+  "frozen_raw_logits_exact": true,
+  "observer_off_exact": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

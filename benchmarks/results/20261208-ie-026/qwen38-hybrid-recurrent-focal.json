@@ -1,0 +1,42 @@
+{
+  "run": "ie026-q38-hybrid-focal.eHOVbV2H",
+  "stock": "ie026-q38-serial-focal-retry.DScCvtko",
+  "position": 11,
+  "output_offset": 1,
+  "ranks": [
+    {
+      "rank": 0,
+      "stage_exact": {
+        "input": true,
+        "gates": true,
+        "conv_entry": true,
+        "recurrent_entry": true,
+        "conv_output": true,
+        "core": false,
+        "conv_exit": true,
+        "recurrent_exit": false
+      },
+      "logits_exact": false
+    },
+    {
+      "rank": 1,
+      "stage_exact": {
+        "input": true,
+        "gates": true,
+        "conv_entry": true,
+        "recurrent_entry": true,
+        "conv_output": true,
+        "core": false,
+        "conv_exit": true,
+        "recurrent_exit": false
+      },
+      "logits_exact": false
+    }
+  ],
+  "restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

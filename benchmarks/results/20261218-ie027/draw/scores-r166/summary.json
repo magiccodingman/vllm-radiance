@@ -1,0 +1,294 @@
+{
+  "traces": {
+    "direct-prior": {
+      "length": 8192,
+      "ids_sha256": "51ded4f9152a59f599eb6860c942d66d601b9162277228c209ccd5d081a4878d",
+      "seconds": 106.41696841601515,
+      "closes": 0
+    },
+    "direct-full": {
+      "length": 8192,
+      "ids_sha256": "aee49c679ffcd866d8b49208eb438567a98e16aea4483e119ccd0a4ae2a64365",
+      "seconds": 106.7665979930025,
+      "closes": 0
+    },
+    "direct-a": {
+      "length": 3072,
+      "ids_sha256": "7f1b8860cb92ec6304b20e27994cd60627e6fc7f1abca7cc36b926f5c261c3b8",
+      "seconds": 41.139314825006295,
+      "closes": 0
+    },
+    "direct-b": {
+      "length": 3072,
+      "ids_sha256": "d0bb7a7b60f5e443fc7d4c176cbabc652bff5170b7253d64f0a3dbbef5bd6deb",
+      "seconds": 40.88710620897473,
+      "closes": 0
+    },
+    "draft-prior": {
+      "length": 8192,
+      "ids_sha256": "aee49c679ffcd866d8b49208eb438567a98e16aea4483e119ccd0a4ae2a64365",
+      "seconds": 70.46482953298255,
+      "closes": 0
+    },
+    "draft-full": {
+      "length": 8192,
+      "ids_sha256": "aee49c679ffcd866d8b49208eb438567a98e16aea4483e119ccd0a4ae2a64365",
+      "seconds": 70.64153741698829,
+      "closes": 0
+    },
+    "draft-a": {
+      "length": 3072,
+      "ids_sha256": "7f1b8860cb92ec6304b20e27994cd60627e6fc7f1abca7cc36b926f5c261c3b8",
+      "seconds": 29.0325918100134,
+      "closes": 0
+    },
+    "draft-b": {
+      "length": 3072,
+      "ids_sha256": "d0bb7a7b60f5e443fc7d4c176cbabc652bff5170b7253d64f0a3dbbef5bd6deb",
+      "seconds": 28.932116787997074,
+      "closes": 0
+    }
+  },
+  "comparisons": {
+    "direct-prior-full": {
+      "compared": 8192,
+      "first_id_delta": 2823
+    },
+    "direct-full-a": {
+      "compared": 3072,
+      "first_id_delta": null
+    },
+    "direct-full-b": {
+      "compared": 3072,
+      "first_id_delta": 2823
+    },
+    "direct-a-b": {
+      "compared": 3072,
+      "first_id_delta": 2823,
+      "same_history_positions": 2824,
+      "first_top_delta": 2741,
+      "changed_top": 83,
+      "changed_keys": 10,
+      "top_at_split_equal": false,
+      "top_at_split": [
+        [
+          -0.9185120463371277,
+          -1.5435121059417725,
+          -1.7935121059417725,
+          -2.0435121059417725,
+          -3.4185121059417725
+        ],
+        [
+          -0.7912732362747192,
+          -1.7912732362747192,
+          -1.7912732362747192,
+          -2.1662731170654297,
+          -3.4162731170654297
+        ]
+      ],
+      "chosen_at_split": [
+        -1.5435121059417725,
+        -3.4162731170654297
+      ]
+    },
+    "draft-prior-full": {
+      "compared": 8192,
+      "first_id_delta": null
+    },
+    "draft-full-a": {
+      "compared": 3072,
+      "first_id_delta": null
+    },
+    "draft-full-b": {
+      "compared": 3072,
+      "first_id_delta": 2823
+    },
+    "draft-a-b": {
+      "compared": 3072,
+      "first_id_delta": 2823,
+      "same_history_positions": 2824,
+      "first_top_delta": 2741,
+      "changed_top": 83,
+      "changed_keys": 10,
+      "top_at_split_equal": false,
+      "top_at_split": [
+        [
+          -0.9185120463371277,
+          -1.5435121059417725,
+          -1.7935121059417725,
+          -2.0435121059417725,
+          -3.4185121059417725
+        ],
+        [
+          -0.7912732362747192,
+          -1.7912732362747192,
+          -1.7912732362747192,
+          -2.1662731170654297,
+          -3.4162731170654297
+        ]
+      ],
+      "chosen_at_split": [
+        -1.5435121059417725,
+        -3.4162731170654297
+      ]
+    },
+    "paired-full": {
+      "compared": 8192,
+      "first_id_delta": null
+    },
+    "paired-a": {
+      "compared": 3072,
+      "first_id_delta": null,
+      "same_history_positions": 3072,
+      "first_top_delta": 58,
+      "changed_top": 51,
+      "changed_keys": 0
+    },
+    "paired-b": {
+      "compared": 3072,
+      "first_id_delta": null,
+      "same_history_positions": 3072,
+      "first_top_delta": 58,
+      "changed_top": 47,
+      "changed_keys": 0
+    }
+  },
+  "raw": {
+    "direct-8192": {
+      "same_ids": true,
+      "passed": false,
+      "first_scores": [
+        {
+          " The": -0.6221747398376465,
+          " AN": -0.9971747398376465,
+          " Use": -4.1221747398376465,
+          " Anchor": -4.3721747398376465,
+          " internal": -4.8721747398376465,
+          "\n": -4.9971747398376465,
+          " \"": -5.3721747398376465,
+          "\n\n": -5.4346747398376465,
+          " For": -5.6221747398376465,
+          " When": -5.6221747398376465
+        },
+        {
+          " unique": -1.0977364778518677,
+          " configuration": -1.7227364778518677,
+          " records": -2.597736358642578,
+          " verification": -2.597736358642578,
+          " task": -3.097736358642578,
+          " constant": -3.347736358642578,
+          " requested": -3.472736358642578,
+          " code": -3.597736358642578,
+          " record": -3.722736358642578,
+          " answer": -3.972736358642578
+        }
+      ],
+      "decoded_first": [
+        " The",
+        " unique"
+      ]
+    },
+    "direct-32512": {
+      "same_ids": true,
+      "passed": true,
+      "first_scores": [
+        {
+          " SAP": -0.18442551791667938,
+          "\n": -2.3094255924224854,
+          " The": -3.6844255924224854,
+          "\n\n": -4.559425354003906,
+          " \"": -4.684425354003906,
+          " What": -6.121925354003906,
+          " Let": -6.371925354003906,
+          " This": -6.496925354003906,
+          " SOP": -6.809425354003906,
+          " You": -7.184425354003906
+        },
+        {
+          "PH": -2.3483957193093374e-05,
+          "F": -11.87502384185791,
+          "PI": -12.50002384185791,
+          "PER": -12.62502384185791,
+          "H": -12.93752384185791,
+          " PH": -13.87502384185791,
+          "PHP": -14.06252384185791,
+          "PP": -14.37502384185791,
+          "PR": -14.56252384185791,
+          "\n": -14.75002384185791
+        }
+      ],
+      "decoded_first": [
+        " SAP",
+        "PH"
+      ]
+    },
+    "draft-8192": {
+      "same_ids": true,
+      "passed": false,
+      "first_scores": [
+        {
+          " The": -0.6221747398376465,
+          " AN": -0.9971747398376465,
+          " Use": -4.1221747398376465,
+          " Anchor": -4.3721747398376465,
+          " internal": -4.8721747398376465,
+          "\n": -4.9971747398376465,
+          " \"": -5.3721747398376465,
+          "\n\n": -5.4346747398376465,
+          " For": -5.6221747398376465,
+          " When": -5.6221747398376465
+        },
+        {
+          " unique": -1.0977364778518677,
+          " configuration": -1.7227364778518677,
+          " records": -2.597736358642578,
+          " verification": -2.597736358642578,
+          " task": -3.097736358642578,
+          " constant": -3.347736358642578,
+          " requested": -3.472736358642578,
+          " code": -3.597736358642578,
+          " record": -3.722736358642578,
+          " answer": -3.972736358642578
+        }
+      ],
+      "decoded_first": [
+        " The",
+        " unique"
+      ]
+    },
+    "draft-32512": {
+      "same_ids": true,
+      "passed": true,
+      "first_scores": [
+        {
+          " SAP": -0.18442551791667938,
+          "\n": -2.3094255924224854,
+          " The": -3.6844255924224854,
+          "\n\n": -4.559425354003906,
+          " \"": -4.684425354003906,
+          " What": -6.121925354003906,
+          " Let": -6.371925354003906,
+          " This": -6.496925354003906,
+          " SOP": -6.809425354003906,
+          " You": -7.184425354003906
+        },
+        {
+          "PH": -2.3483957193093374e-05,
+          "F": -11.87502384185791,
+          "PI": -12.50002384185791,
+          "PER": -12.62502384185791,
+          "H": -12.93752384185791,
+          " PH": -13.87502384185791,
+          "PHP": -14.06252384185791,
+          "PP": -14.37502384185791,
+          "PR": -14.56252384185791,
+          "\n": -14.75002384185791
+        }
+      ],
+      "decoded_first": [
+        " SAP",
+        "PH"
+      ]
+    }
+  }
+}

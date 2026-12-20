@@ -1,0 +1,52 @@
+{
+  "fixture_sha256": "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41",
+  "output_offset": 13,
+  "shared_generated_prefix_sha256": "226c0015b0753fcc3cf282fd2f4128a8de64b3a84667c60eaae164c309252870",
+  "arms": {
+    "historical_target": {
+      "trace_sha256": "b8e5b0202e2c0e05037885f25a02af4ed76f3b4734dddecb09a8877a8ee4b4e4",
+      "selected_token_sha256": "f34992fefe7aaf05b041e0d9bbf04105e03fea4e327d2e6a222b459198933ec1",
+      "matches_target": true,
+      "historical_mtp_token_exact": false,
+      "top_five_sha256": "b1fb7a716b3ff750be5d33d22b59028a544f18e5d4644d77322c00472ce28ca9",
+      "target_and_selected_in_top_five": true,
+      "selected_minus_target_logprob": 0.0
+    },
+    "historical_mtp": {
+      "trace_sha256": "823e27f31b8682b8e12c28f9ca8f16f73c488046f0c13abef6724a29ece52752",
+      "selected_token_sha256": "879b3d231a662e8d14869352ef82cb660c48c44e7aebe5730a626be4aa23d681",
+      "matches_target": false,
+      "historical_mtp_token_exact": true,
+      "top_five_sha256": "f9fdfe082c028a70cf7cbc6d375a3b5b2379821e4c4dc45aba5e3b70246eb849",
+      "target_and_selected_in_top_five": true,
+      "selected_minus_target_logprob": 0.125
+    },
+    "current_target": {
+      "trace_sha256": "b8e5b0202e2c0e05037885f25a02af4ed76f3b4734dddecb09a8877a8ee4b4e4",
+      "selected_token_sha256": "f34992fefe7aaf05b041e0d9bbf04105e03fea4e327d2e6a222b459198933ec1",
+      "matches_target": true,
+      "historical_mtp_token_exact": false,
+      "top_five_sha256": "b1fb7a716b3ff750be5d33d22b59028a544f18e5d4644d77322c00472ce28ca9",
+      "target_and_selected_in_top_five": true,
+      "selected_minus_target_logprob": 0.0
+    },
+    "current_stock_mtp": {
+      "trace_sha256": "7afd687af207378235f0e2a791e81bfdab711b234becd720f71d30206def2a9e",
+      "selected_token_sha256": "879b3d231a662e8d14869352ef82cb660c48c44e7aebe5730a626be4aa23d681",
+      "matches_target": false,
+      "historical_mtp_token_exact": true,
+      "top_five_sha256": "2c895ed8073f9ee92d681219ef77c6a1c5052fcce9e96244d9eabe8651345b96",
+      "target_and_selected_in_top_five": true,
+      "selected_minus_target_logprob": 0.125
+    },
+    "current_paged_mtp": {
+      "trace_sha256": "357856506a24c4dcbf5368cdabee1c69bb7771bccd5d5162ca355a70ee898c31",
+      "selected_token_sha256": "879b3d231a662e8d14869352ef82cb660c48c44e7aebe5730a626be4aa23d681",
+      "matches_target": false,
+      "historical_mtp_token_exact": true,
+      "top_five_sha256": "58e325009193f7fc22f4541e6512a98691fb30a67505ddfb08e71540417d7cc5",
+      "target_and_selected_in_top_five": true,
+      "selected_minus_target_logprob": 0.0
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "base": "sha256:16c00b7ded72fc8b52bbd1bdb2aa8e002c74df6a5632ad5001792634fea1aa83",
+  "base_run": "ie027-contracts-jzTaFcqy",
+  "base_log_sha256": "e03f58fbd0a0759db0e5e52b910d02f4f642e6f547c8d03a46a828fc63bbd1af",
+  "base_pass": ["qwen-history-replay-image","parser-shared-engine-image","xgrammar-request-whitespace-image","quark-mxfp4-moe-dispatch-image","fp8-kv-calibration-image","tunableop-preflight-image"],
+  "base_fail": ["qwen-open-object-image","qwen-tool-grammar-image"],
+  "native_before_repair": "Invalid modern tag fell through to legacy Guidance",
+  "derived": "sha256:ff59bd7576ae7edf0c722c441f4a344735599c2dd8e59277c92418ad6200c97e",
+  "run": "ie027-grammar-pvPCNlId",
+  "log_sha256": "99e5819f6606543b73054ecf9d0f3391909ac65ca778851f28b7f086e50542dd",
+  "offline_cpu_exit": 0,
+  "commands": [
+    "python benchmarks/bin/check_qwen_tool_grammar_image.py --native-registry",
+    "python benchmarks/bin/check_qwen_tool_grammar_image.py --native-int64",
+    "python benchmarks/bin/check_qwen_open_object_schema.py --native-registry"
+  ]
+}

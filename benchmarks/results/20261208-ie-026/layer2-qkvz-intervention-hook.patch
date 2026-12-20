@@ -1,0 +1,20 @@
+--- a/hooks/gdn.py
++++ b/hooks/gdn.py
+@@ -1539,6 +1539,8 @@
+             from ie026_qwen4_prefill_boundary import gdn_tap
+             gdn_tap(self.prefix, "input", hidden_states)
+             gdn_tap(self.prefix, "qkvz", projected_states_qkvz)
++            from ie026_qwen4_prefill_boundary import intervene_layer2_qkvz
++            intervene_layer2_qkvz(self.prefix, hidden_states, projected_states_qkvz, self.in_proj_qkvz.weight)
+             gdn_tap(self.prefix, "ba", projected_states_ba)
+             projected_states_qkvz = projected_states_qkvz.view(num_tokens, -1)
+             projected_states_ba = projected_states_ba.view(num_tokens, -1)
+@@ -1624,6 +1626,8 @@
+         from ie026_qwen4_prefill_boundary import gdn_tap
+         gdn_tap(self.prefix, "input", hidden_states)
+         gdn_tap(self.prefix, "qkvz", mixed_qkvz)
++        from ie026_qwen4_prefill_boundary import intervene_layer2_qkvz
++        intervene_layer2_qkvz(self.prefix, hidden_states, mixed_qkvz, self.in_proj_qkvz.weight)
+         gdn_tap(self.prefix, "ba", ba)
+         use_fused_gdn_spec_decode = (
+             self.enable_fused_gdn_spec_decode

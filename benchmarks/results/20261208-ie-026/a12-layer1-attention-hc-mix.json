@@ -1,0 +1,275 @@
+{
+  "run": "ie026-a12-layer1-hc-live-PvjKv3ix",
+  "observer_revision": "6018cd46",
+  "assessor_revision": "f5682e12",
+  "span": [
+    0,
+    2164
+  ],
+  "wire_and_bridge_matched": true,
+  "full_gate": {
+    "exit_status": 1,
+    "reason": "strict outer geometry gate missed M2168"
+  },
+  "restoration": {
+    "stream_done": true,
+    "http_health_and_lease_verified_before_capture": true
+  },
+  "fidelity_sha256": "afdf7d07bd8ccebc08d67127f23491e7de9f3dec215b9b55b192fd90f6828fa3",
+  "scope": "layer-one attention HC after the joint layer-zero and PLE corrections",
+  "ranks": [
+    {
+      "rank": 0,
+      "observations": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "first_difference": null,
+          "stages": {
+            "hc-normalized": {
+              "count": 0,
+              "first": null
+            },
+            "hc-down": {
+              "count": 0,
+              "first": null
+            },
+            "hc-silu": {
+              "count": 0,
+              "first": null
+            },
+            "hc-up": {
+              "count": 0,
+              "first": null
+            }
+          }
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "first_difference": null,
+          "stages": {
+            "hc-normalized": {
+              "count": 0,
+              "first": null
+            },
+            "hc-down": {
+              "count": 0,
+              "first": null
+            },
+            "hc-silu": {
+              "count": 0,
+              "first": null
+            },
+            "hc-up": {
+              "count": 0,
+              "first": null
+            }
+          }
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "first_difference": null,
+          "stages": {
+            "hc-normalized": {
+              "count": 0,
+              "first": null
+            },
+            "hc-down": {
+              "count": 0,
+              "first": null
+            },
+            "hc-silu": {
+              "count": 0,
+              "first": null
+            },
+            "hc-up": {
+              "count": 0,
+              "first": null
+            }
+          }
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "first_difference": "hc-up",
+          "stages": {
+            "hc-normalized": {
+              "count": 0,
+              "first": null
+            },
+            "hc-down": {
+              "count": 0,
+              "first": null
+            },
+            "hc-silu": {
+              "count": 0,
+              "first": null
+            },
+            "hc-up": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            }
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "first_difference": "hc-up",
+          "stages": {
+            "hc-normalized": {
+              "count": 0,
+              "first": null
+            },
+            "hc-down": {
+              "count": 0,
+              "first": null
+            },
+            "hc-silu": {
+              "count": 0,
+              "first": null
+            },
+            "hc-up": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "observations": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "first_difference": null,
+          "stages": {
+            "hc-normalized": {
+              "count": 0,
+              "first": null
+            },
+            "hc-down": {
+              "count": 0,
+              "first": null
+            },
+            "hc-silu": {
+              "count": 0,
+              "first": null
+            },
+            "hc-up": {
+              "count": 0,
+              "first": null
+            }
+          }
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "first_difference": null,
+          "stages": {
+            "hc-normalized": {
+              "count": 0,
+              "first": null
+            },
+            "hc-down": {
+              "count": 0,
+              "first": null
+            },
+            "hc-silu": {
+              "count": 0,
+              "first": null
+            },
+            "hc-up": {
+              "count": 0,
+              "first": null
+            }
+          }
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "first_difference": null,
+          "stages": {
+            "hc-normalized": {
+              "count": 0,
+              "first": null
+            },
+            "hc-down": {
+              "count": 0,
+              "first": null
+            },
+            "hc-silu": {
+              "count": 0,
+              "first": null
+            },
+            "hc-up": {
+              "count": 0,
+              "first": null
+            }
+          }
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "first_difference": "hc-up",
+          "stages": {
+            "hc-normalized": {
+              "count": 0,
+              "first": null
+            },
+            "hc-down": {
+              "count": 0,
+              "first": null
+            },
+            "hc-silu": {
+              "count": 0,
+              "first": null
+            },
+            "hc-up": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            }
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "first_difference": "hc-up",
+          "stages": {
+            "hc-normalized": {
+              "count": 0,
+              "first": null
+            },
+            "hc-down": {
+              "count": 0,
+              "first": null
+            },
+            "hc-silu": {
+              "count": 0,
+              "first": null
+            },
+            "hc-up": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "interpretation": "After complete PLE parity, layer-one attention HC normalization/down/SiLU are byte-exact and its up projection differs in every 64-row block of the retained matched mixed geometries."
+}

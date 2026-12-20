@@ -1,0 +1,710 @@
+{
+  "ranks": {
+    "0": {
+      "weight_sha256": "1f6fe0a41d1bcb393751d251b19895206f7053f1d87bdef9c410d4681e231bb6",
+      "comparisons": [
+        {
+          "writer_step": 0,
+          "slot": 0,
+          "accepted": 1,
+          "native_indices": [
+            28,
+            29,
+            30,
+            31
+          ],
+          "accepted_exact": true,
+          "token44_seed_exact": true,
+          "proposal_exact": true,
+          "whole_input_span_exact": true,
+          "input_words_different": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "native_output_words_different": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "history_words_different": [
+            0,
+            0,
+            0
+          ],
+          "recurrent_read_sha256": "556f31aa8e796b20b3396b372f912705841759bde3b8b096b07957ef5fd27d1e",
+          "recurrent_heads_different": [],
+          "reference": {
+            "fp64": {
+              "native_vs_reference_token45": 2103,
+              "native_solo_vs_reference_token45": 2103,
+              "reference_vs_solo_token45": 0,
+              "reference_with_solo_history_vs_solo_token45": 0,
+              "reference_with_solo_inputs_vs_solo_token45": 0,
+              "reference_with_solo_token44_vs_solo_token45": 0
+            },
+            "rounded_products": {
+              "native_vs_reference_token45": 2141,
+              "native_solo_vs_reference_token45": 2141,
+              "reference_vs_solo_token45": 0,
+              "reference_with_solo_history_vs_solo_token45": 0,
+              "reference_with_solo_inputs_vs_solo_token45": 0,
+              "reference_with_solo_token44_vs_solo_token45": 0
+            }
+          }
+        },
+        {
+          "writer_step": 6,
+          "slot": 0,
+          "accepted": 1,
+          "native_indices": [
+            28,
+            29,
+            30,
+            31
+          ],
+          "accepted_exact": true,
+          "token44_seed_exact": true,
+          "proposal_exact": true,
+          "whole_input_span_exact": false,
+          "input_words_different": [
+            2,
+            0,
+            1,
+            4094
+          ],
+          "native_output_words_different": [
+            0,
+            1,
+            0,
+            3953
+          ],
+          "history_words_different": [
+            0,
+            0,
+            0
+          ],
+          "recurrent_read_sha256": "556f31aa8e796b20b3396b372f912705841759bde3b8b096b07957ef5fd27d1e",
+          "recurrent_heads_different": [],
+          "reference": {
+            "fp64": {
+              "native_vs_reference_token45": 2103,
+              "native_solo_vs_reference_token45": 2103,
+              "reference_vs_solo_token45": 1,
+              "reference_with_solo_history_vs_solo_token45": 1,
+              "reference_with_solo_inputs_vs_solo_token45": 0,
+              "reference_with_solo_token44_vs_solo_token45": 0
+            },
+            "rounded_products": {
+              "native_vs_reference_token45": 2141,
+              "native_solo_vs_reference_token45": 2141,
+              "reference_vs_solo_token45": 1,
+              "reference_with_solo_history_vs_solo_token45": 1,
+              "reference_with_solo_inputs_vs_solo_token45": 0,
+              "reference_with_solo_token44_vs_solo_token45": 0
+            }
+          }
+        },
+        {
+          "writer_step": 9,
+          "slot": 1,
+          "accepted": 1,
+          "native_indices": [
+            30,
+            29,
+            28,
+            27
+          ],
+          "accepted_exact": true,
+          "token44_seed_exact": true,
+          "proposal_exact": true,
+          "whole_input_span_exact": false,
+          "input_words_different": [
+            2,
+            0,
+            1,
+            4094
+          ],
+          "native_output_words_different": [
+            0,
+            1,
+            0,
+            3953
+          ],
+          "history_words_different": [
+            0,
+            0,
+            0
+          ],
+          "recurrent_read_sha256": "556f31aa8e796b20b3396b372f912705841759bde3b8b096b07957ef5fd27d1e",
+          "recurrent_heads_different": [],
+          "reference": {
+            "fp64": {
+              "native_vs_reference_token45": 2103,
+              "native_solo_vs_reference_token45": 2103,
+              "reference_vs_solo_token45": 1,
+              "reference_with_solo_history_vs_solo_token45": 1,
+              "reference_with_solo_inputs_vs_solo_token45": 0,
+              "reference_with_solo_token44_vs_solo_token45": 0
+            },
+            "rounded_products": {
+              "native_vs_reference_token45": 2141,
+              "native_solo_vs_reference_token45": 2141,
+              "reference_vs_solo_token45": 1,
+              "reference_with_solo_history_vs_solo_token45": 1,
+              "reference_with_solo_inputs_vs_solo_token45": 0,
+              "reference_with_solo_token44_vs_solo_token45": 0
+            }
+          }
+        },
+        {
+          "writer_step": 12,
+          "slot": 0,
+          "accepted": 1,
+          "native_indices": [
+            28,
+            29,
+            30,
+            31
+          ],
+          "accepted_exact": true,
+          "token44_seed_exact": true,
+          "proposal_exact": true,
+          "whole_input_span_exact": true,
+          "input_words_different": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "native_output_words_different": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "history_words_different": [
+            0,
+            0,
+            0
+          ],
+          "recurrent_read_sha256": "556f31aa8e796b20b3396b372f912705841759bde3b8b096b07957ef5fd27d1e",
+          "recurrent_heads_different": [],
+          "reference": {
+            "fp64": {
+              "native_vs_reference_token45": 2103,
+              "native_solo_vs_reference_token45": 2103,
+              "reference_vs_solo_token45": 0,
+              "reference_with_solo_history_vs_solo_token45": 0,
+              "reference_with_solo_inputs_vs_solo_token45": 0,
+              "reference_with_solo_token44_vs_solo_token45": 0
+            },
+            "rounded_products": {
+              "native_vs_reference_token45": 2141,
+              "native_solo_vs_reference_token45": 2141,
+              "reference_vs_solo_token45": 0,
+              "reference_with_solo_history_vs_solo_token45": 0,
+              "reference_with_solo_inputs_vs_solo_token45": 0,
+              "reference_with_solo_token44_vs_solo_token45": 0
+            }
+          }
+        }
+      ]
+    },
+    "1": {
+      "weight_sha256": "a0b780f844c3571aa8158ad7b9e4360dd85079b56ec78258f40cf1ffa16ecd96",
+      "comparisons": [
+        {
+          "writer_step": 0,
+          "slot": 0,
+          "accepted": 1,
+          "native_indices": [
+            28,
+            29,
+            30,
+            31
+          ],
+          "accepted_exact": true,
+          "token44_seed_exact": true,
+          "proposal_exact": true,
+          "whole_input_span_exact": true,
+          "input_words_different": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "native_output_words_different": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "history_words_different": [
+            0,
+            0,
+            0
+          ],
+          "recurrent_read_sha256": "cba3216848691da7f39c23a5d7aeebdf8b748abd25f9e6a9be7de894bc25ff95",
+          "recurrent_heads_different": [],
+          "reference": {
+            "fp64": {
+              "native_vs_reference_token45": 2155,
+              "native_solo_vs_reference_token45": 2155,
+              "reference_vs_solo_token45": 0,
+              "reference_with_solo_history_vs_solo_token45": 0,
+              "reference_with_solo_inputs_vs_solo_token45": 0,
+              "reference_with_solo_token44_vs_solo_token45": 0
+            },
+            "rounded_products": {
+              "native_vs_reference_token45": 2155,
+              "native_solo_vs_reference_token45": 2155,
+              "reference_vs_solo_token45": 0,
+              "reference_with_solo_history_vs_solo_token45": 0,
+              "reference_with_solo_inputs_vs_solo_token45": 0,
+              "reference_with_solo_token44_vs_solo_token45": 0
+            }
+          }
+        },
+        {
+          "writer_step": 6,
+          "slot": 0,
+          "accepted": 1,
+          "native_indices": [
+            28,
+            29,
+            30,
+            31
+          ],
+          "accepted_exact": true,
+          "token44_seed_exact": true,
+          "proposal_exact": true,
+          "whole_input_span_exact": false,
+          "input_words_different": [
+            0,
+            0,
+            2,
+            4089
+          ],
+          "native_output_words_different": [
+            0,
+            0,
+            0,
+            3977
+          ],
+          "history_words_different": [
+            0,
+            0,
+            0
+          ],
+          "recurrent_read_sha256": "cba3216848691da7f39c23a5d7aeebdf8b748abd25f9e6a9be7de894bc25ff95",
+          "recurrent_heads_different": [],
+          "reference": {
+            "fp64": {
+              "native_vs_reference_token45": 2155,
+              "native_solo_vs_reference_token45": 2155,
+              "reference_vs_solo_token45": 0,
+              "reference_with_solo_history_vs_solo_token45": 0,
+              "reference_with_solo_inputs_vs_solo_token45": 0,
+              "reference_with_solo_token44_vs_solo_token45": 0
+            },
+            "rounded_products": {
+              "native_vs_reference_token45": 2155,
+              "native_solo_vs_reference_token45": 2155,
+              "reference_vs_solo_token45": 0,
+              "reference_with_solo_history_vs_solo_token45": 0,
+              "reference_with_solo_inputs_vs_solo_token45": 0,
+              "reference_with_solo_token44_vs_solo_token45": 0
+            }
+          }
+        },
+        {
+          "writer_step": 9,
+          "slot": 1,
+          "accepted": 1,
+          "native_indices": [
+            30,
+            29,
+            28,
+            27
+          ],
+          "accepted_exact": true,
+          "token44_seed_exact": true,
+          "proposal_exact": true,
+          "whole_input_span_exact": false,
+          "input_words_different": [
+            0,
+            0,
+            2,
+            4089
+          ],
+          "native_output_words_different": [
+            0,
+            0,
+            0,
+            3977
+          ],
+          "history_words_different": [
+            0,
+            0,
+            0
+          ],
+          "recurrent_read_sha256": "cba3216848691da7f39c23a5d7aeebdf8b748abd25f9e6a9be7de894bc25ff95",
+          "recurrent_heads_different": [],
+          "reference": {
+            "fp64": {
+              "native_vs_reference_token45": 2155,
+              "native_solo_vs_reference_token45": 2155,
+              "reference_vs_solo_token45": 0,
+              "reference_with_solo_history_vs_solo_token45": 0,
+              "reference_with_solo_inputs_vs_solo_token45": 0,
+              "reference_with_solo_token44_vs_solo_token45": 0
+            },
+            "rounded_products": {
+              "native_vs_reference_token45": 2155,
+              "native_solo_vs_reference_token45": 2155,
+              "reference_vs_solo_token45": 0,
+              "reference_with_solo_history_vs_solo_token45": 0,
+              "reference_with_solo_inputs_vs_solo_token45": 0,
+              "reference_with_solo_token44_vs_solo_token45": 0
+            }
+          }
+        },
+        {
+          "writer_step": 12,
+          "slot": 0,
+          "accepted": 1,
+          "native_indices": [
+            28,
+            29,
+            30,
+            31
+          ],
+          "accepted_exact": true,
+          "token44_seed_exact": true,
+          "proposal_exact": true,
+          "whole_input_span_exact": true,
+          "input_words_different": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "native_output_words_different": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "history_words_different": [
+            0,
+            0,
+            0
+          ],
+          "recurrent_read_sha256": "cba3216848691da7f39c23a5d7aeebdf8b748abd25f9e6a9be7de894bc25ff95",
+          "recurrent_heads_different": [],
+          "reference": {
+            "fp64": {
+              "native_vs_reference_token45": 2155,
+              "native_solo_vs_reference_token45": 2155,
+              "reference_vs_solo_token45": 0,
+              "reference_with_solo_history_vs_solo_token45": 0,
+              "reference_with_solo_inputs_vs_solo_token45": 0,
+              "reference_with_solo_token44_vs_solo_token45": 0
+            },
+            "rounded_products": {
+              "native_vs_reference_token45": 2155,
+              "native_solo_vs_reference_token45": 2155,
+              "reference_vs_solo_token45": 0,
+              "reference_with_solo_history_vs_solo_token45": 0,
+              "reference_with_solo_inputs_vs_solo_token45": 0,
+              "reference_with_solo_token44_vs_solo_token45": 0
+            }
+          }
+        }
+      ]
+    }
+  },
+  "producer": {
+    "ranks": {
+      "0": [
+        {
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "writer_step": 0,
+          "writer_row": 1,
+          "frozen_block_zero_coordinates_exact": true,
+          "producer_sites_changed_from_stock": [],
+          "producer_sites_differ_from_solo": [],
+          "token45_kv_changed_from_stock": [],
+          "token45_kv_different_from_solo": [],
+          "block4_history_words_different_from_stock": 0,
+          "block4_history_words_different_from_solo": 0,
+          "block4_recurrent_words_different_from_stock": 0,
+          "block4_recurrent_words_different_from_solo": 0,
+          "raw_logits_exact": true,
+          "accepted_wire_exact": true,
+          "block4_exit_exact": true
+        },
+        {
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "writer_step": 6,
+          "writer_row": 1,
+          "frozen_block_zero_coordinates_exact": true,
+          "producer_sites_changed_from_stock": [],
+          "producer_sites_differ_from_solo": [
+            "gdn.conv",
+            "gdn.recurrent",
+            "gdn.normalized",
+            "gdn.out_local",
+            "gdn.out_reduced",
+            "mlp_hc2.norm",
+            "mlp_hc2.down_packed",
+            "mlp_hc2.up",
+            "layer2.mlp_result",
+            "producer.exit.02.residual",
+            "producer.exit.02.block",
+            "layer3.input",
+            "successor.layer3.carried_block",
+            "attn_hc3.residual_in",
+            "attn_hc3.block_in",
+            "attn_hc3.residual_out",
+            "attn_hc3.norm",
+            "attn_hc3.down_packed",
+            "attn_hc3.silu",
+            "attn_hc3.up",
+            "layer3.attention_input",
+            "qsa.input",
+            "qsa.raw-qkv"
+          ],
+          "token45_kv_changed_from_stock": [],
+          "token45_kv_different_from_solo": [
+            "key_sha256",
+            "value_sha256"
+          ],
+          "block4_history_words_different_from_stock": 0,
+          "block4_history_words_different_from_solo": 2722,
+          "block4_recurrent_words_different_from_stock": 0,
+          "block4_recurrent_words_different_from_solo": 262118,
+          "raw_logits_exact": false,
+          "accepted_wire_exact": true,
+          "block4_exit_exact": false
+        },
+        {
+          "step": 10,
+          "slot": 1,
+          "rows": 8,
+          "writer_step": 9,
+          "writer_row": 5,
+          "frozen_block_zero_coordinates_exact": false,
+          "producer_sites_changed_from_stock": [],
+          "producer_sites_differ_from_solo": [
+            "gdn.conv",
+            "gdn.recurrent",
+            "gdn.normalized",
+            "gdn.out_local",
+            "gdn.out_reduced",
+            "mlp_hc2.norm",
+            "mlp_hc2.down_packed",
+            "mlp_hc2.up",
+            "layer2.mlp_result",
+            "producer.exit.02.residual",
+            "producer.exit.02.block",
+            "layer3.input",
+            "successor.layer3.carried_block",
+            "attn_hc3.residual_in",
+            "attn_hc3.block_in",
+            "attn_hc3.residual_out",
+            "attn_hc3.norm",
+            "attn_hc3.down_packed",
+            "attn_hc3.silu",
+            "attn_hc3.up",
+            "layer3.attention_input",
+            "qsa.input",
+            "qsa.raw-qkv"
+          ],
+          "token45_kv_changed_from_stock": [],
+          "token45_kv_different_from_solo": [
+            "key_sha256",
+            "value_sha256"
+          ],
+          "block4_history_words_different_from_stock": 0,
+          "block4_history_words_different_from_solo": 2722,
+          "block4_recurrent_words_different_from_stock": 0,
+          "block4_recurrent_words_different_from_solo": 262118,
+          "raw_logits_exact": false,
+          "accepted_wire_exact": true,
+          "block4_exit_exact": false
+        },
+        {
+          "step": 13,
+          "slot": 0,
+          "rows": 4,
+          "writer_step": 12,
+          "writer_row": 1,
+          "frozen_block_zero_coordinates_exact": false,
+          "producer_sites_changed_from_stock": [],
+          "producer_sites_differ_from_solo": [],
+          "token45_kv_changed_from_stock": [],
+          "token45_kv_different_from_solo": [],
+          "block4_history_words_different_from_stock": 0,
+          "block4_history_words_different_from_solo": 0,
+          "block4_recurrent_words_different_from_stock": 0,
+          "block4_recurrent_words_different_from_solo": 0,
+          "raw_logits_exact": true,
+          "accepted_wire_exact": true,
+          "block4_exit_exact": true
+        }
+      ],
+      "1": [
+        {
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "writer_step": 0,
+          "writer_row": 1,
+          "frozen_block_zero_coordinates_exact": true,
+          "producer_sites_changed_from_stock": [],
+          "producer_sites_differ_from_solo": [],
+          "token45_kv_changed_from_stock": [],
+          "token45_kv_different_from_solo": [],
+          "block4_history_words_different_from_stock": 0,
+          "block4_history_words_different_from_solo": 0,
+          "block4_recurrent_words_different_from_stock": 0,
+          "block4_recurrent_words_different_from_solo": 0,
+          "raw_logits_exact": true,
+          "accepted_wire_exact": true,
+          "block4_exit_exact": true
+        },
+        {
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "writer_step": 6,
+          "writer_row": 1,
+          "frozen_block_zero_coordinates_exact": true,
+          "producer_sites_changed_from_stock": [
+            "gdn.qkv"
+          ],
+          "producer_sites_differ_from_solo": [
+            "gdn.qkvz_stock",
+            "gdn.out_reduced",
+            "mlp_hc2.norm",
+            "mlp_hc2.down_packed",
+            "mlp_hc2.up",
+            "layer2.mlp_result",
+            "producer.exit.02.residual",
+            "producer.exit.02.block",
+            "layer3.input",
+            "successor.layer3.carried_block",
+            "attn_hc3.residual_in",
+            "attn_hc3.block_in",
+            "attn_hc3.residual_out",
+            "attn_hc3.norm",
+            "attn_hc3.down_packed",
+            "attn_hc3.silu",
+            "attn_hc3.up",
+            "layer3.attention_input",
+            "qsa.input",
+            "qsa.raw-qkv"
+          ],
+          "token45_kv_changed_from_stock": [],
+          "token45_kv_different_from_solo": [
+            "key_sha256",
+            "value_sha256"
+          ],
+          "block4_history_words_different_from_stock": 0,
+          "block4_history_words_different_from_solo": 2655,
+          "block4_recurrent_words_different_from_stock": 0,
+          "block4_recurrent_words_different_from_solo": 262107,
+          "raw_logits_exact": false,
+          "accepted_wire_exact": true,
+          "block4_exit_exact": false
+        },
+        {
+          "step": 10,
+          "slot": 1,
+          "rows": 8,
+          "writer_step": 9,
+          "writer_row": 5,
+          "frozen_block_zero_coordinates_exact": false,
+          "producer_sites_changed_from_stock": [
+            "gdn.qkv"
+          ],
+          "producer_sites_differ_from_solo": [
+            "gdn.qkvz_stock",
+            "gdn.out_reduced",
+            "mlp_hc2.norm",
+            "mlp_hc2.down_packed",
+            "mlp_hc2.up",
+            "layer2.mlp_result",
+            "producer.exit.02.residual",
+            "producer.exit.02.block",
+            "layer3.input",
+            "successor.layer3.carried_block",
+            "attn_hc3.residual_in",
+            "attn_hc3.block_in",
+            "attn_hc3.residual_out",
+            "attn_hc3.norm",
+            "attn_hc3.down_packed",
+            "attn_hc3.silu",
+            "attn_hc3.up",
+            "layer3.attention_input",
+            "qsa.input",
+            "qsa.raw-qkv"
+          ],
+          "token45_kv_changed_from_stock": [],
+          "token45_kv_different_from_solo": [
+            "key_sha256",
+            "value_sha256"
+          ],
+          "block4_history_words_different_from_stock": 0,
+          "block4_history_words_different_from_solo": 2655,
+          "block4_recurrent_words_different_from_stock": 0,
+          "block4_recurrent_words_different_from_solo": 262107,
+          "raw_logits_exact": false,
+          "accepted_wire_exact": true,
+          "block4_exit_exact": false
+        },
+        {
+          "step": 13,
+          "slot": 0,
+          "rows": 4,
+          "writer_step": 12,
+          "writer_row": 1,
+          "frozen_block_zero_coordinates_exact": false,
+          "producer_sites_changed_from_stock": [],
+          "producer_sites_differ_from_solo": [],
+          "token45_kv_changed_from_stock": [],
+          "token45_kv_different_from_solo": [],
+          "block4_history_words_different_from_stock": 0,
+          "block4_history_words_different_from_solo": 0,
+          "block4_recurrent_words_different_from_stock": 0,
+          "block4_recurrent_words_different_from_solo": 0,
+          "raw_logits_exact": true,
+          "accepted_wire_exact": true,
+          "block4_exit_exact": true
+        }
+      ]
+    },
+    "restored_stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "observer_off_positions_exact": true,
+    "dependent_old_references_applied": false
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

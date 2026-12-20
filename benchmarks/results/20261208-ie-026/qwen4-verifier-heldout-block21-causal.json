@@ -1,0 +1,516 @@
+{
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "observer_off_exact": true,
+  "accepted_wire_exact": true,
+  "ranks": {
+    "0": [
+      {
+        "rows": 4,
+        "reader": {
+          "rank": 0,
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "d74c4a804c64c8199cc33a2c423de69cbc1e2a82eace9a2813e018b68c0af9bf",
+          "stock_sha256": "d74c4a804c64c8199cc33a2c423de69cbc1e2a82eace9a2813e018b68c0af9bf"
+        },
+        "writer": null,
+        "changes": {
+          "gdn21.qkvz_effective": [],
+          "gdn21.conv": [],
+          "gdn21.recurrent": [],
+          "gdn21.out_reduced": [],
+          "exit.21.block": []
+        },
+        "history_exact": true,
+        "recurrent_exact": true,
+        "logits_exact": true,
+        "frozen_logits_exact": true,
+        "first_unequal_exit": null,
+        "lineage": {
+          "writer_step": 0,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          }
+        }
+      },
+      {
+        "rows": 8,
+        "reader": {
+          "rank": 0,
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "d74c4a804c64c8199cc33a2c423de69cbc1e2a82eace9a2813e018b68c0af9bf",
+          "stock_sha256": "2e0fb355937da6f593f7a50df3e34876d355aec901d2b13d63c480ad005cdfdc"
+        },
+        "writer": null,
+        "changes": {
+          "gdn21.qkvz_effective": [],
+          "gdn21.conv": [
+            46,
+            47
+          ],
+          "gdn21.recurrent": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn21.out_reduced": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "exit.21.block": [
+            46,
+            47,
+            48,
+            49
+          ]
+        },
+        "history_exact": false,
+        "recurrent_exact": false,
+        "logits_exact": false,
+        "frozen_logits_exact": false,
+        "first_unequal_exit": 21,
+        "lineage": {
+          "writer_step": 6,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            44
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [
+              44,
+              45
+            ],
+            "k": [
+              44,
+              45
+            ],
+            "v": [
+              44,
+              45
+            ],
+            "a": [
+              44
+            ],
+            "b": [
+              44
+            ]
+          }
+        }
+      },
+      {
+        "rows": 8,
+        "reader": {
+          "rank": 0,
+          "step": 13,
+          "slot": 1,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "d74c4a804c64c8199cc33a2c423de69cbc1e2a82eace9a2813e018b68c0af9bf",
+          "stock_sha256": "2e0fb355937da6f593f7a50df3e34876d355aec901d2b13d63c480ad005cdfdc"
+        },
+        "writer": null,
+        "changes": {
+          "gdn21.qkvz_effective": [],
+          "gdn21.conv": [
+            46,
+            47
+          ],
+          "gdn21.recurrent": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn21.out_reduced": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "exit.21.block": [
+            46,
+            47,
+            48,
+            49
+          ]
+        },
+        "history_exact": false,
+        "recurrent_exact": false,
+        "logits_exact": false,
+        "frozen_logits_exact": false,
+        "first_unequal_exit": 21,
+        "lineage": {
+          "writer_step": 12,
+          "owner_slot": 1,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            44
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [
+              44,
+              45
+            ],
+            "k": [
+              44,
+              45
+            ],
+            "v": [
+              44,
+              45
+            ],
+            "a": [
+              44
+            ],
+            "b": [
+              44
+            ]
+          }
+        }
+      },
+      {
+        "rows": 4,
+        "reader": {
+          "rank": 0,
+          "step": 19,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "d74c4a804c64c8199cc33a2c423de69cbc1e2a82eace9a2813e018b68c0af9bf",
+          "stock_sha256": "d74c4a804c64c8199cc33a2c423de69cbc1e2a82eace9a2813e018b68c0af9bf"
+        },
+        "writer": null,
+        "changes": {
+          "gdn21.qkvz_effective": [],
+          "gdn21.conv": [],
+          "gdn21.recurrent": [],
+          "gdn21.out_reduced": [],
+          "exit.21.block": []
+        },
+        "history_exact": true,
+        "recurrent_exact": true,
+        "logits_exact": true,
+        "frozen_logits_exact": true,
+        "first_unequal_exit": null,
+        "lineage": {
+          "writer_step": 18,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          }
+        }
+      }
+    ],
+    "1": [
+      {
+        "rows": 4,
+        "reader": {
+          "rank": 1,
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "4ad893da389de0e6461514f172950404b898bf3734e5e59e167796ee8b6ad481",
+          "stock_sha256": "5d4af8093d36767d4eae9ef173d3a79879bd6377968a7e701d80569a98e0c363"
+        },
+        "writer": {
+          "rank": 1,
+          "step": 0,
+          "reference_step": 0,
+          "slot": 0,
+          "positions": [
+            45
+          ],
+          "canonical_sha256": "ed67d276547e75f9e95c02db0a04d0992d90a592027e9176446b27dc8838f848",
+          "peers_exact": true
+        },
+        "changes": {
+          "gdn21.qkvz_effective": [],
+          "gdn21.conv": [],
+          "gdn21.recurrent": [],
+          "gdn21.out_reduced": [],
+          "exit.21.block": []
+        },
+        "history_exact": true,
+        "recurrent_exact": true,
+        "logits_exact": true,
+        "frozen_logits_exact": true,
+        "first_unequal_exit": null,
+        "lineage": {
+          "writer_step": 0,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          }
+        }
+      },
+      {
+        "rows": 8,
+        "reader": {
+          "rank": 1,
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "4ad893da389de0e6461514f172950404b898bf3734e5e59e167796ee8b6ad481",
+          "stock_sha256": "15bf3188c9a383454e89ab298226e63a5a1655d29737430f5d2b59bc90380863"
+        },
+        "writer": {
+          "rank": 1,
+          "step": 6,
+          "reference_step": 6,
+          "slot": 0,
+          "positions": [
+            45
+          ],
+          "canonical_sha256": "ed67d276547e75f9e95c02db0a04d0992d90a592027e9176446b27dc8838f848",
+          "peers_exact": true
+        },
+        "changes": {
+          "gdn21.qkvz_effective": [],
+          "gdn21.conv": [
+            46,
+            47
+          ],
+          "gdn21.recurrent": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn21.out_reduced": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "exit.21.block": [
+            46,
+            47,
+            48,
+            49
+          ]
+        },
+        "history_exact": false,
+        "recurrent_exact": false,
+        "logits_exact": false,
+        "frozen_logits_exact": false,
+        "first_unequal_exit": 21,
+        "lineage": {
+          "writer_step": 6,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            44
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [
+              44,
+              45
+            ],
+            "k": [
+              44,
+              45
+            ],
+            "v": [
+              44,
+              45
+            ],
+            "a": [
+              44
+            ],
+            "b": [
+              44
+            ]
+          }
+        }
+      },
+      {
+        "rows": 8,
+        "reader": {
+          "rank": 1,
+          "step": 13,
+          "slot": 1,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "4ad893da389de0e6461514f172950404b898bf3734e5e59e167796ee8b6ad481",
+          "stock_sha256": "15bf3188c9a383454e89ab298226e63a5a1655d29737430f5d2b59bc90380863"
+        },
+        "writer": {
+          "rank": 1,
+          "step": 12,
+          "reference_step": 12,
+          "slot": 1,
+          "positions": [
+            45
+          ],
+          "canonical_sha256": "ed67d276547e75f9e95c02db0a04d0992d90a592027e9176446b27dc8838f848",
+          "peers_exact": true
+        },
+        "changes": {
+          "gdn21.qkvz_effective": [],
+          "gdn21.conv": [
+            46,
+            47
+          ],
+          "gdn21.recurrent": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn21.out_reduced": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "exit.21.block": [
+            46,
+            47,
+            48,
+            49
+          ]
+        },
+        "history_exact": false,
+        "recurrent_exact": false,
+        "logits_exact": false,
+        "frozen_logits_exact": false,
+        "first_unequal_exit": 21,
+        "lineage": {
+          "writer_step": 12,
+          "owner_slot": 1,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            44
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [
+              44,
+              45
+            ],
+            "k": [
+              44,
+              45
+            ],
+            "v": [
+              44,
+              45
+            ],
+            "a": [
+              44
+            ],
+            "b": [
+              44
+            ]
+          }
+        }
+      },
+      {
+        "rows": 4,
+        "reader": {
+          "rank": 1,
+          "step": 19,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "4ad893da389de0e6461514f172950404b898bf3734e5e59e167796ee8b6ad481",
+          "stock_sha256": "5d4af8093d36767d4eae9ef173d3a79879bd6377968a7e701d80569a98e0c363"
+        },
+        "writer": {
+          "rank": 1,
+          "step": 18,
+          "reference_step": 18,
+          "slot": 0,
+          "positions": [
+            45
+          ],
+          "canonical_sha256": "ed67d276547e75f9e95c02db0a04d0992d90a592027e9176446b27dc8838f848",
+          "peers_exact": true
+        },
+        "changes": {
+          "gdn21.qkvz_effective": [],
+          "gdn21.conv": [],
+          "gdn21.recurrent": [],
+          "gdn21.out_reduced": [],
+          "exit.21.block": []
+        },
+        "history_exact": true,
+        "recurrent_exact": true,
+        "logits_exact": true,
+        "frozen_logits_exact": true,
+        "first_unequal_exit": null,
+        "lineage": {
+          "writer_step": 18,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          }
+        }
+      }
+    ]
+  }
+}

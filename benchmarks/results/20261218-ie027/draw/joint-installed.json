@@ -1,0 +1,50 @@
+{
+  "session": "ie027-jointcpucheck-cz6tF6Hj",
+  "image": "sha256:5f00c2afaadcc445990fa47dc6e6452c9f40029b0c060adb5425eec14b4498ec",
+  "gpu": false,
+  "network": false,
+  "source": "0333886d4e372f2d13a63ecc9ff6f07e1cf5d662",
+  "exit": 0,
+  "exits": {
+    "qwen-history-replay-image": 0,
+    "parser-shared-engine-image": 0,
+    "xgrammar-request-whitespace-image": 0,
+    "quark-mxfp4-moe-dispatch-image": 0,
+    "qwen-open-object-image": 0,
+    "qwen-tool-grammar-image": 0,
+    "fp8-kv-calibration-image": 0,
+    "tunableop-preflight-image": 0,
+    "int64": 0,
+    "termination": 0,
+    "finish": 0,
+    "reasoning": 0,
+    "envelope": 0,
+    "kv": 0
+  },
+  "kv_passed": 10,
+  "readers": {
+    "pread": 26,
+    "io_uring": 26
+  },
+  "packing_tests": 19,
+  "packing_subtests": 3,
+  "sha256": {
+    "io_uring.log": "993647ef94a32ebd1351a2b7c944509da12c2c9d6db002c884b9dfbf664431be",
+    "pread.log": "a13c7f26d0b1ea38758d6336ff4b589fbcaffe79e3de894147b726e0baf2a31b",
+    "packing.log": "ee150d36029f7d60c0f328fb5aaead3af32d1ee209ee3f99f4250e57b9ef2e13",
+    "run.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gates.log": "4ebcb5e620ee21cf10ddb0cec1181d8cbc361ca5d0d8d479fc708b29732b6f6f",
+    "readers.sh": "ba5c99e0ee342e56ca2c0a25b183270373e847a063ec5763764531bba7ce63ea",
+    "run.sh": "4a1e0fcb65a1b990c65f7874999757a5b61cd846eec40829df249d17cef6a483",
+    "checks.sh": "dd48900079f52a57f1a088b0cfb4c543f130a091822c02e3971f6b79feaeaa68",
+    "packing/radiance_drafthead.py": "f97c0560cd1e8619f842e34ec1cf8f1862c0617ed07d498ca4576faf647e4cfa",
+    "packing/patch_dflash_fused_kv_fp8.py": "2ea525e8fb338f30ed3456a922c19a8c1fa5b1846b4b7f4e63f3a548b83e95d4",
+    "packing/_patchlib.py": "c3ee7738008c4dd5c6ebe07b79b81970dc3c01e0c14e2e389fe3e5e25d9b6085",
+    "packing/tests/test_dflash_fused_kv_projection.py": "18901dd51dbe49bbda9d861e36d3fd0485a7c63ea5b7adbbc7b3aba4f86f1bde",
+    "packing/tests/test_draft_head_lazy_fallback.py": "dffd16691ca634e9893d0b5865c22d2bea140b75b4e91c786c6682c5bf11149f",
+    "packing/benchmarks/bin/check_draft_head_packing.py": "8fabdf77656bac773671c1f9b01880a4c7a18b0a86d90eb6015766a8b39c5d3c",
+    "inputs.sha256": "c8e0e9c16f999efd403535f0534140ac1850f6a720f0b3ced18794e0cddb6d9b",
+    "test_ple_disk_reader.py": "700ca71f3189f36dbca2b164d24438e374b2fd498015072758c1ec60b392f62c",
+    "../vllm-upstream/tests/v1/core/test_single_type_kv_cache_manager.py": "306223ceb7ef3b02aa3e3441f1a295d04ad51a4468e014b5f60edfbebda35f0c"
+  }
+}

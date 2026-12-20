@@ -1,0 +1,239 @@
+{
+  "run": "ie026-a12-layer6-native-weights-6sawZDgB",
+  "frozen": "ie026-a12-layer6-native-routes-Juaew43y",
+  "site": "shared-down_proj",
+  "ranks": [
+    {
+      "rank": 0,
+      "readbacks": 5,
+      "waves": [
+        {
+          "wave": 4,
+          "final_changed_ranges_vs_live_solo": [],
+          "changed_blocks_vs_stock": {
+            "router": 0,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 0,
+            "shared-gate": 0,
+            "shared-output": 34,
+            "experts-output": 28,
+            "final-output": 28
+          },
+          "changed_blocks_vs_live_solo": {
+            "router": 16,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 34,
+            "shared-gate": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "downstream_complete_history_changed_blocks": {
+            "6:entry": 0,
+            "6:attention-input": 0,
+            "6:attention-output": 0,
+            "6:mlp-hc-residual": 0,
+            "6:mlp-hc-injection": 0,
+            "6:mlp-input": 0,
+            "6:mlp-output": 0,
+            "7:entry": 0,
+            "7:attention-input": 30,
+            "7:attention-output": 34,
+            "7:mlp-hc-residual": 0,
+            "7:mlp-hc-injection": 0,
+            "7:mlp-input": 34,
+            "7:mlp-output": 34
+          },
+          "first_complete_history_difference": "7:attention-input",
+          "first_different_sampled_decoder_rows": {
+            "layer": 7,
+            "stage": "attention-output"
+          }
+        },
+        {
+          "wave": 5,
+          "final_changed_ranges_vs_live_solo": [],
+          "changed_blocks_vs_stock": {
+            "router": 0,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 0,
+            "shared-gate": 0,
+            "shared-output": 34,
+            "experts-output": 28,
+            "final-output": 28
+          },
+          "changed_blocks_vs_live_solo": {
+            "router": 16,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 34,
+            "shared-gate": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "downstream_complete_history_changed_blocks": {
+            "6:entry": 0,
+            "6:attention-input": 0,
+            "6:attention-output": 0,
+            "6:mlp-hc-residual": 0,
+            "6:mlp-hc-injection": 0,
+            "6:mlp-input": 0,
+            "6:mlp-output": 0,
+            "7:entry": 0,
+            "7:attention-input": 30,
+            "7:attention-output": 34,
+            "7:mlp-hc-residual": 0,
+            "7:mlp-hc-injection": 0,
+            "7:mlp-input": 34,
+            "7:mlp-output": 34
+          },
+          "first_complete_history_difference": "7:attention-input",
+          "first_different_sampled_decoder_rows": {
+            "layer": 7,
+            "stage": "attention-output"
+          }
+        }
+      ],
+      "native_weight_readbacks": 2
+    },
+    {
+      "rank": 1,
+      "readbacks": 5,
+      "waves": [
+        {
+          "wave": 4,
+          "final_changed_ranges_vs_live_solo": [],
+          "changed_blocks_vs_stock": {
+            "router": 0,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 0,
+            "shared-gate": 0,
+            "shared-output": 34,
+            "experts-output": 28,
+            "final-output": 28
+          },
+          "changed_blocks_vs_live_solo": {
+            "router": 16,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 34,
+            "shared-gate": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "downstream_complete_history_changed_blocks": {
+            "6:entry": 0,
+            "6:attention-input": 0,
+            "6:attention-output": 0,
+            "6:mlp-hc-residual": 0,
+            "6:mlp-hc-injection": 0,
+            "6:mlp-input": 0,
+            "6:mlp-output": 0,
+            "7:entry": 0,
+            "7:attention-input": 30,
+            "7:attention-output": 34,
+            "7:mlp-hc-residual": 0,
+            "7:mlp-hc-injection": 0,
+            "7:mlp-input": 34,
+            "7:mlp-output": 34
+          },
+          "first_complete_history_difference": "7:attention-input",
+          "first_different_sampled_decoder_rows": {
+            "layer": 7,
+            "stage": "attention-output"
+          }
+        },
+        {
+          "wave": 5,
+          "final_changed_ranges_vs_live_solo": [],
+          "changed_blocks_vs_stock": {
+            "router": 0,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 0,
+            "shared-gate": 0,
+            "shared-output": 34,
+            "experts-output": 28,
+            "final-output": 28
+          },
+          "changed_blocks_vs_live_solo": {
+            "router": 16,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 34,
+            "shared-gate": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "downstream_complete_history_changed_blocks": {
+            "6:entry": 0,
+            "6:attention-input": 0,
+            "6:attention-output": 0,
+            "6:mlp-hc-residual": 0,
+            "6:mlp-hc-injection": 0,
+            "6:mlp-input": 0,
+            "6:mlp-output": 0,
+            "7:entry": 0,
+            "7:attention-input": 30,
+            "7:attention-output": 34,
+            "7:mlp-hc-residual": 0,
+            "7:mlp-hc-injection": 0,
+            "7:mlp-input": 34,
+            "7:mlp-output": 34
+          },
+          "first_complete_history_difference": "7:attention-input",
+          "first_different_sampled_decoder_rows": {
+            "layer": 7,
+            "stage": "attention-output"
+          }
+        }
+      ],
+      "native_weight_readbacks": 2
+    }
+  ],
+  "wire": [
+    {
+      "repeat": 1,
+      "peer_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 30,
+        "first_selected": 1,
+        "max_abs": 0.0019066445529460907,
+        "exact_top": false
+      }
+    },
+    {
+      "repeat": 2,
+      "peer_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 30,
+        "first_selected": 1,
+        "max_abs": 0.0019066445529460907,
+        "exact_top": false
+      }
+    }
+  ],
+  "native_weight_plan_sha256": "d96493e688b9b58ae6dc3f4424bdeb5ffffd12cbb7b49aac133e5334ee9d0e7e",
+  "shared_down_control": "ie026-a12-layer6-moe-intervention-9pikuFsh"
+}

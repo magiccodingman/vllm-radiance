@@ -318,8 +318,13 @@ def stage(source, *, cache=False, prefix_replay=False, substitute_paged=False,
     return source.replace(anchor, replacement)
 
 
-def stage_batched_verifier(source):
-    """Stage a marked-only all-layer intervention at the frozen verifier step."""
+def stage_batched_verifier(source, *, heldout_layers=()):
+    """Stage the archived verifier or a focal-only successor at position 12."""
+    if heldout_layers and (
+        tuple(sorted(set(heldout_layers))) != heldout_layers
+        or any(layer not in range(35, 64, 4) for layer in heldout_layers)
+    ):
+        raise ValueError("Unexpected held-out attention layer inventory")
     anchor = "            yield\n    finally:\n        ACTIVE.reset(handle)\n"
     if source.count(anchor) != 1:
         raise ValueError("Batched verifier observer binding changed")
@@ -339,7 +344,7 @@ def stage_batched_verifier(source):
                 def batched_attention(index):
                     def apply(core, args, output):
                         metadata, layer, kv_cache, _ = get_attention_context(core.layer_name)
-                        if (index in admitted or layer is not core
+                        if (str(index) in admitted or layer is not core
                                 or type(layer.impl).__name__ != "RocmAttentionImpl"
                                 or metadata.query_start_loc.tolist() != [0, 4]
                                 or metadata.seq_lens.tolist() != [18]
@@ -389,6 +394,32 @@ def stage_batched_verifier(source):
     finally:
         ACTIVE.reset(handle)
 """
+    if heldout_layers:
+        hook = hook.replace('14 in frame["positions"]', 'step == 1')
+        hook = hook.replace(
+            'frame["positions"] != [14] or indices != [0]',
+            '[pos for _, pos in targets] != [12, 13, 14, 15] or indices != [0, 1, 2, 3]',
+        )
+        hook = hook.replace("tuple(range(3, 64, 4))", repr(heldout_layers))
+        hook = hook.replace("metadata.seq_lens.tolist() != [18]", "metadata.seq_lens.tolist() != [16]")
+        hook = hook.replace("new_tensor([15, 16, 17, 18])", "new_tensor([13, 14, 15, 16])")
+        hook = hook.replace("max_seq_len=18", "max_seq_len=16")
+        hook = hook.replace(
+            "                        return result.reshape_as(output)",
+            """                        replacement = output.clone()
+                        replacement[0].copy_(result.reshape_as(output)[0])
+                        if not torch.equal(replacement[1:], output[1:]):
+                            raise ValueError("Held-out verifier changed peer rows")
+                        admitted[str(index)]["peer_rows_exact"] = True
+                        return replacement""",
+        )
+        hook = hook.replace(
+            '                frame["states"]["batched_paged_verifier"] = admitted',
+            """                rank = torch.distributed.get_rank()
+                path = Path("/ie026-capture") / f"heldout-paged-family-rank{rank}.json"
+                with path.open("x") as receipt:
+                    json.dump({"rank": rank, "position": 12, "sites": admitted}, receipt)""",
+        )
     return source.replace(anchor, hook, 1)
 
 

@@ -1,0 +1,6 @@
+--- a/qsa.py
++++ b/qsa.py
+@@ -895,0 +896,3 @@
++            from vllm.v1.worker.gpu.radiance_grouped_observer import substitute_successor_qsa7_qkv
++
++            qkv = substitute_successor_qsa7_qkv(hidden_states, self.qkv_proj.weight, qkv)

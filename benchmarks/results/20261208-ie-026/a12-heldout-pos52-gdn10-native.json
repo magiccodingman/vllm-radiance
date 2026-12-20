@@ -1,0 +1,101 @@
+{
+  "run": "ie026-a12-pos52-gdn10-native.skpJzxK6",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "run": "ie026-a12-pos52-gdn10-observe.ZfIhHKKJ",
+      "layer": 10,
+      "rank": 0,
+      "native_stock_reproduced": true,
+      "peers_exact": true,
+      "recurrence": {
+        "stock_reproduced": true,
+        "peers_exact": true,
+        "stock_different_words": [
+          0,
+          0,
+          0,
+          16
+        ],
+        "corrected_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "corrected_state_different_words": 0,
+        "position52_different_stock_words": {
+          "solo": 16,
+          "grouped": 0
+        },
+        "position52_canonical_sha256": {
+          "solo": "5769b754f851de11d1bc2cd9596fc66b9bfa5f068989589aa02f98e01f36a3ad",
+          "grouped": "5769b754f851de11d1bc2cd9596fc66b9bfa5f068989589aa02f98e01f36a3ad"
+        }
+      },
+      "stock_output_differences_by_position": {
+        "49": 1,
+        "50": 1,
+        "51": 0,
+        "52": 1
+      },
+      "canonical_output_differences_by_position": {
+        "49": 0,
+        "50": 0,
+        "51": 0,
+        "52": 0
+      },
+      "canonical_written_state_differences": 0
+    },
+    {
+      "run": "ie026-a12-pos52-gdn10-observe.ZfIhHKKJ",
+      "layer": 10,
+      "rank": 1,
+      "native_stock_reproduced": true,
+      "peers_exact": true,
+      "recurrence": {
+        "stock_reproduced": true,
+        "peers_exact": true,
+        "stock_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "corrected_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "corrected_state_different_words": 0,
+        "position52_different_stock_words": {
+          "solo": 0,
+          "grouped": 0
+        },
+        "position52_canonical_sha256": {
+          "solo": "fb2618f90711caf1c25c28193cfe24b187030383e08e11f21313839e0d20204a",
+          "grouped": "fb2618f90711caf1c25c28193cfe24b187030383e08e11f21313839e0d20204a"
+        }
+      },
+      "stock_output_differences_by_position": {
+        "49": 0,
+        "50": 0,
+        "51": 0,
+        "52": 0
+      },
+      "canonical_output_differences_by_position": {
+        "49": 0,
+        "50": 0,
+        "51": 0,
+        "52": 0
+      },
+      "canonical_written_state_differences": 0
+    }
+  ]
+}

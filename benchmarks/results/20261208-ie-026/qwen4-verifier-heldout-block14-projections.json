@@ -1,0 +1,1155 @@
+{
+  "observer_off_exact": true,
+  "frozen_raw_logits_exact": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "sealed_placements": [
+    {
+      "step": 1,
+      "control_step": 1,
+      "slot": 0,
+      "rows": 4
+    },
+    {
+      "step": 7,
+      "control_step": 7,
+      "slot": 0,
+      "rows": 8
+    },
+    {
+      "step": 13,
+      "control_step": 11,
+      "slot": 1,
+      "rows": 8
+    },
+    {
+      "step": 19,
+      "control_step": 15,
+      "slot": 0,
+      "rows": 4
+    }
+  ],
+  "ranks": {
+    "0": {
+      "lineage": [
+        {
+          "writer_step": 0,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        {
+          "writer_step": 6,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            44
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        {
+          "writer_step": 12,
+          "owner_slot": 1,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            44
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        {
+          "writer_step": 18,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        }
+      ],
+      "nonlogit_hash_changes": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "reader_projections": {
+        "qkvz": [
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 49,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 13,
+            "slot": 1,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 49,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 19,
+            "slot": 0,
+            "rows": 4,
+            "comparison": [
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 49,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          }
+        ],
+        "out": [
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 49,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 13,
+            "slot": 1,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 49,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 19,
+            "slot": 0,
+            "rows": 4,
+            "comparison": [
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 49,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "1": {
+      "lineage": [
+        {
+          "writer_step": 0,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        {
+          "writer_step": 6,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        {
+          "writer_step": 12,
+          "owner_slot": 1,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        {
+          "writer_step": 18,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        }
+      ],
+      "nonlogit_hash_changes": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "reader_projections": {
+        "qkvz": [
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 3,
+                "exact_vs_solo": 2,
+                "exact_vs_mixed": 2
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 3,
+                "exact_vs_solo": 2,
+                "exact_vs_mixed": 2
+              },
+              {
+                "position": 49,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 13,
+            "slot": 1,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 3,
+                "exact_vs_solo": 2,
+                "exact_vs_mixed": 2
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 3,
+                "exact_vs_solo": 2,
+                "exact_vs_mixed": 2
+              },
+              {
+                "position": 49,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 19,
+            "slot": 0,
+            "rows": 4,
+            "comparison": [
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 2,
+                "exact_vs_mixed": 2
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 2,
+                "exact_vs_mixed": 2
+              },
+              {
+                "position": 49,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          }
+        ],
+        "out": [
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 2
+              },
+              {
+                "position": 47,
+                "equal_input": false,
+                "stock_differences": 81
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 49,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 13,
+            "slot": 1,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 2
+              },
+              {
+                "position": 47,
+                "equal_input": false,
+                "stock_differences": 81
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 49,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 19,
+            "slot": 0,
+            "rows": 4,
+            "comparison": [
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 49,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "writer_projections": {
+    "0": {
+      "writer-gdn14": {
+        "weight_sha256": "5ee568229aba7d293c3c9517cf2ae5c8c217ff2871f0297d037ba147db9e5730",
+        "distinct_certified_words": 12288,
+        "positions_eligible_for_causal_replay": [
+          44
+        ],
+        "arms": [
+          {
+            "step": 0,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "f84804024f37c50b4c591068a2a9a4505fb60bbb2599e7a6ae7c7b56c2a6a064",
+              "4ad26c82c52a9f6b650ff4630a1e9300a00068f16fed1bf0f7ee83217de2467e"
+            ],
+            "stock_sha256": [
+              "eb1dc8e5a6e677fa93fbf3aabf744ad9860d63c9dea6f7e1c5c2858138747bb0",
+              "5582f00a79008863d905ef4eb1c90887a7060d778eb11e9040b06b6aa6c16dfb"
+            ],
+            "canonical_sha256": [
+              "eb1dc8e5a6e677fa93fbf3aabf744ad9860d63c9dea6f7e1c5c2858138747bb0",
+              "5582f00a79008863d905ef4eb1c90887a7060d778eb11e9040b06b6aa6c16dfb"
+            ]
+          },
+          {
+            "step": 6,
+            "slot": 0,
+            "rows": 8,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              1,
+              0
+            ],
+            "stock_words_from_canonical": [
+              1,
+              0
+            ],
+            "input_sha256": [
+              "f84804024f37c50b4c591068a2a9a4505fb60bbb2599e7a6ae7c7b56c2a6a064",
+              "4ad26c82c52a9f6b650ff4630a1e9300a00068f16fed1bf0f7ee83217de2467e"
+            ],
+            "stock_sha256": [
+              "3c0d8c8f2288eed136d373816294cf693ef4ec621651f941d1a3820f288de1b6",
+              "5582f00a79008863d905ef4eb1c90887a7060d778eb11e9040b06b6aa6c16dfb"
+            ],
+            "canonical_sha256": [
+              "eb1dc8e5a6e677fa93fbf3aabf744ad9860d63c9dea6f7e1c5c2858138747bb0",
+              "5582f00a79008863d905ef4eb1c90887a7060d778eb11e9040b06b6aa6c16dfb"
+            ]
+          },
+          {
+            "step": 12,
+            "slot": 1,
+            "rows": 8,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              1,
+              0
+            ],
+            "stock_words_from_canonical": [
+              1,
+              0
+            ],
+            "input_sha256": [
+              "f84804024f37c50b4c591068a2a9a4505fb60bbb2599e7a6ae7c7b56c2a6a064",
+              "4ad26c82c52a9f6b650ff4630a1e9300a00068f16fed1bf0f7ee83217de2467e"
+            ],
+            "stock_sha256": [
+              "3c0d8c8f2288eed136d373816294cf693ef4ec621651f941d1a3820f288de1b6",
+              "5582f00a79008863d905ef4eb1c90887a7060d778eb11e9040b06b6aa6c16dfb"
+            ],
+            "canonical_sha256": [
+              "eb1dc8e5a6e677fa93fbf3aabf744ad9860d63c9dea6f7e1c5c2858138747bb0",
+              "5582f00a79008863d905ef4eb1c90887a7060d778eb11e9040b06b6aa6c16dfb"
+            ]
+          },
+          {
+            "step": 18,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "f84804024f37c50b4c591068a2a9a4505fb60bbb2599e7a6ae7c7b56c2a6a064",
+              "4ad26c82c52a9f6b650ff4630a1e9300a00068f16fed1bf0f7ee83217de2467e"
+            ],
+            "stock_sha256": [
+              "eb1dc8e5a6e677fa93fbf3aabf744ad9860d63c9dea6f7e1c5c2858138747bb0",
+              "5582f00a79008863d905ef4eb1c90887a7060d778eb11e9040b06b6aa6c16dfb"
+            ],
+            "canonical_sha256": [
+              "eb1dc8e5a6e677fa93fbf3aabf744ad9860d63c9dea6f7e1c5c2858138747bb0",
+              "5582f00a79008863d905ef4eb1c90887a7060d778eb11e9040b06b6aa6c16dfb"
+            ]
+          }
+        ]
+      },
+      "writer-gdn14-out": {
+        "weight_sha256": "44639c53e2783765e758a3da1d31d0ef9e42b71372eb7391d8049a4692868167",
+        "distinct_certified_words": 4096,
+        "positions_eligible_for_causal_replay": [
+          44,
+          45
+        ],
+        "arms": [
+          {
+            "step": 0,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "48cdd1b8e0a212409d1456b8ff9aff97d8c27b1ed39cadb991e7882714a4e978",
+              "2b9a9614b6a20783401859771688b90e716f9548889c7345b3b62169b4d47c34"
+            ],
+            "stock_sha256": [
+              "6ebce59cfdadf06489f75bc401150cc732dcd0e45b9a13017386edc937298a08",
+              "c081a290127225c928cd7a96a6cc0ddfdfba7303acc4bcc2f69a28c410dc5745"
+            ],
+            "canonical_sha256": [
+              "6ebce59cfdadf06489f75bc401150cc732dcd0e45b9a13017386edc937298a08",
+              "c081a290127225c928cd7a96a6cc0ddfdfba7303acc4bcc2f69a28c410dc5745"
+            ]
+          },
+          {
+            "step": 6,
+            "slot": 0,
+            "rows": 8,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              1,
+              1
+            ],
+            "stock_words_from_canonical": [
+              1,
+              1
+            ],
+            "input_sha256": [
+              "48cdd1b8e0a212409d1456b8ff9aff97d8c27b1ed39cadb991e7882714a4e978",
+              "2b9a9614b6a20783401859771688b90e716f9548889c7345b3b62169b4d47c34"
+            ],
+            "stock_sha256": [
+              "d27434c94d81c8a46d0915a1841dc9980a9131a34faab1b561c9ee0761401333",
+              "64d51e16f2e378bd22ffeacad2a12533ded4f68b261dd1c70c65f2ff0131e11b"
+            ],
+            "canonical_sha256": [
+              "6ebce59cfdadf06489f75bc401150cc732dcd0e45b9a13017386edc937298a08",
+              "c081a290127225c928cd7a96a6cc0ddfdfba7303acc4bcc2f69a28c410dc5745"
+            ]
+          },
+          {
+            "step": 12,
+            "slot": 1,
+            "rows": 8,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              1,
+              1
+            ],
+            "stock_words_from_canonical": [
+              1,
+              1
+            ],
+            "input_sha256": [
+              "48cdd1b8e0a212409d1456b8ff9aff97d8c27b1ed39cadb991e7882714a4e978",
+              "2b9a9614b6a20783401859771688b90e716f9548889c7345b3b62169b4d47c34"
+            ],
+            "stock_sha256": [
+              "d27434c94d81c8a46d0915a1841dc9980a9131a34faab1b561c9ee0761401333",
+              "64d51e16f2e378bd22ffeacad2a12533ded4f68b261dd1c70c65f2ff0131e11b"
+            ],
+            "canonical_sha256": [
+              "6ebce59cfdadf06489f75bc401150cc732dcd0e45b9a13017386edc937298a08",
+              "c081a290127225c928cd7a96a6cc0ddfdfba7303acc4bcc2f69a28c410dc5745"
+            ]
+          },
+          {
+            "step": 18,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "48cdd1b8e0a212409d1456b8ff9aff97d8c27b1ed39cadb991e7882714a4e978",
+              "2b9a9614b6a20783401859771688b90e716f9548889c7345b3b62169b4d47c34"
+            ],
+            "stock_sha256": [
+              "6ebce59cfdadf06489f75bc401150cc732dcd0e45b9a13017386edc937298a08",
+              "c081a290127225c928cd7a96a6cc0ddfdfba7303acc4bcc2f69a28c410dc5745"
+            ],
+            "canonical_sha256": [
+              "6ebce59cfdadf06489f75bc401150cc732dcd0e45b9a13017386edc937298a08",
+              "c081a290127225c928cd7a96a6cc0ddfdfba7303acc4bcc2f69a28c410dc5745"
+            ]
+          }
+        ]
+      }
+    },
+    "1": {
+      "writer-gdn14": {
+        "weight_sha256": "8c52a9e1a3e233a49c0cd8821d108eb73ac0dd613c69f300c8e38aa773c7d97f",
+        "distinct_certified_words": 12288,
+        "positions_eligible_for_causal_replay": [],
+        "arms": [
+          {
+            "step": 0,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "f84804024f37c50b4c591068a2a9a4505fb60bbb2599e7a6ae7c7b56c2a6a064",
+              "4ad26c82c52a9f6b650ff4630a1e9300a00068f16fed1bf0f7ee83217de2467e"
+            ],
+            "stock_sha256": [
+              "0bbd6725613d0afcc0dbb0067dfec48d46f9e131f3094a74958f1097ea8a8b4d",
+              "c40c8bb095dc11fd029ab6027b14e33454e95ca55dce229d50d6d455ed9992ff"
+            ],
+            "canonical_sha256": [
+              "0bbd6725613d0afcc0dbb0067dfec48d46f9e131f3094a74958f1097ea8a8b4d",
+              "c40c8bb095dc11fd029ab6027b14e33454e95ca55dce229d50d6d455ed9992ff"
+            ]
+          },
+          {
+            "step": 6,
+            "slot": 0,
+            "rows": 8,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "f84804024f37c50b4c591068a2a9a4505fb60bbb2599e7a6ae7c7b56c2a6a064",
+              "4ad26c82c52a9f6b650ff4630a1e9300a00068f16fed1bf0f7ee83217de2467e"
+            ],
+            "stock_sha256": [
+              "0bbd6725613d0afcc0dbb0067dfec48d46f9e131f3094a74958f1097ea8a8b4d",
+              "c40c8bb095dc11fd029ab6027b14e33454e95ca55dce229d50d6d455ed9992ff"
+            ],
+            "canonical_sha256": [
+              "0bbd6725613d0afcc0dbb0067dfec48d46f9e131f3094a74958f1097ea8a8b4d",
+              "c40c8bb095dc11fd029ab6027b14e33454e95ca55dce229d50d6d455ed9992ff"
+            ]
+          },
+          {
+            "step": 12,
+            "slot": 1,
+            "rows": 8,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "f84804024f37c50b4c591068a2a9a4505fb60bbb2599e7a6ae7c7b56c2a6a064",
+              "4ad26c82c52a9f6b650ff4630a1e9300a00068f16fed1bf0f7ee83217de2467e"
+            ],
+            "stock_sha256": [
+              "0bbd6725613d0afcc0dbb0067dfec48d46f9e131f3094a74958f1097ea8a8b4d",
+              "c40c8bb095dc11fd029ab6027b14e33454e95ca55dce229d50d6d455ed9992ff"
+            ],
+            "canonical_sha256": [
+              "0bbd6725613d0afcc0dbb0067dfec48d46f9e131f3094a74958f1097ea8a8b4d",
+              "c40c8bb095dc11fd029ab6027b14e33454e95ca55dce229d50d6d455ed9992ff"
+            ]
+          },
+          {
+            "step": 18,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "f84804024f37c50b4c591068a2a9a4505fb60bbb2599e7a6ae7c7b56c2a6a064",
+              "4ad26c82c52a9f6b650ff4630a1e9300a00068f16fed1bf0f7ee83217de2467e"
+            ],
+            "stock_sha256": [
+              "0bbd6725613d0afcc0dbb0067dfec48d46f9e131f3094a74958f1097ea8a8b4d",
+              "c40c8bb095dc11fd029ab6027b14e33454e95ca55dce229d50d6d455ed9992ff"
+            ],
+            "canonical_sha256": [
+              "0bbd6725613d0afcc0dbb0067dfec48d46f9e131f3094a74958f1097ea8a8b4d",
+              "c40c8bb095dc11fd029ab6027b14e33454e95ca55dce229d50d6d455ed9992ff"
+            ]
+          }
+        ]
+      },
+      "writer-gdn14-out": {
+        "weight_sha256": "dd6cd19376421c53c833111af985aa4c04154c91a5d3c7c1018a13b3e789bc9f",
+        "distinct_certified_words": 4096,
+        "positions_eligible_for_causal_replay": [
+          45
+        ],
+        "arms": [
+          {
+            "step": 0,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              1,
+              1
+            ],
+            "input_sha256": [
+              "e5ff3a68852790b66c1c0f6b9bf073fafb0ad9434e17165e49184de96acfb98a",
+              "83d7689a2ea7e327ef09892245e400a2ef2312673118c1c520aef358bfd37003"
+            ],
+            "stock_sha256": [
+              "52b32d536efd98ff6aac405836cb36688383a73ce05ac4890fbf8ffdf1283de4",
+              "9ce7458168a8579f4715523fa4685c8b12d416cf42e87092b4e5e5ca58bb3080"
+            ],
+            "canonical_sha256": [
+              "0d64033d63244f70daae60dc492481fdc365594a8366b612bb0c2a8cccc65d45",
+              "7fcf2f80f873f6314faab7dcf272288281579580406ff183ed8aa8bdb1d808f5"
+            ]
+          },
+          {
+            "step": 6,
+            "slot": 0,
+            "rows": 8,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              4
+            ],
+            "stock_words_from_canonical": [
+              1,
+              3
+            ],
+            "input_sha256": [
+              "e5ff3a68852790b66c1c0f6b9bf073fafb0ad9434e17165e49184de96acfb98a",
+              "83d7689a2ea7e327ef09892245e400a2ef2312673118c1c520aef358bfd37003"
+            ],
+            "stock_sha256": [
+              "52b32d536efd98ff6aac405836cb36688383a73ce05ac4890fbf8ffdf1283de4",
+              "832d50e586b6f005b2f651bbc2430a6a6c80cdb0620d608e2b8ce7637b237f5a"
+            ],
+            "canonical_sha256": [
+              "0d64033d63244f70daae60dc492481fdc365594a8366b612bb0c2a8cccc65d45",
+              "7fcf2f80f873f6314faab7dcf272288281579580406ff183ed8aa8bdb1d808f5"
+            ]
+          },
+          {
+            "step": 12,
+            "slot": 1,
+            "rows": 8,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              4
+            ],
+            "stock_words_from_canonical": [
+              1,
+              3
+            ],
+            "input_sha256": [
+              "e5ff3a68852790b66c1c0f6b9bf073fafb0ad9434e17165e49184de96acfb98a",
+              "83d7689a2ea7e327ef09892245e400a2ef2312673118c1c520aef358bfd37003"
+            ],
+            "stock_sha256": [
+              "52b32d536efd98ff6aac405836cb36688383a73ce05ac4890fbf8ffdf1283de4",
+              "832d50e586b6f005b2f651bbc2430a6a6c80cdb0620d608e2b8ce7637b237f5a"
+            ],
+            "canonical_sha256": [
+              "0d64033d63244f70daae60dc492481fdc365594a8366b612bb0c2a8cccc65d45",
+              "7fcf2f80f873f6314faab7dcf272288281579580406ff183ed8aa8bdb1d808f5"
+            ]
+          },
+          {
+            "step": 18,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              1,
+              1
+            ],
+            "input_sha256": [
+              "e5ff3a68852790b66c1c0f6b9bf073fafb0ad9434e17165e49184de96acfb98a",
+              "83d7689a2ea7e327ef09892245e400a2ef2312673118c1c520aef358bfd37003"
+            ],
+            "stock_sha256": [
+              "52b32d536efd98ff6aac405836cb36688383a73ce05ac4890fbf8ffdf1283de4",
+              "9ce7458168a8579f4715523fa4685c8b12d416cf42e87092b4e5e5ca58bb3080"
+            ],
+            "canonical_sha256": [
+              "0d64033d63244f70daae60dc492481fdc365594a8366b612bb0c2a8cccc65d45",
+              "7fcf2f80f873f6314faab7dcf272288281579580406ff183ed8aa8bdb1d808f5"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

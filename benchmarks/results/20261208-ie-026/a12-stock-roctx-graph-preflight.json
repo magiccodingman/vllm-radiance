@@ -1,0 +1,53 @@
+{
+  "run": "ie026-a12-roctx-graph.4DgAemPf",
+  "trace_sha256": "eec7e9edd8b53d77ff53dae92f8e441772cd8caac55d77187adad9ecec38ac54",
+  "trace_bytes": 7369245,
+  "groups": [
+    {
+      "marker": "a12-rank-0-two-kernels",
+      "graph_exec_id": 1,
+      "device_agent": 50672,
+      "launches": 3,
+      "dispatches": 6,
+      "kernel_counts": {
+        "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13AUnaryFunctorIfffNS0_15binary_internal10MulFunctorIfEEEESt5arrayIPcLm2EEEEviT0_T1_.kd": 3,
+        "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_21CUDAFunctorOnSelf_addIfEESt5arrayIPcLm2EEEEviT0_T1_.kd": 3
+      },
+      "distinct_internal_correlation_ids": 1
+    },
+    {
+      "marker": "a12-rank-1-two-kernels",
+      "graph_exec_id": 2,
+      "device_agent": 50673,
+      "launches": 3,
+      "dispatches": 6,
+      "kernel_counts": {
+        "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_13AUnaryFunctorIfffNS0_15binary_internal10MulFunctorIfEEEESt5arrayIPcLm2EEEEviT0_T1_.kd": 3,
+        "_ZN2at6native29vectorized_elementwise_kernelILi4ENS0_21CUDAFunctorOnSelf_addIfEESt5arrayIPcLm2EEEEviT0_T1_.kd": 3
+      },
+      "distinct_internal_correlation_ids": 1
+    }
+  ],
+  "arithmetic": [
+    {
+      "rank": 0,
+      "traced_graph_launches": 3,
+      "expected_kernels_per_graph": 2,
+      "off_on_off_outputs_exact": true
+    },
+    {
+      "rank": 1,
+      "traced_graph_launches": 3,
+      "expected_kernels_per_graph": 2,
+      "off_on_off_outputs_exact": true
+    }
+  ],
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "image": "sha256:cf476bed24357598ee2396811dfe8029053cab49c12b074b07eae082b073f0e8",
+  "lease_released": true
+}

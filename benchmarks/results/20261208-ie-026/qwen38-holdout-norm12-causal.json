@@ -1,0 +1,67 @@
+{
+  "run": "ie026-q38-norm12-live.j7yrvlon",
+  "reference": "ie026-q38-holdout-norm12.fyo6qTEF",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "marked_wire_exact_to_stock": false,
+  "ranks": [
+    {
+      "rank": 0,
+      "position": 12,
+      "layer_two_convolution_operands_exact": {
+        "history": true,
+        "weight": true,
+        "bias": true
+      },
+      "layer_two_gdn_exact": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": false,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "first_unequal_gdn_stage": "convolution_split",
+      "mlp_input_exact": true,
+      "mlp_output_exact": true,
+      "first_unequal_layer": 2,
+      "unequal_layer_count": 62,
+      "hidden_exact": false,
+      "logits_exact": false,
+      "stock_logits_exact": false
+    },
+    {
+      "rank": 1,
+      "position": 12,
+      "layer_two_convolution_operands_exact": {
+        "history": true,
+        "weight": true,
+        "bias": true
+      },
+      "layer_two_gdn_exact": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": false,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "first_unequal_gdn_stage": "convolution_split",
+      "mlp_input_exact": true,
+      "mlp_output_exact": true,
+      "first_unequal_layer": 2,
+      "unequal_layer_count": 62,
+      "hidden_exact": false,
+      "logits_exact": false,
+      "stock_logits_exact": false
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "run": "ie026-a12-layer27-one-step-checked.m6jObBra",
+  "frozen_control": "ie026-a12-layer27-out-bounded.h5nXJ1DW",
+  "intervened_step": 7,
+  "comparisons": [
+    {
+      "rank": 0,
+      "receipt_sha256": "bba9eeb2d40a6e0fd12ea576e7d3f7610ec9034e28b0aa8bb9bd1747d5ca0610",
+      "against_stock_steps": {
+        "4": {
+          "different_sites": [
+            "exit.28.block",
+            "exit.29.block",
+            "exit.30.block",
+            "exit.31.block",
+            "exit.32.block",
+            "exit.33.block",
+            "exit.34.block",
+            "exit.35.block",
+            "exit.36.block",
+            "exit.37.block",
+            "exit.38.block",
+            "exit.39.block",
+            "layer28.input",
+            "layer28.upstream.exit.27.residual",
+            "layer28.upstream.layer27.attention_result",
+            "layer28.upstream.qsa27.effective-qkv",
+            "layer28.upstream.qsa27.main-query",
+            "layer28.upstream.qsa27.out_local",
+            "layer28.upstream.qsa27.out_reduced",
+            "layer28.upstream.qsa27.projection-output",
+            "layer28.upstream.qsa27.raw-qkv"
+          ],
+          "verifier_exact": {
+            "hidden": false,
+            "target_logits": false
+          }
+        },
+        "7": {
+          "different_sites": [],
+          "verifier_exact": {
+            "hidden": true,
+            "target_logits": true
+          }
+        },
+        "22": {
+          "different_sites": [
+            "exit.28.block",
+            "exit.29.block",
+            "exit.30.block",
+            "exit.31.block",
+            "exit.32.block",
+            "exit.33.block",
+            "exit.34.block",
+            "exit.35.block",
+            "exit.36.block",
+            "exit.37.block",
+            "exit.38.block",
+            "exit.39.block",
+            "layer28.input",
+            "layer28.upstream.exit.27.residual",
+            "layer28.upstream.layer27.attention_result",
+            "layer28.upstream.qsa27.effective-qkv",
+            "layer28.upstream.qsa27.main-query",
+            "layer28.upstream.qsa27.out_local",
+            "layer28.upstream.qsa27.out_reduced",
+            "layer28.upstream.qsa27.projection-output",
+            "layer28.upstream.qsa27.raw-qkv"
+          ],
+          "verifier_exact": {
+            "hidden": false,
+            "target_logits": false
+          }
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "receipt_sha256": "c832ce9b78740d641c510e86479c1a6758881d2fb0a28933cb633421e8ae1da7",
+      "against_stock_steps": {
+        "4": {
+          "different_sites": [
+            "exit.28.block",
+            "exit.29.block",
+            "exit.30.block",
+            "exit.31.block",
+            "exit.32.block",
+            "exit.33.block",
+            "exit.34.block",
+            "exit.35.block",
+            "exit.36.block",
+            "exit.37.block",
+            "exit.38.block",
+            "exit.39.block",
+            "layer28.input",
+            "layer28.upstream.exit.27.residual",
+            "layer28.upstream.layer27.attention_result",
+            "layer28.upstream.qsa27.out_local",
+            "layer28.upstream.qsa27.out_reduced",
+            "layer28.upstream.qsa27.projection-output"
+          ],
+          "verifier_exact": {
+            "hidden": false,
+            "target_logits": false
+          }
+        },
+        "7": {
+          "different_sites": [],
+          "verifier_exact": {
+            "hidden": true,
+            "target_logits": true
+          }
+        },
+        "22": {
+          "different_sites": [
+            "exit.28.block",
+            "exit.29.block",
+            "exit.30.block",
+            "exit.31.block",
+            "exit.32.block",
+            "exit.33.block",
+            "exit.34.block",
+            "exit.35.block",
+            "exit.36.block",
+            "exit.37.block",
+            "exit.38.block",
+            "exit.39.block",
+            "layer28.input",
+            "layer28.upstream.exit.27.residual",
+            "layer28.upstream.layer27.attention_result",
+            "layer28.upstream.qsa27.out_local",
+            "layer28.upstream.qsa27.out_reduced",
+            "layer28.upstream.qsa27.projection-output"
+          ],
+          "verifier_exact": {
+            "hidden": false,
+            "target_logits": false
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# Bounded follow-up to the pinned IE-026 TP2 runtime.
+ARG QWEN4_DFLASH2_IMAGE
+FROM ${QWEN4_DFLASH2_IMAGE}
+ARG RADIANCE_REVISION
+LABEL org.opencontainers.image.revision=${RADIANCE_REVISION}
+COPY upstream/vllm-qwen4-engram/install-bf16-trace-safe-matmul.py /tmp/install-bf16-trace-safe-matmul.py
+RUN python3 /tmp/install-bf16-trace-safe-matmul.py "$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')" \
+    && rm /tmp/install-bf16-trace-safe-matmul.py

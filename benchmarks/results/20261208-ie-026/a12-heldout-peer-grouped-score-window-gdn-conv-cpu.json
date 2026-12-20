@@ -1,0 +1,482 @@
+{
+  "run": "ie026-a12-head-peer-gdn-conv.ljJOQB7b",
+  "reference": "Bounded CPU arithmetic models",
+  "results": [
+    {
+      "layer": 2,
+      "rank": 0,
+      "weight_sha256": "1f6fe0a41d1bcb393751d251b19895206f7053f1d87bdef9c410d4681e231bb6",
+      "rows": [
+        {
+          "position": 49,
+          "different_current_words": 0,
+          "different_history_words": 0,
+          "stock_output_words": 0,
+          "cpu_output_words": 0,
+          "history_only_output_words": 0,
+          "current_only_output_words": 0,
+          "stock_vs_cpu": {
+            "solo": {
+              "bf16_products_fp32_division": 2141,
+              "fp64_division": 2185,
+              "fp32_steps_division": 2185,
+              "fp32_steps_reciprocal": 2185,
+              "one_round_per_tap_division": 2185,
+              "bf16_preactivation_fp32_silu": 2186
+            },
+            "grouped": {
+              "bf16_products_fp32_division": 2141,
+              "fp64_division": 2185,
+              "fp32_steps_division": 2185,
+              "fp32_steps_reciprocal": 2185,
+              "one_round_per_tap_division": 2185,
+              "bf16_preactivation_fp32_silu": 2186
+            }
+          }
+        },
+        {
+          "position": 50,
+          "different_current_words": 0,
+          "different_history_words": 0,
+          "stock_output_words": 0,
+          "cpu_output_words": 0,
+          "history_only_output_words": 0,
+          "current_only_output_words": 0,
+          "stock_vs_cpu": {
+            "solo": {
+              "bf16_products_fp32_division": 2215,
+              "fp64_division": 2193,
+              "fp32_steps_division": 2193,
+              "fp32_steps_reciprocal": 2193,
+              "one_round_per_tap_division": 2193,
+              "bf16_preactivation_fp32_silu": 2300
+            },
+            "grouped": {
+              "bf16_products_fp32_division": 2215,
+              "fp64_division": 2193,
+              "fp32_steps_division": 2193,
+              "fp32_steps_reciprocal": 2193,
+              "one_round_per_tap_division": 2193,
+              "bf16_preactivation_fp32_silu": 2300
+            }
+          }
+        },
+        {
+          "position": 51,
+          "different_current_words": 1,
+          "different_history_words": 0,
+          "stock_output_words": 0,
+          "cpu_output_words": 0,
+          "history_only_output_words": 0,
+          "current_only_output_words": 0,
+          "stock_vs_cpu": {
+            "solo": {
+              "bf16_products_fp32_division": 2179,
+              "fp64_division": 2150,
+              "fp32_steps_division": 2150,
+              "fp32_steps_reciprocal": 2150,
+              "one_round_per_tap_division": 2150,
+              "bf16_preactivation_fp32_silu": 2193
+            },
+            "grouped": {
+              "bf16_products_fp32_division": 2179,
+              "fp64_division": 2150,
+              "fp32_steps_division": 2150,
+              "fp32_steps_reciprocal": 2150,
+              "one_round_per_tap_division": 2150,
+              "bf16_preactivation_fp32_silu": 2193
+            }
+          }
+        },
+        {
+          "position": 52,
+          "different_current_words": 1,
+          "different_history_words": 1,
+          "stock_output_words": 1,
+          "cpu_output_words": 0,
+          "history_only_output_words": 0,
+          "current_only_output_words": 0,
+          "stock_vs_cpu": {
+            "solo": {
+              "bf16_products_fp32_division": 2194,
+              "fp64_division": 2187,
+              "fp32_steps_division": 2187,
+              "fp32_steps_reciprocal": 2187,
+              "one_round_per_tap_division": 2187,
+              "bf16_preactivation_fp32_silu": 2224
+            },
+            "grouped": {
+              "bf16_products_fp32_division": 2193,
+              "fp64_division": 2186,
+              "fp32_steps_division": 2186,
+              "fp32_steps_reciprocal": 2186,
+              "one_round_per_tap_division": 2186,
+              "bf16_preactivation_fp32_silu": 2223
+            }
+          }
+        }
+      ],
+      "written_state_mismatch_words": {
+        "solo": 0,
+        "grouped": 0
+      }
+    },
+    {
+      "layer": 2,
+      "rank": 1,
+      "weight_sha256": "a0b780f844c3571aa8158ad7b9e4360dd85079b56ec78258f40cf1ffa16ecd96",
+      "rows": [
+        {
+          "position": 49,
+          "different_current_words": 0,
+          "different_history_words": 0,
+          "stock_output_words": 0,
+          "cpu_output_words": 0,
+          "history_only_output_words": 0,
+          "current_only_output_words": 0,
+          "stock_vs_cpu": {
+            "solo": {
+              "bf16_products_fp32_division": 2151,
+              "fp64_division": 2130,
+              "fp32_steps_division": 2130,
+              "fp32_steps_reciprocal": 2130,
+              "one_round_per_tap_division": 2130,
+              "bf16_preactivation_fp32_silu": 2151
+            },
+            "grouped": {
+              "bf16_products_fp32_division": 2151,
+              "fp64_division": 2130,
+              "fp32_steps_division": 2130,
+              "fp32_steps_reciprocal": 2130,
+              "one_round_per_tap_division": 2130,
+              "bf16_preactivation_fp32_silu": 2151
+            }
+          }
+        },
+        {
+          "position": 50,
+          "different_current_words": 2,
+          "different_history_words": 0,
+          "stock_output_words": 0,
+          "cpu_output_words": 0,
+          "history_only_output_words": 0,
+          "current_only_output_words": 0,
+          "stock_vs_cpu": {
+            "solo": {
+              "bf16_products_fp32_division": 2161,
+              "fp64_division": 2126,
+              "fp32_steps_division": 2126,
+              "fp32_steps_reciprocal": 2126,
+              "one_round_per_tap_division": 2126,
+              "bf16_preactivation_fp32_silu": 2202
+            },
+            "grouped": {
+              "bf16_products_fp32_division": 2161,
+              "fp64_division": 2126,
+              "fp32_steps_division": 2126,
+              "fp32_steps_reciprocal": 2126,
+              "one_round_per_tap_division": 2126,
+              "bf16_preactivation_fp32_silu": 2202
+            }
+          }
+        },
+        {
+          "position": 51,
+          "different_current_words": 1,
+          "different_history_words": 2,
+          "stock_output_words": 0,
+          "cpu_output_words": 0,
+          "history_only_output_words": 0,
+          "current_only_output_words": 0,
+          "stock_vs_cpu": {
+            "solo": {
+              "bf16_products_fp32_division": 2160,
+              "fp64_division": 2148,
+              "fp32_steps_division": 2148,
+              "fp32_steps_reciprocal": 2148,
+              "one_round_per_tap_division": 2148,
+              "bf16_preactivation_fp32_silu": 2234
+            },
+            "grouped": {
+              "bf16_products_fp32_division": 2160,
+              "fp64_division": 2148,
+              "fp32_steps_division": 2148,
+              "fp32_steps_reciprocal": 2148,
+              "one_round_per_tap_division": 2148,
+              "bf16_preactivation_fp32_silu": 2234
+            }
+          }
+        },
+        {
+          "position": 52,
+          "different_current_words": 0,
+          "different_history_words": 3,
+          "stock_output_words": 1,
+          "cpu_output_words": 1,
+          "history_only_output_words": 1,
+          "current_only_output_words": 0,
+          "stock_vs_cpu": {
+            "solo": {
+              "bf16_products_fp32_division": 2171,
+              "fp64_division": 2131,
+              "fp32_steps_division": 2131,
+              "fp32_steps_reciprocal": 2131,
+              "one_round_per_tap_division": 2131,
+              "bf16_preactivation_fp32_silu": 2204
+            },
+            "grouped": {
+              "bf16_products_fp32_division": 2171,
+              "fp64_division": 2131,
+              "fp32_steps_division": 2131,
+              "fp32_steps_reciprocal": 2131,
+              "one_round_per_tap_division": 2131,
+              "bf16_preactivation_fp32_silu": 2204
+            }
+          }
+        }
+      ],
+      "written_state_mismatch_words": {
+        "solo": 0,
+        "grouped": 0
+      }
+    },
+    {
+      "layer": 14,
+      "rank": 0,
+      "weight_sha256": "68e52666decaf61a17c13cf35017e2502a0b16f98d7451268befc7682c7c9c14",
+      "rows": [
+        {
+          "position": 49,
+          "different_current_words": 3,
+          "different_history_words": 0,
+          "stock_output_words": 0,
+          "cpu_output_words": 0,
+          "history_only_output_words": 0,
+          "current_only_output_words": 0,
+          "stock_vs_cpu": {
+            "solo": {
+              "bf16_products_fp32_division": 1989,
+              "fp64_division": 1994,
+              "fp32_steps_division": 1994,
+              "fp32_steps_reciprocal": 1994,
+              "one_round_per_tap_division": 1994,
+              "bf16_preactivation_fp32_silu": 2076
+            },
+            "grouped": {
+              "bf16_products_fp32_division": 1989,
+              "fp64_division": 1994,
+              "fp32_steps_division": 1994,
+              "fp32_steps_reciprocal": 1994,
+              "one_round_per_tap_division": 1994,
+              "bf16_preactivation_fp32_silu": 2076
+            }
+          }
+        },
+        {
+          "position": 50,
+          "different_current_words": 0,
+          "different_history_words": 3,
+          "stock_output_words": 1,
+          "cpu_output_words": 0,
+          "history_only_output_words": 0,
+          "current_only_output_words": 0,
+          "stock_vs_cpu": {
+            "solo": {
+              "bf16_products_fp32_division": 2107,
+              "fp64_division": 2049,
+              "fp32_steps_division": 2049,
+              "fp32_steps_reciprocal": 2050,
+              "one_round_per_tap_division": 2049,
+              "bf16_preactivation_fp32_silu": 2136
+            },
+            "grouped": {
+              "bf16_products_fp32_division": 2106,
+              "fp64_division": 2048,
+              "fp32_steps_division": 2048,
+              "fp32_steps_reciprocal": 2049,
+              "one_round_per_tap_division": 2048,
+              "bf16_preactivation_fp32_silu": 2135
+            }
+          }
+        },
+        {
+          "position": 51,
+          "different_current_words": 3320,
+          "different_history_words": 3,
+          "stock_output_words": 2079,
+          "cpu_output_words": 2092,
+          "history_only_output_words": 1,
+          "current_only_output_words": 2092,
+          "stock_vs_cpu": {
+            "solo": {
+              "bf16_products_fp32_division": 2053,
+              "fp64_division": 2068,
+              "fp32_steps_division": 2068,
+              "fp32_steps_reciprocal": 2068,
+              "one_round_per_tap_division": 2068,
+              "bf16_preactivation_fp32_silu": 2141
+            },
+            "grouped": {
+              "bf16_products_fp32_division": 2078,
+              "fp64_division": 2086,
+              "fp32_steps_division": 2086,
+              "fp32_steps_reciprocal": 2086,
+              "one_round_per_tap_division": 2086,
+              "bf16_preactivation_fp32_silu": 2190
+            }
+          }
+        },
+        {
+          "position": 52,
+          "different_current_words": 3030,
+          "different_history_words": 3323,
+          "stock_output_words": 3054,
+          "cpu_output_words": 3118,
+          "history_only_output_words": 2221,
+          "current_only_output_words": 1829,
+          "stock_vs_cpu": {
+            "solo": {
+              "bf16_products_fp32_division": 2037,
+              "fp64_division": 2013,
+              "fp32_steps_division": 2013,
+              "fp32_steps_reciprocal": 2013,
+              "one_round_per_tap_division": 2013,
+              "bf16_preactivation_fp32_silu": 2125
+            },
+            "grouped": {
+              "bf16_products_fp32_division": 2098,
+              "fp64_division": 2102,
+              "fp32_steps_division": 2102,
+              "fp32_steps_reciprocal": 2102,
+              "one_round_per_tap_division": 2102,
+              "bf16_preactivation_fp32_silu": 2163
+            }
+          }
+        }
+      ],
+      "written_state_mismatch_words": {
+        "solo": 0,
+        "grouped": 0
+      }
+    },
+    {
+      "layer": 14,
+      "rank": 1,
+      "weight_sha256": "8e181a9e53d6b1b5255c6ba14ddf19629f0e413636389670169050615647a84c",
+      "rows": [
+        {
+          "position": 49,
+          "different_current_words": 1,
+          "different_history_words": 0,
+          "stock_output_words": 0,
+          "cpu_output_words": 0,
+          "history_only_output_words": 0,
+          "current_only_output_words": 0,
+          "stock_vs_cpu": {
+            "solo": {
+              "bf16_products_fp32_division": 2074,
+              "fp64_division": 2094,
+              "fp32_steps_division": 2094,
+              "fp32_steps_reciprocal": 2094,
+              "one_round_per_tap_division": 2094,
+              "bf16_preactivation_fp32_silu": 2182
+            },
+            "grouped": {
+              "bf16_products_fp32_division": 2074,
+              "fp64_division": 2094,
+              "fp32_steps_division": 2094,
+              "fp32_steps_reciprocal": 2094,
+              "one_round_per_tap_division": 2094,
+              "bf16_preactivation_fp32_silu": 2182
+            }
+          }
+        },
+        {
+          "position": 50,
+          "different_current_words": 1,
+          "different_history_words": 1,
+          "stock_output_words": 1,
+          "cpu_output_words": 1,
+          "history_only_output_words": 0,
+          "current_only_output_words": 1,
+          "stock_vs_cpu": {
+            "solo": {
+              "bf16_products_fp32_division": 2051,
+              "fp64_division": 2063,
+              "fp32_steps_division": 2063,
+              "fp32_steps_reciprocal": 2063,
+              "one_round_per_tap_division": 2063,
+              "bf16_preactivation_fp32_silu": 2149
+            },
+            "grouped": {
+              "bf16_products_fp32_division": 2050,
+              "fp64_division": 2063,
+              "fp32_steps_division": 2063,
+              "fp32_steps_reciprocal": 2063,
+              "one_round_per_tap_division": 2063,
+              "bf16_preactivation_fp32_silu": 2149
+            }
+          }
+        },
+        {
+          "position": 51,
+          "different_current_words": 3278,
+          "different_history_words": 2,
+          "stock_output_words": 2045,
+          "cpu_output_words": 2009,
+          "history_only_output_words": 1,
+          "current_only_output_words": 2008,
+          "stock_vs_cpu": {
+            "solo": {
+              "bf16_products_fp32_division": 1981,
+              "fp64_division": 2014,
+              "fp32_steps_division": 2014,
+              "fp32_steps_reciprocal": 2014,
+              "one_round_per_tap_division": 2014,
+              "bf16_preactivation_fp32_silu": 2101
+            },
+            "grouped": {
+              "bf16_products_fp32_division": 1989,
+              "fp64_division": 2045,
+              "fp32_steps_division": 2045,
+              "fp32_steps_reciprocal": 2045,
+              "one_round_per_tap_division": 2045,
+              "bf16_preactivation_fp32_silu": 2086
+            }
+          }
+        },
+        {
+          "position": 52,
+          "different_current_words": 3001,
+          "different_history_words": 3280,
+          "stock_output_words": 3047,
+          "cpu_output_words": 3071,
+          "history_only_output_words": 2162,
+          "current_only_output_words": 1825,
+          "stock_vs_cpu": {
+            "solo": {
+              "bf16_products_fp32_division": 2034,
+              "fp64_division": 2012,
+              "fp32_steps_division": 2012,
+              "fp32_steps_reciprocal": 2012,
+              "one_round_per_tap_division": 2012,
+              "bf16_preactivation_fp32_silu": 2147
+            },
+            "grouped": {
+              "bf16_products_fp32_division": 2018,
+              "fp64_division": 2063,
+              "fp32_steps_division": 2063,
+              "fp32_steps_reciprocal": 2063,
+              "one_round_per_tap_division": 2063,
+              "bf16_preactivation_fp32_silu": 2166
+            }
+          }
+        }
+      ],
+      "written_state_mismatch_words": {
+        "solo": 0,
+        "grouped": 0
+      }
+    }
+  ]
+}

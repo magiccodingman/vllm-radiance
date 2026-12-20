@@ -1,0 +1,147 @@
+{
+  "run": "ie026-a12-hc-up-layer2-attention-shadow-eRIHexZu",
+  "shadow": {
+    "site": "layer2-attention",
+    "candidate_focal_sha256": "366e338e44f4141a765862d2bbba3d95429df36b862ddeb7b8ef4bc6e98818c3",
+    "observations": [
+      {
+        "rank": 0,
+        "rows": [
+          2164,
+          2164,
+          2164,
+          2292,
+          2292
+        ],
+        "historical_repair_agreement": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "rank": 1,
+        "rows": [
+          2164,
+          2164,
+          2164,
+          2292,
+          2292
+        ],
+        "historical_repair_agreement": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      }
+    ]
+  },
+  "fidelity": {
+    "0": [
+      {
+        "capture": 0,
+        "reference": 0,
+        "rows": 2164,
+        "all_280_stage_records_equal": true,
+        "complete_wire_equal": true
+      },
+      {
+        "capture": 1,
+        "reference": 1,
+        "rows": 2164,
+        "all_280_stage_records_equal": true,
+        "complete_wire_equal": true
+      },
+      {
+        "capture": 2,
+        "reference": 2,
+        "rows": 2164,
+        "all_280_stage_records_equal": true,
+        "complete_wire_equal": true
+      },
+      {
+        "capture": 3,
+        "reference": 3,
+        "rows": 2168,
+        "all_280_stage_records_equal": true,
+        "complete_wire_equal": true
+      },
+      {
+        "capture": 4,
+        "reference": 4,
+        "rows": 2292,
+        "all_280_stage_records_equal": true,
+        "complete_wire_equal": true
+      },
+      {
+        "capture": 5,
+        "reference": 5,
+        "rows": 2292,
+        "all_280_stage_records_equal": true,
+        "complete_wire_equal": true
+      }
+    ],
+    "1": [
+      {
+        "capture": 0,
+        "reference": 0,
+        "rows": 2164,
+        "all_280_stage_records_equal": true,
+        "complete_wire_equal": true
+      },
+      {
+        "capture": 1,
+        "reference": 1,
+        "rows": 2164,
+        "all_280_stage_records_equal": true,
+        "complete_wire_equal": true
+      },
+      {
+        "capture": 2,
+        "reference": 2,
+        "rows": 2164,
+        "all_280_stage_records_equal": true,
+        "complete_wire_equal": true
+      },
+      {
+        "capture": 3,
+        "reference": 3,
+        "rows": 2168,
+        "all_280_stage_records_equal": true,
+        "complete_wire_equal": true
+      },
+      {
+        "capture": 4,
+        "reference": 4,
+        "rows": 2292,
+        "all_280_stage_records_equal": true,
+        "complete_wire_equal": true
+      },
+      {
+        "capture": 5,
+        "reference": 5,
+        "rows": 2292,
+        "all_280_stage_records_equal": true,
+        "complete_wire_equal": true
+      }
+    ],
+    "sampled_peak_used_bytes": [
+      26260590592,
+      26260606976
+    ],
+    "physical_bytes": [
+      34208743424,
+      34208743424
+    ]
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

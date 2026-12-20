@@ -1,0 +1,283 @@
+{
+  "run": "ie026-a12-layer6-mlp-hc-capture-vlefTcx3",
+  "frozen": "ie026-a12-layer6-7-boundary-history-poJny5Vz",
+  "wires_exact": 6,
+  "ranks": [
+    {
+      "rank": 0,
+      "waves": [
+        {
+          "wave": 0,
+          "rows": 2164,
+          "first_difference": null,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "wave": 1,
+          "rows": 2164,
+          "first_difference": null,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "wave": 2,
+          "rows": 2164,
+          "first_difference": null,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "wave": 3,
+          "rows": 2168,
+          "first_difference": "combine-combined",
+          "changed_blocks": {
+            "combine-combined": 34,
+            "combine-normalized": 34,
+            "combine-down": 34,
+            "combine-silu": 34,
+            "combine-up": 34,
+            "combine-output": 34
+          }
+        },
+        {
+          "wave": 4,
+          "rows": 2292,
+          "first_difference": "combine-up",
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 31
+          }
+        },
+        {
+          "wave": 5,
+          "rows": 2292,
+          "first_difference": "combine-up",
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 31
+          }
+        }
+      ],
+      "trace_sha256": "574f7592eab5bb54ff354861deafe3d2965091e8d3faea8e2381492f6e1c3b21",
+      "retained_bytes": 19363840,
+      "cpu": {
+        "rank": 0,
+        "site": "layer6-mlp",
+        "geometry": [
+          [
+            2164,
+            0
+          ],
+          [
+            2164,
+            0
+          ],
+          [
+            2164,
+            0
+          ],
+          [
+            2168,
+            4
+          ],
+          [
+            2292,
+            128
+          ],
+          [
+            2292,
+            128
+          ]
+        ],
+        "weight_sha256": "0583428c94d359692776fd3011e3b61967c68d4f56678317158505b077419a4a",
+        "exact_reference": [
+          {
+            "rows": 2292,
+            "focal_start": 128,
+            "differing_words": 97,
+            "exact_reference_agreement": {
+              "solo": 63,
+              "mixed": 26,
+              "neither": 8
+            }
+          },
+          {
+            "rows": 2292,
+            "focal_start": 128,
+            "differing_words": 97,
+            "exact_reference_agreement": {
+              "solo": 63,
+              "mixed": 26,
+              "neither": 8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "waves": [
+        {
+          "wave": 0,
+          "rows": 2164,
+          "first_difference": null,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "wave": 1,
+          "rows": 2164,
+          "first_difference": null,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "wave": 2,
+          "rows": 2164,
+          "first_difference": null,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          }
+        },
+        {
+          "wave": 3,
+          "rows": 2168,
+          "first_difference": "combine-combined",
+          "changed_blocks": {
+            "combine-combined": 34,
+            "combine-normalized": 34,
+            "combine-down": 34,
+            "combine-silu": 34,
+            "combine-up": 34,
+            "combine-output": 34
+          }
+        },
+        {
+          "wave": 4,
+          "rows": 2292,
+          "first_difference": "combine-up",
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 31
+          }
+        },
+        {
+          "wave": 5,
+          "rows": 2292,
+          "first_difference": "combine-up",
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 31
+          }
+        }
+      ],
+      "trace_sha256": "6de71c6c010a53f48c3954c8a7b61b787ff35c7ccdb82e2a9617228fcc9ab070",
+      "retained_bytes": 19363840,
+      "cpu": {
+        "rank": 1,
+        "site": "layer6-mlp",
+        "geometry": [
+          [
+            2164,
+            0
+          ],
+          [
+            2164,
+            0
+          ],
+          [
+            2164,
+            0
+          ],
+          [
+            2168,
+            4
+          ],
+          [
+            2292,
+            128
+          ],
+          [
+            2292,
+            128
+          ]
+        ],
+        "weight_sha256": "0583428c94d359692776fd3011e3b61967c68d4f56678317158505b077419a4a",
+        "exact_reference": [
+          {
+            "rows": 2292,
+            "focal_start": 128,
+            "differing_words": 97,
+            "exact_reference_agreement": {
+              "solo": 63,
+              "mixed": 26,
+              "neither": 8
+            }
+          },
+          {
+            "rows": 2292,
+            "focal_start": 128,
+            "differing_words": 97,
+            "exact_reference_agreement": {
+              "solo": 63,
+              "mixed": 26,
+              "neither": 8
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

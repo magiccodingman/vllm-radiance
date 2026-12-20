@@ -1,0 +1,76 @@
+{
+  "run": "ie026-q38-layer27-shadow.nwQvHoFE",
+  "serial_reference": "ie026-q38-serial24-26.ALVizNtb",
+  "verifier_reference": "ie026-q38-serial24-26.ALVizNtb",
+  "layer": 27,
+  "position": 12,
+  "observer_fidelity": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "attention": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "cache": {
+        "keys": true,
+        "values": true,
+        "scales": true
+      },
+      "capture_sha256": {
+        "control": "1391d3d15f41084e154c5ee17580681f457a81be54cddaa1b6b476058763c95c",
+        "mtp": "4de6b61002333e3e4730f95793b584ac02c444d49852833c0fbf38bfe28f977b"
+      },
+      "paged_shadow": {
+        "matches_serial": true,
+        "matches_verifier": false
+      }
+    },
+    {
+      "rank": 1,
+      "attention": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "cache": {
+        "keys": true,
+        "values": true,
+        "scales": true
+      },
+      "capture_sha256": {
+        "control": "835cb5c9e212b23c9d29b65198cf40e930cfbffeae2849a686b8799d374bf2e8",
+        "mtp": "b7cfb1f5c44fd1db064ce9e14e51d547dfa24be7f81f551cbc645c45f6b0a3de"
+      },
+      "paged_shadow": {
+        "matches_serial": true,
+        "matches_verifier": false
+      }
+    }
+  ]
+}

@@ -112,3 +112,54 @@ request-owned, valid, and initialized before reading it. Compare the
 logical span and exact state bytes across runs. A valid physical slot
 number can change without changing its contents. The [no-op recheck](../../benchmarks/results/20261208-ie-026/layer2-qkvz-causal-control-recheck.json)
 documents the false rejection and retained byte comparison.
+
+## Qwen4 layer-0 mixed-prefill discriminator
+
+The [R52 follow-up receipt](../../benchmarks/results/20261208-ie-026/a11-qsa-mixed-gdn-pause.json)
+compares a fresh 2,164-token focal request alone and in a mixed step.
+Position 2,048 is the earliest sampled row with matching layer-0
+attention input and a different attention output on both ranks. At
+position 2,064 the input already differs. Equality at a single row
+does not establish equality of its causal history.
+
+Before replaying the recurrent core, bind the full focal owner span
+using the runner's request IDs and query starts. Record the actual GDN
+route and bind its post-gather sequence offsets back to that owner.
+Compare Q, K, V, g and beta for all positions through 2,048, together
+with the initial-state flag and the effective state the kernel consumes.
+A fresh row must be proven fresh through metadata and the effective
+initial state. Physical slot IDs may differ between otherwise matched
+runs. The existing layer-2 probe expects cached initial state, so reuse
+its operand comparison while retaining a separate fresh-state admission
+check. Preserve the response and admit mixed shapes separately.
+
+If the complete operands and initial state are exact, replay the same
+inputs under both observed routes and compare against the independent
+recurrence reference. If an operand changes earlier, trace that producer
+before changing the recurrent kernel. Require the wrong-owner and
+stale-state negative controls before treating a replay as causal.
+
+The [A12 layer-two matched replay](../../benchmarks/results/20261208-ie-026/a12-layer2-qkvz-matched-replay.json)
+recovered full frozen stock outputs with authenticated checkpoint shards
+and identical logical focal inputs under M2164 and M2292. There were
+2,198 different QKVZ words on rank zero and 2,090 on rank one. On the
+123 disputed words independently adjudicated per rank, exact rounding
+favored solo/mixed/neither by 65/56/2 on rank zero and 55/60/8 on rank
+one. Neither stock geometry is an independent reference. Both exceed
+the existing sparse intervention coordinate limit. The next diagnostic
+uses the installed exact staged certificate in bounded 512-row tiles;
+the full correction must also pass exchange-of-peers, state and serving
+checks before any admission change.
+
+The [certified tiled result](../../benchmarks/results/20261208-ie-026/a12-layer2-qkvz-certified-tiled.json)
+matched the complete focal output across the two authentic packed
+geometries and matched all 187 independent sampled words per arm.
+The [layer-two live readback](../../benchmarks/results/20261208-ie-026/a12-layer2-qkvz-joint.json)
+then applied the sealed result to only the 2,164 focal rows. The
+convolution, recurrent core, gate, normalization, and final attention
+output matched bit-for-bit on both ranks in both M2292 repeats.
+This establishes a local producer cause for the prior GDN drift.
+It leaves cache restore, natural grouped verification and serving
+performance as separate gates. The first sampled downstream mismatch
+moved to the layer-two MLP input. The focal logprobs still differ, even
+though greedy tokens and peer responses match.

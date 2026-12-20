@@ -1,0 +1,10 @@
+{
+  "run": "ie026-a11-qsa-mixed-boundary-e4i1rDqN",
+  "observer_revision": "efca188b",
+  "scope": "TP2 eager DFlash2 with canonical grouped selection; compare six authenticated focal rows",
+  "capture_gate": {"passed": false, "planned_records_per_rank": 1680, "actual_records_per_rank": 1120},
+  "observed_prefill_extents": {"solo_2164": 3, "mixed_2168": 1, "mixed_2292": 2},
+  "complete_geometry_comparison": {"solo_repeats": 3, "mixed_2168_repeats": 1, "ranks": 2, "rows_per_pair": 6, "first_differing_layer": 0, "first_differing_boundary": "attention-output", "rows_with_first_difference": 36},
+  "solo_vs_grouped_wire": {"pairs": 9, "exact_tokens": 9, "exact_scores": 0, "first_selected_logprob_change_zero_based": 0},
+  "interpretation": "The one captured 2168-row mixed prefill differs at the layer-0 linear-attention output on both ranks. The two 2292-row mixed prefills were excluded by the predeclared descriptor. This is localization evidence for one mixed repeat, not a completed grouped capture gate."
+}

@@ -1,0 +1,43 @@
+{
+  "run": "ie026-a12-tail-gdn5-strict-variant.Dc5vELBU",
+  "exit_status": 1,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "block32_grouped_receipt": {
+    "coordinates": [
+      [
+        18
+      ]
+    ],
+    "output_sha256": "ca49f243e852a7857d1426bae2882774603abd7457d04857a7c86c2d22e31b77",
+    "position51_sha256": "0bfc8ebb184bf611b2a9d1726aee7b66847cc056f2823d5dae22ed76331d7b3d",
+    "position52_sha256": "d91fd553b302b5be73a1b7d2e116b26362cbdb425335fc4fb5d9bac775a640cd",
+    "positions": [
+      52
+    ],
+    "rank": 1,
+    "rows": 8,
+    "written_sha256": "c3dce5dd8390f4fda4419db59bf0f2e5ef6a0c83e175c506faf955e9705a0a8d"
+  },
+  "score_window_accepted": false,
+  "subsequent_failures": [
+    {
+      "layer": 36,
+      "rank": 1,
+      "gate": "grouped recurrent initial state"
+    },
+    {
+      "layer": 36,
+      "rank": 0,
+      "position": 51,
+      "gate": "shared expert gate/up replay",
+      "input_matches": false,
+      "stock_output_matches": false,
+      "weight_matches": true
+    }
+  ]
+}

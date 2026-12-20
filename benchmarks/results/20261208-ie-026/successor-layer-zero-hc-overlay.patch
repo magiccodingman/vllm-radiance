@@ -1,0 +1,56 @@
+--- a/qwen4-model.py
++++ b/qwen4-model.py
+@@ -633,6 +633,8 @@
+     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+         from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+ 
++        if self.layer_idx == 0:
++            observe_target_layer("successor.layer0.layer_input", hidden_states)
+         if observe_first_layer:
+             observe_target_layer("input", hidden_states)
+             observe_target_layer("prior_block", prev_block_output)
+--- a/hyperconnection.py
++++ b/hyperconnection.py
+@@ -266,6 +266,13 @@
+     def mix(
+         self, hidden_states: torch.Tensor
+     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor | None]:
++        trace_layer_zero = self.input_mix_weight_up.prefix.endswith(
++            ".layers.0.attn_hyper_connection.input_mix_weight_up"
++        )
++        if trace_layer_zero:
++            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
++
++            observe_target_layer("successor.layer0.mix_input", hidden_states)
+         xn = grouped_gemma_rmsnorm(
+             hidden_states,
+             self.hc_norm.weight,
+@@ -273,6 +280,8 @@
+             self.hc_count,
+         )
+ 
++        if trace_layer_zero:
++            observe_target_layer("successor.layer0.hc_norm", xn)
+         if self.use_combine:
+             # produce injection logits for combine
+             split_sizes = [self.hc_lowrank, self.hc_count, self.pad_size]
+@@ -282,13 +291,19 @@
+             lowrank = self.input_mix_weight_down(xn)
+             injection = None
+ 
++        if trace_layer_zero:
++            observe_target_layer("successor.layer0.hc_down", lowrank)
+         lowrank = hc_silu(lowrank, self.hc_count)
++        if trace_layer_zero:
++            observe_target_layer("successor.layer0.hc_silu", lowrank)
+         if _RADIANCE_QWEN4_INVARIANT_KV:
+             from vllm.model_executor.determinism.batch_invariant import linear_batch_invariant
+ 
+             gate = linear_batch_invariant(lowrank, self.input_mix_weight_up.weight)
+         else:
+             gate = self.input_mix_weight_up(lowrank)  # [M, D]
++        if trace_layer_zero:
++            observe_target_layer("successor.layer0.hc_up", gate)
+         block_input = hc_gate_mix(xn, gate, self.hc_count)
+ 
+         return hidden_states, block_input, injection

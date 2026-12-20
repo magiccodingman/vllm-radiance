@@ -1,0 +1,229 @@
+{
+  "ranks": {
+    "0": {
+      "layer27.attention_injection": [],
+      "layer27.attention_input": [
+        53
+      ],
+      "layer27.attention_residual": [],
+      "layer27.attention_result": [
+        53,
+        54
+      ],
+      "layer27.attn_hc_block_in": [],
+      "layer27.attn_hc_down": [
+        53
+      ],
+      "layer27.attn_hc_injection_in": [],
+      "layer27.attn_hc_injection_out": [],
+      "layer27.attn_hc_norm": [],
+      "layer27.attn_hc_residual_in": [],
+      "layer27.attn_hc_residual_out": [],
+      "layer27.attn_hc_silu": [
+        53
+      ],
+      "layer27.attn_hc_up": [
+        53
+      ],
+      "layer27.carried_block": [],
+      "layer27.carried_injection": [],
+      "layer27.input": [],
+      "layer27.mlp_hc_block_in": [
+        53,
+        54
+      ],
+      "layer27.mlp_hc_down": [
+        53,
+        54,
+        56
+      ],
+      "layer27.mlp_hc_injection_in": [],
+      "layer27.mlp_hc_injection_out": [],
+      "layer27.mlp_hc_norm": [
+        53,
+        54
+      ],
+      "layer27.mlp_hc_residual_in": [],
+      "layer27.mlp_hc_residual_out": [
+        53,
+        54
+      ],
+      "layer27.mlp_hc_silu": [
+        53,
+        54,
+        56
+      ],
+      "layer27.mlp_hc_up": [
+        53,
+        54,
+        56
+      ],
+      "layer27.mlp_input": [
+        53,
+        54
+      ],
+      "layer27.post_ple": [],
+      "qsa27.attention-result": [
+        53,
+        54,
+        56
+      ],
+      "qsa27.effective-qkv": [
+        53
+      ],
+      "qsa27.input": [
+        53
+      ],
+      "qsa27.main-query": [
+        53
+      ],
+      "qsa27.out_local": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "qsa27.out_reduced": [
+        53,
+        54
+      ],
+      "qsa27.out_replayed": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "qsa27.projection-input": [
+        53,
+        54,
+        56
+      ],
+      "qsa27.projection-output": [
+        53,
+        54
+      ],
+      "qsa27.raw-qkv": [
+        53,
+        54,
+        55
+      ],
+      "qsa27.selected": []
+    },
+    "1": {
+      "layer27.attention_injection": [],
+      "layer27.attention_input": [
+        53
+      ],
+      "layer27.attention_residual": [],
+      "layer27.attention_result": [
+        53,
+        54
+      ],
+      "layer27.attn_hc_block_in": [],
+      "layer27.attn_hc_down": [
+        53
+      ],
+      "layer27.attn_hc_injection_in": [],
+      "layer27.attn_hc_injection_out": [],
+      "layer27.attn_hc_norm": [],
+      "layer27.attn_hc_residual_in": [],
+      "layer27.attn_hc_residual_out": [],
+      "layer27.attn_hc_silu": [
+        53
+      ],
+      "layer27.attn_hc_up": [
+        53
+      ],
+      "layer27.carried_block": [],
+      "layer27.carried_injection": [],
+      "layer27.input": [],
+      "layer27.mlp_hc_block_in": [
+        53,
+        54
+      ],
+      "layer27.mlp_hc_down": [
+        53,
+        54,
+        56
+      ],
+      "layer27.mlp_hc_injection_in": [],
+      "layer27.mlp_hc_injection_out": [],
+      "layer27.mlp_hc_norm": [
+        53,
+        54
+      ],
+      "layer27.mlp_hc_residual_in": [],
+      "layer27.mlp_hc_residual_out": [
+        53,
+        54
+      ],
+      "layer27.mlp_hc_silu": [
+        53,
+        54,
+        56
+      ],
+      "layer27.mlp_hc_up": [
+        53,
+        54,
+        56
+      ],
+      "layer27.mlp_input": [
+        53,
+        54
+      ],
+      "layer27.post_ple": [],
+      "qsa27.attention-result": [
+        53
+      ],
+      "qsa27.effective-qkv": [
+        53
+      ],
+      "qsa27.input": [
+        53
+      ],
+      "qsa27.main-query": [
+        53
+      ],
+      "qsa27.out_local": [
+        53,
+        54,
+        56
+      ],
+      "qsa27.out_reduced": [
+        53,
+        54
+      ],
+      "qsa27.out_replayed": [
+        53,
+        54,
+        56
+      ],
+      "qsa27.projection-input": [
+        53
+      ],
+      "qsa27.projection-output": [
+        53,
+        54
+      ],
+      "qsa27.raw-qkv": [
+        53,
+        56
+      ],
+      "qsa27.selected": []
+    }
+  },
+  "restored_streams": {
+    "solo": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mixed": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

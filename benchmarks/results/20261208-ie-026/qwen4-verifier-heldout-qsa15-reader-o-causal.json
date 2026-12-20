@@ -1,0 +1,378 @@
+{
+  "controls": {
+    "ranks": {
+      "0": {
+        "unobserved_sites": [],
+        "cases": [
+          {
+            "step": 1,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null,
+            "first_different_block_exit": null,
+            "raw_logits_exact_to_solo": true
+          },
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                49
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv",
+            "first_different_block_exit": 17,
+            "raw_logits_exact_to_solo": false
+          },
+          {
+            "step": 11,
+            "slot": 1,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                49
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv",
+            "first_different_block_exit": 17,
+            "raw_logits_exact_to_solo": false
+          },
+          {
+            "step": 15,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null,
+            "first_different_block_exit": null,
+            "raw_logits_exact_to_solo": true
+          }
+        ]
+      },
+      "1": {
+        "unobserved_sites": [],
+        "cases": [
+          {
+            "step": 1,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null,
+            "first_different_block_exit": null,
+            "raw_logits_exact_to_solo": true
+          },
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                46,
+                47,
+                48
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48,
+                49
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv",
+            "first_different_block_exit": 17,
+            "raw_logits_exact_to_solo": false
+          },
+          {
+            "step": 11,
+            "slot": 1,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                46,
+                47,
+                48
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48,
+                49
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv",
+            "first_different_block_exit": 17,
+            "raw_logits_exact_to_solo": false
+          },
+          {
+            "step": 15,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null,
+            "first_different_block_exit": null,
+            "raw_logits_exact_to_solo": true
+          }
+        ]
+      }
+    },
+    "frozen_raw_logits_exact": null,
+    "observer_off_exact": true,
+    "restored_stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  },
+  "applications": [
+    {
+      "rank": 1,
+      "step": 1,
+      "slot": 0,
+      "rows": 4,
+      "peers_exact": true,
+      "canonical_sha256": "1d42607d402582b862194b15e0038733dd89ce80d697f5adddd3e88533aa302e",
+      "stock_sha256": "1d42607d402582b862194b15e0038733dd89ce80d697f5adddd3e88533aa302e"
+    },
+    {
+      "rank": 1,
+      "step": 7,
+      "slot": 0,
+      "rows": 8,
+      "peers_exact": true,
+      "canonical_sha256": "1d42607d402582b862194b15e0038733dd89ce80d697f5adddd3e88533aa302e",
+      "stock_sha256": "6ecf6dbb3cc74e72cbe428f6bb1ab4b6d9e8d08275549d3c01fc00abb75e7d5d"
+    },
+    {
+      "rank": 1,
+      "step": 11,
+      "slot": 1,
+      "rows": 8,
+      "peers_exact": true,
+      "canonical_sha256": "1d42607d402582b862194b15e0038733dd89ce80d697f5adddd3e88533aa302e",
+      "stock_sha256": "6ecf6dbb3cc74e72cbe428f6bb1ab4b6d9e8d08275549d3c01fc00abb75e7d5d"
+    },
+    {
+      "rank": 1,
+      "step": 15,
+      "slot": 0,
+      "rows": 4,
+      "peers_exact": true,
+      "canonical_sha256": "1d42607d402582b862194b15e0038733dd89ce80d697f5adddd3e88533aa302e",
+      "stock_sha256": "1d42607d402582b862194b15e0038733dd89ce80d697f5adddd3e88533aa302e"
+    }
+  ],
+  "changed_positions": {
+    "0": {
+      "qsa15.out_effective": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "qsa15.out_reduced": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc15.residual_out": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "layer16.residual_entry": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.residual_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "exit.16.block": [
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "1": {
+      "qsa15.out_effective": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "qsa15.out_reduced": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc15.residual_out": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "layer16.residual_entry": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.residual_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "exit.16.block": [
+        [],
+        [],
+        [],
+        []
+      ]
+    }
+  }
+}

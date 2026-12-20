@@ -1,0 +1,74 @@
+{
+  "run": "ie026-a12-layer0-history-GJqLpdka",
+  "observer_revision": "a8a75741",
+  "assessor_revision": "67b84677",
+  "fidelity_sha256": "5bcb867b0eecac8cc2e2524327e16e23a7af62e4aacc1c44b724f7d9d3062887",
+  "outer_assessor_exit": 1,
+  "outer_assessor_error": "incomplete rank 0 length 2164 captures",
+  "scope": "Scoped fingerprint evidence only. Actual scheduler produced one grouped submission with an M2164 focal execution, zero with M2168, and two with M2292. The M2168 contrast was not reproduced. Full gate did not pass.",
+  "interpretation": "M2292 layer-zero entry exact, attention input differs from the initial block on both ranks. Loaded config places PLE only at layer 2 (one-based). Localize inside layer-zero attention HyperConnection before any repair.",
+  "restoration": {
+    "old_endpoint_stream_done": true,
+    "chunks": 4,
+    "finish_events": 1,
+    "lease_free": true
+  },
+  "rank_panels": {
+    "0": {
+      "2164": {
+        "entry": {
+          "exact": 3
+        },
+        "attention-input": {
+          "exact": 3
+        }
+      },
+      "2168": {
+        "entry": {},
+        "attention-input": {}
+      },
+      "2292": {
+        "entry": {
+          "exact": 6
+        },
+        "attention-input": {
+          "first:0-64": 6
+        }
+      },
+      "solo_count": 3,
+      "mixed_witnesses_by_geometry": {
+        "2164": 1,
+        "2168": 0,
+        "2292": 2
+      }
+    },
+    "1": {
+      "2164": {
+        "entry": {
+          "exact": 3
+        },
+        "attention-input": {
+          "exact": 3
+        }
+      },
+      "2168": {
+        "entry": {},
+        "attention-input": {}
+      },
+      "2292": {
+        "entry": {
+          "exact": 6
+        },
+        "attention-input": {
+          "first:0-64": 6
+        }
+      },
+      "solo_count": 3,
+      "mixed_witnesses_by_geometry": {
+        "2164": 1,
+        "2168": 0,
+        "2292": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,539 @@
+{
+  "analysis": {
+    "target": {
+      "solo": {
+        "pairs": 3,
+        "exact": 3,
+        "results": [
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          }
+        ]
+      },
+      "grouped": {
+        "pairs": 3,
+        "exact": 3,
+        "results": [
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          }
+        ]
+      },
+      "peer": {
+        "pairs": 3,
+        "exact": 1,
+        "results": [
+          {
+            "changed": [
+              "token_ids",
+              "text"
+            ],
+            "first_index": 12,
+            "ids": [
+              11,
+              440
+            ],
+            "margins": [
+              0.0,
+              0.125
+            ]
+          },
+          {
+            "changed": [
+              "token_ids",
+              "text"
+            ],
+            "first_index": 12,
+            "ids": [
+              11,
+              440
+            ],
+            "margins": [
+              0.0,
+              0.125
+            ]
+          },
+          {
+            "changed": []
+          }
+        ]
+      },
+      "solo_vs_grouped": {
+        "pairs": 9,
+        "exact": 9,
+        "results": [
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          }
+        ]
+      },
+      "finish": {
+        "solo": [
+          "length",
+          "length",
+          "length"
+        ],
+        "grouped": [
+          "length",
+          "length",
+          "length"
+        ],
+        "peer": [
+          "length",
+          "length",
+          "length"
+        ]
+      },
+      "run": "ie027-natural-bhcCKZRF"
+    },
+    "candidate": {
+      "solo": {
+        "pairs": 3,
+        "exact": 3,
+        "results": [
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          }
+        ]
+      },
+      "grouped": {
+        "pairs": 3,
+        "exact": 3,
+        "results": [
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          }
+        ]
+      },
+      "peer": {
+        "pairs": 3,
+        "exact": 1,
+        "results": [
+          {
+            "changed": []
+          },
+          {
+            "changed": [
+              "token_ids",
+              "text"
+            ],
+            "first_index": 12,
+            "ids": [
+              11,
+              440
+            ],
+            "margins": [
+              0.12499994039535522,
+              0.24999994039535522
+            ]
+          },
+          {
+            "changed": [
+              "token_ids",
+              "text"
+            ],
+            "first_index": 12,
+            "ids": [
+              11,
+              440
+            ],
+            "margins": [
+              0.12499994039535522,
+              0.24999994039535522
+            ]
+          }
+        ]
+      },
+      "solo_vs_grouped": {
+        "pairs": 9,
+        "exact": 9,
+        "results": [
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          }
+        ]
+      },
+      "finish": {
+        "solo": [
+          "length",
+          "length",
+          "length"
+        ],
+        "grouped": [
+          "length",
+          "length",
+          "length"
+        ],
+        "peer": [
+          "length",
+          "length",
+          "length"
+        ]
+      },
+      "run": "ie027-group4-1RCSdrE2"
+    },
+    "cross": {
+      "solo": {
+        "pairs": 9,
+        "exact": 9,
+        "results": [
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          }
+        ]
+      },
+      "grouped": {
+        "pairs": 9,
+        "exact": 9,
+        "results": [
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          },
+          {
+            "changed": []
+          }
+        ]
+      },
+      "peer": {
+        "pairs": 9,
+        "exact": 0,
+        "results": [
+          {
+            "changed": [
+              "token_ids",
+              "text"
+            ],
+            "first_index": 16,
+            "ids": [
+              4752,
+              803
+            ],
+            "margins": [
+              0.125,
+              0.125
+            ]
+          },
+          {
+            "changed": [
+              "token_ids",
+              "text"
+            ],
+            "first_index": 16,
+            "ids": [
+              4752,
+              803
+            ],
+            "margins": [
+              0.125,
+              0.125
+            ]
+          },
+          {
+            "changed": [
+              "token_ids",
+              "text"
+            ],
+            "first_index": 12,
+            "ids": [
+              11,
+              440
+            ],
+            "margins": [
+              0.0,
+              0.24999994039535522
+            ]
+          },
+          {
+            "changed": [
+              "token_ids",
+              "text"
+            ],
+            "first_index": 12,
+            "ids": [
+              440,
+              11
+            ],
+            "margins": [
+              0.125,
+              0.12499994039535522
+            ]
+          },
+          {
+            "changed": [
+              "token_ids",
+              "text"
+            ],
+            "first_index": 12,
+            "ids": [
+              440,
+              11
+            ],
+            "margins": [
+              0.125,
+              0.12499994039535522
+            ]
+          },
+          {
+            "changed": [
+              "token_ids",
+              "text"
+            ],
+            "first_index": 116,
+            "ids": [
+              8976,
+              48794
+            ],
+            "margins": [
+              0.25,
+              0.125
+            ]
+          },
+          {
+            "changed": [
+              "token_ids",
+              "text"
+            ],
+            "first_index": 12,
+            "ids": [
+              440,
+              11
+            ],
+            "margins": [
+              0.125,
+              0.12499994039535522
+            ]
+          },
+          {
+            "changed": [
+              "token_ids",
+              "text"
+            ],
+            "first_index": 12,
+            "ids": [
+              440,
+              11
+            ],
+            "margins": [
+              0.125,
+              0.12499994039535522
+            ]
+          },
+          {
+            "changed": [
+              "token_ids",
+              "text"
+            ],
+            "first_index": 116,
+            "ids": [
+              8976,
+              48794
+            ],
+            "margins": [
+              0.25,
+              0.125
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "greedy": {
+    "compared": 12,
+    "matched": 12,
+    "differences": []
+  },
+  "history": {
+    "compared": 12,
+    "matched": 6,
+    "differences": [
+      {
+        "case": "short_csharp",
+        "trial": 0,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "short_csharp",
+        "trial": 1,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "short_csharp",
+        "trial": 2,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 0,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 1,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 2,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      }
+    ]
+  },
+  "C1": [
+    {
+      "input_tokens": 2048,
+      "output_tokens": 128,
+      "median_request_decode_tps": 103.22085235304064,
+      "median_ttft_s": 0.4381466959894169,
+      "aggregate_output_tps": 76.70603057221575
+    },
+    {
+      "input_tokens": 2048,
+      "output_tokens": 128,
+      "median_request_decode_tps": 103.31178133526339,
+      "median_ttft_s": 0.39430491799430456,
+      "aggregate_output_tps": 78.82534752825325
+    },
+    {
+      "input_tokens": 2048,
+      "output_tokens": 128,
+      "median_request_decode_tps": 109.34783498701626,
+      "median_ttft_s": 0.3931635780027136,
+      "aggregate_output_tps": 82.3252324026455
+    }
+  ]
+}

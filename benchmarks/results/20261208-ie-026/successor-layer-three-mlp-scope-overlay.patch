@@ -1,0 +1,13 @@
+--- a/hyperconnection.py
++++ b/hyperconnection.py
+@@ -472 +472,2 @@
+-                from vllm.v1.worker.gpu.radiance_grouped_observer import substitute_successor_hc_packed
++                if successor_mlp_layer == 0:
++                    from vllm.v1.worker.gpu.radiance_grouped_observer import substitute_successor_hc_packed
+@@ -474,3 +475,3 @@
+-                down_and_injection = substitute_successor_hc_packed(
+-                    xn, down_and_injection, self.input_mix_weight_down_block_inject.weight, branch="mlp"
+-                )
++                    down_and_injection = substitute_successor_hc_packed(
++                        xn, down_and_injection, self.input_mix_weight_down_block_inject.weight, branch="mlp"
++                    )

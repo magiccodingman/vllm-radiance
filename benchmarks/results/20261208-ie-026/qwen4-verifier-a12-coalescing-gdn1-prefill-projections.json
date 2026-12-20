@@ -1,0 +1,137 @@
+{
+  "prior_causal_receipt_exact": true,
+  "prior_prefill_writer_exact": true,
+  "prior_kernel_operands_exact": true,
+  "prefill_projections": {
+    "0": [
+      {
+        "next_step": 3,
+        "slot": 34,
+        "query_rows": 32,
+        "backend": "triton",
+        "fingerprints": {
+          "hidden": "e31d18db8aac5cf925f13c5a83aa20ee3e887fa3d109215e043aba09eb2eb3a8",
+          "qkvz": "ae7500996831702bb09a698dae9ebfbf91dc5e7f3fe88846839fead668aa9f7a",
+          "ba": "8070d511e51e7fb2eb99df6d66ec66c9d94a1ae3ce94aa5653aa2afeef5157e4"
+        },
+        "phase": "projection",
+        "changed_operands": []
+      },
+      {
+        "next_step": 6,
+        "slot": 15,
+        "query_rows": 32,
+        "backend": "triton",
+        "fingerprints": {
+          "hidden": "993dcc27b4554fbd428016f14616a87768abe28273a7eed1ee15b6aa7b70764d",
+          "qkvz": "58cbed75c97fb0489792b0f02c669cb32dd910d0f7e3559a43c973cb307cae56",
+          "ba": "337f0d0ed5fef9029b829954bc9ebfd1e8149f578140dfb2762e34024e606ab4"
+        },
+        "phase": "projection",
+        "changed_operands": [
+          "hidden",
+          "qkvz",
+          "ba"
+        ]
+      },
+      {
+        "next_step": 12,
+        "slot": 34,
+        "query_rows": 32,
+        "backend": "triton",
+        "fingerprints": {
+          "hidden": "993dcc27b4554fbd428016f14616a87768abe28273a7eed1ee15b6aa7b70764d",
+          "qkvz": "58cbed75c97fb0489792b0f02c669cb32dd910d0f7e3559a43c973cb307cae56",
+          "ba": "337f0d0ed5fef9029b829954bc9ebfd1e8149f578140dfb2762e34024e606ab4"
+        },
+        "phase": "projection",
+        "changed_operands": [
+          "hidden",
+          "qkvz",
+          "ba"
+        ]
+      },
+      {
+        "next_step": 21,
+        "slot": 5,
+        "query_rows": 32,
+        "backend": "triton",
+        "fingerprints": {
+          "hidden": "e31d18db8aac5cf925f13c5a83aa20ee3e887fa3d109215e043aba09eb2eb3a8",
+          "qkvz": "ae7500996831702bb09a698dae9ebfbf91dc5e7f3fe88846839fead668aa9f7a",
+          "ba": "8070d511e51e7fb2eb99df6d66ec66c9d94a1ae3ce94aa5653aa2afeef5157e4"
+        },
+        "phase": "projection",
+        "changed_operands": []
+      }
+    ],
+    "1": [
+      {
+        "next_step": 3,
+        "slot": 34,
+        "query_rows": 32,
+        "backend": "triton",
+        "fingerprints": {
+          "hidden": "e31d18db8aac5cf925f13c5a83aa20ee3e887fa3d109215e043aba09eb2eb3a8",
+          "qkvz": "af90c255d7ee83699dfe72d0b938062236ddeb306c2dff3f0473de5150cae6e1",
+          "ba": "d355e8b94e837debdab94f495cd95e99d5959a22d96c0050784260b92373568f"
+        },
+        "phase": "projection",
+        "changed_operands": []
+      },
+      {
+        "next_step": 6,
+        "slot": 15,
+        "query_rows": 32,
+        "backend": "triton",
+        "fingerprints": {
+          "hidden": "993dcc27b4554fbd428016f14616a87768abe28273a7eed1ee15b6aa7b70764d",
+          "qkvz": "f7013b44cfe0a4a448b7c9344920a2b90b33b19a8cd4daa9fcc72c91bcc30796",
+          "ba": "4a4cbe6cd5c74a94d315e88635984f50d2a842c181e3fc2d99a4a84f5ba218b8"
+        },
+        "phase": "projection",
+        "changed_operands": [
+          "hidden",
+          "qkvz",
+          "ba"
+        ]
+      },
+      {
+        "next_step": 12,
+        "slot": 34,
+        "query_rows": 32,
+        "backend": "triton",
+        "fingerprints": {
+          "hidden": "993dcc27b4554fbd428016f14616a87768abe28273a7eed1ee15b6aa7b70764d",
+          "qkvz": "f7013b44cfe0a4a448b7c9344920a2b90b33b19a8cd4daa9fcc72c91bcc30796",
+          "ba": "4a4cbe6cd5c74a94d315e88635984f50d2a842c181e3fc2d99a4a84f5ba218b8"
+        },
+        "phase": "projection",
+        "changed_operands": [
+          "hidden",
+          "qkvz",
+          "ba"
+        ]
+      },
+      {
+        "next_step": 21,
+        "slot": 5,
+        "query_rows": 32,
+        "backend": "triton",
+        "fingerprints": {
+          "hidden": "e31d18db8aac5cf925f13c5a83aa20ee3e887fa3d109215e043aba09eb2eb3a8",
+          "qkvz": "af90c255d7ee83699dfe72d0b938062236ddeb306c2dff3f0473de5150cae6e1",
+          "ba": "d355e8b94e837debdab94f495cd95e99d5959a22d96c0050784260b92373568f"
+        },
+        "phase": "projection",
+        "changed_operands": []
+      }
+    ]
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

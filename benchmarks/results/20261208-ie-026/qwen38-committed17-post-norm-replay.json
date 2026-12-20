@@ -1,0 +1,90 @@
+{
+  "replay": "ie026-q38-post-norm-replay-makKaJQn",
+  "reference": "ie026-q38-full-attn-replay-HcMY4Zeq",
+  "capture": "ie026-q38-post-norm-capture-4mrl3PIV",
+  "capture_manifest": "ded097559f76c44d74aa1bbcfd2705d21b1a54b11ee525e0d3a071f82bd716e7",
+  "native_sha256": "5e1c70d3f8273f64a37bb69f7272bba4ed1d418c710fc6057cca37e4333bab12",
+  "authenticated_sites": 96,
+  "exact_cells": 384,
+  "changed": [
+    {
+      "rank": 0,
+      "layer": 14,
+      "position": 17,
+      "fields": [
+        "recurrence_next",
+        "recurrence_output"
+      ]
+    },
+    {
+      "rank": 0,
+      "layer": 14,
+      "position": 18,
+      "fields": [
+        "recurrence_entry",
+        "recurrence_next"
+      ]
+    },
+    {
+      "rank": 0,
+      "layer": 14,
+      "position": 19,
+      "fields": [
+        "recurrence_entry",
+        "recurrence_next",
+        "recurrence_output"
+      ]
+    },
+    {
+      "rank": 0,
+      "layer": 14,
+      "position": 20,
+      "fields": [
+        "recurrence_entry",
+        "recurrence_next",
+        "recurrence_output"
+      ]
+    },
+    {
+      "rank": 1,
+      "layer": 14,
+      "position": 17,
+      "fields": [
+        "recurrence_next"
+      ]
+    },
+    {
+      "rank": 1,
+      "layer": 14,
+      "position": 18,
+      "fields": [
+        "recurrence_entry",
+        "recurrence_next"
+      ]
+    },
+    {
+      "rank": 1,
+      "layer": 14,
+      "position": 19,
+      "fields": [
+        "recurrence_entry",
+        "recurrence_next"
+      ]
+    },
+    {
+      "rank": 1,
+      "layer": 14,
+      "position": 20,
+      "fields": [
+        "recurrence_entry",
+        "recurrence_next"
+      ]
+    }
+  ],
+  "restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

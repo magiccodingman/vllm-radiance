@@ -1,0 +1,67 @@
+{
+  "runs": [
+    "ie026-q38-paged-oracle.kHLufaWD",
+    "ie026-q38-paged-natural.9xQVCM40"
+  ],
+  "serial_metrics": {
+    "vllm:spec_decode_num_drafts_total": 0,
+    "vllm:spec_decode_num_draft_tokens_total": 0,
+    "vllm:spec_decode_num_accepted_tokens_total": 0
+  },
+  "arms": {
+    "stock_mtp": {
+      "metrics": {
+        "vllm:spec_decode_num_drafts_total": 94,
+        "vllm:spec_decode_num_draft_tokens_total": 282,
+        "vllm:spec_decode_num_accepted_tokens_total": 202
+      },
+      "cases": {
+        "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41": {
+          "first_token_difference": 13,
+          "common_prefix_tokens": 13,
+          "first_top_logprobs_difference_on_common_history": 0,
+          "max_chosen_logprob_delta_on_common_tokens": 0.04178839921951294
+        },
+        "2e5863f9a33908a71dc9ccac51d6be6977cc001c811562556ab38df69c81c70d": {
+          "first_token_difference": null,
+          "common_prefix_tokens": 48,
+          "first_top_logprobs_difference_on_common_history": 0,
+          "max_chosen_logprob_delta_on_common_tokens": 0.08593332767486572
+        },
+        "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee": {
+          "first_token_difference": null,
+          "common_prefix_tokens": 48,
+          "first_top_logprobs_difference_on_common_history": 0,
+          "max_chosen_logprob_delta_on_common_tokens": 0.08038723468780518
+        }
+      }
+    },
+    "paged_mtp": {
+      "metrics": {
+        "vllm:spec_decode_num_drafts_total": 94,
+        "vllm:spec_decode_num_draft_tokens_total": 282,
+        "vllm:spec_decode_num_accepted_tokens_total": 200
+      },
+      "cases": {
+        "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41": {
+          "first_token_difference": 13,
+          "common_prefix_tokens": 13,
+          "first_top_logprobs_difference_on_common_history": 1,
+          "max_chosen_logprob_delta_on_common_tokens": 0.058113694190979004
+        },
+        "2e5863f9a33908a71dc9ccac51d6be6977cc001c811562556ab38df69c81c70d": {
+          "first_token_difference": null,
+          "common_prefix_tokens": 48,
+          "first_top_logprobs_difference_on_common_history": 1,
+          "max_chosen_logprob_delta_on_common_tokens": 0.05742532014846802
+        },
+        "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee": {
+          "first_token_difference": 39,
+          "common_prefix_tokens": 39,
+          "first_top_logprobs_difference_on_common_history": 1,
+          "max_chosen_logprob_delta_on_common_tokens": 0.22072678804397583
+        }
+      }
+    }
+  }
+}

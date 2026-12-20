@@ -1,0 +1,24 @@
+{
+  "run": "ie026-a11-qsa-canonical-Bk0ydW1r",
+  "source": "18ba12b9",
+  "image": "sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e",
+  "fidelity_sha256": "6c6f7f567f164a355c6fc1fcc9e56f1c61b35eadd012beed6d82af3b9202802c",
+  "conditions": "TP2 eager fresh single owner; sort selected compressed block IDs only on competitive prefill rows",
+  "admission": "30 events per rank per long length, 10 layers; no short admissions",
+  "comparisons": {
+    "64": {"exact_score_pairs_off_on_cross": [3, 3, 9], "max_selected_logprob_delta": [0, 0, 0]},
+    "2016": {"exact_score_pairs_off_on_cross": [3, 3, 9], "max_selected_logprob_delta": [0, 0, 0]},
+    "2056": {"exact_score_pairs_off_on_cross": [0, 0, 0], "max_selected_logprob_delta": [0.008622514083981514, 0.003840561956167221, 0.008803647011518478]},
+    "2164": {"exact_score_pairs_off_on_cross": [0, 0, 0], "max_selected_logprob_delta": [0.001411622273735702, 0.0008199063595384359, 0.0017594659002497792]}
+  },
+  "pairs_per_length_off_on_cross": [3, 3, 9],
+  "token_pairs_exact": 60,
+  "parity": "failed; sorting alone is insufficient; the causal isolated attention-order delta remains valid",
+  "cleanup": {
+    "runner_exit": 0,
+    "health_http": 200,
+    "stream_chunks_content_finish": [4, 2, 1],
+    "lease_released": true,
+    "restored_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f"
+  }
+}
