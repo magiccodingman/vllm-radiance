@@ -35,6 +35,10 @@ if long_run:
     context = 328576 if more_kv else -1
 kv_mib = 4608 if more_kv else 4096 if capacity else 3072 if prefill else 2560
 sizes = (1, 2, 4, 8) if capacity else (1, 2, 4)
+if os.getenv("IQR_DENSITY") == "1":
+    # One fixed scheduler for short bursts and long-context headroom.
+    context = 262144
+    sizes = (1, 2, 4, 8, 12, 16)
 block = 2304 if draft and width in (5, 7) else None
 if os.getenv("IQR_SWEEP") == "1":
     # Keep W3/5/7 on identical blocks. W4 needs a multiple of ten.

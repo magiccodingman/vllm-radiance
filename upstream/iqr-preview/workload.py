@@ -241,9 +241,11 @@ def panel(llm, metrics, delta, reads):
     coding = "Write a C# function to validate a balanced sequence of parentheses. Include tests."
     review = "Review this C# method for thread safety. Explain the race and provide a fixed implementation with a short test. static Dictionary<string,int> hits=new(); static void Hit(string key) { hits[key]=hits.GetValueOrDefault(key)+1; }"
     wave("warm", ["Add 19 and 27."] * 2, 32)
-    if os.getenv("IQR_SWEEP") == "1":
+    density = os.getenv("IQR_DENSITY") == "1"
+    if density or os.getenv("IQR_SWEEP") == "1":
         # Sub-block histories avoid prefix hits when repeating prompts.
-        for c in (1, 2, 4, 8):
+        levels = (1, 2, 4, 8, 12, 16) if density else (1, 2, 4, 8)
+        for c in levels:
             texts = [
                 f"Implement a thread-safe C# counter for tenant {i} using ConcurrentDictionary. Give xUnit tests including races. Use class Count{c}."
                 for i in range(c)
@@ -254,6 +256,13 @@ def panel(llm, metrics, delta, reads):
         wave("review", [review], 512)
         wave("coding", [coding], 768)
         wave("timed-coding", [coding], 768, timed=True)
+        if density:
+            from verification import capture_target
+
+            core = llm.llm_engine.engine_core.engine_core
+            runner = core.model_executor.driver_worker.worker.model_runner
+            with capture_target(runner):
+                wave("profile-coding", [coding], 96)
         return
     wave("coding", [coding], 768)
     wave("review", [review], 512)

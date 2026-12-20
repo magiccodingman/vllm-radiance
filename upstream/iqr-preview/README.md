@@ -454,3 +454,13 @@ warm-up at the same concurrency. Check for remaining first-use JIT,
 actual cache hits, output lengths and active overlap in the records.
 Compare wall rates on uninstrumented waves. Only timed-coding has HIP
 event hooks. Width four uses 2240-token blocks for QSA divisibility.
+
+For a width-three concurrency boundary run, use
+`IQR_HC=1 IQR_MORE_KV=1 bash run-tp1.sh density 3 2048`.
+This sets 262,144 max model length, 4.5 GiB KV, automatic block size
+and 16 scheduler slots with graph buckets for 1, 2, 4, 8, 12 and 16.
+These are configuration limits. Report actual active decoders, overlap
+and waiting from IQWORK. The profile-coding wave isolates the fifth
+target replay with torch.profiler after the normal performance waves.
+Use IQPROFILE device events for ranking only. Durations can overlap
+and profiling changes timing. An empty device event list is inconclusive.
