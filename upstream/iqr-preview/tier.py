@@ -69,7 +69,7 @@ def ledger(layer, tensors, protected):
     print("IQKEEP", layer, sorted(protected), flush=True)
 
 
-def split_bank(rows, cold, keep, device, storage, migration=None):
+def split_bank(rows, cold, keep, device, storage, migration=None, stages=None):
     """Preserve the kernel's original ID mapping including odd/even parity."""
     from vllm.utils.torch_utils import get_accelerator_view_from_cpu_tensor
 
@@ -104,6 +104,8 @@ def split_bank(rows, cold, keep, device, storage, migration=None):
     for group, bank in [(hot, gpu), (cold, mapped)]:
         for i, row in zip(group, bank, strict=True):
             pointers[i] = row.data_ptr()
+    if stages is not None:
+        stages.append((host, host_ids, pointers))
     return pointers
 
 

@@ -303,6 +303,9 @@ def panel(llm, metrics, delta, reads):
                 return result
 
             levels = (1, 8, 1)
+        scale = os.getenv("IQR_CEILING") == "scale-ceiling"
+        if scale:
+            levels = (1, 4, 8, 12, 16, 20)
         if slots:
             levels = (8, 12, 16)
         for panel_idx, c in enumerate(levels):
@@ -320,7 +323,7 @@ def panel(llm, metrics, delta, reads):
                 continue
             wave(f"warm-c{c}", texts, 48)
             wave(f"coding-c{c}", texts, 256)
-            if candidate and c == (12 if slots else 8):
+            if candidate and (c == (12 if slots else 8) or (scale and c == 16)):
                 for repeat in (2, 3):
                     wave(f"coding-c{c}-{repeat}", texts, 256)
         if slots or bracket_wait:
@@ -328,7 +331,7 @@ def panel(llm, metrics, delta, reads):
         wave("warm-review", [review], 48)
         wave("review", [review], 512)
         wave("coding", [coding], 768)
-        if os.getenv("IQR_CEILING") in ("trace-ceiling", "tier-ceiling", "migrate-ceiling"):
+        if os.getenv("IQR_CEILING") in ("trace-ceiling", "tier-ceiling", "migrate-ceiling", "stage-ceiling", "scale-ceiling"):
             wave("held", ["Write a PostgreSQL migration for a multitenant billing system with retries.",
                           "Explain why merge sort is stable and provide Python tests.",
                           "Plan the steps to diagnose a dropped work item in a distributed queue.",

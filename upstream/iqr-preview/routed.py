@@ -39,11 +39,15 @@ class Routed:
             from tier import Trace
 
             self.trace = Trace(layer, self.device)
+        self.limit = 64 if os.getenv("IQR_WIDE") == "1" else 32
         self.mover = None
         if cold and os.getenv("IQR_MIGRATE") in ("check", "on"):
             from tier import start_mover
 
             self.mover = start_mover(layer, cold, self.device)
+        self.layer = layer
+        self.prefetch = None
+        stages = [] if cold and os.getenv("IQR_STAGE") else None
         self.storage = []
         self.protected = {}
         self.tables = {}
@@ -82,7 +86,13 @@ class Routed:
 
                     banks.append(
                         split_bank(
-                            rows, cold, protected, self.device, self.storage, self.mover
+                            rows,
+                            cold,
+                            protected,
+                            self.device,
+                            self.storage,
+                            self.mover,
+                            stages,
                         )
                     )
                     continue
@@ -96,6 +106,12 @@ class Routed:
             ]
             self.tables[k] = (types, tables)
 
+        if stages is not None:
+            from staging import pool
+
+            pool.add(layer, stages)
+            self.prefetch = pool
+
         self.sparse = True
         if self.protected:
             self.keys = torch.tensor(
@@ -108,9 +124,12 @@ class Routed:
             for j, i in enumerate(self.protected):
                 self.protected[i] = [bank[j] for bank in self.bf_banks]
 
-    def _project(self, x, order, offsets, top):
+    def _project(self, x, order, offsets, top, staged):
         m, k = x.shape
         types, tables = self.tables[k]
+        if staged is not None:
+            even, odd = staged[k]
+            tables = [even, tables[1], odd, tables[3]]
         y = x.new_empty((order.numel(), 1024 if k == 2048 else 2048))
         q = torch.empty_like(x, dtype=torch.int8)
         scales = x.new_empty((m, k // 128), dtype=torch.float32)
@@ -171,17 +190,20 @@ class Routed:
         if self.trace:
             self.trace.record(ids)
         native = self.transport is not None and self.count == 256 and ids.size(1) == 8
-        if self.route_mode == "lane4" and x.size(0) > 32:
+        if self.route_mode == "lane4" and x.size(0) > self.limit:
             native = False
         if native:
             order, offsets, inv = self.transport.order(ids)
         else:
             order, offsets = torch_order(ids, self.count)
-        if self.mover and x.size(0) <= 32:
+        if self.mover and x.size(0) <= self.limit:
             self.mover.update(offsets, self.tables)
-        gate, up = self._project(x, order, offsets, ids.size(1)).chunk(2, -1)
+        staged = None
+        if self.prefetch and x.size(0) >= 512:
+            staged = self.prefetch.take(self.layer)
+        gate, up = self._project(x, order, offsets, ids.size(1), staged).chunk(2, -1)
         hidden = torch.nn.functional.silu(gate) * up
-        down = self._project(hidden, order, offsets, 1)
+        down = self._project(hidden, order, offsets, 1, staged)
         if self.sparse:
             if native and self.route_mode == "lane4":
                 from gather8 import combine8

@@ -28,7 +28,7 @@ def combine8(down, inv, probs, vt=4):
     m, top = probs.shape
     if not (
         vt in (1, 2, 4)
-        and 1 <= m <= 32
+        and 1 <= m <= 64
         and top == 8
         and down.shape == (8 * m, 2048)
         and down.dtype == torch.bfloat16

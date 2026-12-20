@@ -73,6 +73,31 @@ def main():
             if diff:
                 raise RuntimeError("host tier changed expert output")
 
+    if os.getenv("IQR_STAGE"):
+        from staging import pool
+
+        pool.prepare()
+        for m in (512, 2048):
+            x = torch.randn(m, 2048, device="cuda", dtype=torch.bfloat16)
+            ids = torch.rand(m, 256, device="cuda").argsort()[:, :8]
+            probs = torch.rand(m, 8, device="cuda").softmax(-1)
+            results = []
+            for op in (resident, mapped, mapped):
+                if len(results) == 2:
+                    op.prefetch = None
+                op(x, ids, probs)
+                a, b = [torch.cuda.Event(enable_timing=True) for _ in range(2)]
+                a.record()
+                for _ in range(5):
+                    y = op(x, ids, probs)
+                b.record()
+                b.synchronize()
+                results.append((y, a.elapsed_time(b) / 5))
+            diffs = [int((out != results[0][0]).sum()) for out, _ in results]
+            print("IQSTAGE", m, diffs, [ms for _, ms in results], flush=True)
+            assert not any(diffs) and pool.calls > 0
+            mapped.prefetch = pool
+
     if os.getenv("IQR_MIGRATE"):
         print("IQMIGRATE", mapped.mover.stats.tolist(), flush=True)
         assert int(mapped.mover.stats[1]) >= 8

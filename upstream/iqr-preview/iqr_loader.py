@@ -186,6 +186,10 @@ class Loader(BaseModelLoader):
                 l.mlp = IQ5RBlock(make_experts(packed, i), w, f, i)
                 if i % 5 == 4:
                     print("packed", i + 1, torch.cuda.memory_allocated(), flush=True)
+            if os.getenv("IQR_STAGE"):
+                from staging import pool
+
+                pool.prepare()
             if host_bytes:
                 print("IQPLACED", host_bytes, torch.cuda.memory_allocated(), flush=True)
 
