@@ -305,7 +305,11 @@ def panel(llm, metrics, delta, reads):
             levels = (1, 8, 1)
         scale = os.getenv("IQR_CEILING") == "scale-ceiling"
         if scale:
+            hosted = int(os.environ["IQR_HOST_ROWS"])
+            last_wave = 24 if hosted >= 4096 else 20 if hosted >= 3072 else 16
             levels = (1, 4, 8, 12, 16, 20)
+            if last_wave == 24:
+                levels += (24,)
         if slots:
             levels = (8, 12, 16)
         for panel_idx, c in enumerate(levels):
@@ -323,7 +327,7 @@ def panel(llm, metrics, delta, reads):
                 continue
             wave(f"warm-c{c}", texts, 48)
             wave(f"coding-c{c}", texts, 256)
-            if candidate and (c == (12 if slots else 8) or (scale and c == 16)):
+            if candidate and (c == (12 if slots else 8) or (scale and c == last_wave)):
                 for repeat in (2, 3):
                     wave(f"coding-c{c}-{repeat}", texts, 256)
         if slots or bracket_wait:

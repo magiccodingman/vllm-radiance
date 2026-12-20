@@ -47,6 +47,10 @@ if ceiling == "scale-ceiling":
     rows = int(os.environ["IQR_HOST_ROWS"])
     kv_mib = {1024: 6144, 2048: 7680, 3072: 9472, 4096: 11264}[rows]
     sizes = (1, 2, 4, 8, 12, 16)
+    if rows >= 3072:
+        sizes += (20,)
+    if rows >= 4096:
+        sizes += (24,)
 if global_trial:
     context = 16384 if ceiling in ("short-ceiling", "fast-ceiling") else 262144
 elif os.getenv("IQR_DENSITY") == "1":
@@ -341,6 +345,7 @@ if global_trial:
         run(8192, 8, 430020, 256, "parallel-8k")
         run(32768, 4, 430030, 256, "parallel-32k")
     if ceiling == "stage-ceiling":
+        run(8192, 8, 430020, 256, "parallel-8k")
         from staging import pool
 
         print("IQSTAGED",pool.calls,pool.hits,pool.total,flush=True)

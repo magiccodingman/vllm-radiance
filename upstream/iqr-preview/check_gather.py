@@ -66,5 +66,5 @@ torch.manual_seed(352)
 assert torch.cuda.device_count() == 1
 with torch.cuda.stream(torch.cuda.Stream()):
     native = Transport(ctypes.CDLL("/build/radiance_home/kernels/libr4d.so"))
-    for rows in (1, 4, 8, 16, 32, 48, 64):
+    for rows in (1, 4, 8, 16, 32, 48, 64, 80, 96):
         check(rows, native)

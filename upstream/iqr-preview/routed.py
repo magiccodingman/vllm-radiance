@@ -39,7 +39,7 @@ class Routed:
             from tier import Trace
 
             self.trace = Trace(layer, self.device)
-        self.limit = 64 if os.getenv("IQR_WIDE") == "1" else 32
+        self.limit = 96 if os.getenv("IQR_WIDE") == "1" else 32
         self.mover = None
         if cold and os.getenv("IQR_MIGRATE") in ("check", "on"):
             from tier import start_mover

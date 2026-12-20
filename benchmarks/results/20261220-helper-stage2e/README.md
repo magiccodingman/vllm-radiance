@@ -58,3 +58,55 @@ compare resident and host-mapped graphs at 4, 32 and 256 rows with
 hot, mixed, protected, cold and restored routes. No differences.
 At M256 the random mixed operation took 9.63 ms vs 1.25 ms resident.
 Dense prefill warrants a separate transfer path if this cost persists.
+
+## Whole model with 4,608 MiB FP8 KV
+
+The migration control at 9ce2ed42 (`move-check`) excludes protected
+ID 140 after the initial fixture selected it and was rejected. All
+[21 graph comparisons](move2.rows) matched including eviction and
+reentry with [28 promotions](move2.txt). A single stream updates the
+two parity tables for both projections then copies the incoming pair
+from an immutable mapped source before GEMM. Only inactive experts
+can surrender their slot. The dense and protected weights stay local.
+
+Run e60a9ad8 with the arguments below. The numeric argument counts
+hosted experts across all 40 layers. Each cell gives aggregate wall
+TPS except the 8K fresh request (8,064 in / 128 out) and device peak.
+
+| Launcher | Peak GiB | C8 training bursts | Mixed C4 held out | Review | Solo 768 | 8K wall s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [tier-ceiling 0](resident.rows) | 30.33 | 476–479 | 285.5 | 140.1 | 112.2 | 3.52 |
+| [tier-ceiling 2048](fixed2048.rows) | 26.47 | 474–476 | 206.6 | 133.8 | 146.0 | 4.13 |
+| [migrate-ceiling 2048](move2048.rows) | 26.41 | 466–472 | 258.0 | 133.4 | 145.2 | 3.94 |
+
+The migration arm preserves 90% of resident mixed throughput and
+recovers 25% versus fixed. It costs 6.10 GiB pinned including 2.35 GiB
+of backup copies, compared with 3.75 GiB fixed. These are tensor bytes,
+excluding allocator overhead. [Movement counts](move2048.txt) give
+cold hits before promotion, actual swaps and total small layer calls
+per wave. The first warm row includes startup. The mixed wave moved
+1,039 pairs in 4,440 layer calls. Counted promotions are distinct
+from bus counters. Physical PCIe bytes were not available here.
+Fixed placement also gave 206.1 TPS on an [earlier run](host2048.rows)
+at aa54981d. All four runs matched all 55 trace text hashes and had
+zero preemptions. The resident solo rate varied from previous runs
+as in Stage 2D. Do not infer a solo speedup from different engines.
+
+## Prefill and disk screens
+
+At 6eb14cd5 use `stage-check` for the [layer 22 comparison](stage-check.txt).
+The arrays cover resident, staged and mapped. With 64 hosted rows
+the double buffer took 240.1 MiB. M512 and M2048 matched but a
+one-layer synchronous dependency cost more than mapped reads. Only
+overlap across layers could justify this extra buffer.
+
+Run `python3 upstream/iqr-preview/check_disk_tier.py "$rad" "$results/plan.json" "$trace"`
+with the pinned RAD file, this results directory and the trace folder.
+[Eight-thread O_DIRECT reads](disk.rows) cover only cold projection
+code planes at four predetermined decode steps per workload. Each
+aligned byte count matched process storage reads. Mixed steps took
+114–207 ms even before pack, transfer, Engram contention or inference.
+This excludes the small scale and encoding planes and reads selected
+rows in parallel with advance knowledge. No disk-backed model TPS
+claim. Retain disk as possible overflow for a larger model. Avoid it
+for decode here while pinned RAM is available.
