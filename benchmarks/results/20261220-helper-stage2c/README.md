@@ -170,3 +170,59 @@ Proposal counts differed even between reader runs. These timings
 establish neither token parity nor a causal reader effect. Keep the
 16-worker sparse control, with eight workers the next inexpensive
 candidate under multi-request pressure.
+
+## One setting across workloads
+
+At f0cde5fb use `bash upstream/iqr-preview/run-tp1.sh global`.
+[Settings](global.json) · [Coding](global-work.rows) · [Long histories](global-long.rows).
+Same engine throughout, one workstation GPU. The candidate uses
+width three BF16 DFlash2, HC #74287, FP8 KV 4.5 GiB, eight slots,
+2,048-token prefill budget, 262,144 total limit, 34,816-token state
+retention interval, 16 direct readers and torch routing. No preemptions.
+
+| Work | Active peak | Aggregate wall TPS | First token s |
+| --- | ---: | ---: | ---: |
+| 256-token C# counter C1 | 1 | 64.7 | 0.13 |
+| C2 | 2 | 116.5 | 0.09 |
+| C4 | 4 | 189.2 | 0.12 |
+| C8, three bursts | 8 | 267.9 / 264.9 / 267.3 | 0.19 |
+| Solo coding, 768 tokens | 1 | 70.6 | 0.12 |
+| 128K prime, 112K common | 1 | 9.73 | 48.5 |
+| Four 128K branches | 4 | 57.24 | 15.3–31.2 |
+| Four edited 128K histories | 4 | 302.18 | 0.9–1.9 |
+| 262,016 input + 128 output | 1 | 1.29 | 98.6 |
+
+Short rows give p95 TTFT, long rows the range. All eight short
+requests decoded together for 5.69–5.77 s per burst. Sampled short
+VRAM reached 30.34 GiB. The long prime cost 52.64 s, each 128K
+history included 512 generated tokens. Four branches overlapped in
+decode for 3.58 s and the edits for 4.74 s, at peak KV 86.7% and
+86.2% respectively. All edits reused 126,208 tokens each. The
+262,144-token turn finished in 99.37 s with 71.4% peak KV. Its short
+post-first-token portion ran at 163.8 TPS. This synthetic test proves
+fit, without testing retrieval quality or sustained 256K decoding.
+
+### Throughput repeat
+
+At 98bd6f0c run `bash upstream/iqr-preview/run-tp1.sh recheck` in a
+fresh engine with the same settings. [Sequential results](recheck.rows)
+contain two short panels separated by a 32K turn, a 13.81 s workload.
+[One-second GPU 1 samples](clocks.txt) give completed result count,
+active memory clock, core Hz and board power in µW. 137/140 samples
+showed the 1,258 MHz memory state.
+
+| Eight-agent bursts | First | Second | Third | Solo coding |
+| --- | ---: | ---: | ---: | ---: |
+| Before 32K | 263.4 | 264.4 | 265.8 | 70.2 |
+| After 32K | 264.0 | 264.6 | 264.7 | 70.8 |
+
+All six bursts reached eight active without preemption. Each recorded
+730 proposals, as in the short-context sweep. The first global run's
+24 text digests all matched the corresponding W3 short sweep. A
+long prefill did not restore short-screen speed. The global run and
+short screen both captured 0.34 GiB of graphs. Their context ceiling,
+block, cache allocation, prefix retention and machine conditions differ.
+Do not attribute the gap to any one variable. The next comparison
+should change only the configured context ceiling with all other
+global settings fixed. Profile the graph's QSA/indexer time if the
+gap tracks the ceiling. Keep long-context support in the meantime.

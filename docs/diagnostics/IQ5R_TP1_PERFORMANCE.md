@@ -85,3 +85,60 @@ At ff2bf026 scatter alone reproduced 20/20 sampled text hashes but
 the timed coding wall result was 96.3 versus 139.5 TPS. Preserve it
 as a diagnostic ordering control only. See work-scatter7.rows and
 service-bf7.rows for the unbracketed comparison.
+
+## Stage 2C · One shared configuration
+
+[Measurements, tradeoffs and commands](../../benchmarks/results/20261220-helper-stage2c/README.md)
+on the Stage 2B platform. All operations below are experimental.
+No result compares IQ5R to native Quark serving or to Matrix Hail
+Mary's exact arithmetic candidates.
+
+### TP1-09 · Width and actual admission
+
+At 1a799361 through 65aff6f2, sweep 3/4/5/7 with HC and 4 GiB FP8
+KV. W3 led all four warmed counter bursts and delivered 403.7 TPS
+with eight active. W7 led solo C# generation at 192.9 vs 147.7 TPS
+but decoded only four together on the eight-request burst. Local API
+at e2cd026a reached 406.8 streamed TPS for eight submitted. The
+solo stream yielded 106.1 vs 139.7 non-streamed on matching text.
+Avoid choosing a width from a single coding example.
+
+### TP1-10 · Slots versus cache
+
+At e2cd026a with 4.5 GiB and 16 slots, 16 submitted short jobs peaked
+at ten decoding with TTFT p95 7.18 s. At 6f34116a three unrelated
+128K histories preempted once and six shared histories peaked at
+five decoding despite 110,976 cached tokens each. Do not raise
+concurrency just by increasing scheduler slots.
+
+### TP1-11 · Shared gate and graph storage
+
+At a84680d1 the isolated fused INT8 activation reduced layer-zero M4
+projection time from 28.86 to 18.46 µs with a persistent 32 KiB
+scratch tensor for graph stability. Changed 6,340 of 8,192 BF16
+values in that case. Keep this StillDeadcode 127f1647 implementation
+for arithmetic and performance work only. No serving gain established.
+
+### TP1-12 · FP8 causal prefill and direct reads
+
+At 20bc695a and a84680d1 unit-scale FP8 causal prefill cut isolated
+2,048-row attention at page 2,176 from 21.33 to 3.16 ms. Only ten
+model calls qualified per prompt in this panel. Both the causal route
+and separately halving reader workers to eight improved the later
+8K TTFT samples, with mixed 32K results. Preserve for follow-up
+against longer concurrent agent turns. See c3d4788b for matched rows.
+
+### TP1-13 · Global IQ5R candidate
+
+At f0cde5fb run `bash upstream/iqr-preview/run-tp1.sh global`
+without overrides. [One candidate](../../benchmarks/results/20261220-helper-stage2c/global.json)
+retains BF16 W3 and 4.5 GiB FP8 KV with 34,816-token prefix retention.
+Eight short C# jobs overlapped across three bursts at 265–268 TPS.
+Four shared 128K branches reached 57.24 TPS after priming and
+302.18 TPS for tail edits. A single 262,144-token request took
+99.37 s including prefill. No preemptions in this run. Retain the
+separate short-screen result of 403.7 TPS as a comparison only.
+At 98bd6f0c a fresh engine repeated 263–266 aggregate TPS across
+six eight-request bursts bracketing a 32K turn. Use roughly 265 TPS
+for this short burst when planning around the global candidate.
+Isolate context ceiling next before attributing the gap to a kernel.

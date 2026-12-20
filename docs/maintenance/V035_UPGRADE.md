@@ -639,3 +639,27 @@ Prefer one global configuration across interactive and concurrent use.
 Kickoff remote heads on December 20 matched Stage 2B, including
 vLLM main, PRs 74287/74920/75580/75796/66941, StillDeadcode, GGZ14,
 machddev and AITER. Keep the current runtime pins.
+
+### Stage 2C handoff · 2026-12-20
+
+[Evidence](../../benchmarks/results/20261220-helper-stage2c/README.md)
+· [One experimental setting](../../benchmarks/results/20261220-helper-stage2c/global.json)
+· [Catalog](../diagnostics/IQ5R_TP1_PERFORMANCE.md#tp1-09--width-and-actual-admission)
+
+Keep IQ5R V4 with BF16 DFlash2 width three across workloads.
+Use `bash upstream/iqr-preview/run-tp1.sh global` on the authorized
+workstation card. W7 remains a comparison. Eight short, two independent
+128K or four shared 128K are starting workloads. Check prefix residency
+before admitting additional branches. Single-request 262,144 fit was
+observed. No host restore, expert offload, production promotion or
+release-quality claim. The first follow-up variable is the effect of
+the context ceiling on short graph execution.
+
+After explicit dual-GPU access, validate both rank layouts and
+collectives with the same IQ5R file. Repeat the matched short and
+128K independent/shared workloads before increasing cache allocation
+or concurrency. Keep actual decoding overlap, TTFT, cache utilization
+and preemptions in the receipts. Compare two independent TP1 engines
+only after TP2 is stable. Coordinate changes with AI Deploy Builder
+before reconciling branches. Leave alternate bit bands, Next Flash
+offload, and other model experiments in their existing later stages.
