@@ -32,10 +32,11 @@ case "${1:-}" in
     prefill) mode=(-e IQR_PREFILL=1) ;;
     panel) mode=() ;;
     causal-check) mode=(); script=check_causal.py; IQR_QSA=fp8 ;;
-    balanced-http)
+    balanced-http|lane4-http)
         [[ -z ${!IQR_@} && $# == 1 ]]
         IQR_HC=1
         IQR_MORE_KV=1
+        if [[ $1 == lane4-http ]]; then IQR_TRANSPORT=lane4; fi
         mode=(-e IQR_BALANCED_HTTP=1)
         script=api_probe.py ;;
     api) mode=(); script=api_probe.py ;;
@@ -51,7 +52,7 @@ case "${1:-}" in
     shared) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1) ;;
     agents) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_AGENTS=1) ;;
     long) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1) ;;
-    *) echo 'usage: run-tp1.sh {global|recheck|short-ceiling|long-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling|prefill|panel|causal-check|balanced-http|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|shared-check|gather|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
+    *) echo 'usage: run-tp1.sh {global|recheck|short-ceiling|long-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling|prefill|panel|causal-check|balanced-http|lane4-http|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|shared-check|gather|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
 esac
 width=${2:-3}
 batch=${3:-2048}
@@ -61,7 +62,7 @@ if [[ $1 == periodic && $width != 3 ]]; then exit 2; fi
 [[ ($1 == sweep && $width == 4) || $width == 3 || $width == 5 || $width == 7 ]]
 [[ $batch == 2048 || $batch == 4096 ]]
 if [[ ${IQR_MORE_KV:-0} == 1 ]]; then
-    [[ ($1 == balanced-http || $1 == *-ceiling || $1 == global || $1 == recheck || $1 == density || $1 == boundary || $1 == work || $1 == service || $1 == five || $1 == aligned || $1 == periodic || $1 == shared || $1 == agents) && $width == 3 && $batch == 2048 ]]
+    [[ ($1 == balanced-http || $1 == lane4-http || $1 == *-ceiling || $1 == global || $1 == recheck || $1 == density || $1 == boundary || $1 == work || $1 == service || $1 == five || $1 == aligned || $1 == periodic || $1 == shared || $1 == agents) && $width == 3 && $batch == 2048 ]]
     mode+=(-e IQR_MORE_KV=1)
 fi
 preview=$(cd "$(dirname "$0")" && pwd)
