@@ -140,3 +140,71 @@ First-use and warm TTFT were 615 and 152 ms. The native parser recovered
 the expected run_tests call and CounterTests suite. The reply named both
 fixture failures. This exercises a simulated response with no external
 execution. It does not qualify streaming or server endpoints.
+
+### Scope decisions from the pinned runtime
+
+- Full width seven occupies the original eight-token DFlash2 block
+  including its anchor. Check the graph events and draft counts before
+  increasing capture bounds. In vLLM 0.35
+  `v1/worker/gpu/spec_decode/dflash2/speculator.py` has acceptance
+  prediction, but that alone does not permit adaptive verification.
+  `v1/worker/gpu/spec_decode/adaptive_verification.py` checks target
+  metadata via `v1/worker/gpu/attn_utils.py`. Both
+  `models/qwen4_exp/common/qsa.py` and `qsa_indexer.py` declare
+  UNIFORM_BATCH without a variable-query replay bound. Keep fixed
+  widths until variable-length target graphs are supported.
+- #74920 restricts causal dense prefill to BF16 cache. Its warmup
+  allocates queries in cache dtype. Applying that unmodified to byte
+  storage would also need FP8 quantization dispatch and matching scales
+  in unified_attention. Keep the preview guard. The standalone I8
+  cache has different page and scale semantics from vLLM QSA. No
+  INT8 alias, host KV restore, expert offload or fallback to CPU weights.
+- Retain the neutral GDN scan result from Stage 2. The loaded engine
+  reports all-R4D GDN prefill. A change to an upstream fallback is
+  insufficient evidence of a gain on this route.
+
+### Same target, different draft precision
+
+Run `IQR_HC=1 IQR_FP8_DRAFT=1 bash upstream/iqr-preview/run-tp1.sh work 7 2048`
+at 0ae97134. [FP8](work-fp7.rows) and [BF16](service-bf7.rows) use
+identical prompts and engine settings through C8. Timed coding uses
+768 output tokens. Device event counts differ from draft statistics
+because boundaries and counters cover different parts of the engine.
+
+| Draft | Timed coding wall TPS | Proposals / accepted tokens | Proposal ms mean | Target replay ms mean | Review wall TPS | C8 wall TPS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| BF16 | 139.5 | 146 / 622 | 2.531 | 21.684 | 94.8 | 196.5 |
+| FP8 | 149.6 | 139 / 630 | 2.760 | 22.995 | 90.3 | 221.3 |
+
+FP8 did not reduce per-proposal time. Each coding repeat reproduced its
+own text digest but the two configurations generated different text.
+C8 reached four simultaneous decoders in both. First-use compilation
+hit BF16 first coding and C4. Do not attribute the C4 gap to precision.
+Keep BF16 for the next integrated tests. The small share of proposal time
+and unchanged concurrency make another mixed-precision sweep low value.
+
+### IQ5R expert routing
+
+At e389de55 use [the transport build](../../../upstream/iqr-preview/README.md)
+then `bash upstream/iqr-preview/run-tp1.sh transport`. [Raw GPU events](transport.rows)
+in application order torch, scatter, both. Each value averages two
+20-replay graph timings on the layer-22 routed experts including sorting,
+projection, protected experts and reduction. Router logits and the
+parallel shared expert are excluded. Synthetic activations and top-eight
+routes with real checkpoint weights. Units are microseconds.
+
+| Rows | PyTorch | Native scatter | Native scatter + gather | Differing BF16 elements vs PyTorch, both |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 149.9 | 109.2 | 91.8 | 0 |
+| 8 | 383.3 | 337.4 | 314.9 | 0 |
+| 32 | 828.4 | 775.4 | 707.8 | 4 |
+| 64 | 1015.6 | 973.2 | 910.4 | 6 |
+| 128 | 1184.6 | 1150.3 | 1061.2 | 16 |
+| 2048 | 3290.9 | 3288.6 | 2290.4 | 212 |
+
+All six geometry checks passed stable permutation, offsets, inverse
+mapping and replay under reversed, collapsed and restored IDs. Scatter
+alone matched PyTorch exactly throughout this test. Combined routing
+saves 30.4% at 2,048 rows and 17.8% at eight, with a maximum expert
+relative L2 of 1.55e-5 (rounded up). A changed reduction is experimental
+and remains opt-in. Do not conflate isolated savings with decode TPS.

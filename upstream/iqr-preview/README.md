@@ -431,3 +431,10 @@ The both option also uses r4d_rad_moe_gather_inv in place of the PyTorch
 scatter-back and weighted reduction. Both are limited to TP1 top-eight
 routing over 256 local experts. The native gather can change reduction
 order. Check the isolated paired results before use.
+
+Run `IQR_MORE_KV=1 IQR_HC=1 bash run-tp1.sh service 3 2048`
+for the short workload with additional cache. The larger allocation
+requires 31 GiB free before launch and is restricted to width three.
+The optional `aligned 3 2048` mode primes only the shared 112,000
+prompt tokens before generating 512, then submits the same 128,000
+token branches as `shared`. It does not change retention policy.
