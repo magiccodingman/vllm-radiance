@@ -144,3 +144,29 @@ simultaneous decoders. The sixth request waited even with 16 slots.
 Prefer two independent long requests or four shared requests, with a
 fifth shared request only when the common prefix is already resident
 and queueing is acceptable. Synthetic tokens exercise capacity only.
+
+## Full-model prefill screen
+
+Use the a84680d1 prefill path, W3 2048, no HC overlay, 3 GiB FP8 KV,
+one request with 128 output tokens included in each total. Execute
+`bash upstream/iqr-preview/run-tp1.sh prefill 3 2048` in fresh engines.
+Rows below are in execution order. Each cell is TTFT in seconds.
+The first request includes first-use effects.
+
+| Override | 8K | 32K | 8K | 32K | 8K |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [IQR_QSA=fp8](causal-pf.rows) | 5.729 | 14.641 | 3.373 | 17.985 | 3.754 |
+| [IQR_READER_THREADS=16](control-pf.rows) | 5.041 | 16.167 | 5.013 | 16.960 | 4.251 |
+| [IQR_READER_THREADS=8](eight-pf.rows) | 5.141 | 16.550 | 3.629 | 13.732 | 2.957 |
+
+Startup confirmed O_DIRECT io_uring with 16, 16 and 8 workers at
+queue depth 16 respectively. [Dense calls](dispatch.txt) on the
+candidate were limited to ten per request, all at query length 2048.
+Both changes improved both later 8K observations. Both had mixed
+32K results. Eight workers improved the final 32K observation by
+19% with an identical process read count of 267,602,432 bytes.
+Sequential engine order and shared-machine load can affect results.
+Proposal counts differed even between reader runs. These timings
+establish neither token parity nor a causal reader effect. Keep the
+16-worker sparse control, with eight workers the next inexpensive
+candidate under multi-request pressure.
