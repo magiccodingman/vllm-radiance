@@ -29,6 +29,10 @@ def configure(service, root, models, preview):
         RADIANCE_QUARK_MXFP4_MOE="0",
     )
     args = service["command"]
+    if args[0] != "/model":
+        raise ValueError("unexpected reference model path")
+    # The Python API entrypoint does not normalize the serve positional argument.
+    args[0] = "--model=/model"
     for i, arg in enumerate(args):
         key, _, value = arg.partition("=")
         if key == "--compilation-config":
