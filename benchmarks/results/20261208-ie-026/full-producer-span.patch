@@ -1,0 +1,35 @@
+--- a/early_producer_probe.py
++++ b/early_producer_probe.py
+@@ -10,0 +11,4 @@
++FULL_STAGES = {}
++CAP_BYTES = 128 * 1024**2
++SELECTED = {(0, "attention-input"), (0, "attention-output"), (0, "mlp-input"),
++            (0, "mlp-output"), (1, "post-ple"), (1, "attention-input")}
+@@ -22,0 +27,2 @@
++    if name in SELECTED:
++        record_span(packed, name, value)
+@@ -29,0 +36,12 @@
++def record_span(packed, site, value):
++    key = packed, site
++    if key not in FULL_STAGES:
++        needed = 1424 * (value.numel() // packed) * value.element_size()
++        allocated = sum(buffer.numel() * buffer.element_size() for buffer in FULL_STAGES.values())
++        if needed + allocated > CAP_BYTES:
++            raise ValueError("producer span observer exceeded its 128 MiB allocation cap")
++        FULL_STAGES[key] = value.new_empty((1424, *value.shape[1:]))
++    first = FIRST[packed]
++    FULL_STAGES[key].copy_(value[first:first + 1424])
++
++
+@@ -60,0 +79,11 @@
++    spans = {}
++    for (size, (layer, site)), value in FULL_STAGES.items():
++        if size != packed:
++            continue
++        host = value.detach().contiguous().cpu().view(torch.uint8).numpy()
++        spans[f"{layer}:{site}"] = [sha256(row).hexdigest() for row in host]
++    if packed in FULL_INPUT:
++        spans["1:gdn-input"] = [sha256(row).hexdigest() for row in payload]
++    path = Path(f"/width-layer-captures/producer-spans-rank{rank}.jsonl")
++    with path.open("a") as stream:
++        print(json.dumps(dict(packed=packed, rank=rank, spans=spans)), file=stream)

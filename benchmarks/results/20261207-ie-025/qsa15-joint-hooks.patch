@@ -1,0 +1,46 @@
+--- a/qsa_piecewise_owned_key.py
++++ b/qsa_piecewise_owned_key.py
+@@ -11,6 +11,7 @@
+ ROOT = Path("/width-layer-captures")
+ _SCOPE = None
+ _LAYER = int(os.getenv("RADIANCE_QSA_PIECEWISE_KEY_LAYER", "11"))
++_LAYER15_APPLY = os.getenv("RADIANCE_QSA15_JOINT") == "1"
+ _QUERY_MODE = os.getenv("RADIANCE_QSA11_QUERY_MODE", "")
+ _COUPLED_MODE = os.getenv("RADIANCE_QSA_COUPLED_KEY_MODE", "")
+ if _LAYER not in (7, 11) or _COUPLED_MODE not in ("", "calibrate", "apply"):
+@@ -35,7 +36,7 @@
+             if routes != {7: "apply"}:
+                 raise ValueError("coupled QSA trial requires the sealed layer-7 candidate")
+             routes[11] = _COUPLED_MODE
+-            routes[15] = "calibrate"
++            routes[15] = "apply" if _LAYER15_APPLY else "calibrate"
+         _SCOPE = dict(receipt, calls=set(), routes=routes, native=native[0] if native else None)
+ 
+ 
+@@ -93,7 +94,7 @@
+             or measured != expected["rows"] or digest(weight) != seal["weight"]):
+         raise ValueError("live QSA owner or stock operands differ from the sealed reference")
+ 
+-    query_mode = _QUERY_MODE if layer_id == 11 else ""
++    query_mode = _QUERY_MODE if layer_id == 11 else "apply" if layer_id == 15 and _LAYER15_APPLY else ""
+     joint = query_mode == "apply"
+     if query_mode == "calibrate":
+         from qwen_r9700_lab.linear_policy_evidence import certify_fp64_bf16_projection
+@@ -109,7 +110,7 @@
+                                   rows=measured, weight=digest(weight),
+                                   focal_q_reference=digest(torch.cat(references)))), file=out)
+     if joint:
+-        query_seal = json.loads(Path(__file__).with_name("qsa-layer11-query-seal.json").read_text())
++        query_seal = json.loads(Path(__file__).with_name(f"qsa-layer{layer_id}-query-seal.json").read_text())
+         query_expected = query_seal["ranks"][str(rank)][str(packed)]
+         if (query_seal["span"] != span or query_seal["weight"] != seal["weight"]
+                 or query_expected["first_row"] != first or query_expected["rows"] != measured):
+@@ -138,7 +139,7 @@
+         query[focal].copy_(exact_q)
+         if not all(torch.equal(query[part], raw_q[part]) for part in (slice(first), slice(first + span, None))):
+             raise ValueError("exact Q substitution escaped the owner scope")
+-        with (ROOT / f"qsa11-query-applied-rank{rank}.jsonl").open("a") as out:
++        with (ROOT / f"qsa{layer_id}-query-applied-rank{rank}.jsonl").open("a") as out:
+             print(json.dumps(dict(owner=_SCOPE["owner"], packed=packed, physical=first, span=span,
+                                   reference_sha256=digest(exact_q), peer_query_stock=True,
+                                   changed_query_rows=int((exact_q.view(torch.int16) !=

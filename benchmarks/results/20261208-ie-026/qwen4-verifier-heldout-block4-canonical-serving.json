@@ -1,0 +1,771 @@
+{
+  "ranks": {
+    "0": [
+      {
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "writer_step": 0,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": true,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 0,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 0,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": true,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": true,
+        "remaining_frontier": {
+          "first_changed_site": null,
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [],
+            "gdn.out_reduced": [],
+            "layer2.attention_result": [],
+            "exit.02.block": [],
+            "layer3.input": [],
+            "layer3.attention_input": [],
+            "layer3.attention_result": [],
+            "exit.03.block": [],
+            "layer4.input": [],
+            "layer4.attention_input": [],
+            "gdn4.conv": [],
+            "gdn4.recurrent": [],
+            "exit.04.block": []
+          },
+          "block2_history_changed_coordinates": [],
+          "block2_prior_history_plan_matches": false
+        },
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false
+      },
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "writer_step": 6,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": true,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [
+          "qsa.raw-qkv"
+        ],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 1,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 32458,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": false,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": false,
+        "remaining_frontier": {
+          "first_changed_site": "gdn.conv",
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [
+              46
+            ],
+            "gdn.recurrent": [
+              46,
+              48
+            ],
+            "gdn.normalized": [
+              46,
+              48
+            ],
+            "gdn.out_local": [
+              46,
+              47,
+              49
+            ],
+            "gdn.out_reduced": [
+              46,
+              49
+            ],
+            "layer2.attention_result": [
+              46,
+              49
+            ],
+            "exit.02.block": [
+              46
+            ],
+            "layer3.input": [
+              46
+            ],
+            "layer3.attention_input": [
+              46
+            ],
+            "layer3.attention_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.03.block": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer4.input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer4.attention_input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn4.conv": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn4.recurrent": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.04.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "block2_history_changed_coordinates": [
+            [
+              308,
+              1
+            ],
+            [
+              1653,
+              1
+            ]
+          ],
+          "block2_prior_history_plan_matches": true
+        },
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false
+      },
+      {
+        "step": 13,
+        "slot": 1,
+        "rows": 8,
+        "writer_step": 12,
+        "writer_row": 5,
+        "frozen_block_zero_coordinates_exact": false,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [
+          "qsa.raw-qkv"
+        ],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 1,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 32458,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": false,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": false,
+        "remaining_frontier": {
+          "first_changed_site": "gdn.conv",
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [
+              46
+            ],
+            "gdn.recurrent": [
+              46,
+              48
+            ],
+            "gdn.normalized": [
+              46,
+              48
+            ],
+            "gdn.out_local": [
+              46,
+              47,
+              49
+            ],
+            "gdn.out_reduced": [
+              46,
+              49
+            ],
+            "layer2.attention_result": [
+              46,
+              49
+            ],
+            "exit.02.block": [
+              46
+            ],
+            "layer3.input": [
+              46
+            ],
+            "layer3.attention_input": [
+              46
+            ],
+            "layer3.attention_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.03.block": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer4.input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer4.attention_input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn4.conv": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn4.recurrent": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.04.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "block2_history_changed_coordinates": [
+            [
+              308,
+              1
+            ],
+            [
+              1653,
+              1
+            ]
+          ],
+          "block2_prior_history_plan_matches": true
+        },
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false
+      },
+      {
+        "step": 19,
+        "slot": 0,
+        "rows": 4,
+        "writer_step": 18,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": false,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 0,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 0,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": true,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": true,
+        "remaining_frontier": {
+          "first_changed_site": null,
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [],
+            "gdn.out_reduced": [],
+            "layer2.attention_result": [],
+            "exit.02.block": [],
+            "layer3.input": [],
+            "layer3.attention_input": [],
+            "layer3.attention_result": [],
+            "exit.03.block": [],
+            "layer4.input": [],
+            "layer4.attention_input": [],
+            "gdn4.conv": [],
+            "gdn4.recurrent": [],
+            "exit.04.block": []
+          },
+          "block2_history_changed_coordinates": [],
+          "block2_prior_history_plan_matches": false
+        },
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false
+      }
+    ],
+    "1": [
+      {
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "writer_step": 0,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": true,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 2,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 128,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": true,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": true,
+        "remaining_frontier": {
+          "first_changed_site": null,
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [],
+            "gdn.out_reduced": [],
+            "layer2.attention_result": [],
+            "exit.02.block": [],
+            "layer3.input": [],
+            "layer3.attention_input": [],
+            "layer3.attention_result": [],
+            "exit.03.block": [],
+            "layer4.input": [],
+            "layer4.attention_input": [],
+            "gdn4.conv": [],
+            "gdn4.recurrent": [],
+            "exit.04.block": []
+          },
+          "block2_output_reference": {
+            "certified_sha256": "ca701744d208ffec84cd125d42019322a5193b5f498f5c09946dbd52668e5988",
+            "stock_changed_words_by_row": [
+              1,
+              1,
+              2,
+              0
+            ],
+            "stock_changed_words_from_solo_by_row": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false
+      },
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "writer_step": 6,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": true,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [
+          "gdn.qkvz_stock",
+          "qsa.raw-qkv"
+        ],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 1,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 0,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": false,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": false,
+        "remaining_frontier": {
+          "first_changed_site": "gdn.out_local",
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [
+              46,
+              48,
+              49
+            ],
+            "gdn.out_reduced": [
+              46,
+              49
+            ],
+            "layer2.attention_result": [
+              46,
+              49
+            ],
+            "exit.02.block": [
+              46
+            ],
+            "layer3.input": [
+              46
+            ],
+            "layer3.attention_input": [
+              46
+            ],
+            "layer3.attention_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.03.block": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer4.input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer4.attention_input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn4.conv": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn4.recurrent": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.04.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "block2_output_reference": {
+            "certified_sha256": "ca701744d208ffec84cd125d42019322a5193b5f498f5c09946dbd52668e5988",
+            "stock_changed_words_by_row": [
+              2,
+              1,
+              1,
+              2
+            ],
+            "stock_changed_words_from_solo_by_row": [
+              1,
+              0,
+              1,
+              2
+            ]
+          }
+        },
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false
+      },
+      {
+        "step": 13,
+        "slot": 1,
+        "rows": 8,
+        "writer_step": 12,
+        "writer_row": 5,
+        "frozen_block_zero_coordinates_exact": false,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [
+          "gdn.qkvz_stock",
+          "qsa.raw-qkv"
+        ],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 1,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 0,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": false,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": false,
+        "remaining_frontier": {
+          "first_changed_site": "gdn.out_local",
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [
+              46,
+              48,
+              49
+            ],
+            "gdn.out_reduced": [
+              46,
+              49
+            ],
+            "layer2.attention_result": [
+              46,
+              49
+            ],
+            "exit.02.block": [
+              46
+            ],
+            "layer3.input": [
+              46
+            ],
+            "layer3.attention_input": [
+              46
+            ],
+            "layer3.attention_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.03.block": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer4.input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer4.attention_input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn4.conv": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn4.recurrent": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.04.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "block2_output_reference": {
+            "certified_sha256": "ca701744d208ffec84cd125d42019322a5193b5f498f5c09946dbd52668e5988",
+            "stock_changed_words_by_row": [
+              2,
+              1,
+              1,
+              2
+            ],
+            "stock_changed_words_from_solo_by_row": [
+              1,
+              0,
+              1,
+              2
+            ]
+          }
+        },
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false
+      },
+      {
+        "step": 19,
+        "slot": 0,
+        "rows": 4,
+        "writer_step": 18,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": false,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 2,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 128,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": true,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": true,
+        "remaining_frontier": {
+          "first_changed_site": null,
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [],
+            "gdn.out_reduced": [],
+            "layer2.attention_result": [],
+            "exit.02.block": [],
+            "layer3.input": [],
+            "layer3.attention_input": [],
+            "layer3.attention_result": [],
+            "exit.03.block": [],
+            "layer4.input": [],
+            "layer4.attention_input": [],
+            "gdn4.conv": [],
+            "gdn4.recurrent": [],
+            "exit.04.block": []
+          },
+          "block2_output_reference": {
+            "certified_sha256": "ca701744d208ffec84cd125d42019322a5193b5f498f5c09946dbd52668e5988",
+            "stock_changed_words_by_row": [
+              1,
+              1,
+              2,
+              0
+            ],
+            "stock_changed_words_from_solo_by_row": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false
+      }
+    ]
+  },
+  "observer_off_positions_exact": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

@@ -1,0 +1,551 @@
+{
+  "run": "ie026-a12-dense-qkvz-apply-3tofk4tq",
+  "comparison": "34 full focal block hashes spanning all 2164 focal rows. Standard layer3 model boundaries were sparsely sampled; full attention-family checks expose an earlier incoming pending-output divergence.",
+  "reference_by_layer": {
+    "2": "ie026-a12-layer2-mlp-family-QIHprY3D",
+    "3": "ie026-a12-layer3-qkv-packed-rQCBxmpQ"
+  },
+  "ranks": {
+    "0": {
+      "2": [
+        {
+          "stage": "entry",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "pending-output",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "pending-injection",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "combine-combined",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "combine-normalized",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "combine-down",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "combine-silu",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "combine-up",
+          "current_solo_vs_mixed": [
+            34,
+            34
+          ],
+          "current_vs_historical": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "combine-output",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            16,
+            16,
+            16
+          ]
+        },
+        {
+          "stage": "attention-input",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            16,
+            16,
+            16
+          ]
+        },
+        {
+          "stage": "attention-output",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        }
+      ],
+      "3": [
+        {
+          "stage": "entry",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "pending-output",
+          "current_solo_vs_mixed": [
+            34,
+            34
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "pending-injection",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "combine-combined",
+          "current_solo_vs_mixed": [
+            33,
+            33
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "combine-normalized",
+          "current_solo_vs_mixed": [
+            33,
+            33
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "combine-down",
+          "current_solo_vs_mixed": [
+            33,
+            33
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "combine-silu",
+          "current_solo_vs_mixed": [
+            33,
+            33
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "combine-up",
+          "current_solo_vs_mixed": [
+            34,
+            34
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "combine-output",
+          "current_solo_vs_mixed": [
+            34,
+            34
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "attention-input",
+          "current_solo_vs_mixed": [
+            34,
+            34
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "attention-output",
+          "current_solo_vs_mixed": [
+            34,
+            34
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        }
+      ]
+    },
+    "1": {
+      "2": [
+        {
+          "stage": "entry",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "pending-output",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "pending-injection",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "combine-combined",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "combine-normalized",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "combine-down",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "combine-silu",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "combine-up",
+          "current_solo_vs_mixed": [
+            34,
+            34
+          ],
+          "current_vs_historical": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "stage": "combine-output",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            16,
+            16,
+            16
+          ]
+        },
+        {
+          "stage": "attention-input",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            16,
+            16,
+            16
+          ]
+        },
+        {
+          "stage": "attention-output",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        }
+      ],
+      "3": [
+        {
+          "stage": "entry",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "pending-output",
+          "current_solo_vs_mixed": [
+            34,
+            34
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "pending-injection",
+          "current_solo_vs_mixed": [
+            0,
+            0
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "combine-combined",
+          "current_solo_vs_mixed": [
+            33,
+            33
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "combine-normalized",
+          "current_solo_vs_mixed": [
+            33,
+            33
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "combine-down",
+          "current_solo_vs_mixed": [
+            33,
+            33
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "combine-silu",
+          "current_solo_vs_mixed": [
+            33,
+            33
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "combine-up",
+          "current_solo_vs_mixed": [
+            34,
+            34
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "combine-output",
+          "current_solo_vs_mixed": [
+            34,
+            34
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "attention-input",
+          "current_solo_vs_mixed": [
+            34,
+            34
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        },
+        {
+          "stage": "attention-output",
+          "current_solo_vs_mixed": [
+            34,
+            34
+          ],
+          "current_vs_historical": [
+            34,
+            34,
+            34
+          ]
+        }
+      ]
+    }
+  },
+  "next_discriminator": "Capture current layer-two MLP-HC and MoE family full histories before treating layer-three QKV or QSA as causal."
+}

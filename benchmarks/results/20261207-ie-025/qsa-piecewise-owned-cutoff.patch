@@ -1,0 +1,30 @@
+--- a/model_runner.py
++++ b/model_runner.py
+@@ -2251,7 +2251,9 @@
+ 
+         from qsa_piecewise_owned_key import begin as begin_owned_key, finish as finish_owned_key
+ 
+-        begin_owned_key(observe_qsa_prefill(input_batch, batch_desc.cg_mode))
++        begin_owned_key(observe_qsa_prefill(input_batch, batch_desc.cg_mode),
++                        input_batch.req_ids,
++                        apply=__import__("os").getenv("RADIANCE_QSA_PIECEWISE_APPLY_KEY") == "1")
+ 
+         from qsa_long_boundary_trace import begin, finish
+ 
+--- a/profile-qsa.py
++++ b/profile-qsa.py
+@@ -1084,9 +1084,11 @@
+         from prefill_selector_receipt import capture as capture_prefill
+         import os
+ 
+-        context = capture_prefill(focal_position=int(os.getenv(
+-            "RADIANCE_QSA_SELECTOR_PREFILL_POSITION", "10974"
+-        )))
++        focal = int(os.getenv("RADIANCE_QSA_SELECTOR_PREFILL_POSITION", "10974"))
++        context = capture_prefill(focal_position=focal)
++        if context is None:
++            from qsa_piecewise_owned_key import selector_receipt
++            context = selector_receipt(focal, query_positions)
+     rows = q.shape[0]
+     output_width = token_topk + compress_ratio - 1
+     if out is None:

@@ -1,0 +1,86 @@
+{
+  "run": "ie026-q38-layer9-10-verifier.Orl1Fjbo",
+  "serial": "ie026-q38-layer8-joint.xRoB7XN1",
+  "verifier": "ie026-q38-layer8-capture.506r2xwu",
+  "frozen_trace_exact": true,
+  "position": 12,
+  "reused_serial": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "layers": [
+        {
+          "layer": 9,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": false,
+            "core": false,
+            "z": true,
+            "norm": false,
+            "output": false
+          },
+          "first_measured_unequal": "convolution_split",
+          "convolution_operands_exact": true
+        },
+        {
+          "layer": 10,
+          "stages_exact": {
+            "input": false,
+            "qkvz": false,
+            "ba": false,
+            "convolution_split": false,
+            "core": false,
+            "z": false,
+            "norm": false,
+            "output": false
+          },
+          "first_measured_unequal": "input",
+          "convolution_operands_exact": true
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "layers": [
+        {
+          "layer": 9,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": false,
+            "core": false,
+            "z": true,
+            "norm": false,
+            "output": false
+          },
+          "first_measured_unequal": "convolution_split",
+          "convolution_operands_exact": true
+        },
+        {
+          "layer": 10,
+          "stages_exact": {
+            "input": false,
+            "qkvz": false,
+            "ba": false,
+            "convolution_split": false,
+            "core": false,
+            "z": false,
+            "norm": false,
+            "output": false
+          },
+          "first_measured_unequal": "input",
+          "convolution_operands_exact": true
+        }
+      ]
+    }
+  ]
+}

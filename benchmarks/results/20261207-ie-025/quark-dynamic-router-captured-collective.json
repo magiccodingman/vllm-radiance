@@ -1,0 +1,328 @@
+{
+  "implementation": "8f370242e9962a71bd0e1bc310b5ec693720f383",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "source": "quark-checkpoint-router-graph.json",
+  "scope": "dynamic checkpoint router, 256 authentic expert slots and captured RCCL; shared input is the retained focal contribution, with zeros on synthetic peers",
+  "ranks": {
+    "rank0": {
+      "rank": 0,
+      "index_sha256": "5c20441039bdca3d6c65740031599caac41ad2668915840677834a60d5c6e784",
+      "experts": [
+        25,
+        97,
+        100,
+        210,
+        220,
+        221,
+        227,
+        237
+      ],
+      "packed_exact": {
+        "w1": true,
+        "w2": true,
+        "s1": true,
+        "s2": true
+      },
+      "reconstructed": {
+        "relative_error": 0.0031474575537705496,
+        "focal_words_vs_historical": 793,
+        "cases": [
+          {
+            "rows": 8,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          },
+          {
+            "rows": 64,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          },
+          {
+            "rows": 256,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          }
+        ]
+      },
+      "checkpoint_router": {
+        "weight_sha256": "eb3e1b9167ae859a08fe09462787facc53872ab0d76e99f391206638253b741c",
+        "observed": {
+          "ids": [
+            25,
+            97,
+            100,
+            210,
+            220,
+            221,
+            227,
+            237
+          ],
+          "gamma_dtype": "torch.bfloat16",
+          "gamma_sha256": "bfbb005636d41760602fc160bf9fdf90663902f1bb6fd39aeda73341f3d315a9"
+        },
+        "loaded_experts": 256,
+        "focal_words_vs_historical": 0,
+        "cases": [
+          {
+            "rows": 8,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "router_selected_experts": 55,
+            "focal_exact": true
+          },
+          {
+            "rows": 64,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "router_selected_experts": 191,
+            "focal_exact": true
+          },
+          {
+            "rows": 256,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "router_selected_experts": 250,
+            "focal_exact": true
+          }
+        ],
+        "dynamic_collectives": {
+          "routed": {
+            "rank": 0,
+            "rows": 256,
+            "replay_shared": false,
+            "eager_words": 0,
+            "historical_focal_words": 0,
+            "eager_sha256": "93c9beaf2cd7ab73809a144c5ae68ec67c8d8421f52beef13fdecdf3fd451f02",
+            "historical_focal_sha256": "8a8dab883b4f2e90fe7957b19afa23a5222f7c3d196657248e4993609f9771da",
+            "initial_words": 0,
+            "changed_words": 0,
+            "restored_words": 0
+          },
+          "combined": {
+            "rank": 0,
+            "rows": 256,
+            "replay_shared": true,
+            "eager_words": 0,
+            "historical_focal_words": 0,
+            "eager_sha256": "df4a7b0d35f3e6dcfa3508b913ee95e1298a977a60ed288261d0c4fa971520a3",
+            "historical_focal_sha256": "85bb60bb10098b55871af331ad793f4590182f852da704a0c3eff80811ef704d",
+            "initial_words": 0,
+            "changed_words": 0,
+            "restored_words": 0
+          }
+        }
+      }
+    },
+    "rank1": {
+      "rank": 1,
+      "index_sha256": "5c20441039bdca3d6c65740031599caac41ad2668915840677834a60d5c6e784",
+      "experts": [
+        25,
+        97,
+        100,
+        210,
+        220,
+        221,
+        227,
+        237
+      ],
+      "packed_exact": {
+        "w1": true,
+        "w2": true,
+        "s1": true,
+        "s2": true
+      },
+      "reconstructed": {
+        "relative_error": 0.0027688418302986937,
+        "focal_words_vs_historical": 763,
+        "cases": [
+          {
+            "rows": 8,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          },
+          {
+            "rows": 64,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          },
+          {
+            "rows": 256,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "focal_matches_session_solo": true
+          }
+        ]
+      },
+      "checkpoint_router": {
+        "weight_sha256": "eb3e1b9167ae859a08fe09462787facc53872ab0d76e99f391206638253b741c",
+        "observed": {
+          "ids": [
+            25,
+            97,
+            100,
+            210,
+            220,
+            221,
+            227,
+            237
+          ],
+          "gamma_dtype": "torch.bfloat16",
+          "gamma_sha256": "bfbb005636d41760602fc160bf9fdf90663902f1bb6fd39aeda73341f3d315a9"
+        },
+        "loaded_experts": 256,
+        "focal_words_vs_historical": 0,
+        "cases": [
+          {
+            "rows": 8,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "router_selected_experts": 55,
+            "focal_exact": true
+          },
+          {
+            "rows": 64,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "router_selected_experts": 191,
+            "focal_exact": true
+          },
+          {
+            "rows": 256,
+            "check": {
+              "reversed_words": 0,
+              "isolated_focal_words": 0,
+              "changed_input_control": true,
+              "graph_words": {
+                "initial": 0,
+                "changed": 0,
+                "restored": 0
+              }
+            },
+            "router_selected_experts": 250,
+            "focal_exact": true
+          }
+        ],
+        "dynamic_collectives": {
+          "routed": {
+            "rank": 1,
+            "rows": 256,
+            "replay_shared": false,
+            "eager_words": 0,
+            "historical_focal_words": 0,
+            "eager_sha256": "93c9beaf2cd7ab73809a144c5ae68ec67c8d8421f52beef13fdecdf3fd451f02",
+            "historical_focal_sha256": "8a8dab883b4f2e90fe7957b19afa23a5222f7c3d196657248e4993609f9771da",
+            "initial_words": 0,
+            "changed_words": 0,
+            "restored_words": 0
+          },
+          "combined": {
+            "rank": 1,
+            "rows": 256,
+            "replay_shared": true,
+            "eager_words": 0,
+            "historical_focal_words": 0,
+            "eager_sha256": "df4a7b0d35f3e6dcfa3508b913ee95e1298a977a60ed288261d0c4fa971520a3",
+            "historical_focal_sha256": "85bb60bb10098b55871af331ad793f4590182f852da704a0c3eff80811ef704d",
+            "initial_words": 0,
+            "changed_words": 0,
+            "restored_words": 0
+          }
+        }
+      }
+    }
+  }
+}

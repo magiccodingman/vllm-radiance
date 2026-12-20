@@ -1,0 +1,520 @@
+{
+  "target": {
+    "off-0": {
+      "exit": 0,
+      "prefill_rows_in_native_order": [
+        [
+          1,
+          1417
+        ]
+      ]
+    },
+    "on-0": {
+      "exit": 0,
+      "prefill_rows_in_native_order": [
+        [
+          1,
+          1417
+        ]
+      ],
+      "exact_probe_off_matches": [
+        "off-0",
+        "off-1"
+      ]
+    },
+    "on-1": {
+      "exit": 0,
+      "prefill_rows_in_native_order": [
+        [
+          1,
+          1417
+        ]
+      ],
+      "exact_probe_off_matches": [
+        "off-0",
+        "off-1"
+      ]
+    },
+    "off-1": {
+      "exit": 0,
+      "prefill_rows_in_native_order": [
+        [
+          1,
+          1417
+        ]
+      ]
+    }
+  },
+  "width-three": {
+    "off-0": {
+      "exit": 0,
+      "prefill_rows_in_native_order": [
+        [
+          4,
+          1417
+        ]
+      ]
+    },
+    "on-0": {
+      "exit": 0,
+      "prefill_rows_in_native_order": [
+        [
+          4,
+          1417
+        ]
+      ],
+      "exact_probe_off_matches": [
+        "off-0",
+        "off-1"
+      ]
+    },
+    "on-1": {
+      "exit": 0,
+      "prefill_rows_in_native_order": [
+        [
+          4,
+          1417
+        ]
+      ],
+      "exact_probe_off_matches": [
+        "off-0",
+        "off-1"
+      ]
+    },
+    "off-1": {
+      "exit": 0,
+      "prefill_rows_in_native_order": [
+        [
+          4,
+          1417
+        ]
+      ]
+    }
+  },
+  "fidelity_verified_cross_mode_comparisons": [
+    {
+      "target": "on-0",
+      "width_three": "on-0",
+      "ranks": [
+        {
+          "compared_boundaries": 30,
+          "first_observed_difference": "qsa35:projected-qk",
+          "layer35_component_equality": {
+            "35:input": true,
+            "35:previous-block-output": true,
+            "35:previous-injection": true,
+            "35:pre-attention-mix": true,
+            "35:attention-input": true,
+            "qsa35:qkv": true,
+            "qsa35:indexer-input": true,
+            "qsa35:projected-qk": false,
+            "qsa35:selected": false,
+            "qsa35:query": true,
+            "qsa35:sparse-output": false,
+            "qsa35:projection-input": false,
+            "35:attention-output": false,
+            "35:mlp-input": false,
+            "35:mlp-output": false,
+            "36:input": false,
+            "36:attention-input": false,
+            "36:attention-output": false,
+            "36:mlp-output": false
+          }
+        },
+        {
+          "compared_boundaries": 30,
+          "first_observed_difference": "qsa35:projected-qk",
+          "layer35_component_equality": {
+            "35:input": true,
+            "35:previous-block-output": true,
+            "35:previous-injection": true,
+            "35:pre-attention-mix": true,
+            "35:attention-input": true,
+            "qsa35:qkv": true,
+            "qsa35:indexer-input": true,
+            "qsa35:projected-qk": false,
+            "qsa35:selected": false,
+            "qsa35:query": true,
+            "qsa35:sparse-output": false,
+            "qsa35:projection-input": false,
+            "35:attention-output": false,
+            "35:mlp-input": false,
+            "35:mlp-output": false,
+            "36:input": false,
+            "36:attention-input": false,
+            "36:attention-output": false,
+            "36:mlp-output": false
+          }
+        }
+      ],
+      "head_input_differing_positions_by_peer_and_rank": [
+        [
+          [
+            12296,
+            12297,
+            12298,
+            12299,
+            12300,
+            12301
+          ],
+          [
+            12296,
+            12297,
+            12298,
+            12299,
+            12300,
+            12301
+          ]
+        ],
+        [
+          [
+            12298,
+            12299,
+            12300,
+            12301
+          ],
+          [
+            12298,
+            12299,
+            12300,
+            12301
+          ]
+        ]
+      ],
+      "full_logit_differing_positions_by_peer": [
+        [
+          12296,
+          12297,
+          12298,
+          12299,
+          12300,
+          12301
+        ],
+        [
+          12298,
+          12299,
+          12300,
+          12301
+        ]
+      ]
+    },
+    {
+      "target": "on-0",
+      "width_three": "on-1",
+      "ranks": [
+        {
+          "compared_boundaries": 30,
+          "first_observed_difference": "qsa35:projected-qk",
+          "layer35_component_equality": {
+            "35:input": true,
+            "35:previous-block-output": true,
+            "35:previous-injection": true,
+            "35:pre-attention-mix": true,
+            "35:attention-input": true,
+            "qsa35:qkv": true,
+            "qsa35:indexer-input": true,
+            "qsa35:projected-qk": false,
+            "qsa35:selected": false,
+            "qsa35:query": true,
+            "qsa35:sparse-output": false,
+            "qsa35:projection-input": false,
+            "35:attention-output": false,
+            "35:mlp-input": false,
+            "35:mlp-output": false,
+            "36:input": false,
+            "36:attention-input": false,
+            "36:attention-output": false,
+            "36:mlp-output": false
+          }
+        },
+        {
+          "compared_boundaries": 30,
+          "first_observed_difference": "qsa35:projected-qk",
+          "layer35_component_equality": {
+            "35:input": true,
+            "35:previous-block-output": true,
+            "35:previous-injection": true,
+            "35:pre-attention-mix": true,
+            "35:attention-input": true,
+            "qsa35:qkv": true,
+            "qsa35:indexer-input": true,
+            "qsa35:projected-qk": false,
+            "qsa35:selected": false,
+            "qsa35:query": true,
+            "qsa35:sparse-output": false,
+            "qsa35:projection-input": false,
+            "35:attention-output": false,
+            "35:mlp-input": false,
+            "35:mlp-output": false,
+            "36:input": false,
+            "36:attention-input": false,
+            "36:attention-output": false,
+            "36:mlp-output": false
+          }
+        }
+      ],
+      "head_input_differing_positions_by_peer_and_rank": [
+        [
+          [
+            12296,
+            12297,
+            12298,
+            12299,
+            12300,
+            12301
+          ],
+          [
+            12296,
+            12297,
+            12298,
+            12299,
+            12300,
+            12301
+          ]
+        ],
+        [
+          [
+            12298,
+            12299,
+            12300,
+            12301
+          ],
+          [
+            12298,
+            12299,
+            12300,
+            12301
+          ]
+        ]
+      ],
+      "full_logit_differing_positions_by_peer": [
+        [
+          12296,
+          12297,
+          12298,
+          12299,
+          12300,
+          12301
+        ],
+        [
+          12298,
+          12299,
+          12300,
+          12301
+        ]
+      ]
+    },
+    {
+      "target": "on-1",
+      "width_three": "on-0",
+      "ranks": [
+        {
+          "compared_boundaries": 30,
+          "first_observed_difference": "qsa35:projected-qk",
+          "layer35_component_equality": {
+            "35:input": true,
+            "35:previous-block-output": true,
+            "35:previous-injection": true,
+            "35:pre-attention-mix": true,
+            "35:attention-input": true,
+            "qsa35:qkv": true,
+            "qsa35:indexer-input": true,
+            "qsa35:projected-qk": false,
+            "qsa35:selected": false,
+            "qsa35:query": true,
+            "qsa35:sparse-output": false,
+            "qsa35:projection-input": false,
+            "35:attention-output": false,
+            "35:mlp-input": false,
+            "35:mlp-output": false,
+            "36:input": false,
+            "36:attention-input": false,
+            "36:attention-output": false,
+            "36:mlp-output": false
+          }
+        },
+        {
+          "compared_boundaries": 30,
+          "first_observed_difference": "qsa35:projected-qk",
+          "layer35_component_equality": {
+            "35:input": true,
+            "35:previous-block-output": true,
+            "35:previous-injection": true,
+            "35:pre-attention-mix": true,
+            "35:attention-input": true,
+            "qsa35:qkv": true,
+            "qsa35:indexer-input": true,
+            "qsa35:projected-qk": false,
+            "qsa35:selected": false,
+            "qsa35:query": true,
+            "qsa35:sparse-output": false,
+            "qsa35:projection-input": false,
+            "35:attention-output": false,
+            "35:mlp-input": false,
+            "35:mlp-output": false,
+            "36:input": false,
+            "36:attention-input": false,
+            "36:attention-output": false,
+            "36:mlp-output": false
+          }
+        }
+      ],
+      "head_input_differing_positions_by_peer_and_rank": [
+        [
+          [
+            12296,
+            12297,
+            12298,
+            12299,
+            12300,
+            12301
+          ],
+          [
+            12296,
+            12297,
+            12298,
+            12299,
+            12300,
+            12301
+          ]
+        ],
+        [
+          [
+            12298,
+            12299,
+            12300,
+            12301
+          ],
+          [
+            12298,
+            12299,
+            12300,
+            12301
+          ]
+        ]
+      ],
+      "full_logit_differing_positions_by_peer": [
+        [
+          12296,
+          12297,
+          12298,
+          12299,
+          12300,
+          12301
+        ],
+        [
+          12298,
+          12299,
+          12300,
+          12301
+        ]
+      ]
+    },
+    {
+      "target": "on-1",
+      "width_three": "on-1",
+      "ranks": [
+        {
+          "compared_boundaries": 30,
+          "first_observed_difference": "qsa35:projected-qk",
+          "layer35_component_equality": {
+            "35:input": true,
+            "35:previous-block-output": true,
+            "35:previous-injection": true,
+            "35:pre-attention-mix": true,
+            "35:attention-input": true,
+            "qsa35:qkv": true,
+            "qsa35:indexer-input": true,
+            "qsa35:projected-qk": false,
+            "qsa35:selected": false,
+            "qsa35:query": true,
+            "qsa35:sparse-output": false,
+            "qsa35:projection-input": false,
+            "35:attention-output": false,
+            "35:mlp-input": false,
+            "35:mlp-output": false,
+            "36:input": false,
+            "36:attention-input": false,
+            "36:attention-output": false,
+            "36:mlp-output": false
+          }
+        },
+        {
+          "compared_boundaries": 30,
+          "first_observed_difference": "qsa35:projected-qk",
+          "layer35_component_equality": {
+            "35:input": true,
+            "35:previous-block-output": true,
+            "35:previous-injection": true,
+            "35:pre-attention-mix": true,
+            "35:attention-input": true,
+            "qsa35:qkv": true,
+            "qsa35:indexer-input": true,
+            "qsa35:projected-qk": false,
+            "qsa35:selected": false,
+            "qsa35:query": true,
+            "qsa35:sparse-output": false,
+            "qsa35:projection-input": false,
+            "35:attention-output": false,
+            "35:mlp-input": false,
+            "35:mlp-output": false,
+            "36:input": false,
+            "36:attention-input": false,
+            "36:attention-output": false,
+            "36:mlp-output": false
+          }
+        }
+      ],
+      "head_input_differing_positions_by_peer_and_rank": [
+        [
+          [
+            12296,
+            12297,
+            12298,
+            12299,
+            12300,
+            12301
+          ],
+          [
+            12296,
+            12297,
+            12298,
+            12299,
+            12300,
+            12301
+          ]
+        ],
+        [
+          [
+            12298,
+            12299,
+            12300,
+            12301
+          ],
+          [
+            12298,
+            12299,
+            12300,
+            12301
+          ]
+        ]
+      ],
+      "full_logit_differing_positions_by_peer": [
+        [
+          12296,
+          12297,
+          12298,
+          12299,
+          12300,
+          12301
+        ],
+        [
+          12298,
+          12299,
+          12300,
+          12301
+        ]
+      ]
+    }
+  ]
+}

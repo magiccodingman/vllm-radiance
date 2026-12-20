@@ -1,0 +1,61 @@
+--- a/ie026_mhm_heldout.py
++++ b/ie026_mhm_heldout.py
+@@ -45,7 +45,11 @@
+     mode=marks[0][1]
+     if (num>MAX_ROWS or num!=batch.num_tokens_after_padding or positions[:num]!=list(range(num))
+             or graph_mode!="PIECEWISE"):
+-        raise ValueError("held-out prefill geometry exceeds the declared envelope")
++        raise ValueError(
++            f"held-out prefill geometry rejected: mode={graph_mode}, "
++            f"rows={num}, padded={batch.num_tokens_after_padding}, "
++            f"contiguous_positions={positions[:num]==list(range(num))}"
++        )
+     token=SCOPE.set({"mode":mode,"rows":num,"request":marks[0][0],"sites":set(),"graph_mode":graph_mode})
+     try:
+         yield
+@@ -63,8 +67,10 @@
+         stop=min(start+2048,len(weight))
+         exact,_,_=build_partitioned_exact_projection(
+             weight[start:stop].contiguous(),fused_center=fused_partition_center)
+-        if not same_bits(exact(inputs),candidate[:,start:stop]):
+-            raise ValueError("authentic held-out output differs from the independent exact route")
++        for row_start in range(0, len(inputs), 128):
++            row_stop = min(row_start + 128, len(inputs))
++            if not same_bits(exact(inputs[row_start:row_stop]), candidate[row_start:row_stop, start:stop]):
++                raise ValueError("authentic held-out output differs from the independent exact route")
+ 
+ 
+ @live_graph_boundary
+@@ -81,14 +87,26 @@
+     rank=torch.distributed.get_rank()
+     if torch.distributed.get_world_size()!=2:
+         raise ValueError("held-out manifest binds TP2 only")
+-    old=WEIGHTS.get(site)
++    # Breakable graph replay can reconstruct a Tensor wrapper from a weak
++    # reference. Bind cached authentication to the retained storage and view.
++    layout = (weight.untyped_storage().data_ptr(), weight.storage_offset(),
++              tuple(weight.shape), tuple(weight.stride()), weight.device, weight.dtype)
++    old = WEIGHTS.get(site)
+     if old is None:
+-        actual=sha256(weight.detach().cpu().view(torch.uint8).numpy()).hexdigest()
+-        if actual!=manifest()[str(rank)][site]:
++        actual = sha256(weight.detach().cpu().view(torch.uint8).numpy()).hexdigest()
++        if actual != manifest()[str(rank)][site]:
+             raise ValueError("held-out loaded weight digest changed")
+-        WEIGHTS[site]=weight
+-    elif old is not weight:
+-        raise ValueError("held-out live weight object changed")
++        version = None if weight.is_inference() else weight._version
++        WEIGHTS[site] = (weight, version, layout)
++    else:
++        authenticated, version, expected_layout = old
++        changed_version = version is not None and authenticated._version != version
++        if layout != expected_layout or changed_version:
++            raise ValueError("held-out graph weight storage, view, or version changed")
++        if authenticated is not weight or version is None:
++            actual = sha256(weight.detach().cpu().view(torch.uint8).numpy()).hexdigest()
++            if actual != manifest()[str(rank)][site]:
++                raise ValueError("held-out graph weight wrapper failed byte authentication")
+     state["sites"].add(site)
+     report=dict(site=site,rank=rank,request=state["request"],mode=state["mode"],rows=rows,graph_mode=state["graph_mode"])
+     if state["mode"]=="stock":

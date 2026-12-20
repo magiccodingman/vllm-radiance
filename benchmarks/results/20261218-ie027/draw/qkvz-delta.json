@@ -1,0 +1,80 @@
+{
+  "session": "ie027-delta-xiQVcjdZ",
+  "original_model": "2264a838a1de886f85e9887398d032814a3ee140dc3d9c9faae00dc3f47a8a02",
+  "diagnostic_model": "a7ffa67478ecb12fa35ad4aaba7361083315e209fc7238b3fe8896faeaf34232",
+  "batch_invariant": "34ebba3b08bbd8d22495d364a546fe25e1028cf260ed9f96402eff8c0bb202ee",
+  "exit": 0,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "arms": {
+    "control": {
+      "sha256": "281030cad5a400ec518e9d7309c0c1dfd7b7ef99a0cd007d4bd9644ced7aea17",
+      "manifest": "17e63e1002a7f474f991bd223f858fb2fd3ce27c2cccf47217e6668591b44e56",
+      "block": 2112,
+      "comparisons": {
+        "dec5": {
+          "reference": "124884bd039e758cc27094619e83c0fbfb464e11d67a7c0f8bf6dc4fe60176c7",
+          "matched": 6,
+          "compared": 12,
+          "identical_top5_sequences": 0,
+          "changed_cases": [
+            "compact_json",
+            "short_csharp"
+          ]
+        },
+        "a07": {
+          "reference": "8eb230b9339218713bc12a18ec5ae7b4f24c02fbebcff9507abba0e5387e97b1",
+          "matched": 12,
+          "compared": 12,
+          "identical_top5_sequences": 12,
+          "changed_cases": []
+        },
+        "r33": {
+          "reference": "c3e9641b51a5bf420d4c6e0bd4297ed7f98fd65418ac5c382decb664e2757245",
+          "matched": 12,
+          "compared": 12,
+          "identical_top5_sequences": 12,
+          "changed_cases": []
+        }
+      }
+    },
+    "ablate": {
+      "sha256": "7d9ed200247ca4278b3a241d87313453fd864dfd86b4889041a9509362c250da",
+      "manifest": "1ad592ce23df4cbd200c2ff101dc7db184c08a0bbb606b32103f4f81c883e563",
+      "block": 2112,
+      "comparisons": {
+        "dec5": {
+          "reference": "124884bd039e758cc27094619e83c0fbfb464e11d67a7c0f8bf6dc4fe60176c7",
+          "matched": 12,
+          "compared": 12,
+          "identical_top5_sequences": 12,
+          "changed_cases": []
+        },
+        "a07": {
+          "reference": "8eb230b9339218713bc12a18ec5ae7b4f24c02fbebcff9507abba0e5387e97b1",
+          "matched": 6,
+          "compared": 12,
+          "identical_top5_sequences": 0,
+          "changed_cases": [
+            "compact_json",
+            "short_csharp"
+          ]
+        },
+        "r33": {
+          "reference": "c3e9641b51a5bf420d4c6e0bd4297ed7f98fd65418ac5c382decb664e2757245",
+          "matched": 6,
+          "compared": 12,
+          "identical_top5_sequences": 0,
+          "changed_cases": [
+            "compact_json",
+            "short_csharp"
+          ]
+        }
+      }
+    }
+  }
+}

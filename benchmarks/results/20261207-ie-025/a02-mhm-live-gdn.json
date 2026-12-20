@@ -1,0 +1,208 @@
+{
+  "physical_execution": "sequential isolated",
+  "collective_executed": false,
+  "devices": [
+    {
+      "device": "renderD128",
+      "pci": "0000:03:00.0",
+      "architecture": "gfx1201",
+      "operand_scope": "authenticated focal row per rank; controlled peers",
+      "reports": [
+        {
+          "rank": 0,
+          "integer_values": 2048,
+          "frozen_solo": [
+            {
+              "index": 1833,
+              "value_bits": 15491,
+              "reference_bits": 15492,
+              "absolute_error": 0.0001220703125
+            }
+          ],
+          "frozen_mixed": [],
+          "isolated_stock": [],
+          "variants": {
+            "dual": {
+              "focal_error_words": [],
+              "placement_differences": 0,
+              "permutation_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "candidate_ms": 0.04568000137805939
+            },
+            "group2": {
+              "focal_error_words": [],
+              "placement_differences": 0,
+              "permutation_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "candidate_ms": 0.04708100110292435
+            }
+          }
+        },
+        {
+          "rank": 1,
+          "integer_values": 2048,
+          "frozen_solo": [
+            {
+              "index": 824,
+              "value_bits": 47838,
+              "reference_bits": 47837,
+              "absolute_error": 7.62939453125e-06
+            }
+          ],
+          "frozen_mixed": [],
+          "isolated_stock": [],
+          "variants": {
+            "dual": {
+              "focal_error_words": [],
+              "placement_differences": 0,
+              "permutation_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "candidate_ms": 0.040800001472234726
+            },
+            "group2": {
+              "focal_error_words": [],
+              "placement_differences": 0,
+              "permutation_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "candidate_ms": 0.04196099936962128
+            }
+          }
+        }
+      ],
+      "reconstructed_collective": {
+        "dual": [],
+        "group2": [],
+        "frozen_solo": [
+          {
+            "index": 1833,
+            "value_bits": 15612,
+            "reference_bits": 15614,
+            "absolute_error": 0.000244140625
+          }
+        ],
+        "frozen_mixed": []
+      }
+    },
+    {
+      "device": "renderD129",
+      "pci": "0000:06:00.0",
+      "architecture": "gfx1201",
+      "operand_scope": "authenticated focal row per rank; controlled peers",
+      "reports": [
+        {
+          "rank": 0,
+          "integer_values": 2048,
+          "frozen_solo": [
+            {
+              "index": 1833,
+              "value_bits": 15491,
+              "reference_bits": 15492,
+              "absolute_error": 0.0001220703125
+            }
+          ],
+          "frozen_mixed": [],
+          "isolated_stock": [],
+          "variants": {
+            "dual": {
+              "focal_error_words": [],
+              "placement_differences": 0,
+              "permutation_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "candidate_ms": 0.042121000587940216
+            },
+            "group2": {
+              "focal_error_words": [],
+              "placement_differences": 0,
+              "permutation_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "candidate_ms": 0.04384100064635277
+            }
+          }
+        },
+        {
+          "rank": 1,
+          "integer_values": 2048,
+          "frozen_solo": [
+            {
+              "index": 824,
+              "value_bits": 47838,
+              "reference_bits": 47837,
+              "absolute_error": 7.62939453125e-06
+            }
+          ],
+          "frozen_mixed": [],
+          "isolated_stock": [],
+          "variants": {
+            "dual": {
+              "focal_error_words": [],
+              "placement_differences": 0,
+              "permutation_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "candidate_ms": 0.03700000047683716
+            },
+            "group2": {
+              "focal_error_words": [],
+              "placement_differences": 0,
+              "permutation_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "candidate_ms": 0.042399998754262924
+            }
+          }
+        }
+      ],
+      "reconstructed_collective": {
+        "dual": [],
+        "group2": [],
+        "frozen_solo": [
+          {
+            "index": 1833,
+            "value_bits": 15612,
+            "reference_bits": 15614,
+            "absolute_error": 0.000244140625
+          }
+        ],
+        "frozen_mixed": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "solo": {
+    "run": "ie026-a12-gdn32-state-solo.RgJesecA",
+    "ranks": {
+      "0": {
+        "authenticated_file_sha256": "6d8a24f1d9996edb0b9d1f2b259e44fe4842cf835c371f37dc1aabd940f52ac9",
+        "history_shape": [
+          4096,
+          3
+        ],
+        "recurrent_shape": [
+          16,
+          128,
+          128
+        ],
+        "history_dtype": "torch.bfloat16",
+        "recurrent_dtype": "torch.float32",
+        "payload_bytes": {
+          "history": 24576,
+          "recurrent": 1048576
+        }
+      },
+      "1": {
+        "authenticated_file_sha256": "df3f2e24b1c64797b5d25b6179753bcb9cffd49eaba92aa0019230b04f639964",
+        "history_shape": [
+          4096,
+          3
+        ],
+        "recurrent_shape": [
+          16,
+          128,
+          128
+        ],
+        "history_dtype": "torch.bfloat16",
+        "recurrent_dtype": "torch.float32",
+        "payload_bytes": {
+          "history": 24576,
+          "recurrent": 1048576
+        }
+      }
+    }
+  },
+  "mixed": {
+    "run": "ie026-a12-gdn32-state-mixed.M1IBTJ5A",
+    "ranks": {
+      "0": {
+        "authenticated_file_sha256": "16401e6f6d5b10f60ce4ff5e247e248a6f228a577ed2ffac9cd600ec8d803a82",
+        "history_shape": [
+          4096,
+          3
+        ],
+        "recurrent_shape": [
+          16,
+          128,
+          128
+        ],
+        "history_dtype": "torch.bfloat16",
+        "recurrent_dtype": "torch.float32",
+        "payload_bytes": {
+          "history": 24576,
+          "recurrent": 1048576
+        }
+      },
+      "1": {
+        "authenticated_file_sha256": "62020aedb7b2665619be23596e5dd1c16954bc6b2b602be8598d2f4dd9ba20e0",
+        "history_shape": [
+          4096,
+          3
+        ],
+        "recurrent_shape": [
+          16,
+          128,
+          128
+        ],
+        "history_dtype": "torch.bfloat16",
+        "recurrent_dtype": "torch.float32",
+        "payload_bytes": {
+          "history": 24576,
+          "recurrent": 1048576
+        }
+      }
+    }
+  },
+  "differing_storage_words": {
+    "0": {
+      "history": 2,
+      "recurrent": 0
+    },
+    "1": {
+      "history": 2,
+      "recurrent": 128
+    }
+  }
+}

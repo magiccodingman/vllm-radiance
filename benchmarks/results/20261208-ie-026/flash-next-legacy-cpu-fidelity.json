@@ -1,0 +1,161 @@
+{
+  "image": "sha256:9a28c5b7f7be522bbcb7dff1c81e67e007784387bd1b81079ca1857112a8ad49",
+  "wire_off": [
+    {
+      "fixture": "sequence-0-512.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-1-json.json",
+      "equal": {
+        "message": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-n9-continuous.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true,
+        "logprobs": true
+      },
+      "wire_passed": true
+    }
+  ],
+  "wire_on": {
+    "fixture": "sequence-n9-continuous.json",
+    "equal": {
+      "token_ids": true,
+      "text": true,
+      "finish_reason": true,
+      "stop_reason": true,
+      "logprobs": true
+    },
+    "wire_passed": true
+  },
+  "records": [
+    {
+      "rank": 0,
+      "step": 1,
+      "observer": "legacy-cpu",
+      "scheduled_tokens": 1,
+      "trace_sha256": "d1cd7a338ea634613f87203145f43423550b83e6b8249cec023ec8675c66a4e3",
+      "events": 4324,
+      "top_level_counts": {
+        "aten::slice": 64,
+        "aten::fill_": 3,
+        "aten::lift_fresh": 5,
+        "aten::is_pinned": 2,
+        "aten::empty": 3,
+        "aten::copy_": 8,
+        "aten::to": 7,
+        "aten::arange": 5,
+        "aten::zeros": 2,
+        "aten::unbind": 1,
+        "aten::max": 1,
+        "aten::item": 7,
+        "aten::select": 16,
+        "aten::sub": 7,
+        "aten::floor_divide": 4,
+        "aten::clamp_": 4,
+        "aten::unsqueeze": 6,
+        "aten::add": 5,
+        "aten::gather": 4,
+        "aten::diff": 3,
+        "aten::gt": 5,
+        "aten::__and__": 2,
+        "aten::eq": 3,
+        "aten::any": 2,
+        "aten::__ior__": 1,
+        "aten::is_nonzero": 3,
+        "aten::split_with_sizes": 1,
+        "aten::alias": 1,
+        "aten::index": 4,
+        "aten::all": 2,
+        "aten::ge": 1,
+        "aten::clamp_min_": 1,
+        "aten::new_full": 1,
+        "aten::where": 1,
+        "vllm::qwen_gdn_attention_core": 36,
+        "vllm::qwen4_exp_amd_ple_ngram_embedding": 1,
+        "vllm::qwen4_exp_ple_short_conv": 1,
+        "vllm::qwen4_exp_qsa_with_output": 12
+      }
+    },
+    {
+      "rank": 1,
+      "step": 1,
+      "observer": "legacy-cpu",
+      "scheduled_tokens": 1,
+      "trace_sha256": "bf84e1cb1552d66cc837e41670cc566841c47c976f3be9cb5bdc34f75526b714",
+      "events": 4324,
+      "top_level_counts": {
+        "aten::slice": 64,
+        "aten::fill_": 3,
+        "aten::lift_fresh": 5,
+        "aten::is_pinned": 2,
+        "aten::empty": 3,
+        "aten::copy_": 8,
+        "aten::to": 7,
+        "aten::arange": 5,
+        "aten::zeros": 2,
+        "aten::unbind": 1,
+        "aten::max": 1,
+        "aten::item": 7,
+        "aten::select": 16,
+        "aten::sub": 7,
+        "aten::floor_divide": 4,
+        "aten::clamp_": 4,
+        "aten::unsqueeze": 6,
+        "aten::add": 5,
+        "aten::gather": 4,
+        "aten::diff": 3,
+        "aten::gt": 5,
+        "aten::__and__": 2,
+        "aten::eq": 3,
+        "aten::any": 2,
+        "aten::__ior__": 1,
+        "aten::is_nonzero": 3,
+        "aten::split_with_sizes": 1,
+        "aten::alias": 1,
+        "aten::index": 4,
+        "aten::all": 2,
+        "aten::ge": 1,
+        "aten::clamp_min_": 1,
+        "aten::new_full": 1,
+        "aten::where": 1,
+        "vllm::qwen_gdn_attention_core": 36,
+        "vllm::qwen4_exp_amd_ple_ngram_embedding": 1,
+        "vllm::qwen4_exp_ple_short_conv": 1,
+        "vllm::qwen4_exp_qsa_with_output": 12
+      }
+    }
+  ],
+  "provenance": "CPU operator dispatch only",
+  "run": "ie026-flash-next-legacy-cpu-trace-ysySwPD2",
+  "observer_source_sha256": "816bb8925edb7dc7c6e3a729bbfb666d26481aac95310a060d08d6dd010158f8",
+  "legacy_installed_source_sha256": "ecc2dd6f8c0d1aea1a95cbe4f8e863d5d1951946aea393b078460b1a6c9381e4",
+  "restoration": {
+    "health_http_status": 200,
+    "guarded_runner_exit": 0,
+    "diagnostic_stopped": true,
+    "lease_released": true,
+    "original_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

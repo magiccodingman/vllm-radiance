@@ -1,0 +1,688 @@
+{
+  "reproduced": true,
+  "placement": {
+    "owner_geometry_both_ranks": {
+      "baseline": {
+        "packed": 2718,
+        "physical": 1294,
+        "owned": 1424,
+        "mode": "PIECEWISE",
+        "slots": 2
+      },
+      "swap": {
+        "packed": 2718,
+        "physical": 1294,
+        "owned": 1424,
+        "mode": "PIECEWISE",
+        "slots": 2
+      },
+      "later-peer": {
+        "packed": 2725,
+        "physical": 1301,
+        "owned": 1424,
+        "mode": "PIECEWISE",
+        "slots": 2
+      }
+    },
+    "focal_stock_wire": {
+      "baseline": {
+        "case": "timestamp",
+        "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+        "token_sha256": "a9fc84554e1f41088af44d44f91c808ac32befc9a6665d1df08d5807f7a623bd",
+        "text_sha256": "5fae8b4e1402727429b7fcaf9c723f348551ef232749365f1200755c988e51cc",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      },
+      "swap": {
+        "case": "timestamp",
+        "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+        "token_sha256": "a9fc84554e1f41088af44d44f91c808ac32befc9a6665d1df08d5807f7a623bd",
+        "text_sha256": "5fae8b4e1402727429b7fcaf9c723f348551ef232749365f1200755c988e51cc",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      },
+      "later-peer": {
+        "case": "timestamp",
+        "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+        "token_sha256": "a9fc84554e1f41088af44d44f91c808ac32befc9a6665d1df08d5807f7a623bd",
+        "text_sha256": "5fae8b4e1402727429b7fcaf9c723f348551ef232749365f1200755c988e51cc",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      }
+    },
+    "focal_verifier_fidelity": {
+      "swap": {
+        "compared": [
+          [
+            "timestamp:position12303",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12303",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12303",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12304",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12304",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12304",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12305",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12305",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12305",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12306",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12306",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12306",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12307",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12307",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12307",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12308",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12308",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12308",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12309",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12309",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12309",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12310",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12310",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12310",
+            "logits-rank0"
+          ]
+        ],
+        "mismatches": [],
+        "missing": [],
+        "unmatched_history": [],
+        "preserves_target": true
+      },
+      "later-peer": {
+        "compared": [
+          [
+            "timestamp:position12303",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12303",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12303",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12304",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12304",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12304",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12305",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12305",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12305",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12306",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12306",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12306",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12307",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12307",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12307",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12308",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12308",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12308",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12309",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12309",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12309",
+            "logits-rank0"
+          ],
+          [
+            "timestamp:position12310",
+            "head-rank0"
+          ],
+          [
+            "timestamp:position12310",
+            "head-rank1"
+          ],
+          [
+            "timestamp:position12310",
+            "logits-rank0"
+          ]
+        ],
+        "mismatches": [],
+        "missing": [],
+        "unmatched_history": [],
+        "preserves_target": true
+      }
+    }
+  },
+  "first_changed_token": {
+    "swap": null,
+    "later-peer": null
+  },
+  "calibration": {
+    "ranks": {
+      "0": {
+        "7": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": false
+        },
+        "11": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": true
+        },
+        "15": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": true
+        },
+        "19": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": true
+        },
+        "23": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": true
+        },
+        "27": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": true
+        },
+        "31": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": true
+        },
+        "35": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": true
+        },
+        "39": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": true
+        }
+      },
+      "1": {
+        "7": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": false
+        },
+        "11": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": true
+        },
+        "15": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": true
+        },
+        "19": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": true
+        },
+        "23": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": true
+        },
+        "27": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": true
+        },
+        "31": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": true
+        },
+        "35": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": true
+        },
+        "39": {
+          "hidden_exact": true,
+          "canonical_exact": true,
+          "raw_stock_q_differs": true,
+          "raw_stock_k_differs": true,
+          "new_focal_input": true
+        }
+      }
+    },
+    "placement": {
+      "owner_geometry_both_ranks": {
+        "baseline": {
+          "packed": 2718,
+          "physical": 1294,
+          "owned": 1424,
+          "mode": "PIECEWISE",
+          "slots": 2
+        },
+        "swap": {
+          "packed": 2718,
+          "physical": 1294,
+          "owned": 1424,
+          "mode": "PIECEWISE",
+          "slots": 2
+        },
+        "later-peer": {
+          "packed": 2725,
+          "physical": 1301,
+          "owned": 1424,
+          "mode": "PIECEWISE",
+          "slots": 2
+        }
+      },
+      "focal_stock_wire": {
+        "baseline": {
+          "case": "timestamp",
+          "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+          "token_sha256": "a9fc84554e1f41088af44d44f91c808ac32befc9a6665d1df08d5807f7a623bd",
+          "text_sha256": "5fae8b4e1402727429b7fcaf9c723f348551ef232749365f1200755c988e51cc",
+          "committed": 8,
+          "cached": 10880,
+          "finish": "length"
+        },
+        "swap": {
+          "case": "timestamp",
+          "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+          "token_sha256": "a9fc84554e1f41088af44d44f91c808ac32befc9a6665d1df08d5807f7a623bd",
+          "text_sha256": "5fae8b4e1402727429b7fcaf9c723f348551ef232749365f1200755c988e51cc",
+          "committed": 8,
+          "cached": 10880,
+          "finish": "length"
+        },
+        "later-peer": {
+          "case": "timestamp",
+          "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+          "token_sha256": "a9fc84554e1f41088af44d44f91c808ac32befc9a6665d1df08d5807f7a623bd",
+          "text_sha256": "5fae8b4e1402727429b7fcaf9c723f348551ef232749365f1200755c988e51cc",
+          "committed": 8,
+          "cached": 10880,
+          "finish": "length"
+        }
+      },
+      "focal_verifier_fidelity": {
+        "swap": {
+          "compared": [
+            [
+              "timestamp:position12303",
+              "head-rank0"
+            ],
+            [
+              "timestamp:position12303",
+              "head-rank1"
+            ],
+            [
+              "timestamp:position12303",
+              "logits-rank0"
+            ],
+            [
+              "timestamp:position12304",
+              "head-rank0"
+            ],
+            [
+              "timestamp:position12304",
+              "head-rank1"
+            ],
+            [
+              "timestamp:position12304",
+              "logits-rank0"
+            ],
+            [
+              "timestamp:position12305",
+              "head-rank0"
+            ],
+            [
+              "timestamp:position12305",
+              "head-rank1"
+            ],
+            [
+              "timestamp:position12305",
+              "logits-rank0"
+            ],
+            [
+              "timestamp:position12306",
+              "head-rank0"
+            ],
+            [
+              "timestamp:position12306",
+              "head-rank1"
+            ],
+            [
+              "timestamp:position12306",
+              "logits-rank0"
+            ],
+            [
+              "timestamp:position12307",
+              "head-rank0"
+            ],
+            [
+              "timestamp:position12307",
+              "head-rank1"
+            ],
+            [
+              "timestamp:position12307",
+              "logits-rank0"
+            ],
+            [
+              "timestamp:position12308",
+              "head-rank0"
+            ],
+            [
+              "timestamp:position12308",
+              "head-rank1"
+            ],
+            [
+              "timestamp:position12308",
+              "logits-rank0"
+            ],
+            [
+              "timestamp:position12309",
+              "head-rank0"
+            ],
+            [
+              "timestamp:position12309",
+              "head-rank1"
+            ],
+            [
+              "timestamp:position12309",
+              "logits-rank0"
+            ],
+            [
+              "timestamp:position12310",
+              "head-rank0"
+            ],
+            [
+              "timestamp:position12310",
+              "head-rank1"
+            ],
+            [
+              "timestamp:position12310",
+              "logits-rank0"
+            ]
+          ],
+          "mismatches": [],
+          "missing": [],
+          "unmatched_history": [],
+          "preserves_target": true
+        },
+        "later-peer": {
+          "compared": [
+            [
+              "timestamp:position12303",
+              "head-rank0"
+            ],
+            [
+              "timestamp:position12303",
+              "head-rank1"
+            ],
+            [
+              "timestamp:position12303",
+              "logits-rank0"
+            ],
+            [
+              "timestamp:position12304",
+              "head-rank0"
+            ],
+            [
+              "timestamp:position12304",
+              "head-rank1"
+            ],
+            [
+              "timestamp:position12304",
+              "logits-rank0"
+            ],
+            [
+              "timestamp:position12305",
+              "head-rank0"
+            ],
+            [
+              "timestamp:position12305",
+              "head-rank1"
+            ],
+            [
+              "timestamp:position12305",
+              "logits-rank0"
+            ],
+            [
+              "timestamp:position12306",
+              "head-rank0"
+            ],
+            [
+              "timestamp:position12306",
+              "head-rank1"
+            ],
+            [
+              "timestamp:position12306",
+              "logits-rank0"
+            ],
+            [
+              "timestamp:position12307",
+              "head-rank0"
+            ],
+            [
+              "timestamp:position12307",
+              "head-rank1"
+            ],
+            [
+              "timestamp:position12307",
+              "logits-rank0"
+            ],
+            [
+              "timestamp:position12308",
+              "head-rank0"
+            ],
+            [
+              "timestamp:position12308",
+              "head-rank1"
+            ],
+            [
+              "timestamp:position12308",
+              "logits-rank0"
+            ],
+            [
+              "timestamp:position12309",
+              "head-rank0"
+            ],
+            [
+              "timestamp:position12309",
+              "head-rank1"
+            ],
+            [
+              "timestamp:position12309",
+              "logits-rank0"
+            ],
+            [
+              "timestamp:position12310",
+              "head-rank0"
+            ],
+            [
+              "timestamp:position12310",
+              "head-rank1"
+            ],
+            [
+              "timestamp:position12310",
+              "logits-rank0"
+            ]
+          ],
+          "mismatches": [],
+          "missing": [],
+          "unmatched_history": [],
+          "preserves_target": true
+        }
+      }
+    },
+    "first_changed_token": {
+      "swap": null,
+      "later-peer": null
+    },
+    "bundle_sha256": "60536905ca8fea311320a3b93ebf19a303501b58b86187fa6e5fac078ee8eb92"
+  },
+  "runs": {
+    "ie-025-qsa-peer-geometry-sealed-rz3AjeHC": {
+      "target/inputs.sha256": "97139647a046dce8edbbb59d054990c5536227f65332cd7148b312bd151adf08",
+      "target/launch.sh": "ff980c86d4e6cb325e8782d99c00b43db6c1dccbf5ffba5e2cc2e8978ac379d3",
+      "matrix.sh": "2cfc30bc4f1dda679dd02efdaec25641f6eae035aef1fa2ba2ed47c795c5a038"
+    },
+    "ie-025-qsa-peer-geometry-calibrate-4n3vmgmP": {
+      "target/inputs.sha256": "a60bd2dd368d8b76f78a888f56c015653300f8529f2f61884da53a95517c7427",
+      "target/launch.sh": "70a4adfda736998f8d41f50e8c0bc4efca92e7f961da0e8a5ecd35d2b98af03b",
+      "matrix.sh": "2cfc30bc4f1dda679dd02efdaec25641f6eae035aef1fa2ba2ed47c795c5a038"
+    }
+  },
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "scope": "TP2, two new packed geometries, one focal history; matched calibration and sealed replay. Earlier stock negative uses an older layer-11 diagnostic overlay and is not a one-toggle intervention control."
+}

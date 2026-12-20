@@ -1,0 +1,110 @@
+{
+  "run": "ie026-a12-gdn32-native-shared13.Duq9XEyd",
+  "layer": 32,
+  "rank": 1,
+  "position": 52,
+  "k_coordinate": 18,
+  "packed_coordinate": 1042,
+  "controls": {
+    "unchanged": {
+      "stock_reproduced": true,
+      "peers_exact": true,
+      "stock_different_words": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "corrected_different_words": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "corrected_state_different_words": 32723,
+      "slot_sensitivity": {
+        "stock": {
+          "unread_slot": 7,
+          "native_read_slot_positive_control": 4,
+          "unread_all_output_exact": true,
+          "unread_all_written_slots_exact": true,
+          "positive_peer_output_changes": 7542,
+          "positive_focal_output_exact": true,
+          "positive_state_write_changed": true
+        },
+        "corrected_k": {
+          "unread_slot": 7,
+          "native_read_slot_positive_control": 4,
+          "unread_all_output_exact": true,
+          "unread_all_written_slots_exact": true,
+          "positive_peer_output_changes": 7542,
+          "positive_focal_output_exact": true,
+          "positive_state_write_changed": true
+        }
+      }
+    },
+    "matched_k": {
+      "stock_reproduced": true,
+      "peers_exact": true,
+      "stock_different_words": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "corrected_different_words": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "corrected_state_different_words": 0,
+      "slot_sensitivity": {
+        "stock": {
+          "unread_slot": 7,
+          "native_read_slot_positive_control": 4,
+          "unread_all_output_exact": true,
+          "unread_all_written_slots_exact": true,
+          "positive_peer_output_changes": 7542,
+          "positive_focal_output_exact": true,
+          "positive_state_write_changed": true
+        },
+        "corrected_k": {
+          "unread_slot": 7,
+          "native_read_slot_positive_control": 4,
+          "unread_all_output_exact": true,
+          "unread_all_written_slots_exact": true,
+          "positive_peer_output_changes": 7542,
+          "positive_focal_output_exact": true,
+          "positive_state_write_changed": true
+        }
+      }
+    }
+  },
+  "replay": "ie026-a12-gdn32-observed-slot.JZVk152z",
+  "slot_input": "captured from guarded rejection",
+  "strict_binding": {
+    "source": "ie026-a12-gdn32-rejected-slot.PHwFUbD6",
+    "base_initial_sha256": "362e2a0b5999165add93ab3c4d2ad096e1c83923a483d13a42f21be0d7f06d03",
+    "variant_initial_sha256": "8c096b2ad6db6bb6564f63371c792529c07db31eb40591302f26d3cf9e79051a",
+    "slot7_sha256": "acd030db4a09baa42eba05541e98ca0ac5e2d82201cfc1224ae15a156d3f598b",
+    "strict_initial_slots": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      7
+    ],
+    "native_read_slots": [
+      0,
+      4
+    ]
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

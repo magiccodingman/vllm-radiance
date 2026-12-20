@@ -1,0 +1,301 @@
+{
+  "ranks": {
+    "0": {
+      "differing_focal_row_offsets": {
+        "exit.32.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.33.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.34.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.35.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.36.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.37.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.38.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.39.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.frontier32.attention_return": [
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.frontier32.mlp_input": [
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.gdn32.conv": [
+          2
+        ],
+        "layer28.upstream.gdn32.normalized": [
+          2,
+          3
+        ],
+        "layer28.upstream.gdn32.out_local": [
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.gdn32.out_reduced": [
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.gdn32.qkv": [
+          0,
+          1,
+          2
+        ],
+        "layer28.upstream.gdn32.recurrent": [
+          2
+        ],
+        "layer28.upstream.gdn32.z": [
+          3
+        ]
+      },
+      "first_differing_block": 32,
+      "raw_target_logits_exact": false,
+      "state_receipts": {
+        "mixed": {
+          "convolution": {
+            "focal_output_changed": false,
+            "output_and_written_slots_exact": true,
+            "peer_output_and_written_slots_exact": true,
+            "rank": 0,
+            "reference_changes_state": false,
+            "reference_state_applied": true,
+            "rows": 8,
+            "scratch_bytes": 147456,
+            "step": 7
+          },
+          "recurrent": {
+            "focal_output_changed": false,
+            "output_and_written_slots_exact": true,
+            "peer_output_and_written_slots_exact": true,
+            "rank": 0,
+            "reference_changes_state": false,
+            "reference_state_applied": true,
+            "rows": 8,
+            "scratch_bytes": 9437184,
+            "step": 7
+          }
+        },
+        "solo": {
+          "convolution": {
+            "focal_output_changed": false,
+            "output_and_written_slots_exact": true,
+            "peer_output_and_written_slots_exact": true,
+            "rank": 0,
+            "reference_changes_state": true,
+            "reference_state_applied": true,
+            "rows": 4,
+            "scratch_bytes": 98304,
+            "step": 4
+          },
+          "recurrent": {
+            "focal_output_changed": false,
+            "output_and_written_slots_exact": true,
+            "peer_output_and_written_slots_exact": true,
+            "rank": 0,
+            "reference_changes_state": false,
+            "reference_state_applied": true,
+            "rows": 4,
+            "scratch_bytes": 5242880,
+            "step": 4
+          }
+        }
+      }
+    },
+    "1": {
+      "differing_focal_row_offsets": {
+        "exit.32.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.33.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.34.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.35.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.36.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.37.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.38.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.39.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.frontier32.attention_return": [
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.frontier32.mlp_input": [
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.gdn32.conv": [
+          1,
+          2
+        ],
+        "layer28.upstream.gdn32.normalized": [
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.gdn32.out_local": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.gdn32.out_reduced": [
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.gdn32.qkv": [
+          0,
+          1
+        ],
+        "layer28.upstream.gdn32.recurrent": [
+          1,
+          2,
+          3
+        ]
+      },
+      "first_differing_block": 32,
+      "raw_target_logits_exact": false,
+      "state_receipts": {
+        "mixed": {
+          "convolution": {
+            "focal_output_changed": false,
+            "output_and_written_slots_exact": true,
+            "peer_output_and_written_slots_exact": true,
+            "rank": 1,
+            "reference_changes_state": false,
+            "reference_state_applied": true,
+            "rows": 8,
+            "scratch_bytes": 147456,
+            "step": 7
+          },
+          "recurrent": {
+            "focal_output_changed": false,
+            "output_and_written_slots_exact": true,
+            "peer_output_and_written_slots_exact": true,
+            "rank": 1,
+            "reference_changes_state": false,
+            "reference_state_applied": true,
+            "rows": 8,
+            "scratch_bytes": 9437184,
+            "step": 7
+          }
+        },
+        "solo": {
+          "convolution": {
+            "focal_output_changed": false,
+            "output_and_written_slots_exact": true,
+            "peer_output_and_written_slots_exact": true,
+            "rank": 1,
+            "reference_changes_state": true,
+            "reference_state_applied": true,
+            "rows": 4,
+            "scratch_bytes": 98304,
+            "step": 4
+          },
+          "recurrent": {
+            "focal_output_changed": false,
+            "output_and_written_slots_exact": true,
+            "peer_output_and_written_slots_exact": true,
+            "rank": 1,
+            "reference_changes_state": true,
+            "reference_state_applied": true,
+            "rows": 4,
+            "scratch_bytes": 5242880,
+            "step": 4
+          }
+        }
+      }
+    }
+  },
+  "source_receipts": {
+    "mixed": {
+      "0": {
+        "run": "ie026-a12-gdn32-state-only-mixed.4MKsAIoH",
+        "sha256": "1cb47bd52f9896de8a05179359e9deca6589cfc904c1e191d3894bbf5250d39e"
+      },
+      "1": {
+        "run": "ie026-a12-gdn32-state-only-mixed.4MKsAIoH",
+        "sha256": "0eb70eb187df91f4f886bd84e0866787e61a67d6b740e8dd021ee0dc8fb9cac9"
+      }
+    },
+    "solo": {
+      "0": {
+        "run": "ie026-a12-gdn32-state-only-solo.RSBXj70q",
+        "sha256": "bde2d6bd1fa6614ffddbe34c5c068faa3cd04977ceaa5051ec755333603ce404"
+      },
+      "1": {
+        "run": "ie026-a12-gdn32-state-only-solo.RSBXj70q",
+        "sha256": "5f85513dfdc5de88dbc130ed774e5c703992233652caafbae96fd695092891df"
+      }
+    }
+  }
+}

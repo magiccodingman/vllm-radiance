@@ -1,0 +1,64 @@
+{
+  "run": "ie026-a12-successor-outputs.N1agiSQb",
+  "results": [
+    {
+      "layer": 17,
+      "position": 51,
+      "ranks": {
+        "0": {
+          "input_exact": true,
+          "weight_sha256": "3b65561a9c069b0258ced5791740a4627cd9e2f6ad63da6073a8d00c359be38a",
+          "stock_different_words": 3,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              721,
+              1078,
+              1257
+            ]
+          },
+          "payload": {
+            "name": "post-packed-out-layer-17-position-51-rank-0.bf16",
+            "reference_sha256": "8a8cdc5ac2ee50cd8bab31f3f2a1f306f41617981ea631e5f45db0cbac4fa081",
+            "input_sha256": "07e9a42c414b457a5cbbe1d26e5f8410ef325c7aa0d93b61d5978d70c7dc216b",
+            "stock_sha256": {
+              "solo": "8a8cdc5ac2ee50cd8bab31f3f2a1f306f41617981ea631e5f45db0cbac4fa081",
+              "grouped": "65b1eca65ac31f6a9b414a4a1842cdd628cb39b5c959c90188fd2c7ea5ae25f1"
+            }
+          }
+        },
+        "1": {
+          "input_exact": true,
+          "weight_sha256": "aeef3bd979106e3521ebb2eadb9a6d936b46c4ba708e0732a95995d33583e9ec",
+          "stock_different_words": 2,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [
+              904,
+              1648
+            ],
+            "grouped": []
+          },
+          "payload": {
+            "name": "post-packed-out-layer-17-position-51-rank-1.bf16",
+            "reference_sha256": "72b8b4acdcd89741047ee3e744e5b0f988e11ec26195cbd5bceaeebcbc8b8924",
+            "input_sha256": "b2d8727dc17056e4374c4371c52b9dd84599492f4eee848e0eef18a04f990f57",
+            "stock_sha256": {
+              "solo": "7a01b9620b729fe7fa554480c773e6976cfdb1c5fc0671de27ed1b6163a950bf",
+              "grouped": "72b8b4acdcd89741047ee3e744e5b0f988e11ec26195cbd5bceaeebcbc8b8924"
+            }
+          }
+        }
+      },
+      "reduced_equals_rounded_stock_sum": {
+        "solo": true,
+        "grouped": true
+      }
+    }
+  ],
+  "packed_gdn17": null,
+  "packed_qsa15": null
+}

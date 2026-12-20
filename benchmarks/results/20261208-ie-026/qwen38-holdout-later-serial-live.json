@@ -1,0 +1,104 @@
+{
+  "run": "ie026-q38-later-serial.fp65i4vo",
+  "reference": "ie026-q38-tail40-63.OyBDmtju",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "later_rows": [
+    {
+      "output_offset": 2,
+      "context_position": 13,
+      "same_exposed_embedding": true,
+      "first_unequal_layer": 1,
+      "unequal_layer_count": 63,
+      "hidden_exact": false,
+      "logits_exact": false,
+      "rank": 0,
+      "stages_exact": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": true,
+        "core": true,
+        "z": true,
+        "norm": true,
+        "output": true
+      },
+      "logical_history_published_exact": true,
+      "recurrent_entry_exact": true,
+      "recurrent_exit_exact": true
+    },
+    {
+      "output_offset": 3,
+      "context_position": 14,
+      "same_exposed_embedding": true,
+      "first_unequal_layer": 1,
+      "unequal_layer_count": 63,
+      "hidden_exact": false,
+      "logits_exact": false,
+      "rank": 0,
+      "stages_exact": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": true,
+        "core": true,
+        "z": true,
+        "norm": true,
+        "output": true
+      },
+      "logical_history_published_exact": true,
+      "recurrent_entry_exact": true,
+      "recurrent_exit_exact": true
+    },
+    {
+      "output_offset": 2,
+      "context_position": 13,
+      "same_exposed_embedding": true,
+      "first_unequal_layer": 1,
+      "unequal_layer_count": 63,
+      "hidden_exact": false,
+      "logits_exact": false,
+      "rank": 1,
+      "stages_exact": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": true,
+        "core": true,
+        "z": true,
+        "norm": true,
+        "output": true
+      },
+      "logical_history_published_exact": true,
+      "recurrent_entry_exact": true,
+      "recurrent_exit_exact": true
+    },
+    {
+      "output_offset": 3,
+      "context_position": 14,
+      "same_exposed_embedding": true,
+      "first_unequal_layer": 1,
+      "unequal_layer_count": 63,
+      "hidden_exact": false,
+      "logits_exact": false,
+      "rank": 1,
+      "stages_exact": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": true,
+        "core": true,
+        "z": true,
+        "norm": true,
+        "output": true
+      },
+      "logical_history_published_exact": true,
+      "recurrent_entry_exact": true,
+      "recurrent_exit_exact": true
+    }
+  ]
+}

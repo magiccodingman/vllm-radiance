@@ -1,0 +1,92 @@
+{
+  "control": [
+    {
+      "current": "228cef478e7b00bd55ace62e9287dcfd74ee465e64e2eeff41c08bf2521a7f5e",
+      "history": "d828058ff6ccff2e0d62792193478c2345404f8f2bf5538fc16294383008ac65",
+      "weight": "d26cac513d833c8c791e200f32f19d784e77d84d92f203b277ac244de206c55b",
+      "bias": null,
+      "native_qkv": "61388c51581657ed51fef229b2fb19d32cb07ff120e2b0c24da63d8f1ed1a90f"
+    },
+    {
+      "current": "56ffdd4f1b2de1b717d1d318871006408c08d6097ef887dfde2d13248c35eb80",
+      "history": "5289d1f42fd28a50c22f6ede87bb8340680476af85b413fb76846d41ce8c0f21",
+      "weight": "5a8ebd700094d7b5174a018b2f32e434357682403237df7aad72e6d54d35d7e2",
+      "bias": null,
+      "native_qkv": "38e88107c1466082a2c581db29a0f224ced8ffde3e54a63cff0cd2b34f5660d0"
+    }
+  ],
+  "mtp": [
+    {
+      "current": "228cef478e7b00bd55ace62e9287dcfd74ee465e64e2eeff41c08bf2521a7f5e",
+      "history": "d828058ff6ccff2e0d62792193478c2345404f8f2bf5538fc16294383008ac65",
+      "weight": "d26cac513d833c8c791e200f32f19d784e77d84d92f203b277ac244de206c55b",
+      "bias": null,
+      "native_qkv": "1ec9b8217e051c44975eec22378b99e60427773b5dd126a8b640361c61cc8908"
+    },
+    {
+      "current": "56ffdd4f1b2de1b717d1d318871006408c08d6097ef887dfde2d13248c35eb80",
+      "history": "5289d1f42fd28a50c22f6ede87bb8340680476af85b413fb76846d41ce8c0f21",
+      "weight": "5a8ebd700094d7b5174a018b2f32e434357682403237df7aad72e6d54d35d7e2",
+      "bias": null,
+      "native_qkv": "9749640ab946aa910430470a06d0dd631f709e5de354205522ff8a0c78d1d9fd"
+    }
+  ],
+  "cpu_arithmetic": [
+    {
+      "rank": 0,
+      "position": 15,
+      "channels": 5120,
+      "native_different_words": 2661,
+      "cpu_model_different_words": {
+        "bf16_products_fp32_division": {
+          "serial": 2614,
+          "verifier": 1492
+        },
+        "fp64_division": {
+          "serial": 2661,
+          "verifier": 0
+        },
+        "fp32_steps_division": {
+          "serial": 2661,
+          "verifier": 0
+        },
+        "fp32_steps_reciprocal": {
+          "serial": 2661,
+          "verifier": 0
+        },
+        "one_round_per_tap_division": {
+          "serial": 2661,
+          "verifier": 0
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "position": 15,
+      "channels": 5120,
+      "native_different_words": 2771,
+      "cpu_model_different_words": {
+        "bf16_products_fp32_division": {
+          "serial": 2695,
+          "verifier": 1583
+        },
+        "fp64_division": {
+          "serial": 2771,
+          "verifier": 0
+        },
+        "fp32_steps_division": {
+          "serial": 2771,
+          "verifier": 0
+        },
+        "fp32_steps_reciprocal": {
+          "serial": 2770,
+          "verifier": 1
+        },
+        "one_round_per_tap_division": {
+          "serial": 2771,
+          "verifier": 0
+        }
+      }
+    }
+  ]
+}

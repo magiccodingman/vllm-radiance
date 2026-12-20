@@ -1,0 +1,643 @@
+{
+  "run": "ie027-decode-RMYOCXBW",
+  "greedy": {
+    "compared": 12,
+    "matched": 12,
+    "differences": []
+  },
+  "historical_fused": {
+    "compared": 12,
+    "matched": 6,
+    "differences": [
+      {
+        "case": "short_csharp",
+        "trial": 0,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "short_csharp",
+        "trial": 1,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "short_csharp",
+        "trial": 2,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 0,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 1,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      },
+      {
+        "case": "compact_json",
+        "trial": 2,
+        "fields": [
+          "token_ids",
+          "text"
+        ]
+      }
+    ]
+  },
+  "comparison": {
+    "solo_focal": {
+      "pairs": 9,
+      "tokens_text_finish": 9,
+      "top": 9,
+      "selected": 9,
+      "max_selected_delta": 0.0
+    },
+    "grouped_focal": {
+      "pairs": 9,
+      "tokens_text_finish": 9,
+      "top": 6,
+      "selected": 6,
+      "max_selected_delta": 0.0002471579937264323
+    },
+    "grouped_peer": {
+      "pairs": 9,
+      "tokens_text_finish": 9,
+      "top": 6,
+      "selected": 6,
+      "max_selected_delta": 0.012187512591481209
+    }
+  },
+  "decode": {
+    "fused": {
+      "within_solo_focal": {
+        "pairs": 3,
+        "tokens_text_finish": 3,
+        "top": 3,
+        "selected": 3,
+        "max_selected_delta": 0.0
+      },
+      "within_grouped_focal": {
+        "pairs": 3,
+        "tokens_text_finish": 3,
+        "top": 1,
+        "selected": 1,
+        "max_selected_delta": 0.0002471579937264323
+      },
+      "within_grouped_peer": {
+        "pairs": 3,
+        "tokens_text_finish": 3,
+        "top": 1,
+        "selected": 1,
+        "max_selected_delta": 0.012187512591481209
+      },
+      "solo_vs_grouped_focal": {
+        "pairs": 9,
+        "tokens_text_finish": 9,
+        "top": 0,
+        "selected": 0,
+        "max_selected_delta": 0.0005512593779712915
+      },
+      "wire_sha256": {
+        "solo/0": "4b37d958a69c7aeb2c2766b2a878bfc72d2136c254540dc2a5a687fc6393bf81",
+        "solo/1": "4b37d958a69c7aeb2c2766b2a878bfc72d2136c254540dc2a5a687fc6393bf81",
+        "solo/2": "4b37d958a69c7aeb2c2766b2a878bfc72d2136c254540dc2a5a687fc6393bf81",
+        "grouped/0": "19fa0acb4b8bd75067ed16e4b9e9ef93fc3e67d9970e54725615048d97960af1",
+        "grouped/1": "dde52ece1bb8f3b5d88f6732ce3362d30bbd2ae422a2086bbb53fece7087ab75",
+        "grouped/2": "dde52ece1bb8f3b5d88f6732ce3362d30bbd2ae422a2086bbb53fece7087ab75"
+      },
+      "C1": {
+        "peak_active": 1.0,
+        "peak_queued": 0.0,
+        "aggregate_output_tps": 82.39849541900315,
+        "median_request_decode_tps": 102.43259251680244,
+        "median_ttft_s": 0.3133158860000549,
+        "server_metric_error": null,
+        "server_metric_deltas": {
+          "spec_decode_num_drafts_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 33.0,
+          "spec_decode_num_draft_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 99.0,
+          "spec_decode_num_accepted_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 96.0,
+          "spec_decode_num_verified_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 99.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 32.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 32.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 32.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 33.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 33.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 33.0,
+          "num_preemptions_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0
+        },
+        "sampling_errors": [],
+        "gpu": {
+          "0000:03:00.0": {
+            "samples": 7,
+            "median_busy_pct": 82,
+            "max_vram_bytes": 16259616768,
+            "median_watts": 140.0,
+            "max_junction_c": 64.0,
+            "median_mhz": 2885
+          },
+          "0000:06:00.0": {
+            "samples": 7,
+            "median_busy_pct": 84,
+            "max_vram_bytes": 16259604480,
+            "median_watts": 130.0,
+            "max_junction_c": 64.0,
+            "median_mhz": 2940
+          }
+        }
+      },
+      "C1_second": {
+        "peak_active": 1.0,
+        "peak_queued": 0.0,
+        "aggregate_output_tps": 80.70937986012694,
+        "median_request_decode_tps": 100.94134801438341,
+        "median_ttft_s": 0.3275562660128344,
+        "server_metric_error": null,
+        "server_metric_deltas": {
+          "spec_decode_num_drafts_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 33.0,
+          "spec_decode_num_draft_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 99.0,
+          "spec_decode_num_accepted_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 96.0,
+          "spec_decode_num_verified_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 99.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 32.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 32.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 32.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 33.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 33.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 33.0,
+          "num_preemptions_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0
+        },
+        "sampling_errors": [],
+        "gpu": {
+          "0000:03:00.0": {
+            "samples": 6,
+            "median_busy_pct": 83.0,
+            "max_vram_bytes": 16259616768,
+            "median_watts": 128.5,
+            "max_junction_c": 69.0,
+            "median_mhz": 2865.5
+          },
+          "0000:06:00.0": {
+            "samples": 6,
+            "median_busy_pct": 84.0,
+            "max_vram_bytes": 16259604480,
+            "median_watts": 121.0,
+            "max_junction_c": 70.0,
+            "median_mhz": 2874.0
+          }
+        }
+      },
+      "C1_third": {
+        "peak_active": 1.0,
+        "peak_queued": 0.0,
+        "aggregate_output_tps": 84.74529151834824,
+        "median_request_decode_tps": 106.30059860848853,
+        "median_ttft_s": 0.31547554799180944,
+        "server_metric_error": null,
+        "server_metric_deltas": {
+          "spec_decode_num_drafts_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 33.0,
+          "spec_decode_num_draft_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 99.0,
+          "spec_decode_num_accepted_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 96.0,
+          "spec_decode_num_verified_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 99.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 32.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 32.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 32.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 33.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 33.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 33.0,
+          "num_preemptions_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0
+        },
+        "sampling_errors": [],
+        "gpu": {
+          "0000:03:00.0": {
+            "samples": 7,
+            "median_busy_pct": 84,
+            "max_vram_bytes": 16259616768,
+            "median_watts": 143.0,
+            "max_junction_c": 65.0,
+            "median_mhz": 2941
+          },
+          "0000:06:00.0": {
+            "samples": 7,
+            "median_busy_pct": 93,
+            "max_vram_bytes": 16259604480,
+            "median_watts": 138.0,
+            "max_junction_c": 65.0,
+            "median_mhz": 3179
+          }
+        }
+      },
+      "C2": {
+        "peak_active": 2.0,
+        "peak_queued": 0.0,
+        "aggregate_output_tps": 143.19669986991497,
+        "median_request_decode_tps": 100.3943037273242,
+        "median_ttft_s": 0.4807988145039417,
+        "server_metric_error": null,
+        "server_metric_deltas": {
+          "spec_decode_num_drafts_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 66.0,
+          "spec_decode_num_draft_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 198.0,
+          "spec_decode_num_accepted_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 192.0,
+          "spec_decode_num_verified_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 198.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 64.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 64.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 64.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 66.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 66.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 66.0,
+          "num_preemptions_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0
+        },
+        "sampling_errors": [],
+        "gpu": {
+          "0000:03:00.0": {
+            "samples": 8,
+            "median_busy_pct": 75.0,
+            "max_vram_bytes": 16259649536,
+            "median_watts": 134.5,
+            "max_junction_c": 69.0,
+            "median_mhz": 2577.5
+          },
+          "0000:06:00.0": {
+            "samples": 8,
+            "median_busy_pct": 75.5,
+            "max_vram_bytes": 16259641344,
+            "median_watts": 126.5,
+            "max_junction_c": 70.0,
+            "median_mhz": 2561.5
+          }
+        }
+      },
+      "C2_second": {
+        "peak_active": 2.0,
+        "peak_queued": 0.0,
+        "aggregate_output_tps": 146.0792861396266,
+        "median_request_decode_tps": 103.39696070795961,
+        "median_ttft_s": 0.5017299964965787,
+        "server_metric_error": null,
+        "server_metric_deltas": {
+          "spec_decode_num_drafts_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 65.0,
+          "spec_decode_num_draft_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 195.0,
+          "spec_decode_num_accepted_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 192.0,
+          "spec_decode_num_verified_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 195.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 64.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 64.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 64.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 65.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 65.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 65.0,
+          "num_preemptions_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0
+        },
+        "sampling_errors": [],
+        "gpu": {
+          "0000:03:00.0": {
+            "samples": 7,
+            "median_busy_pct": 70,
+            "max_vram_bytes": 16259649536,
+            "median_watts": 130.0,
+            "max_junction_c": 71.0,
+            "median_mhz": 2574
+          },
+          "0000:06:00.0": {
+            "samples": 7,
+            "median_busy_pct": 71,
+            "max_vram_bytes": 16259641344,
+            "median_watts": 120.0,
+            "max_junction_c": 72.0,
+            "median_mhz": 2504
+          }
+        }
+      },
+      "C2_third": {
+        "peak_active": 2.0,
+        "peak_queued": 0.0,
+        "aggregate_output_tps": 147.2786690080524,
+        "median_request_decode_tps": 103.39821517719471,
+        "median_ttft_s": 0.4785720729996683,
+        "server_metric_error": null,
+        "server_metric_deltas": {
+          "spec_decode_num_drafts_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 66.0,
+          "spec_decode_num_draft_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 198.0,
+          "spec_decode_num_accepted_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 192.0,
+          "spec_decode_num_verified_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 198.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 64.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 64.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 64.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 66.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 66.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 66.0,
+          "num_preemptions_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0
+        },
+        "sampling_errors": [],
+        "gpu": {
+          "0000:03:00.0": {
+            "samples": 7,
+            "median_busy_pct": 77,
+            "max_vram_bytes": 16259649536,
+            "median_watts": 140.0,
+            "max_junction_c": 71.0,
+            "median_mhz": 2636
+          },
+          "0000:06:00.0": {
+            "samples": 7,
+            "median_busy_pct": 76,
+            "max_vram_bytes": 16259641344,
+            "median_watts": 130.0,
+            "max_junction_c": 72.0,
+            "median_mhz": 2632
+          }
+        }
+      }
+    },
+    "reference": {
+      "within_solo_focal": {
+        "pairs": 3,
+        "tokens_text_finish": 3,
+        "top": 3,
+        "selected": 3,
+        "max_selected_delta": 0.0
+      },
+      "within_grouped_focal": {
+        "pairs": 3,
+        "tokens_text_finish": 3,
+        "top": 3,
+        "selected": 3,
+        "max_selected_delta": 0.0
+      },
+      "within_grouped_peer": {
+        "pairs": 3,
+        "tokens_text_finish": 3,
+        "top": 3,
+        "selected": 3,
+        "max_selected_delta": 0.0
+      },
+      "solo_vs_grouped_focal": {
+        "pairs": 9,
+        "tokens_text_finish": 9,
+        "top": 0,
+        "selected": 0,
+        "max_selected_delta": 0.0004080161452293396
+      },
+      "wire_sha256": {
+        "solo/0": "4b37d958a69c7aeb2c2766b2a878bfc72d2136c254540dc2a5a687fc6393bf81",
+        "solo/1": "4b37d958a69c7aeb2c2766b2a878bfc72d2136c254540dc2a5a687fc6393bf81",
+        "solo/2": "4b37d958a69c7aeb2c2766b2a878bfc72d2136c254540dc2a5a687fc6393bf81",
+        "grouped/0": "dde52ece1bb8f3b5d88f6732ce3362d30bbd2ae422a2086bbb53fece7087ab75",
+        "grouped/1": "dde52ece1bb8f3b5d88f6732ce3362d30bbd2ae422a2086bbb53fece7087ab75",
+        "grouped/2": "dde52ece1bb8f3b5d88f6732ce3362d30bbd2ae422a2086bbb53fece7087ab75"
+      },
+      "C1": {
+        "peak_active": 1.0,
+        "peak_queued": 0.0,
+        "aggregate_output_tps": 113.1964584225184,
+        "median_request_decode_tps": 154.6281564793666,
+        "median_ttft_s": 0.3091771330073243,
+        "server_metric_error": null,
+        "server_metric_deltas": {
+          "spec_decode_num_drafts_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 33.0,
+          "spec_decode_num_draft_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 99.0,
+          "spec_decode_num_accepted_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 96.0,
+          "spec_decode_num_verified_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 99.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 32.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 32.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 32.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 33.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 33.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 33.0,
+          "num_preemptions_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0
+        },
+        "sampling_errors": [],
+        "gpu": {
+          "0000:03:00.0": {
+            "samples": 5,
+            "median_busy_pct": 79,
+            "max_vram_bytes": 16259309568,
+            "median_watts": 141.0,
+            "max_junction_c": 70.0,
+            "median_mhz": 2739
+          },
+          "0000:06:00.0": {
+            "samples": 5,
+            "median_busy_pct": 79,
+            "max_vram_bytes": 16259309568,
+            "median_watts": 133.0,
+            "max_junction_c": 71.0,
+            "median_mhz": 2741
+          }
+        }
+      },
+      "C1_second": {
+        "peak_active": 1.0,
+        "peak_queued": 0.0,
+        "aggregate_output_tps": 112.944645564277,
+        "median_request_decode_tps": 154.07401391288397,
+        "median_ttft_s": 0.30882775799545925,
+        "server_metric_error": null,
+        "server_metric_deltas": {
+          "spec_decode_num_drafts_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 33.0,
+          "spec_decode_num_draft_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 99.0,
+          "spec_decode_num_accepted_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 96.0,
+          "spec_decode_num_verified_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 99.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 32.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 32.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 32.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 33.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 33.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 33.0,
+          "num_preemptions_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0
+        },
+        "sampling_errors": [],
+        "gpu": {
+          "0000:03:00.0": {
+            "samples": 4,
+            "median_busy_pct": 80.0,
+            "max_vram_bytes": 16259309568,
+            "median_watts": 160.0,
+            "max_junction_c": 67.0,
+            "median_mhz": 2765.0
+          },
+          "0000:06:00.0": {
+            "samples": 4,
+            "median_busy_pct": 80.0,
+            "max_vram_bytes": 16259309568,
+            "median_watts": 152.0,
+            "max_junction_c": 68.0,
+            "median_mhz": 2744.5
+          }
+        }
+      },
+      "C1_third": {
+        "peak_active": 1.0,
+        "peak_queued": 0.0,
+        "aggregate_output_tps": 111.08962211560272,
+        "median_request_decode_tps": 150.97172176061383,
+        "median_ttft_s": 0.31080508399463724,
+        "server_metric_error": null,
+        "server_metric_deltas": {
+          "spec_decode_num_drafts_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 33.0,
+          "spec_decode_num_draft_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 99.0,
+          "spec_decode_num_accepted_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 96.0,
+          "spec_decode_num_verified_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 99.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 32.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 32.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 32.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 33.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 33.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 33.0,
+          "num_preemptions_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0
+        },
+        "sampling_errors": [],
+        "gpu": {
+          "0000:03:00.0": {
+            "samples": 5,
+            "median_busy_pct": 77,
+            "max_vram_bytes": 16259309568,
+            "median_watts": 145.0,
+            "max_junction_c": 68.0,
+            "median_mhz": 2656
+          },
+          "0000:06:00.0": {
+            "samples": 5,
+            "median_busy_pct": 77,
+            "max_vram_bytes": 16259309568,
+            "median_watts": 137.0,
+            "max_junction_c": 69.0,
+            "median_mhz": 2669
+          }
+        }
+      },
+      "C2": {
+        "peak_active": 2.0,
+        "peak_queued": 0.0,
+        "aggregate_output_tps": 164.40289911211627,
+        "median_request_decode_tps": 122.95336886759412,
+        "median_ttft_s": 0.4985645190026844,
+        "server_metric_error": null,
+        "server_metric_deltas": {
+          "spec_decode_num_drafts_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 65.0,
+          "spec_decode_num_draft_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 195.0,
+          "spec_decode_num_accepted_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 192.0,
+          "spec_decode_num_verified_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 195.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 64.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 64.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 64.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 65.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 65.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 65.0,
+          "num_preemptions_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0
+        },
+        "sampling_errors": [],
+        "gpu": {
+          "0000:03:00.0": {
+            "samples": 6,
+            "median_busy_pct": 83.0,
+            "max_vram_bytes": 16259477504,
+            "median_watts": 150.5,
+            "max_junction_c": 71.0,
+            "median_mhz": 2704.0
+          },
+          "0000:06:00.0": {
+            "samples": 6,
+            "median_busy_pct": 78.5,
+            "max_vram_bytes": 16259477504,
+            "median_watts": 142.0,
+            "max_junction_c": 72.0,
+            "median_mhz": 2661.0
+          }
+        }
+      },
+      "C2_second": {
+        "peak_active": 2.0,
+        "peak_queued": 0.0,
+        "aggregate_output_tps": 166.9540751727626,
+        "median_request_decode_tps": 123.30615987331645,
+        "median_ttft_s": 0.47668180300388485,
+        "server_metric_error": null,
+        "server_metric_deltas": {
+          "spec_decode_num_drafts_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 65.0,
+          "spec_decode_num_draft_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 195.0,
+          "spec_decode_num_accepted_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 192.0,
+          "spec_decode_num_verified_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 195.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 64.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 64.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 64.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 65.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 65.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 65.0,
+          "num_preemptions_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0
+        },
+        "sampling_errors": [],
+        "gpu": {
+          "0000:03:00.0": {
+            "samples": 7,
+            "median_busy_pct": 82,
+            "max_vram_bytes": 16259477504,
+            "median_watts": 151.0,
+            "max_junction_c": 71.0,
+            "median_mhz": 2696
+          },
+          "0000:06:00.0": {
+            "samples": 7,
+            "median_busy_pct": 79,
+            "max_vram_bytes": 16259477504,
+            "median_watts": 137.0,
+            "max_junction_c": 72.0,
+            "median_mhz": 2649
+          }
+        }
+      },
+      "C2_third": {
+        "peak_active": 2.0,
+        "peak_queued": 0.0,
+        "aggregate_output_tps": 156.33514482886224,
+        "median_request_decode_tps": 112.82150201007664,
+        "median_ttft_s": 0.47933340599411167,
+        "server_metric_error": null,
+        "server_metric_deltas": {
+          "spec_decode_num_drafts_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 66.0,
+          "spec_decode_num_draft_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 198.0,
+          "spec_decode_num_accepted_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 192.0,
+          "spec_decode_num_verified_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 198.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 64.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 64.0,
+          "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 64.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 66.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 66.0,
+          "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 66.0,
+          "num_preemptions_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0
+        },
+        "sampling_errors": [],
+        "gpu": {
+          "0000:03:00.0": {
+            "samples": 6,
+            "median_busy_pct": 74.5,
+            "max_vram_bytes": 16259477504,
+            "median_watts": 158.0,
+            "max_junction_c": 73.0,
+            "median_mhz": 2608.5
+          },
+          "0000:06:00.0": {
+            "samples": 6,
+            "median_busy_pct": 74.5,
+            "max_vram_bytes": 16259477504,
+            "median_watts": 149.5,
+            "max_junction_c": 74.0,
+            "median_mhz": 2623.5
+          }
+        }
+      }
+    }
+  }
+}

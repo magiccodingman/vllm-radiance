@@ -1,0 +1,177 @@
+{
+  "retained_cpu_evidence": {
+    "crossmode-before-final-10k.json": {
+      "seal_valid": true,
+      "seal_sha256": "79c20259aa105840dac58f9283d50301178d2a418d5136db280efd164a3357cb",
+      "historical_identity": {
+        "binding": "6510ff2e1f794a1b4ef70edc7cc2cfb6239f354f23c774fdb6f18beb50108077",
+        "configuration": {
+          "attention_backend": "R4D",
+          "disable_log_stats": true,
+          "enable_prefix_caching": true,
+          "gpu_memory_utilization": 0.97,
+          "kv_cache_dtype": "fp8",
+          "kv_cache_memory_bytes": 10000000000,
+          "language_model_only": true,
+          "mamba_cache_mode": "align",
+          "max_model_len": 253792,
+          "max_num_batched_tokens": 2048,
+          "max_num_seqs": 2,
+          "model": "/models/Qwen3.8-27B-Uncensored-MXFP4-awq",
+          "skip_mm_profiling": true,
+          "tensor_parallel_size": 1
+        },
+        "corpus": "e6ba30145c4e1325fd681d1ae4d6707524e89e289696a4383ad5d500de1ab1ef",
+        "driver_sha256": "4917b3a9b8974849c81f8dbe6adab3be2ae74c5c63f4c1abe965f9db9bdf2ad8",
+        "flags_except_casts": {
+          "GPU_MAX_HW_QUEUES": null,
+          "HSA_ENABLE_MWAITX": null,
+          "RADIANCE_DYNAMIC_SPEC_WIDTH": null,
+          "RADIANCE_FP8_STREAM": "0",
+          "RADIANCE_GDN_NORMQUANT_FUSION": null,
+          "RADIANCE_MXFP4": "1",
+          "RADIANCE_MXFP4_DECODE_MAX_M": "64",
+          "RADIANCE_MXFP4_DECODE_NT": "1",
+          "RADIANCE_MXFP4_TN4_MIN_M": "2048",
+          "RADIANCE_MXFP4_W4A8": "1",
+          "RADIANCE_MXFP4_W4A8_MIN_M": "0",
+          "RADIANCE_MXFP4_WPERM": "1",
+          "RADIANCE_NORMQUANT_FUSION": "0",
+          "RADIANCE_PREFILL_FP8": null,
+          "RADIANCE_TILED_PREFILL": null,
+          "RADIANCE_VERIFY_HEAD": "0",
+          "RADIANCE_VERIFY_HEAD_TOPK": null,
+          "VLLM_ATTENTION_BACKEND": null,
+          "VLLM_ROCM_USE_AITER": "1",
+          "VLLM_USE_V2_MODEL_RUNNER": "1"
+        },
+        "kernel": "7.1.8-1-cachyos",
+        "logical_capacity": {
+          "cache_dtype": "fp8",
+          "max_model_len": 253792,
+          "max_num_batched_tokens": 2048,
+          "max_num_seqs": 2
+        },
+        "packages": {
+          "aiter": null,
+          "libr4d": null,
+          "numpy": "2.3.5",
+          "torch": "2.12.0+rocm7.14",
+          "triton": "3.7.1+gitf0b55c07",
+          "vllm": "0.28.0"
+        },
+        "performance_manifest": "4d6ed40b4d88c1e0f0a654847953a34f44d2902b7269b0bfaaa2fbfe728be41a",
+        "positions": 10000,
+        "repair_manifest": "8deef78cd58b355d85d142caac58a88ea68ad576a31fe7769cc3db49b18235e9",
+        "sources": {
+          "execution_mode_d7_worker.py": "06f478e2986a967f13199d586f6039f01926143b97fb2fcf8d7e2a78684fa90e",
+          "isolated_d7_capture.py": "becf4f5b80970b96b48645f4944e40179a6e319559765dd5bf2762b0244d1f1d",
+          "optimized_d7_worker.py": "7b7041f60a2acfe6c4afa74ff4060197caa280f25b89ec23d4859915f0e1e238",
+          "optimized_stock_norm.py": "cc077e30e57fd19c3c414e4b7656c8b93ceb922f44d6559110305eae09ee70ad"
+        }
+      },
+      "comparison_top1_counts": {
+        "before": {
+          "decode_exact": 9838,
+          "prefill_exact": 23
+        },
+        "final": {
+          "decode_exact": 10000,
+          "prefill_exact": 23
+        }
+      }
+    },
+    "final-study-four-comparisons.json": {
+      "seal_valid": true,
+      "seal_sha256": "b4a252cd55c3e2bd7d570926243947bb250115b73b53e2b021cfe4cd2e7d89d5",
+      "historical_identity": {
+        "binding": "6510ff2e1f794a1b4ef70edc7cc2cfb6239f354f23c774fdb6f18beb50108077",
+        "configuration": {
+          "attention_backend": "R4D",
+          "disable_log_stats": true,
+          "enable_prefix_caching": true,
+          "gpu_memory_utilization": 0.97,
+          "kv_cache_dtype": "fp8",
+          "kv_cache_memory_bytes": 10000000000,
+          "language_model_only": true,
+          "mamba_cache_mode": "align",
+          "max_model_len": 253792,
+          "max_num_batched_tokens": 2048,
+          "max_num_seqs": 2,
+          "model": "/models/Qwen3.8-27B-Uncensored-MXFP4-awq",
+          "skip_mm_profiling": true,
+          "tensor_parallel_size": 1
+        },
+        "fixture": "2d3024f1794d09339ae5faeadcb0fb1d9b5873152eacf601744aa11c614248a8",
+        "flags_except_casts": {
+          "GPU_MAX_HW_QUEUES": null,
+          "HSA_ENABLE_MWAITX": null,
+          "RADIANCE_DYNAMIC_SPEC_WIDTH": null,
+          "RADIANCE_FP8_STREAM": "0",
+          "RADIANCE_GDN_NORMQUANT_FUSION": null,
+          "RADIANCE_MXFP4": "1",
+          "RADIANCE_MXFP4_DECODE_MAX_M": "64",
+          "RADIANCE_MXFP4_DECODE_NT": "1",
+          "RADIANCE_MXFP4_TN4_MIN_M": "2048",
+          "RADIANCE_MXFP4_W4A8": "1",
+          "RADIANCE_MXFP4_W4A8_MIN_M": "0",
+          "RADIANCE_MXFP4_WPERM": "1",
+          "RADIANCE_NORMQUANT_FUSION": "0",
+          "RADIANCE_PREFILL_FP8": null,
+          "RADIANCE_TILED_PREFILL": null,
+          "RADIANCE_VERIFY_HEAD": "0",
+          "RADIANCE_VERIFY_HEAD_TOPK": null,
+          "VLLM_ATTENTION_BACKEND": null,
+          "VLLM_ROCM_USE_AITER": "1",
+          "VLLM_USE_V2_MODEL_RUNNER": "1"
+        },
+        "kernel": "7.1.8-1-cachyos",
+        "logical_capacity": {
+          "cache_dtype": "fp8",
+          "max_model_len": 253792,
+          "max_num_batched_tokens": 2048,
+          "max_num_seqs": 2
+        },
+        "packages": {
+          "aiter": null,
+          "libr4d": null,
+          "numpy": "2.3.5",
+          "torch": "2.12.0+rocm7.14",
+          "triton": "3.7.1+gitf0b55c07",
+          "vllm": "0.28.0"
+        },
+        "sources": {
+          "execution_mode_d7_worker.py": "06f478e2986a967f13199d586f6039f01926143b97fb2fcf8d7e2a78684fa90e",
+          "isolated_d7_capture.py": "becf4f5b80970b96b48645f4944e40179a6e319559765dd5bf2762b0244d1f1d",
+          "optimized_d7_worker.py": "7b7041f60a2acfe6c4afa74ff4060197caa280f25b89ec23d4859915f0e1e238",
+          "optimized_stock_norm.py": "cc077e30e57fd19c3c414e4b7656c8b93ceb922f44d6559110305eae09ee70ad"
+        }
+      },
+      "comparison_top1_counts": {
+        "final_compiled_eager_m8": {
+          "decode_exact": 320,
+          "prefill_exact": 1
+        },
+        "fix1_compiled_eager_m8": {
+          "decode_exact": 319,
+          "prefill_exact": 1
+        },
+        "fix1_compiled_m8_m1": {
+          "decode_exact": 320,
+          "prefill_exact": 1
+        },
+        "original_compiled_m8_m1": {
+          "decode_exact": 315,
+          "prefill_exact": 1
+        }
+      }
+    }
+  },
+  "cached_oci_image": "sha256:83a9dc02a8f8e75aabe81366d36ebaa2e35fcbe181cacf8e8e0a4cef4ebccbcc",
+  "fresh_off_on_shared_gpu_comparison": "blocked",
+  "blockers": [
+    "exact Qwen3.8-27B-Uncensored-MXFP4-awq checkpoint absent from ai-deploy model stores checked",
+    "sealed private input corpus and associated replay packets were not recovered",
+    "no shared Qwen4 execution policy is qualified for this historical descriptor and runtime"
+  ]
+}

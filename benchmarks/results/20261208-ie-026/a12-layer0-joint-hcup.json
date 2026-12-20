@@ -1,0 +1,316 @@
+{
+  "run": "ie026-a12-layer0-joint-j7ZgnTPt",
+  "control": "ie026-a12-layer0-mlp-capture-jAIDD65P",
+  "intervention_revision": "28d2f272",
+  "assessor_revision": "fb13780d",
+  "fidelity_sha256": "4fdc1616201816c75f6bd48920035538e4ba5636f4020585ed2741a2bae2bf0d",
+  "span": [
+    0,
+    2164
+  ],
+  "unplanned_geometry": "M2168 stock, excluded from matched diagnosis on both ranks.",
+  "result": {
+    "scope": "joint diagnostic on the matched M2164/M2292 pair",
+    "ranks": [
+      {
+        "rank": 0,
+        "observations": [
+          {
+            "sample": 0,
+            "rows": 2164,
+            "mlp_input_changed_blocks": 0,
+            "mlp_output_changed_blocks": 0,
+            "first_sampled_difference_by_position": {
+              "2048": null,
+              "2050": null,
+              "2051": null,
+              "2055": null,
+              "2064": null,
+              "2163": null
+            }
+          },
+          {
+            "sample": 1,
+            "rows": 2164,
+            "mlp_input_changed_blocks": 0,
+            "mlp_output_changed_blocks": 0,
+            "first_sampled_difference_by_position": {
+              "2048": null,
+              "2050": null,
+              "2051": null,
+              "2055": null,
+              "2064": null,
+              "2163": null
+            }
+          },
+          {
+            "sample": 2,
+            "rows": 2164,
+            "mlp_input_changed_blocks": 0,
+            "mlp_output_changed_blocks": 0,
+            "first_sampled_difference_by_position": {
+              "2048": null,
+              "2050": null,
+              "2051": null,
+              "2055": null,
+              "2064": null,
+              "2163": null
+            }
+          },
+          {
+            "sample": 4,
+            "rows": 2292,
+            "mlp_input_changed_blocks": 0,
+            "mlp_output_changed_blocks": 34,
+            "first_sampled_difference_by_position": {
+              "2048": [
+                1,
+                "attention-input"
+              ],
+              "2050": [
+                1,
+                "attention-output"
+              ],
+              "2051": [
+                1,
+                "attention-output"
+              ],
+              "2055": [
+                1,
+                "attention-output"
+              ],
+              "2064": [
+                1,
+                "attention-output"
+              ],
+              "2163": [
+                1,
+                "attention-output"
+              ]
+            }
+          },
+          {
+            "sample": 5,
+            "rows": 2292,
+            "mlp_input_changed_blocks": 0,
+            "mlp_output_changed_blocks": 34,
+            "first_sampled_difference_by_position": {
+              "2048": [
+                1,
+                "attention-input"
+              ],
+              "2050": [
+                1,
+                "attention-output"
+              ],
+              "2051": [
+                1,
+                "attention-output"
+              ],
+              "2055": [
+                1,
+                "attention-output"
+              ],
+              "2064": [
+                1,
+                "attention-output"
+              ],
+              "2163": [
+                1,
+                "attention-output"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "rank": 1,
+        "observations": [
+          {
+            "sample": 0,
+            "rows": 2164,
+            "mlp_input_changed_blocks": 0,
+            "mlp_output_changed_blocks": 0,
+            "first_sampled_difference_by_position": {
+              "2048": null,
+              "2050": null,
+              "2051": null,
+              "2055": null,
+              "2064": null,
+              "2163": null
+            }
+          },
+          {
+            "sample": 1,
+            "rows": 2164,
+            "mlp_input_changed_blocks": 0,
+            "mlp_output_changed_blocks": 0,
+            "first_sampled_difference_by_position": {
+              "2048": null,
+              "2050": null,
+              "2051": null,
+              "2055": null,
+              "2064": null,
+              "2163": null
+            }
+          },
+          {
+            "sample": 2,
+            "rows": 2164,
+            "mlp_input_changed_blocks": 0,
+            "mlp_output_changed_blocks": 0,
+            "first_sampled_difference_by_position": {
+              "2048": null,
+              "2050": null,
+              "2051": null,
+              "2055": null,
+              "2064": null,
+              "2163": null
+            }
+          },
+          {
+            "sample": 4,
+            "rows": 2292,
+            "mlp_input_changed_blocks": 0,
+            "mlp_output_changed_blocks": 34,
+            "first_sampled_difference_by_position": {
+              "2048": [
+                1,
+                "attention-input"
+              ],
+              "2050": [
+                1,
+                "attention-output"
+              ],
+              "2051": [
+                1,
+                "attention-output"
+              ],
+              "2055": [
+                1,
+                "attention-output"
+              ],
+              "2064": [
+                1,
+                "attention-output"
+              ],
+              "2163": [
+                1,
+                "attention-output"
+              ]
+            }
+          },
+          {
+            "sample": 5,
+            "rows": 2292,
+            "mlp_input_changed_blocks": 0,
+            "mlp_output_changed_blocks": 34,
+            "first_sampled_difference_by_position": {
+              "2048": [
+                1,
+                "attention-input"
+              ],
+              "2050": [
+                1,
+                "attention-output"
+              ],
+              "2051": [
+                1,
+                "attention-output"
+              ],
+              "2055": [
+                1,
+                "attention-output"
+              ],
+              "2064": [
+                1,
+                "attention-output"
+              ],
+              "2163": [
+                1,
+                "attention-output"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "wire": [
+      {
+        "sample": 1,
+        "attention_only_vs_joint": {
+          "focal": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 32,
+            "first_selected": 0,
+            "max_abs": 0.001229449873790145,
+            "exact_top": false
+          },
+          "peer": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 0,
+            "first_selected": null,
+            "max_abs": 0,
+            "exact_top": true
+          }
+        },
+        "joint_solo_vs_mixed": {
+          "exact_tokens": true,
+          "exact_text": true,
+          "exact_finish": true,
+          "changed_selected": 32,
+          "first_selected": 0,
+          "max_abs": 0.0012739968951791525,
+          "exact_top": false
+        }
+      },
+      {
+        "sample": 2,
+        "attention_only_vs_joint": {
+          "focal": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 32,
+            "first_selected": 0,
+            "max_abs": 0.001229449873790145,
+            "exact_top": false
+          },
+          "peer": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 0,
+            "first_selected": null,
+            "max_abs": 0,
+            "exact_top": true
+          }
+        },
+        "joint_solo_vs_mixed": {
+          "exact_tokens": true,
+          "exact_text": true,
+          "exact_finish": true,
+          "changed_selected": 32,
+          "first_selected": 0,
+          "max_abs": 0.0012739968951791525,
+          "exact_top": false
+        }
+      }
+    ]
+  },
+  "next_descriptor": {
+    "module": "Qwen3NextSparseMoeBlock",
+    "source_sha256": "102c7dbd87cb1216b5668db141a9197d46f1c14a2ee57c6570d755bb09d6bc36",
+    "reason": "First measured output discrepancy after exact full-prompt MLP input. Discriminate router, routed/shared experts, and TP reduction before attributing the remaining change."
+  },
+  "restoration": {
+    "job_exit": 0,
+    "http_health": 200,
+    "stream_done": true,
+    "lease_free": true
+  }
+}

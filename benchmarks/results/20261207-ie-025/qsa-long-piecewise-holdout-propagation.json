@@ -1,0 +1,413 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "source_sha256": "9ba25ed8b35e9ce4ba4f4e882e015d994b59741005053d8925fc649bb3b8cd5e",
+  "independent_seal_sha256": "a41aa2c78eec248051278cf8958901e4b4f172dddad5ac33456b7c3df88bd91f",
+  "stock_run": "ie-025-qsa-piecewise-span-stock-PtDyBJWf",
+  "canonical_run": "ie-025-qsa-piecewise-span-canonical-FCxxTAKu",
+  "prior_tail": "qsa-long-piecewise-holdout-tail.json",
+  "model_config_sha256": "4854b584c25e9cad5e417a0660e1d4ba3734a8fb5febef7a33a89c6ff4e260dd",
+  "layer_types": {
+    "11": "full_attention",
+    "12": "linear_attention",
+    "13": "linear_attention",
+    "14": "linear_attention",
+    "15": "full_attention"
+  },
+  "scope": "Full layer-11 sparse and projected output fingerprints across both logical spans of each frozen wave. Prompt-tail sublayer checkpoints in layers 11\u201319 and 23,27,31,35,39.",
+  "limits": "The isolated differing row and next measured tail difference establish propagation evidence. A single-row replacement still needs to establish causality.",
+  "preserves_prior_tail_evidence": true,
+  "ranks": {
+    "0": {
+      "baseline": {
+        "key": {
+          "spans": {
+            "qsa-sparse-output": {
+              "rows": 1422,
+              "first": 10880,
+              "last": 12301,
+              "differing_rows": 0,
+              "differing_positions": []
+            },
+            "qsa-output": {
+              "rows": 1422,
+              "first": 10880,
+              "last": 12301,
+              "differing_rows": 0,
+              "differing_positions": []
+            }
+          },
+          "differing_tail_stages": [],
+          "first_measured_tail_difference": null
+        },
+        "timestamp": {
+          "spans": {
+            "qsa-sparse-output": {
+              "rows": 1424,
+              "first": 10880,
+              "last": 12303,
+              "differing_rows": 0,
+              "differing_positions": []
+            },
+            "qsa-output": {
+              "rows": 1424,
+              "first": 10880,
+              "last": 12303,
+              "differing_rows": 0,
+              "differing_positions": []
+            }
+          },
+          "differing_tail_stages": [],
+          "first_measured_tail_difference": null
+        }
+      },
+      "swap": {
+        "key": {
+          "spans": {
+            "qsa-sparse-output": {
+              "rows": 1422,
+              "first": 10880,
+              "last": 12301,
+              "differing_rows": 0,
+              "differing_positions": []
+            },
+            "qsa-output": {
+              "rows": 1422,
+              "first": 10880,
+              "last": 12301,
+              "differing_rows": 0,
+              "differing_positions": []
+            }
+          },
+          "differing_tail_stages": [],
+          "first_measured_tail_difference": null
+        },
+        "timestamp": {
+          "spans": {
+            "qsa-sparse-output": {
+              "rows": 1424,
+              "first": 10880,
+              "last": 12303,
+              "differing_rows": 0,
+              "differing_positions": []
+            },
+            "qsa-output": {
+              "rows": 1424,
+              "first": 10880,
+              "last": 12303,
+              "differing_rows": 0,
+              "differing_positions": []
+            }
+          },
+          "differing_tail_stages": [],
+          "first_measured_tail_difference": null
+        }
+      },
+      "later-peer": {
+        "timestamp": {
+          "spans": {
+            "qsa-sparse-output": {
+              "rows": 1424,
+              "first": 10880,
+              "last": 12303,
+              "differing_rows": 1,
+              "differing_positions": [
+                12095
+              ]
+            },
+            "qsa-output": {
+              "rows": 1424,
+              "first": 10880,
+              "last": 12303,
+              "differing_rows": 1,
+              "differing_positions": [
+                12095
+              ]
+            }
+          },
+          "differing_tail_stages": [
+            "layer12-attention-output",
+            "layer12-mlp-input",
+            "layer12-mlp-output",
+            "layer13-post-ple",
+            "layer13-attention-input",
+            "layer13-attention-output",
+            "layer13-mlp-input",
+            "layer13-mlp-output",
+            "layer14-post-ple",
+            "layer14-attention-input",
+            "layer14-attention-output",
+            "layer14-mlp-input",
+            "layer14-mlp-output",
+            "layer15-post-ple",
+            "layer15-attention-input",
+            "layer15-attention-output",
+            "layer15-mlp-input",
+            "layer15-mlp-output",
+            "layer16-post-ple",
+            "layer16-attention-input",
+            "layer16-attention-output",
+            "layer16-mlp-input",
+            "layer16-mlp-output",
+            "layer17-post-ple",
+            "layer17-attention-input",
+            "layer17-attention-output",
+            "layer17-mlp-input",
+            "layer17-mlp-output",
+            "layer18-post-ple",
+            "layer18-attention-input",
+            "layer18-attention-output",
+            "layer18-mlp-input",
+            "layer18-mlp-output",
+            "layer19-post-ple",
+            "layer19-attention-input",
+            "layer19-attention-output",
+            "layer19-mlp-input",
+            "layer19-mlp-output",
+            "layer23-post-ple",
+            "layer23-attention-input",
+            "layer23-attention-output",
+            "layer23-mlp-input",
+            "layer23-mlp-output",
+            "layer27-post-ple",
+            "layer27-attention-input",
+            "layer27-attention-output",
+            "layer27-mlp-input",
+            "layer27-mlp-output",
+            "layer31-post-ple",
+            "layer31-attention-input",
+            "layer31-attention-output",
+            "layer31-mlp-input",
+            "layer31-mlp-output",
+            "layer35-post-ple",
+            "layer35-attention-input",
+            "layer35-attention-output",
+            "layer35-mlp-input",
+            "layer35-mlp-output",
+            "layer39-post-ple",
+            "layer39-attention-input",
+            "layer39-attention-output",
+            "layer39-mlp-input",
+            "layer39-mlp-output"
+          ],
+          "first_measured_tail_difference": "layer12-attention-output"
+        },
+        "key": {
+          "spans": {
+            "qsa-sparse-output": {
+              "rows": 1429,
+              "first": 10880,
+              "last": 12308,
+              "differing_rows": 0,
+              "differing_positions": []
+            },
+            "qsa-output": {
+              "rows": 1429,
+              "first": 10880,
+              "last": 12308,
+              "differing_rows": 0,
+              "differing_positions": []
+            }
+          },
+          "differing_tail_stages": [],
+          "first_measured_tail_difference": null
+        }
+      }
+    },
+    "1": {
+      "baseline": {
+        "key": {
+          "spans": {
+            "qsa-sparse-output": {
+              "rows": 1422,
+              "first": 10880,
+              "last": 12301,
+              "differing_rows": 0,
+              "differing_positions": []
+            },
+            "qsa-output": {
+              "rows": 1422,
+              "first": 10880,
+              "last": 12301,
+              "differing_rows": 0,
+              "differing_positions": []
+            }
+          },
+          "differing_tail_stages": [],
+          "first_measured_tail_difference": null
+        },
+        "timestamp": {
+          "spans": {
+            "qsa-sparse-output": {
+              "rows": 1424,
+              "first": 10880,
+              "last": 12303,
+              "differing_rows": 0,
+              "differing_positions": []
+            },
+            "qsa-output": {
+              "rows": 1424,
+              "first": 10880,
+              "last": 12303,
+              "differing_rows": 0,
+              "differing_positions": []
+            }
+          },
+          "differing_tail_stages": [],
+          "first_measured_tail_difference": null
+        }
+      },
+      "swap": {
+        "key": {
+          "spans": {
+            "qsa-sparse-output": {
+              "rows": 1422,
+              "first": 10880,
+              "last": 12301,
+              "differing_rows": 0,
+              "differing_positions": []
+            },
+            "qsa-output": {
+              "rows": 1422,
+              "first": 10880,
+              "last": 12301,
+              "differing_rows": 0,
+              "differing_positions": []
+            }
+          },
+          "differing_tail_stages": [],
+          "first_measured_tail_difference": null
+        },
+        "timestamp": {
+          "spans": {
+            "qsa-sparse-output": {
+              "rows": 1424,
+              "first": 10880,
+              "last": 12303,
+              "differing_rows": 0,
+              "differing_positions": []
+            },
+            "qsa-output": {
+              "rows": 1424,
+              "first": 10880,
+              "last": 12303,
+              "differing_rows": 0,
+              "differing_positions": []
+            }
+          },
+          "differing_tail_stages": [],
+          "first_measured_tail_difference": null
+        }
+      },
+      "later-peer": {
+        "timestamp": {
+          "spans": {
+            "qsa-sparse-output": {
+              "rows": 1424,
+              "first": 10880,
+              "last": 12303,
+              "differing_rows": 1,
+              "differing_positions": [
+                12095
+              ]
+            },
+            "qsa-output": {
+              "rows": 1424,
+              "first": 10880,
+              "last": 12303,
+              "differing_rows": 1,
+              "differing_positions": [
+                12095
+              ]
+            }
+          },
+          "differing_tail_stages": [
+            "layer12-attention-output",
+            "layer12-mlp-input",
+            "layer12-mlp-output",
+            "layer13-post-ple",
+            "layer13-attention-input",
+            "layer13-attention-output",
+            "layer13-mlp-input",
+            "layer13-mlp-output",
+            "layer14-post-ple",
+            "layer14-attention-input",
+            "layer14-attention-output",
+            "layer14-mlp-input",
+            "layer14-mlp-output",
+            "layer15-post-ple",
+            "layer15-attention-input",
+            "layer15-attention-output",
+            "layer15-mlp-input",
+            "layer15-mlp-output",
+            "layer16-post-ple",
+            "layer16-attention-input",
+            "layer16-attention-output",
+            "layer16-mlp-input",
+            "layer16-mlp-output",
+            "layer17-post-ple",
+            "layer17-attention-input",
+            "layer17-attention-output",
+            "layer17-mlp-input",
+            "layer17-mlp-output",
+            "layer18-post-ple",
+            "layer18-attention-input",
+            "layer18-attention-output",
+            "layer18-mlp-input",
+            "layer18-mlp-output",
+            "layer19-post-ple",
+            "layer19-attention-input",
+            "layer19-attention-output",
+            "layer19-mlp-input",
+            "layer19-mlp-output",
+            "layer23-post-ple",
+            "layer23-attention-input",
+            "layer23-attention-output",
+            "layer23-mlp-input",
+            "layer23-mlp-output",
+            "layer27-post-ple",
+            "layer27-attention-input",
+            "layer27-attention-output",
+            "layer27-mlp-input",
+            "layer27-mlp-output",
+            "layer31-post-ple",
+            "layer31-attention-input",
+            "layer31-attention-output",
+            "layer31-mlp-input",
+            "layer31-mlp-output",
+            "layer35-post-ple",
+            "layer35-attention-input",
+            "layer35-attention-output",
+            "layer35-mlp-input",
+            "layer35-mlp-output",
+            "layer39-post-ple",
+            "layer39-attention-input",
+            "layer39-attention-output",
+            "layer39-mlp-input",
+            "layer39-mlp-output"
+          ],
+          "first_measured_tail_difference": "layer12-attention-output"
+        },
+        "key": {
+          "spans": {
+            "qsa-sparse-output": {
+              "rows": 1429,
+              "first": 10880,
+              "last": 12308,
+              "differing_rows": 0,
+              "differing_positions": []
+            },
+            "qsa-output": {
+              "rows": 1429,
+              "first": 10880,
+              "last": 12308,
+              "differing_rows": 0,
+              "differing_positions": []
+            }
+          },
+          "differing_tail_stages": [],
+          "first_measured_tail_difference": null
+        }
+      }
+    }
+  }
+}

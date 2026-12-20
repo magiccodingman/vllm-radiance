@@ -1,0 +1,54 @@
+[
+  {
+    "rank": 0,
+    "operator": "qkv",
+    "weight_shape": [
+      4608,
+      2048
+    ],
+    "cases": 6,
+    "exact_geometry_invariance": true,
+    "independent_accuracy": true,
+    "worst_rel_l2": 0.0,
+    "canonical_differs_from_stock_cases": 3
+  },
+  {
+    "rank": 0,
+    "operator": "output",
+    "weight_shape": [
+      2048,
+      2048
+    ],
+    "cases": 6,
+    "exact_geometry_invariance": true,
+    "independent_accuracy": true,
+    "worst_rel_l2": 0.00017205670883413404,
+    "canonical_differs_from_stock_cases": 3
+  },
+  {
+    "rank": 1,
+    "operator": "qkv",
+    "weight_shape": [
+      4608,
+      2048
+    ],
+    "cases": 6,
+    "exact_geometry_invariance": true,
+    "independent_accuracy": true,
+    "worst_rel_l2": 0.0,
+    "canonical_differs_from_stock_cases": 2
+  },
+  {
+    "rank": 1,
+    "operator": "output",
+    "weight_shape": [
+      2048,
+      2048
+    ],
+    "cases": 6,
+    "exact_geometry_invariance": true,
+    "independent_accuracy": true,
+    "worst_rel_l2": 0.0,
+    "canonical_differs_from_stock_cases": 0
+  }
+]

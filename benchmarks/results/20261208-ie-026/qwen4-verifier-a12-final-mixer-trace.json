@@ -1,0 +1,126 @@
+{
+  "run": "ie026-a12-final-mixer.MxqaapcP",
+  "control": "ie026-a12-orthogonal-prefill-decoder-replay.arok4n3q",
+  "score_and_wire_exact_to_control": true,
+  "frozen_projection_receipts_exact": 320,
+  "first_unequal_phase": {
+    "0": {
+      "6": "down",
+      "12": "down"
+    },
+    "1": {
+      "6": "down",
+      "12": "down"
+    }
+  },
+  "ranks": {
+    "0": {
+      "entry": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "combine_norm": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "down": {
+        "3": [],
+        "6": [
+          "lowrank"
+        ],
+        "12": [
+          "lowrank"
+        ],
+        "21": []
+      },
+      "silu": {
+        "3": [],
+        "6": [
+          "lowrank"
+        ],
+        "12": [
+          "lowrank"
+        ],
+        "21": []
+      },
+      "up": {
+        "3": [],
+        "6": [
+          "gate"
+        ],
+        "12": [
+          "gate"
+        ],
+        "21": []
+      },
+      "exit": {
+        "3": [],
+        "6": [
+          "sample"
+        ],
+        "12": [
+          "sample"
+        ],
+        "21": []
+      }
+    },
+    "1": {
+      "entry": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "combine_norm": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "down": {
+        "3": [],
+        "6": [
+          "lowrank"
+        ],
+        "12": [
+          "lowrank"
+        ],
+        "21": []
+      },
+      "silu": {
+        "3": [],
+        "6": [
+          "lowrank"
+        ],
+        "12": [
+          "lowrank"
+        ],
+        "21": []
+      },
+      "up": {
+        "3": [],
+        "6": [
+          "gate"
+        ],
+        "12": [
+          "gate"
+        ],
+        "21": []
+      },
+      "exit": {
+        "3": [],
+        "6": [
+          "sample"
+        ],
+        "12": [
+          "sample"
+        ],
+        "21": []
+      }
+    }
+  }
+}

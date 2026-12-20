@@ -1,0 +1,580 @@
+{
+  "index_sha256": "5c20441039bdca3d6c65740031599caac41ad2668915840677834a60d5c6e784",
+  "cases": {
+    "4.linear_attn.in_proj_qkv.weight": {
+      "checkpoint_shape": [
+        8192,
+        2048
+      ],
+      "weight_slice": [
+        0,
+        64
+      ],
+      "weight_sha256": "a68387982ce5892731e5a97bddcd8dd4ef9028730e7fc78602566e3a4ca89acc",
+      "measurements": [
+        {
+          "lhs_bits": 7,
+          "rhs_bits": 7,
+          "digit_products": 1,
+          "fallback_by_row": [
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64
+          ],
+          "fallback": 512,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 14,
+          "rhs_bits": 14,
+          "digit_products": 4,
+          "fallback_by_row": [
+            56,
+            64,
+            59,
+            56,
+            55,
+            59,
+            63,
+            58
+          ],
+          "fallback": 470,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 14,
+          "rhs_bits": 21,
+          "digit_products": 6,
+          "fallback_by_row": [
+            30,
+            63,
+            22,
+            22,
+            29,
+            25,
+            58,
+            31
+          ],
+          "fallback": 280,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 21,
+          "rhs_bits": 14,
+          "digit_products": 6,
+          "fallback_by_row": [
+            51,
+            55,
+            57,
+            52,
+            50,
+            55,
+            57,
+            54
+          ],
+          "fallback": 431,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 21,
+          "rhs_bits": 21,
+          "digit_products": 9,
+          "fallback_by_row": [
+            0,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "fallback": 5,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 28,
+          "rhs_bits": 28,
+          "digit_products": 16,
+          "fallback_by_row": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "fallback": 0,
+          "outputs": 512
+        }
+      ]
+    },
+    "4.linear_attn.in_proj_z.weight": {
+      "checkpoint_shape": [
+        4096,
+        2048
+      ],
+      "weight_slice": [
+        0,
+        64
+      ],
+      "weight_sha256": "684587b42191bbafcb473fff7e317d269a049c8e8329f8d1c32730b4e80f24f3",
+      "measurements": [
+        {
+          "lhs_bits": 7,
+          "rhs_bits": 7,
+          "digit_products": 1,
+          "fallback_by_row": [
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64
+          ],
+          "fallback": 512,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 14,
+          "rhs_bits": 14,
+          "digit_products": 4,
+          "fallback_by_row": [
+            59,
+            63,
+            55,
+            59,
+            61,
+            56,
+            62,
+            46
+          ],
+          "fallback": 461,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 14,
+          "rhs_bits": 21,
+          "digit_products": 6,
+          "fallback_by_row": [
+            34,
+            63,
+            15,
+            30,
+            35,
+            24,
+            49,
+            15
+          ],
+          "fallback": 265,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 21,
+          "rhs_bits": 14,
+          "digit_products": 6,
+          "fallback_by_row": [
+            52,
+            56,
+            54,
+            55,
+            58,
+            52,
+            58,
+            39
+          ],
+          "fallback": 424,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 21,
+          "rhs_bits": 21,
+          "digit_products": 9,
+          "fallback_by_row": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "fallback": 1,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 28,
+          "rhs_bits": 28,
+          "digit_products": 16,
+          "fallback_by_row": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "fallback": 0,
+          "outputs": 512
+        }
+      ]
+    },
+    "3.self_attn.q_proj.weight": {
+      "checkpoint_shape": [
+        8192,
+        2048
+      ],
+      "weight_slice": [
+        0,
+        64
+      ],
+      "weight_sha256": "abc3b8f1e9b30b067877d737594f1f5289541eb0719a73b49876b87d4425d289",
+      "measurements": [
+        {
+          "lhs_bits": 7,
+          "rhs_bits": 7,
+          "digit_products": 1,
+          "fallback_by_row": [
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64
+          ],
+          "fallback": 512,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 14,
+          "rhs_bits": 14,
+          "digit_products": 4,
+          "fallback_by_row": [
+            56,
+            63,
+            51,
+            54,
+            55,
+            51,
+            60,
+            53
+          ],
+          "fallback": 443,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 14,
+          "rhs_bits": 21,
+          "digit_products": 6,
+          "fallback_by_row": [
+            33,
+            63,
+            17,
+            25,
+            30,
+            25,
+            52,
+            28
+          ],
+          "fallback": 273,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 21,
+          "rhs_bits": 14,
+          "digit_products": 6,
+          "fallback_by_row": [
+            50,
+            55,
+            49,
+            51,
+            50,
+            46,
+            54,
+            50
+          ],
+          "fallback": 405,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 21,
+          "rhs_bits": 21,
+          "digit_products": 9,
+          "fallback_by_row": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "fallback": 1,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 28,
+          "rhs_bits": 28,
+          "digit_products": 16,
+          "fallback_by_row": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "fallback": 0,
+          "outputs": 512
+        }
+      ]
+    },
+    "3.self_attn.k_proj.weight": {
+      "checkpoint_shape": [
+        512,
+        2048
+      ],
+      "weight_slice": [
+        0,
+        64
+      ],
+      "weight_sha256": "8de74f2b620420c600da7faa548bbe0cc26f814aa45152dec5afd295920806be",
+      "measurements": [
+        {
+          "lhs_bits": 7,
+          "rhs_bits": 7,
+          "digit_products": 1,
+          "fallback_by_row": [
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64
+          ],
+          "fallback": 512,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 14,
+          "rhs_bits": 14,
+          "digit_products": 4,
+          "fallback_by_row": [
+            52,
+            64,
+            55,
+            45,
+            50,
+            49,
+            58,
+            55
+          ],
+          "fallback": 428,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 14,
+          "rhs_bits": 21,
+          "digit_products": 6,
+          "fallback_by_row": [
+            31,
+            64,
+            22,
+            21,
+            23,
+            27,
+            53,
+            22
+          ],
+          "fallback": 263,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 21,
+          "rhs_bits": 14,
+          "digit_products": 6,
+          "fallback_by_row": [
+            42,
+            57,
+            53,
+            37,
+            47,
+            44,
+            51,
+            46
+          ],
+          "fallback": 377,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 21,
+          "rhs_bits": 21,
+          "digit_products": 9,
+          "fallback_by_row": [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "fallback": 2,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 28,
+          "rhs_bits": 28,
+          "digit_products": 16,
+          "fallback_by_row": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "fallback": 0,
+          "outputs": 512
+        }
+      ]
+    },
+    "3.self_attn.v_proj.weight": {
+      "checkpoint_shape": [
+        512,
+        2048
+      ],
+      "weight_slice": [
+        0,
+        64
+      ],
+      "weight_sha256": "16b1de829f50b84a2aa4ac08b2ea0490233810ab4af239881d2cbac3c48534cb",
+      "measurements": [
+        {
+          "lhs_bits": 7,
+          "rhs_bits": 7,
+          "digit_products": 1,
+          "fallback_by_row": [
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64,
+            64
+          ],
+          "fallback": 512,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 14,
+          "rhs_bits": 14,
+          "digit_products": 4,
+          "fallback_by_row": [
+            57,
+            64,
+            61,
+            60,
+            61,
+            54,
+            64,
+            61
+          ],
+          "fallback": 482,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 14,
+          "rhs_bits": 21,
+          "digit_products": 6,
+          "fallback_by_row": [
+            34,
+            64,
+            25,
+            22,
+            30,
+            23,
+            50,
+            30
+          ],
+          "fallback": 278,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 21,
+          "rhs_bits": 14,
+          "digit_products": 6,
+          "fallback_by_row": [
+            55,
+            60,
+            61,
+            59,
+            57,
+            54,
+            59,
+            60
+          ],
+          "fallback": 465,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 21,
+          "rhs_bits": 21,
+          "digit_products": 9,
+          "fallback_by_row": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "fallback": 2,
+          "outputs": 512
+        },
+        {
+          "lhs_bits": 28,
+          "rhs_bits": 28,
+          "digit_products": 16,
+          "fallback_by_row": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "fallback": 0,
+          "outputs": 512
+        }
+      ]
+    }
+  }
+}

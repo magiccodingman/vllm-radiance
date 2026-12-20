@@ -1,0 +1,113 @@
+{
+  "fixtures": {
+    "focal-first": {
+      "label": "focal-first",
+      "layer": 19,
+      "rows": 256,
+      "weight_sha256": "455df9f0dc0c0eedfa7d3a92a3006fa60e5ddd7ce61cbb5a87eb49f7980912aa",
+      "spans": [
+        {
+          "start": 0,
+          "stop": 128,
+          "input_sha256": "9cc0a2ca495619e2298481a93ebd3011a27cd89e4a5dca32ce8148371b56c2a5",
+          "stock_sha256": "a2298e0b116fb400b2bfa4617205acc2f5029cb898a7950d168677999043948c"
+        },
+        {
+          "start": 128,
+          "stop": 256,
+          "input_sha256": "8e80028aab24291bb3ad6d4b3b86929a4c42bc2ce9a53e249ae0e6d1dad92864",
+          "stock_sha256": "01befdb88da947e4a5280f3d0dc244ecd8b33c79e8c3b69f4fc562730188a88f"
+        }
+      ],
+      "fixture_sha256": "185821c614d1712c6a1a261a10315bcce8023710bbd9cf61da9e2d5762d12036"
+    },
+    "focal-last": {
+      "label": "focal-last",
+      "layer": 19,
+      "rows": 256,
+      "weight_sha256": "455df9f0dc0c0eedfa7d3a92a3006fa60e5ddd7ce61cbb5a87eb49f7980912aa",
+      "spans": [
+        {
+          "start": 0,
+          "stop": 128,
+          "input_sha256": "90e89ea65e9c5eea5fe4a52e79e12a601b4aa7b73da25cbc927b5a0eb76d4154",
+          "stock_sha256": "ec35f86f8c229aa83d429c6810a121b1f71d4104ceb1d94f61505fe9f111f7c2"
+        },
+        {
+          "start": 128,
+          "stop": 256,
+          "input_sha256": "37dcfa5f74c4fdfccf91b2c9f47052c89c00d5fe83ce61e392914194ce7f931a",
+          "stock_sha256": "77ca04afbc4cdad14fad640314aa51b2a382ae9f0084266e823d6a9797459032"
+        }
+      ],
+      "fixture_sha256": "4b6156044d8bc7eab397b76ffa003c53e45e0bca71e00d44712cd12fd4b2d328"
+    }
+  },
+  "stock_class": {
+    "focal": "unmatched-operands",
+    "peer": "unmatched-operands"
+  },
+  "raw_by_owner": {
+    "focal": [
+      {
+        "head": {
+          "rows": 8,
+          "digest": "0284c84700efbc0da4ba587d6d3e177c2dde24ad0c695480bdbe71e8c2769684"
+        },
+        "logits": {
+          "rows": 8,
+          "digest": "9fb41523139dcd0904f1bc11f36f68980091518a1be582773ed4e2a471d2bbd9"
+        }
+      },
+      {
+        "head": {
+          "rows": 8,
+          "digest": "7d2abd0be553172c24b7525d0931214f2196c529d51cac584cbf7634b12951f2"
+        },
+        "logits": {
+          "rows": 8,
+          "digest": "23696eebc1d1634bdec2542a7c79f729e8a4659cfd966c18a4dfe13ee4bd686e"
+        }
+      }
+    ],
+    "peer": [
+      {
+        "head": {
+          "rows": 8,
+          "digest": "f2cbf669f9fbe8da797b693f888ea08babe3829ffa40a34b2818e2e43ae980db"
+        },
+        "logits": {
+          "rows": 8,
+          "digest": "f5dd240b6d2ac266cd592653238f05a68495053cd3befeda161a7178a7899f5c"
+        }
+      },
+      {
+        "head": {
+          "rows": 8,
+          "digest": "1fda256ab18bc3dd44902d7514c02d161c652f5a156a08f68c1fccb908f33e59"
+        },
+        "logits": {
+          "rows": 8,
+          "digest": "0b0466b60257f8059a329989ee43dac6d3d99cc34567809bcaf355f6a433bd69"
+        }
+      }
+    ]
+  },
+  "visible_by_owner": {
+    "focal": {
+      "token_ids": true,
+      "text": true,
+      "logprobs": false,
+      "finish_reason": true
+    },
+    "peer": {
+      "token_ids": false,
+      "text": false,
+      "logprobs": false,
+      "finish_reason": true
+    }
+  },
+  "revision": "f908537ab512123beb2a04f2efffe80c6ddca726",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "scope": "two eager TP1 owners, two admitted orders, stock projection and decode"
+}

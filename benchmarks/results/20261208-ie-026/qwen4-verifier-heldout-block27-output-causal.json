@@ -1,0 +1,720 @@
+{
+  "run": "ie026-a12-block27-output-causal.blNhmXTK",
+  "observer_off_exact": true,
+  "accepted_wire_exact": true,
+  "prior_exits_exact": true,
+  "ranks": {
+    "0": [
+      {
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true,
+        "raw_logits_exact_to_prior": true,
+        "application": {
+          "rank": 0,
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "27a29a634f384c621e0d6b08d6fe4baf78b66fd1e03561e70cd87382f4a2ed63",
+          "stock_sha256": "27a29a634f384c621e0d6b08d6fe4baf78b66fd1e03561e70cd87382f4a2ed63"
+        },
+        "boundary_deltas": {}
+      },
+      {
+        "first_unequal_exit": 28,
+        "raw_logits_exact_to_solo": false,
+        "raw_logits_exact_to_prior": false,
+        "application": {
+          "rank": 0,
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "27a29a634f384c621e0d6b08d6fe4baf78b66fd1e03561e70cd87382f4a2ed63",
+          "stock_sha256": "9fc5e5d4faeddabb59d87c8a9b289ee1242ddf36811cd04e38588978d705f6b2"
+        },
+        "boundary_deltas": {
+          "gdn28.conv": [
+            46,
+            47
+          ],
+          "gdn28.normalized": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn28.out_local": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn28.out_reduced": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn28.qkv": [
+            48,
+            49
+          ],
+          "gdn28.recurrent": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn28.z": [
+            46
+          ],
+          "gdn29.a": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.b": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.conv": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.normalized": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.out_local": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.out_reduced": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.qkv": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.recurrent": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.z": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.attention_result": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_block_in": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_down": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_injection_out": [
+            46,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_norm": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_residual_out": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_silu": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_up": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_input": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_result": [
+            46,
+            47,
+            48,
+            49
+          ]
+        }
+      },
+      {
+        "first_unequal_exit": 28,
+        "raw_logits_exact_to_solo": false,
+        "raw_logits_exact_to_prior": false,
+        "application": {
+          "rank": 0,
+          "step": 12,
+          "slot": 1,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "27a29a634f384c621e0d6b08d6fe4baf78b66fd1e03561e70cd87382f4a2ed63",
+          "stock_sha256": "9fc5e5d4faeddabb59d87c8a9b289ee1242ddf36811cd04e38588978d705f6b2"
+        },
+        "boundary_deltas": {
+          "gdn28.conv": [
+            46,
+            47
+          ],
+          "gdn28.normalized": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn28.out_local": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn28.out_reduced": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn28.qkv": [
+            48,
+            49
+          ],
+          "gdn28.recurrent": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn28.z": [
+            46
+          ],
+          "gdn29.a": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.b": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.conv": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.normalized": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.out_local": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.out_reduced": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.qkv": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.recurrent": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.z": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.attention_result": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_block_in": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_down": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_injection_out": [
+            46,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_norm": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_residual_out": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_silu": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_up": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_input": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_result": [
+            46,
+            47,
+            48,
+            49
+          ]
+        }
+      },
+      {
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true,
+        "raw_logits_exact_to_prior": true,
+        "application": {
+          "rank": 0,
+          "step": 17,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "27a29a634f384c621e0d6b08d6fe4baf78b66fd1e03561e70cd87382f4a2ed63",
+          "stock_sha256": "27a29a634f384c621e0d6b08d6fe4baf78b66fd1e03561e70cd87382f4a2ed63"
+        },
+        "boundary_deltas": {}
+      }
+    ],
+    "1": [
+      {
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true,
+        "raw_logits_exact_to_prior": true,
+        "application": {
+          "rank": 1,
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "78476649e202d2b0fb495f5a12afeb873d9133742d3011f0b5460332215548e4",
+          "stock_sha256": "d0850e7d7b44e0a8126f4fb16832e6dff68e4918b49cecf69cf7cb50780db681"
+        },
+        "boundary_deltas": {}
+      },
+      {
+        "first_unequal_exit": 28,
+        "raw_logits_exact_to_solo": false,
+        "raw_logits_exact_to_prior": false,
+        "application": {
+          "rank": 1,
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "78476649e202d2b0fb495f5a12afeb873d9133742d3011f0b5460332215548e4",
+          "stock_sha256": "4d1d0cd6925ae08578bc4388b742fb05673ddf56d2a8cb5db2c07d5e1157b9d2"
+        },
+        "boundary_deltas": {
+          "gdn28.conv": [
+            46,
+            47
+          ],
+          "gdn28.normalized": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn28.out_local": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn28.out_reduced": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn28.qkv": [
+            47,
+            48,
+            49
+          ],
+          "gdn28.recurrent": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.a": [
+            47,
+            48,
+            49
+          ],
+          "gdn29.b": [
+            46,
+            47,
+            49
+          ],
+          "gdn29.conv": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.normalized": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.out_local": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.out_reduced": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.qkv": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.recurrent": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.z": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.attention_result": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_block_in": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_down": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_injection_out": [
+            46,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_norm": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_residual_out": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_silu": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_up": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_input": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_result": [
+            46,
+            47,
+            48,
+            49
+          ]
+        }
+      },
+      {
+        "first_unequal_exit": 28,
+        "raw_logits_exact_to_solo": false,
+        "raw_logits_exact_to_prior": false,
+        "application": {
+          "rank": 1,
+          "step": 12,
+          "slot": 1,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "78476649e202d2b0fb495f5a12afeb873d9133742d3011f0b5460332215548e4",
+          "stock_sha256": "4d1d0cd6925ae08578bc4388b742fb05673ddf56d2a8cb5db2c07d5e1157b9d2"
+        },
+        "boundary_deltas": {
+          "gdn28.conv": [
+            46,
+            47
+          ],
+          "gdn28.normalized": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn28.out_local": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn28.out_reduced": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn28.qkv": [
+            47,
+            48,
+            49
+          ],
+          "gdn28.recurrent": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.a": [
+            47,
+            48,
+            49
+          ],
+          "gdn29.b": [
+            46,
+            47,
+            49
+          ],
+          "gdn29.conv": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.normalized": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.out_local": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.out_reduced": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.qkv": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.recurrent": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "gdn29.z": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.attention_result": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_block_in": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_down": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_injection_out": [
+            46,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_norm": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_residual_out": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_silu": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_hc_up": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_input": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "layer28.mlp_result": [
+            46,
+            47,
+            48,
+            49
+          ]
+        }
+      },
+      {
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true,
+        "raw_logits_exact_to_prior": true,
+        "application": {
+          "rank": 1,
+          "step": 17,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "78476649e202d2b0fb495f5a12afeb873d9133742d3011f0b5460332215548e4",
+          "stock_sha256": "d0850e7d7b44e0a8126f4fb16832e6dff68e4918b49cecf69cf7cb50780db681"
+        },
+        "boundary_deltas": {}
+      }
+    ]
+  }
+}

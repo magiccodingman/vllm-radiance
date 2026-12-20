@@ -1,0 +1,312 @@
+{
+  "qsa7": {
+    "0": {
+      "weight_sha256": "1ab10f123991415e2741aced0869a50a7890f071e995a19320544e552294a016",
+      "placements": {
+        "1": {
+          "qkv_rows": [
+            {
+              "position": 45,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            },
+            {
+              "position": 46,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            },
+            {
+              "position": 47,
+              "equal_input": true,
+              "stock_differences": 3,
+              "exact_vs_solo": 1,
+              "exact_vs_mixed": 2
+            },
+            {
+              "position": 48,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            }
+          ],
+          "differing_boundaries": {
+            "qsa7.attention-result": [
+              47
+            ],
+            "qsa7.main-query": [
+              47
+            ],
+            "qsa7.projection-input": [
+              47
+            ],
+            "layer7.mlp_result": [
+              47
+            ],
+            "exit.07.block": [
+              47
+            ],
+            "layer7.mlp_input": [
+              47
+            ],
+            "qsa7.projection-output": [
+              47
+            ],
+            "qsa7.out_reduced": [
+              47
+            ],
+            "qsa7.effective-qkv": [
+              47
+            ],
+            "qsa7.raw-qkv": [
+              47
+            ],
+            "layer7.attention_result": [
+              47
+            ],
+            "qsa7.out_local": [
+              45,
+              47
+            ]
+          }
+        },
+        "0": {
+          "qkv_rows": [
+            {
+              "position": 45,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            },
+            {
+              "position": 46,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            },
+            {
+              "position": 47,
+              "equal_input": true,
+              "stock_differences": 3,
+              "exact_vs_solo": 1,
+              "exact_vs_mixed": 2
+            },
+            {
+              "position": 48,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            }
+          ],
+          "differing_boundaries": {
+            "qsa7.attention-result": [
+              47
+            ],
+            "qsa7.main-query": [
+              47
+            ],
+            "qsa7.projection-input": [
+              47
+            ],
+            "layer7.mlp_result": [
+              47
+            ],
+            "exit.07.block": [
+              47
+            ],
+            "layer7.mlp_input": [
+              47
+            ],
+            "qsa7.projection-output": [
+              47
+            ],
+            "qsa7.out_reduced": [
+              47
+            ],
+            "qsa7.effective-qkv": [
+              47
+            ],
+            "qsa7.raw-qkv": [
+              47
+            ],
+            "layer7.attention_result": [
+              47
+            ],
+            "qsa7.out_local": [
+              45,
+              47
+            ]
+          }
+        }
+      }
+    },
+    "1": {
+      "weight_sha256": "eb17a461f2f6b3ca18598a444a653ff0874877f345972932a737e72b710a30e0",
+      "placements": {
+        "1": {
+          "qkv_rows": [
+            {
+              "position": 45,
+              "equal_input": true,
+              "stock_differences": 1,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 1
+            },
+            {
+              "position": 46,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            },
+            {
+              "position": 47,
+              "equal_input": true,
+              "stock_differences": 2,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 2
+            },
+            {
+              "position": 48,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            }
+          ],
+          "differing_boundaries": {
+            "qsa7.projection-input": [
+              47
+            ],
+            "qsa7.projection-output": [
+              47
+            ],
+            "qsa7.attention-result": [
+              47
+            ],
+            "qsa7.effective-qkv": [
+              45,
+              47
+            ],
+            "exit.07.block": [
+              47
+            ],
+            "layer7.attention_result": [
+              47
+            ],
+            "qsa7.main-query": [
+              47
+            ],
+            "qsa7.out_local": [
+              45,
+              46,
+              47,
+              48
+            ],
+            "qsa7.raw-qkv": [
+              45,
+              47
+            ],
+            "qsa7.out_reduced": [
+              47
+            ],
+            "layer7.mlp_input": [
+              47
+            ],
+            "layer7.mlp_result": [
+              47
+            ]
+          }
+        },
+        "0": {
+          "qkv_rows": [
+            {
+              "position": 45,
+              "equal_input": true,
+              "stock_differences": 1,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 1
+            },
+            {
+              "position": 46,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            },
+            {
+              "position": 47,
+              "equal_input": true,
+              "stock_differences": 2,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 2
+            },
+            {
+              "position": 48,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            }
+          ],
+          "differing_boundaries": {
+            "qsa7.projection-input": [
+              47
+            ],
+            "qsa7.projection-output": [
+              47
+            ],
+            "qsa7.attention-result": [
+              47
+            ],
+            "qsa7.effective-qkv": [
+              45,
+              47
+            ],
+            "exit.07.block": [
+              47
+            ],
+            "layer7.attention_result": [
+              47
+            ],
+            "qsa7.main-query": [
+              47
+            ],
+            "qsa7.out_local": [
+              45,
+              46,
+              47,
+              48
+            ],
+            "qsa7.raw-qkv": [
+              45,
+              47
+            ],
+            "qsa7.out_reduced": [
+              47
+            ],
+            "layer7.mlp_input": [
+              47
+            ],
+            "layer7.mlp_result": [
+              47
+            ]
+          }
+        }
+      }
+    }
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

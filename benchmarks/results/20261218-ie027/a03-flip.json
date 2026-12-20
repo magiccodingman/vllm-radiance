@@ -1,0 +1,136 @@
+{
+  "run": "ie027-flip-pW6etZYC",
+  "wire_exact": true,
+  "ranks": [
+    {
+      "peeronly": {
+        "mode": "peeronly",
+        "rank": 0,
+        "call": 7,
+        "position": 26,
+        "row": 3,
+        "rows": 4,
+        "owners": [
+          "peer-0"
+        ],
+        "offsets": [
+          0,
+          4
+        ],
+        "consumed": 264,
+        "scores": [
+          20.625,
+          20.5
+        ],
+        "head": {
+          "dtype": "torch.bfloat16",
+          "words": 2048,
+          "sha256": "88a156a8aeb38173aff8cb1248b621a86d134bb3f70bfac01dae2ad81e080593"
+        },
+        "logits": {
+          "dtype": "torch.bfloat16",
+          "words": 248320,
+          "sha256": "7a72ab236be6cff66a858398c51cfa405ce56d1ffe8898a62bbc6815014b1164"
+        }
+      },
+      "second": {
+        "mode": "second",
+        "rank": 0,
+        "call": 7,
+        "position": 26,
+        "row": 7,
+        "rows": 8,
+        "owners": [
+          "ordered-0",
+          "ordered-1"
+        ],
+        "offsets": [
+          0,
+          4,
+          8
+        ],
+        "consumed": 264,
+        "scores": [
+          20.5,
+          20.625
+        ],
+        "head": {
+          "dtype": "torch.bfloat16",
+          "words": 2048,
+          "sha256": "2a8c9682dc4f0aee07342599e02d9c185aa7cd586d0f982f78c8dca484ba15b1"
+        },
+        "logits": {
+          "dtype": "torch.bfloat16",
+          "words": 248320,
+          "sha256": "e98ce8e2bc915684a03dd17b76277c1e108cfbaddb7d092444e871396722bacd"
+        }
+      },
+      "different_words": 2023
+    },
+    {
+      "peeronly": {
+        "mode": "peeronly",
+        "rank": 1,
+        "call": 7,
+        "position": 26,
+        "row": 3,
+        "rows": 4,
+        "owners": [
+          "peer-0"
+        ],
+        "offsets": [
+          0,
+          4
+        ],
+        "consumed": 264,
+        "scores": [
+          20.625,
+          20.5
+        ],
+        "head": {
+          "dtype": "torch.bfloat16",
+          "words": 2048,
+          "sha256": "88a156a8aeb38173aff8cb1248b621a86d134bb3f70bfac01dae2ad81e080593"
+        },
+        "logits": {
+          "dtype": "torch.bfloat16",
+          "words": 248320,
+          "sha256": "7a72ab236be6cff66a858398c51cfa405ce56d1ffe8898a62bbc6815014b1164"
+        }
+      },
+      "second": {
+        "mode": "second",
+        "rank": 1,
+        "call": 7,
+        "position": 26,
+        "row": 7,
+        "rows": 8,
+        "owners": [
+          "ordered-0",
+          "ordered-1"
+        ],
+        "offsets": [
+          0,
+          4,
+          8
+        ],
+        "consumed": 264,
+        "scores": [
+          20.5,
+          20.625
+        ],
+        "head": {
+          "dtype": "torch.bfloat16",
+          "words": 2048,
+          "sha256": "2a8c9682dc4f0aee07342599e02d9c185aa7cd586d0f982f78c8dca484ba15b1"
+        },
+        "logits": {
+          "dtype": "torch.bfloat16",
+          "words": 248320,
+          "sha256": "e98ce8e2bc915684a03dd17b76277c1e108cfbaddb7d092444e871396722bacd"
+        }
+      },
+      "different_words": 2023
+    }
+  ]
+}

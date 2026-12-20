@@ -1,0 +1,20 @@
+{
+  "run": "ie026-a12-head-peer-timing-fix.VfOmnvlb",
+  "implementation": "355f3446",
+  "exit_status": 1,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "reference": "a12-heldout-transaction-head-reference.json",
+  "expected_position": 49,
+  "guard": "Independent focal head input SHA-256 did not match.",
+  "failing_ranks": [
+    0,
+    1
+  ],
+  "peer_parity_qualified": false,
+  "interpretation": "The independently certified solo head operand does not carry over to this two-request execution. The guard rejected before replacing the focal result at its reference position. Capture the actual rank-local operand and geometry on a passive two-owner run before certifying a new reference."
+}

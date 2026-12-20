@@ -1,0 +1,488 @@
+{
+  "same_scheduled_input_by_checkpoint": {
+    "49": true,
+    "53": true
+  },
+  "frames": [
+    {
+      "rank": 0,
+      "step": 3,
+      "slot": 0,
+      "owners": 1,
+      "computed_tokens_host": 49,
+      "query_positions": [
+        49,
+        50,
+        51,
+        52
+      ],
+      "emission_candidates": {
+        "solo_before": [
+          [
+            49,
+            50,
+            51
+          ]
+        ],
+        "solo_after": [
+          [
+            49,
+            50,
+            51
+          ]
+        ]
+      },
+      "emitted_count": 3,
+      "rejected_count": 1,
+      "score_hashes": {
+        "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+        "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+      }
+    },
+    {
+      "rank": 0,
+      "step": 4,
+      "slot": 0,
+      "owners": 1,
+      "computed_tokens_host": 53,
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ],
+      "emission_candidates": {
+        "solo_before": [
+          [
+            52
+          ]
+        ],
+        "solo_after": [
+          [
+            52
+          ]
+        ]
+      },
+      "emitted_count": 1,
+      "rejected_count": 3,
+      "score_hashes": {
+        "hidden": "2baae9359e34bffdc9b861d28ad1cac5f51e407f47761f9d6be9a6232b18694d",
+        "target_logits": "086d919403b51709e22a755118dd72f1f18b5e6a74cc1a6cc81cac1d3c534c93"
+      }
+    },
+    {
+      "rank": 0,
+      "step": 6,
+      "slot": 1,
+      "owners": 2,
+      "computed_tokens_host": 49,
+      "query_positions": [
+        49,
+        50,
+        51,
+        52
+      ],
+      "emission_candidates": {
+        "paired_first": [
+          [
+            49,
+            50,
+            51
+          ]
+        ]
+      },
+      "emitted_count": 3,
+      "rejected_count": 1,
+      "score_hashes": {
+        "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+        "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+      }
+    },
+    {
+      "rank": 0,
+      "step": 7,
+      "slot": 1,
+      "owners": 2,
+      "computed_tokens_host": 53,
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ],
+      "emission_candidates": {
+        "paired_first": [
+          [
+            52
+          ]
+        ]
+      },
+      "emitted_count": 1,
+      "rejected_count": 3,
+      "score_hashes": {
+        "hidden": "27f593070ae1c6b182d2cb6df2ba0e5920a1df1ddf71e1a3a892fc35bfc6cb8b",
+        "target_logits": "3f2e112408d87548d908196e89f5a4361659d0d4b37b5932581b823e990ab016"
+      }
+    },
+    {
+      "rank": 0,
+      "step": 10,
+      "slot": 0,
+      "owners": 2,
+      "computed_tokens_host": 49,
+      "query_positions": [
+        49,
+        50,
+        51,
+        52
+      ],
+      "emission_candidates": {
+        "paired_reversed": [
+          [
+            49,
+            50,
+            51
+          ]
+        ]
+      },
+      "emitted_count": 3,
+      "rejected_count": 1,
+      "score_hashes": {
+        "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+        "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+      }
+    },
+    {
+      "rank": 0,
+      "step": 11,
+      "slot": 0,
+      "owners": 2,
+      "computed_tokens_host": 53,
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ],
+      "emission_candidates": {
+        "paired_reversed": [
+          [
+            52
+          ]
+        ]
+      },
+      "emitted_count": 1,
+      "rejected_count": 3,
+      "score_hashes": {
+        "hidden": "27f593070ae1c6b182d2cb6df2ba0e5920a1df1ddf71e1a3a892fc35bfc6cb8b",
+        "target_logits": "3f2e112408d87548d908196e89f5a4361659d0d4b37b5932581b823e990ab016"
+      }
+    },
+    {
+      "rank": 0,
+      "step": 17,
+      "slot": 0,
+      "owners": 1,
+      "computed_tokens_host": 49,
+      "query_positions": [
+        49,
+        50,
+        51,
+        52
+      ],
+      "emission_candidates": {
+        "solo_before": [
+          [
+            49,
+            50,
+            51
+          ]
+        ],
+        "solo_after": [
+          [
+            49,
+            50,
+            51
+          ]
+        ]
+      },
+      "emitted_count": 3,
+      "rejected_count": 1,
+      "score_hashes": {
+        "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+        "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+      }
+    },
+    {
+      "rank": 0,
+      "step": 18,
+      "slot": 0,
+      "owners": 1,
+      "computed_tokens_host": 53,
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ],
+      "emission_candidates": {
+        "solo_before": [
+          [
+            52
+          ]
+        ],
+        "solo_after": [
+          [
+            52
+          ]
+        ]
+      },
+      "emitted_count": 1,
+      "rejected_count": 3,
+      "score_hashes": {
+        "hidden": "2baae9359e34bffdc9b861d28ad1cac5f51e407f47761f9d6be9a6232b18694d",
+        "target_logits": "086d919403b51709e22a755118dd72f1f18b5e6a74cc1a6cc81cac1d3c534c93"
+      }
+    },
+    {
+      "rank": 1,
+      "step": 3,
+      "slot": 0,
+      "owners": 1,
+      "computed_tokens_host": 49,
+      "query_positions": [
+        49,
+        50,
+        51,
+        52
+      ],
+      "emission_candidates": {
+        "solo_before": [
+          [
+            49,
+            50,
+            51
+          ]
+        ],
+        "solo_after": [
+          [
+            49,
+            50,
+            51
+          ]
+        ]
+      },
+      "emitted_count": 3,
+      "rejected_count": 1,
+      "score_hashes": {
+        "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+        "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+      }
+    },
+    {
+      "rank": 1,
+      "step": 4,
+      "slot": 0,
+      "owners": 1,
+      "computed_tokens_host": 53,
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ],
+      "emission_candidates": {
+        "solo_before": [
+          [
+            52
+          ]
+        ],
+        "solo_after": [
+          [
+            52
+          ]
+        ]
+      },
+      "emitted_count": 1,
+      "rejected_count": 3,
+      "score_hashes": {
+        "hidden": "2baae9359e34bffdc9b861d28ad1cac5f51e407f47761f9d6be9a6232b18694d",
+        "target_logits": "086d919403b51709e22a755118dd72f1f18b5e6a74cc1a6cc81cac1d3c534c93"
+      }
+    },
+    {
+      "rank": 1,
+      "step": 6,
+      "slot": 1,
+      "owners": 2,
+      "computed_tokens_host": 49,
+      "query_positions": [
+        49,
+        50,
+        51,
+        52
+      ],
+      "emission_candidates": {
+        "paired_first": [
+          [
+            49,
+            50,
+            51
+          ]
+        ]
+      },
+      "emitted_count": 3,
+      "rejected_count": 1,
+      "score_hashes": {
+        "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+        "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+      }
+    },
+    {
+      "rank": 1,
+      "step": 7,
+      "slot": 1,
+      "owners": 2,
+      "computed_tokens_host": 53,
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ],
+      "emission_candidates": {
+        "paired_first": [
+          [
+            52
+          ]
+        ]
+      },
+      "emitted_count": 1,
+      "rejected_count": 3,
+      "score_hashes": {
+        "hidden": "27f593070ae1c6b182d2cb6df2ba0e5920a1df1ddf71e1a3a892fc35bfc6cb8b",
+        "target_logits": "3f2e112408d87548d908196e89f5a4361659d0d4b37b5932581b823e990ab016"
+      }
+    },
+    {
+      "rank": 1,
+      "step": 10,
+      "slot": 0,
+      "owners": 2,
+      "computed_tokens_host": 49,
+      "query_positions": [
+        49,
+        50,
+        51,
+        52
+      ],
+      "emission_candidates": {
+        "paired_reversed": [
+          [
+            49,
+            50,
+            51
+          ]
+        ]
+      },
+      "emitted_count": 3,
+      "rejected_count": 1,
+      "score_hashes": {
+        "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+        "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+      }
+    },
+    {
+      "rank": 1,
+      "step": 11,
+      "slot": 0,
+      "owners": 2,
+      "computed_tokens_host": 53,
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ],
+      "emission_candidates": {
+        "paired_reversed": [
+          [
+            52
+          ]
+        ]
+      },
+      "emitted_count": 1,
+      "rejected_count": 3,
+      "score_hashes": {
+        "hidden": "27f593070ae1c6b182d2cb6df2ba0e5920a1df1ddf71e1a3a892fc35bfc6cb8b",
+        "target_logits": "3f2e112408d87548d908196e89f5a4361659d0d4b37b5932581b823e990ab016"
+      }
+    },
+    {
+      "rank": 1,
+      "step": 17,
+      "slot": 0,
+      "owners": 1,
+      "computed_tokens_host": 49,
+      "query_positions": [
+        49,
+        50,
+        51,
+        52
+      ],
+      "emission_candidates": {
+        "solo_before": [
+          [
+            49,
+            50,
+            51
+          ]
+        ],
+        "solo_after": [
+          [
+            49,
+            50,
+            51
+          ]
+        ]
+      },
+      "emitted_count": 3,
+      "rejected_count": 1,
+      "score_hashes": {
+        "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+        "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+      }
+    },
+    {
+      "rank": 1,
+      "step": 18,
+      "slot": 0,
+      "owners": 1,
+      "computed_tokens_host": 53,
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ],
+      "emission_candidates": {
+        "solo_before": [
+          [
+            52
+          ]
+        ],
+        "solo_after": [
+          [
+            52
+          ]
+        ]
+      },
+      "emitted_count": 1,
+      "rejected_count": 3,
+      "score_hashes": {
+        "hidden": "2baae9359e34bffdc9b861d28ad1cac5f51e407f47761f9d6be9a6232b18694d",
+        "target_logits": "086d919403b51709e22a755118dd72f1f18b5e6a74cc1a6cc81cac1d3c534c93"
+      }
+    }
+  ]
+}

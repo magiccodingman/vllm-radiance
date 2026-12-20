@@ -1,0 +1,149 @@
+{
+  "run": "ie026-q38-position24-layer40-tensors-b8tMkb56",
+  "private_tensor_readback_verified": true,
+  "models_per_rank": 5,
+  "ranks": [
+    {
+      "rank": 0,
+      "next_conv": "19a1fa0d79deecc6828a5bdbcc725d93a48d60aa0c06faf8ebf77b05d951dea7",
+      "models": {
+        "bf16_products_fp32_division": {
+          "convolution": "45428ed709ee3c4dd2b69370a85be2f7280ef112ba8a1878c92aa56bd5f7542a",
+          "recurrence": {
+            "wide_beta": {
+              "output": "d078e25e6b0d0b9c214aa39fc74cd9a56c2de3995f97a906764653dc7e71b4d7",
+              "next_state": "0e3eb6e95441b008f8d6eb2749cf1229cdea968fb678a6e673aa8a2f6829757a"
+            },
+            "bf16_beta": {
+              "output": "c6d0f9cb60eb0f4813ae55655bfcf8d21015824c1ab8b9b79df6ec3b8b85cb51",
+              "next_state": "6cb1d6317d78e1285f7b24a185ba9dbab3a2c4219e2da8c5ca6f0f7206db09b7"
+            }
+          }
+        },
+        "fp64_division": {
+          "convolution": "c488584e0ebc5f04cd32233b8adaa696e7ad9df7829335d4fdaf91b7316533aa",
+          "recurrence": {
+            "wide_beta": {
+              "output": "8f9857b3dabb1515b9116827bab97202a7932bdbf2f08700043e0ac81f3deca4",
+              "next_state": "bb70b32f644cd8864d22eacc759fa775c125addb88842c25edd04b5b6c0edccc"
+            },
+            "bf16_beta": {
+              "output": "22171fa6a4c95c0f9dd2690c300623884bf183fb37cedec518dae9333f9dde7a",
+              "next_state": "0b41c49fa64d28f1bef7ee9bbcc51d4bb60dc2d12482d088564382db9abea6fa"
+            }
+          }
+        },
+        "fp32_steps_division": {
+          "convolution": "c488584e0ebc5f04cd32233b8adaa696e7ad9df7829335d4fdaf91b7316533aa",
+          "recurrence": {
+            "wide_beta": {
+              "output": "8f9857b3dabb1515b9116827bab97202a7932bdbf2f08700043e0ac81f3deca4",
+              "next_state": "bb70b32f644cd8864d22eacc759fa775c125addb88842c25edd04b5b6c0edccc"
+            },
+            "bf16_beta": {
+              "output": "22171fa6a4c95c0f9dd2690c300623884bf183fb37cedec518dae9333f9dde7a",
+              "next_state": "0b41c49fa64d28f1bef7ee9bbcc51d4bb60dc2d12482d088564382db9abea6fa"
+            }
+          }
+        },
+        "fp32_steps_reciprocal": {
+          "convolution": "c488584e0ebc5f04cd32233b8adaa696e7ad9df7829335d4fdaf91b7316533aa",
+          "recurrence": {
+            "wide_beta": {
+              "output": "8f9857b3dabb1515b9116827bab97202a7932bdbf2f08700043e0ac81f3deca4",
+              "next_state": "bb70b32f644cd8864d22eacc759fa775c125addb88842c25edd04b5b6c0edccc"
+            },
+            "bf16_beta": {
+              "output": "22171fa6a4c95c0f9dd2690c300623884bf183fb37cedec518dae9333f9dde7a",
+              "next_state": "0b41c49fa64d28f1bef7ee9bbcc51d4bb60dc2d12482d088564382db9abea6fa"
+            }
+          }
+        },
+        "one_round_per_tap_division": {
+          "convolution": "c488584e0ebc5f04cd32233b8adaa696e7ad9df7829335d4fdaf91b7316533aa",
+          "recurrence": {
+            "wide_beta": {
+              "output": "8f9857b3dabb1515b9116827bab97202a7932bdbf2f08700043e0ac81f3deca4",
+              "next_state": "bb70b32f644cd8864d22eacc759fa775c125addb88842c25edd04b5b6c0edccc"
+            },
+            "bf16_beta": {
+              "output": "22171fa6a4c95c0f9dd2690c300623884bf183fb37cedec518dae9333f9dde7a",
+              "next_state": "0b41c49fa64d28f1bef7ee9bbcc51d4bb60dc2d12482d088564382db9abea6fa"
+            }
+          }
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "next_conv": "117648f4be235d4329bca3e400ef9377b3d219b645cbf1ac9e1f210fd346b075",
+      "models": {
+        "bf16_products_fp32_division": {
+          "convolution": "b808f35e30927a136511ccfc882bff48ddf70c4cd5f534ec63edff8ed2043415",
+          "recurrence": {
+            "wide_beta": {
+              "output": "cb167bc29cfca55731ee6caaa962f8b3e80dabbbd91d83d901e048225608caa5",
+              "next_state": "05092b8d8015ba34b19e5e2c6d35cee444690cdf843b859012a5dccd980d34c8"
+            },
+            "bf16_beta": {
+              "output": "684bb34cf4f6d60b4b4456a58a22e9963f153876251afadfb701cc0ca1866b10",
+              "next_state": "4fffa4de2c4884407b8f746df503f6b4560f12268bfee78a7537c1589b601dbf"
+            }
+          }
+        },
+        "fp64_division": {
+          "convolution": "7d348c3342a0bde1c1c8efaab1a58522433bca6d002bb1e3b6d58977e0975df9",
+          "recurrence": {
+            "wide_beta": {
+              "output": "47c5b39b1eac07d07ac18f52396a9d7317965e96a7236451b38a34962fb2493e",
+              "next_state": "57dcd5548aff2c40c010c53962614c527589bbdbc0045003fdc39861afa1fb4f"
+            },
+            "bf16_beta": {
+              "output": "9a603cc0a42aab614af11fb6e1741e3b91db973ee4cb8b7b2ab96c0f3bf7c3fa",
+              "next_state": "97b81979e60aac2424b8b61c8871aa6b9741fb7dbd28f3efe3588cdee4b4e0a4"
+            }
+          }
+        },
+        "fp32_steps_division": {
+          "convolution": "7d348c3342a0bde1c1c8efaab1a58522433bca6d002bb1e3b6d58977e0975df9",
+          "recurrence": {
+            "wide_beta": {
+              "output": "47c5b39b1eac07d07ac18f52396a9d7317965e96a7236451b38a34962fb2493e",
+              "next_state": "57dcd5548aff2c40c010c53962614c527589bbdbc0045003fdc39861afa1fb4f"
+            },
+            "bf16_beta": {
+              "output": "9a603cc0a42aab614af11fb6e1741e3b91db973ee4cb8b7b2ab96c0f3bf7c3fa",
+              "next_state": "97b81979e60aac2424b8b61c8871aa6b9741fb7dbd28f3efe3588cdee4b4e0a4"
+            }
+          }
+        },
+        "fp32_steps_reciprocal": {
+          "convolution": "7d348c3342a0bde1c1c8efaab1a58522433bca6d002bb1e3b6d58977e0975df9",
+          "recurrence": {
+            "wide_beta": {
+              "output": "47c5b39b1eac07d07ac18f52396a9d7317965e96a7236451b38a34962fb2493e",
+              "next_state": "57dcd5548aff2c40c010c53962614c527589bbdbc0045003fdc39861afa1fb4f"
+            },
+            "bf16_beta": {
+              "output": "9a603cc0a42aab614af11fb6e1741e3b91db973ee4cb8b7b2ab96c0f3bf7c3fa",
+              "next_state": "97b81979e60aac2424b8b61c8871aa6b9741fb7dbd28f3efe3588cdee4b4e0a4"
+            }
+          }
+        },
+        "one_round_per_tap_division": {
+          "convolution": "7d348c3342a0bde1c1c8efaab1a58522433bca6d002bb1e3b6d58977e0975df9",
+          "recurrence": {
+            "wide_beta": {
+              "output": "47c5b39b1eac07d07ac18f52396a9d7317965e96a7236451b38a34962fb2493e",
+              "next_state": "57dcd5548aff2c40c010c53962614c527589bbdbc0045003fdc39861afa1fb4f"
+            },
+            "bf16_beta": {
+              "output": "9a603cc0a42aab614af11fb6e1741e3b91db973ee4cb8b7b2ab96c0f3bf7c3fa",
+              "next_state": "97b81979e60aac2424b8b61c8871aa6b9741fb7dbd28f3efe3588cdee4b4e0a4"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

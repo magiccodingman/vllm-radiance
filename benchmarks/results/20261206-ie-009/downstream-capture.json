@@ -1,0 +1,328 @@
+{
+  "lanes": {
+    "target": {
+      "capture_preserves_wire_and_controls": false,
+      "capture_preserves_schedule": [
+        false,
+        false
+      ],
+      "capture_preserves_verifier_rows": [
+        false,
+        false
+      ],
+      "native_verifier_rows": [
+        12,
+        5
+      ],
+      "controls": {
+        "arrival_first_index": 0,
+        "peak_request_count": 2,
+        "sample_errors": [],
+        "external_hits": 0.0,
+        "load_bytes": 0,
+        "preemptions": 0.0
+      },
+      "cached_tokens": [
+        10880,
+        10880
+      ],
+      "captured_prefill_schedule": [
+        {
+          "request": "peer",
+          "before": 10880,
+          "scheduled": 1417,
+          "drafts": 0,
+          "prompt": 12297
+        },
+        {
+          "request": "owner",
+          "before": 10880,
+          "scheduled": 1417,
+          "drafts": 0,
+          "prompt": 12297
+        }
+      ],
+      "capture_preserves_prefill_schedule": false,
+      "uncaptured_prefill_schedule": [
+        [
+          {
+            "request": "peer",
+            "before": 12298,
+            "scheduled": 1,
+            "drafts": 0,
+            "prompt": 12297
+          },
+          {
+            "request": "owner",
+            "before": 10880,
+            "scheduled": 1417,
+            "drafts": 0,
+            "prompt": 12297
+          }
+        ]
+      ]
+    },
+    "width-three": {
+      "capture_preserves_wire_and_controls": true,
+      "capture_preserves_schedule": [
+        true,
+        true
+      ],
+      "capture_preserves_verifier_rows": [
+        true,
+        true
+      ],
+      "native_verifier_rows": [
+        8,
+        7
+      ],
+      "controls": {
+        "arrival_first_index": 0,
+        "peak_request_count": 2,
+        "sample_errors": [],
+        "external_hits": 0.0,
+        "load_bytes": 0,
+        "preemptions": 0.0
+      },
+      "cached_tokens": [
+        10880,
+        10880
+      ],
+      "captured_prefill_schedule": [
+        {
+          "request": "peer",
+          "before": 10880,
+          "scheduled": 1417,
+          "drafts": 0,
+          "prompt": 12297
+        },
+        {
+          "request": "owner",
+          "before": 10880,
+          "scheduled": 1417,
+          "drafts": 0,
+          "prompt": 12297
+        }
+      ],
+      "capture_preserves_prefill_schedule": true,
+      "uncaptured_prefill_schedule": [
+        [
+          {
+            "request": "peer",
+            "before": 10880,
+            "scheduled": 1417,
+            "drafts": 0,
+            "prompt": 12297
+          },
+          {
+            "request": "owner",
+            "before": 10880,
+            "scheduled": 1417,
+            "drafts": 0,
+            "prompt": 12297
+          }
+        ]
+      ]
+    }
+  },
+  "rank_comparisons": [
+    {
+      "rank": 0,
+      "owner_index": 1,
+      "observed_position": 10880,
+      "stages_bit_exact": {
+        "logical-position": true,
+        "layer-0:input": true,
+        "layer-0:attention-input": true,
+        "layer-0:attention-output": true,
+        "layer-0:mlp-output": true,
+        "layer-1:input": true,
+        "layer-1:attention-input": true,
+        "layer-1:attention-output": true,
+        "layer-1:mlp-output": true,
+        "layer-2:input": true,
+        "layer-2:attention-input": true,
+        "layer-2:attention-output": true,
+        "layer-2:mlp-output": true,
+        "layer-3:input": true,
+        "layer-3:attention-input": true,
+        "layer-3:attention-output": true,
+        "layer-3:mlp-output": true,
+        "layer-4:input": true,
+        "layer-4:attention-input": true,
+        "layer-4:attention-output": true,
+        "layer-4:mlp-output": true,
+        "layer-5:input": true,
+        "layer-5:attention-input": true,
+        "layer-5:attention-output": true,
+        "layer-5:mlp-output": true,
+        "layer-6:input": true,
+        "layer-6:attention-input": true,
+        "layer-6:attention-output": true,
+        "layer-6:mlp-output": true,
+        "layer-7:input": true,
+        "layer-7:attention-input": true,
+        "qsa-layer-7:qkv": false,
+        "qsa-layer-7:query": false,
+        "qsa-layer-7:selector": true,
+        "qsa-layer-7:attention-core": false,
+        "qsa-layer-7:projection-input": false,
+        "qsa-layer-7:projection-output": false,
+        "layer-7:attention-output": false,
+        "layer-7:mlp-output": false,
+        "layer-8:input": false,
+        "layer-8:attention-input": false,
+        "gdn8-convolution-state": false,
+        "gdn8-recurrence-state": false,
+        "layer-8:attention-output": false,
+        "layer-8:mlp-output": false
+      },
+      "gdn8_states": {
+        "convolution": {
+          "physical_slots": [
+            9,
+            26
+          ],
+          "owner_bounds": [
+            [
+              1417,
+              2834
+            ],
+            [
+              1417,
+              2834
+            ]
+          ],
+          "shape": [
+            4096,
+            3
+          ],
+          "bytes": 24576,
+          "equal": false
+        },
+        "recurrence": {
+          "physical_slots": [
+            9,
+            26
+          ],
+          "owner_bounds": [
+            [
+              1417,
+              2834
+            ],
+            [
+              1417,
+              2834
+            ]
+          ],
+          "shape": [
+            16,
+            128,
+            128
+          ],
+          "bytes": 1048576,
+          "equal": false
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "owner_index": 1,
+      "observed_position": 10880,
+      "stages_bit_exact": {
+        "logical-position": true,
+        "layer-0:input": true,
+        "layer-0:attention-input": true,
+        "layer-0:attention-output": true,
+        "layer-0:mlp-output": true,
+        "layer-1:input": true,
+        "layer-1:attention-input": true,
+        "layer-1:attention-output": true,
+        "layer-1:mlp-output": true,
+        "layer-2:input": true,
+        "layer-2:attention-input": true,
+        "layer-2:attention-output": true,
+        "layer-2:mlp-output": true,
+        "layer-3:input": true,
+        "layer-3:attention-input": true,
+        "layer-3:attention-output": true,
+        "layer-3:mlp-output": true,
+        "layer-4:input": true,
+        "layer-4:attention-input": true,
+        "layer-4:attention-output": true,
+        "layer-4:mlp-output": true,
+        "layer-5:input": true,
+        "layer-5:attention-input": true,
+        "layer-5:attention-output": true,
+        "layer-5:mlp-output": true,
+        "layer-6:input": true,
+        "layer-6:attention-input": true,
+        "layer-6:attention-output": true,
+        "layer-6:mlp-output": true,
+        "layer-7:input": true,
+        "layer-7:attention-input": true,
+        "qsa-layer-7:qkv": true,
+        "qsa-layer-7:query": true,
+        "qsa-layer-7:selector": true,
+        "qsa-layer-7:attention-core": true,
+        "qsa-layer-7:projection-input": true,
+        "qsa-layer-7:projection-output": false,
+        "layer-7:attention-output": false,
+        "layer-7:mlp-output": false,
+        "layer-8:input": false,
+        "layer-8:attention-input": false,
+        "gdn8-convolution-state": false,
+        "gdn8-recurrence-state": false,
+        "layer-8:attention-output": false,
+        "layer-8:mlp-output": false
+      },
+      "gdn8_states": {
+        "convolution": {
+          "physical_slots": [
+            9,
+            26
+          ],
+          "owner_bounds": [
+            [
+              1417,
+              2834
+            ],
+            [
+              1417,
+              2834
+            ]
+          ],
+          "shape": [
+            4096,
+            3
+          ],
+          "bytes": 24576,
+          "equal": false
+        },
+        "recurrence": {
+          "physical_slots": [
+            9,
+            26
+          ],
+          "owner_bounds": [
+            [
+              1417,
+              2834
+            ],
+            [
+              1417,
+              2834
+            ]
+          ],
+          "shape": [
+            16,
+            128,
+            128
+          ],
+          "bytes": 1048576,
+          "equal": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+ARG BASE
+FROM ${BASE}
+RUN --mount=type=bind,source=install_joint.py,target=/tmp/install_joint.py,readonly \
+    PYTHONDONTWRITEBYTECODE=1 python3 /tmp/install_joint.py

@@ -1,0 +1,43 @@
+{
+  "scope": "Read-only binding of retained v0.30.0 tiered serving artifacts on ai-deploy. No new Flash-Next serving run in this receipt.",
+  "container": "flash-next-v2-handoff-fixed-normal-20260923",
+  "source_revision_label": "487a62e829f16d35d86a0e5b6790050ed62a4c24",
+  "image": "sha256:9a28c5b7f7be522bbcb7dff1c81e67e007784387bd1b81079ca1857112a8ad49",
+  "checkpoint_revision": "972a926e3fd756ff4e53cd6904e42a1a2b294e9e",
+  "checkpoint_index_sha256": "e32441ca302cfb789864c4166ba92b36ce87e57325499592a8e97e14c26a803f",
+  "expert_store": {
+    "manifest_sha256": "51242630c0f04bc8c09c05935474c7ff154160ae0ed4e564fc7c7e2fb6690dac",
+    "rank_file_bytes": [32212254720, 32212254720]
+  },
+  "profiles_sha256": {
+    "final-graph-prewarm.json": "95de73934da1fb24434e0c6ffbdd4fb71a6f8b3db01a5bf6f20f1c3988e77e9f",
+    "t0-t1-route-profile.json": "3af15073fd87ac3218c5d2e3788b873c7a41c55cc8d854940b172a005479bdfd"
+  },
+  "historical_receipts_sha256": {
+    "f0.jsonl": "b63f16edb9133b54448a2355b51625e18c756088a92000dd216d21a676168d10",
+    "n9-9of9.jsonl": "e072ba608dae2448146ae794e39c8f0725b540152a6f9a2b726ecb6ca0b5e8f2",
+    "n9-extension-18of18.jsonl": "410327dbf3d665b8ee0bae6ba475abae46e6cadba043f106d5aa5f0946b8caea",
+    "sequence-n9-continuous.json": "a25b6cabcc06ed77c6e007a9f4324cffa1edfab51721221e97eb77b9668d908f"
+  },
+  "historical_profile": {
+    "tensor_parallel_size": 2,
+    "max_model_len": 8192,
+    "max_num_batched_tokens": 128,
+    "max_num_seqs": 1,
+    "kv_cache_dtype": "fp8",
+    "attention_backend": "R4D",
+    "graph_mode": "PIECEWISE",
+    "graph_capture_sizes": [1],
+    "speculation": null,
+    "gpu_memory_utilization": 0.98,
+    "container_memory_bytes": 57982058496,
+    "container_memory_and_swap_bytes": 115964116992
+  },
+  "historical_startup_log": {
+    "checkpoint_gib": 119.71,
+    "rank0_weights_and_non_torch_gib": 22.03,
+    "rank1_weights_and_non_torch_gib": 22.03,
+    "rank0_available_kv_gib": 8.54
+  },
+  "next_gate": "Validate manifest/profile identity and budget a fresh no-swap guarded tiered launch. Replay the saved negative witnesses against matched controls before qualifying fresh held-outs. Keep historical receipts distinct from new measurements."
+}

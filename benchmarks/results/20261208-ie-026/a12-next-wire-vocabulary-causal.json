@@ -1,0 +1,118 @@
+{
+  "solo": {
+    "ranks": [
+      {
+        "receipt": {
+          "rank": 0,
+          "step": 6,
+          "position": 56,
+          "peers_exact": true,
+          "reference_sha256": "8b1682cf95543360fea34f6f7c05497d8113b183003e319a476631e38bfe7b8b",
+          "metrics": {
+            "max_tile_columns": 6144,
+            "max_declared_tile_workspace_bytes": 37954588,
+            "project_and_copy_gpu_ms": 14.984358787536621,
+            "project_and_copy_wall_ms": 15.402097000333015
+          }
+        },
+        "before": {
+          "hidden": "2637eb9cdf7e0ecee7e116b8b48814b2429856dd82b4e51e9f70d2cbaa5705e7",
+          "target_logits": "2c39c323e395924e24b3e668ef128ccd136c01482e06d070d50c327cde7aca77"
+        },
+        "after": {
+          "hidden": "2637eb9cdf7e0ecee7e116b8b48814b2429856dd82b4e51e9f70d2cbaa5705e7",
+          "target_logits": "0fbe4b1e23e548417fe4dbb609ca36ceadf06830a1e98f8a1edaa79d7101c628"
+        }
+      },
+      {
+        "receipt": {
+          "rank": 1,
+          "step": 6,
+          "position": 56,
+          "peers_exact": true,
+          "reference_sha256": "7c986acb378f16f9c26800b3e5febe64311abedf8fb0dcd2fe96311829b27807",
+          "metrics": {
+            "max_tile_columns": 6144,
+            "max_declared_tile_workspace_bytes": 37954588,
+            "project_and_copy_gpu_ms": 16.779224395751953,
+            "project_and_copy_wall_ms": 17.23877599579282
+          }
+        },
+        "before": {
+          "hidden": "2637eb9cdf7e0ecee7e116b8b48814b2429856dd82b4e51e9f70d2cbaa5705e7",
+          "target_logits": "2c39c323e395924e24b3e668ef128ccd136c01482e06d070d50c327cde7aca77"
+        },
+        "after": {
+          "hidden": "2637eb9cdf7e0ecee7e116b8b48814b2429856dd82b4e51e9f70d2cbaa5705e7",
+          "target_logits": "0fbe4b1e23e548417fe4dbb609ca36ceadf06830a1e98f8a1edaa79d7101c628"
+        }
+      }
+    ],
+    "restoration": true,
+    "focal_wire": {
+      "query_position": 56,
+      "token_id": "4523540f1504cd17100c4835e85b7eefd49911580f8efff0599a8f283be6b9e3",
+      "token_logprobs": "5f36857d98c49dd15bf5f3e38f14785a83d9618109617abaa3ef85e75188d31a",
+      "top_logprobs": "898f7d08c72fb31c18daa0e76bceda410b574ee3c878f39873633c8793e0eaf1"
+    }
+  },
+  "mixed": {
+    "ranks": [
+      {
+        "receipt": {
+          "rank": 0,
+          "step": 9,
+          "position": 56,
+          "peers_exact": true,
+          "reference_sha256": "8b1682cf95543360fea34f6f7c05497d8113b183003e319a476631e38bfe7b8b",
+          "metrics": {
+            "max_tile_columns": 6144,
+            "max_declared_tile_workspace_bytes": 37954588,
+            "project_and_copy_gpu_ms": 15.3095703125,
+            "project_and_copy_wall_ms": 15.773739003634546
+          }
+        },
+        "before": {
+          "hidden": "2637eb9cdf7e0ecee7e116b8b48814b2429856dd82b4e51e9f70d2cbaa5705e7",
+          "target_logits": "017cce850c3eb013b58ff20b629cb7777f3dabab4f61df532720e09d64ba7670"
+        },
+        "after": {
+          "hidden": "2637eb9cdf7e0ecee7e116b8b48814b2429856dd82b4e51e9f70d2cbaa5705e7",
+          "target_logits": "0fbe4b1e23e548417fe4dbb609ca36ceadf06830a1e98f8a1edaa79d7101c628"
+        }
+      },
+      {
+        "receipt": {
+          "rank": 1,
+          "step": 9,
+          "position": 56,
+          "peers_exact": true,
+          "reference_sha256": "7c986acb378f16f9c26800b3e5febe64311abedf8fb0dcd2fe96311829b27807",
+          "metrics": {
+            "max_tile_columns": 6144,
+            "max_declared_tile_workspace_bytes": 37954588,
+            "project_and_copy_gpu_ms": 17.590499877929688,
+            "project_and_copy_wall_ms": 18.044939999526832
+          }
+        },
+        "before": {
+          "hidden": "2637eb9cdf7e0ecee7e116b8b48814b2429856dd82b4e51e9f70d2cbaa5705e7",
+          "target_logits": "017cce850c3eb013b58ff20b629cb7777f3dabab4f61df532720e09d64ba7670"
+        },
+        "after": {
+          "hidden": "2637eb9cdf7e0ecee7e116b8b48814b2429856dd82b4e51e9f70d2cbaa5705e7",
+          "target_logits": "0fbe4b1e23e548417fe4dbb609ca36ceadf06830a1e98f8a1edaa79d7101c628"
+        }
+      }
+    ],
+    "restoration": true,
+    "focal_wire": {
+      "query_position": 56,
+      "token_id": "4523540f1504cd17100c4835e85b7eefd49911580f8efff0599a8f283be6b9e3",
+      "token_logprobs": "5f36857d98c49dd15bf5f3e38f14785a83d9618109617abaa3ef85e75188d31a",
+      "top_logprobs": "898f7d08c72fb31c18daa0e76bceda410b574ee3c878f39873633c8793e0eaf1"
+    }
+  },
+  "raw_logits_equal": true,
+  "focal_wire_equal": true
+}

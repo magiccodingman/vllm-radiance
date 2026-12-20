@@ -1,0 +1,90 @@
+{
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "rows": [
+    {
+      "rank": 0,
+      "position": 14,
+      "mode": "control",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0,
+      "serial_controls": {
+        "separate_output_vs_captured": 0,
+        "no_activation_vs_rounded_fp64_sum": 2682,
+        "silu_from_rounded_native_sum_vs_captured": 1296
+      }
+    },
+    {
+      "rank": 0,
+      "position": 14,
+      "mode": "mtp",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0
+    },
+    {
+      "rank": 0,
+      "position": 26,
+      "mode": "control",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0,
+      "serial_controls": {
+        "separate_output_vs_captured": 0,
+        "no_activation_vs_rounded_fp64_sum": 2659,
+        "silu_from_rounded_native_sum_vs_captured": 1332
+      }
+    },
+    {
+      "rank": 0,
+      "position": 26,
+      "mode": "mtp",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0
+    },
+    {
+      "rank": 1,
+      "position": 14,
+      "mode": "control",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0,
+      "serial_controls": {
+        "separate_output_vs_captured": 0,
+        "no_activation_vs_rounded_fp64_sum": 2673,
+        "silu_from_rounded_native_sum_vs_captured": 1289
+      }
+    },
+    {
+      "rank": 1,
+      "position": 14,
+      "mode": "mtp",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0
+    },
+    {
+      "rank": 1,
+      "position": 26,
+      "mode": "control",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0,
+      "serial_controls": {
+        "separate_output_vs_captured": 0,
+        "no_activation_vs_rounded_fp64_sum": 2598,
+        "silu_from_rounded_native_sum_vs_captured": 1277
+      }
+    },
+    {
+      "rank": 1,
+      "position": 26,
+      "mode": "mtp",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0
+    }
+  ],
+  "scope": "bounded installed serial accumulator, activation, and output alias controls"
+}

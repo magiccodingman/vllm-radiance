@@ -1,0 +1,319 @@
+{
+  "fixture_sha256": "37c18408f2ad53eb25e35f20742f80bdea4bb9f7eb8f6aa5253b40b7dc35ea04",
+  "cases": [
+    {
+      "precision_variants": {
+        "precise_sigmoid": {
+          "fp64_differences": 0,
+          "peer_fp64_differences": null,
+          "graph_differences": 0,
+          "relocated_differences": 0,
+          "restored_differences": 0,
+          "eager_us": {
+            "median_us": 13.166859745979309,
+            "samples_us": [
+              14.191562309861183,
+              13.440921902656555,
+              13.166859745979309,
+              13.159203343093395,
+              13.164828531444073
+            ]
+          },
+          "graph_us": {
+            "median_us": 5.368171725422144,
+            "samples_us": [
+              5.3506875410676,
+              5.363187287002802,
+              5.4044220596551895,
+              5.368171725422144,
+              5.41693763807416
+            ]
+          }
+        },
+        "fp64": {
+          "fp64_differences": 0,
+          "peer_fp64_differences": null,
+          "graph_differences": 0,
+          "relocated_differences": 0,
+          "restored_differences": 0,
+          "eager_us": {
+            "median_us": 13.323421590030193,
+            "samples_us": [
+              14.013124629855156,
+              13.312640599906445,
+              13.323421590030193,
+              13.382797129452229,
+              13.06451577693224
+            ]
+          },
+          "graph_us": {
+            "median_us": 7.011937443166971,
+            "samples_us": [
+              7.414453197270632,
+              7.011937443166971,
+              6.976937409490347,
+              7.03695323318243,
+              6.966328248381615
+            ]
+          }
+        }
+      },
+      "fused_mismatches": [
+        {
+          "index": [
+            1,
+            9,
+            78
+          ],
+          "reference": -0.026062008349174902,
+          "fused_fp32": -0.02606201171875,
+          "bfloat16_midpoint": -0.02606201171875,
+          "reference_minus_midpoint": 3.3695750981110884e-09,
+          "fused_minus_midpoint": 0.0
+        }
+      ],
+      "tokens": 4,
+      "input_strides": [
+        2048,
+        128,
+        1
+      ],
+      "gate_strides": [
+        6144,
+        128,
+        1
+      ],
+      "stock_fp64_differences": 0,
+      "native_fp64_differences": 0,
+      "native_peer_fp64_differences": null,
+      "stock_eager_graph_differences": 0,
+      "native_eager_graph_differences": 0,
+      "native_graph_relocated_differences": 0,
+      "native_graph_restored_differences": 0,
+      "fused_fp64_differences": 1,
+      "fused_peer_fp64_differences": null,
+      "fused_eager_graph_differences": 0,
+      "fused_graph_relocated_differences": 0,
+      "fused_graph_restored_differences": 0,
+      "timings": {
+        "stock_eager": {
+          "median_us": 30.193593353033066,
+          "samples_us": [
+            33.69893878698349,
+            30.315937474370003,
+            30.193593353033066,
+            29.794374480843544,
+            30.078906565904617
+          ]
+        },
+        "native_eager": {
+          "median_us": 39.43290561437607,
+          "samples_us": [
+            41.08073562383652,
+            39.37353193759918,
+            39.387296885252,
+            39.43290561437607,
+            39.540406316518784
+          ]
+        },
+        "stock_graph": {
+          "median_us": 8.707594126462936,
+          "samples_us": [
+            8.839468471705914,
+            8.639468811452389,
+            8.709468878805637,
+            8.707594126462936,
+            8.668843656778336
+          ]
+        },
+        "native_graph": {
+          "median_us": 34.40973535180092,
+          "samples_us": [
+            34.52160954475403,
+            34.45909544825554,
+            34.40973535180092,
+            34.39660742878914,
+            32.55659341812134
+          ]
+        },
+        "fused_eager": {
+          "median_us": 13.236390426754951,
+          "samples_us": [
+            14.16156254708767,
+            13.363733887672424,
+            13.236390426754951,
+            13.222328387200832,
+            13.183577917516232
+          ]
+        },
+        "fused_graph": {
+          "median_us": 4.95879678055644,
+          "samples_us": [
+            4.905062261968851,
+            4.94817178696394,
+            4.961937665939331,
+            4.96254675090313,
+            4.95879678055644
+          ]
+        }
+      }
+    },
+    {
+      "precision_variants": {
+        "precise_sigmoid": {
+          "fp64_differences": 0,
+          "peer_fp64_differences": 0,
+          "graph_differences": 0,
+          "relocated_differences": 0,
+          "restored_differences": 0,
+          "eager_us": {
+            "median_us": 13.535765931010246,
+            "samples_us": [
+              14.32310976088047,
+              13.592952862381935,
+              13.535765931010246,
+              13.376390561461449,
+              13.517484068870544
+            ]
+          },
+          "graph_us": {
+            "median_us": 5.3863124921917915,
+            "samples_us": [
+              5.378796719014645,
+              5.446922034025192,
+              5.385062657296658,
+              5.3863124921917915,
+              5.434437654912472
+            ]
+          }
+        },
+        "fp64": {
+          "fp64_differences": 0,
+          "peer_fp64_differences": 0,
+          "graph_differences": 0,
+          "relocated_differences": 0,
+          "restored_differences": 0,
+          "eager_us": {
+            "median_us": 13.393265195190907,
+            "samples_us": [
+              14.143109321594238,
+              13.436859473586082,
+              13.345140963792801,
+              13.393265195190907,
+              13.372484594583511
+            ]
+          },
+          "graph_us": {
+            "median_us": 8.56446847319603,
+            "samples_us": [
+              8.999468758702278,
+              8.605093695223331,
+              8.553843945264816,
+              8.56446847319603,
+              8.546344004571438
+            ]
+          }
+        }
+      },
+      "fused_mismatches": [
+        {
+          "index": [
+            5,
+            9,
+            78
+          ],
+          "reference": -0.026062008349174902,
+          "fused_fp32": -0.02606201171875,
+          "bfloat16_midpoint": -0.02606201171875,
+          "reference_minus_midpoint": 3.3695750981110884e-09,
+          "fused_minus_midpoint": 0.0
+        }
+      ],
+      "tokens": 8,
+      "input_strides": [
+        2048,
+        128,
+        1
+      ],
+      "gate_strides": [
+        6144,
+        128,
+        1
+      ],
+      "stock_fp64_differences": 1,
+      "native_fp64_differences": 0,
+      "native_peer_fp64_differences": 0,
+      "stock_eager_graph_differences": 0,
+      "native_eager_graph_differences": 0,
+      "native_graph_relocated_differences": 0,
+      "native_graph_restored_differences": 0,
+      "fused_fp64_differences": 1,
+      "fused_peer_fp64_differences": 0,
+      "fused_eager_graph_differences": 0,
+      "fused_graph_relocated_differences": 0,
+      "fused_graph_restored_differences": 0,
+      "timings": {
+        "stock_eager": {
+          "median_us": 30.133750289678574,
+          "samples_us": [
+            31.728453934192657,
+            30.133750289678574,
+            30.34093789756298,
+            29.850000515580177,
+            29.890624806284904
+          ]
+        },
+        "native_eager": {
+          "median_us": 39.589155465364456,
+          "samples_us": [
+            40.52182659506798,
+            39.55854848027229,
+            39.589155465364456,
+            39.562296122312546,
+            39.83261063694954
+          ]
+        },
+        "stock_graph": {
+          "median_us": 8.810718543827534,
+          "samples_us": [
+            8.810718543827534,
+            8.830718696117401,
+            8.908218704164028,
+            8.635703474283218,
+            8.484452962875366
+          ]
+        },
+        "native_graph": {
+          "median_us": 31.659718602895737,
+          "samples_us": [
+            32.069701701402664,
+            31.539078801870346,
+            31.659718602895737,
+            31.745951622724533,
+            31.628437340259552
+          ]
+        },
+        "fused_eager": {
+          "median_us": 13.378109782934189,
+          "samples_us": [
+            14.16935957968235,
+            13.4501401335001,
+            13.378109782934189,
+            13.302484527230263,
+            13.25998455286026
+          ]
+        },
+        "fused_graph": {
+          "median_us": 4.94442181661725,
+          "samples_us": [
+            5.021937657147646,
+            4.938171710819006,
+            4.999422002583742,
+            4.94442181661725,
+            4.93379682302475
+          ]
+        }
+      }
+    }
+  ]
+}

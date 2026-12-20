@@ -1,0 +1,391 @@
+{
+  "run": "ie026-a12-pos53-mlp-hc0.KPeBfRaq",
+  "verified_scores_unchanged": true,
+  "evidence": {
+    "53": {
+      "0": {
+        "first_differing_exit": 0,
+        "differing_early_taps": [
+          "successor.layer0.mlp.down",
+          "successor.layer0.mlp.up",
+          "successor.layer0.mlp.input",
+          "exit.00",
+          "ple1.after",
+          "layer1.attention_input",
+          "gdn1.qkv",
+          "gdn1.a",
+          "gdn1.b",
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.z",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      },
+      "1": {
+        "first_differing_exit": 0,
+        "differing_early_taps": [
+          "gdn0.out_local",
+          "successor.layer0.mlp.down",
+          "successor.layer0.mlp.up",
+          "successor.layer0.mlp.input",
+          "exit.00",
+          "ple1.after",
+          "layer1.attention_input",
+          "gdn1.qkv",
+          "gdn1.a",
+          "gdn1.b",
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.z",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      }
+    },
+    "54": {
+      "0": {
+        "first_differing_exit": 1,
+        "differing_early_taps": [
+          "gdn0.out_local",
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      },
+      "1": {
+        "first_differing_exit": 1,
+        "differing_early_taps": [
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      }
+    },
+    "55": {
+      "0": {
+        "first_differing_exit": 1,
+        "differing_early_taps": [
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      },
+      "1": {
+        "first_differing_exit": 1,
+        "differing_early_taps": [
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      }
+    },
+    "56": {
+      "0": {
+        "first_differing_exit": 1,
+        "differing_early_taps": [
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      },
+      "1": {
+        "first_differing_exit": 1,
+        "differing_early_taps": [
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      }
+    },
+    "57": {
+      "0": {
+        "first_differing_exit": 1,
+        "differing_early_taps": [
+          "gdn0.out_local",
+          "gdn1.recurrent",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      },
+      "1": {
+        "first_differing_exit": 1,
+        "differing_early_taps": [
+          "gdn0.out_local",
+          "gdn1.recurrent",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      }
+    },
+    "58": {
+      "0": {
+        "first_differing_exit": 0,
+        "differing_early_taps": [
+          "gdn0.out_local",
+          "gdn0.out_reduced",
+          "successor.layer0.mlp.norm",
+          "successor.layer0.mlp.down",
+          "successor.layer0.mlp.up",
+          "successor.layer0.mlp.input",
+          "exit.00",
+          "ple1.after",
+          "layer1.attention_input",
+          "gdn1.qkv",
+          "gdn1.a",
+          "gdn1.b",
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.z",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      },
+      "1": {
+        "first_differing_exit": 0,
+        "differing_early_taps": [
+          "gdn0.out_reduced",
+          "successor.layer0.mlp.norm",
+          "successor.layer0.mlp.down",
+          "successor.layer0.mlp.up",
+          "successor.layer0.mlp.input",
+          "exit.00",
+          "ple1.after",
+          "layer1.attention_input",
+          "gdn1.qkv",
+          "gdn1.a",
+          "gdn1.b",
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.z",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      }
+    },
+    "59": {
+      "0": {
+        "first_differing_exit": 1,
+        "differing_early_taps": [
+          "gdn0.out_local",
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      },
+      "1": {
+        "first_differing_exit": 1,
+        "differing_early_taps": [
+          "gdn0.out_local",
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      }
+    },
+    "60": {
+      "0": {
+        "first_differing_exit": 0,
+        "differing_early_taps": [
+          "gdn0.out_local",
+          "gdn0.out_reduced",
+          "successor.layer0.mlp.norm",
+          "successor.layer0.mlp.down",
+          "successor.layer0.mlp.up",
+          "successor.layer0.mlp.input",
+          "exit.00",
+          "ple1.after",
+          "layer1.attention_input",
+          "gdn1.qkv",
+          "gdn1.a",
+          "gdn1.b",
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.z",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      },
+      "1": {
+        "first_differing_exit": 0,
+        "differing_early_taps": [
+          "gdn0.out_reduced",
+          "successor.layer0.mlp.norm",
+          "successor.layer0.mlp.down",
+          "successor.layer0.mlp.up",
+          "successor.layer0.mlp.input",
+          "exit.00",
+          "ple1.after",
+          "layer1.attention_input",
+          "gdn1.qkv",
+          "gdn1.a",
+          "gdn1.b",
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.z",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      }
+    },
+    "61": {
+      "0": {
+        "first_differing_exit": 1,
+        "differing_early_taps": [
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      },
+      "1": {
+        "first_differing_exit": 1,
+        "differing_early_taps": [
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      }
+    },
+    "62": {
+      "0": {
+        "first_differing_exit": 1,
+        "differing_early_taps": [
+          "gdn0.out_local",
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      },
+      "1": {
+        "first_differing_exit": 1,
+        "differing_early_taps": [
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      }
+    },
+    "63": {
+      "0": {
+        "first_differing_exit": 1,
+        "differing_early_taps": [
+          "gdn0.out_local",
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      },
+      "1": {
+        "first_differing_exit": 1,
+        "differing_early_taps": [
+          "gdn0.out_local",
+          "gdn1.conv",
+          "gdn1.recurrent",
+          "gdn1.normalized",
+          "gdn1.out_local",
+          "gdn1.out_reduced",
+          "layer1.mlp_input",
+          "layer1.mlp_result",
+          "exit.01"
+        ]
+      }
+    }
+  }
+}

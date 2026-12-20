@@ -1,0 +1,76 @@
+--- a/qsa.py
++++ b/qsa.py
+@@ -837,6 +837,8 @@
+                 long_tap("qsa-sparse-output", attn_output)
+                 long_tap("qsa-projection-input", flat_output)
+             output, _ = self.o_proj(flat_output)
++            if self.indexer.layer_id == 11:
++                long_tap("qsa-output", output)
+             return output
+ 
+         q, k, v, gate = self._project_qkv_gate(qkv, positions)
+@@ -873,6 +875,8 @@
+             long_tap("qsa-sparse-output", attn_output)
+             long_tap("qsa-projection-input", flat_output)
+         output, _ = self.o_proj(flat_output)
++        if self.indexer.layer_id == 11:
++            long_tap("qsa-output", output)
+         return output
+ 
+ 
+--- a/model.py
++++ b/model.py
+@@ -431,7 +431,7 @@
+         aux_taps: list[torch.Tensor] | None = None,
+     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+         _phase2_width_layer_capture(self, "input", hidden_states, positions, input_ids)
+-        from qsa_long_boundary_trace import tap as long_tap
++        from qsa_long_boundary_trace import PROPAGATION_LAYERS, tap as long_tap
+         attn_hc = self.attn_hyper_connection
+         if self.layer_idx in (1, 2, 35):
+             if prev_block_output is not None:
+@@ -460,7 +460,7 @@
+         if self.layer_idx in (1, 2, 35):
+             _phase2_width_layer_capture(self, "pre-attention-mix", hidden_states, positions, input_ids)
+ 
+-        if self.layer_idx < 4:
++        if self.layer_idx < 4 or self.layer_idx in PROPAGATION_LAYERS:
+             long_tap(f"layer{self.layer_idx}-post-ple", hidden_states)
+         # Fuse a pending combine with this HC module's mix when possible.
+         if prev_block_output is not None and prev_injection is not None:
+@@ -473,7 +473,7 @@
+         if self.use_hc_sequence_parallel:
+             # Positions retain the full token axis for both text and MRoPE inputs.
+             block_input = sp_all_gather(block_input)[: positions.shape[-1]]
+-        if self.layer_idx < 4:
++        if self.layer_idx < 4 or self.layer_idx in PROPAGATION_LAYERS:
+             long_tap(f"layer{self.layer_idx}-attention-input", block_input)
+         _phase2_width_layer_capture(self, "attention-input", block_input, positions, input_ids)
+         if aux_taps is not None:
+@@ -488,7 +488,7 @@
+         else:
+             raise ValueError("Invalid layer_type")
+ 
+-        if self.layer_idx < 4:
++        if self.layer_idx < 4 or self.layer_idx in PROPAGATION_LAYERS:
+             long_tap(f"layer{self.layer_idx}-attention-output", attn_out)
+         _phase2_width_layer_capture(self, "attention-output", attn_out, positions, input_ids)
+         mlp_hc = self.mlp_hyper_connection
+@@ -497,7 +497,7 @@
+         hidden_states, block_input, injection = mlp_hc.combine_and_mix(
+             hidden_states, attn_out, injection
+         )
+-        if self.layer_idx < 4:
++        if self.layer_idx < 4 or self.layer_idx in PROPAGATION_LAYERS:
+             long_tap(f"layer{self.layer_idx}-mlp-input", block_input)
+         if self.use_sequence_parallel:
+             # MoE consumes local tokens and returns complete local outputs.
+@@ -517,7 +517,7 @@
+                 mlp_out = (
+                     sp_reduce_scatter(mlp_out) if reduce_output else sp_shard(mlp_out)
+                 )
+-        if self.layer_idx < 4:
++        if self.layer_idx < 4 or self.layer_idx in PROPAGATION_LAYERS:
+             long_tap(f"layer{self.layer_idx}-mlp-output", mlp_out)
+         _phase2_width_layer_capture(self, "mlp-output", mlp_out, positions, input_ids)
+         return hidden_states, mlp_out, injection

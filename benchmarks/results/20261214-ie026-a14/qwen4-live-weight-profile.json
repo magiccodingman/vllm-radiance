@@ -1,0 +1,382 @@
+{
+  "run": "ie026-a14-weight-profile.iWpfih66",
+  "configuration": "Qwen4 AMD MXFP4, FP8 KV, DFlash2 eager TP2 with two sealed observer panels",
+  "startup_profiles": [
+    {
+      "profile": "ie026-a14-resident-policy.YoSytxdh",
+      "container_started_at": "2026-12-14T18:46:14.394969+00:00",
+      "log_sha256": "f1de1d19003c76555fc686aed133f83fa1d1b7391177096d4d95c225caf4734c",
+      "events": {
+        "api_args_logged": [
+          {
+            "since_container_start_s": 7.324422
+          }
+        ],
+        "architecture_resolved": [
+          {
+            "since_container_start_s": 14.779893
+          },
+          {
+            "since_container_start_s": 16.626431
+          }
+        ],
+        "aiter_import_logged": [
+          {
+            "since_container_start_s": 15.413576
+          },
+          {
+            "since_container_start_s": 26.877417
+          },
+          {
+            "since_container_start_s": 26.877471
+          }
+        ],
+        "worker_group_declared": [
+          {
+            "since_container_start_s": 20.958581
+          }
+        ],
+        "rank_init_logged": [
+          {
+            "since_container_start_s": 25.146141
+          },
+          {
+            "since_container_start_s": 25.147099
+          }
+        ],
+        "model_construction": [
+          {
+            "since_container_start_s": 27.842899,
+            "reported_s": 0.343305
+          },
+          {
+            "since_container_start_s": 41.648097,
+            "reported_s": 0.035431
+          }
+        ],
+        "weights": [
+          {
+            "since_container_start_s": 41.291026,
+            "reported_s": 13.41
+          },
+          {
+            "since_container_start_s": 42.099189,
+            "reported_s": 0.44
+          }
+        ],
+        "rank_model_load": [
+          {
+            "since_container_start_s": 42.405301,
+            "reported_s": 14.976599
+          },
+          {
+            "since_container_start_s": 42.407345,
+            "reported_s": 14.972763
+          }
+        ],
+        "engine_profile_cache_warmup": [
+          {
+            "since_container_start_s": 47.960911,
+            "reported_s": 5.52
+          }
+        ],
+        "http_ready_logged": [
+          {
+            "since_container_start_s": 50.25211
+          }
+        ]
+      },
+      "unattributed": [
+        "checkpoint I/O vs deserialization vs upload vs weight transformations",
+        "allocation vs profiling vs warmup inside the bundled engine timer",
+        "GPU active time and cache state"
+      ]
+    },
+    {
+      "profile": "ie026-a14-weight-profile.iWpfih66",
+      "container_started_at": "2026-12-14T18:51:03.586154+00:00",
+      "log_sha256": "6b18d8aa8df291f33d7bd93321c3bb288dd6ade5da66bb9bdf023d7690bc138a",
+      "events": {
+        "api_args_logged": [
+          {
+            "since_container_start_s": 7.939968
+          }
+        ],
+        "architecture_resolved": [
+          {
+            "since_container_start_s": 15.516464
+          },
+          {
+            "since_container_start_s": 17.383547
+          }
+        ],
+        "aiter_import_logged": [
+          {
+            "since_container_start_s": 16.15285
+          },
+          {
+            "since_container_start_s": 27.676126
+          },
+          {
+            "since_container_start_s": 27.676291
+          }
+        ],
+        "worker_group_declared": [
+          {
+            "since_container_start_s": 21.680149
+          }
+        ],
+        "rank_init_logged": [
+          {
+            "since_container_start_s": 25.886108
+          },
+          {
+            "since_container_start_s": 25.887695
+          }
+        ],
+        "model_construction": [
+          {
+            "since_container_start_s": 28.648538,
+            "reported_s": 0.351104
+          },
+          {
+            "since_container_start_s": 42.182912,
+            "reported_s": 0.034673
+          }
+        ],
+        "weights": [
+          {
+            "since_container_start_s": 41.828331,
+            "reported_s": 13.14
+          },
+          {
+            "since_container_start_s": 42.617097,
+            "reported_s": 0.43
+          }
+        ],
+        "rank_loader_phases": [
+          {
+            "since_container_start_s": 41.828397,
+            "rank": 1,
+            "phase": "materialize_and_copy",
+            "wall_s": 13.175936,
+            "cpu_s": 25.565423,
+            "minor_faults": 191164,
+            "major_faults": 10622,
+            "process_read_bytes": 10081558528
+          },
+          {
+            "since_container_start_s": 41.828408,
+            "rank": 0,
+            "phase": "materialize_and_copy",
+            "wall_s": 13.179775,
+            "cpu_s": 25.6684,
+            "minor_faults": 189484,
+            "major_faults": 14042,
+            "process_read_bytes": 12826574848
+          },
+          {
+            "since_container_start_s": 41.90377,
+            "rank": 1,
+            "phase": "discard_loader_temporaries",
+            "wall_s": 0.075255,
+            "cpu_s": 0.150891,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "process_read_bytes": 0
+          },
+          {
+            "since_container_start_s": 41.903842,
+            "rank": 0,
+            "phase": "discard_loader_temporaries",
+            "wall_s": 0.075354,
+            "cpu_s": 0.150914,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "process_read_bytes": 0
+          },
+          {
+            "since_container_start_s": 42.0494,
+            "rank": 0,
+            "phase": "post_load_transform",
+            "wall_s": 0.144338,
+            "cpu_s": 0.279734,
+            "minor_faults": 16522,
+            "major_faults": 1,
+            "process_read_bytes": 94208
+          },
+          {
+            "since_container_start_s": 42.049502,
+            "rank": 1,
+            "phase": "post_load_transform",
+            "wall_s": 0.14448,
+            "cpu_s": 0.280866,
+            "minor_faults": 16523,
+            "major_faults": 0,
+            "process_read_bytes": 0
+          },
+          {
+            "since_container_start_s": 42.617148,
+            "rank": 1,
+            "phase": "materialize_and_copy",
+            "wall_s": 0.433976,
+            "cpu_s": 0.803431,
+            "minor_faults": 116532,
+            "major_faults": 273,
+            "process_read_bytes": 393068544
+          },
+          {
+            "since_container_start_s": 42.617165,
+            "rank": 0,
+            "phase": "materialize_and_copy",
+            "wall_s": 0.434164,
+            "cpu_s": 0.816679,
+            "minor_faults": 116821,
+            "major_faults": 248,
+            "process_read_bytes": 398532608
+          },
+          {
+            "since_container_start_s": 42.698991,
+            "rank": 0,
+            "phase": "discard_loader_temporaries",
+            "wall_s": 0.081684,
+            "cpu_s": 0.163547,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "process_read_bytes": 0
+          },
+          {
+            "since_container_start_s": 42.699119,
+            "rank": 1,
+            "phase": "discard_loader_temporaries",
+            "wall_s": 0.081879,
+            "cpu_s": 0.163588,
+            "minor_faults": 0,
+            "major_faults": 0,
+            "process_read_bytes": 0
+          },
+          {
+            "since_container_start_s": 42.700965,
+            "rank": 0,
+            "phase": "post_load_transform",
+            "wall_s": 0.001633,
+            "cpu_s": 0.002648,
+            "minor_faults": 34,
+            "major_faults": 0,
+            "process_read_bytes": 0
+          },
+          {
+            "since_container_start_s": 42.701024,
+            "rank": 1,
+            "phase": "post_load_transform",
+            "wall_s": 0.001589,
+            "cpu_s": 0.0026,
+            "minor_faults": 34,
+            "major_faults": 0,
+            "process_read_bytes": 0
+          }
+        ],
+        "rank_model_load": [
+          {
+            "since_container_start_s": 42.929204,
+            "reported_s": 14.700176
+          },
+          {
+            "since_container_start_s": 42.929227,
+            "reported_s": 14.700562
+          }
+        ],
+        "engine_profile_cache_warmup": [
+          {
+            "since_container_start_s": 47.804416,
+            "reported_s": 4.85
+          }
+        ],
+        "http_ready_logged": [
+          {
+            "since_container_start_s": 50.091296
+          }
+        ]
+      },
+      "unattributed": [
+        "checkpoint I/O vs deserialization vs upload vs weight transformations",
+        "allocation vs profiling vs warmup inside the bundled engine timer",
+        "GPU active time and cache state"
+      ]
+    }
+  ],
+  "matched_evidence": [
+    {
+      "panel": "panel-1",
+      "frozen_wires_exact": true,
+      "packet": {
+        "files": 36,
+        "variation_counts": {
+          "owners": 36,
+          "cache_slots": 24
+        }
+      },
+      "layers": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8
+        }
+      },
+      "verifier": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8,
+          "sampled_ids": 1
+        }
+      },
+      "projection": {
+        "files": 264,
+        "variation_counts": {
+          "owner": 264
+        }
+      }
+    },
+    {
+      "panel": "panel-2",
+      "frozen_wires_exact": true,
+      "packet": {
+        "files": 36,
+        "variation_counts": {
+          "owners": 36,
+          "cache_slots": 36
+        }
+      },
+      "layers": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8
+        }
+      },
+      "verifier": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8,
+          "sampled_ids": 1
+        }
+      },
+      "projection": {
+        "files": 268,
+        "variation_counts": {
+          "owner": 268
+        }
+      }
+    }
+  ],
+  "instrumentation_snapshot_host_microbenchmark": {
+    "n": 200,
+    "median_us": 4.92,
+    "p95_us": 5.23
+  },
+  "limits": [
+    "separate archived plain comparator, no matched filesystem cache",
+    "process read counters are not total host NVMe traffic",
+    "no synchronization, copy completion and read/copy attribution remain open"
+  ],
+  "exit_code": 0,
+  "restored_endpoint_streaming_health_and_lease_passed": true
+}

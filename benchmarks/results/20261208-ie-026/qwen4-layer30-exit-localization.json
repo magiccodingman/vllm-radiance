@@ -1,0 +1,107 @@
+{
+  "run": "panel-2",
+  "image": "sha256:d56c7e8556848c8e0d04c5150f28a0eeec19b95ff036830aa7e0fbd13d2bb731",
+  "off_controls_exact": true,
+  "wire_bracket_exact": false,
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "46e5914deb442b2da90ce9106cd4a3f91ca2a43517ae33da28f05afd7dedd8c4",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "target_layers": {
+    "bundle_sha256": "5f315f7e88d043ade153cee577d6846564eb6b915c30099f62bd1a5a2d7a09b3",
+    "gdn29_replay_upstream_boundaries_exact": true,
+    "diagnostic_off_wires_and_upstream_boundaries_exact": true,
+    "comparisons": [
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.30.residual",
+        "differing_row_indices": {
+          "exit.30.residual": "013",
+          "exit.30.block": "03"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 9,
+        "first_differing_exit": "exit.30.residual",
+        "differing_row_indices": {
+          "exit.30.residual": "013",
+          "exit.30.block": "03"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 15,
+        "peer_step": 6,
+        "first_differing_exit": "exit.30.residual",
+        "differing_row_indices": {
+          "exit.30.residual": "013",
+          "exit.30.block": "03"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 15,
+        "peer_step": 9,
+        "first_differing_exit": "exit.30.residual",
+        "differing_row_indices": {
+          "exit.30.residual": "013",
+          "exit.30.block": "03"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.30.residual",
+        "differing_row_indices": {
+          "exit.30.residual": "013",
+          "exit.30.block": "03"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 9,
+        "first_differing_exit": "exit.30.residual",
+        "differing_row_indices": {
+          "exit.30.residual": "013",
+          "exit.30.block": "03"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 15,
+        "peer_step": 6,
+        "first_differing_exit": "exit.30.residual",
+        "differing_row_indices": {
+          "exit.30.residual": "013",
+          "exit.30.block": "03"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 15,
+        "peer_step": 9,
+        "first_differing_exit": "exit.30.residual",
+        "differing_row_indices": {
+          "exit.30.residual": "013",
+          "exit.30.block": "03"
+        }
+      }
+    ]
+  },
+  "exit_status": 1,
+  "lease_reacquired": true,
+  "restored_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

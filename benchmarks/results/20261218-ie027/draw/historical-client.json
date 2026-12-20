@@ -1,0 +1,45 @@
+{
+  "runner_revision": "1ae7fddafeaa6d9d17b32aaf96ae0faef8940158",
+  "archive": "qwen4-csharp-20261203",
+  "files": {
+    "chain.sh": "ab3cc76bd33e690a00109581fb55353e7799776683a4b0fea2203a048dc27731",
+    "bench-depth.py": "434af13e02ea78008d2e38ca83601c7274fe012c3fd9c139f36be3b44d942060",
+    "bench.py": "22923a60c678c6176ad744d79848d17e607412f2d33271d2b69fe06160a7b7e5"
+  },
+  "panels": [
+    {
+      "command": "bench-depth.py run",
+      "scope": "scope.json",
+      "scope_sha256": "0d50a6ee997e6269aeae13c871c37ab70307f5d2aa59c451be5220520a798908",
+      "results": "results.jsonl",
+      "results_sha256": "43847a7eb86528e3c0952cfe4269c7c30951ade9c7508244efac9ef68e14760c",
+      "rows": 16,
+      "positive_prompt_counts": 14,
+      "minimum_observed_prompt_tokens": 133,
+      "eleven_token_rows": 0
+    },
+    {
+      "command": "bench.py application",
+      "scope": "application-scope.json",
+      "scope_sha256": "8403ee653301fbab2acd6c1f768c44a65001f079d09a8b26750238c06d9c8343",
+      "results": "application-results.jsonl",
+      "results_sha256": "081d3c26dfc3ba7bb39bc3cda30394f24ca73dfa5d4120403aa144eb6f6bb7e0",
+      "rows": 20,
+      "positive_prompt_counts": 18,
+      "minimum_observed_prompt_tokens": 89,
+      "eleven_token_rows": 0
+    },
+    {
+      "command": "bench.py framework",
+      "scope": "framework-scope.json",
+      "scope_sha256": "df6eb05289eebc4cf55290f5981db3ef2e5cefffc8ef7173825841660b0014d2",
+      "results": "framework-results.jsonl",
+      "results_sha256": "fca244877857573a0b66e0d4b7fc9bf3d4e94afd02ad165224464e715b1fb87b",
+      "rows": 6,
+      "positive_prompt_counts": 4,
+      "minimum_observed_prompt_tokens": 79,
+      "eleven_token_rows": 0
+    }
+  ],
+  "owner_identity_confirmed": false
+}

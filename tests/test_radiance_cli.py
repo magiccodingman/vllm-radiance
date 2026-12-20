@@ -92,6 +92,52 @@ class ChangedFilesTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             radiance.changed_files("missing-ref")
 
+    def test_qwen4_resume_requires_independent_schedule_receipt(self):
+        registry = radiance.load()
+        plan = radiance.select_profile(registry, "qwen4")
+        ids = [entry["id"] for entry in plan]
+        step = ids.index("gdn-prefix-resume-scheduled-steps")
+        self.assertEqual(step, ids.index("gdn-prefix-resume-live") + 1)
+        self.assertFalse(plan[step]["automatic"])
+        self.assertIn("gdn-prefix-resume.json", plan[step]["command"])
+        self.assertIn("gdn-iterations.log", plan[step]["command"])
+
+    def test_dense_qkvz_sources_select_registered_capture_gate(self):
+        registry = radiance.load()
+        for name in ("assess_dense_run_disposition", "replay_dense_qkvz_frames",
+                     "dense_qkvz_engine_admission", "test_dense_qkvz_frame"):
+            with self.subTest(name=name):
+                path = f"benchmarks/results/20261208-ie-026/{name}.py"
+                areas = radiance.areas_for_files(registry, [path])
+                self.assertEqual(areas, {"qwen4", "conformance"})
+                selected = {test["id"] for area in areas for test in radiance.select_area(registry, area)}
+                self.assertIn("qwen4-dense-qkvz-capture-cpu", selected)
+
+    def test_dense_mlp_changes_select_registered_live_gate(self):
+        registry = radiance.load()
+        for source in ("stage_dense_layer2_mlp_live", "assess_dense_mlp_live"):
+            with self.subTest(source=source):
+                path = f"benchmarks/results/20261208-ie-026/{source}.py"
+                areas = radiance.areas_for_files(registry, [path])
+                self.assertEqual(areas, {"qwen4", "conformance"})
+        self.assertIn("qwen4-dense-layer2-mlp-cpu", registry["profiles"]["pr"])
+
+    def test_qwen38_position15_changes_select_trace_gate(self):
+        registry = radiance.load()
+        for source in ("assess_qwen38_position15", "stage_qwen38_position15",
+                       "check_qwen38_position15_wire", "prepare_qwen38_position15_window",
+                       "prepare_qwen38_all_layer_window", "assess_qwen38_all_layer_window",
+                       "assess_qwen38_all_off", "assess_qwen38_first_on",
+                       "assess_qwen38_pos15_raw", "stage_qwen38_pos15_target",
+                       "replay_qwen38_conv_native", "assess_qwen38_pos15_joint",
+                       "replay_qwen38_pos15_packet", "stage_qwen38_layer1_probe",
+                       "replay_qwen38_family_conv", "qwen38_family_conv_capture"):
+            with self.subTest(source=source):
+                path = f"benchmarks/results/20261208-ie-026/{source}.py"
+                self.assertEqual(radiance.areas_for_files(registry, [path]), {"conformance"})
+        selected = {test["id"] for test in radiance.select_area(registry, "conformance")}
+        self.assertIn("qwen38-attention-trace-cpu", selected)
+
     def test_local_runtime_file_selects_its_area(self):
         self.write("radiance_kv_offload.py", "local change\n")
         areas = radiance.areas_for_files(radiance.load(), radiance.changed_files(None))

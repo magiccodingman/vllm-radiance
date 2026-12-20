@@ -1,0 +1,144 @@
+{
+  "ranks": {
+    "0": {
+      "native": {
+        "placements": [
+          {
+            "rows": 1,
+            "focal_start": 0,
+            "gpu_us": 941.6234016418457,
+            "exact_differences": 20
+          },
+          {
+            "rows": 4,
+            "focal_start": 3,
+            "gpu_us": 887.4185562133789,
+            "exact_differences": 51
+          },
+          {
+            "rows": 8,
+            "focal_start": 4,
+            "gpu_us": 843.2101249694824,
+            "exact_differences": 24
+          },
+          {
+            "rows": 8,
+            "focal_start": 0,
+            "gpu_us": 842.1621322631836,
+            "exact_differences": 24
+          }
+        ],
+        "cross_shape_differences": 56
+      },
+      "batch_invariant": {
+        "placements": [
+          {
+            "rows": 1,
+            "focal_start": 0,
+            "gpu_us": 1477.6975631713867,
+            "exact_differences": 43
+          },
+          {
+            "rows": 4,
+            "focal_start": 3,
+            "gpu_us": 1783.5491180419922,
+            "exact_differences": 43
+          },
+          {
+            "rows": 8,
+            "focal_start": 4,
+            "gpu_us": 1776.1491775512695,
+            "exact_differences": 43
+          },
+          {
+            "rows": 8,
+            "focal_start": 0,
+            "gpu_us": 1747.1847534179688,
+            "exact_differences": 43
+          }
+        ],
+        "cross_shape_differences": 0
+      },
+      "staged_tiled": {
+        "rows": 1,
+        "max_tile_columns": 6144,
+        "exact_differences": 0,
+        "sum_of_warm_tile_gpu_us": 1278.0663073062897,
+        "max_declared_tile_workspace_bytes": 37954588
+      }
+    },
+    "1": {
+      "native": {
+        "placements": [
+          {
+            "rows": 1,
+            "focal_start": 0,
+            "gpu_us": 884.8752021789551,
+            "exact_differences": 24
+          },
+          {
+            "rows": 4,
+            "focal_start": 3,
+            "gpu_us": 873.9270210266113,
+            "exact_differences": 78
+          },
+          {
+            "rows": 8,
+            "focal_start": 4,
+            "gpu_us": 841.014575958252,
+            "exact_differences": 42
+          },
+          {
+            "rows": 8,
+            "focal_start": 0,
+            "gpu_us": 844.2066192626953,
+            "exact_differences": 42
+          }
+        ],
+        "cross_shape_differences": 83
+      },
+      "batch_invariant": {
+        "placements": [
+          {
+            "rows": 1,
+            "focal_start": 0,
+            "gpu_us": 1399.5777130126953,
+            "exact_differences": 60
+          },
+          {
+            "rows": 4,
+            "focal_start": 3,
+            "gpu_us": 1758.9664459228516,
+            "exact_differences": 60
+          },
+          {
+            "rows": 8,
+            "focal_start": 4,
+            "gpu_us": 1800.4467010498047,
+            "exact_differences": 60
+          },
+          {
+            "rows": 8,
+            "focal_start": 0,
+            "gpu_us": 1778.730583190918,
+            "exact_differences": 60
+          }
+        ],
+        "cross_shape_differences": 0
+      },
+      "staged_tiled": {
+        "rows": 1,
+        "max_tile_columns": 6144,
+        "exact_differences": 0,
+        "sum_of_warm_tile_gpu_us": 1231.2476992607117,
+        "max_declared_tile_workspace_bytes": 37954588
+      }
+    }
+  },
+  "peer_source": "synthetic flipped and negated focal row",
+  "staged_timing_excludes": [
+    "plan construction",
+    "tile copies",
+    "scheduling"
+  ]
+}

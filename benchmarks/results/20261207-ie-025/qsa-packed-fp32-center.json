@@ -1,0 +1,717 @@
+{
+  "source_revision": "6467feefc15120b422ce3114d02225a95482f69e",
+  "devices": {
+    "0000:03:00.0": [
+      {
+        "layer": 15,
+        "reports": [
+          {
+            "rank": 0,
+            "packed_rows": 2846,
+            "certified": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+            "stock_ms": 0.12002100050449371,
+            "paths": {
+              "staged": {
+                "full_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "reversed_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 7.3425397872924805
+              },
+              "direct_fp64": {
+                "full_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "reversed_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 10.800649642944336
+              },
+              "fp32_center": {
+                "full_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "reversed_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 51.760231018066406
+              }
+            },
+            "fp32_selected_words": 1726074,
+            "total_words": 1821440
+          },
+          {
+            "rank": 0,
+            "packed_rows": 2853,
+            "certified": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+            "stock_ms": 0.12012100219726562,
+            "paths": {
+              "staged": {
+                "full_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "reversed_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 7.320380210876465
+              },
+              "direct_fp64": {
+                "full_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "reversed_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 10.796608924865723
+              },
+              "fp32_center": {
+                "full_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "reversed_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 51.75884246826172
+              }
+            },
+            "fp32_selected_words": 1729796,
+            "total_words": 1825920
+          },
+          {
+            "rank": 1,
+            "packed_rows": 2846,
+            "certified": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+            "stock_ms": 0.1223910003900528,
+            "paths": {
+              "staged": {
+                "full_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "reversed_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 7.33758020401001
+              },
+              "direct_fp64": {
+                "full_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "reversed_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 10.804807662963867
+              },
+              "fp32_center": {
+                "full_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "reversed_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 51.605464935302734
+              }
+            },
+            "fp32_selected_words": 1726074,
+            "total_words": 1821440
+          },
+          {
+            "rank": 1,
+            "packed_rows": 2853,
+            "certified": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+            "stock_ms": 0.12302099913358688,
+            "paths": {
+              "staged": {
+                "full_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "reversed_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 7.339099884033203
+              },
+              "direct_fp64": {
+                "full_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "reversed_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 10.80192756652832
+              },
+              "fp32_center": {
+                "full_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "reversed_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 51.752479553222656
+              }
+            },
+            "fp32_selected_words": 1729796,
+            "total_words": 1825920
+          }
+        ]
+      },
+      {
+        "layer": 19,
+        "reports": [
+          {
+            "rank": 0,
+            "packed_rows": 2846,
+            "certified": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+            "stock_ms": 0.11788100004196167,
+            "paths": {
+              "staged": {
+                "full_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "reversed_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 7.190539836883545
+              },
+              "direct_fp64": {
+                "full_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "reversed_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 9.259077072143555
+              },
+              "fp32_center": {
+                "full_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "reversed_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 52.93647003173828
+              }
+            },
+            "fp32_selected_words": 1665876,
+            "total_words": 1821440
+          },
+          {
+            "rank": 0,
+            "packed_rows": 2853,
+            "certified": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+            "stock_ms": 0.12074100226163864,
+            "paths": {
+              "staged": {
+                "full_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "reversed_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 7.2277398109436035
+              },
+              "direct_fp64": {
+                "full_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "reversed_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 9.253196716308594
+              },
+              "fp32_center": {
+                "full_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "reversed_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 52.970462799072266
+              }
+            },
+            "fp32_selected_words": 1669850,
+            "total_words": 1825920
+          },
+          {
+            "rank": 1,
+            "packed_rows": 2846,
+            "certified": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+            "stock_ms": 0.12328100204467773,
+            "paths": {
+              "staged": {
+                "full_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "reversed_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 7.190820217132568
+              },
+              "direct_fp64": {
+                "full_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "reversed_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 9.232836723327637
+              },
+              "fp32_center": {
+                "full_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "reversed_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 53.0225715637207
+              }
+            },
+            "fp32_selected_words": 1665876,
+            "total_words": 1821440
+          },
+          {
+            "rank": 1,
+            "packed_rows": 2853,
+            "certified": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+            "stock_ms": 0.12023100256919861,
+            "paths": {
+              "staged": {
+                "full_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "reversed_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 7.208059787750244
+              },
+              "direct_fp64": {
+                "full_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "reversed_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 9.240277290344238
+              },
+              "fp32_center": {
+                "full_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "reversed_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 52.92171859741211
+              }
+            },
+            "fp32_selected_words": 1669850,
+            "total_words": 1825920
+          }
+        ]
+      }
+    ],
+    "0000:06:00.0": [
+      {
+        "layer": 15,
+        "reports": [
+          {
+            "rank": 0,
+            "packed_rows": 2846,
+            "certified": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+            "stock_ms": 0.11501199752092361,
+            "paths": {
+              "staged": {
+                "full_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "reversed_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 7.324388027191162
+              },
+              "direct_fp64": {
+                "full_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "reversed_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 9.433847427368164
+              },
+              "fp32_center": {
+                "full_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "reversed_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 53.19831085205078
+              }
+            },
+            "fp32_selected_words": 1726074,
+            "total_words": 1821440
+          },
+          {
+            "rank": 0,
+            "packed_rows": 2853,
+            "certified": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+            "stock_ms": 0.11658100038766861,
+            "paths": {
+              "staged": {
+                "full_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "reversed_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 7.34047794342041
+              },
+              "direct_fp64": {
+                "full_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "reversed_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 9.253365516662598
+              },
+              "fp32_center": {
+                "full_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "reversed_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 53.449745178222656
+              }
+            },
+            "fp32_selected_words": 1729790,
+            "total_words": 1825920
+          },
+          {
+            "rank": 1,
+            "packed_rows": 2846,
+            "certified": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+            "stock_ms": 0.12177100032567978,
+            "paths": {
+              "staged": {
+                "full_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "reversed_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 7.352067947387695
+              },
+              "direct_fp64": {
+                "full_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "reversed_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 9.25444507598877
+              },
+              "fp32_center": {
+                "full_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "reversed_output": "ce47657b212463fc8ff5287387a6e24f008f2a4eb91377200c6eab59da74802e",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 53.41071319580078
+              }
+            },
+            "fp32_selected_words": 1726074,
+            "total_words": 1821440
+          },
+          {
+            "rank": 1,
+            "packed_rows": 2853,
+            "certified": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+            "stock_ms": 0.11809100210666656,
+            "paths": {
+              "staged": {
+                "full_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "reversed_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 7.343267917633057
+              },
+              "direct_fp64": {
+                "full_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "reversed_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 9.273605346679688
+              },
+              "fp32_center": {
+                "full_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "reversed_output": "b35478de7fce405b7ee6f135be87e930f7ab0fda212e2c69972c0863bf1d31b5",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 53.439735412597656
+              }
+            },
+            "fp32_selected_words": 1729790,
+            "total_words": 1825920
+          }
+        ]
+      },
+      {
+        "layer": 19,
+        "reports": [
+          {
+            "rank": 0,
+            "packed_rows": 2846,
+            "certified": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+            "stock_ms": 0.1180809959769249,
+            "paths": {
+              "staged": {
+                "full_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "reversed_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 7.213988780975342
+              },
+              "direct_fp64": {
+                "full_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "reversed_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 9.247729301452637
+              },
+              "fp32_center": {
+                "full_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "reversed_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 52.999446868896484
+              }
+            },
+            "fp32_selected_words": 1665874,
+            "total_words": 1821440
+          },
+          {
+            "rank": 0,
+            "packed_rows": 2853,
+            "certified": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+            "stock_ms": 0.1225610002875328,
+            "paths": {
+              "staged": {
+                "full_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "reversed_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 7.232870101928711
+              },
+              "direct_fp64": {
+                "full_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "reversed_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 9.276768684387207
+              },
+              "fp32_center": {
+                "full_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "reversed_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 53.39467239379883
+              }
+            },
+            "fp32_selected_words": 1669847,
+            "total_words": 1825920
+          },
+          {
+            "rank": 1,
+            "packed_rows": 2846,
+            "certified": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+            "stock_ms": 0.11901099979877472,
+            "paths": {
+              "staged": {
+                "full_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "reversed_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 7.217868804931641
+              },
+              "direct_fp64": {
+                "full_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "reversed_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 9.32072925567627
+              },
+              "fp32_center": {
+                "full_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "reversed_output": "28c5f621203dc1cc02f30e9cb834e3c046a262a36069daaaa4d8b87e9ab7af89",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 53.12782669067383
+              }
+            },
+            "fp32_selected_words": 1665874,
+            "total_words": 1821440
+          },
+          {
+            "rank": 1,
+            "packed_rows": 2853,
+            "certified": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+            "stock_ms": 0.11612199991941452,
+            "paths": {
+              "staged": {
+                "full_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "reversed_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 7.23038911819458
+              },
+              "direct_fp64": {
+                "full_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "reversed_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 9.309759140014648
+              },
+              "fp32_center": {
+                "full_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "reversed_output": "fe761608f1ba12ebd28b9353e8dae0c8eab8264dc4a09afce85ff436266da466",
+                "graph": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "operation_ms": 53.15740966796875
+              }
+            },
+            "fp32_selected_words": 1669847,
+            "total_words": 1825920
+          }
+        ]
+      }
+    ]
+  }
+}

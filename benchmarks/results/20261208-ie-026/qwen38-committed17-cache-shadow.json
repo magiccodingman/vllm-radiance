@@ -1,0 +1,79 @@
+{
+  "run": "ie026-q38-cache17-Q7rYWgpj",
+  "manifests": {
+    "mtp": "b242962a9c6799aaa82e68cfd106f7e962140bfeb0681352407208375f06c673",
+    "control": "fa5fd801ab98bd0ac5f9299bf8f1facc38b106ced5cecc2630bf91912d7bdc3e"
+  },
+  "results": [
+    {
+      "rank": 0,
+      "stages": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "fp8_cache": {
+        "length": true,
+        "scales": true,
+        "keys": true,
+        "values": true
+      },
+      "paged_replay": {
+        "serial_reproduces_stock": true,
+        "verifier_matches_serial_stock": true,
+        "verifier_differs_from_stock": true
+      }
+    },
+    {
+      "rank": 1,
+      "stages": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "fp8_cache": {
+        "length": true,
+        "scales": true,
+        "keys": true,
+        "values": true
+      },
+      "paged_replay": {
+        "serial_reproduces_stock": true,
+        "verifier_matches_serial_stock": true,
+        "verifier_differs_from_stock": true
+      }
+    }
+  ],
+  "restoration": {
+    "control": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mtp": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

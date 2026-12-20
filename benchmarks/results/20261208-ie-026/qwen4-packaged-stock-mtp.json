@@ -1,0 +1,55 @@
+{
+  "image": "sha256:78ce0628f83efc2708978d64b37a9f29367f7238259d5342507573558c97c9be",
+  "mode": "stock eager TP2 MTP3",
+  "counters": {
+    "drafts": 122.0,
+    "drafted": 366.0,
+    "accepted": 132.0
+  },
+  "acceptance": 0.36065573770491804,
+  "cases": [
+    {
+      "task": "csharp-first-duplicate",
+      "temperature": 0,
+      "repeat_wire_exact": true,
+      "target_only_tokens_exact": true,
+      "target_only_scores_exact": false
+    },
+    {
+      "task": "csharp-first-duplicate",
+      "temperature": 0.6,
+      "repeat_wire_exact": true,
+      "target_only_tokens_exact": false,
+      "target_only_scores_exact": false
+    },
+    {
+      "task": "transaction-retry",
+      "temperature": 0,
+      "repeat_wire_exact": true,
+      "target_only_tokens_exact": true,
+      "target_only_scores_exact": false
+    },
+    {
+      "task": "transaction-retry",
+      "temperature": 0.6,
+      "repeat_wire_exact": true,
+      "target_only_tokens_exact": false,
+      "target_only_scores_exact": false
+    }
+  ],
+  "run": "ie026-qwen4-package-stock-mtp-XwNp2Q3N",
+  "launch_sha256": "e9fec0115554c75519050fc5533127925704e6e586dffb10ef2543467f819793",
+  "certified_projection_receipts": 0,
+  "restoration": {
+    "guarded_runner_exit": 0,
+    "health_http_status": 200,
+    "lease_released": true,
+    "original_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

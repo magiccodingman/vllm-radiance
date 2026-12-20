@@ -1,0 +1,91 @@
+{
+  "ranks": [
+    {
+      "run": "ie026-a12-head-peer-gdn-conv.ljJOQB7b",
+      "rank": 0,
+      "results": [
+        {
+          "layer": 2,
+          "rank": 0,
+          "position": 52,
+          "geometry_output_words": {
+            "solo": 0,
+            "grouped": 0,
+            "history_only": 0,
+            "current_only": 0
+          },
+          "focal_output_words_against_solo": {
+            "solo": 0,
+            "grouped": 1,
+            "history_only": 0,
+            "current_only": 1
+          }
+        },
+        {
+          "layer": 14,
+          "rank": 0,
+          "position": 50,
+          "geometry_output_words": {
+            "solo": 0,
+            "grouped": 0,
+            "history_only": 0,
+            "current_only": 0
+          },
+          "focal_output_words_against_solo": {
+            "solo": 0,
+            "grouped": 1,
+            "history_only": 1,
+            "current_only": 0
+          }
+        }
+      ]
+    },
+    {
+      "run": "ie026-a12-head-peer-gdn-conv.ljJOQB7b",
+      "rank": 1,
+      "results": [
+        {
+          "layer": 2,
+          "rank": 1,
+          "position": 52,
+          "geometry_output_words": {
+            "solo": 0,
+            "grouped": 0,
+            "history_only": 0,
+            "current_only": 0
+          },
+          "focal_output_words_against_solo": {
+            "solo": 0,
+            "grouped": 1,
+            "history_only": 1,
+            "current_only": 0
+          }
+        },
+        {
+          "layer": 14,
+          "rank": 1,
+          "position": 50,
+          "geometry_output_words": {
+            "solo": 0,
+            "grouped": 0,
+            "history_only": 0,
+            "current_only": 0
+          },
+          "focal_output_words_against_solo": {
+            "solo": 0,
+            "grouped": 1,
+            "history_only": 0,
+            "current_only": 1
+          }
+        }
+      ]
+    }
+  ],
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "released_lease": true
+}

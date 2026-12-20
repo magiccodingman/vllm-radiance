@@ -1,0 +1,139 @@
+{
+  "collection": "ie026-qwen4-qsa3-projection-mQy9V6te",
+  "native_run": "ie026-qsa3-native-replay-rijzc7uB",
+  "image_id": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "checkpoint_revision": "3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+  "native": [
+    {
+      "rank": 0,
+      "descriptor": {
+        "shape": [
+          4608,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "sha256": "567ca3ffd647be8c73ee7f71d6bcfc630547eff56f1e608d1f46523cc3729a3c",
+        "method": "UnquantizedLinearMethod"
+      },
+      "screened_offsets": [
+        0,
+        107,
+        112,
+        237,
+        366,
+        491,
+        494,
+        747,
+        749,
+        875,
+        1003,
+        1004,
+        1260,
+        1387,
+        1389,
+        1393,
+        1423
+      ],
+      "stock_cross_placement_different_words": 18,
+      "reference_vs_stock": {
+        "2718": 14,
+        "2725": 12
+      },
+      "native": {
+        "2718": {
+          "packed_replay_different_words": 0,
+          "m1_vs_reference": 9,
+          "m1_vs_stock": 17
+        },
+        "2725": {
+          "packed_replay_different_words": 0,
+          "m1_vs_reference": 9,
+          "m1_vs_stock": 15
+        }
+      },
+      "m1_cross_placement_different_words": 0
+    },
+    {
+      "rank": 1,
+      "descriptor": {
+        "shape": [
+          4608,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "sha256": "0c2bb0cbc3f57ce75e357a0e83253d3ed762e837f53a31f2d7b126aa49fbcf80",
+        "method": "UnquantizedLinearMethod"
+      },
+      "screened_offsets": [
+        0,
+        112,
+        240,
+        241,
+        364,
+        366,
+        491,
+        623,
+        749,
+        1003,
+        1005,
+        1009,
+        1131,
+        1262,
+        1388,
+        1423
+      ],
+      "stock_cross_placement_different_words": 24,
+      "reference_vs_stock": {
+        "2718": 18,
+        "2725": 17
+      },
+      "native": {
+        "2718": {
+          "packed_replay_different_words": 0,
+          "m1_vs_reference": 5,
+          "m1_vs_stock": 20
+        },
+        "2725": {
+          "packed_replay_different_words": 0,
+          "m1_vs_reference": 5,
+          "m1_vs_stock": 18
+        }
+      },
+      "m1_cross_placement_different_words": 0
+    }
+  ],
+  "output_boundary": {
+    "packed": [
+      2718,
+      2725
+    ],
+    "ranks": [
+      0,
+      1
+    ],
+    "post_collective_outputs_agree": true,
+    "both_rank_exact_input_changed_output": []
+  },
+  "sha256": {
+    "replay_qsa3_qkv.py": "74d92b76283c0097596c83aa9b703a43ac8c4797e95c73504dd58b80b30c1fe8",
+    "assess_qsa3_output.py": "3384661919ddcf5d6a6f2c9a7fc235d4342ac949d369c306b75d671d5435e3c3",
+    "target/qsa.py": "6eb5a1a15ecbe55da90e9fc9564820d2abf6b2dccb748b772256625baf450b3a",
+    "target/early_producer_probe.py": "29d62662c6c0dbb1fa1fab11ba3b4eed167b95090068360b4a288a31ec0b6fed",
+    "attention.json": "0e6b564f30f099b9c220a531c73adbd16404d2c0eaead69cbf4b18cddae68439",
+    "native.log": "f6e1dc3843066cb1bd81b1f5eb8028ee9d5e12a3b62a3b20c0fed10f463e3af6",
+    "native.json": "ed3891d4e2f23e0f2b7ea322549ffce3f7093910d8912c91c0bb188090d07ba4",
+    "target/launch.sh": "3f3f3951c34e99f12679f0d099b079c32a94351964183a0745844a5cd0b15f03",
+    "target/inputs.sha256": "4f18033e81448740d006bfdfe94af3a4b975dd1ce602e6b7014ebc750c9c9620"
+  },
+  "limits": [
+    "Sampled live output at 28 frozen focal offsets per rank; the native replay validated those words, not the full tensor.",
+    "The output projection analysis includes unmodified reduction and does not establish isolated GEMM or collective invariance.",
+    "No kernel symbols, candidate serving behavior, or performance were measured."
+  ]
+}

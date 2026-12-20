@@ -1,0 +1,660 @@
+{
+  "ranks": {
+    "0": {
+      "boundary_differences": [
+        {
+          "step": 6,
+          "slot": 1,
+          "rows": 8,
+          "changed": {
+            "layer8.mlp_input": [
+              45,
+              46
+            ],
+            "gdn8.qkvz_raw": [
+              45,
+              46,
+              47
+            ],
+            "exit.08.block": [
+              45,
+              46
+            ],
+            "layer8.attention_result": [
+              45,
+              46
+            ],
+            "gdn8.normalized": [
+              45,
+              46,
+              48
+            ],
+            "gdn8.conv": [
+              46,
+              47,
+              48
+            ],
+            "layer8.mlp_result": [
+              45,
+              46
+            ],
+            "gdn8.recurrent": [
+              46,
+              48
+            ],
+            "gdn8.z": [
+              45
+            ],
+            "gdn8.qkv": [
+              45,
+              46,
+              47
+            ],
+            "gdn8.projection_input": [
+              45,
+              46,
+              48
+            ],
+            "gdn8.out_reduced": [
+              45,
+              46
+            ],
+            "gdn8.out_local": [
+              45,
+              46,
+              47,
+              48
+            ]
+          }
+        },
+        {
+          "step": 12,
+          "slot": 0,
+          "rows": 8,
+          "changed": {
+            "layer8.mlp_input": [
+              45,
+              46
+            ],
+            "gdn8.qkvz_raw": [
+              45,
+              46,
+              47
+            ],
+            "exit.08.block": [
+              45,
+              46
+            ],
+            "layer8.attention_result": [
+              45,
+              46
+            ],
+            "gdn8.normalized": [
+              45,
+              46,
+              48
+            ],
+            "gdn8.conv": [
+              46,
+              47,
+              48
+            ],
+            "layer8.mlp_result": [
+              45,
+              46
+            ],
+            "gdn8.recurrent": [
+              46,
+              48
+            ],
+            "gdn8.z": [
+              45
+            ],
+            "gdn8.qkv": [
+              45,
+              46,
+              47
+            ],
+            "gdn8.projection_input": [
+              45,
+              46,
+              48
+            ],
+            "gdn8.out_reduced": [
+              45,
+              46
+            ],
+            "gdn8.out_local": [
+              45,
+              46,
+              47,
+              48
+            ]
+          }
+        },
+        {
+          "step": 21,
+          "slot": 0,
+          "rows": 4,
+          "changed": {}
+        }
+      ],
+      "projections": {
+        "qkvz": [
+          {
+            "step": 6,
+            "slot": 1,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 2,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 2,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 2
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              }
+            ]
+          },
+          {
+            "step": 12,
+            "slot": 0,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 2,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 2,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 2
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              }
+            ]
+          },
+          {
+            "step": 21,
+            "slot": 0,
+            "rows": 4,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              }
+            ]
+          }
+        ],
+        "out": [
+          {
+            "step": 6,
+            "slot": 1,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": false,
+                "stock_differences": 92
+              },
+              {
+                "position": 46,
+                "equal_input": false,
+                "stock_differences": 145
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 48,
+                "equal_input": false,
+                "stock_differences": 2
+              }
+            ]
+          },
+          {
+            "step": 12,
+            "slot": 0,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": false,
+                "stock_differences": 92
+              },
+              {
+                "position": 46,
+                "equal_input": false,
+                "stock_differences": 145
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 48,
+                "equal_input": false,
+                "stock_differences": 2
+              }
+            ]
+          },
+          {
+            "step": 21,
+            "slot": 0,
+            "rows": 4,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 2,
+                "exact_vs_mixed": 2
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "1": {
+      "boundary_differences": [
+        {
+          "step": 6,
+          "slot": 1,
+          "rows": 8,
+          "changed": {
+            "gdn8.out_local": [
+              46,
+              47,
+              48
+            ],
+            "exit.08.block": [
+              45,
+              46
+            ],
+            "layer8.mlp_input": [
+              45,
+              46
+            ],
+            "gdn8.qkv": [
+              46,
+              47
+            ],
+            "gdn8.qkvz_raw": [
+              46,
+              47
+            ],
+            "layer8.attention_result": [
+              45,
+              46
+            ],
+            "gdn8.out_reduced": [
+              45,
+              46
+            ],
+            "layer8.mlp_result": [
+              45,
+              46
+            ]
+          }
+        },
+        {
+          "step": 12,
+          "slot": 0,
+          "rows": 8,
+          "changed": {
+            "gdn8.out_local": [
+              46,
+              47,
+              48
+            ],
+            "exit.08.block": [
+              45,
+              46
+            ],
+            "layer8.mlp_input": [
+              45,
+              46
+            ],
+            "gdn8.qkv": [
+              46,
+              47
+            ],
+            "gdn8.qkvz_raw": [
+              46,
+              47
+            ],
+            "layer8.attention_result": [
+              45,
+              46
+            ],
+            "gdn8.out_reduced": [
+              45,
+              46
+            ],
+            "layer8.mlp_result": [
+              45,
+              46
+            ]
+          }
+        },
+        {
+          "step": 21,
+          "slot": 0,
+          "rows": 4,
+          "changed": {}
+        }
+      ],
+      "projections": {
+        "qkvz": [
+          {
+            "step": 6,
+            "slot": 1,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 2,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 12,
+            "slot": 0,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 2,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 21,
+            "slot": 0,
+            "rows": 4,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          }
+        ],
+        "out": [
+          {
+            "step": 6,
+            "slot": 1,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 2,
+                "exact_vs_solo": 2,
+                "exact_vs_mixed": 1
+              }
+            ]
+          },
+          {
+            "step": 12,
+            "slot": 0,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 2,
+                "exact_vs_solo": 2,
+                "exact_vs_mixed": 1
+              }
+            ]
+          },
+          {
+            "step": 21,
+            "slot": 0,
+            "rows": 4,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 2,
+                "exact_vs_mixed": 2
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

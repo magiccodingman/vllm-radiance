@@ -1,0 +1,333 @@
+{
+  "observer_exact": true,
+  "position": 12305,
+  "arms": [
+    {
+      "rank": 0,
+      "label": "baseline",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1422,
+        1424
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null
+        }
+      },
+      "boundary_trace": {
+        "position": 11513,
+        "compared": 52,
+        "first": null,
+        "different": []
+      }
+    },
+    {
+      "rank": 0,
+      "label": "swap",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1424,
+        1422
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null
+        }
+      },
+      "boundary_trace": {
+        "position": 11513,
+        "compared": 52,
+        "first": null,
+        "different": []
+      }
+    },
+    {
+      "rank": 0,
+      "label": "later-peer",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1429,
+        1424
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": false,
+      "verifier_entry_exact": false,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": false,
+        "k": false,
+        "v": false,
+        "g": false,
+        "beta": false
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 2,
+          "first": 11513
+        },
+        "projected-qkvz": {
+          "different_rows": 2,
+          "first": 11513
+        },
+        "projected-ba": {
+          "different_rows": 2,
+          "first": 11513
+        }
+      },
+      "boundary_trace": {
+        "position": 11513,
+        "compared": 52,
+        "first": [
+          11,
+          "attention-output"
+        ],
+        "different": [
+          [
+            11,
+            "attention-output"
+          ],
+          [
+            11,
+            "mlp-output"
+          ],
+          [
+            12,
+            "input"
+          ],
+          [
+            12,
+            "attention-input"
+          ],
+          [
+            12,
+            "attention-output"
+          ],
+          [
+            12,
+            "mlp-output"
+          ]
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "label": "baseline",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1422,
+        1424
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null
+        }
+      },
+      "boundary_trace": {
+        "position": 11513,
+        "compared": 52,
+        "first": null,
+        "different": []
+      }
+    },
+    {
+      "rank": 1,
+      "label": "swap",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1424,
+        1422
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null
+        }
+      },
+      "boundary_trace": {
+        "position": 11513,
+        "compared": 52,
+        "first": null,
+        "different": []
+      }
+    },
+    {
+      "rank": 1,
+      "label": "later-peer",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1429,
+        1424
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": false,
+      "verifier_entry_exact": false,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": false,
+        "k": false,
+        "v": false,
+        "g": false,
+        "beta": false
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 2,
+          "first": 11513
+        },
+        "projected-qkvz": {
+          "different_rows": 2,
+          "first": 11513
+        },
+        "projected-ba": {
+          "different_rows": 2,
+          "first": 11513
+        }
+      },
+      "boundary_trace": {
+        "position": 11513,
+        "compared": 52,
+        "first": [
+          11,
+          "attention-output"
+        ],
+        "different": [
+          [
+            11,
+            "attention-output"
+          ],
+          [
+            11,
+            "mlp-output"
+          ],
+          [
+            12,
+            "input"
+          ],
+          [
+            12,
+            "attention-input"
+          ],
+          [
+            12,
+            "attention-output"
+          ],
+          [
+            12,
+            "mlp-output"
+          ]
+        ]
+      }
+    }
+  ],
+  "source_layer_type": "full_attention"
+}

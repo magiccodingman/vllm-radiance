@@ -1,0 +1,105 @@
+{
+  "run": "ie026-a12-gdn30-operators.j1mWLspp",
+  "results": [
+    {
+      "layer": 30,
+      "position": 50,
+      "ranks": {
+        "0": {
+          "input_exact": false,
+          "weight_sha256": "027fe01c11e517fc38d1bc29c1d2ba597903ecb34b74831f1aa350fd9cdefa74",
+          "stock_different_words": 54,
+          "reference_different_words": 54,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              398
+            ]
+          }
+        },
+        "1": {
+          "input_exact": true,
+          "weight_sha256": "402ced153dc4586bc0f0c76ffc737bd99b0753521b690580b65b06988d45f45f",
+          "stock_different_words": 4,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [
+              1264
+            ],
+            "grouped": [
+              1132,
+              1283,
+              1456
+            ]
+          },
+          "payload": {
+            "name": "post-packed-out-layer-30-position-50-rank-1.bf16",
+            "reference_sha256": "b0189e8953f02ffc57e6a3558bceae65ac37cfd9888af8d61435e80ef5ba563e",
+            "input_sha256": "3e4bed296c31156d2ea29333c1f31acc5cd8505d61455f24586e583f02372290",
+            "stock_sha256": {
+              "solo": "d232c86c95ff1123d10c0e4551fab84f824c5f14ef04289437f5240e93fbf1d9",
+              "grouped": "3c39a5f358a9c7f665738b3f6315b28b9cbb80bfb8b98450520c3c3fb574807d"
+            }
+          }
+        }
+      },
+      "reduced_equals_rounded_stock_sum": {
+        "solo": true,
+        "grouped": true
+      }
+    }
+  ],
+  "packed_gdn30": {
+    "0": {
+      "weight_sha256": "119e469df7a9b1df580328732f23fb4db2c16b24bf35329ba33f1b096147da3d",
+      "positions": {
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [
+              92
+            ],
+            "grouped": [
+              92,
+              215,
+              5405
+            ]
+          },
+          "stock_different_words": 2,
+          "reference_different_words": 0,
+          "payload": {
+            "name": "gdn-qkvz-layer-30-position-50-rank-0.bf16",
+            "reference_sha256": "8365890533a8b14230270baaa0f1b210996b6f3a698f8437995d81f5b6afeadd",
+            "input_sha256": "c0be90567c74cdb0a207bb32958a6003c3c7c54eac79f28a95391f89dfd5ba17",
+            "stock_sha256": {
+              "solo": "ebbb927ef0b03b5ab35cd3e5c517668bb59464054c8d89f45f23ec7e7aaf27bc",
+              "grouped": "88b98fd9050ea116c730b76cfbcf2edf4fe000af383fd36f1e5af61612aad487"
+            }
+          }
+        }
+      },
+      "causal_rows": []
+    },
+    "1": {
+      "weight_sha256": "b054d811887172e9d3aa7023e867355e2c6db25a19fa4b0ce25a63b389c25242",
+      "positions": {
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 0,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          },
+          "stock_different_words": 0,
+          "reference_different_words": 0
+        }
+      },
+      "causal_rows": []
+    }
+  }
+}

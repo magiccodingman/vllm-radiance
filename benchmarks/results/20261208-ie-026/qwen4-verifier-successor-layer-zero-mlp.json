@@ -1,0 +1,72 @@
+{
+  "ranks": {
+    "0": {
+      "differing_device_positions": {
+        "attention_injection": [],
+        "residual_in": [],
+        "pre_combine": [],
+        "residual_out": [],
+        "norm": [],
+        "down": [
+          53
+        ],
+        "silu": [
+          53
+        ],
+        "up": [
+          53
+        ],
+        "input": [
+          53
+        ],
+        "injection": []
+      },
+      "first_differing_boundary": "down",
+      "attention_result_differing_positions": [],
+      "block0_exit_differing_positions": [
+        53
+      ]
+    },
+    "1": {
+      "differing_device_positions": {
+        "attention_injection": [],
+        "residual_in": [],
+        "pre_combine": [],
+        "residual_out": [],
+        "norm": [],
+        "down": [
+          53
+        ],
+        "silu": [
+          53
+        ],
+        "up": [
+          53
+        ],
+        "input": [
+          53
+        ],
+        "injection": []
+      },
+      "first_differing_boundary": "down",
+      "attention_result_differing_positions": [],
+      "block0_exit_differing_positions": [
+        53
+      ]
+    }
+  },
+  "restored_streams": {
+    "solo": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mixed": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

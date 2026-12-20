@@ -1,0 +1,35 @@
+{
+  "run": "ie026-q38-holdout-mlp-bridge.pQaIm45I",
+  "stock": "ie026-q38-holdout-family-4juVqoes",
+  "joint": "ie026-q38-holdout-layer1-joint-wzecTDE3",
+  "restored_stream": true,
+  "frozen_verifier_exact": true,
+  "observations": [
+    {
+      "rank": 0,
+      "position": 12,
+      "gdn_exact": true,
+      "stages_exact": {
+        "post-attention-norm-input": true,
+        "post-attention-norm-output": false,
+        "mlp-input": false,
+        "mlp-output": false
+      },
+      "logits_exact": false,
+      "first_difference": "post-attention-norm-output"
+    },
+    {
+      "rank": 1,
+      "position": 12,
+      "gdn_exact": true,
+      "stages_exact": {
+        "post-attention-norm-input": true,
+        "post-attention-norm-output": false,
+        "mlp-input": false,
+        "mlp-output": false
+      },
+      "logits_exact": false,
+      "first_difference": "post-attention-norm-output"
+    }
+  ]
+}

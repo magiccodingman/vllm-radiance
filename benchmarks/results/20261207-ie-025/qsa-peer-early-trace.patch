@@ -1,0 +1,11 @@
+--- a/qsa_long_boundary_trace.py
++++ b/qsa_long_boundary_trace.py
+@@ -15,7 +15,7 @@
+ QSA_BOUNDARIES = ("qsa-main-qkv", "qsa-index-raw-q", "qsa-index-raw-k",
+                   "qsa-index-prepared-q", "qsa-main-slots", "qsa-token-to-req",
+                   "qsa-selected", "qsa-main-query", "qsa-sparse-output", "qsa-projection-input")
+-PROPAGATION_LAYERS = (*range(11, 20), 23, 27, 31, 35, 39)
++PROPAGATION_LAYERS = (*range(4, 20), 23, 27, 31, 35, 39)
+ PROPAGATION_TAPS = tuple(f"layer{layer}-{stage}" for layer in PROPAGATION_LAYERS
+                         for stage in ("post-ple", "attention-input", "attention-output",
+                                       "mlp-input", "mlp-output"))

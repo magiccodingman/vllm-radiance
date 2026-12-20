@@ -1,0 +1,169 @@
+{
+  "run": "ie026-q38-holdout-family-4juVqoes",
+  "serial_reference": "ie026-q38-holdout-joint-VkFA1Vu8",
+  "verifier_reference": "ie026-q38-holdout-conv-KRnbtLRZ",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": {
+    "0": {
+      "1": {
+        "stages_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "convolution_split": false,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false
+        },
+        "first_unequal_observed_stage": "convolution_split",
+        "convolution_operands_exact": {
+          "history": true,
+          "weight": true,
+          "bias": true
+        },
+        "effective_recurrence_entry_exact": true
+      },
+      "2": {
+        "stages_exact": {
+          "input": false,
+          "qkvz": false,
+          "ba": false,
+          "convolution_split": false,
+          "core": false,
+          "z": false,
+          "norm": false,
+          "output": false
+        },
+        "first_unequal_observed_stage": "input",
+        "convolution_operands_exact": {
+          "history": true,
+          "weight": true,
+          "bias": true
+        },
+        "effective_recurrence_entry_exact": true
+      },
+      "4": {
+        "stages_exact": {
+          "input": false,
+          "qkvz": false,
+          "ba": false,
+          "convolution_split": false,
+          "core": false,
+          "z": false,
+          "norm": false,
+          "output": false
+        },
+        "first_unequal_observed_stage": "input",
+        "convolution_operands_exact": {
+          "history": true,
+          "weight": true,
+          "bias": true
+        },
+        "effective_recurrence_entry_exact": true
+      },
+      "5": {
+        "stages_exact": {
+          "input": false,
+          "qkvz": false,
+          "ba": false,
+          "convolution_split": false,
+          "core": false,
+          "z": false,
+          "norm": false,
+          "output": false
+        },
+        "first_unequal_observed_stage": "input",
+        "convolution_operands_exact": {
+          "history": true,
+          "weight": true,
+          "bias": true
+        },
+        "effective_recurrence_entry_exact": true
+      }
+    },
+    "1": {
+      "1": {
+        "stages_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "convolution_split": false,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false
+        },
+        "first_unequal_observed_stage": "convolution_split",
+        "convolution_operands_exact": {
+          "history": true,
+          "weight": true,
+          "bias": true
+        },
+        "effective_recurrence_entry_exact": true
+      },
+      "2": {
+        "stages_exact": {
+          "input": false,
+          "qkvz": false,
+          "ba": false,
+          "convolution_split": false,
+          "core": false,
+          "z": false,
+          "norm": false,
+          "output": false
+        },
+        "first_unequal_observed_stage": "input",
+        "convolution_operands_exact": {
+          "history": true,
+          "weight": true,
+          "bias": true
+        },
+        "effective_recurrence_entry_exact": true
+      },
+      "4": {
+        "stages_exact": {
+          "input": false,
+          "qkvz": false,
+          "ba": false,
+          "convolution_split": false,
+          "core": false,
+          "z": false,
+          "norm": false,
+          "output": false
+        },
+        "first_unequal_observed_stage": "input",
+        "convolution_operands_exact": {
+          "history": true,
+          "weight": true,
+          "bias": true
+        },
+        "effective_recurrence_entry_exact": true
+      },
+      "5": {
+        "stages_exact": {
+          "input": false,
+          "qkvz": false,
+          "ba": false,
+          "convolution_split": false,
+          "core": false,
+          "z": false,
+          "norm": false,
+          "output": false
+        },
+        "first_unequal_observed_stage": "input",
+        "convolution_operands_exact": {
+          "history": true,
+          "weight": true,
+          "bias": true
+        },
+        "effective_recurrence_entry_exact": true
+      }
+    }
+  }
+}

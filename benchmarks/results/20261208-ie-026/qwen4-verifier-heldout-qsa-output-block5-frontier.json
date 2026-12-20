@@ -1,0 +1,879 @@
+{
+  "ranks": {
+    "0": [
+      {
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "writer_step": 0,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": true,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 0,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 0,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": true,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": true,
+        "remaining_frontier": {
+          "first_changed_site": null,
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [],
+            "gdn.out_reduced": [],
+            "layer2.attention_result": [],
+            "exit.02.block": [],
+            "layer3.input": [],
+            "attn_hc3.norm": [],
+            "attn_hc3.down_packed": [],
+            "layer3.attention_input": [],
+            "qsa.input": [],
+            "qsa.raw-qkv": [],
+            "qsa.effective-qkv": [],
+            "qsa.main-query": [],
+            "qsa.selected": [],
+            "qsa.attention-result": [],
+            "qsa.local-projection-input": [],
+            "qsa.out_local": [],
+            "qsa.out_replayed": [],
+            "qsa.out_reduced": [],
+            "layer3.attention_result": [],
+            "mlp_hc3.norm": [],
+            "mlp_hc3.down_packed": [],
+            "mlp_hc3.up": [],
+            "layer3.mlp_input": [],
+            "layer3.mlp_result": [],
+            "exit.03.block": [],
+            "layer4.input": [],
+            "layer4.attention_input": [],
+            "gdn4.conv": [],
+            "gdn4.recurrent": [],
+            "exit.04.block": [],
+            "exit.05.block": [],
+            "exit.39.block": []
+          },
+          "block2_history_changed_coordinates": [],
+          "block2_prior_history_plan_matches": false
+        },
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false,
+        "qsa_output_reference": {
+          "input_sha256": "5949b71ba74059a3572e5bb543cadcead75f8b881a89e8d18b9cbf89f9ca0862",
+          "stock_sha256": "9d15a22c1f46221210627397adca5c3e47960fe6a7aa7eff0ea5f9bb291d6d0b",
+          "weight_sha256": "80796370da95dfe28e949d74c5b33e8bec1b0a0895eb80e56f69e128e1d6362a",
+          "canonical_sha256": "9d15a22c1f46221210627397adca5c3e47960fe6a7aa7eff0ea5f9bb291d6d0b",
+          "stock_changed_words_by_row": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "saved_plan_exact": false
+        }
+      },
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "writer_step": 6,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": true,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [
+          "qsa.raw-qkv"
+        ],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 1,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 32458,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": false,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": true,
+        "remaining_frontier": {
+          "first_changed_site": "gdn.out_local",
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [
+              47,
+              49
+            ],
+            "gdn.out_reduced": [],
+            "layer2.attention_result": [],
+            "exit.02.block": [],
+            "layer3.input": [],
+            "attn_hc3.norm": [],
+            "attn_hc3.down_packed": [],
+            "layer3.attention_input": [],
+            "qsa.input": [],
+            "qsa.raw-qkv": [],
+            "qsa.effective-qkv": [],
+            "qsa.main-query": [],
+            "qsa.selected": [],
+            "qsa.attention-result": [],
+            "qsa.local-projection-input": [],
+            "qsa.out_local": [],
+            "qsa.out_replayed": [],
+            "qsa.out_reduced": [],
+            "layer3.attention_result": [],
+            "mlp_hc3.norm": [],
+            "mlp_hc3.down_packed": [],
+            "mlp_hc3.up": [],
+            "layer3.mlp_input": [],
+            "layer3.mlp_result": [],
+            "exit.03.block": [],
+            "layer4.input": [],
+            "layer4.attention_input": [],
+            "gdn4.conv": [],
+            "gdn4.recurrent": [],
+            "exit.04.block": [],
+            "exit.05.block": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.39.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "block2_history_changed_coordinates": [
+            [
+              308,
+              1
+            ],
+            [
+              1653,
+              1
+            ]
+          ],
+          "block2_prior_history_plan_matches": true
+        },
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false,
+        "qsa_output_reference": {
+          "input_sha256": "5949b71ba74059a3572e5bb543cadcead75f8b881a89e8d18b9cbf89f9ca0862",
+          "stock_sha256": "9d15a22c1f46221210627397adca5c3e47960fe6a7aa7eff0ea5f9bb291d6d0b",
+          "weight_sha256": "80796370da95dfe28e949d74c5b33e8bec1b0a0895eb80e56f69e128e1d6362a",
+          "canonical_sha256": "9d15a22c1f46221210627397adca5c3e47960fe6a7aa7eff0ea5f9bb291d6d0b",
+          "stock_changed_words_by_row": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "saved_plan_exact": false
+        }
+      },
+      {
+        "step": 10,
+        "slot": 1,
+        "rows": 8,
+        "writer_step": 9,
+        "writer_row": 5,
+        "frozen_block_zero_coordinates_exact": true,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [
+          "qsa.raw-qkv"
+        ],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 1,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 32458,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": false,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": true,
+        "remaining_frontier": {
+          "first_changed_site": "gdn.out_local",
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [
+              47,
+              49
+            ],
+            "gdn.out_reduced": [],
+            "layer2.attention_result": [],
+            "exit.02.block": [],
+            "layer3.input": [],
+            "attn_hc3.norm": [],
+            "attn_hc3.down_packed": [],
+            "layer3.attention_input": [],
+            "qsa.input": [],
+            "qsa.raw-qkv": [],
+            "qsa.effective-qkv": [],
+            "qsa.main-query": [],
+            "qsa.selected": [],
+            "qsa.attention-result": [],
+            "qsa.local-projection-input": [],
+            "qsa.out_local": [],
+            "qsa.out_replayed": [],
+            "qsa.out_reduced": [],
+            "layer3.attention_result": [],
+            "mlp_hc3.norm": [],
+            "mlp_hc3.down_packed": [],
+            "mlp_hc3.up": [],
+            "layer3.mlp_input": [],
+            "layer3.mlp_result": [],
+            "exit.03.block": [],
+            "layer4.input": [],
+            "layer4.attention_input": [],
+            "gdn4.conv": [],
+            "gdn4.recurrent": [],
+            "exit.04.block": [],
+            "exit.05.block": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.39.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "block2_history_changed_coordinates": [
+            [
+              308,
+              1
+            ],
+            [
+              1653,
+              1
+            ]
+          ],
+          "block2_prior_history_plan_matches": true
+        },
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false,
+        "qsa_output_reference": {
+          "input_sha256": "5949b71ba74059a3572e5bb543cadcead75f8b881a89e8d18b9cbf89f9ca0862",
+          "stock_sha256": "9d15a22c1f46221210627397adca5c3e47960fe6a7aa7eff0ea5f9bb291d6d0b",
+          "weight_sha256": "80796370da95dfe28e949d74c5b33e8bec1b0a0895eb80e56f69e128e1d6362a",
+          "canonical_sha256": "9d15a22c1f46221210627397adca5c3e47960fe6a7aa7eff0ea5f9bb291d6d0b",
+          "stock_changed_words_by_row": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "saved_plan_exact": false
+        }
+      },
+      {
+        "step": 13,
+        "slot": 0,
+        "rows": 4,
+        "writer_step": 12,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": true,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 0,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 0,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": true,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": true,
+        "remaining_frontier": {
+          "first_changed_site": null,
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [],
+            "gdn.out_reduced": [],
+            "layer2.attention_result": [],
+            "exit.02.block": [],
+            "layer3.input": [],
+            "attn_hc3.norm": [],
+            "attn_hc3.down_packed": [],
+            "layer3.attention_input": [],
+            "qsa.input": [],
+            "qsa.raw-qkv": [],
+            "qsa.effective-qkv": [],
+            "qsa.main-query": [],
+            "qsa.selected": [],
+            "qsa.attention-result": [],
+            "qsa.local-projection-input": [],
+            "qsa.out_local": [],
+            "qsa.out_replayed": [],
+            "qsa.out_reduced": [],
+            "layer3.attention_result": [],
+            "mlp_hc3.norm": [],
+            "mlp_hc3.down_packed": [],
+            "mlp_hc3.up": [],
+            "layer3.mlp_input": [],
+            "layer3.mlp_result": [],
+            "exit.03.block": [],
+            "layer4.input": [],
+            "layer4.attention_input": [],
+            "gdn4.conv": [],
+            "gdn4.recurrent": [],
+            "exit.04.block": [],
+            "exit.05.block": [],
+            "exit.39.block": []
+          },
+          "block2_history_changed_coordinates": [],
+          "block2_prior_history_plan_matches": false
+        },
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false,
+        "qsa_output_reference": {
+          "input_sha256": "5949b71ba74059a3572e5bb543cadcead75f8b881a89e8d18b9cbf89f9ca0862",
+          "stock_sha256": "9d15a22c1f46221210627397adca5c3e47960fe6a7aa7eff0ea5f9bb291d6d0b",
+          "weight_sha256": "80796370da95dfe28e949d74c5b33e8bec1b0a0895eb80e56f69e128e1d6362a",
+          "canonical_sha256": "9d15a22c1f46221210627397adca5c3e47960fe6a7aa7eff0ea5f9bb291d6d0b",
+          "stock_changed_words_by_row": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "saved_plan_exact": false
+        }
+      }
+    ],
+    "1": [
+      {
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "writer_step": 0,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": true,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 2,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 128,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": true,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": true,
+        "remaining_frontier": {
+          "first_changed_site": null,
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [],
+            "gdn.out_reduced": [],
+            "layer2.attention_result": [],
+            "exit.02.block": [],
+            "layer3.input": [],
+            "attn_hc3.norm": [],
+            "attn_hc3.down_packed": [],
+            "layer3.attention_input": [],
+            "qsa.input": [],
+            "qsa.raw-qkv": [],
+            "qsa.effective-qkv": [],
+            "qsa.main-query": [],
+            "qsa.selected": [],
+            "qsa.attention-result": [],
+            "qsa.local-projection-input": [],
+            "qsa.out_local": [],
+            "qsa.out_replayed": [],
+            "qsa.out_reduced": [],
+            "layer3.attention_result": [],
+            "mlp_hc3.norm": [],
+            "mlp_hc3.down_packed": [],
+            "mlp_hc3.up": [],
+            "layer3.mlp_input": [],
+            "layer3.mlp_result": [],
+            "exit.03.block": [],
+            "layer4.input": [],
+            "layer4.attention_input": [],
+            "gdn4.conv": [],
+            "gdn4.recurrent": [],
+            "exit.04.block": [],
+            "exit.05.block": [],
+            "exit.39.block": []
+          },
+          "block2_output_reference": {
+            "certified_sha256": "ca701744d208ffec84cd125d42019322a5193b5f498f5c09946dbd52668e5988",
+            "stock_changed_words_by_row": [
+              1,
+              1,
+              2,
+              0
+            ],
+            "stock_changed_words_from_solo_by_row": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false,
+        "qsa_output_reference": {
+          "input_sha256": "4919341bb566fd6619d461368b01291e39d04fde24d90d5ba48b662de41eba14",
+          "stock_sha256": "182dbdab588f00e4a6fd293716984f1614e9760d07ddd448b25a59970cc12c99",
+          "weight_sha256": "4c88411cacd9c3c93d0cdd9ddf102482def78b079ca09d168ddc8f110f3a1e79",
+          "canonical_sha256": "182dbdab588f00e4a6fd293716984f1614e9760d07ddd448b25a59970cc12c99",
+          "stock_changed_words_by_row": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "saved_plan_exact": true
+        }
+      },
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "writer_step": 6,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": true,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [
+          "gdn.qkvz_stock",
+          "qsa.raw-qkv"
+        ],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 1,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 0,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": false,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": true,
+        "remaining_frontier": {
+          "first_changed_site": "gdn.out_local",
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [
+              46,
+              48,
+              49
+            ],
+            "gdn.out_reduced": [],
+            "layer2.attention_result": [],
+            "exit.02.block": [],
+            "layer3.input": [],
+            "attn_hc3.norm": [],
+            "attn_hc3.down_packed": [],
+            "layer3.attention_input": [],
+            "qsa.input": [],
+            "qsa.raw-qkv": [
+              48
+            ],
+            "qsa.effective-qkv": [
+              48
+            ],
+            "qsa.main-query": [],
+            "qsa.selected": [],
+            "qsa.attention-result": [],
+            "qsa.local-projection-input": [],
+            "qsa.out_local": [
+              46,
+              47,
+              48
+            ],
+            "qsa.out_replayed": [],
+            "qsa.out_reduced": [],
+            "layer3.attention_result": [],
+            "mlp_hc3.norm": [],
+            "mlp_hc3.down_packed": [],
+            "mlp_hc3.up": [],
+            "layer3.mlp_input": [],
+            "layer3.mlp_result": [],
+            "exit.03.block": [],
+            "layer4.input": [],
+            "layer4.attention_input": [],
+            "gdn4.conv": [],
+            "gdn4.recurrent": [],
+            "exit.04.block": [],
+            "exit.05.block": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.39.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "block2_output_reference": {
+            "certified_sha256": "ca701744d208ffec84cd125d42019322a5193b5f498f5c09946dbd52668e5988",
+            "stock_changed_words_by_row": [
+              2,
+              1,
+              1,
+              2
+            ],
+            "stock_changed_words_from_solo_by_row": [
+              1,
+              0,
+              1,
+              2
+            ]
+          }
+        },
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false,
+        "qsa_output_reference": {
+          "input_sha256": "4919341bb566fd6619d461368b01291e39d04fde24d90d5ba48b662de41eba14",
+          "stock_sha256": "987606f80fe61d94a06b99c71251529a2b83910e2b2077a89180b4afac2f41e6",
+          "weight_sha256": "4c88411cacd9c3c93d0cdd9ddf102482def78b079ca09d168ddc8f110f3a1e79",
+          "canonical_sha256": "182dbdab588f00e4a6fd293716984f1614e9760d07ddd448b25a59970cc12c99",
+          "stock_changed_words_by_row": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "saved_plan_exact": true
+        }
+      },
+      {
+        "step": 10,
+        "slot": 1,
+        "rows": 8,
+        "writer_step": 9,
+        "writer_row": 5,
+        "frozen_block_zero_coordinates_exact": true,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [
+          "gdn.qkvz_stock",
+          "qsa.raw-qkv"
+        ],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 1,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 0,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": false,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": true,
+        "remaining_frontier": {
+          "first_changed_site": "gdn.out_local",
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [
+              46,
+              48,
+              49
+            ],
+            "gdn.out_reduced": [],
+            "layer2.attention_result": [],
+            "exit.02.block": [],
+            "layer3.input": [],
+            "attn_hc3.norm": [],
+            "attn_hc3.down_packed": [],
+            "layer3.attention_input": [],
+            "qsa.input": [],
+            "qsa.raw-qkv": [
+              48
+            ],
+            "qsa.effective-qkv": [
+              48
+            ],
+            "qsa.main-query": [],
+            "qsa.selected": [],
+            "qsa.attention-result": [],
+            "qsa.local-projection-input": [],
+            "qsa.out_local": [
+              46,
+              47,
+              48
+            ],
+            "qsa.out_replayed": [],
+            "qsa.out_reduced": [],
+            "layer3.attention_result": [],
+            "mlp_hc3.norm": [],
+            "mlp_hc3.down_packed": [],
+            "mlp_hc3.up": [],
+            "layer3.mlp_input": [],
+            "layer3.mlp_result": [],
+            "exit.03.block": [],
+            "layer4.input": [],
+            "layer4.attention_input": [],
+            "gdn4.conv": [],
+            "gdn4.recurrent": [],
+            "exit.04.block": [],
+            "exit.05.block": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.39.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "block2_output_reference": {
+            "certified_sha256": "ca701744d208ffec84cd125d42019322a5193b5f498f5c09946dbd52668e5988",
+            "stock_changed_words_by_row": [
+              2,
+              1,
+              1,
+              2
+            ],
+            "stock_changed_words_from_solo_by_row": [
+              1,
+              0,
+              1,
+              2
+            ]
+          }
+        },
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false,
+        "qsa_output_reference": {
+          "input_sha256": "4919341bb566fd6619d461368b01291e39d04fde24d90d5ba48b662de41eba14",
+          "stock_sha256": "987606f80fe61d94a06b99c71251529a2b83910e2b2077a89180b4afac2f41e6",
+          "weight_sha256": "4c88411cacd9c3c93d0cdd9ddf102482def78b079ca09d168ddc8f110f3a1e79",
+          "canonical_sha256": "182dbdab588f00e4a6fd293716984f1614e9760d07ddd448b25a59970cc12c99",
+          "stock_changed_words_by_row": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "saved_plan_exact": true
+        }
+      },
+      {
+        "step": 13,
+        "slot": 0,
+        "rows": 4,
+        "writer_step": 12,
+        "writer_row": 1,
+        "frozen_block_zero_coordinates_exact": true,
+        "producer_sites_changed_from_stock": [],
+        "producer_sites_differ_from_solo": [],
+        "token45_kv_changed_from_stock": [],
+        "token45_kv_different_from_solo": [],
+        "block4_history_words_different_from_stock": 2,
+        "block4_history_words_different_from_solo": 0,
+        "block4_recurrent_words_different_from_stock": 128,
+        "block4_recurrent_words_different_from_solo": 0,
+        "raw_logits_exact": true,
+        "accepted_wire_exact": true,
+        "block4_exit_exact": true,
+        "remaining_frontier": {
+          "first_changed_site": null,
+          "changed_positions": {
+            "exit.01.block": [],
+            "layer2.input": [],
+            "layer2.attention_input": [],
+            "gdn.qkv": [],
+            "gdn.z": [],
+            "gdn.a": [],
+            "gdn.b": [],
+            "gdn.conv": [],
+            "gdn.recurrent": [],
+            "gdn.normalized": [],
+            "gdn.out_local": [],
+            "gdn.out_reduced": [],
+            "layer2.attention_result": [],
+            "exit.02.block": [],
+            "layer3.input": [],
+            "attn_hc3.norm": [],
+            "attn_hc3.down_packed": [],
+            "layer3.attention_input": [],
+            "qsa.input": [],
+            "qsa.raw-qkv": [],
+            "qsa.effective-qkv": [],
+            "qsa.main-query": [],
+            "qsa.selected": [],
+            "qsa.attention-result": [],
+            "qsa.local-projection-input": [],
+            "qsa.out_local": [],
+            "qsa.out_replayed": [],
+            "qsa.out_reduced": [],
+            "layer3.attention_result": [],
+            "mlp_hc3.norm": [],
+            "mlp_hc3.down_packed": [],
+            "mlp_hc3.up": [],
+            "layer3.mlp_input": [],
+            "layer3.mlp_result": [],
+            "exit.03.block": [],
+            "layer4.input": [],
+            "layer4.attention_input": [],
+            "gdn4.conv": [],
+            "gdn4.recurrent": [],
+            "exit.04.block": [],
+            "exit.05.block": [],
+            "exit.39.block": []
+          },
+          "block2_output_reference": {
+            "certified_sha256": "ca701744d208ffec84cd125d42019322a5193b5f498f5c09946dbd52668e5988",
+            "stock_changed_words_by_row": [
+              1,
+              1,
+              2,
+              0
+            ],
+            "stock_changed_words_from_solo_by_row": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "convolution_output_exact_by_token": [
+          true,
+          true
+        ],
+        "canonical_qkv_exact": true,
+        "token45_write_matches_next_read": true,
+        "raw_logits_changed_from_frozen": true,
+        "accepted_wire_changed_from_frozen": false,
+        "qsa_output_reference": {
+          "input_sha256": "4919341bb566fd6619d461368b01291e39d04fde24d90d5ba48b662de41eba14",
+          "stock_sha256": "182dbdab588f00e4a6fd293716984f1614e9760d07ddd448b25a59970cc12c99",
+          "weight_sha256": "4c88411cacd9c3c93d0cdd9ddf102482def78b079ca09d168ddc8f110f3a1e79",
+          "canonical_sha256": "182dbdab588f00e4a6fd293716984f1614e9760d07ddd448b25a59970cc12c99",
+          "stock_changed_words_by_row": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "saved_plan_exact": true
+        }
+      }
+    ]
+  },
+  "block2_split_authenticated": true,
+  "qsa_output_authenticated": true,
+  "observer_off_positions_exact": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "source": "6c6c60a25fa06490e84a02d92235483633b79dc3",
+  "run": "ie-025-gdn8-peer-canonical-7f130xvm",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "ranks": {
+    "0": {
+      "swap": {
+        "state": {
+          "conv-entry": {
+            "initial_pair": [
+              true,
+              true
+            ],
+            "chunk_tokens": [
+              1424,
+              1424
+            ],
+            "hash_exact": false
+          },
+          "recurrent-entry": {
+            "initial_pair": [
+              true,
+              true
+            ],
+            "chunk_tokens": [
+              1424,
+              1424
+            ],
+            "hash_exact": true
+          }
+        },
+        "boundaries": {
+          "attention-input": "exact",
+          "projected-qkvz": "exact",
+          "projected-ba": "exact",
+          "post-convolution": "exact",
+          "prepared-q": "exact",
+          "prepared-k": "exact",
+          "prepared-v": "exact",
+          "prepared-g": "exact",
+          "prepared-beta": "exact",
+          "recurrent-output": "exact",
+          "core-before-norm": "exact",
+          "gate-z": "exact",
+          "gated-norm": "exact",
+          "attention-output": "exact"
+        },
+        "unobserved": []
+      },
+      "later-peer": {
+        "state": {
+          "conv-entry": {
+            "initial_pair": [
+              true,
+              true
+            ],
+            "chunk_tokens": [
+              1424,
+              1424
+            ],
+            "hash_exact": false
+          },
+          "recurrent-entry": {
+            "initial_pair": [
+              true,
+              true
+            ],
+            "chunk_tokens": [
+              1424,
+              1424
+            ],
+            "hash_exact": true
+          }
+        },
+        "boundaries": {
+          "attention-input": "exact",
+          "projected-qkvz": "exact",
+          "projected-ba": "exact",
+          "post-convolution": "exact",
+          "prepared-q": "exact",
+          "prepared-k": "exact",
+          "prepared-v": "exact",
+          "prepared-g": "exact",
+          "prepared-beta": "exact",
+          "recurrent-output": "differs",
+          "core-before-norm": "differs",
+          "gate-z": "exact",
+          "gated-norm": "differs",
+          "attention-output": "differs"
+        },
+        "unobserved": []
+      }
+    },
+    "1": {
+      "swap": {
+        "state": {
+          "conv-entry": {
+            "initial_pair": [
+              true,
+              true
+            ],
+            "chunk_tokens": [
+              1424,
+              1424
+            ],
+            "hash_exact": false
+          },
+          "recurrent-entry": {
+            "initial_pair": [
+              true,
+              true
+            ],
+            "chunk_tokens": [
+              1424,
+              1424
+            ],
+            "hash_exact": true
+          }
+        },
+        "boundaries": {
+          "attention-input": "exact",
+          "projected-qkvz": "exact",
+          "projected-ba": "exact",
+          "post-convolution": "exact",
+          "prepared-q": "exact",
+          "prepared-k": "exact",
+          "prepared-v": "exact",
+          "prepared-g": "exact",
+          "prepared-beta": "exact",
+          "recurrent-output": "exact",
+          "core-before-norm": "exact",
+          "gate-z": "exact",
+          "gated-norm": "exact",
+          "attention-output": "exact"
+        },
+        "unobserved": []
+      },
+      "later-peer": {
+        "state": {
+          "conv-entry": {
+            "initial_pair": [
+              true,
+              true
+            ],
+            "chunk_tokens": [
+              1424,
+              1424
+            ],
+            "hash_exact": false
+          },
+          "recurrent-entry": {
+            "initial_pair": [
+              true,
+              true
+            ],
+            "chunk_tokens": [
+              1424,
+              1424
+            ],
+            "hash_exact": true
+          }
+        },
+        "boundaries": {
+          "attention-input": "exact",
+          "projected-qkvz": "exact",
+          "projected-ba": "exact",
+          "post-convolution": "exact",
+          "prepared-q": "exact",
+          "prepared-k": "exact",
+          "prepared-v": "exact",
+          "prepared-g": "exact",
+          "prepared-beta": "exact",
+          "recurrent-output": "differs",
+          "core-before-norm": "differs",
+          "gate-z": "exact",
+          "gated-norm": "differs",
+          "attention-output": "differs"
+        },
+        "unobserved": []
+      }
+    }
+  },
+  "probe_sha256": "6863601a459dc89b275b82deb4b76d1d6943c16def0065a003a3f29f5dc21512",
+  "scope": "Canonical K dual gfx1201, layer 8 GDN, held-out focal tail, PIECEWISE width 3",
+  "qualification": "Frozen verifier/cutoff and full-span output evidence reproduced. The prepared operands were checked for the focal tail only; earlier rows have not been matched.",
+  "conv_state_note": "Whole-slot hashes differ even in the exact-output swap. The probe does not separate consumed convolution history from unused storage."
+}

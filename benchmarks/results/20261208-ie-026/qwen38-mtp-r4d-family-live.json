@@ -1,0 +1,237 @@
+{
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "ranks": {
+    "0": {
+      "14": {
+        "control": {
+          "current_token_exact": true,
+          "first_unequal_decoder_layer": 0,
+          "full_logits_exact": false,
+          "observed_history_exact": true,
+          "observed_history_rows": 2,
+          "operands_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "input": true,
+            "qkvz": true
+          },
+          "recurrent_entry_exact": true,
+          "stages_exact": {
+            "ba": true,
+            "convolution": false,
+            "convolution_operands": true,
+            "convolution_split": false,
+            "core": false,
+            "input": true,
+            "norm": false,
+            "output": false,
+            "qkvz": true,
+            "z": true
+          },
+          "unequal_decoder_layer_count": 64
+        },
+        "mtp": {
+          "current_token_exact": true,
+          "first_unequal_decoder_layer": 3,
+          "full_logits_exact": false,
+          "observed_history_exact": true,
+          "observed_history_rows": 2,
+          "operands_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "input": true,
+            "qkvz": true
+          },
+          "recurrent_entry_exact": true,
+          "stages_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "convolution_split": true,
+            "core": true,
+            "input": true,
+            "norm": true,
+            "output": true,
+            "qkvz": true,
+            "z": true
+          },
+          "unequal_decoder_layer_count": 61
+        },
+        "verified_family_layers": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18,
+          20,
+          21,
+          22,
+          24,
+          25,
+          26,
+          28,
+          29,
+          30,
+          32,
+          33,
+          34,
+          36,
+          37,
+          38,
+          40,
+          41,
+          42,
+          44,
+          45,
+          46,
+          48,
+          49,
+          50,
+          52,
+          53,
+          54,
+          56,
+          57,
+          58,
+          60,
+          61,
+          62
+        ]
+      }
+    },
+    "1": {
+      "14": {
+        "control": {
+          "current_token_exact": true,
+          "first_unequal_decoder_layer": 0,
+          "full_logits_exact": false,
+          "observed_history_exact": true,
+          "observed_history_rows": 2,
+          "operands_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "input": true,
+            "qkvz": true
+          },
+          "recurrent_entry_exact": true,
+          "stages_exact": {
+            "ba": true,
+            "convolution": false,
+            "convolution_operands": true,
+            "convolution_split": false,
+            "core": false,
+            "input": true,
+            "norm": false,
+            "output": false,
+            "qkvz": true,
+            "z": true
+          },
+          "unequal_decoder_layer_count": 64
+        },
+        "mtp": {
+          "current_token_exact": true,
+          "first_unequal_decoder_layer": 3,
+          "full_logits_exact": false,
+          "observed_history_exact": true,
+          "observed_history_rows": 2,
+          "operands_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "input": true,
+            "qkvz": true
+          },
+          "recurrent_entry_exact": true,
+          "stages_exact": {
+            "ba": true,
+            "convolution_operands": true,
+            "convolution_split": true,
+            "core": true,
+            "input": true,
+            "norm": true,
+            "output": true,
+            "qkvz": true,
+            "z": true
+          },
+          "unequal_decoder_layer_count": 61
+        },
+        "verified_family_layers": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18,
+          20,
+          21,
+          22,
+          24,
+          25,
+          26,
+          28,
+          29,
+          30,
+          32,
+          33,
+          34,
+          36,
+          37,
+          38,
+          40,
+          41,
+          42,
+          44,
+          45,
+          46,
+          48,
+          49,
+          50,
+          52,
+          53,
+          54,
+          56,
+          57,
+          58,
+          60,
+          61,
+          62
+        ]
+      }
+    }
+  },
+  "run": "ie026-qwen38-family-r4d-1NYQ80ZN",
+  "wire": {
+    "archive": {
+      "control": {
+        "first_difference": 39,
+        "token_agreement": 39,
+        "wire_exact": false
+      },
+      "mtp": {
+        "first_difference": 13,
+        "token_agreement": 38,
+        "wire_exact": false
+      }
+    },
+    "candidate_sha256": "6f28eb7f129b0e73453f1cadbdd2b432c4358dde882b10488e81efe9ac2d4282",
+    "fixture_digest": "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41",
+    "unmarked_stock_exact": true
+  }
+}

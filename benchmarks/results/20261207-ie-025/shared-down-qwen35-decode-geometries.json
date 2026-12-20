@@ -1,0 +1,3496 @@
+{
+  "implementation": "237c0c96aea30661de8d0a3fed51df9433d523c4",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "checkpoint_revision": "2e19c6576db91e5d5a93455415619262218bf8a1",
+  "derivation": "certified CPU gate/up on historical grouped hidden rows, followed by CPU BF16 SiLU and multiplication",
+  "devices": {
+    "renderD128": {
+      "source_capture_sha256": "deec4dc81d4aafafe8863b05a3de816726a2ce992c52438dc6cb578af45d22b1",
+      "checkpoint_index_sha256": "b4288428d322fa713ce530496b4112409f93afcb42d456e21ac512a4338dc3c3",
+      "hidden_sha256": "a3d566e691fe8a45b0ec9cca17c8f1bac30f03de7a395af0375f8cda8076e753",
+      "reports": [
+        {
+          "layer": 0,
+          "shard": "full",
+          "shape": [
+            2048,
+            512
+          ],
+          "weight_sha256": "b402f4a50eb80db028eee496fbd68bcfcd0377afba4693708876236ac6f9d7e0",
+          "input_sha256": "0c4ba38515221196e44e72aa13d56ff0b2607f87d3f731b2bffe2a6943b0a3e4",
+          "reference_sha256": "9841323f7745d4badf26e21b420dd4bd85b20f64d4ef6b84fab3ba5bf2953e58",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.029999999329447746,
+              "direct_ms": 0.4420340061187744,
+              "partitioned_ms": 0.12073099613189697
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.0313199982047081,
+              "direct_ms": 0.44049400091171265,
+              "partitioned_ms": 0.13290099799633026
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.0368800014257431,
+              "direct_ms": 0.4423139989376068,
+              "partitioned_ms": 0.12101099640130997,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.026480000466108322,
+              "direct_ms": 0.4392539858818054,
+              "partitioned_ms": 0.12991100549697876,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "layer": 0,
+          "shard": "rank0",
+          "shape": [
+            2048,
+            256
+          ],
+          "weight_sha256": "d003729991d10d266625390a69198d23c9a6e6d4501ee1f0c40ea32286eef9e2",
+          "input_sha256": "b0e0396cebe99f4b9cc9b28ffad92beab07a1e9a7ebce5878e20c445b18ae7a4",
+          "reference_sha256": "10f2c86539d2e423fa13a1b644bdb53f096d57c138f50fee7300906c0f0745be",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.012240000069141388,
+              "direct_ms": 0.24802200496196747,
+              "partitioned_ms": 0.12175100296735764
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.012600000016391277,
+              "direct_ms": 0.2483920007944107,
+              "partitioned_ms": 0.1205810010433197
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.012959999963641167,
+              "direct_ms": 0.24691200256347656,
+              "partitioned_ms": 0.13488100469112396,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.026240000501275063,
+              "direct_ms": 0.24659299850463867,
+              "partitioned_ms": 0.1275009959936142,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "layer": 0,
+          "shard": "rank1",
+          "shape": [
+            2048,
+            256
+          ],
+          "weight_sha256": "30af3a9cc7421bb40dce0d032856e9cd85728fbcb05e1d19918ab057ed3ca764",
+          "input_sha256": "e86efd348865a1982660ac44bf13dc6f232b72c2cd2be5a1724d626570e47af6",
+          "reference_sha256": "de59572e49e8e03b5d2ce6ff8e0ae8d0b2b54dc03ed0b50d786355e7c4beb8d2",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.0188400000333786,
+              "direct_ms": 0.22412200272083282,
+              "partitioned_ms": 0.11803100258111954
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.02175999991595745,
+              "direct_ms": 0.22092199325561523,
+              "partitioned_ms": 0.1202709972858429
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.010999999940395355,
+              "direct_ms": 0.22134199738502502,
+              "partitioned_ms": 0.1377909928560257,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.026480000466108322,
+              "direct_ms": 0.22172200679779053,
+              "partitioned_ms": 0.12846100330352783,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "layer": 12,
+          "shard": "full",
+          "shape": [
+            2048,
+            512
+          ],
+          "weight_sha256": "a4481a01baaceda4f4d51adb9466ca64904fe2e41a3687976410cac6aa7b4ab6",
+          "input_sha256": "f7f2441f5047fb789bdf740ec8d46e8dcd816276bc4db994f7d227656685768d",
+          "reference_sha256": "80c24fd23ef4d0344082dc73e95c4d2d66ec40c82829da1977ff1914f835d1bc",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.028759999200701714,
+              "direct_ms": 0.3913530111312866,
+              "partitioned_ms": 0.11725100129842758
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.018800999969244003,
+              "direct_ms": 0.38822299242019653,
+              "partitioned_ms": 0.13357199728488922
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.028599999845027924,
+              "direct_ms": 0.3883129954338074,
+              "partitioned_ms": 0.12707099318504333,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.028370000422000885,
+              "direct_ms": 0.38933300971984863,
+              "partitioned_ms": 0.1419609934091568,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "layer": 12,
+          "shard": "rank0",
+          "shape": [
+            2048,
+            256
+          ],
+          "weight_sha256": "13c799bc3338110ce50250f9f598e45a9ac6488aa97e120a80e538a6882a044c",
+          "input_sha256": "f2cfb752a7bc02ce7f1db33358d8692ead5c6683db62a47b907045fc5cc00c0f",
+          "reference_sha256": "90e6329454f5c9f714971a0fa389c2206baeafd8897884ad972b77f472389b44",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.019519999623298645,
+              "direct_ms": 0.2232310026884079,
+              "partitioned_ms": 0.12039099633693695
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.019519999623298645,
+              "direct_ms": 0.22143200039863586,
+              "partitioned_ms": 0.1213809996843338
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.01119999960064888,
+              "direct_ms": 0.22227199375629425,
+              "partitioned_ms": 0.12436100095510483,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  1,
+                  1,
+                  2,
+                  2,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.028270000591874123,
+              "direct_ms": 0.2227019965648651,
+              "partitioned_ms": 0.13425099849700928,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "layer": 12,
+          "shard": "rank1",
+          "shape": [
+            2048,
+            256
+          ],
+          "weight_sha256": "4896901d43822a33075258ed22d7c14c9f2bb17ba2739091411430696c54a200",
+          "input_sha256": "9740e2ca24efedf7865530df66a295a02e41c21d227ed656037bb9f0375bce81",
+          "reference_sha256": "bd3657141e4451de212fb739d2cc4b725ad6fe7c952d54cb9dacfdc16a9e9d5e",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.019759999588131905,
+              "direct_ms": 0.2221119999885559,
+              "partitioned_ms": 0.13231100142002106
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.01947999931871891,
+              "direct_ms": 0.22203199565410614,
+              "partitioned_ms": 0.12304099649190903
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.011239999905228615,
+              "direct_ms": 0.2236420065164566,
+              "partitioned_ms": 0.13432100415229797,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.027860000729560852,
+              "direct_ms": 0.22264200448989868,
+              "partitioned_ms": 0.12905099987983704,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "layer": 24,
+          "shard": "full",
+          "shape": [
+            2048,
+            512
+          ],
+          "weight_sha256": "9a3c6b66997a8449f1c0d187a083cf5840021a3f93319a0c8767090cddee98b5",
+          "input_sha256": "f4d696862138122d7365a3c04b239938c0b95c57557a91d55f9f64fa7bec69f2",
+          "reference_sha256": "3fb8dba1da204e3b51f5096c5bc3ccff7d59579fa170bad1635b496c7cbcc6cb",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.019161000847816467,
+              "direct_ms": 0.3903230130672455,
+              "partitioned_ms": 0.11778099834918976
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.0188400000333786,
+              "direct_ms": 0.3892030119895935,
+              "partitioned_ms": 0.12946100533008575
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.02868100069463253,
+              "direct_ms": 0.38922300934791565,
+              "partitioned_ms": 0.13276199996471405,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.028629999607801437,
+              "direct_ms": 0.38867300748825073,
+              "partitioned_ms": 0.1309709995985031,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "layer": 24,
+          "shard": "rank0",
+          "shape": [
+            2048,
+            256
+          ],
+          "weight_sha256": "36d2afb1012e8d14a926f18f925e8104f05844a21301cbd559487b7d6e0baffe",
+          "input_sha256": "290e6541e4fb97c00d9ce14ddbac66a537a018249e87fab05b950b89b5a46430",
+          "reference_sha256": "58046bb879bd0d6d7219546500f888038b0379d05e7a937827a90dfc33f28f05",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.01899999938905239,
+              "direct_ms": 0.22248199582099915,
+              "partitioned_ms": 0.11894100159406662
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.019920000806450844,
+              "direct_ms": 0.22191199660301208,
+              "partitioned_ms": 0.12016099691390991
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.0221599992364645,
+              "direct_ms": 0.22219200432300568,
+              "partitioned_ms": 0.12636099755764008,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.027449999004602432,
+              "direct_ms": 0.22254200279712677,
+              "partitioned_ms": 0.12384100258350372,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "layer": 24,
+          "shard": "rank1",
+          "shape": [
+            2048,
+            256
+          ],
+          "weight_sha256": "45cb21375cf94ada13424f4fc28df5cd35a470c4cdc3f3557bd8b94752f6e71e",
+          "input_sha256": "993a542ae64cf4c936a54591f0e74d3190d57a9e282a56755fb2c2f0394a2b4c",
+          "reference_sha256": "e564f6b2aae6206db8141298589979e09bb103f17d2cc3985d99eba9f0eac40c",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.010599999688565731,
+              "direct_ms": 0.22273199260234833,
+              "partitioned_ms": 0.12238100171089172
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.019600000232458115,
+              "direct_ms": 0.22192099690437317,
+              "partitioned_ms": 0.11980099976062775
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.01071999967098236,
+              "direct_ms": 0.22073200345039368,
+              "partitioned_ms": 0.1351509988307953,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.028020000085234642,
+              "direct_ms": 0.22168199717998505,
+              "partitioned_ms": 0.12960100173950195,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "renderD129": {
+      "source_capture_sha256": "deec4dc81d4aafafe8863b05a3de816726a2ce992c52438dc6cb578af45d22b1",
+      "checkpoint_index_sha256": "b4288428d322fa713ce530496b4112409f93afcb42d456e21ac512a4338dc3c3",
+      "hidden_sha256": "a3d566e691fe8a45b0ec9cca17c8f1bac30f03de7a395af0375f8cda8076e753",
+      "reports": [
+        {
+          "layer": 0,
+          "shard": "full",
+          "shape": [
+            2048,
+            512
+          ],
+          "weight_sha256": "b402f4a50eb80db028eee496fbd68bcfcd0377afba4693708876236ac6f9d7e0",
+          "input_sha256": "0c4ba38515221196e44e72aa13d56ff0b2607f87d3f731b2bffe2a6943b0a3e4",
+          "reference_sha256": "9841323f7745d4badf26e21b420dd4bd85b20f64d4ef6b84fab3ba5bf2953e58",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.02579999901354313,
+              "direct_ms": 0.42937400937080383,
+              "partitioned_ms": 0.11861100047826767
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.0321200005710125,
+              "direct_ms": 0.4310460090637207,
+              "partitioned_ms": 0.13506199419498444
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.03012000024318695,
+              "direct_ms": 0.4291839897632599,
+              "partitioned_ms": 0.13115200400352478,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.026921000331640244,
+              "direct_ms": 0.42693400382995605,
+              "partitioned_ms": 0.13225099444389343,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "layer": 0,
+          "shard": "rank0",
+          "shape": [
+            2048,
+            256
+          ],
+          "weight_sha256": "d003729991d10d266625390a69198d23c9a6e6d4501ee1f0c40ea32286eef9e2",
+          "input_sha256": "b0e0396cebe99f4b9cc9b28ffad92beab07a1e9a7ebce5878e20c445b18ae7a4",
+          "reference_sha256": "10f2c86539d2e423fa13a1b644bdb53f096d57c138f50fee7300906c0f0745be",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.0116799995303154,
+              "direct_ms": 0.24093200266361237,
+              "partitioned_ms": 0.12011099606752396
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.020800000056624413,
+              "direct_ms": 0.2451220005750656,
+              "partitioned_ms": 0.12420099973678589
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.012640000320971012,
+              "direct_ms": 0.24204200506210327,
+              "partitioned_ms": 0.13823099434375763,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.02579999901354313,
+              "direct_ms": 0.24286200106143951,
+              "partitioned_ms": 0.1284009963274002,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "layer": 0,
+          "shard": "rank1",
+          "shape": [
+            2048,
+            256
+          ],
+          "weight_sha256": "30af3a9cc7421bb40dce0d032856e9cd85728fbcb05e1d19918ab057ed3ca764",
+          "input_sha256": "e86efd348865a1982660ac44bf13dc6f232b72c2cd2be5a1724d626570e47af6",
+          "reference_sha256": "de59572e49e8e03b5d2ce6ff8e0ae8d0b2b54dc03ed0b50d786355e7c4beb8d2",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.018880000337958336,
+              "direct_ms": 0.22720199823379517,
+              "partitioned_ms": 0.11603099852800369
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.019360000267624855,
+              "direct_ms": 0.2245430052280426,
+              "partitioned_ms": 0.12074100226163864
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.01104000024497509,
+              "direct_ms": 0.22331200540065765,
+              "partitioned_ms": 0.13443100452423096,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.027380000799894333,
+              "direct_ms": 0.2234019935131073,
+              "partitioned_ms": 0.12471099942922592,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "layer": 12,
+          "shard": "full",
+          "shape": [
+            2048,
+            512
+          ],
+          "weight_sha256": "a4481a01baaceda4f4d51adb9466ca64904fe2e41a3687976410cac6aa7b4ab6",
+          "input_sha256": "f7f2441f5047fb789bdf740ec8d46e8dcd816276bc4db994f7d227656685768d",
+          "reference_sha256": "80c24fd23ef4d0344082dc73e95c4d2d66ec40c82829da1977ff1914f835d1bc",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.0221599992364645,
+              "direct_ms": 0.39729300141334534,
+              "partitioned_ms": 0.11622100323438644
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.018559999763965607,
+              "direct_ms": 0.39394399523735046,
+              "partitioned_ms": 0.1281609982252121
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.0309200007468462,
+              "direct_ms": 0.3943830132484436,
+              "partitioned_ms": 0.14261199533939362,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.028599999845027924,
+              "direct_ms": 0.3955940008163452,
+              "partitioned_ms": 0.13502199947834015,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "layer": 12,
+          "shard": "rank0",
+          "shape": [
+            2048,
+            256
+          ],
+          "weight_sha256": "13c799bc3338110ce50250f9f598e45a9ac6488aa97e120a80e538a6882a044c",
+          "input_sha256": "f2cfb752a7bc02ce7f1db33358d8692ead5c6683db62a47b907045fc5cc00c0f",
+          "reference_sha256": "90e6329454f5c9f714971a0fa389c2206baeafd8897884ad972b77f472389b44",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.019561000168323517,
+              "direct_ms": 0.22967199981212616,
+              "partitioned_ms": 0.13315099477767944
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.01988000050187111,
+              "direct_ms": 0.22884200513362885,
+              "partitioned_ms": 0.12240099906921387
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.010879999957978725,
+              "direct_ms": 0.22807200253009796,
+              "partitioned_ms": 0.138032004237175,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  1,
+                  1,
+                  2,
+                  2,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.02962999977171421,
+              "direct_ms": 0.2262219935655594,
+              "partitioned_ms": 0.13448099792003632,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "layer": 12,
+          "shard": "rank1",
+          "shape": [
+            2048,
+            256
+          ],
+          "weight_sha256": "4896901d43822a33075258ed22d7c14c9f2bb17ba2739091411430696c54a200",
+          "input_sha256": "9740e2ca24efedf7865530df66a295a02e41c21d227ed656037bb9f0375bce81",
+          "reference_sha256": "bd3657141e4451de212fb739d2cc4b725ad6fe7c952d54cb9dacfdc16a9e9d5e",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.019120000302791595,
+              "direct_ms": 0.22826199233531952,
+              "partitioned_ms": 0.13776099681854248
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.01947999931871891,
+              "direct_ms": 0.22730199992656708,
+              "partitioned_ms": 0.12605099380016327
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.018880000337958336,
+              "direct_ms": 0.22581200301647186,
+              "partitioned_ms": 0.13175199925899506,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.029009999707341194,
+              "direct_ms": 0.22675199806690216,
+              "partitioned_ms": 0.13270099461078644,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "layer": 24,
+          "shard": "full",
+          "shape": [
+            2048,
+            512
+          ],
+          "weight_sha256": "9a3c6b66997a8449f1c0d187a083cf5840021a3f93319a0c8767090cddee98b5",
+          "input_sha256": "f4d696862138122d7365a3c04b239938c0b95c57557a91d55f9f64fa7bec69f2",
+          "reference_sha256": "3fb8dba1da204e3b51f5096c5bc3ccff7d59579fa170bad1635b496c7cbcc6cb",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.019440000876784325,
+              "direct_ms": 0.3959540128707886,
+              "partitioned_ms": 0.12549099326133728
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.02080100029706955,
+              "direct_ms": 0.39593398571014404,
+              "partitioned_ms": 0.12536099553108215
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.01988000050187111,
+              "direct_ms": 0.39440399408340454,
+              "partitioned_ms": 0.1539510041475296,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.028209999203681946,
+              "direct_ms": 0.3909440040588379,
+              "partitioned_ms": 0.13388100266456604,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "layer": 24,
+          "shard": "rank0",
+          "shape": [
+            2048,
+            256
+          ],
+          "weight_sha256": "36d2afb1012e8d14a926f18f925e8104f05844a21301cbd559487b7d6e0baffe",
+          "input_sha256": "290e6541e4fb97c00d9ce14ddbac66a537a018249e87fab05b950b89b5a46430",
+          "reference_sha256": "58046bb879bd0d6d7219546500f888038b0379d05e7a937827a90dfc33f28f05",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.019040999934077263,
+              "direct_ms": 0.223921999335289,
+              "partitioned_ms": 0.12536099553108215
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.019440000876784325,
+              "direct_ms": 0.2242320030927658,
+              "partitioned_ms": 0.12179199606180191
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.011119999922811985,
+              "direct_ms": 0.22341199219226837,
+              "partitioned_ms": 0.12807099521160126,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.02824000082910061,
+              "direct_ms": 0.22404199838638306,
+              "partitioned_ms": 0.13142099976539612,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "layer": 24,
+          "shard": "rank1",
+          "shape": [
+            2048,
+            256
+          ],
+          "weight_sha256": "45cb21375cf94ada13424f4fc28df5cd35a470c4cdc3f3557bd8b94752f6e71e",
+          "input_sha256": "993a542ae64cf4c936a54591f0e74d3190d57a9e282a56755fb2c2f0394a2b4c",
+          "reference_sha256": "e564f6b2aae6206db8141298589979e09bb103f17d2cc3985d99eba9f0eac40c",
+          "geometries": [
+            {
+              "width": 1,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.020320000126957893,
+              "direct_ms": 0.22714200615882874,
+              "partitioned_ms": 0.11916100233793259
+            },
+            {
+              "width": 4,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.020600000396370888,
+              "direct_ms": 0.22555199265480042,
+              "partitioned_ms": 0.1267009973526001
+            },
+            {
+              "width": 8,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.01868000067770481,
+              "direct_ms": 0.22323200106620789,
+              "partitioned_ms": 0.13530099391937256,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            },
+            {
+              "width": 16,
+              "focal_reference_differences": {
+                "stock": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "direct": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "partitioned": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "stock_ms": 0.030260000377893448,
+              "direct_ms": 0.22603200376033783,
+              "partitioned_ms": 0.1284710019826889,
+              "graph": {
+                "direct": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                },
+                "partitioned": {
+                  "initial_exact": true,
+                  "changed_exact": true,
+                  "changed_eager_exact": true,
+                  "restored_exact": true
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,606 @@
+{
+  "modes": {
+    "target-only": {
+      "mode": "target-only",
+      "seed": 125,
+      "concurrency": 1,
+      "output_tokens": 32,
+      "cases": [
+        {
+          "task": "csharp-first-duplicate",
+          "prompt_sha256": "e747302dfd02a3aba3d9e4b22e1b41b88b1e0d38510bc26d9d1511b3896d80f3",
+          "temperature": 0,
+          "repeats": [
+            {
+              "tokens": "3967e02850a471f32b9b1ba6a4d5f3d65546a0d8db671b31155a1c6f5b24f3f8",
+              "text": "974ad8b1d0cb2a61a58cec2d9600b555a3626f69445f646db94046ccff0eb21c",
+              "scores": "9b1ade6cf932d624dd21f88fd86b8d57b6bdc4709324afb163e9245af1d9345f",
+              "prompt_tokens": 58,
+              "wall_ms": 2273.107198001526,
+              "counters": {
+                "drafts": 0,
+                "drafted": 0,
+                "accepted": 0
+              }
+            },
+            {
+              "tokens": "3967e02850a471f32b9b1ba6a4d5f3d65546a0d8db671b31155a1c6f5b24f3f8",
+              "text": "974ad8b1d0cb2a61a58cec2d9600b555a3626f69445f646db94046ccff0eb21c",
+              "scores": "9b1ade6cf932d624dd21f88fd86b8d57b6bdc4709324afb163e9245af1d9345f",
+              "prompt_tokens": 58,
+              "wall_ms": 2229.731564002577,
+              "counters": {
+                "drafts": 0,
+                "drafted": 0,
+                "accepted": 0
+              }
+            }
+          ],
+          "repeat_exact": {
+            "tokens": true,
+            "text": true,
+            "scores": true,
+            "prompt_tokens": true
+          }
+        },
+        {
+          "task": "csharp-first-duplicate",
+          "prompt_sha256": "e747302dfd02a3aba3d9e4b22e1b41b88b1e0d38510bc26d9d1511b3896d80f3",
+          "temperature": 0.6,
+          "repeats": [
+            {
+              "tokens": "9cc957059f3432bf40d2ae17bd24e49aa8bd872558f4510885cca1080c9a13d0",
+              "text": "1bb7603ab25a4c482dbc6f026f54d07125c44971ca7ea1384c02cd4e28353111",
+              "scores": "3dc06b0b2c292372474df720d13df49623d0a53082095536c3a7f48af34f876d",
+              "prompt_tokens": 58,
+              "wall_ms": 2277.9509049942135,
+              "counters": {
+                "drafts": 0,
+                "drafted": 0,
+                "accepted": 0
+              }
+            },
+            {
+              "tokens": "9cc957059f3432bf40d2ae17bd24e49aa8bd872558f4510885cca1080c9a13d0",
+              "text": "1bb7603ab25a4c482dbc6f026f54d07125c44971ca7ea1384c02cd4e28353111",
+              "scores": "3dc06b0b2c292372474df720d13df49623d0a53082095536c3a7f48af34f876d",
+              "prompt_tokens": 58,
+              "wall_ms": 2287.4691010001698,
+              "counters": {
+                "drafts": 0,
+                "drafted": 0,
+                "accepted": 0
+              }
+            }
+          ],
+          "repeat_exact": {
+            "tokens": true,
+            "text": true,
+            "scores": true,
+            "prompt_tokens": true
+          }
+        },
+        {
+          "task": "transaction-retry",
+          "prompt_sha256": "e93612dcea3e0f58806ecd07995b545f577062593e55d8fd0fd638ce12a4712f",
+          "temperature": 0,
+          "repeats": [
+            {
+              "tokens": "2760ecaf969c538645a2ea1db34772e4b1ef2fd47aebd92f259b20f3b7711083",
+              "text": "729d79ead9f8967cb71afa8e0f74e99232cebc590fdb4b469a399d431b87fa1d",
+              "scores": "6efdfab7872a997e04cf6fa43606f6ebf50a77b1909bdae75c43f2e35cd70ef9",
+              "prompt_tokens": 49,
+              "wall_ms": 2234.075378997659,
+              "counters": {
+                "drafts": 0,
+                "drafted": 0,
+                "accepted": 0
+              }
+            },
+            {
+              "tokens": "2760ecaf969c538645a2ea1db34772e4b1ef2fd47aebd92f259b20f3b7711083",
+              "text": "729d79ead9f8967cb71afa8e0f74e99232cebc590fdb4b469a399d431b87fa1d",
+              "scores": "6efdfab7872a997e04cf6fa43606f6ebf50a77b1909bdae75c43f2e35cd70ef9",
+              "prompt_tokens": 49,
+              "wall_ms": 2270.7073490018956,
+              "counters": {
+                "drafts": 0,
+                "drafted": 0,
+                "accepted": 0
+              }
+            }
+          ],
+          "repeat_exact": {
+            "tokens": true,
+            "text": true,
+            "scores": true,
+            "prompt_tokens": true
+          }
+        },
+        {
+          "task": "transaction-retry",
+          "prompt_sha256": "e93612dcea3e0f58806ecd07995b545f577062593e55d8fd0fd638ce12a4712f",
+          "temperature": 0.6,
+          "repeats": [
+            {
+              "tokens": "6f713add37cfabc482c47f23d1ed6ce807f382dc37a0f79254c9f0943dd88628",
+              "text": "5ebf696f463180ac4d91d35a5fe76d520aa83cde482a27a329f674fcf0ab4826",
+              "scores": "3337601004b71a7d89c751836208600b5aed75d5fb8764a81d15c088f3e017c8",
+              "prompt_tokens": 49,
+              "wall_ms": 2325.4577679981594,
+              "counters": {
+                "drafts": 0,
+                "drafted": 0,
+                "accepted": 0
+              }
+            },
+            {
+              "tokens": "6f713add37cfabc482c47f23d1ed6ce807f382dc37a0f79254c9f0943dd88628",
+              "text": "5ebf696f463180ac4d91d35a5fe76d520aa83cde482a27a329f674fcf0ab4826",
+              "scores": "3337601004b71a7d89c751836208600b5aed75d5fb8764a81d15c088f3e017c8",
+              "prompt_tokens": 49,
+              "wall_ms": 2301.91345300409,
+              "counters": {
+                "drafts": 0,
+                "drafted": 0,
+                "accepted": 0
+              }
+            }
+          ],
+          "repeat_exact": {
+            "tokens": true,
+            "text": true,
+            "scores": true,
+            "prompt_tokens": true
+          }
+        }
+      ]
+    },
+    "dflash": {
+      "mode": "dflash",
+      "seed": 125,
+      "concurrency": 1,
+      "output_tokens": 32,
+      "cases": [
+        {
+          "task": "csharp-first-duplicate",
+          "prompt_sha256": "e747302dfd02a3aba3d9e4b22e1b41b88b1e0d38510bc26d9d1511b3896d80f3",
+          "temperature": 0,
+          "repeats": [
+            {
+              "tokens": "3967e02850a471f32b9b1ba6a4d5f3d65546a0d8db671b31155a1c6f5b24f3f8",
+              "text": "974ad8b1d0cb2a61a58cec2d9600b555a3626f69445f646db94046ccff0eb21c",
+              "scores": "2f1283abf9a61aa8fef9ceab680106a1006ee4b2af51c3f0dd1dcd96e124b1ef",
+              "prompt_tokens": 58,
+              "wall_ms": 1206.4133540043258,
+              "counters": {
+                "drafts": 13.0,
+                "drafted": 39.0,
+                "accepted": 20.0
+              }
+            },
+            {
+              "tokens": "3967e02850a471f32b9b1ba6a4d5f3d65546a0d8db671b31155a1c6f5b24f3f8",
+              "text": "974ad8b1d0cb2a61a58cec2d9600b555a3626f69445f646db94046ccff0eb21c",
+              "scores": "2f1283abf9a61aa8fef9ceab680106a1006ee4b2af51c3f0dd1dcd96e124b1ef",
+              "prompt_tokens": 58,
+              "wall_ms": 1219.869952998124,
+              "counters": {
+                "drafts": 13.0,
+                "drafted": 39.0,
+                "accepted": 20.0
+              }
+            }
+          ],
+          "repeat_exact": {
+            "tokens": true,
+            "text": true,
+            "scores": true,
+            "prompt_tokens": true
+          }
+        },
+        {
+          "task": "csharp-first-duplicate",
+          "prompt_sha256": "e747302dfd02a3aba3d9e4b22e1b41b88b1e0d38510bc26d9d1511b3896d80f3",
+          "temperature": 0.6,
+          "repeats": [
+            {
+              "tokens": "e56ef71c7761afac3927c78dde2f0e90ae3b0c4945be4a78c973639bc894263d",
+              "text": "48ff6019f9fa306a23c9a5c98566693974e2dc77bd6c7b3164402ca135ce0757",
+              "scores": "e78266c9aee6f88cceae5dd6abf64993c67cd610300a8c3603e038857884e7b0",
+              "prompt_tokens": 58,
+              "wall_ms": 1392.8583960005199,
+              "counters": {
+                "drafts": 15.0,
+                "drafted": 45.0,
+                "accepted": 19.0
+              }
+            },
+            {
+              "tokens": "e56ef71c7761afac3927c78dde2f0e90ae3b0c4945be4a78c973639bc894263d",
+              "text": "48ff6019f9fa306a23c9a5c98566693974e2dc77bd6c7b3164402ca135ce0757",
+              "scores": "e78266c9aee6f88cceae5dd6abf64993c67cd610300a8c3603e038857884e7b0",
+              "prompt_tokens": 58,
+              "wall_ms": 1397.5322659971425,
+              "counters": {
+                "drafts": 15.0,
+                "drafted": 45.0,
+                "accepted": 19.0
+              }
+            }
+          ],
+          "repeat_exact": {
+            "tokens": true,
+            "text": true,
+            "scores": true,
+            "prompt_tokens": true
+          }
+        },
+        {
+          "task": "transaction-retry",
+          "prompt_sha256": "e93612dcea3e0f58806ecd07995b545f577062593e55d8fd0fd638ce12a4712f",
+          "temperature": 0,
+          "repeats": [
+            {
+              "tokens": "2760ecaf969c538645a2ea1db34772e4b1ef2fd47aebd92f259b20f3b7711083",
+              "text": "729d79ead9f8967cb71afa8e0f74e99232cebc590fdb4b469a399d431b87fa1d",
+              "scores": "088a5ef04efbcd08e331ce10835277e0e701284314fdcf0d4a3689f9c390490c",
+              "prompt_tokens": 49,
+              "wall_ms": 1540.025415000855,
+              "counters": {
+                "drafts": 17.0,
+                "drafted": 51.0,
+                "accepted": 14.0
+              }
+            },
+            {
+              "tokens": "2760ecaf969c538645a2ea1db34772e4b1ef2fd47aebd92f259b20f3b7711083",
+              "text": "729d79ead9f8967cb71afa8e0f74e99232cebc590fdb4b469a399d431b87fa1d",
+              "scores": "088a5ef04efbcd08e331ce10835277e0e701284314fdcf0d4a3689f9c390490c",
+              "prompt_tokens": 49,
+              "wall_ms": 1543.2736090006074,
+              "counters": {
+                "drafts": 17.0,
+                "drafted": 51.0,
+                "accepted": 14.0
+              }
+            }
+          ],
+          "repeat_exact": {
+            "tokens": true,
+            "text": true,
+            "scores": true,
+            "prompt_tokens": true
+          }
+        },
+        {
+          "task": "transaction-retry",
+          "prompt_sha256": "e93612dcea3e0f58806ecd07995b545f577062593e55d8fd0fd638ce12a4712f",
+          "temperature": 0.6,
+          "repeats": [
+            {
+              "tokens": "3b2cbdd0bb6ab2dca64b677ae10507fd0a083b0845c20e8391a7143a3d1e81a2",
+              "text": "6d44a9dc5a59c175d37796a05107d0812ce7f812d8704830f400a9ad2a94d52a",
+              "scores": "220d943a899db96daf598487967bf63af72d8fb0dd0c5d77979c81d878ac6fc5",
+              "prompt_tokens": 49,
+              "wall_ms": 1571.238638003706,
+              "counters": {
+                "drafts": 17.0,
+                "drafted": 51.0,
+                "accepted": 15.0
+              }
+            },
+            {
+              "tokens": "3b2cbdd0bb6ab2dca64b677ae10507fd0a083b0845c20e8391a7143a3d1e81a2",
+              "text": "6d44a9dc5a59c175d37796a05107d0812ce7f812d8704830f400a9ad2a94d52a",
+              "scores": "220d943a899db96daf598487967bf63af72d8fb0dd0c5d77979c81d878ac6fc5",
+              "prompt_tokens": 49,
+              "wall_ms": 1635.498132003704,
+              "counters": {
+                "drafts": 17.0,
+                "drafted": 51.0,
+                "accepted": 15.0
+              }
+            }
+          ],
+          "repeat_exact": {
+            "tokens": true,
+            "text": true,
+            "scores": true,
+            "prompt_tokens": true
+          }
+        }
+      ]
+    },
+    "mtp": {
+      "mode": "mtp",
+      "seed": 125,
+      "concurrency": 1,
+      "output_tokens": 32,
+      "cases": [
+        {
+          "task": "csharp-first-duplicate",
+          "prompt_sha256": "e747302dfd02a3aba3d9e4b22e1b41b88b1e0d38510bc26d9d1511b3896d80f3",
+          "temperature": 0,
+          "repeats": [
+            {
+              "tokens": "3967e02850a471f32b9b1ba6a4d5f3d65546a0d8db671b31155a1c6f5b24f3f8",
+              "text": "974ad8b1d0cb2a61a58cec2d9600b555a3626f69445f646db94046ccff0eb21c",
+              "scores": "2f1283abf9a61aa8fef9ceab680106a1006ee4b2af51c3f0dd1dcd96e124b1ef",
+              "prompt_tokens": 58,
+              "wall_ms": 1349.3134250020375,
+              "counters": {
+                "drafts": 14.0,
+                "drafted": 42.0,
+                "accepted": 18.0
+              }
+            },
+            {
+              "tokens": "3967e02850a471f32b9b1ba6a4d5f3d65546a0d8db671b31155a1c6f5b24f3f8",
+              "text": "974ad8b1d0cb2a61a58cec2d9600b555a3626f69445f646db94046ccff0eb21c",
+              "scores": "2f1283abf9a61aa8fef9ceab680106a1006ee4b2af51c3f0dd1dcd96e124b1ef",
+              "prompt_tokens": 58,
+              "wall_ms": 1450.1309409970418,
+              "counters": {
+                "drafts": 14.0,
+                "drafted": 42.0,
+                "accepted": 18.0
+              }
+            }
+          ],
+          "repeat_exact": {
+            "tokens": true,
+            "text": true,
+            "scores": true,
+            "prompt_tokens": true
+          }
+        },
+        {
+          "task": "csharp-first-duplicate",
+          "prompt_sha256": "e747302dfd02a3aba3d9e4b22e1b41b88b1e0d38510bc26d9d1511b3896d80f3",
+          "temperature": 0.6,
+          "repeats": [
+            {
+              "tokens": "d7917c81301e2e2bcd80c933a6fc256afbef45b77ca7129c1c634934e6159370",
+              "text": "a6f62f1dbd5b4dd4fe0bfb881b7f97ed227c74c7179256396535d3cb00f43b61",
+              "scores": "e57cf07c2771b22c75742d3ceefe9ef05ff14fcf942305cef0e600b8b5c097d1",
+              "prompt_tokens": 58,
+              "wall_ms": 1431.7398169951048,
+              "counters": {
+                "drafts": 14.0,
+                "drafted": 42.0,
+                "accepted": 18.0
+              }
+            },
+            {
+              "tokens": "d7917c81301e2e2bcd80c933a6fc256afbef45b77ca7129c1c634934e6159370",
+              "text": "a6f62f1dbd5b4dd4fe0bfb881b7f97ed227c74c7179256396535d3cb00f43b61",
+              "scores": "e57cf07c2771b22c75742d3ceefe9ef05ff14fcf942305cef0e600b8b5c097d1",
+              "prompt_tokens": 58,
+              "wall_ms": 1476.9277300001704,
+              "counters": {
+                "drafts": 14.0,
+                "drafted": 42.0,
+                "accepted": 18.0
+              }
+            }
+          ],
+          "repeat_exact": {
+            "tokens": true,
+            "text": true,
+            "scores": true,
+            "prompt_tokens": true
+          }
+        },
+        {
+          "task": "transaction-retry",
+          "prompt_sha256": "e93612dcea3e0f58806ecd07995b545f577062593e55d8fd0fd638ce12a4712f",
+          "temperature": 0,
+          "repeats": [
+            {
+              "tokens": "2760ecaf969c538645a2ea1db34772e4b1ef2fd47aebd92f259b20f3b7711083",
+              "text": "729d79ead9f8967cb71afa8e0f74e99232cebc590fdb4b469a399d431b87fa1d",
+              "scores": "088a5ef04efbcd08e331ce10835277e0e701284314fdcf0d4a3689f9c390490c",
+              "prompt_tokens": 49,
+              "wall_ms": 1790.6165630047326,
+              "counters": {
+                "drafts": 18.0,
+                "drafted": 54.0,
+                "accepted": 13.0
+              }
+            },
+            {
+              "tokens": "2760ecaf969c538645a2ea1db34772e4b1ef2fd47aebd92f259b20f3b7711083",
+              "text": "729d79ead9f8967cb71afa8e0f74e99232cebc590fdb4b469a399d431b87fa1d",
+              "scores": "088a5ef04efbcd08e331ce10835277e0e701284314fdcf0d4a3689f9c390490c",
+              "prompt_tokens": 49,
+              "wall_ms": 1732.9956839967053,
+              "counters": {
+                "drafts": 18.0,
+                "drafted": 54.0,
+                "accepted": 13.0
+              }
+            }
+          ],
+          "repeat_exact": {
+            "tokens": true,
+            "text": true,
+            "scores": true,
+            "prompt_tokens": true
+          }
+        },
+        {
+          "task": "transaction-retry",
+          "prompt_sha256": "e93612dcea3e0f58806ecd07995b545f577062593e55d8fd0fd638ce12a4712f",
+          "temperature": 0.6,
+          "repeats": [
+            {
+              "tokens": "b7c3466da588e40d21729d444879a5c02dd1739c89ed0d9b0f2cf30be80507f6",
+              "text": "5dc56736489302d533901085a6c119d534d3a65544d7742f5e701d61e5d45d0a",
+              "scores": "1bf1bea01591b0cf7e48733a5aed3837e3b11be779292a4a37e4b0a1e55ef64a",
+              "prompt_tokens": 49,
+              "wall_ms": 1475.656552000146,
+              "counters": {
+                "drafts": 15.0,
+                "drafted": 45.0,
+                "accepted": 17.0
+              }
+            },
+            {
+              "tokens": "b7c3466da588e40d21729d444879a5c02dd1739c89ed0d9b0f2cf30be80507f6",
+              "text": "5dc56736489302d533901085a6c119d534d3a65544d7742f5e701d61e5d45d0a",
+              "scores": "1bf1bea01591b0cf7e48733a5aed3837e3b11be779292a4a37e4b0a1e55ef64a",
+              "prompt_tokens": 49,
+              "wall_ms": 1522.4333169971942,
+              "counters": {
+                "drafts": 15.0,
+                "drafted": 45.0,
+                "accepted": 17.0
+              }
+            }
+          ],
+          "repeat_exact": {
+            "tokens": true,
+            "text": true,
+            "scores": true,
+            "prompt_tokens": true
+          }
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "dflash": [
+      {
+        "task": "csharp-first-duplicate",
+        "temperature": 0,
+        "target_only_vs_mode": [
+          {
+            "tokens": true,
+            "text": true,
+            "scores": false
+          },
+          {
+            "tokens": true,
+            "text": true,
+            "scores": false
+          }
+        ]
+      },
+      {
+        "task": "csharp-first-duplicate",
+        "temperature": 0.6,
+        "target_only_vs_mode": [
+          {
+            "tokens": false,
+            "text": false,
+            "scores": false
+          },
+          {
+            "tokens": false,
+            "text": false,
+            "scores": false
+          }
+        ]
+      },
+      {
+        "task": "transaction-retry",
+        "temperature": 0,
+        "target_only_vs_mode": [
+          {
+            "tokens": true,
+            "text": true,
+            "scores": false
+          },
+          {
+            "tokens": true,
+            "text": true,
+            "scores": false
+          }
+        ]
+      },
+      {
+        "task": "transaction-retry",
+        "temperature": 0.6,
+        "target_only_vs_mode": [
+          {
+            "tokens": false,
+            "text": false,
+            "scores": false
+          },
+          {
+            "tokens": false,
+            "text": false,
+            "scores": false
+          }
+        ]
+      }
+    ],
+    "mtp": [
+      {
+        "task": "csharp-first-duplicate",
+        "temperature": 0,
+        "target_only_vs_mode": [
+          {
+            "tokens": true,
+            "text": true,
+            "scores": false
+          },
+          {
+            "tokens": true,
+            "text": true,
+            "scores": false
+          }
+        ]
+      },
+      {
+        "task": "csharp-first-duplicate",
+        "temperature": 0.6,
+        "target_only_vs_mode": [
+          {
+            "tokens": false,
+            "text": false,
+            "scores": false
+          },
+          {
+            "tokens": false,
+            "text": false,
+            "scores": false
+          }
+        ]
+      },
+      {
+        "task": "transaction-retry",
+        "temperature": 0,
+        "target_only_vs_mode": [
+          {
+            "tokens": true,
+            "text": true,
+            "scores": false
+          },
+          {
+            "tokens": true,
+            "text": true,
+            "scores": false
+          }
+        ]
+      },
+      {
+        "task": "transaction-retry",
+        "temperature": 0.6,
+        "target_only_vs_mode": [
+          {
+            "tokens": false,
+            "text": false,
+            "scores": false
+          },
+          {
+            "tokens": false,
+            "text": false,
+            "scores": false
+          }
+        ]
+      }
+    ]
+  }
+}

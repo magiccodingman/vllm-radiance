@@ -1,0 +1,404 @@
+{
+  "runs": {
+    "solo": "ie026-a12-gdn32-qkvz-solo.GJzZmmDE",
+    "mixed": "ie026-a12-gdn32-qkvz-mixed.1jRtnIlI"
+  },
+  "ranks": {
+    "0": {
+      "receipt_sha256": {
+        "solo": "5e8b21425564de5f397bf9c16b4b3bb4dd7f5e580fc69ec73a4d12f7ec2a953a",
+        "mixed": "4d882f0fb35f8e650e6b2e2f2cec2eac0f62b8df5d1c41b32ea44853dff02ad4"
+      },
+      "layer32_block_exact": true,
+      "layer32_state_equal": {
+        "accepted_tokens": true,
+        "convolution_sha256": false,
+        "history_window": true,
+        "recurrent_sha256": true
+      },
+      "layers": {
+        "33": {
+          "stage_differing_rows": {
+            "qkv": [
+              0,
+              2
+            ],
+            "a": [],
+            "b": [],
+            "conv": [],
+            "recurrent": [],
+            "z": [],
+            "normalized": [],
+            "out_local": [
+              1
+            ],
+            "out_reduced": [
+              0,
+              1,
+              3
+            ]
+          },
+          "projections": {
+            "qkvz": {
+              "weight_sha256": "a62d64fee4b738557e1380a6b5fb146735845fbc7728497025fb2d19489eee59",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "solo_vs_cpu": [
+                0,
+                0,
+                0,
+                2
+              ],
+              "mixed_vs_cpu": [
+                1,
+                0,
+                1,
+                2
+              ],
+              "cpu_certified_words": 24576
+            },
+            "out": {
+              "weight_sha256": "c5755179dbf8bcc16246755141639d125073737279d2c0cba986d5ef550edfad",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                0,
+                2,
+                0,
+                0
+              ],
+              "solo_vs_cpu": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "mixed_vs_cpu": [
+                0,
+                2,
+                0,
+                0
+              ],
+              "cpu_certified_words": 8192
+            }
+          }
+        },
+        "34": {
+          "stage_differing_rows": {
+            "qkv": [
+              0,
+              3
+            ],
+            "a": [
+              3
+            ],
+            "b": [
+              3
+            ],
+            "conv": [
+              1,
+              3
+            ],
+            "recurrent": [
+              1,
+              3
+            ],
+            "z": [
+              1,
+              3
+            ],
+            "normalized": [
+              1,
+              3
+            ],
+            "out_local": [
+              1,
+              2,
+              3
+            ],
+            "out_reduced": [
+              1,
+              2,
+              3
+            ]
+          },
+          "projections": {
+            "qkvz": {
+              "weight_sha256": "be9076f66ec3199114e3d4ca915b57acf7dbde35aef4da1aadc8f37493c6c05e",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                590
+              ],
+              "stock_differing_words": [
+                2,
+                1,
+                0,
+                2491
+              ],
+              "solo_vs_cpu": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "mixed_vs_cpu": [
+                2,
+                0,
+                0,
+                2
+              ],
+              "cpu_certified_words": 49152
+            },
+            "out": {
+              "weight_sha256": "45ead70e2ed8e08b2de1ebeed0f93d86eb3236b9381dddefdbe0aadebf9553b8",
+              "input_differing_words": [
+                0,
+                1,
+                0,
+                1251
+              ],
+              "stock_differing_words": [
+                0,
+                20,
+                2,
+                1401
+              ],
+              "solo_vs_cpu": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "mixed_vs_cpu": [
+                0,
+                0,
+                1,
+                2
+              ],
+              "cpu_certified_words": 16384
+            }
+          }
+        }
+      }
+    },
+    "1": {
+      "receipt_sha256": {
+        "solo": "e9386f63c0d55a8ebb8e64729f1f6ffd3807b7440264828af3a9d21201fff253",
+        "mixed": "fa76ae0754cce05af199365170ee4cc9f3e0089089dfb5df0b0c0be76254408a"
+      },
+      "layer32_block_exact": true,
+      "layer32_state_equal": {
+        "accepted_tokens": true,
+        "convolution_sha256": false,
+        "history_window": true,
+        "recurrent_sha256": false
+      },
+      "layers": {
+        "33": {
+          "stage_differing_rows": {
+            "qkv": [
+              1,
+              2,
+              3
+            ],
+            "a": [],
+            "b": [],
+            "conv": [
+              3
+            ],
+            "recurrent": [
+              3
+            ],
+            "z": [
+              0
+            ],
+            "normalized": [
+              3
+            ],
+            "out_local": [
+              0,
+              3
+            ],
+            "out_reduced": [
+              0,
+              1,
+              3
+            ]
+          },
+          "projections": {
+            "qkvz": {
+              "weight_sha256": "90d6489a1676defdf79d07f8178b1ae7e693a19e45ca52b4fed55dfc1ad61536",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                1,
+                2,
+                1,
+                1
+              ],
+              "solo_vs_cpu": [
+                0,
+                1,
+                0,
+                1
+              ],
+              "mixed_vs_cpu": [
+                1,
+                3,
+                1,
+                2
+              ],
+              "cpu_certified_words": 24576
+            },
+            "out": {
+              "weight_sha256": "55d06a21c745388414a2bb8ba388fe6e29c8c2ea96383075614ccb993380ce50",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                3
+              ],
+              "stock_differing_words": [
+                1,
+                0,
+                0,
+                73
+              ],
+              "solo_vs_cpu": [
+                1,
+                0,
+                0,
+                1
+              ],
+              "mixed_vs_cpu": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "cpu_certified_words": 16384
+            }
+          }
+        },
+        "34": {
+          "stage_differing_rows": {
+            "qkv": [
+              0,
+              1,
+              3
+            ],
+            "a": [
+              3
+            ],
+            "b": [
+              3
+            ],
+            "conv": [
+              1,
+              3
+            ],
+            "recurrent": [
+              1,
+              3
+            ],
+            "z": [
+              3
+            ],
+            "normalized": [
+              1,
+              3
+            ],
+            "out_local": [
+              1,
+              2,
+              3
+            ],
+            "out_reduced": [
+              1,
+              2,
+              3
+            ]
+          },
+          "projections": {
+            "qkvz": {
+              "weight_sha256": "05f1a88d2bd90f7dcc6de4a7a7cf9821736714343bc1c8a5797e65be227f4ebb",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                590
+              ],
+              "stock_differing_words": [
+                2,
+                3,
+                0,
+                2520
+              ],
+              "solo_vs_cpu": [
+                0,
+                1,
+                0,
+                1
+              ],
+              "mixed_vs_cpu": [
+                2,
+                2,
+                0,
+                0
+              ],
+              "cpu_certified_words": 49152
+            },
+            "out": {
+              "weight_sha256": "063948cf2937910cf64946187e8050e7d88bcf128d3bd8f0a40a87bc99e5911d",
+              "input_differing_words": [
+                0,
+                11,
+                0,
+                1369
+              ],
+              "stock_differing_words": [
+                0,
+                239,
+                1,
+                1473
+              ],
+              "solo_vs_cpu": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "mixed_vs_cpu": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "cpu_certified_words": 16384
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+# Apply LAST, after compose.ie027.yml. Guarded research only.
+# Compose replaces command lists in full. Keep the complete measured argv.
+# Serving parity remains open. Never apply this file to production.
+services:
+  qwen4:
+    image: sha256:16c00b7ded72fc8b52bbd1bdb2aa8e002c74df6a5632ad5001792634fea1aa83
+    volumes:
+      - type: bind
+        source: ${QWEN4_MODEL_DIR:?Set the verified AMD checkpoint directory}
+        target: /model
+        read_only: true
+        bind:
+          create_host_path: false
+    environment:
+      RADIANCE_RDNA4_BF16_GROUP4: "1"
+    command:
+      - /model
+      - --served-model-name=${IE027_SERVED_MODEL_NAME:-qwen4-amd-mxfp4-smoke}
+      - --trust-remote-code
+      - --tokenizer-mode=qwen4
+      - --language-model-only
+      - '--compilation-config={"cudagraph_mode":"FULL_AND_PIECEWISE","backend":"eager","custom_ops":["all"],"cudagraph_capture_sizes":[1,2,4,8]}'
+      - --tensor-parallel-size=2
+      - --cpu-offload-gb=0
+      - '--speculative-config={"method":"dflash","model":"/models/qwen4-dflash2","num_speculative_tokens":3,"draft_tensor_parallel_size":2,"quantization":"fp8","attention_backend":"TRITON_ATTN"}'
+      - --cudagraph-metrics
+      - '--engram-config={"cpu_offload":true,"disk_offload":true,"disk_offload_reader":"io_uring","disk_offload_threads":16,"disk_offload_queue_depth":16}'
+      - --kv-cache-dtype=fp8
+      - --kv-cache-memory-bytes=2684354560
+      - --max-model-len=${IE027_RESEARCH_CONTEXT:-32768}
+      - --max-num-seqs=2
+      - --max-num-batched-tokens=6144
+      - '--reasoning-effort-map={"minimal":"low","medium":"high","max":"xhigh"}'
+      - --enable-prompt-tokens-details
+      - '--custom-histogram-buckets={"iteration_tokens":[4351,6144]}'
+      - --reasoning-parser=qwen4
+      - --enable-auto-tool-choice
+      - --tool-call-parser=qwen4
+      - --tool-strict-level=parameter

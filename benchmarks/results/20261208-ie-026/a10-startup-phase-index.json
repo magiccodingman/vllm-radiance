@@ -1,0 +1,40 @@
+{
+  "log_sha256": "5d7fd68d8471dd63772d2ea3be10c326614cbda4a8ab604270f88ada869eaf73",
+  "rank_events": {
+    "0": {
+      "load": [
+        {
+          "memory_gib": 11.92,
+          "elapsed_s": 14.669897
+        }
+      ],
+      "capture": [
+        {
+          "elapsed_s": 3.0,
+          "memory_gib": 0.61
+        }
+      ]
+    },
+    "1": {
+      "load": [
+        {
+          "memory_gib": 11.92,
+          "elapsed_s": 14.697577
+        }
+      ],
+      "capture": [
+        {
+          "elapsed_s": 3.0,
+          "memory_gib": 0.67
+        }
+      ]
+    }
+  },
+  "engine_events": [
+    {
+      "elapsed_s": 94.02,
+      "compile_s_included": 72.16
+    }
+  ],
+  "limitation": "Missing entries are unobserved; rank timings overlap and engine initialization includes compilation."
+}

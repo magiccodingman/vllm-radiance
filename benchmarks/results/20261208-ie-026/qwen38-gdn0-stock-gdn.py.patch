@@ -1,0 +1,60 @@
+--- a/stock-gdn.py
++++ b/stock-gdn.py
+@@ -897,13 +897,18 @@
+         The RMSNormGated + quant sequence is eligible for fusion
+         by the compilation pass when fuse_norm_quant is enabled.
+         """
++        from ie026_gdn_boundary import rows as gdn_rows
++        gdn_rows(self.prefix,"core",core_attn_out)
++        gdn_rows(self.prefix,"z",z)
+         z_shape_og = z.shape
+         core_attn_out = core_attn_out.reshape(-1, core_attn_out.shape[-1])
+         z = z.reshape(-1, z.shape[-1])
+         core_attn_out = self.norm(core_attn_out, z)
+         core_attn_out = core_attn_out.reshape(z_shape_og)
+         core_attn_out = core_attn_out.flatten(-2)  # ... h d -> ... (h d)
++        gdn_rows(self.prefix,"norm",core_attn_out)
+         output, _ = self.out_proj(core_attn_out)
++        gdn_rows(self.prefix,"output",output)
+         return output
+ 
+     def forward_hip(
+@@ -918,6 +923,10 @@
+             projected_states_ba, _ = self.in_proj_ba(hidden_states)
+             projected_states_qkvz = projected_states_qkvz.view(num_tokens, -1)
+             projected_states_ba = projected_states_ba.view(num_tokens, -1)
++            from ie026_gdn_boundary import rows as gdn_rows
++            gdn_rows(self.prefix,"input",hidden_states)
++            gdn_rows(self.prefix,"qkvz",projected_states_qkvz)
++            gdn_rows(self.prefix,"ba",projected_states_ba)
+             core_attn_out = torch.empty(
+                 (num_tokens, self.num_v_heads // self.tp_size, self.head_v_dim),
+                 dtype=hidden_states.dtype,
+@@ -958,6 +967,10 @@
+         # ============================================================
+         mixed_qkvz, _ = self.in_proj_qkvz(hidden_states)
+         ba, _ = self.in_proj_ba(hidden_states)
++        from ie026_gdn_boundary import rows as gdn_rows
++        gdn_rows(self.prefix,"input",hidden_states)
++        gdn_rows(self.prefix,"qkvz",mixed_qkvz)
++        gdn_rows(self.prefix,"ba",ba)
+ 
+         use_fused_gdn_decode = (
+             self.enable_fused_gdn_decode
+@@ -1739,6 +1752,8 @@
+             else self_kv_cache[0].transpose(-1, -2)
+         )
+         ssm_state = self_kv_cache[1]
++        from ie026_gdn_boundary import states as gdn_states, rows as gdn_rows
++        gdn_states(self.prefix,"native_serial",conv_state,ssm_state,non_spec_state_indices_tensor,None)
+         num_actual_tokens = attn_metadata.num_actual_tokens
+ 
+         mixed_qkv = mixed_qkv[:num_actual_tokens]
+@@ -1757,6 +1772,7 @@
+             conv_state_indices=non_spec_state_indices_tensor[:num_actual_tokens],  # type: ignore[index]
+             validate_data=False,
+         )
++        gdn_rows(self.prefix,"convolution",mixed_qkv_non_spec)
+         out_buf = core_attn_out[:num_actual_tokens].unsqueeze(1)
+         fused_recurrent_gated_delta_rule_packed_decode(
+             mixed_qkv=mixed_qkv_non_spec,

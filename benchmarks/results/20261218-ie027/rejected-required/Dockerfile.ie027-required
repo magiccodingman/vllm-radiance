@@ -1,0 +1,3 @@
+ARG BASE
+FROM ${BASE}
+RUN --mount=type=bind,source=install_required.py,target=/tmp/install_required.py,readonly python3 /tmp/install_required.py

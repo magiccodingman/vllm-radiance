@@ -1,0 +1,131 @@
+{
+  "run": "ie026-a12-final-head.YKOMYAXq",
+  "control": "ie026-a12-final-down-apply.sDcP4TnR",
+  "frozen_projection_receipts_exact": 328,
+  "raw_all_steps_exact_to_reference": true,
+  "stock_observer_off_and_peer_wire_exact": true,
+  "wire_comparisons": {
+    "paired_first": {
+      "csharp-checked": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": true
+      },
+      "python-arithmetic": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": true
+      }
+    },
+    "paired_reversed": {
+      "python-arithmetic": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": true
+      },
+      "csharp-checked": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": true
+      }
+    }
+  },
+  "receipts": {
+    "0": {
+      "3": {
+        "rank": 0,
+        "step": 3,
+        "stock_sha256": "7b009fad74a8e7630a33ec93ecf4eb19877b51ba0ec483e6ecef29ae57294e06",
+        "candidate_sha256": "86dfb0ab10574d13c4eb34d84b909e7a54334d958bbf65e9824f0335cd626ed4",
+        "peers_exact": true,
+        "max_tile_columns": 6144,
+        "max_declared_tile_workspace_bytes": 37954588,
+        "project_and_copy_gpu_ms": 49.61595153808594,
+        "project_and_copy_wall_ms": 49.819415999081684
+      },
+      "6": {
+        "rank": 0,
+        "step": 6,
+        "stock_sha256": "6ddc98cc8e02ce10272ebdb2abb9470c07a8574fcd5d622256906b7175cb2ac6",
+        "candidate_sha256": "86dfb0ab10574d13c4eb34d84b909e7a54334d958bbf65e9824f0335cd626ed4",
+        "peers_exact": true,
+        "max_tile_columns": 6144,
+        "max_declared_tile_workspace_bytes": 37954588,
+        "project_and_copy_gpu_ms": 4.374038219451904,
+        "project_and_copy_wall_ms": 4.509739999775775
+      },
+      "12": {
+        "rank": 0,
+        "step": 12,
+        "stock_sha256": "6ddc98cc8e02ce10272ebdb2abb9470c07a8574fcd5d622256906b7175cb2ac6",
+        "candidate_sha256": "86dfb0ab10574d13c4eb34d84b909e7a54334d958bbf65e9824f0335cd626ed4",
+        "peers_exact": true,
+        "max_tile_columns": 6144,
+        "max_declared_tile_workspace_bytes": 37954588,
+        "project_and_copy_gpu_ms": 4.50986909866333,
+        "project_and_copy_wall_ms": 23.22192800056655
+      },
+      "21": {
+        "rank": 0,
+        "step": 21,
+        "stock_sha256": "7b009fad74a8e7630a33ec93ecf4eb19877b51ba0ec483e6ecef29ae57294e06",
+        "candidate_sha256": "86dfb0ab10574d13c4eb34d84b909e7a54334d958bbf65e9824f0335cd626ed4",
+        "peers_exact": true,
+        "max_tile_columns": 6144,
+        "max_declared_tile_workspace_bytes": 37954588,
+        "project_and_copy_gpu_ms": 4.400897979736328,
+        "project_and_copy_wall_ms": 4.532978999122861
+      }
+    },
+    "1": {
+      "3": {
+        "rank": 1,
+        "step": 3,
+        "stock_sha256": "26445c1bf83dfe137daf9214cfe99752f85dacbe54cd6f04d781605a3ea123cf",
+        "candidate_sha256": "535c0fc4deac403d445fd20b735b093ff04d6701d7d95ed84fadcf94012ae0ca",
+        "peers_exact": true,
+        "max_tile_columns": 6144,
+        "max_declared_tile_workspace_bytes": 37954588,
+        "project_and_copy_gpu_ms": 44.76655960083008,
+        "project_and_copy_wall_ms": 44.974242000535014
+      },
+      "6": {
+        "rank": 1,
+        "step": 6,
+        "stock_sha256": "7250c903520ceb3e0d84043e9c50c8c7b09ae38e6a360e739bb07b6bf4e9dd12",
+        "candidate_sha256": "535c0fc4deac403d445fd20b735b093ff04d6701d7d95ed84fadcf94012ae0ca",
+        "peers_exact": true,
+        "max_tile_columns": 6144,
+        "max_declared_tile_workspace_bytes": 37954588,
+        "project_and_copy_gpu_ms": 4.522593975067139,
+        "project_and_copy_wall_ms": 4.674236999562709
+      },
+      "12": {
+        "rank": 1,
+        "step": 12,
+        "stock_sha256": "7250c903520ceb3e0d84043e9c50c8c7b09ae38e6a360e739bb07b6bf4e9dd12",
+        "candidate_sha256": "535c0fc4deac403d445fd20b735b093ff04d6701d7d95ed84fadcf94012ae0ca",
+        "peers_exact": true,
+        "max_tile_columns": 6144,
+        "max_declared_tile_workspace_bytes": 37954588,
+        "project_and_copy_gpu_ms": 27.784719467163086,
+        "project_and_copy_wall_ms": 27.932793998843408
+      },
+      "21": {
+        "rank": 1,
+        "step": 21,
+        "stock_sha256": "26445c1bf83dfe137daf9214cfe99752f85dacbe54cd6f04d781605a3ea123cf",
+        "candidate_sha256": "535c0fc4deac403d445fd20b735b093ff04d6701d7d95ed84fadcf94012ae0ca",
+        "peers_exact": true,
+        "max_tile_columns": 6144,
+        "max_declared_tile_workspace_bytes": 37954588,
+        "project_and_copy_gpu_ms": 4.577394962310791,
+        "project_and_copy_wall_ms": 4.724895999970613
+      }
+    }
+  }
+}

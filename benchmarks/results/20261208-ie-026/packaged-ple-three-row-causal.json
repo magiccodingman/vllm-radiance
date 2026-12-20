@@ -1,0 +1,208 @@
+{
+  "run": "ie026-ple-causal-bounded-i5NXXPbd",
+  "control": "ie026-ple-loaded-weight-xxEoER9L",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "oracle_sha256": "ec5064afb6cd4fbe9f2c0ed20ef8b60c1ad68e10344025d1f88b93d4e1b9e0db",
+  "manifest_sha256": "036df9a95f1ab15e0b109750abe19dbc1094f06a072f3ea2fa7e1a079417c844",
+  "evidence": {
+    "0": {
+      "full_span_exact": [
+        "0:attention-input",
+        "0:attention-output",
+        "0:mlp-input",
+        "0:mlp-output",
+        "1:post-ple",
+        "1:attention-input",
+        "1:gdn-input"
+      ],
+      "sampled_differing_rows": {
+        "0:entry": 0,
+        "0:post-ple": 0,
+        "0:attention-input": 0,
+        "0:attention-output": 0,
+        "0:mlp-input": 0,
+        "0:mlp-output": 0,
+        "1:entry": 0,
+        "1:ple-carry": 0,
+        "1:ple-prev-output": 0,
+        "1:ple-prev-injection": 0,
+        "1:ple-input": 0,
+        "1:ple-inner-embedding": 0,
+        "1:ple-inner-key": 0,
+        "1:ple-inner-value": 0,
+        "1:ple-inner-gated": 0,
+        "1:ple-inner-conv-input": 0,
+        "1:ple-inner-after-conv": 0,
+        "1:post-ple": 0,
+        "1:ple-output": 0,
+        "1:attention-input": 0,
+        "1:gdn-hip-input": 0,
+        "1:gdn-qkvz": 0,
+        "1:gdn-ba": 0,
+        "1:gdn-post-conv": 0,
+        "1:gdn-core": 0,
+        "1:gdn-gate-z": 0,
+        "1:gdn-normalized": 0,
+        "1:attention-output": 0,
+        "1:mlp-input": 0,
+        "1:mlp-output": 0,
+        "2:entry": 0,
+        "2:post-ple": 0,
+        "2:attention-input": 0,
+        "2:attention-output": 5,
+        "2:mlp-input": 5,
+        "2:mlp-output": 5,
+        "3:entry": 5,
+        "3:post-ple": 5,
+        "3:attention-input": 5,
+        "3:attention-output": 5,
+        "3:mlp-input": 5,
+        "3:mlp-output": 5,
+        "1:gdn-full-input": 0
+      },
+      "first_sampled_difference": "2:attention-output"
+    },
+    "1": {
+      "full_span_exact": [
+        "0:attention-input",
+        "0:attention-output",
+        "0:mlp-input",
+        "0:mlp-output",
+        "1:post-ple",
+        "1:attention-input",
+        "1:gdn-input"
+      ],
+      "sampled_differing_rows": {
+        "0:entry": 0,
+        "0:post-ple": 0,
+        "0:attention-input": 0,
+        "0:attention-output": 0,
+        "0:mlp-input": 0,
+        "0:mlp-output": 0,
+        "1:entry": 0,
+        "1:ple-carry": 0,
+        "1:ple-prev-output": 0,
+        "1:ple-prev-injection": 0,
+        "1:ple-input": 0,
+        "1:ple-inner-embedding": 0,
+        "1:ple-inner-key": 0,
+        "1:ple-inner-value": 0,
+        "1:ple-inner-gated": 0,
+        "1:ple-inner-conv-input": 0,
+        "1:ple-inner-after-conv": 0,
+        "1:post-ple": 0,
+        "1:ple-output": 0,
+        "1:attention-input": 0,
+        "1:gdn-hip-input": 0,
+        "1:gdn-qkvz": 0,
+        "1:gdn-ba": 0,
+        "1:gdn-post-conv": 0,
+        "1:gdn-core": 0,
+        "1:gdn-gate-z": 0,
+        "1:gdn-normalized": 0,
+        "1:attention-output": 0,
+        "1:mlp-input": 0,
+        "1:mlp-output": 0,
+        "2:entry": 0,
+        "2:post-ple": 0,
+        "2:attention-input": 0,
+        "2:attention-output": 5,
+        "2:mlp-input": 5,
+        "2:mlp-output": 5,
+        "3:entry": 5,
+        "3:post-ple": 5,
+        "3:attention-input": 5,
+        "3:attention-output": 5,
+        "3:mlp-input": 5,
+        "3:mlp-output": 5,
+        "1:gdn-full-input": 0
+      },
+      "first_sampled_difference": "2:attention-output"
+    }
+  },
+  "canonical_wire": {
+    "baseline": {
+      "key": {
+        "case": "key",
+        "prompt_sha256": "9c582c2c839486a0c4cbb7b007a329895dbd4c2ba004d276e706dffda40a57e7",
+        "token_sha256": "d1810323abf2cf33a8a6ac833c592cb56689dca24fd6cdfdf177b2b9fda2a1fd",
+        "text_sha256": "25c50ca32e8b674f254bc8243808f9c766d80da1e68da86aa8f98a9fe7cc0897",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      },
+      "timestamp": {
+        "case": "timestamp",
+        "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+        "token_sha256": "a9fc84554e1f41088af44d44f91c808ac32befc9a6665d1df08d5807f7a623bd",
+        "text_sha256": "5fae8b4e1402727429b7fcaf9c723f348551ef232749365f1200755c988e51cc",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      }
+    },
+    "later-peer": {
+      "key": {
+        "case": "key",
+        "prompt_sha256": "48eb3f238967d35f5a28c216565559b09c8bca0d3ab5a0534d81e5392f8dd043",
+        "token_sha256": "94da228d77ee5ce62e0754d9654e4fb6c66e4618fd2c378211032e8146bb7140",
+        "text_sha256": "ddd3742d470b99d3326fb141fdb87c357d69b7a32b92ca693788affb4464091c",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      },
+      "timestamp": {
+        "case": "timestamp",
+        "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+        "token_sha256": "14b364dcb5a3369bb76623d27636ddff67f052e9a714321941eb192f1825a0d2",
+        "text_sha256": "cc9466781e3fecb41c406384beacd1be2f5a476bbd6ece1df71c486af621dcd7",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      }
+    }
+  },
+  "stock_wire": {
+    "baseline": {
+      "key": {
+        "case": "key",
+        "prompt_sha256": "9c582c2c839486a0c4cbb7b007a329895dbd4c2ba004d276e706dffda40a57e7",
+        "token_sha256": "d1810323abf2cf33a8a6ac833c592cb56689dca24fd6cdfdf177b2b9fda2a1fd",
+        "text_sha256": "25c50ca32e8b674f254bc8243808f9c766d80da1e68da86aa8f98a9fe7cc0897",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      },
+      "timestamp": {
+        "case": "timestamp",
+        "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+        "token_sha256": "14b364dcb5a3369bb76623d27636ddff67f052e9a714321941eb192f1825a0d2",
+        "text_sha256": "cc9466781e3fecb41c406384beacd1be2f5a476bbd6ece1df71c486af621dcd7",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      }
+    },
+    "later-peer": {
+      "key": {
+        "case": "key",
+        "prompt_sha256": "48eb3f238967d35f5a28c216565559b09c8bca0d3ab5a0534d81e5392f8dd043",
+        "token_sha256": "94da228d77ee5ce62e0754d9654e4fb6c66e4618fd2c378211032e8146bb7140",
+        "text_sha256": "ddd3742d470b99d3326fb141fdb87c357d69b7a32b92ca693788affb4464091c",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      },
+      "timestamp": {
+        "case": "timestamp",
+        "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+        "token_sha256": "14b364dcb5a3369bb76623d27636ddff67f052e9a714321941eb192f1825a0d2",
+        "text_sha256": "cc9466781e3fecb41c406384beacd1be2f5a476bbd6ece1df71c486af621dcd7",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      }
+    }
+  },
+  "caveats": "Three privately sealed outputs replaced in both geometries; no serving candidate, no noop control, no full verifier parity. QSA layer 3 and 7 remain unequal. This demonstrates a bounded causal effect and a remaining producer, not complete parity."
+}

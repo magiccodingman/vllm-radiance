@@ -1,0 +1,130 @@
+{
+  "source_revision": "084fa807587b304002c081ce852530c7b96747e0",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "layers": [
+    {
+      "sealed_reference_receipt": "qsa-exact-operation.json",
+      "layer": 15,
+      "weight_sha256": "e2259fff9f57c314d36c20f61bd8b3974e19b2098bc156deca3f17c1cca89ea8",
+      "distinct_focal_inputs": 1,
+      "observations": [
+        {
+          "rank": 0,
+          "geometry": 2846,
+          "input_sha256": "f2973c1ed4582aa88821a957fb08a1bf82cfa832e76a8b3f0df28fd32fcfac59",
+          "canonical_sha256": "ca633b7c12c5c0dc22e43d72e17bd068bac4bfdc276f337796d10c045b9a2005",
+          "words": 911360,
+          "fp64_interval_certified": 911360,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "rank": 0,
+          "geometry": 2853,
+          "input_sha256": "f2973c1ed4582aa88821a957fb08a1bf82cfa832e76a8b3f0df28fd32fcfac59",
+          "canonical_sha256": "ca633b7c12c5c0dc22e43d72e17bd068bac4bfdc276f337796d10c045b9a2005",
+          "words": 911360,
+          "fp64_interval_certified": 911360,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "rank": 1,
+          "geometry": 2846,
+          "input_sha256": "f2973c1ed4582aa88821a957fb08a1bf82cfa832e76a8b3f0df28fd32fcfac59",
+          "canonical_sha256": "ca633b7c12c5c0dc22e43d72e17bd068bac4bfdc276f337796d10c045b9a2005",
+          "words": 911360,
+          "fp64_interval_certified": 911360,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "rank": 1,
+          "geometry": 2853,
+          "input_sha256": "f2973c1ed4582aa88821a957fb08a1bf82cfa832e76a8b3f0df28fd32fcfac59",
+          "canonical_sha256": "ca633b7c12c5c0dc22e43d72e17bd068bac4bfdc276f337796d10c045b9a2005",
+          "words": 911360,
+          "fp64_interval_certified": 911360,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        }
+      ]
+    },
+    {
+      "sealed_reference_receipt": "layer19-exact-operation.json",
+      "layer": 19,
+      "weight_sha256": "455df9f0dc0c0eedfa7d3a92a3006fa60e5ddd7ce61cbb5a87eb49f7980912aa",
+      "distinct_focal_inputs": 1,
+      "observations": [
+        {
+          "rank": 0,
+          "geometry": 2846,
+          "input_sha256": "708df6dbc3e87cd68ca5628ed567b4faf2c7cb48df64596ed799109bc61713dc",
+          "canonical_sha256": "b9483794b3c3c45bd29c26bed2c6aadb683f0f1919c54452bf6d5c117acf9a7c",
+          "words": 911360,
+          "fp64_interval_certified": 911359,
+          "exact_rational_checks": 1,
+          "rational_coordinates": [
+            [
+              860,
+              434
+            ]
+          ],
+          "failed_coordinates": []
+        },
+        {
+          "rank": 0,
+          "geometry": 2853,
+          "input_sha256": "708df6dbc3e87cd68ca5628ed567b4faf2c7cb48df64596ed799109bc61713dc",
+          "canonical_sha256": "b9483794b3c3c45bd29c26bed2c6aadb683f0f1919c54452bf6d5c117acf9a7c",
+          "words": 911360,
+          "fp64_interval_certified": 911359,
+          "exact_rational_checks": 1,
+          "rational_coordinates": [
+            [
+              860,
+              434
+            ]
+          ],
+          "failed_coordinates": []
+        },
+        {
+          "rank": 1,
+          "geometry": 2846,
+          "input_sha256": "708df6dbc3e87cd68ca5628ed567b4faf2c7cb48df64596ed799109bc61713dc",
+          "canonical_sha256": "b9483794b3c3c45bd29c26bed2c6aadb683f0f1919c54452bf6d5c117acf9a7c",
+          "words": 911360,
+          "fp64_interval_certified": 911359,
+          "exact_rational_checks": 1,
+          "rational_coordinates": [
+            [
+              860,
+              434
+            ]
+          ],
+          "failed_coordinates": []
+        },
+        {
+          "rank": 1,
+          "geometry": 2853,
+          "input_sha256": "708df6dbc3e87cd68ca5628ed567b4faf2c7cb48df64596ed799109bc61713dc",
+          "canonical_sha256": "b9483794b3c3c45bd29c26bed2c6aadb683f0f1919c54452bf6d5c117acf9a7c",
+          "words": 911360,
+          "fp64_interval_certified": 911359,
+          "exact_rational_checks": 1,
+          "rational_coordinates": [
+            [
+              860,
+              434
+            ]
+          ],
+          "failed_coordinates": []
+        }
+      ]
+    }
+  ]
+}

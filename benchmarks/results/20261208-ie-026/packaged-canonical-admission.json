@@ -1,0 +1,11 @@
+{
+  "run": "ie026-canonical-wire-on-ekIWb9lo",
+  "stock_run": "ie026-canonical-wire-stock-j9PIVXP5",
+  "image": "sha256:360405fefb31b4edd4b47160b4838ab51abfd04c550b3bd84c67d6b75b381c52",
+  "bundle_sha256": "60536905ca8fea311320a3b93ebf19a303501b58b86187fa6e5fac078ee8eb92",
+  "launch_sha256": "096fdb4db441ed447baa22920e6a5f33d59dc59489f574623cf2c02badf993ca",
+  "scope": "Marked later-peer TP2 PIECEWISE wave, same scheduler pairing controller in both arms",
+  "outcome": "Live package reached the per-operation authenticated seal check, rejected historical seal and returned HTTP 500; the engine became unhealthy.",
+  "limitation": "Generic guard did not distinguish layer, rank and differing seal field. No canonical wire result was produced.",
+  "next_check": "Add sanitized phase-specific guard evidence, then determine whether the installed operands need a separately qualified seal. Keep fail-closed serving policy until worker-fatal rejection can be managed for this experimental profile."
+}

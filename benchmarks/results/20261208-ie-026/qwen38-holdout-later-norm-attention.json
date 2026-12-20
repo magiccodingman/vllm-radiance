@@ -1,0 +1,138 @@
+{
+  "run": "ie026-q38-norm-attn.HhxDq0Fa",
+  "reference": "ie026-q38-later-split.OpxaarmU",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "normalization_shadow": [
+    {
+      "rank": 0,
+      "position": 14,
+      "pre_forward_operands_exact": true,
+      "stock_hidden_difference_words": 1,
+      "operand_sha256": {
+        "hidden": "c125c2e6fe63a0a0699ffe53e4fa8c4d60ab6a613c91b30f68b6e2a165eacda5",
+        "residual": "c132a6418febcd5357193f928091f5005dec54e557cf7d04c5f3a08118152559",
+        "weight": "bd1250da00775e3dac0b82b69150fd5a8bc018f3cbb10c835f524acea41e9f49"
+      },
+      "canonical_hidden_sha256": "e33534da257e197dc53fad6a6bbd044e8b63e4e66565c78a498bf224d4969168",
+      "canonical_residual_sha256": "ced74f16345baa2e4d014cb4026a33293ac7faea3629892d78b2f46970552351",
+      "stock_hidden_sha256": {
+        "control": "934cc80794a22dbf71b499c8e7386d1506afc896dc12b8d715414bf9d6b025f9",
+        "mtp": "e33534da257e197dc53fad6a6bbd044e8b63e4e66565c78a498bf224d4969168"
+      },
+      "epsilon": 1e-06,
+      "fixed_row": {
+        "control": {
+          "fixed_vs_fp64_words": 0,
+          "single_vs_fp64_words": 0,
+          "fixed_vs_single_words": 0,
+          "fixed_vs_serial_stock_words": 1,
+          "fixed_residual_exact": true,
+          "stock_vs_fp64_words": 1
+        },
+        "mtp": {
+          "fixed_vs_fp64_words": 0,
+          "single_vs_fp64_words": 0,
+          "fixed_vs_single_words": 0,
+          "fixed_vs_serial_stock_words": 1,
+          "fixed_residual_exact": true,
+          "stock_vs_fp64_words": 0
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "position": 14,
+      "pre_forward_operands_exact": true,
+      "stock_hidden_difference_words": 1,
+      "operand_sha256": {
+        "hidden": "c125c2e6fe63a0a0699ffe53e4fa8c4d60ab6a613c91b30f68b6e2a165eacda5",
+        "residual": "c132a6418febcd5357193f928091f5005dec54e557cf7d04c5f3a08118152559",
+        "weight": "bd1250da00775e3dac0b82b69150fd5a8bc018f3cbb10c835f524acea41e9f49"
+      },
+      "canonical_hidden_sha256": "e33534da257e197dc53fad6a6bbd044e8b63e4e66565c78a498bf224d4969168",
+      "canonical_residual_sha256": "ced74f16345baa2e4d014cb4026a33293ac7faea3629892d78b2f46970552351",
+      "stock_hidden_sha256": {
+        "control": "934cc80794a22dbf71b499c8e7386d1506afc896dc12b8d715414bf9d6b025f9",
+        "mtp": "e33534da257e197dc53fad6a6bbd044e8b63e4e66565c78a498bf224d4969168"
+      },
+      "epsilon": 1e-06,
+      "fixed_row": {
+        "control": {
+          "fixed_vs_fp64_words": 0,
+          "single_vs_fp64_words": 0,
+          "fixed_vs_single_words": 0,
+          "fixed_vs_serial_stock_words": 1,
+          "fixed_residual_exact": true,
+          "stock_vs_fp64_words": 1
+        },
+        "mtp": {
+          "fixed_vs_fp64_words": 0,
+          "single_vs_fp64_words": 0,
+          "fixed_vs_single_words": 0,
+          "fixed_vs_serial_stock_words": 1,
+          "fixed_residual_exact": true,
+          "stock_vs_fp64_words": 0
+        }
+      }
+    }
+  ],
+  "layer7_causal": [
+    {
+      "rank": 0,
+      "paged_output_exact": true,
+      "unowned_rows_exact": true,
+      "projection_exact": true,
+      "decoder": [
+        {
+          "output_offset": 2,
+          "context_position": 13,
+          "same_exposed_embedding": true,
+          "first_unequal_layer": 8,
+          "unequal_layer_count": 56,
+          "hidden_exact": false,
+          "logits_exact": false
+        },
+        {
+          "output_offset": 3,
+          "context_position": 14,
+          "same_exposed_embedding": true,
+          "first_unequal_layer": 5,
+          "unequal_layer_count": 59,
+          "hidden_exact": false,
+          "logits_exact": false
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "paged_output_exact": true,
+      "unowned_rows_exact": true,
+      "projection_exact": true,
+      "decoder": [
+        {
+          "output_offset": 2,
+          "context_position": 13,
+          "same_exposed_embedding": true,
+          "first_unequal_layer": 8,
+          "unequal_layer_count": 56,
+          "hidden_exact": false,
+          "logits_exact": false
+        },
+        {
+          "output_offset": 3,
+          "context_position": 14,
+          "same_exposed_embedding": true,
+          "first_unequal_layer": 5,
+          "unequal_layer_count": 59,
+          "hidden_exact": false,
+          "logits_exact": false
+        }
+      ]
+    }
+  ]
+}

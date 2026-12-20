@@ -1,0 +1,153 @@
+{
+  "observations": [
+    {
+      "stage": "input",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "gate_up_method": "UnquantizedLinearMethod",
+      "down_method": "UnquantizedLinearMethod",
+      "focal_exact": true,
+      "peer_exact": true
+    },
+    {
+      "stage": "gate-up",
+      "shape": [
+        256,
+        1024
+      ],
+      "dtype": "torch.bfloat16",
+      "gate_up_method": "UnquantizedLinearMethod",
+      "down_method": "UnquantizedLinearMethod",
+      "focal_exact": true,
+      "peer_exact": true
+    },
+    {
+      "stage": "activation",
+      "shape": [
+        256,
+        512
+      ],
+      "dtype": "torch.bfloat16",
+      "gate_up_method": "UnquantizedLinearMethod",
+      "down_method": "UnquantizedLinearMethod",
+      "focal_exact": true,
+      "peer_exact": true
+    },
+    {
+      "stage": "down",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "gate_up_method": "UnquantizedLinearMethod",
+      "down_method": "UnquantizedLinearMethod",
+      "focal_exact": false,
+      "peer_exact": false
+    },
+    {
+      "stage": "shared-gate",
+      "shape": [
+        256,
+        1
+      ],
+      "dtype": "torch.bfloat16",
+      "gate_up_method": "UnquantizedLinearMethod",
+      "down_method": "UnquantizedLinearMethod",
+      "focal_exact": true,
+      "peer_exact": false
+    },
+    {
+      "stage": "gated-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "gate_up_method": "UnquantizedLinearMethod",
+      "down_method": "UnquantizedLinearMethod",
+      "focal_exact": false,
+      "peer_exact": false
+    }
+  ],
+  "first_differences": {
+    "focal": "down",
+    "peer": "down"
+  },
+  "revision": "bafa796b307143ca50281a33ba6e7c385470a7fc",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "stock_controls_exact": true,
+  "independent": {
+    "down": {
+      "weight_key": "model.language_model.layers.0.mlp.shared_expert.down_proj.weight",
+      "weight_sha256": "b96534a530757e95b0902c1ee0d1b3548b1592256e790e6548dff93d6a8f615a",
+      "weight_shape": [
+        2048,
+        512
+      ],
+      "certificate": {
+        "words": 524288,
+        "fp64_interval_certified": 524288,
+        "exact_rational_checks": 0,
+        "rational_coordinates": [],
+        "failed_coordinates": []
+      },
+      "stock_order_differences": [
+        67,
+        99
+      ],
+      "stock_first_vs_reference": [
+        68,
+        78
+      ],
+      "stock_last_vs_reference": [
+        67,
+        97
+      ]
+    },
+    "shared-gate": {
+      "weight_key": "model.language_model.layers.0.mlp.shared_expert_gate.weight",
+      "weight_sha256": "6b0ebddc027d5c62b8ca70b4e9bbb96420ed3f929ba4c70c227369d853b47ec4",
+      "weight_shape": [
+        1,
+        2048
+      ],
+      "certificate": {
+        "words": 256,
+        "fp64_interval_certified": 256,
+        "exact_rational_checks": 0,
+        "rational_coordinates": [],
+        "failed_coordinates": []
+      },
+      "stock_order_differences": [
+        0,
+        1
+      ],
+      "stock_first_vs_reference": [
+        0,
+        0
+      ],
+      "stock_last_vs_reference": [
+        0,
+        1
+      ]
+    }
+  },
+  "fixture_sha256": {
+    "qsa-pair-focal-first-shared-activation.pt": "30b9aed7c63c5e4ddfd5a12e80f1035b35474c95c5d1fdbaf68e7de3f656d844",
+    "qsa-pair-focal-first-shared-down.pt": "3177dfadff02cda2115b552071ab45016fd4065abd1ed4d15a3fb0f7b649ecdc",
+    "qsa-pair-focal-first-shared-gate-up.pt": "2f6315f0d2a2011bfc2f630d9ce2073c8e869faecba3a4a60b62ff870b685519",
+    "qsa-pair-focal-first-shared-gated-output.pt": "c5ee739bf7d0a6ebb46f7ecc3dc7cd0b2e2a28b98361a00d9b1fa6b12a64c407",
+    "qsa-pair-focal-first-shared-input.pt": "2931dbf628f9b89a413fb00acefb7f0a379454db59a963016533675b84b85c8b",
+    "qsa-pair-focal-first-shared-shared-gate.pt": "0fbb2818cc50db858e379aa89aa285a789c574c977fac30ea6cc86c523de81b1",
+    "qsa-pair-focal-last-shared-activation.pt": "0d07c0d7d578f02b6615770524fb5e124cb7a7896bb1c66134da7f966b9c697c",
+    "qsa-pair-focal-last-shared-down.pt": "294348fbe1b69d4015665cbe857408572827e9689b6516f6688229bdd2f470c6",
+    "qsa-pair-focal-last-shared-gate-up.pt": "b2b74ecf93dd041c4f88ccd8c0d0d55878510f6e0a039caf3b70601d876aabca",
+    "qsa-pair-focal-last-shared-gated-output.pt": "ef271c28c0e3f7ce2ca7d54931df7d0b4fb475cdad903c988ba719a0561949e1",
+    "qsa-pair-focal-last-shared-input.pt": "f2f625f69f845acae4ae57b792b4243d3be0e1380098ee3096b28f95847be599",
+    "qsa-pair-focal-last-shared-shared-gate.pt": "56ca7f7d36f25f52a5e8d1bb74f9b77152e8f801e61e0b70ad11362c28229d15"
+  }
+}

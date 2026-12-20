@@ -1,0 +1,80 @@
+{
+  "0": {
+    "checkpoint_key": "model.language_model.layers.5.linear_attn.out_proj.weight",
+    "shard": "model-00033-of-00033.safetensors",
+    "shape": [
+      2048,
+      4096
+    ],
+    "rows": [
+      {
+        "index": 0,
+        "fp64": -0.06176493706107067,
+        "stock_solo": -0.061767578125,
+        "stock_mixed": -0.061767578125
+      },
+      {
+        "index": 1024,
+        "fp64": -0.06977794346767041,
+        "stock_solo": -0.06982421875,
+        "stock_mixed": -0.06982421875
+      },
+      {
+        "index": 1833,
+        "fp64": 0.016052285734247107,
+        "stock_solo": 0.0159912109375,
+        "stock_mixed": 0.01611328125
+      },
+      {
+        "index": 2047,
+        "fp64": 0.0477393379815112,
+        "stock_solo": 0.0478515625,
+        "stock_mixed": 0.0478515625
+      }
+    ]
+  },
+  "1": {
+    "checkpoint_key": "model.language_model.layers.5.linear_attn.out_proj.weight",
+    "shard": "model-00033-of-00033.safetensors",
+    "shape": [
+      2048,
+      4096
+    ],
+    "rows": [
+      {
+        "index": 0,
+        "fp64": 0.019641925456198805,
+        "stock_solo": 0.0196533203125,
+        "stock_mixed": 0.0196533203125
+      },
+      {
+        "index": 824,
+        "fp64": -0.0016898950907489052,
+        "stock_solo": -0.0016937255859375,
+        "stock_mixed": -0.00168609619140625
+      },
+      {
+        "index": 1024,
+        "fp64": 0.00219359110633377,
+        "stock_solo": 0.002197265625,
+        "stock_mixed": 0.002197265625
+      },
+      {
+        "index": 2047,
+        "fp64": -0.008120130632960354,
+        "stock_solo": -0.00811767578125,
+        "stock_mixed": -0.00811767578125
+      }
+    ]
+  },
+  "post_collective_disagreements_with_bf16_rounded_sum": {
+    "solo": [
+      0,
+      0
+    ],
+    "mixed": [
+      0,
+      0
+    ]
+  }
+}

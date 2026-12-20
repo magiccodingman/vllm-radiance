@@ -1,0 +1,104 @@
+{
+  "runs": {
+    "solo": "ie026-a12-gdn34-qkvz-solo.lc8jYngr",
+    "mixed": "ie026-a12-gdn34-qkvz-mixed.IJuBktPe"
+  },
+  "ranks": {
+    "0": {
+      "receipt_sha256": {
+        "solo": "5b105700888bc539409955c769e74484ba93f57d9706e82455e3d18730501bf6",
+        "mixed": "264850a9d1c0f4a2e56eee915a9f8ac67d07f5df5a53a903fb084e9b435b3713"
+      },
+      "incoming_state_exact": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "history_window": true,
+        "recurrent_sha256": true
+      },
+      "first_unequal_block": 35,
+      "differing_rows_by_site": {
+        "exit.35.block": [
+          3
+        ],
+        "exit.36.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.37.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.38.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.39.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.gdn34.out_local": [
+          2
+        ],
+        "layer28.upstream.gdn34.out_reduced": [
+          2
+        ]
+      },
+      "raw_target_logits_exact": false
+    },
+    "1": {
+      "receipt_sha256": {
+        "solo": "61f8bd039dd305adb0eb4d64ef4e11ea89cb9a93617ef3ca958697e53a59da58",
+        "mixed": "8e31d3f9f08141e84d7fe091c846a47fcd0340dee39f8038e972ef3163989886"
+      },
+      "incoming_state_exact": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "history_window": true,
+        "recurrent_sha256": true
+      },
+      "first_unequal_block": 35,
+      "differing_rows_by_site": {
+        "exit.35.block": [
+          3
+        ],
+        "exit.36.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.37.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.38.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.39.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.gdn34.out_local": [
+          2
+        ],
+        "layer28.upstream.gdn34.out_reduced": [
+          2
+        ]
+      },
+      "raw_target_logits_exact": false
+    }
+  }
+}

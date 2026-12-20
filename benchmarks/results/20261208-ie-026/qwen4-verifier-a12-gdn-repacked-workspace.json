@@ -1,0 +1,90 @@
+{
+  "checkpoint": "/nvme/lexar-2/ai/models/qwen4-qualification/Qwen4-35B-A3B-Quark-MXFP4-3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+  "cells": [
+    {
+      "rank": 0,
+      "layers": [
+        37,
+        38
+      ],
+      "exact_sha256": [
+        "1815eb4222d573d6b349bffc3853cd203aa47ccc87504e93643d8265fe926954",
+        "067503eae5e1bfb5443c2fc0390aebca5ef9b71f58bb9d3ea5a15ca329dedee9"
+      ],
+      "reviewed_switches": 5,
+      "stale_weight_rejected_by_reference": true,
+      "workspace_bytes_per_layer": 38129764,
+      "shared_workspace_bytes": 38129764,
+      "dedicated_workspace_bytes": 76259528,
+      "dedicated_pair_us": [
+        230.11245727539062,
+        173.02985191345215,
+        167.59384870529175,
+        171.27790451049805
+      ],
+      "repacked_pair_us": [
+        288.1711483001709,
+        283.34710597991943,
+        282.7230453491211,
+        283.2610607147217
+      ]
+    },
+    {
+      "rank": 1,
+      "layers": [
+        37,
+        38
+      ],
+      "exact_sha256": [
+        "d484a546b5ba2f1f4676d304fdf19d943d3224a3a7a1d893a4376da4ca697a80",
+        "31350641c349def086b65d3425a4f4b11e2d47790b6918d6abffb3866dff2067"
+      ],
+      "reviewed_switches": 5,
+      "stale_weight_rejected_by_reference": true,
+      "workspace_bytes_per_layer": 38129764,
+      "shared_workspace_bytes": 38129764,
+      "dedicated_workspace_bytes": 76259528,
+      "dedicated_pair_us": [
+        212.17849254608154,
+        172.95204401016235,
+        169.7759985923767,
+        171.0160493850708
+      ],
+      "repacked_pair_us": [
+        288.81545066833496,
+        283.52339267730713,
+        283.427357673645,
+        283.25939178466797
+      ]
+    }
+  ],
+  "run": "ie026-a12-gdn-repack.cjFRaqKb",
+  "lease_released": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "runner_input_manifest": [
+    "84c47fa703324a940b5afac571fc5e65b3b5d19a0f186fc94ad95bd46190df5d  ./assess_grouped_hc_down_exact.py",
+    "391c78a6d248eee81a2dc30af26c84e9bc235cc3f662dbf0104018f5ab104677  ./assess_heldout_qsa7.py",
+    "bc1e914f7489e80f75fe623dd131acfb310feafcce2fa87b65bf77ced9920ee9  ./assess_successor_stock_holdout.py",
+    "9d677bf4ee864b48005fcbf0f3c4a0f59c74b170e53c2b943430eb4a20c1ab8d  ./assess_verifier_successor_qsa3_reference.py",
+    "f32c8e751e0bddf42f7e112d82dfe4785465f7b0f26c6c394c5acd9894676285  ./bf16_certified_digit_pipeline.py",
+    "b69cdfe796ea6c6dcdd465a0095afbca1e845907f29f352e166aa4492cc1a651  ./bf16_experimental_backend.py",
+    "fdd3abbe6c41597c0682f22b04a502ae3b0bbd676d62f31d2c70825dc5af2eb2  ./qwen_r9700_lab/__init__.py",
+    "bd1c1820613d6f9d041524a2afb6a4299137df7b11209050576f5d4f496178ca  ./qwen_r9700_lab/bf16_dot_reference.py",
+    "77e82c4808b820fa7bf24ec7f22307d8df2f9e9e8f9c33120f7cb3f19ae7e136  ./qwen_r9700_lab/dense_bf16_certificate.py",
+    "603680020b6a69d728d615eef9815b424610b4979410f223ab76e28dc4ee779e  ./qwen_r9700_lab/diagnostic_contract.py",
+    "9406f3bf286b30d82f3e3181af20d73952c6fe5ae6bf6b866deb0b616013473f  ./qwen_r9700_lab/linear_policy_evidence.py",
+    "f22e65b457527ce517f9d156a4df17c48b3171591a76c0678b13e2ca9af89d06  ./qwen_r9700_lab/natural_telemetry.py",
+    "350573959c917f9f8a9b59f402a4eb416b13dd8856cad04cc31a50c9a1438738  ./reference.json",
+    "e5f6556810c93263c8c15c08bd8a13a030a2e7c3ea20bc9d2f3f5b4bc0defccd  ./replay_qkvz_family.py",
+    "355a443536ccadb7e9c26f3a42bbe3653c54d24dd6082c8907fabd8684ee33d9  ./replay_qsa3_qkv.py",
+    "aff54df52e22e1c8a9e4dc5a0c3d9f4a8381579f57b9647047753748f1fd1c75  ./replay_qwen4_hc_projection.py",
+    "56fb9e8572027da7747c53a587e1f7d13da30265ac1fb160f13a393afb96dfd2  ./run.sh",
+    "0b7e9e5f258eaca3ff4a8260fb92c98b036bf4596a63ec4d0c3beca0f695bff2  ./screen_successor_gdn_family.py",
+    "683aa3c1e0dbbff1d9be33130a85caa4951460eaa348972c2cc20271bf84b9ae  ./stream.py"
+  ]
+}

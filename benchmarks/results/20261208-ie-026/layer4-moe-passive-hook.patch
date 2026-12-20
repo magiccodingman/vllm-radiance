@@ -1,0 +1,11 @@
+--- a/hooks/model.py
++++ b/hooks/model.py
+@@ -451,7 +451,7 @@
+         else:
+             if self.use_hc_sequence_parallel:
+                 block_input = sp_all_gather(block_input)[: positions.shape[-1]]
+-            if self.layer_idx in (0, 1, 2, 3):
++            if self.layer_idx in (0, 1, 2, 3, 4):
+                 mlp_out = self.mlp(block_input, moe_history_positions=positions,
+                                    moe_history_layer=self.layer_idx)
+             else:

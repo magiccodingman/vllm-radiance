@@ -1,0 +1,430 @@
+{
+  "first": {
+    "sections": {
+      "0": {
+        "samples": 86,
+        "median_span": 25.017845,
+        "median_ms": [
+          12.202200000000001,
+          0.03442,
+          0.00716,
+          0.08656,
+          0.0072,
+          0.02764,
+          0.22908,
+          0.06848,
+          0.06546,
+          0.0098,
+          0.18418,
+          12.0958
+        ]
+      },
+      "1": {
+        "samples": 86,
+        "median_span": 25.028979999999997,
+        "median_ms": [
+          12.21241,
+          0.06762,
+          0.02868,
+          0.16782000000000002,
+          0.02892,
+          0.0625,
+          0.03544,
+          0.1661,
+          0.09531999999999999,
+          0.0318,
+          0.03488,
+          12.09573
+        ]
+      }
+    },
+    "exports": {
+      "ie027-0-4.dot": {
+        "sha256": "adefccf2dd56fb12151f82405b008c6c3fec580099f8e87270040fa107f5e30c",
+        "nodes": 1688,
+        "edges": 1767,
+        "dtod": {
+          "8192": 30,
+          "16384": 41,
+          "32768": 0
+        }
+      },
+      "ie027-0-8.dot": {
+        "sha256": "78dd22e3d57e82ae1e100daa3ee342cc53176a95e17779255ce0e3548d5c1fd2",
+        "nodes": 2660,
+        "edges": 2739,
+        "dtod": {
+          "8192": 0,
+          "16384": 30,
+          "32768": 41
+        }
+      },
+      "ie027-1-4.dot": {
+        "sha256": "adefccf2dd56fb12151f82405b008c6c3fec580099f8e87270040fa107f5e30c",
+        "nodes": 1688,
+        "edges": 1767,
+        "dtod": {
+          "8192": 30,
+          "16384": 41,
+          "32768": 0
+        }
+      },
+      "ie027-1-8.dot": {
+        "sha256": "78dd22e3d57e82ae1e100daa3ee342cc53176a95e17779255ce0e3548d5c1fd2",
+        "nodes": 2660,
+        "edges": 2739,
+        "dtod": {
+          "8192": 0,
+          "16384": 30,
+          "32768": 41
+        }
+      }
+    },
+    "waves": {
+      "c1-warm": {
+        "sha256": "4011aaa5bc3db7e28d5f10d89b1c387ae336a9cdd3a03a2c78e8174e2042583c",
+        "decode": 128.14328106628753,
+        "aggregate": 44.18825309718021,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-measured": {
+        "sha256": "fa7c428db455dc6264731904986c4d5321e34c48e722fffe20400eb64bdb4092",
+        "decode": 127.79579806994964,
+        "aggregate": 107.4016972556317,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-second": {
+        "sha256": "0c24b6f63a43eaed9dfbd00d7e2b62f04fd1819dc807451d5647cb85d1bf846c",
+        "decode": 125.31390525182844,
+        "aggregate": 105.43541651882286,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-third": {
+        "sha256": "286ad34342b2cfc170913c007c9fc366b27dd26813204192c82f6abaff483b0b",
+        "decode": 125.32809463847762,
+        "aggregate": 105.76157462256496,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-warm": {
+        "sha256": "0102906298ae78440e5a0aa64140e1b80b183afebe434235e08e7c9e6655c1e1",
+        "decode": 86.9133713869951,
+        "aggregate": 73.3803103867013,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-measured": {
+        "sha256": "a1cafb22c6ed73d25bcecdce221a7f36bc54a9b38e712d82d368ec4e6496c4d2",
+        "decode": 121.23020375568615,
+        "aggregate": 186.70545454009604,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-second": {
+        "sha256": "48b8daafd32c18c8ece093d71d51cbb3300d1a7d0d88f391f6e4c8f1c53c9acf",
+        "decode": 121.5913372087339,
+        "aggregate": 187.08071229591425,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-third": {
+        "sha256": "85c7160186964a6dbf0836f0eb2ac9bb96ea42e5d94ab00902a832aa9ce7292b",
+        "decode": 121.6749537341201,
+        "aggregate": 186.91151400267165,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      }
+    },
+    "markers": [
+      "(Worker_TP1 pid=420) INFO 12-19 23:52:58 [cudagraph_utils.py:537] IE027 graph export rank=1 n=8 rc=0",
+      "(Worker_TP0 pid=419) INFO 12-19 23:52:58 [cudagraph_utils.py:537] IE027 graph export rank=0 n=8 rc=0",
+      "(Worker_TP0 pid=419) INFO 12-19 23:52:58 [cudagraph_utils.py:537] IE027 graph export rank=0 n=4 rc=0",
+      "(Worker_TP1 pid=420) INFO 12-19 23:52:58 [cudagraph_utils.py:537] IE027 graph export rank=1 n=4 rc=0"
+    ],
+    "footprint": [
+      "(Worker_TP0 pid=419) INFO 12-19 23:52:59 [model_runner.py:1247] Graph capturing finished in 3 secs, took 0.67 GiB",
+      "(Worker_TP1 pid=420) INFO 12-19 23:52:59 [model_runner.py:1247] Graph capturing finished in 3 secs, took 0.61 GiB"
+    ]
+  },
+  "second": {
+    "sections": {
+      "0": {
+        "samples": 85,
+        "median_span": 13.27795,
+        "median_ms": [
+          6.73677,
+          0.03456,
+          0.00724,
+          0.08728,
+          0.00728,
+          0.02768,
+          0.02608,
+          0.06904,
+          0.06696,
+          0.00988,
+          0.02412,
+          6.19389
+        ]
+      },
+      "1": {
+        "samples": 85,
+        "median_span": 13.27815,
+        "median_ms": [
+          6.73818,
+          0.03484,
+          0.00728,
+          0.08776,
+          0.00728,
+          0.02796,
+          0.02492,
+          0.0696,
+          0.06596,
+          0.00996,
+          0.02404,
+          6.19349
+        ]
+      }
+    },
+    "exports": {
+      "ie027-0-4.dot": {
+        "sha256": "adefccf2dd56fb12151f82405b008c6c3fec580099f8e87270040fa107f5e30c",
+        "nodes": 1688,
+        "edges": 1767,
+        "dtod": {
+          "8192": 30,
+          "16384": 41,
+          "32768": 0
+        }
+      },
+      "ie027-0-8.dot": {
+        "sha256": "78dd22e3d57e82ae1e100daa3ee342cc53176a95e17779255ce0e3548d5c1fd2",
+        "nodes": 2660,
+        "edges": 2739,
+        "dtod": {
+          "8192": 0,
+          "16384": 30,
+          "32768": 41
+        }
+      },
+      "ie027-1-4.dot": {
+        "sha256": "adefccf2dd56fb12151f82405b008c6c3fec580099f8e87270040fa107f5e30c",
+        "nodes": 1688,
+        "edges": 1767,
+        "dtod": {
+          "8192": 30,
+          "16384": 41,
+          "32768": 0
+        }
+      },
+      "ie027-1-8.dot": {
+        "sha256": "78dd22e3d57e82ae1e100daa3ee342cc53176a95e17779255ce0e3548d5c1fd2",
+        "nodes": 2660,
+        "edges": 2739,
+        "dtod": {
+          "8192": 0,
+          "16384": 30,
+          "32768": 41
+        }
+      }
+    },
+    "waves": {
+      "c1-warm": {
+        "sha256": "f2a72668284b358e4ddd651d8f27138bd8eedc40eee3e4d4d962b74e5c106ec2",
+        "decode": 195.49700943701995,
+        "aggregate": 49.487266500888,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-measured": {
+        "sha256": "04a491d55e1f59d2250ce1f6ce3a60d6b4b8e380d5247288dc75a2818315f207",
+        "decode": 201.4500672915186,
+        "aggregate": 155.34170602620347,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-second": {
+        "sha256": "bbdb8e47bfe3b1189183f23b6c04053a69d2e5c069a319774cb5ac11b287fae2",
+        "decode": 200.49953649355848,
+        "aggregate": 153.78805403192536,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-third": {
+        "sha256": "fa3b5202387ac33474a60f596116eea31d149bcb63dfc05c7427c5f67990cdd0",
+        "decode": 206.36661865544335,
+        "aggregate": 157.43173851298675,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-warm": {
+        "sha256": "ce7c4eed7f008ab142504dcb9ec54b024e2aaa748d037539769a0e71e6cc9740",
+        "decode": 86.31460274303485,
+        "aggregate": 73.62094290084463,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-measured": {
+        "sha256": "e896327f3bedc1c2bdf20b4605224a666585fc42b2b1a4b4f36080fcaf334e43",
+        "decode": 122.02310057420013,
+        "aggregate": 186.67376396365574,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-second": {
+        "sha256": "3624330547e3107de815b47cba96a81b5277601b298a54ec48a480495dfc5ace",
+        "decode": 121.38419629499117,
+        "aggregate": 185.32758900592282,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-third": {
+        "sha256": "80c2022169eed6a38dd9ccc8ba3850e8d8bb334f4c50ce585418da4514f8def2",
+        "decode": 121.9303521037664,
+        "aggregate": 187.67894458811548,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      }
+    },
+    "markers": [
+      "(Worker_TP1 pid=419) INFO 12-19 23:56:40 [cudagraph_utils.py:537] IE027 graph export rank=1 n=8 rc=0",
+      "(Worker_TP0 pid=418) INFO 12-19 23:56:40 [cudagraph_utils.py:537] IE027 graph export rank=0 n=8 rc=0",
+      "(Worker_TP0 pid=418) INFO 12-19 23:56:40 [cudagraph_utils.py:537] IE027 graph export rank=0 n=4 rc=0",
+      "(Worker_TP1 pid=419) INFO 12-19 23:56:40 [cudagraph_utils.py:537] IE027 graph export rank=1 n=4 rc=0"
+    ],
+    "footprint": [
+      "(Worker_TP1 pid=419) INFO 12-19 23:56:41 [model_runner.py:1247] Graph capturing finished in 3 secs, took 0.67 GiB",
+      "(Worker_TP0 pid=418) INFO 12-19 23:56:41 [model_runner.py:1247] Graph capturing finished in 3 secs, took 0.67 GiB"
+    ]
+  }
+}

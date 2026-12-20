@@ -1,0 +1,80 @@
+{
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "prior_capture": "hc-up-native-capture.json",
+  "stock_runner_sha256": "6bf1ce97129055d0921ec5d232c29da25971e9d78c42242ae1b8cf7bcb43f331",
+  "capture_runner_sha256": "6d1f89c667aad6a9031c246dac5f4e2f5b72209e36e72cfb6d4869977f263370",
+  "scope": "Historical stock Qwen4 FP8 TP2 eager, rank-zero gather, four positions per exact replay client, before masked-token and grammar operations. No change in returned outputs across all replay pairs.",
+  "capture": {
+    "exact_capture_control": true,
+    "rows": [
+      {
+        "client": 0,
+        "offset": 0,
+        "vocab_size": 248320,
+        "dtype": "torch.bfloat16",
+        "raw_bytes": 496640,
+        "sha256": "e19bb2bf512a3b29f2ac3dff578e9d4b26dab229a6de081b04c6c0db74bc5c70"
+      },
+      {
+        "client": 0,
+        "offset": 1,
+        "vocab_size": 248320,
+        "dtype": "torch.bfloat16",
+        "raw_bytes": 496640,
+        "sha256": "71a22dcbaad5eb6da6063e4061ab07712ef9c2b0bffedae1170db15fdad27ff7"
+      },
+      {
+        "client": 0,
+        "offset": 2,
+        "vocab_size": 248320,
+        "dtype": "torch.bfloat16",
+        "raw_bytes": 496640,
+        "sha256": "1abb4b469f724c807f980bda364df74a3b32c49006542fc0d5cea6af24e43470"
+      },
+      {
+        "client": 0,
+        "offset": 3,
+        "vocab_size": 248320,
+        "dtype": "torch.bfloat16",
+        "raw_bytes": 496640,
+        "sha256": "4b76267a0a19c3a53299663f8425523fd4716939e9bbbedf918a4a904a21c206"
+      },
+      {
+        "client": 1,
+        "offset": 0,
+        "vocab_size": 248320,
+        "dtype": "torch.bfloat16",
+        "raw_bytes": 496640,
+        "sha256": "6c7fef62f06e04ea9f509b5b52d5eb78ea6cebcec58ffec0685ccdce506ab305"
+      },
+      {
+        "client": 1,
+        "offset": 1,
+        "vocab_size": 248320,
+        "dtype": "torch.bfloat16",
+        "raw_bytes": 496640,
+        "sha256": "d086513d9bee75e141596380e5706f3c1a0ce48c7f662be7b11ecf9e938643c0"
+      },
+      {
+        "client": 1,
+        "offset": 2,
+        "vocab_size": 248320,
+        "dtype": "torch.bfloat16",
+        "raw_bytes": 496640,
+        "sha256": "4a93a9a82e88a5b4eca2349d56820cc18c5cc8e04ec23e76ee3a4fe0627ef302"
+      },
+      {
+        "client": 1,
+        "offset": 3,
+        "vocab_size": 248320,
+        "dtype": "torch.bfloat16",
+        "raw_bytes": 496640,
+        "sha256": "f1f967af4d6e56414dcd92f35c74fba747a4e436b32364ecbb1bfed314e073b1"
+      }
+    ],
+    "owner_counts": {
+      "0": 4,
+      "1": 4
+    }
+  }
+}

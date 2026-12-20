@@ -1,0 +1,37 @@
+{
+  "run": "ie026-a12-head-peer-qsa7-operands.sB6WjkPA",
+  "position": 50,
+  "ranks": {
+    "0": {
+      "input_sha256": "e911e54b414ea4b70786534bdb5f3890d2e790687389b50906cddf12693fa140",
+      "weight_sha256": "d36b804a4b7ddd408261d2e3283f4afa380a87cf6b22fd2d0486a8e3b2181bf1",
+      "reference_sha256": "6c90b13f39da4e6115186a45c077ac9d6679b1681abd1926ad7b91dbccdea8fd",
+      "certified_words": 2048,
+      "stock_different_words": 1,
+      "stock_vs_reference_indices": {
+        "solo": [],
+        "grouped": [
+          1485
+        ]
+      }
+    },
+    "1": {
+      "input_sha256": "d4337ac968b08c0bab3143128ecd2c97a335f8b9ce2eaf2e20644c62f0c79095",
+      "weight_sha256": "63f6703dae08bb04fa2376efddb69ed11b31dc24fa700829d8dfd9ba26cc8fce",
+      "reference_sha256": "4e810c61048b77b3dd1f439c80421f60c9df22fa2ccaaac8ca7225165db13fc8",
+      "certified_words": 2048,
+      "stock_different_words": 2,
+      "stock_vs_reference_indices": {
+        "solo": [],
+        "grouped": [
+          810,
+          860
+        ]
+      }
+    }
+  },
+  "native_reduction_matches_rounded_sum": {
+    "solo": true,
+    "grouped": true
+  }
+}

@@ -1,0 +1,28 @@
+--- a/model.py
++++ b/model.py
+@@ -359,0 +360,4 @@
++                if self.layer_idx == 1:
++                    observe_producer(1, "ple-carry", hidden_states, packed)
++                    observe_producer(1, "ple-prev-output", prev_block_output, packed)
++                    observe_producer(1, "ple-prev-injection", prev_injection, packed)
+@@ -366,0 +371,2 @@
++            if self.layer_idx == 1:
++                observe_producer(1, "ple-input", hidden_states, packed)
+@@ -374,0 +381,2 @@
++        if self.layer_idx == 1:
++            observe_producer(1, "ple-output", hidden_states, packed)
+--- a/early_producer_probe.py
++++ b/early_producer_probe.py
+@@ -9,0 +10 @@
++TARGET_OFFSETS = (622, 880, 1137)
+@@ -23,0 +25 @@
++    offsets = TARGET_OFFSETS if site.startswith('ple-') else OFFSETS
+@@ -25 +27 @@
+-        stages[name] = (value.new_empty((len(OFFSETS), *value.shape[1:])),
++        stages[name] = (value.new_empty((len(offsets), *value.shape[1:])),
+@@ -31 +33 @@
+-    for i, offset in enumerate(OFFSETS):
++    for i, offset in enumerate(offsets):
+@@ -92 +94 @@
+-        print(json.dumps(dict(packed=packed, rank=rank, offsets=OFFSETS, stages=rows)), file=stream)
++        print(json.dumps(dict(packed=packed, rank=rank, offsets=OFFSETS, ple_offsets=TARGET_OFFSETS, stages=rows)), file=stream)

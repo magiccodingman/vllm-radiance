@@ -1,0 +1,53 @@
+--- a/main_qkv_causal.py
++++ b/main_qkv_causal.py
+@@ -6,6 +6,7 @@
+ from pathlib import Path
+ 
+ import torch
++from qwen_r9700_lab.sealed_projection_rows import substitute_projection_rows
+ from vllm.radiance_qsa_backend import _SCOPE, live_graph_boundary
+ 
+ ROOT = Path("/width-layer-captures")
+@@ -23,13 +24,6 @@
+     return torch.load(io.BytesIO(data), weights_only=True, map_location="cpu")
+ 
+ 
+-def require_words(actual, expected, label):
+-    if (actual.dtype != torch.bfloat16 or expected.dtype != torch.bfloat16
+-            or actual.shape != expected.shape
+-            or not torch.equal(actual.view(torch.int16), expected.view(torch.int16))):
+-        raise ValueError(f"main QKV causal {label} does not match the sealed evidence")
+-
+-
+ @live_graph_boundary
+ def replace_main_qkv(inputs, output, weight):
+     scope = _SCOPE.get()
+@@ -46,21 +40,14 @@
+         raise ValueError("main QKV causal descriptor or owner mismatch")
+     rank = torch.distributed.get_rank()
+     fixture = load_oracle()[rank]
+-    if (weight.dtype != torch.bfloat16 or weight.shape != (4608, 2048)
+-            or sha256(weight.detach().contiguous().cpu().view(torch.uint8).numpy()).hexdigest()
+-            != fixture["weight_sha256"]):
+-        raise ValueError("main QKV loaded weight differs from the certified shard")
+     offsets = fixture["offsets"]
+-    if not 0 < len(offsets) == 24 or offsets != sorted(set(offsets)) or not 0 <= offsets[0] <= offsets[-1] < 1424:
+-        raise ValueError("main QKV causal row indices failed admission")
+-    indices = torch.tensor([first+i for i in offsets], device=output.device)
+-    stock = output.index_select(0, indices).cpu()
+-    require_words(inputs.index_select(0, indices).cpu(), fixture["input"], "input")
+-    require_words(stock, fixture["stock"][packed], "stock output")
+-    selected = fixture["canonical"] if mode == "canonical" else stock
+-    if mode != "disabled":
+-        output.index_copy_(0, indices, selected.to(device=output.device))
++    if len(offsets) != 24:
++        raise ValueError("main QKV scope requires the 24 certified rows")
++    output_digest = substitute_projection_rows(
++        inputs, output, weight, fixture=fixture, focal=focal, packed=packed,
++        placement=FIRST, span=1424, max_rows=24, mode=mode,
++    )
+     with (ROOT / f"main-qkv-causal-rank{rank}.jsonl").open("a") as stream:
+         print(json.dumps(dict(rank=rank, packed=packed, mode=mode, rows=len(offsets), offsets=offsets,
+-                              output_sha256=sha256(selected.view(torch.uint8).numpy()).hexdigest())),
++                              output_sha256=output_digest)),
+               file=stream)

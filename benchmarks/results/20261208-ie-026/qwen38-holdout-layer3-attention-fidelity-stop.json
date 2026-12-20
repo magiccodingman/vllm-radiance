@@ -1,0 +1,90 @@
+{
+  "run": "ie026-q38-position12-attention.3l6uhrom",
+  "control": "ie026-q38-layer2-joint.9et828j5",
+  "verifier": "ie026-q38-norm12-live.j7yrvlon",
+  "frozen_trace_exact": false,
+  "fidelity": {
+    "control": {
+      "wire": true,
+      "rank0.jsonl": false,
+      "layers-rank0.jsonl": true,
+      "rank1.jsonl": false,
+      "layers-rank1.jsonl": true
+    },
+    "mtp": {
+      "wire": true,
+      "rank0.jsonl": true,
+      "layers-rank0.jsonl": true,
+      "rank1.jsonl": true,
+      "layers-rank1.jsonl": true
+    }
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "layer": 3,
+  "position": 12,
+  "ranks": [
+    {
+      "rank": 0,
+      "stages_exact": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "fp8_cache_exact": {
+        "length": true,
+        "scales": true,
+        "keys": true,
+        "values": true
+      },
+      "paged_replay": {
+        "serial_vs_stock_serial": true,
+        "verifier_vs_stock_verifier": false,
+        "verifier_vs_stock_serial": true,
+        "serial_vs_verifier": true
+      }
+    },
+    {
+      "rank": 1,
+      "stages_exact": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "fp8_cache_exact": {
+        "length": true,
+        "scales": true,
+        "keys": true,
+        "values": true
+      },
+      "paged_replay": {
+        "serial_vs_stock_serial": true,
+        "verifier_vs_stock_verifier": false,
+        "verifier_vs_stock_serial": true,
+        "serial_vs_verifier": true
+      }
+    }
+  ]
+}

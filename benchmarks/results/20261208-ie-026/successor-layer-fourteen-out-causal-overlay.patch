@@ -1,0 +1,30 @@
+--- a/gate/radiance_grouped_observer.py
++++ b/gate/radiance_grouped_observer.py
+@@ -2702,6 +2702,13 @@
+     )
+ 
+ 
++def substitute_successor_gdn14_out(inputs, weight, output):
++    return _substitute_successor_packed_projection(
++        inputs, weight, output, 14, "gdn14", "out", _SUCCESSOR_GDN14_FRAMES,
++        ([53, 55, 56], [53, 54, 55]),
++    )
++
++
+ def _read_successor_projection_payload(root, family, kind, rank, position, expected_sha256):
+     payload_root = root if family == "qsa3" else root / f"successor-{family}-payloads"
+     payload = (payload_root / f"{kind}-rank-{rank}-position-{position}.raw").read_bytes()
+--- a/target/linear.py
++++ b/target/linear.py
+@@ -2144,6 +2144,11 @@
+                 from vllm.v1.worker.gpu.radiance_grouped_observer import replay_gdn_output_reference
+ 
+                 output_parallel = replay_gdn_output_reference(14, input_parallel, output_parallel)
++                if self.bias is None:
++                    from vllm.v1.worker.gpu.radiance_grouped_observer import substitute_successor_gdn14_out
++
++                    output_parallel = substitute_successor_gdn14_out(input_parallel, self.weight, output_parallel)
++                    observe_target_layer("successor.layer14.out_effective", output_parallel)
+ 
+         trace_gdn_four = self.prefix.endswith(".layers.4.linear_attn.out_proj")
+ 

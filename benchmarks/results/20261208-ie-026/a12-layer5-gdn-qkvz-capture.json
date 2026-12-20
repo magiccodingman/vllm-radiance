@@ -1,0 +1,148 @@
+{
+  "capture": "ie026-a12-layer5-gdn-qkvz-GZiqK65E",
+  "passive": "ie026-a12-layer5-gdn-cPxoWkep",
+  "candidate": "ie026-a12-layer5-staged-candidate-JySKDmVl",
+  "exact_probe_off_wires": 6,
+  "ranks": [
+    {
+      "rank": 0,
+      "weight": {
+        "dtype": "torch.bfloat16",
+        "layer": 5,
+        "rank": 0,
+        "sha256": "efd527cf223b7a9492e0e3b67cfa6729487762871c3e9dabe970fd6ecfad42b8",
+        "shape": [
+          6144,
+          2048
+        ],
+        "stage": "qkvz",
+        "stride": [
+          2048,
+          1
+        ]
+      },
+      "inputs": [
+        {
+          "shape": [
+            2164,
+            2048
+          ],
+          "sha256": "fb0c268cc9fca8c484d9ba6cd2fd4202ee7be2fc5d808866d72adee4dc407a5e",
+          "focal_start": 0
+        },
+        {
+          "shape": [
+            2164,
+            2048
+          ],
+          "sha256": "fb0c268cc9fca8c484d9ba6cd2fd4202ee7be2fc5d808866d72adee4dc407a5e",
+          "focal_start": 0
+        },
+        {
+          "shape": [
+            2164,
+            2048
+          ],
+          "sha256": "fb0c268cc9fca8c484d9ba6cd2fd4202ee7be2fc5d808866d72adee4dc407a5e",
+          "focal_start": 0
+        },
+        {
+          "shape": [
+            2168,
+            2048
+          ],
+          "sha256": "c3b788ece7bded2d86ed8ea007ae5e4228ce561fa25fd5983a73de2079d9d65b",
+          "focal_start": 4
+        },
+        {
+          "shape": [
+            2292,
+            2048
+          ],
+          "sha256": "8c12888faa68943c5d80b3f4d2973d14a70a876fe1308a31d19d86b1ff89a0c5",
+          "focal_start": 128
+        },
+        {
+          "shape": [
+            2292,
+            2048
+          ],
+          "sha256": "8c12888faa68943c5d80b3f4d2973d14a70a876fe1308a31d19d86b1ff89a0c5",
+          "focal_start": 128
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "weight": {
+        "dtype": "torch.bfloat16",
+        "layer": 5,
+        "rank": 1,
+        "sha256": "51951e92c755d21cdc617175f2b29563ccfb31ab70be1b4a89fc325435215957",
+        "shape": [
+          6144,
+          2048
+        ],
+        "stage": "qkvz",
+        "stride": [
+          2048,
+          1
+        ]
+      },
+      "inputs": [
+        {
+          "shape": [
+            2164,
+            2048
+          ],
+          "sha256": "fb0c268cc9fca8c484d9ba6cd2fd4202ee7be2fc5d808866d72adee4dc407a5e",
+          "focal_start": 0
+        },
+        {
+          "shape": [
+            2164,
+            2048
+          ],
+          "sha256": "fb0c268cc9fca8c484d9ba6cd2fd4202ee7be2fc5d808866d72adee4dc407a5e",
+          "focal_start": 0
+        },
+        {
+          "shape": [
+            2164,
+            2048
+          ],
+          "sha256": "fb0c268cc9fca8c484d9ba6cd2fd4202ee7be2fc5d808866d72adee4dc407a5e",
+          "focal_start": 0
+        },
+        {
+          "shape": [
+            2168,
+            2048
+          ],
+          "sha256": "c3b788ece7bded2d86ed8ea007ae5e4228ce561fa25fd5983a73de2079d9d65b",
+          "focal_start": 4
+        },
+        {
+          "shape": [
+            2292,
+            2048
+          ],
+          "sha256": "8c12888faa68943c5d80b3f4d2973d14a70a876fe1308a31d19d86b1ff89a0c5",
+          "focal_start": 128
+        },
+        {
+          "shape": [
+            2292,
+            2048
+          ],
+          "sha256": "8c12888faa68943c5d80b3f4d2973d14a70a876fe1308a31d19d86b1ff89a0c5",
+          "focal_start": 128
+        }
+      ]
+    }
+  ],
+  "capture_restoration": {
+    "exit_status": 0,
+    "stream_receipt_sha256": "94d66eed3c1d4d09be97f1f092f71e8db4df263f77526b277d4e322f2e69a2d2"
+  }
+}

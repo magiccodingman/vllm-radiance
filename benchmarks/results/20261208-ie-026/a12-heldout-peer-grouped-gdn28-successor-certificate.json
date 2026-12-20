@@ -1,0 +1,119 @@
+{
+  "run": "ie026-a12-gdn25-z.A2pR9ScG",
+  "position": 51,
+  "ranks": {
+    "0": {
+      "weight_sha256": "c02a11813358dcc4f590895cbe4b9184e6cc3b9659ea53d7376818726cf49950",
+      "positions": {
+        "49": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              853
+            ]
+          },
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "payload": {
+            "name": "gdn-qkvz-layer-28-position-49-rank-0.bf16",
+            "reference_sha256": "19251bb04164c6a02003b6b13f638f2e351ab2dfed4dd3550e490b7e6f91ed48",
+            "input_sha256": "43e8c0d800a43b32ebcf2ed6473d1d37ddf07c8a6fa6a0a1ec0a10ebcfc7912b",
+            "stock_sha256": {
+              "solo": "19251bb04164c6a02003b6b13f638f2e351ab2dfed4dd3550e490b7e6f91ed48",
+              "grouped": "026e997cd7f58ef60a773820d1399fd576229a972341c1135b698ba5b158d474"
+            }
+          }
+        },
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 0,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          },
+          "stock_different_words": 0,
+          "reference_different_words": 0
+        },
+        "51": {
+          "input_exact": true,
+          "stock_qkv_different_words": 0,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          },
+          "stock_different_words": 0,
+          "reference_different_words": 0
+        }
+      },
+      "causal_rows": []
+    },
+    "1": {
+      "weight_sha256": "d2b7c4f4e203cb50598a8bc55dd4e3109ad4210bbc6a25ad7801b4a1285a9b54",
+      "positions": {
+        "49": {
+          "input_exact": true,
+          "stock_qkv_different_words": 2,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [
+              2203
+            ],
+            "grouped": [
+              3571
+            ]
+          },
+          "stock_different_words": 2,
+          "reference_different_words": 0,
+          "payload": {
+            "name": "gdn-qkvz-layer-28-position-49-rank-1.bf16",
+            "reference_sha256": "6aa9c64adfe99470a422d49e9ed19a360077ef66efb8243fc58622f0094369d5",
+            "input_sha256": "43e8c0d800a43b32ebcf2ed6473d1d37ddf07c8a6fa6a0a1ec0a10ebcfc7912b",
+            "stock_sha256": {
+              "solo": "f872e011054dd9874d4a1c2b020fe05ed40058c9b1bc0f37d79558d6272e5f9d",
+              "grouped": "47894545c9e0d340a296e7fbe327a457a740e4b6afe665ea8436fa50c9de3a7c"
+            }
+          }
+        },
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 0,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          },
+          "stock_different_words": 0,
+          "reference_different_words": 0
+        },
+        "51": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              771
+            ]
+          },
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "payload": {
+            "name": "gdn-qkvz-layer-28-position-51-rank-1.bf16",
+            "reference_sha256": "cd30cb8ced9b35d543d063ff0f49881a77ab02b7573a6365e2c071bc115e1b4e",
+            "input_sha256": "77b4979ac0153d7af541510ae562e5ac9f1cb8c97786f9a20bae1d61b0de1100",
+            "stock_sha256": {
+              "solo": "cd30cb8ced9b35d543d063ff0f49881a77ab02b7573a6365e2c071bc115e1b4e",
+              "grouped": "b355cffd496fe555630b59effff0e26a8d8cdd8f64dd0cae15966e13829bd4fd"
+            }
+          }
+        }
+      },
+      "causal_rows": []
+    }
+  }
+}

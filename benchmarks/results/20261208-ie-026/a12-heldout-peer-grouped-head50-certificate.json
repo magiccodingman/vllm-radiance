@@ -1,0 +1,72 @@
+{
+  "run": "ie026-a12-head50.ZFuk1HcF",
+  "baseline": "ie026-a12-gdn38-causal.6fh02rZk",
+  "position": 50,
+  "vocab_size": 248320,
+  "ranks": {
+    "0": {
+      "weight_sha256": "447e22475719e15e4021dce0bf9c474c81374f8877a796c99f7fc5a5888d285d",
+      "input_sha256": "077fb740b07690db2d2a844e0abee1f216882d0138a7e2cd325a990db15e8929",
+      "reference_sha256": "0b0ae36424cfad635fea5bc9c8d357fb9d3466352ea1459091bb59c926bf797a",
+      "certified_words": 124160,
+      "stock_words_different": 38,
+      "solo": {
+        "stock_sha256": "57d23a85d65be4943b9ec21fd361e7591b62e167d4d19671dcc062b95b7d2e29",
+        "differences_vs_reference": 32
+      },
+      "mixed": {
+        "stock_sha256": "02ab88090a4e9cfdf6817ca7694cb310469bd2a23a4abb08a1a441656ddfec54",
+        "differences_vs_reference": 19
+      }
+    },
+    "1": {
+      "weight_sha256": "5a490b0f7c4b3ea70b133b195e65bb1e135b8db66b570a1e536de1ba959c07ff",
+      "input_sha256": "077fb740b07690db2d2a844e0abee1f216882d0138a7e2cd325a990db15e8929",
+      "reference_sha256": "8e21204beb41660b4643a7bcb896520936a48c606c87cd3a2879dccfbd564a86",
+      "certified_words": 124160,
+      "stock_words_different": 41,
+      "solo": {
+        "stock_sha256": "c46d0687c01c1adb7a5df654ef3c1766fb6aa94a2d206ac832c4d91a57a8aaa2",
+        "differences_vs_reference": 34
+      },
+      "mixed": {
+        "stock_sha256": "8c5db7bed0eedf970c298e52f2cb1d9779b0d4393215d70a4a4d3aaf0a36f7ef",
+        "differences_vs_reference": 23
+      }
+    }
+  },
+  "stock_vs_reference": {
+    "solo": {
+      "changed_bf16_words": 66,
+      "max_absolute_logit_delta": 0.03125,
+      "top1_agrees": true,
+      "top20_order_agrees": true,
+      "canonical_top1_margin": 1.25,
+      "stock_top1_margin": 1.25,
+      "kl_canonical_to_stock": 2.8567123075898676e-10,
+      "total_variation": 1.702676292417714e-08
+    },
+    "grouped": {
+      "changed_bf16_words": 42,
+      "max_absolute_logit_delta": 0.0078125,
+      "top1_agrees": true,
+      "top20_order_agrees": true,
+      "canonical_top1_margin": 1.25,
+      "stock_top1_margin": 1.25,
+      "kl_canonical_to_stock": 1.7319381978326682e-12,
+      "total_variation": 4.751216609680916e-10
+    }
+  },
+  "rank_assembly_matches_raw_logits": true,
+  "weight_fingerprint_position": 49,
+  "stock_placement_delta": {
+    "changed_bf16_words": 79,
+    "max_absolute_logit_delta": 0.03125,
+    "top1_agrees": true,
+    "top20_order_agrees": true,
+    "canonical_top1_margin": 1.25,
+    "stock_top1_margin": 1.25,
+    "kl_canonical_to_stock": 2.8975609721938666e-10,
+    "total_variation": 1.703684651004308e-08
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "prior_observer_receipt": "qsa11-selector-internal.json",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "selector_observer_sha256": "422ddc17b765d1a36ff8d5e58fa2e4cc857cfab80573039dcee8b6b1b06baffa",
+  "witness": "Retained held-history QSA layer 11. Eager 2846/2853 packed prefill, focal position 11513, original layer-7 Q/K controls unchanged.",
+  "observer_fidelity": {
+    "selector_fingerprints_exact": true,
+    "forced_response_receipts_exact": true,
+    "owner_renaming_excluded": true
+  },
+  "limits": "Actual selected membership margin at one competitive query. Prior witness changes Q and K across later-peer placement. This does not isolate canonical K or certify general cutoff fidelity.",
+  "ranks": {
+    "0": {
+      "baseline": {
+        "position": 11513,
+        "visible": 2878,
+        "budget": 512,
+        "fingerprints": {
+          "query": "d022ae1593ca2b68182b91e540825b836faf407eb8bf8c004570b94a3b389b56",
+          "key-bytes": "01e94bff8fbec3ed8dc8b7b0dbd9e344020661635e773a94f8d36c537b0dc026",
+          "scores": "c105357390bbe315d4278c855e99579e33c7eca348686d5f8692e311a2c62c0c",
+          "blocks": "948025cb3169cfddbd46fb14213672c8fe271dc0c498a54e469afdde695195a3",
+          "selected": "e113c7e73f89756d3681eac384bc097ed63c504b7791ad09366dcb6e232a6402"
+        },
+        "competitive": true,
+        "margin": 0.0008592605590820312,
+        "weakest_selected": 8.011902809143066,
+        "strongest_rejected": 8.011043548583984
+      },
+      "swap": {
+        "position": 11513,
+        "visible": 2878,
+        "budget": 512,
+        "fingerprints": {
+          "query": "d022ae1593ca2b68182b91e540825b836faf407eb8bf8c004570b94a3b389b56",
+          "key-bytes": "01e94bff8fbec3ed8dc8b7b0dbd9e344020661635e773a94f8d36c537b0dc026",
+          "scores": "c105357390bbe315d4278c855e99579e33c7eca348686d5f8692e311a2c62c0c",
+          "blocks": "948025cb3169cfddbd46fb14213672c8fe271dc0c498a54e469afdde695195a3",
+          "selected": "e113c7e73f89756d3681eac384bc097ed63c504b7791ad09366dcb6e232a6402"
+        },
+        "competitive": true,
+        "margin": 0.0008592605590820312,
+        "weakest_selected": 8.011902809143066,
+        "strongest_rejected": 8.011043548583984
+      },
+      "later-peer": {
+        "position": 11513,
+        "visible": 2878,
+        "budget": 512,
+        "fingerprints": {
+          "query": "b48c5b1f3bc464ef1c044b50eed5466a026363bae45153ddf1be219953b1178f",
+          "key-bytes": "e1bcf98a6c3dcea6b05874eb83dd04ae96739b595091cf8733c72e6f773544cc",
+          "scores": "70f51ac398b881f0868ca295f78334375d03eab8208f57a677232ebc3e4ac8cb",
+          "blocks": "70d07dc13fce6d978fac8b0d01f55de86a4317f03f383342e319dd5dded180d0",
+          "selected": "a252f1bfb0c1a58383bbcb47073338f31665fc43df71a582dfc3826975d42ef2"
+        },
+        "competitive": true,
+        "margin": 0.00033664703369140625,
+        "weakest_selected": 8.012089729309082,
+        "strongest_rejected": 8.01175308227539
+      }
+    },
+    "1": {
+      "baseline": {
+        "position": 11513,
+        "visible": 2878,
+        "budget": 512,
+        "fingerprints": {
+          "query": "d022ae1593ca2b68182b91e540825b836faf407eb8bf8c004570b94a3b389b56",
+          "key-bytes": "01e94bff8fbec3ed8dc8b7b0dbd9e344020661635e773a94f8d36c537b0dc026",
+          "scores": "c105357390bbe315d4278c855e99579e33c7eca348686d5f8692e311a2c62c0c",
+          "blocks": "948025cb3169cfddbd46fb14213672c8fe271dc0c498a54e469afdde695195a3",
+          "selected": "e113c7e73f89756d3681eac384bc097ed63c504b7791ad09366dcb6e232a6402"
+        },
+        "competitive": true,
+        "margin": 0.0008592605590820312,
+        "weakest_selected": 8.011902809143066,
+        "strongest_rejected": 8.011043548583984
+      },
+      "swap": {
+        "position": 11513,
+        "visible": 2878,
+        "budget": 512,
+        "fingerprints": {
+          "query": "d022ae1593ca2b68182b91e540825b836faf407eb8bf8c004570b94a3b389b56",
+          "key-bytes": "01e94bff8fbec3ed8dc8b7b0dbd9e344020661635e773a94f8d36c537b0dc026",
+          "scores": "c105357390bbe315d4278c855e99579e33c7eca348686d5f8692e311a2c62c0c",
+          "blocks": "948025cb3169cfddbd46fb14213672c8fe271dc0c498a54e469afdde695195a3",
+          "selected": "e113c7e73f89756d3681eac384bc097ed63c504b7791ad09366dcb6e232a6402"
+        },
+        "competitive": true,
+        "margin": 0.0008592605590820312,
+        "weakest_selected": 8.011902809143066,
+        "strongest_rejected": 8.011043548583984
+      },
+      "later-peer": {
+        "position": 11513,
+        "visible": 2878,
+        "budget": 512,
+        "fingerprints": {
+          "query": "b48c5b1f3bc464ef1c044b50eed5466a026363bae45153ddf1be219953b1178f",
+          "key-bytes": "e1bcf98a6c3dcea6b05874eb83dd04ae96739b595091cf8733c72e6f773544cc",
+          "scores": "70f51ac398b881f0868ca295f78334375d03eab8208f57a677232ebc3e4ac8cb",
+          "blocks": "70d07dc13fce6d978fac8b0d01f55de86a4317f03f383342e319dd5dded180d0",
+          "selected": "a252f1bfb0c1a58383bbcb47073338f31665fc43df71a582dfc3826975d42ef2"
+        },
+        "competitive": true,
+        "margin": 0.00033664703369140625,
+        "weakest_selected": 8.012089729309082,
+        "strongest_rejected": 8.01175308227539
+      }
+    }
+  }
+}

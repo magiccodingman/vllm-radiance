@@ -1,0 +1,199 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "source_sha256": "9ba25ed8b35e9ce4ba4f4e882e015d994b59741005053d8925fc649bb3b8cd5e",
+  "sealed_manifest_sha256": "ceaf7eb8f71dabdeda9ab94f09ef5047fab03dd9f620cdaeaae286b5a972df1e",
+  "piecewise_run": "ie-025-qsa-piecewise-stock-clean-ZChy5Oa0",
+  "eager_run": "ie-025-qsa-piecewise-repaired-eager-10eIOlBT",
+  "rejected_startup": "ie-025-qsa-piecewise-stock-ivBDjmNI",
+  "rejected_startup_reason": "Deprecated combined capture sizes cannot be supplied with separate decode capture sizes.",
+  "modes": [
+    "FULL with NONE at captured-panel prefill sizes",
+    "FULL_AND_PIECEWISE"
+  ],
+  "prefill_capture_sizes": [
+    1,
+    2,
+    37,
+    44,
+    177,
+    2846,
+    2853
+  ],
+  "boundary": "Engram short convolution uses the previously tested eager break in both arms. Canonical layer-11 K is disabled in both arms.",
+  "normalized_launch_sha256": "19f89771759e0e3c5e5b7cbdf975b10338f79f43ce7d55205dc3bf327ed49033",
+  "source_files_sha256": {
+    "gdn_family_probe.py": "ad77dfa8e498acbad1da58071ceeebee45c124c0f7d5de38b4cc191d80dbe9cd",
+    "moe_runner.py": "226d24e9f47fa89a6891716d1d782abd5dc201fca4e70c6ba5fae50717f65c7f",
+    "qsa-indexer.py": "c748d0e9526f2e1418011e0bb5996858a858af034911aefd414e8f02ad2063a1",
+    "profile-qsa.py": "8040ad19d491f786c026f255ae9b8a2bf84bdda26e8c3bd0fcd94119e9f560db",
+    "projection.py": "abf658b36ff60e9b976ae6d7fb5a1a3ad61d33731df97238cabcb7d15a34d5b0",
+    "fixed_gdn_norm.py": "30b5a772fad5da75dccd932c164fd4b319e6b0ea043f2eeb2b566014312d1862",
+    "qsa_k_causal.py": "9ba25ed8b35e9ce4ba4f4e882e015d994b59741005053d8925fc649bb3b8cd5e",
+    "wmma_focal.py": "38f7fca9b171af660b37fb7647604c5aa81cdd75d91fc8834269ab8e1cd70cbe",
+    "run_qwen4_hostkv_repeatability.py": "0ed1447ff10e6f9f97c25f946210dad8862263890a99d5d07c6af46586b15086",
+    "model_runner.py": "cc4ad6dd66c85999983bab3921a3e34f446ab1c89bf637d1f15c3836312bba91",
+    "qwen3_moe.py": "5c4f8ceefda3f7cf02de97c3519cc340e91c49c938eda9a72fb72b76b99c24f9",
+    "shared_gate_family.py": "24896202342f07aa400d38cffece8cc3dcb9a2d96c3125afad0150efb4f65ed9",
+    "prefill_selector_receipt.py": "422ddc17b765d1a36ff8d5e58fa2e4cc857cfab80573039dcee8b6b1b06baffa",
+    "trace_prefill_projection.py": "d239a8fa33e79d140f5e125648a97d2858caa06d8f1d099e7b6acf12dd3cf63a",
+    "linear.py": "5a1007f2930d2483100f5d69edf29693ddb56915f178adbaf6db3aa926fc7b85",
+    "experimental_hc.py": "22595bf05d8fb093069b737705d9925eb1c55327e3bb6ce803fe0abc8d9d7bc3",
+    "focal_gdn.py": "035a55892df881039c394f4ac5c291deb7f00395d2c4409eadffb2df3db59793",
+    "followon_gdn.py": "94c00f1950a8de270e57b0df06bd966999f281c84b70599caf674191ab52693d",
+    "qsa_prefill_owner_audit.py": "4d4c3ce82ad2fab5456e6b06a8f26eac8692f7fd5b2e6c7f292624a093041358",
+    "wmma_stock_screen.py": "6b4e3e32cfd8ce0b87be535b3329278e8d62ecdea9917f4bd1835652639faf76",
+    "graph_layer_receipt.py": "dbb906ffa037edd83de5ee5a83edce8cfe965d82aa6347b630234a9eb5cc989d",
+    "moe_boundary_probe.py": "b3c2545d15088a0d3356b207cc764657bfdeb90e031acd07d3c6308385992213",
+    "logits_processor.py": "0bc63cf8b2b0ad6e7acb00d854315bc1e72d5ddf6dc15d7003af8a05d4ff1645",
+    "paired_admission.py": "8332e2ff2ef7a67cc28ac683ee8008d8251f9336475bab77c0ae0f54874f032a",
+    "moe_site_trace.py": "81a1497143e58fb5f987fd1b54c1e76e9a4df0018ef9d703812574b9779d6578",
+    "ple_layer.py": "02e20674ef614a56bdd1c923d70cdffc660b0cc2ae751c5a0d48c5f6ba5d2920",
+    "scheduler.py": "0c511fa922799aa762fc299abc424a678c130a231f259aeb236f11e9a2267582",
+    "qwen_gdn_linear_attn.py": "adc96aecd3e0c1c147e91afc4146847be02f9d9e8598059b5d278a89782573b2",
+    "hyperconnection.py": "c3c459e8af9cf6b5076db70f42aefc9c474d1e15e92b308b581f39980f19bf43",
+    "qsa.py": "9f6982493a1ff870ed600ec1bf8e496b6c0e7dd56caf00098a65db59fa5fa394",
+    "ie015_probe.py": "408ac5e81e0d1384dc08bebb78a2ec24dc883e458f1b9bb0aa16bd48fec26b43",
+    "breakable_cudagraph.py": "5878b6b672ef7da0b6d59fe3c8e6671e629fbc6a2812d3d986ba7951dab4833c",
+    "expanded_window.py": "e48817675ca1893274871284bad315da20cc5e883abcf0b3037d4007e6450e53",
+    "wmma_project.py": "19a181c8167fd6cbd565b27d4be243b711b6505dcb9c60c6138536774b3ff336",
+    "natural_projection_scope.py": "282fc1871640309d7ed85f98ce3012cece13be320aaecc23ecf9efd496047282",
+    "graph_projection_runtime.py": "434eea3f825df3854fd9b367ff99a144979a8f0df8294abd98031529d57d05ff",
+    "check_qwen4_host_kv_retention.py": "8fb2d9c6e7d1610aa5fffb79b94fb28d685557c148e18094de80a162d6c01348",
+    "ie016_selector_probe.py": "1099dcc2af05f059fb04124e47d13a549a5f6f4eaa847dca2e4784f11be478b9",
+    "layer5_projection.py": "3ad0853752143c9d5333ccb56602acd56ae1720ad51b3eeb073109cdf8f01017",
+    "model.py": "71828d561d39709070432e84c9a7d0d559fca0c8ae89871ad617df8c188d4489",
+    "rad_dot_projection_policy.py": "26ecda6b60c394b70baaf3016c0b103456efc68a30f365759a7ab39062b69eee",
+    "check_qwen4_hostkv_repeatability.py": "f88ad2ac912e31df0a7bb4f68e6f5e30a4705e706d648e51380d35b20561f6ef",
+    "qwen_r9700_lab/projection_ownership.py": "b1c845a3a5a73f2b92b9471ff36d4774dab2e78228b540d25049c2deb3865fda",
+    "qwen_r9700_lab/forced_peer_geometry.py": "971834f01b76251a21bdf3b8508e7e2bc4ef27ef16f0c5e893c177eaec122afd",
+    "qwen_r9700_lab/invariance_screen.py": "56768d1d4c5b0e9e704a6cfd15d11c38a10f298857a838794621baed3d444fd9",
+    "qwen_r9700_lab/natural_telemetry.py": "8316a9ff145419206f4067593be89ebb5fb56e4d04d12574f9897337fef39bde",
+    "qwen_r9700_lab/qwen4_forced_worker.py": "2786bfbdce74b44b4ea8430f21f20151b777f5b159594fa10b06597b662e0640",
+    "qwen_r9700_lab/head_probe.py": "e9342ea8a8643ffe121042bef8f3463de7ca0867c1d96e2791df3baf6c2edbf4",
+    "qwen_r9700_lab/forced_history.py": "530eae297991237454e5358792369c9c5b801bfff21e864b178596c1b0e12731",
+    "qwen_r9700_lab/diagnostic_contract.py": "603680020b6a69d728d615eef9815b424610b4979410f223ab76e28dc4ee779e",
+    "qwen_r9700_lab/__init__.py": "e99fdcab388646ce50e5124ad7225b58d30ddb55e207c133cd1154e0aa012166",
+    "qwen_r9700_lab/canonical.py": "dcb45f090cb24eb9ceba0355300bdb8f1d0edc049fedd2bfa8a28b2eee4a8ec5",
+    "qwen_r9700_lab/linear_policy_evidence.py": "9406f3bf286b30d82f3e3181af20d73952c6fe5ae6bf6b866deb0b616013473f",
+    "qwen_r9700_lab/deferred_capture.py": "bedba725bacc2679f24fcf3671bd19c2ce6707fc14d963627e620f95105d3095"
+  },
+  "eager_vs_earlier_control": {
+    "rank_masks_match": true,
+    "waves": {
+      "baseline": {
+        "mode": "NONE",
+        "cases": {
+          "key": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          },
+          "timestamp": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          }
+        },
+        "packed": 2846
+      },
+      "swap": {
+        "mode": "NONE",
+        "cases": {
+          "timestamp": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          },
+          "key": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          }
+        },
+        "packed": 2846
+      },
+      "later-peer": {
+        "mode": "NONE",
+        "cases": {
+          "key": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          },
+          "timestamp": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          }
+        },
+        "packed": 2853
+      }
+    }
+  },
+  "piecewise_vs_repaired_eager": {
+    "rank_masks_match": true,
+    "waves": {
+      "baseline": {
+        "mode": "PIECEWISE",
+        "cases": {
+          "key": {
+            "token_sha256": false,
+            "text_sha256": false,
+            "finish": true,
+            "committed": true
+          },
+          "timestamp": {
+            "token_sha256": false,
+            "text_sha256": false,
+            "finish": true,
+            "committed": true
+          }
+        },
+        "packed": 2846
+      },
+      "swap": {
+        "mode": "PIECEWISE",
+        "cases": {
+          "timestamp": {
+            "token_sha256": false,
+            "text_sha256": false,
+            "finish": true,
+            "committed": true
+          },
+          "key": {
+            "token_sha256": false,
+            "text_sha256": false,
+            "finish": true,
+            "committed": true
+          }
+        },
+        "packed": 2846
+      },
+      "later-peer": {
+        "mode": "PIECEWISE",
+        "cases": {
+          "key": {
+            "token_sha256": false,
+            "text_sha256": false,
+            "finish": true,
+            "committed": true
+          },
+          "timestamp": {
+            "token_sha256": false,
+            "text_sha256": false,
+            "finish": true,
+            "committed": true
+          }
+        },
+        "packed": 2853
+      }
+    }
+  },
+  "limits": "Observed mode and matched wire deltas. No projection intervention, first-token logit localization, or captured QSA correctness claim."
+}

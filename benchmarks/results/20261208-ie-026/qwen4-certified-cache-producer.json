@@ -1,0 +1,79 @@
+{
+  "prompt_tokens": 2177,
+  "prompt_sha256": "38e1475e395f4b58a6e4b346342d1c7974350e30bdcdb168a97661d90895d47a",
+  "arms": {
+    "producer": {
+      "cached": 0,
+      "wire_sha256": "f2d2c5c033a1e653aff4fdca4a85850b9df901c7f837861a72513ab80e4ab396"
+    },
+    "resumed": {
+      "cached": 2176,
+      "wire_sha256": "07c2a1f9be69dd83e491a39d40bcb7139c739582fdb04991d65e4498dd9da849"
+    },
+    "cold_stock": {
+      "cached": 0,
+      "wire_sha256": "de1381b214bba8062b112fd265add0c7ce0b35d1f11112174dabc4c08f5dfe5c"
+    }
+  },
+  "resumed_equals_certified_producer": {
+    "token_ids": true,
+    "text": true,
+    "finish_reason": true,
+    "logprobs": false
+  },
+  "projection_receipts": [
+    {
+      "site": "main_qkv",
+      "rank": 0,
+      "request": "cmpl-ie026-mhm-cert-1401-0-a63c0a2f",
+      "mode": "cert",
+      "rows": 2177,
+      "graph_mode": "NONE",
+      "focal_start": 0,
+      "focal_rows": 2177,
+      "certified_ms": 852.9804505705833,
+      "temporary_bytes": 55468036,
+      "exact_crosscheck": false
+    },
+    {
+      "site": "gdn_qkvz",
+      "rank": 0,
+      "request": "cmpl-ie026-mhm-cert-1401-0-a63c0a2f",
+      "mode": "cert",
+      "rows": 2177,
+      "graph_mode": "NONE",
+      "focal_start": 0,
+      "focal_rows": 2177,
+      "certified_ms": 517.6439978778362,
+      "temporary_bytes": 73694212,
+      "exact_crosscheck": false
+    },
+    {
+      "site": "main_qkv",
+      "rank": 1,
+      "request": "cmpl-ie026-mhm-cert-1401-0-a63c0a2f",
+      "mode": "cert",
+      "rows": 2177,
+      "graph_mode": "NONE",
+      "focal_start": 0,
+      "focal_rows": 2177,
+      "certified_ms": 854.4970981031656,
+      "temporary_bytes": 55468036,
+      "exact_crosscheck": false
+    },
+    {
+      "site": "gdn_qkvz",
+      "rank": 1,
+      "request": "cmpl-ie026-mhm-cert-1401-0-a63c0a2f",
+      "mode": "cert",
+      "rows": 2177,
+      "graph_mode": "NONE",
+      "focal_start": 0,
+      "focal_rows": 2177,
+      "certified_ms": 517.5698073655367,
+      "temporary_bytes": 73694212,
+      "exact_crosscheck": false
+    }
+  ],
+  "run": "ie026-qwen4-certified-producer.hF9Xbyda"
+}

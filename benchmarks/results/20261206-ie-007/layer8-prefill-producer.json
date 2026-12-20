@@ -1,0 +1,162 @@
+{
+  "schema": "radiance/ie007-state-producer/v1",
+  "layer": 8,
+  "fidelity": [
+    "71150f83292a78d7ab50742d31172c654c0229c60ada241c22fff3c0246600a3",
+    "da4e0867f77f9f163592d4f37b4f2d8408627e74b41b9d05931c5f8dc4bf3ac5"
+  ],
+  "ranks": [
+    {
+      "rank": 0,
+      "convolution_full_storage_comparison": [
+        {
+          "stage": "before",
+          "first_position": 10880,
+          "position": 12296,
+          "tokens": 1417,
+          "compared": {
+            "full_operand_sha256": false,
+            "state_sha256": false,
+            "tail_operand_sha256": false
+          }
+        },
+        {
+          "stage": "after",
+          "first_position": 10880,
+          "position": 12296,
+          "tokens": 1417,
+          "compared": {
+            "state_sha256": false
+          }
+        }
+      ],
+      "recurrence_prefill_entry_same": true,
+      "recurrence_prefill_exit_same": false,
+      "decode_entry": [
+        {
+          "same_physical_slot": true,
+          "matches_prefill_write": true,
+          "accepted_count": null,
+          "verifier_length": 1
+        },
+        {
+          "same_physical_slot": true,
+          "matches_prefill_write": true,
+          "accepted_count": 1,
+          "verifier_length": 4
+        }
+      ],
+      "boundaries": [
+        {
+          "position": 12296,
+          "native_batch_rows": [
+            1418,
+            2834
+          ],
+          "same": {
+            "attention-input": true,
+            "gdn-projected-qkvz": true,
+            "gdn-projected-ba": true,
+            "gdn-post-convolution": false,
+            "gdn-recurrent-output": false,
+            "gdn-gated-norm": false,
+            "attention-output": false
+          }
+        },
+        {
+          "position": 12297,
+          "native_batch_rows": [
+            2,
+            8
+          ],
+          "same": {
+            "attention-input": true,
+            "gdn-projected-qkvz": true,
+            "gdn-projected-ba": true,
+            "gdn-post-convolution": false,
+            "gdn-recurrent-output": false,
+            "gdn-gated-norm": false,
+            "attention-output": false
+          }
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "convolution_full_storage_comparison": [
+        {
+          "stage": "before",
+          "first_position": 10880,
+          "position": 12296,
+          "tokens": 1417,
+          "compared": {
+            "full_operand_sha256": false,
+            "state_sha256": false,
+            "tail_operand_sha256": false
+          }
+        },
+        {
+          "stage": "after",
+          "first_position": 10880,
+          "position": 12296,
+          "tokens": 1417,
+          "compared": {
+            "state_sha256": false
+          }
+        }
+      ],
+      "recurrence_prefill_entry_same": true,
+      "recurrence_prefill_exit_same": false,
+      "decode_entry": [
+        {
+          "same_physical_slot": true,
+          "matches_prefill_write": true,
+          "accepted_count": null,
+          "verifier_length": 1
+        },
+        {
+          "same_physical_slot": true,
+          "matches_prefill_write": true,
+          "accepted_count": 1,
+          "verifier_length": 4
+        }
+      ],
+      "boundaries": [
+        {
+          "position": 12296,
+          "native_batch_rows": [
+            1418,
+            2834
+          ],
+          "same": {
+            "attention-input": true,
+            "gdn-projected-qkvz": true,
+            "gdn-projected-ba": true,
+            "gdn-post-convolution": false,
+            "gdn-recurrent-output": false,
+            "gdn-gated-norm": false,
+            "attention-output": false
+          }
+        },
+        {
+          "position": 12297,
+          "native_batch_rows": [
+            2,
+            8
+          ],
+          "same": {
+            "attention-input": true,
+            "gdn-projected-qkvz": true,
+            "gdn-projected-ba": true,
+            "gdn-post-convolution": false,
+            "gdn-recurrent-output": false,
+            "gdn-gated-norm": false,
+            "attention-output": false
+          }
+        }
+      ]
+    }
+  ],
+  "convolution_storage_caveat": "whole physical slots may include different speculative padding; logical convolution window equivalence is not established by these hashes",
+  "sha256": "eadaef734116fd36cce683feab99b4f6f4e231e3d5864b3fc591349e8677df05"
+}

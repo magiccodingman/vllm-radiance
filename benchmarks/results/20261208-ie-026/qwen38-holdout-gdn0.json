@@ -1,0 +1,200 @@
+{
+  "run": "ie026-q38-holdout-gdn0-mY6RDuAS",
+  "reference_run": "ie026-q38-holdout-decoder-MyoM9tmv",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": {
+    "0": [
+      {
+        "position": 11,
+        "stages_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": true,
+          "z": true,
+          "norm": true,
+          "output": true
+        },
+        "missing_common_stages": [
+          "convolution_split"
+        ],
+        "first_unequal_observed_stage": null,
+        "state_sites": {
+          "serial": [],
+          "mtp": []
+        }
+      },
+      {
+        "position": 12,
+        "stages_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false
+        },
+        "missing_common_stages": [
+          "convolution_split"
+        ],
+        "first_unequal_observed_stage": "core",
+        "state_sites": {
+          "serial": [
+            "native_serial"
+          ],
+          "mtp": [
+            "r4d_verifier"
+          ]
+        }
+      },
+      {
+        "position": 13,
+        "stages_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false
+        },
+        "missing_common_stages": [
+          "convolution_split"
+        ],
+        "first_unequal_observed_stage": "core",
+        "state_sites": {
+          "serial": [
+            "native_serial"
+          ],
+          "mtp": [
+            "r4d_verifier"
+          ]
+        }
+      },
+      {
+        "position": 14,
+        "stages_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false
+        },
+        "missing_common_stages": [
+          "convolution_split"
+        ],
+        "first_unequal_observed_stage": "core",
+        "state_sites": {
+          "serial": [
+            "native_serial"
+          ],
+          "mtp": [
+            "r4d_verifier"
+          ]
+        }
+      }
+    ],
+    "1": [
+      {
+        "position": 11,
+        "stages_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": true,
+          "z": true,
+          "norm": true,
+          "output": true
+        },
+        "missing_common_stages": [
+          "convolution_split"
+        ],
+        "first_unequal_observed_stage": null,
+        "state_sites": {
+          "serial": [],
+          "mtp": []
+        }
+      },
+      {
+        "position": 12,
+        "stages_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false
+        },
+        "missing_common_stages": [
+          "convolution_split"
+        ],
+        "first_unequal_observed_stage": "core",
+        "state_sites": {
+          "serial": [
+            "native_serial"
+          ],
+          "mtp": [
+            "r4d_verifier"
+          ]
+        }
+      },
+      {
+        "position": 13,
+        "stages_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false
+        },
+        "missing_common_stages": [
+          "convolution_split"
+        ],
+        "first_unequal_observed_stage": "core",
+        "state_sites": {
+          "serial": [
+            "native_serial"
+          ],
+          "mtp": [
+            "r4d_verifier"
+          ]
+        }
+      },
+      {
+        "position": 14,
+        "stages_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false
+        },
+        "missing_common_stages": [
+          "convolution_split"
+        ],
+        "first_unequal_observed_stage": "core",
+        "state_sites": {
+          "serial": [
+            "native_serial"
+          ],
+          "mtp": [
+            "r4d_verifier"
+          ]
+        }
+      }
+    ]
+  }
+}

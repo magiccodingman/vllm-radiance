@@ -1,0 +1,127 @@
+{
+  "run": "ie026-a12-hcup-operands-s4tRGor7",
+  "capture_revision": "32a6ee3c",
+  "gpu_replay_revision": "6c70d403",
+  "exact_reference_revision": "2ed86a8c",
+  "image": "sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e",
+  "wire_fidelity_sha256": "afe388d8bf04993c947fdaa928214fdf4847f2bb6a1725477bbd477a24af97a3",
+  "frozen_stage_receipts_exact": 48,
+  "stock_replay_report_sha256": "b1ee415a731157b09e67c0f80e5f6299e43c01e2a780ce91b8eb29052b1a0b4b",
+  "exact_reference_sha256_by_rank": [
+    "4bd3116e3618fe7006b31893b7868e3f6d1dfd5a424dfa49a3c6b1a93f8be35a",
+    "9ce3d18bce76d67e39dceef4ddce176af7b9ef7306d90f48415ad82f3c49e448"
+  ],
+  "exact_reference_agreement_per_rank_and_repetition": [
+    {
+      "rows": 2168,
+      "focal_start": 4,
+      "control_rows": 128,
+      "differing_words": 2,
+      "solo": 0,
+      "mixed": 2,
+      "neither": 0
+    },
+    {
+      "rows": 2292,
+      "focal_start": 128,
+      "control_rows": 128,
+      "differing_words": 93,
+      "solo": 22,
+      "mixed": 70,
+      "neither": 1
+    }
+  ],
+  "replay": [
+    {
+      "rank": 0,
+      "weight_sha256": "02beac42df6f8461cd4492f3f463955dd11da0d80e3e9bc41592a89c844903fc",
+      "observations": [
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0
+        },
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0
+        },
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0
+        },
+        {
+          "rows": 2168,
+          "focal_start": 4,
+          "exact_stock_replay": true,
+          "differing_words": 2
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true,
+          "differing_words": 93
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true,
+          "differing_words": 93
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "weight_sha256": "02beac42df6f8461cd4492f3f463955dd11da0d80e3e9bc41592a89c844903fc",
+      "observations": [
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0
+        },
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0
+        },
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0
+        },
+        {
+          "rows": 2168,
+          "focal_start": 4,
+          "exact_stock_replay": true,
+          "differing_words": 2
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true,
+          "differing_words": 93
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true,
+          "differing_words": 93
+        }
+      ]
+    }
+  ],
+  "restoration": {
+    "exit": 0,
+    "health": 200,
+    "stream_done": true,
+    "lease_free": true
+  },
+  "scope": "First 128 focal rows, original packed peers, BF16 layer-zero attention HC-up. Integer oracle adjudicates all differing words. No corrected serving path or kernel-order attribution."
+}

@@ -1,0 +1,56 @@
+--- a/model_runner.py
++++ b/model_runner.py
+@@ -2253,7 +2253,10 @@
+ 
+         from qsa_long_boundary_trace import begin, finish
+ 
++        from qsa_long_selector_trace import reset as reset_selector, finish as finish_selector
++
+         long_prefill = begin(input_batch, batch_desc.cg_mode)
++        reset_selector(long_prefill)
+ 
+         # Run model.
+         if batch_desc.cg_mode == CUDAGraphMode.FULL:
+@@ -2331,6 +2334,7 @@
+             self.radiance_graph_projection.record_norm_dispatch(input_batch, batch_desc.cg_mode)
+         self.kv_connector.finish_forward()
+         finish(long_prefill)
++        finish_selector(long_prefill)
+ 
+         if self.is_last_pp_rank:
+             if self.use_aux_hidden_state_outputs:
+--- a/qsa-indexer.py
++++ b/qsa-indexer.py
+@@ -422,6 +422,7 @@
+             has_prefill=metadata.num_prefills > 0,
+             trace_selector=self.layer_id == 35,
+             trace_prefill_selector=self.layer_id == selector_layer(),
++            trace_long_selector=self.layer_id == 3,
+         )
+ 
+     def forward(
+--- a/profile-qsa.py
++++ b/profile-qsa.py
+@@ -1066,6 +1066,7 @@
+     has_prefill: bool = False,
+     trace_selector: bool = False,
+     trace_prefill_selector: bool = False,
++    trace_long_selector: bool = False,
+ ) -> torch.Tensor:
+     """Score, select, and expand QSA indices without host synchronization.
+ 
+@@ -1159,6 +1160,14 @@
+                 num_columns=columns,
+                 single_row_decode=single_row_decode,
+             )
++        if trace_long_selector:
++            from qsa_long_selector_trace import observe as observe_long_selector
++
++            observe_long_selector(
++                row_start, q, k_cache, page_table, token_to_req, query_positions,
++                sequence_lengths, visible_blocks, logits,
++                ("aiter-flydsl" if flydsl else "aiter") if use_aiter else "triton",
++            )
+         trace_row = context[2] if context is not None else -1
+         if row_start <= trace_row < row_end:
+             local = trace_row - row_start

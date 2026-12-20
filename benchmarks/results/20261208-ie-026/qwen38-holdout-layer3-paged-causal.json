@@ -1,0 +1,58 @@
+{
+  "run": "ie026-q38-position12-paged-causal.sfs7nnqj",
+  "serial": "ie026-q38-attention-passive.js_o9_ht",
+  "shadow": "ie026-q38-position12-attention.3l6uhrom",
+  "verifier": "ie026-q38-norm12-live.j7yrvlon",
+  "position": 12,
+  "layer": 3,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "layer_four_gdn_exact": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": false,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "layer_four_convolution_operands_exact": true,
+      "rank": 0,
+      "core_replacement_exact": true,
+      "output_projection_exact": true,
+      "unchanged_peer_attention_rows": true,
+      "first_unequal_layer": 4,
+      "unequal_layer_count": 60,
+      "hidden_exact": false,
+      "logits_exact": false
+    },
+    {
+      "layer_four_gdn_exact": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": false,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "layer_four_convolution_operands_exact": true,
+      "rank": 1,
+      "core_replacement_exact": true,
+      "output_projection_exact": true,
+      "unchanged_peer_attention_rows": true,
+      "first_unequal_layer": 4,
+      "unequal_layer_count": 60,
+      "hidden_exact": false,
+      "logits_exact": false
+    }
+  ]
+}

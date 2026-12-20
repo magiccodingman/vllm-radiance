@@ -1,0 +1,90 @@
+{
+  "first": {
+    "samples": 74,
+    "cpu_cores": 3.8100263181671084,
+    "periods": 2924,
+    "throttled": 896,
+    "throttled_us": 436133,
+    "affinity": [
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "median_gpu_mhz": [
+      3347.0,
+      3386.5
+    ],
+    "median_busy": [
+      94.0,
+      94.0
+    ],
+    "smoke_s": 1.7790421370300464,
+    "rounds": 3180.0,
+    "accepted": 4682.0,
+    "draft_tokens": 9540.0,
+    "preemptions": 0.0,
+    "decode_s": 61.0553318610182,
+    "ms_per_round": 19.199789893401952,
+    "output_tps": 128.73568549085797,
+    "channels": [
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+    ],
+    "shm": [
+      "00",
+      "01"
+    ],
+    "requested_max": null
+  },
+  "second": {
+    "samples": 112,
+    "cpu_cores": 3.902426410532577,
+    "periods": 4445,
+    "throttled": 1340,
+    "throttled_us": 965013,
+    "affinity": [
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "median_gpu_mhz": [
+      3406.0,
+      3398.0
+    ],
+    "median_busy": [
+      96.0,
+      96.0
+    ],
+    "smoke_s": 2.5191724759934004,
+    "rounds": 3180.0,
+    "accepted": 4682.0,
+    "draft_tokens": 9540.0,
+    "preemptions": 0.0,
+    "decode_s": 100.74805516700144,
+    "ms_per_round": 31.68177835440297,
+    "output_tps": 78.016394331098,
+    "channels": [
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+    ],
+    "shm": [
+      "00",
+      "01"
+    ],
+    "requested_max": 1
+  }
+}

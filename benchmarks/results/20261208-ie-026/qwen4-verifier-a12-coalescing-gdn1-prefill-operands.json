@@ -1,0 +1,160 @@
+{
+  "prior_causal_receipt_exact": true,
+  "prior_prefill_writer_exact": true,
+  "prefill_operands": {
+    "0": [
+      {
+        "next_step": 3,
+        "slot": 34,
+        "query_rows": 32,
+        "backend": "triton",
+        "fingerprints": {
+          "query": "dee1e7f61fef3ee088148af52f385ccf6d2b19f790435e439068c614d986a7b9",
+          "key": "c5bf8c0e14d0054e016f713e799a6ce0b770641587ed6ae9a29a0b20b57df483",
+          "value": "f963c0f71e35109d59a838d9a71d00f6331cfbc40d5432560a80a43171e8c1c6",
+          "gate": "a7343e0b82a9c536defd1b6d9d97c0f340d2cf897760ed663d2f42d61d0de7d5",
+          "beta": "671ebfaff7b408b4cb3cb0615fecad08ecbe1ec35060c8fc4bf24e087dfbcb29",
+          "initial_state": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58"
+        },
+        "changed_operands": []
+      },
+      {
+        "next_step": 6,
+        "slot": 15,
+        "query_rows": 32,
+        "backend": "triton",
+        "fingerprints": {
+          "query": "24e07425a6f2da62dd70ba6b54d37f63dadba8dbd241cae662d7f9f3a4cbc6b9",
+          "key": "f36c0bd0e62d474e62432619e700496dd8ffa1e2b0bc90834c2929141330e3c3",
+          "value": "e5122a86c91fcd472ba048e834ac2e254dc1d17658a318e27db3e8fa51fb37a6",
+          "gate": "8a62e6df213e37cc82cce4468e541c1ea47049a666bbe313412581dee51d9768",
+          "beta": "78eefb90d35fe01d6a6b5abb53912b4bdef794b3f41681866207f4be14ac7dac",
+          "initial_state": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58"
+        },
+        "changed_operands": [
+          "query",
+          "key",
+          "value",
+          "gate",
+          "beta"
+        ]
+      },
+      {
+        "next_step": 12,
+        "slot": 34,
+        "query_rows": 32,
+        "backend": "triton",
+        "fingerprints": {
+          "query": "24e07425a6f2da62dd70ba6b54d37f63dadba8dbd241cae662d7f9f3a4cbc6b9",
+          "key": "f36c0bd0e62d474e62432619e700496dd8ffa1e2b0bc90834c2929141330e3c3",
+          "value": "e5122a86c91fcd472ba048e834ac2e254dc1d17658a318e27db3e8fa51fb37a6",
+          "gate": "8a62e6df213e37cc82cce4468e541c1ea47049a666bbe313412581dee51d9768",
+          "beta": "78eefb90d35fe01d6a6b5abb53912b4bdef794b3f41681866207f4be14ac7dac",
+          "initial_state": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58"
+        },
+        "changed_operands": [
+          "query",
+          "key",
+          "value",
+          "gate",
+          "beta"
+        ]
+      },
+      {
+        "next_step": 21,
+        "slot": 5,
+        "query_rows": 32,
+        "backend": "triton",
+        "fingerprints": {
+          "query": "dee1e7f61fef3ee088148af52f385ccf6d2b19f790435e439068c614d986a7b9",
+          "key": "c5bf8c0e14d0054e016f713e799a6ce0b770641587ed6ae9a29a0b20b57df483",
+          "value": "f963c0f71e35109d59a838d9a71d00f6331cfbc40d5432560a80a43171e8c1c6",
+          "gate": "a7343e0b82a9c536defd1b6d9d97c0f340d2cf897760ed663d2f42d61d0de7d5",
+          "beta": "671ebfaff7b408b4cb3cb0615fecad08ecbe1ec35060c8fc4bf24e087dfbcb29",
+          "initial_state": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58"
+        },
+        "changed_operands": []
+      }
+    ],
+    "1": [
+      {
+        "next_step": 3,
+        "slot": 34,
+        "query_rows": 32,
+        "backend": "triton",
+        "fingerprints": {
+          "query": "2b214439d86fea340d5c77deeb698d6e8e3bee9847bee8dd4c10b8439cedc4c9",
+          "key": "feb6b15666fed1d700a69ce606fee019ddf33f0538b526f8ebb4cb64769e1395",
+          "value": "3cdfde2ca6a7dfd8da92c952714af9c1dbece25f7b8eedda09b7752cf593e6ff",
+          "gate": "5749d1db542da442ed2f6b3cd7ca4315a477bac12f61757ee3e0b8e047a556fa",
+          "beta": "d847cc4d8585021046c8afea22ca31c7d5a29bbd7410623d5af60e5657736764",
+          "initial_state": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58"
+        },
+        "changed_operands": []
+      },
+      {
+        "next_step": 6,
+        "slot": 15,
+        "query_rows": 32,
+        "backend": "triton",
+        "fingerprints": {
+          "query": "2a9f1e2706f3dbc578ba99c17f32e32ceb5b4231b37d2cd01083f2989b34dd35",
+          "key": "ca5c7d81a8195bef9284cf3d19d5278ac4bffba809353288da0b53d5b787883c",
+          "value": "88f88d72c390ea0593178da626e6f3c0ab6764abb2645bec90f8e8cd1fd294e1",
+          "gate": "29bf692d1d3d1a7240c9161e4f170654cbea138f249f2dfac02026a639ec5bfc",
+          "beta": "3198ef80827747ab31e56155ae528c03a5f5b89ba4bcb0519a87ab03a235c23e",
+          "initial_state": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58"
+        },
+        "changed_operands": [
+          "query",
+          "key",
+          "value",
+          "gate",
+          "beta"
+        ]
+      },
+      {
+        "next_step": 12,
+        "slot": 34,
+        "query_rows": 32,
+        "backend": "triton",
+        "fingerprints": {
+          "query": "2a9f1e2706f3dbc578ba99c17f32e32ceb5b4231b37d2cd01083f2989b34dd35",
+          "key": "ca5c7d81a8195bef9284cf3d19d5278ac4bffba809353288da0b53d5b787883c",
+          "value": "88f88d72c390ea0593178da626e6f3c0ab6764abb2645bec90f8e8cd1fd294e1",
+          "gate": "29bf692d1d3d1a7240c9161e4f170654cbea138f249f2dfac02026a639ec5bfc",
+          "beta": "3198ef80827747ab31e56155ae528c03a5f5b89ba4bcb0519a87ab03a235c23e",
+          "initial_state": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58"
+        },
+        "changed_operands": [
+          "query",
+          "key",
+          "value",
+          "gate",
+          "beta"
+        ]
+      },
+      {
+        "next_step": 21,
+        "slot": 5,
+        "query_rows": 32,
+        "backend": "triton",
+        "fingerprints": {
+          "query": "2b214439d86fea340d5c77deeb698d6e8e3bee9847bee8dd4c10b8439cedc4c9",
+          "key": "feb6b15666fed1d700a69ce606fee019ddf33f0538b526f8ebb4cb64769e1395",
+          "value": "3cdfde2ca6a7dfd8da92c952714af9c1dbece25f7b8eedda09b7752cf593e6ff",
+          "gate": "5749d1db542da442ed2f6b3cd7ca4315a477bac12f61757ee3e0b8e047a556fa",
+          "beta": "d847cc4d8585021046c8afea22ca31c7d5a29bbd7410623d5af60e5657736764",
+          "initial_state": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58"
+        },
+        "changed_operands": []
+      }
+    ]
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

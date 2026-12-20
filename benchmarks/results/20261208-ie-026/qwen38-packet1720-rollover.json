@@ -1,0 +1,544 @@
+[
+  {
+    "rank": 0,
+    "aligned": {
+      "16": {
+        "mtp_step": 1,
+        "mtp_offset": 2,
+        "entry": true,
+        "next": true,
+        "conv": {
+          "weight": true,
+          "current": true,
+          "history": true
+        },
+        "operations": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "convolution_split": true,
+          "core": true,
+          "norm": true,
+          "output": true
+        },
+        "embedding": true,
+        "first_decoder_difference": null,
+        "wire": {
+          "hidden_sha256": true,
+          "logits_sha256": true,
+          "top_ids": true,
+          "top_scores": true
+        }
+      },
+      "17": {
+        "mtp_step": 2,
+        "mtp_offset": 0,
+        "entry": true,
+        "next": false,
+        "conv": {
+          "weight": true,
+          "current": true,
+          "history": true
+        },
+        "operations": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "convolution_split": false,
+          "core": false,
+          "norm": false,
+          "output": false
+        },
+        "embedding": true,
+        "first_decoder_difference": 0,
+        "wire": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": true,
+          "top_scores": false
+        }
+      },
+      "18": {
+        "mtp_step": 2,
+        "mtp_offset": 1,
+        "entry": false,
+        "next": false,
+        "conv": {
+          "weight": true,
+          "current": true,
+          "history": true
+        },
+        "operations": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "convolution_split": false,
+          "core": false,
+          "norm": false,
+          "output": false
+        },
+        "embedding": true,
+        "first_decoder_difference": 0,
+        "wire": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": false,
+          "top_scores": false
+        }
+      },
+      "19": {
+        "mtp_step": 2,
+        "mtp_offset": 2,
+        "entry": false,
+        "next": false,
+        "conv": {
+          "weight": true,
+          "current": true,
+          "history": true
+        },
+        "operations": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "convolution_split": false,
+          "core": false,
+          "norm": false,
+          "output": false
+        },
+        "embedding": true,
+        "first_decoder_difference": 0,
+        "wire": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": false,
+          "top_scores": false
+        }
+      },
+      "20": {
+        "mtp_step": 2,
+        "mtp_offset": 3,
+        "entry": false,
+        "next": false,
+        "conv": {
+          "weight": true,
+          "current": true,
+          "history": true
+        },
+        "operations": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "convolution_split": false,
+          "core": false,
+          "norm": false,
+          "output": false
+        },
+        "embedding": true,
+        "first_decoder_difference": 0,
+        "wire": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": true,
+          "top_scores": false
+        }
+      },
+      "21": {
+        "mtp_step": 3,
+        "mtp_offset": 0,
+        "entry": false,
+        "next": false,
+        "conv": {
+          "weight": true,
+          "current": true,
+          "history": true
+        },
+        "operations": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "convolution_split": false,
+          "core": false,
+          "norm": false,
+          "output": false
+        },
+        "embedding": true,
+        "first_decoder_difference": 0,
+        "wire": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": false,
+          "top_scores": false
+        }
+      }
+    },
+    "target_rollover": [
+      {
+        "previous_step": 3,
+        "next_step": 4,
+        "from_pos": 16,
+        "to_pos": 17,
+        "prior_write_slot": 4,
+        "actual_read_slot": 4,
+        "accepted": 1,
+        "matched_state": true
+      },
+      {
+        "previous_step": 4,
+        "next_step": 5,
+        "from_pos": 17,
+        "to_pos": 18,
+        "prior_write_slot": 4,
+        "actual_read_slot": 4,
+        "accepted": 1,
+        "matched_state": true
+      },
+      {
+        "previous_step": 5,
+        "next_step": 6,
+        "from_pos": 18,
+        "to_pos": 19,
+        "prior_write_slot": 4,
+        "actual_read_slot": 4,
+        "accepted": 1,
+        "matched_state": true
+      },
+      {
+        "previous_step": 6,
+        "next_step": 7,
+        "from_pos": 19,
+        "to_pos": 20,
+        "prior_write_slot": 4,
+        "actual_read_slot": 4,
+        "accepted": 1,
+        "matched_state": true
+      },
+      {
+        "previous_step": 7,
+        "next_step": 8,
+        "from_pos": 20,
+        "to_pos": 21,
+        "prior_write_slot": 4,
+        "actual_read_slot": 4,
+        "accepted": 1,
+        "matched_state": true
+      }
+    ],
+    "verifier_rollover": [
+      {
+        "previous_step": 1,
+        "next_step": 2,
+        "from_pos": 16,
+        "to_pos": 17,
+        "prior_write_slot": 11,
+        "actual_read_slot": 11,
+        "accepted": 3,
+        "matched_state": true
+      },
+      {
+        "previous_step": 2,
+        "next_step": 3,
+        "from_pos": 20,
+        "to_pos": 21,
+        "prior_write_slot": 10,
+        "actual_read_slot": 10,
+        "accepted": 4,
+        "matched_state": true
+      }
+    ],
+    "position17_occurrences": [
+      {
+        "step": 1,
+        "packet": [
+          14,
+          15,
+          16,
+          17
+        ],
+        "offset": 3,
+        "committed": false
+      },
+      {
+        "step": 2,
+        "packet": [
+          17,
+          18,
+          19,
+          20
+        ],
+        "offset": 0,
+        "committed": true
+      }
+    ]
+  },
+  {
+    "rank": 1,
+    "aligned": {
+      "16": {
+        "mtp_step": 1,
+        "mtp_offset": 2,
+        "entry": true,
+        "next": true,
+        "conv": {
+          "weight": true,
+          "current": true,
+          "history": true
+        },
+        "operations": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "convolution_split": true,
+          "core": true,
+          "norm": true,
+          "output": true
+        },
+        "embedding": true,
+        "first_decoder_difference": null,
+        "wire": {
+          "hidden_sha256": true,
+          "logits_sha256": true,
+          "top_ids": true,
+          "top_scores": true
+        }
+      },
+      "17": {
+        "mtp_step": 2,
+        "mtp_offset": 0,
+        "entry": true,
+        "next": false,
+        "conv": {
+          "weight": true,
+          "current": true,
+          "history": true
+        },
+        "operations": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "convolution_split": false,
+          "core": false,
+          "norm": false,
+          "output": false
+        },
+        "embedding": true,
+        "first_decoder_difference": 0,
+        "wire": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": true,
+          "top_scores": false
+        }
+      },
+      "18": {
+        "mtp_step": 2,
+        "mtp_offset": 1,
+        "entry": false,
+        "next": false,
+        "conv": {
+          "weight": true,
+          "current": true,
+          "history": true
+        },
+        "operations": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "convolution_split": false,
+          "core": false,
+          "norm": false,
+          "output": false
+        },
+        "embedding": true,
+        "first_decoder_difference": 0,
+        "wire": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": false,
+          "top_scores": false
+        }
+      },
+      "19": {
+        "mtp_step": 2,
+        "mtp_offset": 2,
+        "entry": false,
+        "next": false,
+        "conv": {
+          "weight": true,
+          "current": true,
+          "history": true
+        },
+        "operations": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "convolution_split": false,
+          "core": false,
+          "norm": false,
+          "output": false
+        },
+        "embedding": true,
+        "first_decoder_difference": 0,
+        "wire": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": false,
+          "top_scores": false
+        }
+      },
+      "20": {
+        "mtp_step": 2,
+        "mtp_offset": 3,
+        "entry": false,
+        "next": false,
+        "conv": {
+          "weight": true,
+          "current": true,
+          "history": true
+        },
+        "operations": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "convolution_split": false,
+          "core": false,
+          "norm": false,
+          "output": false
+        },
+        "embedding": true,
+        "first_decoder_difference": 0,
+        "wire": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": true,
+          "top_scores": false
+        }
+      },
+      "21": {
+        "mtp_step": 3,
+        "mtp_offset": 0,
+        "entry": false,
+        "next": false,
+        "conv": {
+          "weight": true,
+          "current": true,
+          "history": true
+        },
+        "operations": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "convolution_split": false,
+          "core": false,
+          "norm": false,
+          "output": false
+        },
+        "embedding": true,
+        "first_decoder_difference": 0,
+        "wire": {
+          "hidden_sha256": false,
+          "logits_sha256": false,
+          "top_ids": false,
+          "top_scores": false
+        }
+      }
+    },
+    "target_rollover": [
+      {
+        "previous_step": 3,
+        "next_step": 4,
+        "from_pos": 16,
+        "to_pos": 17,
+        "prior_write_slot": 4,
+        "actual_read_slot": 4,
+        "accepted": 1,
+        "matched_state": true
+      },
+      {
+        "previous_step": 4,
+        "next_step": 5,
+        "from_pos": 17,
+        "to_pos": 18,
+        "prior_write_slot": 4,
+        "actual_read_slot": 4,
+        "accepted": 1,
+        "matched_state": true
+      },
+      {
+        "previous_step": 5,
+        "next_step": 6,
+        "from_pos": 18,
+        "to_pos": 19,
+        "prior_write_slot": 4,
+        "actual_read_slot": 4,
+        "accepted": 1,
+        "matched_state": true
+      },
+      {
+        "previous_step": 6,
+        "next_step": 7,
+        "from_pos": 19,
+        "to_pos": 20,
+        "prior_write_slot": 4,
+        "actual_read_slot": 4,
+        "accepted": 1,
+        "matched_state": true
+      },
+      {
+        "previous_step": 7,
+        "next_step": 8,
+        "from_pos": 20,
+        "to_pos": 21,
+        "prior_write_slot": 4,
+        "actual_read_slot": 4,
+        "accepted": 1,
+        "matched_state": true
+      }
+    ],
+    "verifier_rollover": [
+      {
+        "previous_step": 1,
+        "next_step": 2,
+        "from_pos": 16,
+        "to_pos": 17,
+        "prior_write_slot": 11,
+        "actual_read_slot": 11,
+        "accepted": 3,
+        "matched_state": true
+      },
+      {
+        "previous_step": 2,
+        "next_step": 3,
+        "from_pos": 20,
+        "to_pos": 21,
+        "prior_write_slot": 10,
+        "actual_read_slot": 10,
+        "accepted": 4,
+        "matched_state": true
+      }
+    ],
+    "position17_occurrences": [
+      {
+        "step": 1,
+        "packet": [
+          14,
+          15,
+          16,
+          17
+        ],
+        "offset": 3,
+        "committed": false
+      },
+      {
+        "step": 2,
+        "packet": [
+          17,
+          18,
+          19,
+          20
+        ],
+        "offset": 0,
+        "committed": true
+      }
+    ]
+  }
+]

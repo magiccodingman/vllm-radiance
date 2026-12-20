@@ -1,0 +1,78 @@
+{
+  "run": "ie026-a12-head-peer-packed-followup.kUxKOLOO",
+  "position": 51,
+  "ranks": {
+    "0": {
+      "weight_sha256": "6254953c726d7dfde7b64e110233b032489c5346677c568d95aea27c98ad8bbc",
+      "positions": {
+        "51": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [
+              747
+            ],
+            "grouped": []
+          }
+        }
+      },
+      "causal_rows": [
+        {
+          "position": 51,
+          "payload": "gdn-qkv-layer-17-position-51-rank-0.bf16",
+          "reference_sha256": "fe7fd8a80d3f45b39e4ca2240f2f2bdbd319bdfe19bf7b2cc9f4bfd625ef60b0",
+          "input_sha256": "ca31cacc1ad9c7bd95e1f83db6d6b70fb26d27b7052428f0bc60dcf317d9557f",
+          "arms": {
+            "solo": {
+              "packed_sha256": "0f959b97fafe4bac28dc97616533648c326f6f07d4728014dc10a2f07dfee911",
+              "coordinates": [
+                747
+              ]
+            },
+            "grouped": {
+              "packed_sha256": "222dad0ee3ce55cf2e60347be55b757240a9cbfefb6e016948cd3aa2ee48614e",
+              "coordinates": []
+            }
+          }
+        }
+      ]
+    },
+    "1": {
+      "weight_sha256": "c8820d1227f83db08e988ef52a360ad4c770f4f76c08ea134c91cb348ae826a5",
+      "positions": {
+        "51": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              23
+            ]
+          }
+        }
+      },
+      "causal_rows": [
+        {
+          "position": 51,
+          "payload": "gdn-qkv-layer-17-position-51-rank-1.bf16",
+          "reference_sha256": "2c2d75de6798ca552f889a2e7b0b3f40d904f4fd6de320c9edb17f7f066ef536",
+          "input_sha256": "ca31cacc1ad9c7bd95e1f83db6d6b70fb26d27b7052428f0bc60dcf317d9557f",
+          "arms": {
+            "solo": {
+              "packed_sha256": "dd2c74958ae75e5fe0ae83e0251b36abe0bdd024650bd0492da8a6d523229a89",
+              "coordinates": []
+            },
+            "grouped": {
+              "packed_sha256": "322b99275c3fc23b7bc93f8b48c3c68fbf9c447e9d77f3da005d750c12a6d104",
+              "coordinates": [
+                23
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

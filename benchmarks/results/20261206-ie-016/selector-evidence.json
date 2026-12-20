@@ -1,0 +1,706 @@
+[
+  {
+    "tags": [
+      "on-0",
+      "on-0"
+    ],
+    "ranks": [
+      {
+        "arms": [
+          {
+            "metadata": {
+              "columns": 3075,
+              "rows": 1418,
+              "scored_rows": 1418,
+              "column_stride": 3075,
+              "chunk_offset": 0,
+              "compress_ratio": 4,
+              "token_topk": 2048,
+              "block_topk": 512,
+              "backend": "triton",
+              "stable_sort": true,
+              "page_size": 544,
+              "pages": 214,
+              "key_dtype": "torch.bfloat16"
+            },
+            "n": 3039,
+            "position": 12156,
+            "length": 12297,
+            "owner": 1,
+            "native_blocks_exact": true,
+            "native_expansion_exact": true,
+            "fp64_blocks_exact": true,
+            "fp64_set_delta": 0,
+            "fp64_max_abs": 1.1258537773173316e-06,
+            "kth_margin": 2.956390380859375e-05
+          },
+          {
+            "metadata": {
+              "columns": 3077,
+              "rows": 1421,
+              "scored_rows": 1421,
+              "column_stride": 3077,
+              "chunk_offset": 0,
+              "compress_ratio": 4,
+              "token_topk": 2048,
+              "block_topk": 512,
+              "backend": "triton",
+              "stable_sort": true,
+              "page_size": 544,
+              "pages": 214,
+              "key_dtype": "torch.bfloat16"
+            },
+            "n": 3039,
+            "position": 12156,
+            "length": 12297,
+            "owner": 1,
+            "native_blocks_exact": true,
+            "native_expansion_exact": true,
+            "fp64_blocks_exact": true,
+            "fp64_set_delta": 0,
+            "fp64_max_abs": 1.1258537773173316e-06,
+            "kth_margin": 0.0001239776611328125
+          }
+        ],
+        "query_changed_values": 3,
+        "fp64_selection_with_fixed_keys_exact": [
+          true,
+          true
+        ],
+        "visible_shared": 3039,
+        "compressed_keys_changed_rows": 0,
+        "changed_key_coordinates": [],
+        "scores_changed": 2224,
+        "max_abs_score_delta": 0.0038433074951171875,
+        "blocks_order_exact": false,
+        "blocks_set_delta": 2,
+        "selected_tokens_order_exact": false,
+        "selected_tokens_set_delta": 8,
+        "boundary_score_changes": [
+          {
+            "logical_block": 1140,
+            "target_score": 6.056118488311768,
+            "verifier_score": 6.058213710784912
+          },
+          {
+            "logical_block": 1455,
+            "target_score": 6.057411193847656,
+            "verifier_score": 6.058089733123779
+          }
+        ]
+      },
+      {
+        "arms": [
+          {
+            "metadata": {
+              "columns": 3075,
+              "rows": 1418,
+              "scored_rows": 1418,
+              "column_stride": 3075,
+              "chunk_offset": 0,
+              "compress_ratio": 4,
+              "token_topk": 2048,
+              "block_topk": 512,
+              "backend": "triton",
+              "stable_sort": true,
+              "page_size": 544,
+              "pages": 214,
+              "key_dtype": "torch.bfloat16"
+            },
+            "n": 3039,
+            "position": 12156,
+            "length": 12297,
+            "owner": 1,
+            "native_blocks_exact": true,
+            "native_expansion_exact": true,
+            "fp64_blocks_exact": true,
+            "fp64_set_delta": 0,
+            "fp64_max_abs": 1.1258537773173316e-06,
+            "kth_margin": 2.956390380859375e-05
+          },
+          {
+            "metadata": {
+              "columns": 3077,
+              "rows": 1421,
+              "scored_rows": 1421,
+              "column_stride": 3077,
+              "chunk_offset": 0,
+              "compress_ratio": 4,
+              "token_topk": 2048,
+              "block_topk": 512,
+              "backend": "triton",
+              "stable_sort": true,
+              "page_size": 544,
+              "pages": 214,
+              "key_dtype": "torch.bfloat16"
+            },
+            "n": 3039,
+            "position": 12156,
+            "length": 12297,
+            "owner": 1,
+            "native_blocks_exact": true,
+            "native_expansion_exact": true,
+            "fp64_blocks_exact": true,
+            "fp64_set_delta": 0,
+            "fp64_max_abs": 1.1258537773173316e-06,
+            "kth_margin": 0.0001239776611328125
+          }
+        ],
+        "query_changed_values": 3,
+        "fp64_selection_with_fixed_keys_exact": [
+          true,
+          true
+        ],
+        "visible_shared": 3039,
+        "compressed_keys_changed_rows": 0,
+        "changed_key_coordinates": [],
+        "scores_changed": 2224,
+        "max_abs_score_delta": 0.0038433074951171875,
+        "blocks_order_exact": false,
+        "blocks_set_delta": 2,
+        "selected_tokens_order_exact": false,
+        "selected_tokens_set_delta": 8,
+        "boundary_score_changes": [
+          {
+            "logical_block": 1140,
+            "target_score": 6.056118488311768,
+            "verifier_score": 6.058213710784912
+          },
+          {
+            "logical_block": 1455,
+            "target_score": 6.057411193847656,
+            "verifier_score": 6.058089733123779
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tags": [
+      "on-0",
+      "on-1"
+    ],
+    "ranks": [
+      {
+        "arms": [
+          {
+            "metadata": {
+              "columns": 3075,
+              "rows": 1418,
+              "scored_rows": 1418,
+              "column_stride": 3075,
+              "chunk_offset": 0,
+              "compress_ratio": 4,
+              "token_topk": 2048,
+              "block_topk": 512,
+              "backend": "triton",
+              "stable_sort": true,
+              "page_size": 544,
+              "pages": 214,
+              "key_dtype": "torch.bfloat16"
+            },
+            "n": 3039,
+            "position": 12156,
+            "length": 12297,
+            "owner": 1,
+            "native_blocks_exact": true,
+            "native_expansion_exact": true,
+            "fp64_blocks_exact": true,
+            "fp64_set_delta": 0,
+            "fp64_max_abs": 1.1258537773173316e-06,
+            "kth_margin": 2.956390380859375e-05
+          },
+          {
+            "metadata": {
+              "columns": 3077,
+              "rows": 1421,
+              "scored_rows": 1421,
+              "column_stride": 3077,
+              "chunk_offset": 0,
+              "compress_ratio": 4,
+              "token_topk": 2048,
+              "block_topk": 512,
+              "backend": "triton",
+              "stable_sort": true,
+              "page_size": 544,
+              "pages": 214,
+              "key_dtype": "torch.bfloat16"
+            },
+            "n": 3039,
+            "position": 12156,
+            "length": 12297,
+            "owner": 1,
+            "native_blocks_exact": true,
+            "native_expansion_exact": true,
+            "fp64_blocks_exact": true,
+            "fp64_set_delta": 0,
+            "fp64_max_abs": 1.1258537773173316e-06,
+            "kth_margin": 0.0001239776611328125
+          }
+        ],
+        "query_changed_values": 3,
+        "fp64_selection_with_fixed_keys_exact": [
+          true,
+          true
+        ],
+        "visible_shared": 3039,
+        "compressed_keys_changed_rows": 0,
+        "changed_key_coordinates": [],
+        "scores_changed": 2224,
+        "max_abs_score_delta": 0.0038433074951171875,
+        "blocks_order_exact": false,
+        "blocks_set_delta": 2,
+        "selected_tokens_order_exact": false,
+        "selected_tokens_set_delta": 8,
+        "boundary_score_changes": [
+          {
+            "logical_block": 1140,
+            "target_score": 6.056118488311768,
+            "verifier_score": 6.058213710784912
+          },
+          {
+            "logical_block": 1455,
+            "target_score": 6.057411193847656,
+            "verifier_score": 6.058089733123779
+          }
+        ]
+      },
+      {
+        "arms": [
+          {
+            "metadata": {
+              "columns": 3075,
+              "rows": 1418,
+              "scored_rows": 1418,
+              "column_stride": 3075,
+              "chunk_offset": 0,
+              "compress_ratio": 4,
+              "token_topk": 2048,
+              "block_topk": 512,
+              "backend": "triton",
+              "stable_sort": true,
+              "page_size": 544,
+              "pages": 214,
+              "key_dtype": "torch.bfloat16"
+            },
+            "n": 3039,
+            "position": 12156,
+            "length": 12297,
+            "owner": 1,
+            "native_blocks_exact": true,
+            "native_expansion_exact": true,
+            "fp64_blocks_exact": true,
+            "fp64_set_delta": 0,
+            "fp64_max_abs": 1.1258537773173316e-06,
+            "kth_margin": 2.956390380859375e-05
+          },
+          {
+            "metadata": {
+              "columns": 3077,
+              "rows": 1421,
+              "scored_rows": 1421,
+              "column_stride": 3077,
+              "chunk_offset": 0,
+              "compress_ratio": 4,
+              "token_topk": 2048,
+              "block_topk": 512,
+              "backend": "triton",
+              "stable_sort": true,
+              "page_size": 544,
+              "pages": 214,
+              "key_dtype": "torch.bfloat16"
+            },
+            "n": 3039,
+            "position": 12156,
+            "length": 12297,
+            "owner": 1,
+            "native_blocks_exact": true,
+            "native_expansion_exact": true,
+            "fp64_blocks_exact": true,
+            "fp64_set_delta": 0,
+            "fp64_max_abs": 1.1258537773173316e-06,
+            "kth_margin": 0.0001239776611328125
+          }
+        ],
+        "query_changed_values": 3,
+        "fp64_selection_with_fixed_keys_exact": [
+          true,
+          true
+        ],
+        "visible_shared": 3039,
+        "compressed_keys_changed_rows": 0,
+        "changed_key_coordinates": [],
+        "scores_changed": 2224,
+        "max_abs_score_delta": 0.0038433074951171875,
+        "blocks_order_exact": false,
+        "blocks_set_delta": 2,
+        "selected_tokens_order_exact": false,
+        "selected_tokens_set_delta": 8,
+        "boundary_score_changes": [
+          {
+            "logical_block": 1140,
+            "target_score": 6.056118488311768,
+            "verifier_score": 6.058213710784912
+          },
+          {
+            "logical_block": 1455,
+            "target_score": 6.057411193847656,
+            "verifier_score": 6.058089733123779
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tags": [
+      "on-1",
+      "on-0"
+    ],
+    "ranks": [
+      {
+        "arms": [
+          {
+            "metadata": {
+              "columns": 3075,
+              "rows": 1418,
+              "scored_rows": 1418,
+              "column_stride": 3075,
+              "chunk_offset": 0,
+              "compress_ratio": 4,
+              "token_topk": 2048,
+              "block_topk": 512,
+              "backend": "triton",
+              "stable_sort": true,
+              "page_size": 544,
+              "pages": 214,
+              "key_dtype": "torch.bfloat16"
+            },
+            "n": 3039,
+            "position": 12156,
+            "length": 12297,
+            "owner": 1,
+            "native_blocks_exact": true,
+            "native_expansion_exact": true,
+            "fp64_blocks_exact": true,
+            "fp64_set_delta": 0,
+            "fp64_max_abs": 1.1258537773173316e-06,
+            "kth_margin": 2.956390380859375e-05
+          },
+          {
+            "metadata": {
+              "columns": 3077,
+              "rows": 1421,
+              "scored_rows": 1421,
+              "column_stride": 3077,
+              "chunk_offset": 0,
+              "compress_ratio": 4,
+              "token_topk": 2048,
+              "block_topk": 512,
+              "backend": "triton",
+              "stable_sort": true,
+              "page_size": 544,
+              "pages": 214,
+              "key_dtype": "torch.bfloat16"
+            },
+            "n": 3039,
+            "position": 12156,
+            "length": 12297,
+            "owner": 1,
+            "native_blocks_exact": true,
+            "native_expansion_exact": true,
+            "fp64_blocks_exact": true,
+            "fp64_set_delta": 0,
+            "fp64_max_abs": 1.1258537773173316e-06,
+            "kth_margin": 0.0001239776611328125
+          }
+        ],
+        "query_changed_values": 3,
+        "fp64_selection_with_fixed_keys_exact": [
+          true,
+          true
+        ],
+        "visible_shared": 3039,
+        "compressed_keys_changed_rows": 0,
+        "changed_key_coordinates": [],
+        "scores_changed": 2224,
+        "max_abs_score_delta": 0.0038433074951171875,
+        "blocks_order_exact": false,
+        "blocks_set_delta": 2,
+        "selected_tokens_order_exact": false,
+        "selected_tokens_set_delta": 8,
+        "boundary_score_changes": [
+          {
+            "logical_block": 1140,
+            "target_score": 6.056118488311768,
+            "verifier_score": 6.058213710784912
+          },
+          {
+            "logical_block": 1455,
+            "target_score": 6.057411193847656,
+            "verifier_score": 6.058089733123779
+          }
+        ]
+      },
+      {
+        "arms": [
+          {
+            "metadata": {
+              "columns": 3075,
+              "rows": 1418,
+              "scored_rows": 1418,
+              "column_stride": 3075,
+              "chunk_offset": 0,
+              "compress_ratio": 4,
+              "token_topk": 2048,
+              "block_topk": 512,
+              "backend": "triton",
+              "stable_sort": true,
+              "page_size": 544,
+              "pages": 214,
+              "key_dtype": "torch.bfloat16"
+            },
+            "n": 3039,
+            "position": 12156,
+            "length": 12297,
+            "owner": 1,
+            "native_blocks_exact": true,
+            "native_expansion_exact": true,
+            "fp64_blocks_exact": true,
+            "fp64_set_delta": 0,
+            "fp64_max_abs": 1.1258537773173316e-06,
+            "kth_margin": 2.956390380859375e-05
+          },
+          {
+            "metadata": {
+              "columns": 3077,
+              "rows": 1421,
+              "scored_rows": 1421,
+              "column_stride": 3077,
+              "chunk_offset": 0,
+              "compress_ratio": 4,
+              "token_topk": 2048,
+              "block_topk": 512,
+              "backend": "triton",
+              "stable_sort": true,
+              "page_size": 544,
+              "pages": 214,
+              "key_dtype": "torch.bfloat16"
+            },
+            "n": 3039,
+            "position": 12156,
+            "length": 12297,
+            "owner": 1,
+            "native_blocks_exact": true,
+            "native_expansion_exact": true,
+            "fp64_blocks_exact": true,
+            "fp64_set_delta": 0,
+            "fp64_max_abs": 1.1258537773173316e-06,
+            "kth_margin": 0.0001239776611328125
+          }
+        ],
+        "query_changed_values": 3,
+        "fp64_selection_with_fixed_keys_exact": [
+          true,
+          true
+        ],
+        "visible_shared": 3039,
+        "compressed_keys_changed_rows": 0,
+        "changed_key_coordinates": [],
+        "scores_changed": 2224,
+        "max_abs_score_delta": 0.0038433074951171875,
+        "blocks_order_exact": false,
+        "blocks_set_delta": 2,
+        "selected_tokens_order_exact": false,
+        "selected_tokens_set_delta": 8,
+        "boundary_score_changes": [
+          {
+            "logical_block": 1140,
+            "target_score": 6.056118488311768,
+            "verifier_score": 6.058213710784912
+          },
+          {
+            "logical_block": 1455,
+            "target_score": 6.057411193847656,
+            "verifier_score": 6.058089733123779
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tags": [
+      "on-1",
+      "on-1"
+    ],
+    "ranks": [
+      {
+        "arms": [
+          {
+            "metadata": {
+              "columns": 3075,
+              "rows": 1418,
+              "scored_rows": 1418,
+              "column_stride": 3075,
+              "chunk_offset": 0,
+              "compress_ratio": 4,
+              "token_topk": 2048,
+              "block_topk": 512,
+              "backend": "triton",
+              "stable_sort": true,
+              "page_size": 544,
+              "pages": 214,
+              "key_dtype": "torch.bfloat16"
+            },
+            "n": 3039,
+            "position": 12156,
+            "length": 12297,
+            "owner": 1,
+            "native_blocks_exact": true,
+            "native_expansion_exact": true,
+            "fp64_blocks_exact": true,
+            "fp64_set_delta": 0,
+            "fp64_max_abs": 1.1258537773173316e-06,
+            "kth_margin": 2.956390380859375e-05
+          },
+          {
+            "metadata": {
+              "columns": 3077,
+              "rows": 1421,
+              "scored_rows": 1421,
+              "column_stride": 3077,
+              "chunk_offset": 0,
+              "compress_ratio": 4,
+              "token_topk": 2048,
+              "block_topk": 512,
+              "backend": "triton",
+              "stable_sort": true,
+              "page_size": 544,
+              "pages": 214,
+              "key_dtype": "torch.bfloat16"
+            },
+            "n": 3039,
+            "position": 12156,
+            "length": 12297,
+            "owner": 1,
+            "native_blocks_exact": true,
+            "native_expansion_exact": true,
+            "fp64_blocks_exact": true,
+            "fp64_set_delta": 0,
+            "fp64_max_abs": 1.1258537773173316e-06,
+            "kth_margin": 0.0001239776611328125
+          }
+        ],
+        "query_changed_values": 3,
+        "fp64_selection_with_fixed_keys_exact": [
+          true,
+          true
+        ],
+        "visible_shared": 3039,
+        "compressed_keys_changed_rows": 0,
+        "changed_key_coordinates": [],
+        "scores_changed": 2224,
+        "max_abs_score_delta": 0.0038433074951171875,
+        "blocks_order_exact": false,
+        "blocks_set_delta": 2,
+        "selected_tokens_order_exact": false,
+        "selected_tokens_set_delta": 8,
+        "boundary_score_changes": [
+          {
+            "logical_block": 1140,
+            "target_score": 6.056118488311768,
+            "verifier_score": 6.058213710784912
+          },
+          {
+            "logical_block": 1455,
+            "target_score": 6.057411193847656,
+            "verifier_score": 6.058089733123779
+          }
+        ]
+      },
+      {
+        "arms": [
+          {
+            "metadata": {
+              "columns": 3075,
+              "rows": 1418,
+              "scored_rows": 1418,
+              "column_stride": 3075,
+              "chunk_offset": 0,
+              "compress_ratio": 4,
+              "token_topk": 2048,
+              "block_topk": 512,
+              "backend": "triton",
+              "stable_sort": true,
+              "page_size": 544,
+              "pages": 214,
+              "key_dtype": "torch.bfloat16"
+            },
+            "n": 3039,
+            "position": 12156,
+            "length": 12297,
+            "owner": 1,
+            "native_blocks_exact": true,
+            "native_expansion_exact": true,
+            "fp64_blocks_exact": true,
+            "fp64_set_delta": 0,
+            "fp64_max_abs": 1.1258537773173316e-06,
+            "kth_margin": 2.956390380859375e-05
+          },
+          {
+            "metadata": {
+              "columns": 3077,
+              "rows": 1421,
+              "scored_rows": 1421,
+              "column_stride": 3077,
+              "chunk_offset": 0,
+              "compress_ratio": 4,
+              "token_topk": 2048,
+              "block_topk": 512,
+              "backend": "triton",
+              "stable_sort": true,
+              "page_size": 544,
+              "pages": 214,
+              "key_dtype": "torch.bfloat16"
+            },
+            "n": 3039,
+            "position": 12156,
+            "length": 12297,
+            "owner": 1,
+            "native_blocks_exact": true,
+            "native_expansion_exact": true,
+            "fp64_blocks_exact": true,
+            "fp64_set_delta": 0,
+            "fp64_max_abs": 1.1258537773173316e-06,
+            "kth_margin": 0.0001239776611328125
+          }
+        ],
+        "query_changed_values": 3,
+        "fp64_selection_with_fixed_keys_exact": [
+          true,
+          true
+        ],
+        "visible_shared": 3039,
+        "compressed_keys_changed_rows": 0,
+        "changed_key_coordinates": [],
+        "scores_changed": 2224,
+        "max_abs_score_delta": 0.0038433074951171875,
+        "blocks_order_exact": false,
+        "blocks_set_delta": 2,
+        "selected_tokens_order_exact": false,
+        "selected_tokens_set_delta": 8,
+        "boundary_score_changes": [
+          {
+            "logical_block": 1140,
+            "target_score": 6.056118488311768,
+            "verifier_score": 6.058213710784912
+          },
+          {
+            "logical_block": 1455,
+            "target_score": 6.057411193847656,
+            "verifier_score": 6.058089733123779
+          }
+        ]
+      }
+    ]
+  }
+]

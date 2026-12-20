@@ -1,0 +1,1002 @@
+{
+  "run": "ie-025-qsa11-causal-pYiRg5Bv",
+  "layer": 11,
+  "candidate_only": true,
+  "cases": [
+    {
+      "rank": 0,
+      "arm": "baseline",
+      "records": [
+        {
+          "target": "query",
+          "row": 2055,
+          "position": 11513,
+          "packed": 2846,
+          "changed": true,
+          "stock": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681",
+          "reference": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989"
+        },
+        {
+          "target": "key",
+          "row": 2029,
+          "position": 11487,
+          "packed": 2846,
+          "changed": true,
+          "stock": "c2c94becfdf9a5546579e903633471c9bba68c97edebd4c49d468150c578c0e7",
+          "reference": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0"
+        }
+      ],
+      "changed_groups": [
+        2871
+      ],
+      "selector_differences_to_candidate_baseline": [],
+      "selector_differences_to_same_stock_arm": [
+        "query",
+        "key-bytes",
+        "scores",
+        "blocks",
+        "selected"
+      ],
+      "verifier_exact_to_same_stock_arm": true,
+      "verifier_exact_to_candidate_baseline": true
+    },
+    {
+      "rank": 0,
+      "arm": "swap",
+      "records": [
+        {
+          "target": "query",
+          "row": 2055,
+          "position": 11513,
+          "packed": 2846,
+          "changed": true,
+          "stock": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681",
+          "reference": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989"
+        },
+        {
+          "target": "key",
+          "row": 2029,
+          "position": 11487,
+          "packed": 2846,
+          "changed": true,
+          "stock": "c2c94becfdf9a5546579e903633471c9bba68c97edebd4c49d468150c578c0e7",
+          "reference": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0"
+        }
+      ],
+      "changed_groups": [
+        2871
+      ],
+      "selector_differences_to_candidate_baseline": [],
+      "selector_differences_to_same_stock_arm": [
+        "query",
+        "key-bytes",
+        "scores",
+        "blocks",
+        "selected"
+      ],
+      "verifier_exact_to_same_stock_arm": true,
+      "verifier_exact_to_candidate_baseline": true
+    },
+    {
+      "rank": 0,
+      "arm": "later-peer",
+      "records": [
+        {
+          "target": "query",
+          "row": 633,
+          "position": 11513,
+          "packed": 2853,
+          "changed": true,
+          "stock": "70db4021d5ecbe5fb0b8087e5f86bed87c71485885ea46f2ca9460dd8c865541",
+          "reference": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989"
+        },
+        {
+          "target": "key",
+          "row": 607,
+          "position": 11487,
+          "packed": 2853,
+          "changed": false,
+          "stock": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+          "reference": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0"
+        }
+      ],
+      "changed_groups": [],
+      "selector_differences_to_candidate_baseline": [],
+      "selector_differences_to_same_stock_arm": [
+        "query",
+        "scores",
+        "blocks",
+        "selected"
+      ],
+      "verifier_exact_to_same_stock_arm": false,
+      "verifier_exact_to_candidate_baseline": false
+    },
+    {
+      "rank": 1,
+      "arm": "baseline",
+      "records": [
+        {
+          "target": "query",
+          "row": 2055,
+          "position": 11513,
+          "packed": 2846,
+          "changed": true,
+          "stock": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681",
+          "reference": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989"
+        },
+        {
+          "target": "key",
+          "row": 2029,
+          "position": 11487,
+          "packed": 2846,
+          "changed": true,
+          "stock": "c2c94becfdf9a5546579e903633471c9bba68c97edebd4c49d468150c578c0e7",
+          "reference": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0"
+        }
+      ],
+      "changed_groups": [
+        2871
+      ],
+      "selector_differences_to_candidate_baseline": [],
+      "selector_differences_to_same_stock_arm": [
+        "query",
+        "key-bytes",
+        "scores",
+        "blocks",
+        "selected"
+      ],
+      "verifier_exact_to_same_stock_arm": true,
+      "verifier_exact_to_candidate_baseline": true
+    },
+    {
+      "rank": 1,
+      "arm": "swap",
+      "records": [
+        {
+          "target": "query",
+          "row": 2055,
+          "position": 11513,
+          "packed": 2846,
+          "changed": true,
+          "stock": "807a1852994983c81b0b920c378143ea959a268e0e85f2874ffda8a9f4c63681",
+          "reference": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989"
+        },
+        {
+          "target": "key",
+          "row": 2029,
+          "position": 11487,
+          "packed": 2846,
+          "changed": true,
+          "stock": "c2c94becfdf9a5546579e903633471c9bba68c97edebd4c49d468150c578c0e7",
+          "reference": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0"
+        }
+      ],
+      "changed_groups": [
+        2871
+      ],
+      "selector_differences_to_candidate_baseline": [],
+      "selector_differences_to_same_stock_arm": [
+        "query",
+        "key-bytes",
+        "scores",
+        "blocks",
+        "selected"
+      ],
+      "verifier_exact_to_same_stock_arm": true,
+      "verifier_exact_to_candidate_baseline": true
+    },
+    {
+      "rank": 1,
+      "arm": "later-peer",
+      "records": [
+        {
+          "target": "query",
+          "row": 633,
+          "position": 11513,
+          "packed": 2853,
+          "changed": true,
+          "stock": "70db4021d5ecbe5fb0b8087e5f86bed87c71485885ea46f2ca9460dd8c865541",
+          "reference": "022687180d2888f8485db1442791c32b1a62e500993c8951f12f3ea12dfa5989"
+        },
+        {
+          "target": "key",
+          "row": 607,
+          "position": 11487,
+          "packed": 2853,
+          "changed": false,
+          "stock": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0",
+          "reference": "bfbd7f6975e94815b0e2cb754ba9fe4fa8259d5c8ba838e9bdcb11e85517a7c0"
+        }
+      ],
+      "changed_groups": [],
+      "selector_differences_to_candidate_baseline": [],
+      "selector_differences_to_same_stock_arm": [
+        "query",
+        "scores",
+        "blocks",
+        "selected"
+      ],
+      "verifier_exact_to_same_stock_arm": false,
+      "verifier_exact_to_candidate_baseline": false
+    }
+  ],
+  "downstream": {
+    "position": 12305,
+    "observer_exact": false,
+    "ranks": [
+      {
+        "rank": 0,
+        "arm": "swap",
+        "comparisons": 80,
+        "first_difference": null,
+        "differences": [],
+        "layer_eight_gdn": {
+          "attention-input": true,
+          "projected-qkvz": true,
+          "projected-ba": true,
+          "post-convolution": true,
+          "recurrent-output": true,
+          "core-before-norm": true,
+          "gate-z": true,
+          "gated-norm": true
+        },
+        "gdn_span_exact_by_offset": {
+          "attention-input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "projected-qkvz": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "projected-ba": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "post-convolution": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "recurrent-output": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "core-before-norm": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gate-z": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gated-norm": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "gdn_entry": {
+          "exact": true,
+          "accepted_prior_tokens": [
+            1,
+            1
+          ],
+          "same_physical_slot": false
+        }
+      },
+      {
+        "rank": 0,
+        "arm": "later-peer",
+        "comparisons": 80,
+        "first_difference": [
+          12,
+          "attention-output"
+        ],
+        "differences": [
+          [
+            12,
+            "attention-output"
+          ],
+          [
+            12,
+            "mlp-output"
+          ],
+          [
+            13,
+            "attention-output"
+          ],
+          [
+            13,
+            "mlp-output"
+          ],
+          [
+            14,
+            "attention-output"
+          ],
+          [
+            14,
+            "mlp-output"
+          ],
+          [
+            15,
+            "attention-output"
+          ],
+          [
+            15,
+            "mlp-output"
+          ],
+          [
+            16,
+            "attention-output"
+          ],
+          [
+            16,
+            "mlp-output"
+          ],
+          [
+            17,
+            "attention-output"
+          ],
+          [
+            17,
+            "mlp-output"
+          ],
+          [
+            18,
+            "attention-output"
+          ],
+          [
+            18,
+            "mlp-output"
+          ],
+          [
+            19,
+            "attention-output"
+          ],
+          [
+            19,
+            "mlp-output"
+          ],
+          [
+            20,
+            "attention-output"
+          ],
+          [
+            20,
+            "mlp-output"
+          ],
+          [
+            21,
+            "attention-output"
+          ],
+          [
+            21,
+            "mlp-output"
+          ],
+          [
+            22,
+            "attention-output"
+          ],
+          [
+            22,
+            "mlp-output"
+          ],
+          [
+            23,
+            "attention-output"
+          ],
+          [
+            23,
+            "mlp-output"
+          ],
+          [
+            24,
+            "attention-output"
+          ],
+          [
+            24,
+            "mlp-output"
+          ],
+          [
+            25,
+            "attention-output"
+          ],
+          [
+            25,
+            "mlp-output"
+          ],
+          [
+            26,
+            "attention-output"
+          ],
+          [
+            26,
+            "mlp-output"
+          ],
+          [
+            27,
+            "attention-output"
+          ],
+          [
+            27,
+            "mlp-output"
+          ],
+          [
+            28,
+            "attention-output"
+          ],
+          [
+            28,
+            "mlp-output"
+          ],
+          [
+            29,
+            "attention-output"
+          ],
+          [
+            29,
+            "mlp-output"
+          ],
+          [
+            30,
+            "attention-output"
+          ],
+          [
+            30,
+            "mlp-output"
+          ],
+          [
+            31,
+            "attention-output"
+          ],
+          [
+            31,
+            "mlp-output"
+          ],
+          [
+            32,
+            "attention-output"
+          ],
+          [
+            32,
+            "mlp-output"
+          ],
+          [
+            33,
+            "attention-output"
+          ],
+          [
+            33,
+            "mlp-output"
+          ],
+          [
+            34,
+            "attention-output"
+          ],
+          [
+            34,
+            "mlp-output"
+          ],
+          [
+            35,
+            "attention-output"
+          ],
+          [
+            35,
+            "mlp-output"
+          ],
+          [
+            36,
+            "attention-output"
+          ],
+          [
+            36,
+            "mlp-output"
+          ],
+          [
+            37,
+            "attention-output"
+          ],
+          [
+            37,
+            "mlp-output"
+          ],
+          [
+            38,
+            "attention-output"
+          ],
+          [
+            38,
+            "mlp-output"
+          ],
+          [
+            39,
+            "attention-output"
+          ],
+          [
+            39,
+            "mlp-output"
+          ]
+        ],
+        "layer_eight_gdn": {
+          "attention-input": true,
+          "projected-qkvz": true,
+          "projected-ba": true,
+          "post-convolution": true,
+          "recurrent-output": false,
+          "core-before-norm": false,
+          "gate-z": true,
+          "gated-norm": false
+        },
+        "gdn_span_exact_by_offset": {
+          "attention-input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "projected-qkvz": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "projected-ba": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "post-convolution": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "recurrent-output": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "core-before-norm": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "gate-z": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gated-norm": [
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "gdn_entry": {
+          "exact": false,
+          "accepted_prior_tokens": [
+            1,
+            1
+          ],
+          "same_physical_slot": false
+        }
+      },
+      {
+        "rank": 1,
+        "arm": "swap",
+        "comparisons": 80,
+        "first_difference": null,
+        "differences": [],
+        "layer_eight_gdn": {
+          "attention-input": true,
+          "projected-qkvz": true,
+          "projected-ba": true,
+          "post-convolution": true,
+          "recurrent-output": true,
+          "core-before-norm": true,
+          "gate-z": true,
+          "gated-norm": true
+        },
+        "gdn_span_exact_by_offset": {
+          "attention-input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "projected-qkvz": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "projected-ba": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "post-convolution": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "recurrent-output": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "core-before-norm": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gate-z": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gated-norm": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "gdn_entry": {
+          "exact": true,
+          "accepted_prior_tokens": [
+            1,
+            1
+          ],
+          "same_physical_slot": false
+        }
+      },
+      {
+        "rank": 1,
+        "arm": "later-peer",
+        "comparisons": 80,
+        "first_difference": [
+          12,
+          "attention-output"
+        ],
+        "differences": [
+          [
+            12,
+            "attention-output"
+          ],
+          [
+            12,
+            "mlp-output"
+          ],
+          [
+            13,
+            "attention-output"
+          ],
+          [
+            13,
+            "mlp-output"
+          ],
+          [
+            14,
+            "attention-output"
+          ],
+          [
+            14,
+            "mlp-output"
+          ],
+          [
+            15,
+            "attention-output"
+          ],
+          [
+            15,
+            "mlp-output"
+          ],
+          [
+            16,
+            "attention-output"
+          ],
+          [
+            16,
+            "mlp-output"
+          ],
+          [
+            17,
+            "attention-output"
+          ],
+          [
+            17,
+            "mlp-output"
+          ],
+          [
+            18,
+            "attention-output"
+          ],
+          [
+            18,
+            "mlp-output"
+          ],
+          [
+            19,
+            "attention-output"
+          ],
+          [
+            19,
+            "mlp-output"
+          ],
+          [
+            20,
+            "attention-output"
+          ],
+          [
+            20,
+            "mlp-output"
+          ],
+          [
+            21,
+            "attention-output"
+          ],
+          [
+            21,
+            "mlp-output"
+          ],
+          [
+            22,
+            "attention-output"
+          ],
+          [
+            22,
+            "mlp-output"
+          ],
+          [
+            23,
+            "attention-output"
+          ],
+          [
+            23,
+            "mlp-output"
+          ],
+          [
+            24,
+            "attention-output"
+          ],
+          [
+            24,
+            "mlp-output"
+          ],
+          [
+            25,
+            "attention-output"
+          ],
+          [
+            25,
+            "mlp-output"
+          ],
+          [
+            26,
+            "attention-output"
+          ],
+          [
+            26,
+            "mlp-output"
+          ],
+          [
+            27,
+            "attention-output"
+          ],
+          [
+            27,
+            "mlp-output"
+          ],
+          [
+            28,
+            "attention-output"
+          ],
+          [
+            28,
+            "mlp-output"
+          ],
+          [
+            29,
+            "attention-output"
+          ],
+          [
+            29,
+            "mlp-output"
+          ],
+          [
+            30,
+            "attention-output"
+          ],
+          [
+            30,
+            "mlp-output"
+          ],
+          [
+            31,
+            "attention-output"
+          ],
+          [
+            31,
+            "mlp-output"
+          ],
+          [
+            32,
+            "attention-output"
+          ],
+          [
+            32,
+            "mlp-output"
+          ],
+          [
+            33,
+            "attention-output"
+          ],
+          [
+            33,
+            "mlp-output"
+          ],
+          [
+            34,
+            "attention-output"
+          ],
+          [
+            34,
+            "mlp-output"
+          ],
+          [
+            35,
+            "attention-output"
+          ],
+          [
+            35,
+            "mlp-output"
+          ],
+          [
+            36,
+            "attention-output"
+          ],
+          [
+            36,
+            "mlp-output"
+          ],
+          [
+            37,
+            "attention-output"
+          ],
+          [
+            37,
+            "mlp-output"
+          ],
+          [
+            38,
+            "attention-output"
+          ],
+          [
+            38,
+            "mlp-output"
+          ],
+          [
+            39,
+            "attention-output"
+          ],
+          [
+            39,
+            "mlp-output"
+          ]
+        ],
+        "layer_eight_gdn": {
+          "attention-input": true,
+          "projected-qkvz": true,
+          "projected-ba": true,
+          "post-convolution": true,
+          "recurrent-output": false,
+          "core-before-norm": false,
+          "gate-z": true,
+          "gated-norm": false
+        },
+        "gdn_span_exact_by_offset": {
+          "attention-input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "projected-qkvz": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "projected-ba": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "post-convolution": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "recurrent-output": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "core-before-norm": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "gate-z": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gated-norm": [
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "gdn_entry": {
+          "exact": false,
+          "accepted_prior_tokens": [
+            1,
+            1
+          ],
+          "same_physical_slot": false
+        }
+      }
+    ],
+    "candidate_logits_exact_to_stock_baseline": {
+      "baseline": [
+        true,
+        true,
+        true
+      ],
+      "swap": [
+        true,
+        true,
+        true
+      ],
+      "later-peer": [
+        false,
+        false,
+        false
+      ]
+    }
+  }
+}

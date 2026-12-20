@@ -1,0 +1,66 @@
+{
+  "run": "ie026-a12-dense-layer2-moe-offline-wfYcTbqM",
+  "capture": "ie026-a12-layer2-moe-pair-yu3qzabz",
+  "certificate_sha256": "ef47f724f9756253583d112af217e27adcd64fcb77e420c5fdd2954fd9864b37",
+  "implementation_manifest_sha256": "a2320fc9a8680d01c44a13bc1deb89d2ff6421116248b2cc398ad8f07ae537c8",
+  "replays": [
+    {
+      "router": {
+        "rank": 0,
+        "layout": "unsharded",
+        "packed_native_outputs": [
+          "55a3fdba9e526e7940a845524804e054059a1853c94f35cc84553104180d5da3",
+          "55a3fdba9e526e7940a845524804e054059a1853c94f35cc84553104180d5da3",
+          "55a3fdba9e526e7940a845524804e054059a1853c94f35cc84553104180d5da3",
+          "76e88c5dda33bc9ff68dab546e943f6024b1fa21deb73402c823bdb7ff0a618f",
+          "41cbde438f1b11dd407ca2a4509fa2ba689175ac6b4adeb73369fc6626842578",
+          "41cbde438f1b11dd407ca2a4509fa2ba689175ac6b4adeb73369fc6626842578"
+        ]
+      },
+      "shared-down_proj": {
+        "rank": 0,
+        "layout": "tp2-input-columns",
+        "packed_native_outputs": [
+          "dca4cdb51efa93ff82232136c9d73b2fae893566b13969d89d1a9cf73357b7b0",
+          "dca4cdb51efa93ff82232136c9d73b2fae893566b13969d89d1a9cf73357b7b0",
+          "dca4cdb51efa93ff82232136c9d73b2fae893566b13969d89d1a9cf73357b7b0",
+          "9849ea5d9bf61654f76d2cc32577c830a6aa7ffb1c00b8bb50eb6584773ec885",
+          "852bdea651c1d617a23685532c07e3fe3e4a77937f94855b96881c4bf25e72b7",
+          "852bdea651c1d617a23685532c07e3fe3e4a77937f94855b96881c4bf25e72b7"
+        ]
+      }
+    },
+    {
+      "router": {
+        "rank": 1,
+        "layout": "unsharded",
+        "packed_native_outputs": [
+          "55a3fdba9e526e7940a845524804e054059a1853c94f35cc84553104180d5da3",
+          "55a3fdba9e526e7940a845524804e054059a1853c94f35cc84553104180d5da3",
+          "55a3fdba9e526e7940a845524804e054059a1853c94f35cc84553104180d5da3",
+          "76e88c5dda33bc9ff68dab546e943f6024b1fa21deb73402c823bdb7ff0a618f",
+          "41cbde438f1b11dd407ca2a4509fa2ba689175ac6b4adeb73369fc6626842578",
+          "41cbde438f1b11dd407ca2a4509fa2ba689175ac6b4adeb73369fc6626842578"
+        ]
+      },
+      "shared-down_proj": {
+        "rank": 1,
+        "layout": "tp2-input-columns",
+        "packed_native_outputs": [
+          "9798cec02785210818af87e7e93ff7f71513e9ff3ff1e90b243fd230be8424a6",
+          "9798cec02785210818af87e7e93ff7f71513e9ff3ff1e90b243fd230be8424a6",
+          "9798cec02785210818af87e7e93ff7f71513e9ff3ff1e90b243fd230be8424a6",
+          "72d42e29d9a62cd4427cee6872da9171077d1ca226fc5538cc3733fa24b297ab",
+          "d555997647b928e9c3d26534b6df74728976f425758ee8dd5ca0d6472b83e175",
+          "d555997647b928e9c3d26534b6df74728976f425758ee8dd5ca0d6472b83e175"
+        ]
+      }
+    }
+  ],
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

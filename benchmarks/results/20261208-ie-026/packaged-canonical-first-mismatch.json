@@ -1,0 +1,34 @@
+{
+  "run": "ie026-canonical-seal-fields-BbbQQnlM",
+  "source": "a960d1b21d15446a246504245535f9b444085d11",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "manifest_sha256": "1879a53554ae02c7f40182dc059214ab5f4f636425cea5e4e911f91f7ad6ed64",
+  "first_rejection": [
+    {
+      "layer": 7,
+      "rank": 0,
+      "fields": [
+        "input",
+        "raw-k",
+        "raw-q"
+      ]
+    },
+    {
+      "layer": 7,
+      "rank": 1,
+      "fields": [
+        "input",
+        "raw-k",
+        "raw-q"
+      ]
+    }
+  ],
+  "matched_seal_checks": [
+    "packed geometry",
+    "physical offset",
+    "span",
+    "weight"
+  ],
+  "interpretation": "The package computes different incoming layer-7 hidden operands before any canonical package projection. Earlier full-wire agreement is insufficient to reuse the old operand seal.",
+  "next_gate": "Capture and independently certify package-derived operands on both admitted geometries under a separate calibration harness; detect prior producers if inputs already differ across peer placements. Maintain original seals and stock control."
+}

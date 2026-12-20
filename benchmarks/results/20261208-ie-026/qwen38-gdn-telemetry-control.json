@@ -1,0 +1,76 @@
+{
+  "model": "qwen38-ie026",
+  "cache_block_tokens": 2048,
+  "prefill_budget": 8192,
+  "iteration_cutoff": 4096,
+  "passed": false,
+  "run": "ie026-qwen38-gdn-prefix-we53dtH4",
+  "cases": [
+    {
+      "passed": false,
+      "reported_cached": [
+        0,
+        0,
+        0
+      ],
+      "prompt_tokens": [
+        8203,
+        4097,
+        8203
+      ],
+      "equal_ids": true,
+      "equal_text": true,
+      "finish_reasons": [
+        "length",
+        "length"
+      ],
+      "multi_block_steps": 1,
+      "oversized_steps": 0
+    },
+    {
+      "passed": false,
+      "reported_cached": [
+        0,
+        0,
+        0
+      ],
+      "prompt_tokens": [
+        8203,
+        4097,
+        8203
+      ],
+      "equal_ids": true,
+      "equal_text": true,
+      "finish_reasons": [
+        "length",
+        "length"
+      ],
+      "multi_block_steps": 1,
+      "oversized_steps": 0
+    },
+    {
+      "passed": false,
+      "reported_cached": [
+        0,
+        0,
+        0
+      ],
+      "prompt_tokens": [
+        8203,
+        4097,
+        8203
+      ],
+      "equal_ids": true,
+      "equal_text": true,
+      "finish_reasons": [
+        "length",
+        "length"
+      ],
+      "multi_block_steps": 1,
+      "oversized_steps": 0
+    }
+  ],
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "raw_result_sha256": "43420f0d4539483490422c603d8f52c153cd38b4b0d13703a0704755d88281ec",
+  "interpretation": "Image source gates request-local prompt cache counts behind --enable-prompt-tokens-details, omitted in this run. A global cache hit rate is insufficient to authenticate a per-request prefix hit."
+}

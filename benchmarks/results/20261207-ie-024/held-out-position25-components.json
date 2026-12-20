@@ -1,0 +1,194 @@
+{
+  "focal_state_by_rank": [
+    {
+      "convolution_exact": true,
+      "recurrent_exact": true
+    },
+    {
+      "convolution_exact": true,
+      "recurrent_exact": true
+    }
+  ],
+  "schedule_exact_vs_prior": {
+    "target": false,
+    "width3": false
+  },
+  "model_boundaries_by_rank": [
+    {
+      "compared": 175,
+      "first_different": [
+        25,
+        25,
+        "attention-output"
+      ]
+    },
+    {
+      "compared": 175,
+      "first_different": [
+        25,
+        25,
+        "attention-output"
+      ]
+    }
+  ],
+  "gdn_components_by_rank": [
+    [
+      {
+        "position": 25,
+        "stage": "post-convolution",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "recurrent-output",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "core-before-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gate-z",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gated-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "output-projection",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      }
+    ],
+    [
+      {
+        "position": 25,
+        "stage": "post-convolution",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "recurrent-output",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "core-before-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gate-z",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "gated-norm",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      },
+      {
+        "position": 25,
+        "stage": "output-projection",
+        "captured": [
+          true,
+          true
+        ],
+        "equal_bytes": true
+      }
+    ]
+  ],
+  "focal_scheduler_frames": {
+    "target": [
+      {
+        "case": "language_neutral",
+        "before": 25,
+        "rows": 1,
+        "drafts": 0,
+        "prompt": 17
+      },
+      {
+        "case": "short_csharp",
+        "before": 25,
+        "rows": 1,
+        "drafts": 0,
+        "prompt": 18
+      }
+    ],
+    "width3": [
+      {
+        "case": "short_csharp",
+        "before": 22,
+        "rows": 4,
+        "drafts": 3,
+        "prompt": 18
+      },
+      {
+        "case": "language_neutral",
+        "before": 21,
+        "rows": 4,
+        "drafts": 3,
+        "prompt": 17
+      }
+    ]
+  },
+  "exact_vs_prior": {
+    "short_csharp": 32,
+    "language_neutral": 23
+  },
+  "first_frozen_difference": {
+    "position": 25,
+    "exact": [
+      false,
+      false,
+      false
+    ]
+  }
+}

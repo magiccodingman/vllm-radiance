@@ -1,0 +1,126 @@
+{
+  "run": "ie026-grouped-hc-causal128.WcbRRSO6",
+  "control": "ie026-grouped-hc-down128.8yEwbZrJ",
+  "peer_wires_exact": 6,
+  "guarded_substitutions": 18,
+  "serving": [
+    {
+      "mode": "stock",
+      "offset": 0,
+      "token_exact": true,
+      "full_wire_exact": false,
+      "same_token_logprob_delta_before": 0.328022301197052,
+      "same_token_logprob_delta_after": 0.0049765706062316895,
+      "solo_tokens": [
+        8160
+      ],
+      "grouped_tokens": [
+        8160
+      ]
+    },
+    {
+      "mode": "check",
+      "offset": 0,
+      "token_exact": false,
+      "full_wire_exact": false,
+      "same_token_logprob_delta_before": 0.13409161567687988,
+      "same_token_logprob_delta_after": null,
+      "solo_tokens": [
+        271
+      ],
+      "grouped_tokens": [
+        8160
+      ]
+    },
+    {
+      "mode": "cert",
+      "offset": 0,
+      "token_exact": false,
+      "full_wire_exact": false,
+      "same_token_logprob_delta_before": 0.13409161567687988,
+      "same_token_logprob_delta_after": null,
+      "solo_tokens": [
+        271
+      ],
+      "grouped_tokens": [
+        8160
+      ]
+    },
+    {
+      "mode": "stock",
+      "offset": 128,
+      "token_exact": true,
+      "full_wire_exact": false,
+      "same_token_logprob_delta_before": 0.328022301197052,
+      "same_token_logprob_delta_after": 0.0049765706062316895,
+      "solo_tokens": [
+        8160
+      ],
+      "grouped_tokens": [
+        8160
+      ]
+    },
+    {
+      "mode": "check",
+      "offset": 128,
+      "token_exact": false,
+      "full_wire_exact": false,
+      "same_token_logprob_delta_before": 0.13409161567687988,
+      "same_token_logprob_delta_after": null,
+      "solo_tokens": [
+        271
+      ],
+      "grouped_tokens": [
+        8160
+      ]
+    },
+    {
+      "mode": "cert",
+      "offset": 128,
+      "token_exact": false,
+      "full_wire_exact": false,
+      "same_token_logprob_delta_before": 0.13409161567687988,
+      "same_token_logprob_delta_after": null,
+      "solo_tokens": [
+        271
+      ],
+      "grouped_tokens": [
+        8160
+      ]
+    }
+  ],
+  "boundary_pairs": [
+    {
+      "rank": 0,
+      "offset": 0,
+      "first_difference": {
+        "layer": 0,
+        "stage": "mlp-output"
+      }
+    },
+    {
+      "rank": 0,
+      "offset": 128,
+      "first_difference": {
+        "layer": 0,
+        "stage": "mlp-output"
+      }
+    },
+    {
+      "rank": 1,
+      "offset": 0,
+      "first_difference": {
+        "layer": 0,
+        "stage": "mlp-output"
+      }
+    },
+    {
+      "rank": 1,
+      "offset": 128,
+      "first_difference": {
+        "layer": 0,
+        "stage": "mlp-output"
+      }
+    }
+  ]
+}

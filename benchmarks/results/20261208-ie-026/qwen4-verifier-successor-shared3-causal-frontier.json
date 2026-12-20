@@ -1,0 +1,202 @@
+{
+  "ranks": {
+    "0": {
+      "shared_and_moe_differences": {
+        "successor.layer3.moe.input": [],
+        "successor.layer3.moe.routed": [],
+        "successor.layer3.moe.router_logits": [],
+        "successor.layer3.moe.shared": [],
+        "successor.layer3.shared.down.input": [],
+        "successor.layer3.shared.down.output": [],
+        "successor.layer3.shared.gate-up.input": [],
+        "successor.layer3.shared.gate-up.output": [
+          53
+        ],
+        "successor.layer3.shared.gate.input": [],
+        "successor.layer3.shared.gate.output": []
+      },
+      "block_exit_differences": {
+        "0": [],
+        "1": [],
+        "2": [],
+        "3": [],
+        "4": [
+          53
+        ],
+        "5": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "6": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "7": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "8": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "9": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "10": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "11": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "12": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "13": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "14": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "15": [
+          53,
+          54,
+          55,
+          56
+        ]
+      },
+      "first_differing_exit": 4,
+      "raw_target_logits_equal": false
+    },
+    "1": {
+      "shared_and_moe_differences": {
+        "successor.layer3.moe.input": [],
+        "successor.layer3.moe.routed": [],
+        "successor.layer3.moe.router_logits": [],
+        "successor.layer3.moe.shared": [],
+        "successor.layer3.shared.down.input": [],
+        "successor.layer3.shared.down.output": [],
+        "successor.layer3.shared.gate-up.input": [],
+        "successor.layer3.shared.gate-up.output": [],
+        "successor.layer3.shared.gate.input": [],
+        "successor.layer3.shared.gate.output": []
+      },
+      "block_exit_differences": {
+        "0": [],
+        "1": [],
+        "2": [],
+        "3": [],
+        "4": [
+          53
+        ],
+        "5": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "6": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "7": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "8": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "9": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "10": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "11": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "12": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "13": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "14": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "15": [
+          53,
+          54,
+          55,
+          56
+        ]
+      },
+      "first_differing_exit": 4,
+      "raw_target_logits_equal": false
+    }
+  },
+  "restored_streams": {
+    "solo": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mixed": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

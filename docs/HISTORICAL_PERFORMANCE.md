@@ -29,7 +29,7 @@ arm completed 24/24 requests. These are the standard 8K/C8 laboratory results at
 prefix caching and CPU offload disabled; the 128K/C4 production profile described in the [project README](../README.md#measured-capacity-on-two-32-gib-r9700s) intentionally has a different
 capacity/latency contract. Exact category TTFT, ITL, prefill, run metadata, and immutable raw results are in
 the [historical safe-subset BetterBench report](../benchmarks/results/20260908T1905Z_safe-rx5-final/safe-wperm-nt-betterbench-standard/betterbench/report.md)
-and [RX5 continuation report](MXFP4_RX5_FP8KV_CONTINUATION.md).
+and [RX5 continuation report](research/rdna4-mxfp4/MXFP4_RX5_FP8KV_CONTINUATION.md).
 
 DFlash remains experimental and opt-in because strict speculative/non-spec greedy equivalence has not passed,
 even though the stable-default lane passed its meaningful-output and sampled tool-call qualification. The
@@ -47,7 +47,7 @@ For historical mode-to-mode context, the earlier Radiance 0.9.3/libr4d 0.5.0 mat
 | Fast DFlash K5 | 136.2 | 123.0 | 216.4 | 343.0 | **435.7** |
 | Fast DFlash K7 | **145.4** | **132.4** | **234.6** | **343.3** | 416.9 |
 
-This older table predates the [v0.30 publication](V030_PUBLICATION_20260922.md) and uses a different source/profile.
+This older table predates the [v0.30 publication](research/vllm-0.30/V030_PUBLICATION_20260922.md) and uses a different source/profile.
 Do not treat it as the current K7 performance ceiling. Its per-category TPS, acceptance, TTFT/TPOT,
 prefill, telemetry, confidence intervals, negative results, and immutable run IDs are in the
 [Radiance 0.9.3 qualification report](RADIANCE_093_R4D050_MXFP4.md).

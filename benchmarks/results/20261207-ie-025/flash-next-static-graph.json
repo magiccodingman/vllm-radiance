@@ -1,0 +1,230 @@
+{
+  "run": "ie-025-flash-next-static-N3CHdu2y",
+  "physical_execution": "sequential isolated",
+  "devices": [
+    {
+      "device": "renderD128",
+      "pci": "0000:03:00.0",
+      "architecture": "gfx1201",
+      "checkpoint": "model",
+      "shard": "model-00001-of-00131.safetensors",
+      "checkpoint_key": "model.language_model.layers.0.linear_attn.out_proj.weight",
+      "index_sha256": "e32441ca302cfb789864c4166ba92b36ce87e57325499592a8e97e14c26a803f",
+      "operand_scope": "checkpoint rank shards, synthetic inputs",
+      "reports": [
+        {
+          "rank": 0,
+          "seed": 20251207,
+          "weight_sha256": "94af9f4d78fc7dbcc4a085f115eb18f52b2e7af83af2a4fbd5b93c152b3e75c1",
+          "input_sha256": "928919c88b25541b3e67a87c16abc06259bf6cd554f2b91326c6637a2077739f",
+          "cells": [
+            {
+              "size": 1,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": null,
+              "isolated_stock_ms": 0.3443639874458313,
+              "candidate_ms": 0.30413299798965454
+            },
+            {
+              "size": 4,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": null,
+              "isolated_stock_ms": 0.06292100250720978,
+              "candidate_ms": 0.35508498549461365
+            },
+            {
+              "size": 8,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "isolated_stock_ms": 0.050801001489162445,
+              "candidate_ms": 0.41661500930786133
+            },
+            {
+              "size": 16,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "isolated_stock_ms": 0.04408999904990196,
+              "candidate_ms": 0.7305690050125122
+            }
+          ]
+        },
+        {
+          "rank": 1,
+          "seed": 20251208,
+          "weight_sha256": "40b29c725b61addececbad1ca621844478b7a0dfd57b20c8ca7d91026ee97ead",
+          "input_sha256": "b5ef4d8431db5c6b0fc45d52c1ddd1c5fa1ee903bc2b1d15184836243d8773a7",
+          "cells": [
+            {
+              "size": 1,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": null,
+              "isolated_stock_ms": 0.045281000435352325,
+              "candidate_ms": 0.27340400218963623
+            },
+            {
+              "size": 4,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": null,
+              "isolated_stock_ms": 0.047481000423431396,
+              "candidate_ms": 0.3288539946079254
+            },
+            {
+              "size": 8,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "isolated_stock_ms": 0.054361000657081604,
+              "candidate_ms": 0.41011500358581543
+            },
+            {
+              "size": 16,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "isolated_stock_ms": 0.04527999833226204,
+              "candidate_ms": 0.677249014377594
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "device": "renderD129",
+      "pci": "0000:06:00.0",
+      "architecture": "gfx1201",
+      "checkpoint": "model",
+      "shard": "model-00001-of-00131.safetensors",
+      "checkpoint_key": "model.language_model.layers.0.linear_attn.out_proj.weight",
+      "index_sha256": "e32441ca302cfb789864c4166ba92b36ce87e57325499592a8e97e14c26a803f",
+      "operand_scope": "checkpoint rank shards, synthetic inputs",
+      "reports": [
+        {
+          "rank": 0,
+          "seed": 20251207,
+          "weight_sha256": "94af9f4d78fc7dbcc4a085f115eb18f52b2e7af83af2a4fbd5b93c152b3e75c1",
+          "input_sha256": "928919c88b25541b3e67a87c16abc06259bf6cd554f2b91326c6637a2077739f",
+          "cells": [
+            {
+              "size": 1,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": null,
+              "isolated_stock_ms": 0.0918010026216507,
+              "candidate_ms": 0.3287540078163147
+            },
+            {
+              "size": 4,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": null,
+              "isolated_stock_ms": 0.062401000410318375,
+              "candidate_ms": 0.38775500655174255
+            },
+            {
+              "size": 8,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "isolated_stock_ms": 0.05164099857211113,
+              "candidate_ms": 0.46606600284576416
+            },
+            {
+              "size": 16,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "isolated_stock_ms": 0.04407000169157982,
+              "candidate_ms": 0.7432299852371216
+            }
+          ]
+        },
+        {
+          "rank": 1,
+          "seed": 20251208,
+          "weight_sha256": "40b29c725b61addececbad1ca621844478b7a0dfd57b20c8ca7d91026ee97ead",
+          "input_sha256": "b5ef4d8431db5c6b0fc45d52c1ddd1c5fa1ee903bc2b1d15184836243d8773a7",
+          "cells": [
+            {
+              "size": 1,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": null,
+              "isolated_stock_ms": 0.045361001044511795,
+              "candidate_ms": 0.3254939913749695
+            },
+            {
+              "size": 4,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": null,
+              "isolated_stock_ms": 0.04752099886536598,
+              "candidate_ms": 0.3795050084590912
+            },
+            {
+              "size": 8,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "isolated_stock_ms": 0.03956099972128868,
+              "candidate_ms": 0.46609699726104736
+            },
+            {
+              "size": 16,
+              "differences": 0,
+              "reverse_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "isolated_stock_ms": 0.04352099820971489,
+              "candidate_ms": 0.7226799726486206
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

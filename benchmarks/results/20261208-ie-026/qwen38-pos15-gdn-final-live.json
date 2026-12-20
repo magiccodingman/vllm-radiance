@@ -1,0 +1,136 @@
+{
+  "live": {
+    "decoder": [
+      {
+        "rank": 0,
+        "first_unequal": null,
+        "unequal_layers": []
+      },
+      {
+        "rank": 1,
+        "first_unequal": null,
+        "unequal_layers": []
+      }
+    ],
+    "admitted": {
+      "5": true,
+      "6": true,
+      "8": true,
+      "9": true,
+      "10": true,
+      "12": true,
+      "13": true,
+      "14": true,
+      "16": true,
+      "17": true,
+      "18": true,
+      "20": true,
+      "21": true,
+      "22": true,
+      "24": true,
+      "25": true,
+      "26": true,
+      "28": true,
+      "29": true,
+      "30": true,
+      "32": true,
+      "33": true,
+      "34": true,
+      "36": true,
+      "37": true,
+      "38": true,
+      "40": true,
+      "41": true,
+      "42": true,
+      "44": true,
+      "45": true,
+      "46": true,
+      "48": true,
+      "49": true,
+      "50": true,
+      "52": true,
+      "53": true,
+      "54": true,
+      "56": true,
+      "57": true,
+      "58": true,
+      "60": true,
+      "61": true,
+      "62": true
+    },
+    "wire": "b4140ad53ac71d40c86e34c435ca1698a42b4cdc66b08e6851a4faddb5760642"
+  },
+  "committed": {
+    "wire_exact": false,
+    "ranks": [
+      {
+        "rank": 0,
+        "observed_earlier_commit_span": [
+          13,
+          43
+        ],
+        "same_history_span": [
+          13,
+          43
+        ],
+        "first_token_difference": null,
+        "first_difference": {
+          "hidden_sha256": 16,
+          "logits_sha256": 16,
+          "top_ids": 16,
+          "top_scores": 16
+        },
+        "focal": {
+          "14": {
+            "token": true,
+            "hidden_sha256": true,
+            "logits_sha256": true,
+            "top_ids": true,
+            "top_scores": true
+          },
+          "15": {
+            "token": true,
+            "hidden_sha256": true,
+            "logits_sha256": true,
+            "top_ids": true,
+            "top_scores": true
+          }
+        }
+      },
+      {
+        "rank": 1,
+        "observed_earlier_commit_span": [
+          13,
+          43
+        ],
+        "same_history_span": [
+          13,
+          43
+        ],
+        "first_token_difference": null,
+        "first_difference": {
+          "hidden_sha256": 16,
+          "logits_sha256": 16,
+          "top_ids": 16,
+          "top_scores": 16
+        },
+        "focal": {
+          "14": {
+            "token": true,
+            "hidden_sha256": true,
+            "logits_sha256": true,
+            "top_ids": true,
+            "top_scores": true
+          },
+          "15": {
+            "token": true,
+            "hidden_sha256": true,
+            "logits_sha256": true,
+            "top_ids": true,
+            "top_scores": true
+          }
+        }
+      }
+    ]
+  }
+}

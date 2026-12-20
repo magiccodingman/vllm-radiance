@@ -1,0 +1,142 @@
+--- a/qsa_long_selector_trace.py
++++ b/qsa_long_selector_trace.py
+@@ -1,8 +1,9 @@
+ """Capture logical selector inputs for the two sealed long-prefill tails."""
+ from hashlib import sha256
+ import json
++import os
+ 
+-from qsa_long_boundary_trace import LAST_ROWS
++from qsa_long_boundary_trace import LAST_ROWS, PRODUCER_ROWS
+ from qsa_prefill_owner_audit import ROOT
+ 
+ 
+@@ -11,11 +12,12 @@
+ 
+ def reset(scope):
+     if scope is not None:
+-        for _, hits, _ in _STATE.get(scope["size"], {}).values():
+-            hits.zero_()
++        for layer in (7, 11):
++            for _, hits, _ in _STATE.get((layer, scope["size"]), {}).values():
++                hits.zero_()
+ 
+ 
+-def observe(row_start, q, cache, table, token_to_req, positions, lengths, visible, scores, max_seq_len, backend):
++def observe(row_start, q, cache, table, token_to_req, positions, lengths, visible, scores, max_seq_len, layer, backend):
+     import torch
+ 
+     size, columns = q.size(0), scores.size(1)
+@@ -26,7 +28,7 @@
+         raise ValueError("long selector columns exceed the bounded cache witness")
+     logical = torch.arange(columns, dtype=torch.long, device=q.device)
+     page_column, offsets = logical // page_size, logical % page_size
+-    for row in LAST_ROWS[size]:
++    for row in (PRODUCER_ROWS[size],) if layer == 7 else LAST_ROWS[size]:
+         if not row_start <= row < row_start + scores.size(0):
+             continue
+         local = row - row_start
+@@ -39,13 +41,17 @@
+                                 visible[local:local + 1].long())),
+             valid_pages=(pages >= 0) & (pages < cache.size(0)),
+         )
+-        state = _STATE.setdefault(size, {})
+-        metadata = (backend, max_seq_len, table.size(1) * page_size)
++        if layer == 7:
++            if q[row].numel() * q.element_size() > 65536:
++                raise ValueError("selector query exceeds the private allocation bound")
++            values["query"] = q[row]
++        state = _STATE.setdefault((layer, size), {})
++        metadata = (backend, max_seq_len, table.size(1) * page_size, str(cache.dtype))
+         if row not in state or (state[row][2] != metadata
+                                and not torch.cuda.is_current_stream_capturing()):
+             state[row] = ({name: torch.empty_like(value) for name, value in values.items()},
+                           torch.zeros((), dtype=torch.int32, device=q.device),
+-                          (backend, max_seq_len, table.size(1) * page_size))
++                          (backend, max_seq_len, table.size(1) * page_size, str(cache.dtype)))
+         buffers, hits, captured_metadata = state[row]
+         if metadata != captured_metadata or any(buffers[name].shape != value.shape for name, value in values.items()):
+             raise ValueError("long selector changed backend or score geometry under the same packed shape")
+@@ -60,12 +66,12 @@
+     import torch
+ 
+     size = scope["size"]
+-    state = _STATE.get(size, {})
++    state = _STATE.get((11, size), {})
+     reports = {}
+     for case, row in zip(scope["logical"], LAST_ROWS[size], strict=True):
+         if row not in state or state[row][1].item() != 1:
+             raise ValueError("long selector observation did not execute exactly once")
+-        buffers, _, (backend, max_seq_len, table_capacity) = state[row]
++        buffers, _, (backend, max_seq_len, table_capacity, _) = state[row]
+         position, length, visible = buffers["geometry"].tolist()
+         columns = buffers["scores"].numel()
+         count = max(0, min(visible, columns))
+@@ -79,5 +85,30 @@
+                              key_groups=[sha256(key.tobytes()).hexdigest() for key in keys],
+                              score_groups=[sha256(score.tobytes()).hexdigest() for score in score_bytes])
+     rank = torch.distributed.get_rank()
++    save_qsa7(scope, rank)
+     with (ROOT / f"qsa-long-selector-rank{rank}.jsonl").open("a") as out:
+         print(json.dumps(dict(scope, selectors=reports)), file=out)
++
++def save_qsa7(scope, rank):
++    import torch
++
++    size = scope["size"]
++    buffers, hits, (backend, max_seq_len, table_capacity, dtype) = _STATE[(7, size)][PRODUCER_ROWS[size]]
++    position, length, visible = buffers["geometry"].tolist()
++    if (hits.item() != 1 or position != 12146 or visible != 3036
++            or not buffers["valid_pages"][:visible].all().item()):
++        raise ValueError("layer 7 selector trace escaped the authenticated row or logical cache")
++    query = buffers["query"].detach().contiguous().cpu()
++    keys = buffers["key_bytes"][:visible].detach().contiguous().cpu()
++    scores = buffers["scores"][:visible].detach().contiguous().cpu()
++    path = ROOT / f"qsa7-private-{scope['owner']}-rank{rank}.pt"
++    fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
++    with os.fdopen(fd, "wb") as out:
++        torch.save(dict(query=query, key_bytes=keys, scores=scores, key_dtype=dtype,
++                        position=position, length=length), out)
++    hashes = {name: sha256(item.view(torch.uint8).numpy().tobytes()).hexdigest()
++              for name, item in (("query", query), ("keys", keys), ("scores", scores))}
++    with (ROOT / f"qsa7-cutoff-rank{rank}.jsonl").open("a") as out:
++        print(json.dumps(dict(scope, position=position, length=length, visible=visible,
++                              backend=backend, max_seq_len=max_seq_len, table_capacity=table_capacity,
++                              hashes=hashes)), file=out)
+--- a/profile-qsa.py
++++ b/profile-qsa.py
+@@ -1066,7 +1066,7 @@
+     has_prefill: bool = False,
+     trace_selector: bool = False,
+     trace_prefill_selector: bool = False,
+-    trace_long_selector: bool = False,
++    trace_long_selector: int | None = None,
+ ) -> torch.Tensor:
+     """Score, select, and expand QSA indices without host synchronization.
+ 
+@@ -1162,12 +1162,13 @@
+                 num_columns=columns,
+                 single_row_decode=single_row_decode,
+             )
+-        if trace_long_selector:
++        if trace_long_selector is not None:
+             from qsa_long_selector_trace import observe as observe_long_selector
+ 
+             observe_long_selector(
+                 row_start, q, k_cache, page_table, token_to_req, query_positions,
+                 sequence_lengths, visible_blocks, logits, max_seq_len,
++                trace_long_selector,
+                 ("aiter-flydsl" if flydsl else "aiter") if use_aiter else "triton",
+             )
+         trace_row = context[2] if context is not None else -1
+--- a/qsa-indexer.py
++++ b/qsa-indexer.py
+@@ -426,7 +426,7 @@
+             has_prefill=metadata.num_prefills > 0,
+             trace_selector=self.layer_id == 35,
+             trace_prefill_selector=self.layer_id == selector_layer(),
+-            trace_long_selector=self.layer_id == 11,
++            trace_long_selector=self.layer_id if self.layer_id in (7, 11) else None,
+         )
+ 
+     def forward(

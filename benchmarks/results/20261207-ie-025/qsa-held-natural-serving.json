@@ -1,0 +1,41 @@
+[
+  {
+    "arm": "baseline",
+    "rows": 2846,
+    "cached": 10880,
+    "committed": 8,
+    "wire_exact": true,
+    "selector_changed_by_rank": [
+      [],
+      []
+    ]
+  },
+  {
+    "arm": "swap",
+    "rows": 2846,
+    "cached": 10880,
+    "committed": 8,
+    "wire_exact": true,
+    "selector_changed_by_rank": [
+      [],
+      []
+    ]
+  },
+  {
+    "arm": "later-peer",
+    "rows": 2853,
+    "cached": 10880,
+    "committed": 8,
+    "wire_exact": false,
+    "selector_changed_by_rank": [
+      [
+        "key-bytes",
+        "scores"
+      ],
+      [
+        "key-bytes",
+        "scores"
+      ]
+    ]
+  }
+]

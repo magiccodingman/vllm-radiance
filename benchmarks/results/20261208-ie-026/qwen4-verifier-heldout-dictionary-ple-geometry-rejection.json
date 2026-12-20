@@ -1,0 +1,88 @@
+{
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    0,
+    1
+  ],
+  "rejected_step": 11,
+  "expected_rows": 8,
+  "actual_rows": 8,
+  "expected_slot": 1,
+  "expected_positions": [
+    46,
+    47,
+    48,
+    49
+  ],
+  "query_starts": [
+    0,
+    4,
+    8
+  ],
+  "ordered_stock_packet_matches": [
+    10
+  ],
+  "owners": [
+    {
+      "slot": 0,
+      "positions": [
+        45,
+        46,
+        47,
+        48
+      ],
+      "input_hmac": "19d2b68ccd410507d9a3895bed9ab3778dff460fcdb829e1633ffbc24784262c",
+      "proposal_hmac": "18c744061934424da7ffc24a8e8711e7b4755ad5c629881f49e61fbd7641d051",
+      "stock_identity_matches": [
+        {
+          "step": 3,
+          "rows": 4,
+          "slot": 0
+        },
+        {
+          "step": 6,
+          "rows": 8,
+          "slot": 1
+        },
+        {
+          "step": 10,
+          "rows": 8,
+          "slot": 0
+        },
+        {
+          "step": 17,
+          "rows": 4,
+          "slot": 0
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "positions": [
+        44,
+        45,
+        46,
+        47
+      ],
+      "input_hmac": "cf4bbcaa031416e7eb9376631303f7a662efebf44104ba164d0596fc9922ea67",
+      "proposal_hmac": "18c744061934424da7ffc24a8e8711e7b4755ad5c629881f49e61fbd7641d051",
+      "stock_identity_matches": [
+        {
+          "step": 6,
+          "rows": 8,
+          "slot": 0
+        },
+        {
+          "step": 10,
+          "rows": 8,
+          "slot": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "observer_revision": "0816558b04eca9009de22ffac6451353551741fb",
+  "assessor_revision": "14ae06e7b3d5069eacf5d4adb567260c24f98a4b",
+  "scope": "Eager TP2 QSA layer 19, two natural 128-token owners and both M256 orders, FP32 native scores before top-k, initialized columns only. Row fingerprints show changes, not magnitudes or which individual score column changed.",
+  "selector_control": "qsa-natural-tp2-k-selector.json",
+  "upstream_ops_sha256": "9c446db0ffaca7e4cace86c53f8cf2e21469ad5dc429ddeeef105345bc760343",
+  "overlays_sha256": {
+    "qsa_ops.py": "422a297e391a9afa7c4d2c90b2191db0de05c74d3f47c104f7a6504061d87cb5",
+    "qsa_indexer.py": "e6cdb5c7df904c078c30de1b11a1671a91d5977fa435cf82241ebd5a7313d9ef"
+  },
+  "score_trace_sha256": {
+    "stock": {
+      "qsa-pair-focal-first-rank0-scores.json": "de483f49314f3c33d6ab48f31692b32e0bd3afe4429b5cf82231318171d0bec7",
+      "qsa-pair-focal-first-rank1-scores.json": "2e4de1f64bf5edfb64301efdd064a122c4c8c084d71e0a92acc520278544a9fe",
+      "qsa-pair-focal-last-rank0-scores.json": "8fbf247eeed61d194fc005f1f27c8711fef3710e064e221190436bc1952d452c",
+      "qsa-pair-focal-last-rank1-scores.json": "c312252ca105dd26082b60080340a86d27c227cd2dfd7f579281be339c407f30"
+    },
+    "target": {
+      "qsa-pair-focal-first-rank0-scores.json": "42adf09d46435ef841cd28803b3fcb0846605a63fc0868171216da8ead8af259",
+      "qsa-pair-focal-first-rank1-scores.json": "043fb2ffafea941e56b2961f73a2ca05127eac914e1ba23362c48b9447ce6d7b",
+      "qsa-pair-focal-last-rank0-scores.json": "3755b4fb871f15317a88e4dad71c0f6c15b9e4160372301901e8f8fe6ef9f7e8",
+      "qsa-pair-focal-last-rank1-scores.json": "bdd30a736be290b90e43dff055765c93a1386d456a02d9ea473e0cecf1ede9d0"
+    }
+  },
+  "ranks": {
+    "0": {
+      "focal-first": {
+        "operation": {
+          "label": "focal-first",
+          "rows": 256,
+          "canonical_sha256": "58e1375f206540c58d82b8919dabd27053165cd277572c236a1168a428925c9b",
+          "stock_sha256": "b809228f29e38b009447ee4ce864ef01cbe500670407451722997283ed4c27be",
+          "rank": 0,
+          "mode": "k-only",
+          "applied_q_sha256": "f1782bf660b36259b83ed7caa076803ffee4e05c09178a34ae2df34c9e4c7a4a",
+          "applied_k_sha256": "25864dea3002f2dd3ac4ef9479789bb054358f24f1e63e9db7ecef9a98d6aaf4",
+          "changed_k": 1
+        },
+        "owners": {
+          "focal": {
+            "wire_exact": {
+              "token_ids": true,
+              "text": true,
+              "logprobs": true,
+              "finish_reason": true
+            },
+            "usage_exact": true,
+            "changed_raw_positions": {
+              "head": [],
+              "logits": []
+            }
+          },
+          "peer": {
+            "wire_exact": {
+              "token_ids": true,
+              "text": true,
+              "logprobs": true,
+              "finish_reason": true
+            },
+            "usage_exact": true,
+            "changed_raw_positions": {
+              "head": [],
+              "logits": []
+            }
+          }
+        },
+        "selector": {
+          "focal": {
+            "query_exact": true,
+            "selected_exact": true,
+            "changed_groups": [],
+            "compressed_groups": 32,
+            "cache_dtype": "torch.bfloat16"
+          },
+          "peer": {
+            "query_exact": true,
+            "selected_exact": true,
+            "changed_groups": [],
+            "compressed_groups": 32,
+            "cache_dtype": "torch.bfloat16"
+          }
+        },
+        "scores": {
+          "focal": {
+            "rows": 128,
+            "visible_cells": 2016,
+            "changed_positions": []
+          },
+          "peer": {
+            "rows": 128,
+            "visible_cells": 2016,
+            "changed_positions": []
+          }
+        }
+      },
+      "focal-last": {
+        "operation": {
+          "label": "focal-last",
+          "rows": 256,
+          "canonical_sha256": "1a9070233324f108f3d32b7c0e65aef09f164dd6866c67d1cdcf3a3d9d607bdc",
+          "stock_sha256": "406e93b1e7dcf83bae8487ba547b0f656a6d326032f6735e891e24ac2c649905",
+          "rank": 0,
+          "mode": "k-only",
+          "applied_q_sha256": "3aab1fdb048fddbccf8589e15f65a6cdc2ee94b35a09f29b27b093529641cab4",
+          "applied_k_sha256": "7cc67dfb253896990dd74aac91e3290a9b2f738752267e74a8ebda77a1e2ebfa",
+          "changed_k": 5
+        },
+        "owners": {
+          "focal": {
+            "wire_exact": {
+              "token_ids": true,
+              "text": true,
+              "logprobs": true,
+              "finish_reason": true
+            },
+            "usage_exact": true,
+            "changed_raw_positions": {
+              "head": [],
+              "logits": []
+            }
+          },
+          "peer": {
+            "wire_exact": {
+              "token_ids": true,
+              "text": true,
+              "logprobs": true,
+              "finish_reason": true
+            },
+            "usage_exact": true,
+            "changed_raw_positions": {
+              "head": [],
+              "logits": []
+            }
+          }
+        },
+        "selector": {
+          "peer": {
+            "query_exact": true,
+            "selected_exact": true,
+            "changed_groups": [],
+            "compressed_groups": 32,
+            "cache_dtype": "torch.bfloat16"
+          },
+          "focal": {
+            "query_exact": true,
+            "selected_exact": true,
+            "changed_groups": [
+              21
+            ],
+            "compressed_groups": 32,
+            "cache_dtype": "torch.bfloat16"
+          }
+        },
+        "scores": {
+          "focal": {
+            "rows": 128,
+            "visible_cells": 2016,
+            "changed_positions": [
+              87,
+              88,
+              89,
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125,
+              126,
+              127
+            ]
+          },
+          "peer": {
+            "rows": 128,
+            "visible_cells": 2016,
+            "changed_positions": []
+          }
+        }
+      }
+    },
+    "1": {
+      "focal-first": {
+        "operation": {
+          "label": "focal-first",
+          "rows": 256,
+          "canonical_sha256": "58e1375f206540c58d82b8919dabd27053165cd277572c236a1168a428925c9b",
+          "stock_sha256": "b809228f29e38b009447ee4ce864ef01cbe500670407451722997283ed4c27be",
+          "rank": 1,
+          "mode": "k-only",
+          "applied_q_sha256": "f1782bf660b36259b83ed7caa076803ffee4e05c09178a34ae2df34c9e4c7a4a",
+          "applied_k_sha256": "25864dea3002f2dd3ac4ef9479789bb054358f24f1e63e9db7ecef9a98d6aaf4",
+          "changed_k": 1
+        },
+        "owners": {
+          "focal": {
+            "wire_exact": {
+              "token_ids": true,
+              "text": true,
+              "logprobs": true,
+              "finish_reason": true
+            },
+            "usage_exact": true,
+            "changed_raw_positions": {
+              "head": [],
+              "logits": []
+            }
+          },
+          "peer": {
+            "wire_exact": {
+              "token_ids": true,
+              "text": true,
+              "logprobs": true,
+              "finish_reason": true
+            },
+            "usage_exact": true,
+            "changed_raw_positions": {
+              "head": [],
+              "logits": []
+            }
+          }
+        },
+        "selector": {
+          "focal": {
+            "query_exact": true,
+            "selected_exact": true,
+            "changed_groups": [],
+            "compressed_groups": 32,
+            "cache_dtype": "torch.bfloat16"
+          },
+          "peer": {
+            "query_exact": true,
+            "selected_exact": true,
+            "changed_groups": [],
+            "compressed_groups": 32,
+            "cache_dtype": "torch.bfloat16"
+          }
+        },
+        "scores": {
+          "focal": {
+            "rows": 128,
+            "visible_cells": 2016,
+            "changed_positions": []
+          },
+          "peer": {
+            "rows": 128,
+            "visible_cells": 2016,
+            "changed_positions": []
+          }
+        }
+      },
+      "focal-last": {
+        "operation": {
+          "label": "focal-last",
+          "rows": 256,
+          "canonical_sha256": "1a9070233324f108f3d32b7c0e65aef09f164dd6866c67d1cdcf3a3d9d607bdc",
+          "stock_sha256": "406e93b1e7dcf83bae8487ba547b0f656a6d326032f6735e891e24ac2c649905",
+          "rank": 1,
+          "mode": "k-only",
+          "applied_q_sha256": "3aab1fdb048fddbccf8589e15f65a6cdc2ee94b35a09f29b27b093529641cab4",
+          "applied_k_sha256": "7cc67dfb253896990dd74aac91e3290a9b2f738752267e74a8ebda77a1e2ebfa",
+          "changed_k": 5
+        },
+        "owners": {
+          "focal": {
+            "wire_exact": {
+              "token_ids": true,
+              "text": true,
+              "logprobs": true,
+              "finish_reason": true
+            },
+            "usage_exact": true,
+            "changed_raw_positions": {
+              "head": [],
+              "logits": []
+            }
+          },
+          "peer": {
+            "wire_exact": {
+              "token_ids": true,
+              "text": true,
+              "logprobs": true,
+              "finish_reason": true
+            },
+            "usage_exact": true,
+            "changed_raw_positions": {
+              "head": [],
+              "logits": []
+            }
+          }
+        },
+        "selector": {
+          "peer": {
+            "query_exact": true,
+            "selected_exact": true,
+            "changed_groups": [],
+            "compressed_groups": 32,
+            "cache_dtype": "torch.bfloat16"
+          },
+          "focal": {
+            "query_exact": true,
+            "selected_exact": true,
+            "changed_groups": [
+              21
+            ],
+            "compressed_groups": 32,
+            "cache_dtype": "torch.bfloat16"
+          }
+        },
+        "scores": {
+          "focal": {
+            "rows": 128,
+            "visible_cells": 2016,
+            "changed_positions": [
+              87,
+              88,
+              89,
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125,
+              126,
+              127
+            ]
+          },
+          "peer": {
+            "rows": 128,
+            "visible_cells": 2016,
+            "changed_positions": []
+          }
+        }
+      }
+    }
+  }
+}

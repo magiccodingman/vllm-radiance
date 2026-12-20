@@ -1,0 +1,30 @@
+{
+  "run": "ie026-q38-position24-norm-causal-urltSZgQ",
+  "prior_positions_exact": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "substituted_rank": 1,
+  "serial_comparison_through_layer": 39,
+  "serial_focal_logits_available": false,
+  "ranks": [
+    {
+      "rank": 0,
+      "projection_matches_serial": true,
+      "differing_decoder_layers_through_39": [],
+      "focal_logits_match_stock_verifier": false
+    },
+    {
+      "rank": 1,
+      "projection_matches_serial": true,
+      "differing_decoder_layers_through_39": [],
+      "focal_logits_match_stock_verifier": false
+    }
+  ]
+}

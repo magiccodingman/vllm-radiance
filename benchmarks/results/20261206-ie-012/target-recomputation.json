@@ -1,0 +1,217 @@
+{
+  "archived_original_target": {
+    "positions": [
+      12298
+    ],
+    "input": 20178,
+    "chosen": 13,
+    "margin": 0.75
+  },
+  "archived_qkv_only": {
+    "positions": [
+      12297,
+      12298,
+      12299,
+      12300
+    ],
+    "input": 20178,
+    "chosen": 198,
+    "margin": 0.0
+  },
+  "executions": {
+    "reference": {
+      "original_wire_off": true,
+      "original_wire_on": true,
+      "peer_wire_exact": true,
+      "native_geometry": [
+        [
+          0,
+          12298,
+          1
+        ],
+        [
+          1,
+          10880,
+          1417
+        ]
+      ],
+      "full_original_schedule_and_native_trace_off": true,
+      "full_off_on_schedule_and_trace": true,
+      "full_logits_off_on_exact": true,
+      "full_logits": {
+        "shape": "(248320,)",
+        "dtype": "torch.bfloat16",
+        "sha256": "11c22a9fc3ceba8770decb27d886b9d3cf79e579a988871beb20b9b43ea25890"
+      },
+      "decision": {
+        "positions": [
+          12298
+        ],
+        "input": 20178,
+        "chosen": 13,
+        "margin": 0.75
+      },
+      "wall_seconds": [
+        8.195243287002086,
+        8.15056738400017
+      ]
+    },
+    "scratch": {
+      "original_wire_off": true,
+      "original_wire_on": true,
+      "peer_wire_exact": true,
+      "native_geometry": [
+        [
+          0,
+          12298,
+          1
+        ],
+        [
+          1,
+          10880,
+          1417
+        ]
+      ],
+      "full_original_schedule_and_native_trace_off": true,
+      "full_off_on_schedule_and_trace": true,
+      "full_logits_off_on_exact": true,
+      "full_logits": {
+        "shape": "(248320,)",
+        "dtype": "torch.bfloat16",
+        "sha256": "11c22a9fc3ceba8770decb27d886b9d3cf79e579a988871beb20b9b43ea25890"
+      },
+      "decision": {
+        "positions": [
+          12298
+        ],
+        "input": 20178,
+        "chosen": 13,
+        "margin": 0.75
+      },
+      "wall_seconds": [
+        8.190993291005725,
+        8.165252328006318
+      ]
+    }
+  },
+  "state_equality": [
+    {
+      "rank": 0,
+      "selected_state_byte_equal": {
+        "gdn0-before-0-convolution": true,
+        "gdn0-before-0-recurrence": true,
+        "gdn0-before-1-convolution": true,
+        "gdn0-before-1-recurrence": true,
+        "gdn0-after-0-convolution": true,
+        "gdn0-after-0-recurrence": true,
+        "gdn0-after-1-convolution": true,
+        "gdn0-after-1-recurrence": true,
+        "kv-prev-before": true,
+        "kv-prev-after": true,
+        "kv-current-after": true
+      },
+      "previous_kv_unchanged": [
+        true,
+        true
+      ],
+      "gdn_owners": [
+        [
+          {
+            "slot": 46,
+            "span": [
+              0,
+              1
+            ]
+          },
+          {
+            "slot": 9,
+            "span": [
+              1,
+              1418
+            ]
+          }
+        ],
+        [
+          {
+            "slot": 46,
+            "span": [
+              0,
+              1
+            ]
+          },
+          {
+            "slot": 9,
+            "span": [
+              1,
+              1418
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "rank": 1,
+      "selected_state_byte_equal": {
+        "gdn0-before-0-convolution": true,
+        "gdn0-before-0-recurrence": true,
+        "gdn0-before-1-convolution": true,
+        "gdn0-before-1-recurrence": true,
+        "gdn0-after-0-convolution": true,
+        "gdn0-after-0-recurrence": true,
+        "gdn0-after-1-convolution": true,
+        "gdn0-after-1-recurrence": true,
+        "kv-prev-before": true,
+        "kv-prev-after": true,
+        "kv-current-after": true
+      },
+      "previous_kv_unchanged": [
+        true,
+        true
+      ],
+      "gdn_owners": [
+        [
+          {
+            "slot": 46,
+            "span": [
+              0,
+              1
+            ]
+          },
+          {
+            "slot": 9,
+            "span": [
+              1,
+              1418
+            ]
+          }
+        ],
+        [
+          {
+            "slot": 46,
+            "span": [
+              0,
+              1
+            ]
+          },
+          {
+            "slot": 9,
+            "span": [
+              1,
+              1418
+            ]
+          }
+        ]
+      ]
+    }
+  ],
+  "remove_peer_negative": {
+    "rows_per_selected_step": [
+      1
+    ],
+    "same_full_logits": false,
+    "same_output": true,
+    "cached_tokens": 10880,
+    "wall_seconds": 1.102486495001358
+  },
+  "full_logits_reference_scratch_exact": true
+}

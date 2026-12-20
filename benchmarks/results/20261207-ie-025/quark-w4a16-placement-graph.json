@@ -1,0 +1,210 @@
+{
+  "implementation": "1e7a7bbdd90a11cd7d540984b0a0f0b4bd693a3a",
+  "enforced_gate": "c44083bd53cb78c6c2e9374258344b5d9719911c",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "fixture": "deterministic MXFP4 nibbles and E8M0 scales with BF16 activations and synthetic router scores, seed 6887",
+  "devices": {
+    "renderD128": {
+      "passed": true,
+      "cases": [
+        {
+          "rows": 8,
+          "intermediate_per_rank": 256,
+          "relative_error": 0.0029109627939760685,
+          "passed": true,
+          "placement": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          }
+        },
+        {
+          "rows": 64,
+          "intermediate_per_rank": 256,
+          "relative_error": 0.002857184037566185,
+          "passed": true,
+          "placement": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          }
+        },
+        {
+          "rows": 256,
+          "intermediate_per_rank": 256,
+          "relative_error": 0.002874873811379075,
+          "passed": true,
+          "placement": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "intermediate_per_rank": 512,
+          "relative_error": 0.002861176384612918,
+          "passed": true,
+          "placement": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          }
+        },
+        {
+          "rows": 64,
+          "intermediate_per_rank": 512,
+          "relative_error": 0.0028763902373611927,
+          "passed": true,
+          "placement": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          }
+        },
+        {
+          "rows": 256,
+          "intermediate_per_rank": 512,
+          "relative_error": 0.0028793790843337774,
+          "passed": true,
+          "placement": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          }
+        }
+      ]
+    },
+    "renderD129": {
+      "passed": true,
+      "cases": [
+        {
+          "rows": 8,
+          "intermediate_per_rank": 256,
+          "relative_error": 0.0029109627939760685,
+          "passed": true,
+          "placement": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          }
+        },
+        {
+          "rows": 64,
+          "intermediate_per_rank": 256,
+          "relative_error": 0.002857184037566185,
+          "passed": true,
+          "placement": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          }
+        },
+        {
+          "rows": 256,
+          "intermediate_per_rank": 256,
+          "relative_error": 0.002874873811379075,
+          "passed": true,
+          "placement": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "intermediate_per_rank": 512,
+          "relative_error": 0.002861176384612918,
+          "passed": true,
+          "placement": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          }
+        },
+        {
+          "rows": 64,
+          "intermediate_per_rank": 512,
+          "relative_error": 0.0028763902373611927,
+          "passed": true,
+          "placement": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          }
+        },
+        {
+          "rows": 256,
+          "intermediate_per_rank": 512,
+          "relative_error": 0.0028793790843337774,
+          "passed": true,
+          "placement": {
+            "reversed_words": 0,
+            "isolated_focal_words": 0,
+            "changed_input_control": true,
+            "graph_words": {
+              "initial": 0,
+              "changed": 0,
+              "restored": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

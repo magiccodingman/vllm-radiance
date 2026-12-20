@@ -1,0 +1,83 @@
+{
+  "run": "ie026-a12-layer12-attention-hc-retention-U5XFXwHQ",
+  "frozen": "ie026-a12-layer11-moe-intervention-candidate-tYTPxQ0e",
+  "wires_exact": 6,
+  "ranks": [
+    {
+      "rank": 0,
+      "operand_capture_shapes": [
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2168,
+          4
+        ],
+        [
+          2292,
+          128
+        ],
+        [
+          2292,
+          128
+        ]
+      ],
+      "first_differences": [
+        null,
+        null,
+        null,
+        "entry",
+        "combine-up",
+        "combine-up"
+      ]
+    },
+    {
+      "rank": 1,
+      "operand_capture_shapes": [
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2168,
+          4
+        ],
+        [
+          2292,
+          128
+        ],
+        [
+          2292,
+          128
+        ]
+      ],
+      "first_differences": [
+        null,
+        null,
+        null,
+        "entry",
+        "combine-up",
+        "combine-up"
+      ]
+    }
+  ],
+  "passive_trace_exact": true,
+  "endpoint_restored": true
+}

@@ -1,0 +1,76 @@
+{
+  "run": "ie026-qwen4-hc-owned-screen-xvarYkuf",
+  "image": "sha256:78ce0628f83efc2708978d64b37a9f29367f7238259d5342507573558c97c9be",
+  "ranks": [
+    {
+      "rank": 0,
+      "checkpoint": {
+        "input_mix_weight_down.weight": "7a2e2e44095cf738f0adfb689f649835ee9e4cc27e308110042382e5dcddfd87",
+        "block_inject_weight.weight": "c2a23be46cf1178570dc036d7b68d99f228b528563f96a5015cc2cc6044f9a60"
+      },
+      "cases": [
+        {
+          "rows": 20,
+          "owner": 0,
+          "exact_words": 256,
+          "unchanged_words": 5184,
+          "stock_focal_differences": 1,
+          "canonical_sha256": "d09fa295ff509c4ff4ec50143b2c6939dda05df46257238836d90076d3cef8ca",
+          "workspace_bytes": 327680,
+          "stock_ms": 0.04623999819159508,
+          "owned_exact_ms": 0.07556100189685822,
+          "stock_graph_ms": 0.0233599990606308,
+          "owned_exact_graph_ms": 0.0459199994802475
+        },
+        {
+          "rows": 20,
+          "owner": 19,
+          "exact_words": 256,
+          "unchanged_words": 5184,
+          "stock_focal_differences": 1,
+          "canonical_sha256": "d09fa295ff509c4ff4ec50143b2c6939dda05df46257238836d90076d3cef8ca",
+          "workspace_bytes": 327680,
+          "stock_ms": 0.0422310009598732,
+          "owned_exact_ms": 0.067051000893116,
+          "stock_graph_ms": 0.022801000624895096,
+          "owned_exact_graph_ms": 0.04532000049948692
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "checkpoint": {
+        "input_mix_weight_down.weight": "7a2e2e44095cf738f0adfb689f649835ee9e4cc27e308110042382e5dcddfd87",
+        "block_inject_weight.weight": "c2a23be46cf1178570dc036d7b68d99f228b528563f96a5015cc2cc6044f9a60"
+      },
+      "cases": [
+        {
+          "rows": 20,
+          "owner": 0,
+          "exact_words": 256,
+          "unchanged_words": 5184,
+          "stock_focal_differences": 1,
+          "canonical_sha256": "d09fa295ff509c4ff4ec50143b2c6939dda05df46257238836d90076d3cef8ca",
+          "workspace_bytes": 327680,
+          "stock_ms": 0.042270999401807785,
+          "owned_exact_ms": 0.06640099734067917,
+          "stock_graph_ms": 0.02292099967598915,
+          "owned_exact_graph_ms": 0.045761000365018845
+        },
+        {
+          "rows": 20,
+          "owner": 19,
+          "exact_words": 256,
+          "unchanged_words": 5184,
+          "stock_focal_differences": 1,
+          "canonical_sha256": "d09fa295ff509c4ff4ec50143b2c6939dda05df46257238836d90076d3cef8ca",
+          "workspace_bytes": 327680,
+          "stock_ms": 0.0479310005903244,
+          "owned_exact_ms": 0.06776099652051926,
+          "stock_graph_ms": 0.022919999435544014,
+          "owned_exact_graph_ms": 0.046000998467206955
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+--- a/gate/radiance_grouped_observer.py
++++ b/gate/radiance_grouped_observer.py
+@@ -1554,6 +1554,23 @@
+         return
+     if _SUCCESSOR_PACKET is None and site.startswith(("layer9.", "gdn9.")):
+         return
++    if (_SUCCESSOR_PACKET is not None and site in _SUCCESSOR_EXIT_SITES[18:]
++            and (root / "target-verifier-successor-gdn-staged-holdout").is_file()
++            and str(_SUCCESSOR_PACKET["step"]) ==
++                (root / "target-verifier-successor-staged-step").read_text().strip()):
++        from successor_gdn_staged_holdout import digest
++
++        packet = _SUCCESSOR_PACKET
++        rank, step, slot = packet["rank"], packet["step"], packet["successor_slot"]
++        first, stop = packet["query_starts"][slot:slot + 2]
++        if (stop - first != 4 or tensor.shape[0] != packet["real_rows"]
++                or _PACKET_ARENA[step, 1, first:stop].cpu().tolist() != [53, 54, 55, 56]):
++            raise ValueError("staged tail exit lost frozen placement")
++        receipt = {"rank": rank, "step": step, "site": site,
++                   "sha256": [digest(row) for row in tensor[first:stop]]}
++        with (root / f"successor-tail-{site}-rank-{rank}.json").open("x") as stream:
++            json.dump(receipt, stream)
++        return
+     if _SUCCESSOR_PACKET is not None and (root / "target-verifier-successor-layers14-15").is_file():
+         if (site in _SUCCESSOR_EXIT_SITES and _successor_exit_selected(root, int(site[5:7]))) or site.startswith(
+             ("layer14.", "gdn14.", "successor.layer14.", "layer15.", "qsa15.", "successor.layer15.", "layer16.", "gdn16.", "successor.layer16.")
+@@ -2746,6 +2763,27 @@
+     )
+ 
+ 
++def apply_successor_gdn_staged(prefix, kind, inputs, weight, stock):
++    packet = _SUCCESSOR_PACKET
++    directory = _observer_directory()
++    if packet is None or not directory:
++        return stock
++    root = Path(directory)
++    if not (root / "target-verifier-successor-gdn-staged-holdout").is_file():
++        return stock
++    if str(packet["step"]) != (root / "target-verifier-successor-staged-step").read_text().strip():
++        return stock
++    layer = int(prefix.split(".layers.", 1)[1].split(".", 1)[0])
++    if layer < 17:
++        return stock
++    from successor_gdn_staged_holdout import apply
++
++    slot = packet["successor_slot"]
++    first, stop = packet["query_starts"][slot:slot + 2]
++    positions = _PACKET_ARENA[packet["step"], 1, first:stop].cpu().tolist()
++    return apply(root, packet, positions, layer, kind, inputs, weight, stock)
++
++
+ def _read_successor_projection_payload(root, family, kind, rank, position, expected_sha256):
+     payload_root = root if family == "qsa3" else root / f"successor-{family}-payloads"
+     payload = (payload_root / f"{kind}-rank-{rank}-position-{position}.raw").read_bytes()
+@@ -3828,7 +3866,11 @@
+ def captures_decoder_exit(layer):
+     directory = _observer_directory()
+     if _SUCCESSOR_PACKET is not None:
+-        return bool(directory and _successor_exit_selected(Path(directory), layer))
++        return bool(directory and (
++            _successor_exit_selected(Path(directory), layer)
++            or (18 <= layer < 40 and
++                (Path(directory) / "target-verifier-successor-gdn-staged-holdout").is_file())
++        ))
+     if directory and (Path(directory) / "target-decoder-followup").is_file():
+         root = Path(directory)
+         early = (root / "target-decoder-followup-early").is_file()
+--- a/target/qwen_gdn_linear_attn.py
++++ b/target/qwen_gdn_linear_attn.py
+@@ -1870,6 +1870,11 @@
+             projected_states_qkvz = replay_projection_family(
+                 self.prefix, "qkvz", hidden_states, projected_states_qkvz
+             )
++            from vllm.v1.worker.gpu.radiance_grouped_observer import apply_successor_gdn_staged
++
++            projected_states_qkvz = apply_successor_gdn_staged(
++                self.prefix, "qkvz", hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz,
++            )
+             projected_states_ba, _ = self.in_proj_ba(hidden_states)
+             projected_states_qkvz = projected_states_qkvz.view(num_tokens, -1)
+             projected_states_ba = projected_states_ba.view(num_tokens, -1)
+--- a/target/qsa.py
++++ b/target/qsa.py
+@@ -938,6 +938,12 @@
+             from vllm.v1.worker.gpu.radiance_grouped_observer import replay_qsa23_qk_reference
+ 
+             qkv = replay_qsa23_qk_reference(hidden_states, qkv)
++        if self.qkv_proj.bias is None:
++            from vllm.v1.worker.gpu.radiance_grouped_observer import apply_successor_gdn_staged
++
++            qkv = apply_successor_gdn_staged(
++                self.layer_name, "qkv", hidden_states, self.qkv_proj.weight, qkv,
++            )
+         observe_qsa("effective-qkv", qkv)
+         num_tokens = hidden_states.shape[0]
+         encoded_layer_name = _encode_layer_name(self.layer_name)
+--- a/target/linear.py
++++ b/target/linear.py
+@@ -2242,6 +2242,12 @@
+             from vllm.v1.worker.gpu.radiance_grouped_observer import replay_projection_family
+ 
+             output_parallel = replay_projection_family(self.prefix, "out", input_parallel, output_parallel)
++            if bias_ is None and self.bias is None:
++                from vllm.v1.worker.gpu.radiance_grouped_observer import apply_successor_gdn_staged
++
++                output_parallel = apply_successor_gdn_staged(
++                    self.prefix, "out", input_parallel, self.weight, output_parallel,
++                )
+ 
+         if self.reduce_results and self.tp_size > 1:
+             output = tensor_model_parallel_all_reduce(output_parallel)
+--- a/target/model_runner.py
++++ b/target/model_runner.py
+@@ -2257,7 +2257,10 @@
+                         )
+                     else:
+                         # Eager (NONE): call the raw model directly.
+-                        model_output = self.model(**model_inputs)
++                        from successor_gdn_staged_holdout import target_forward
++
++                        with target_forward():
++                            model_output = self.model(**model_inputs)
+ 
+         self.kv_connector.finish_forward()
+ 

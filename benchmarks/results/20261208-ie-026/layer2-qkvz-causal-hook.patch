@@ -1,0 +1,11 @@
+--- a/gdn.py
++++ b/gdn.py
+@@ -1539,6 +1539,8 @@
+             if ".layers.2." in "." + self.prefix and num_tokens in (2718, 2725):
+                 from early_producer_probe import record_qkvz
+                 record_qkvz(self.in_proj_qkvz, hidden_states, projected_states_qkvz)
++                from qkvz_causal import replace_qkvz
++                replace_qkvz(hidden_states, projected_states_qkvz)
+             core_attn_out = torch.empty(
+                 (num_tokens, self.num_v_heads // self.tp_size, self.head_v_dim),
+                 dtype=hidden_states.dtype,

@@ -1,0 +1,13 @@
+--- a/gpu_model_runner.py
++++ b/gpu_model_runner.py
+@@ -4183,7 +4183,10 @@
+         num_reqs = self.input_batch.num_reqs
+         return bool(self.discard_request_mask.np[:num_reqs].all())
+ 
++    from flashnext_roctx import trace_focal
++
+     @torch.inference_mode()
++    @trace_focal
+     def execute_model(
+         self,
+         scheduler_output: "SchedulerOutput",

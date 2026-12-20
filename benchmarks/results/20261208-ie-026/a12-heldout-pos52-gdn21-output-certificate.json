@@ -1,0 +1,130 @@
+{
+  "run": "ie026-a12-pos52-gdn21-outputs.NdCnPYoo",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "stock_bracket_exact": true,
+  "peer_full_logit_rows_exact": 16,
+  "output": [
+    {
+      "layer": 21,
+      "position": 52,
+      "ranks": {
+        "0": {
+          "input_exact": true,
+          "weight_sha256": "31b2c58c1d14b44a050f4a0d587f7f0034ef0fb83d01c986a627c52f8a60be10",
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [
+              1559
+            ],
+            "grouped": []
+          },
+          "payload": {
+            "name": "post-packed-out-layer-21-position-52-rank-0.bf16",
+            "reference_sha256": "0702bed967e9ce9295cca1d533ee729b2f732dbd92950319e0c36524d44665ad",
+            "input_sha256": "78e6f391d6b80a51cb406eaa3b953a01f1714cc1b150c439388497eaaf6901cc",
+            "stock_sha256": {
+              "solo": "f258e853e6d66ea9befae86284cbc9db3b9260d98d945a731d9ea2d9375dcfb5",
+              "grouped": "0702bed967e9ce9295cca1d533ee729b2f732dbd92950319e0c36524d44665ad"
+            }
+          }
+        },
+        "1": {
+          "input_exact": true,
+          "weight_sha256": "7818701882eff6175b333b5ab75a41822d860844309e9786ef8c38be93e33d0c",
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              1191
+            ]
+          },
+          "payload": {
+            "name": "post-packed-out-layer-21-position-52-rank-1.bf16",
+            "reference_sha256": "c13f83d1622bed940f21ab47675eef141e36a9cbc8a8bc5da91a73e4295a1c93",
+            "input_sha256": "3bcb35dab2841a22df9b773ae7725b23e3c00a623c441a06b9e5df139c739352",
+            "stock_sha256": {
+              "solo": "c13f83d1622bed940f21ab47675eef141e36a9cbc8a8bc5da91a73e4295a1c93",
+              "grouped": "50200940740d92f487322e9366326cb27ac0a4c6c3d11f6cc0719ec75349acd2"
+            }
+          }
+        }
+      },
+      "reduced_equals_rounded_stock_sum": {
+        "solo": true,
+        "grouped": true
+      }
+    }
+  ],
+  "shared": {
+    "gate-up": {
+      "0": {
+        "input_exact": true,
+        "stock_different_words": 0,
+        "reference_different_words": 0,
+        "weight_sha256": "0c137c081e47be4f5a4c029baca1236597adc016ecf27ef82549042206ef6fd1",
+        "stock_vs_reference_indices": {
+          "solo": [],
+          "grouped": []
+        }
+      },
+      "1": {
+        "input_exact": true,
+        "stock_different_words": 1,
+        "reference_different_words": 0,
+        "weight_sha256": "da3298962c9c15f398de681421933561c0b25538a61070b9f0b481975d971acc",
+        "stock_vs_reference_indices": {
+          "solo": [],
+          "grouped": [
+            234
+          ]
+        },
+        "payload": {
+          "name": "shared21-gate-up-position-52-rank-1.bf16",
+          "reference_sha256": "b89b5500004f74f7ce0fc1caa4fd60686b1d3e0be30cf16e02fb53d8b455969b",
+          "input_sha256": "f9ffae61ce5397f65132dcdfafee28c50022901a26055e49de4d834a71d2def8",
+          "stock_sha256": {
+            "solo": "b89b5500004f74f7ce0fc1caa4fd60686b1d3e0be30cf16e02fb53d8b455969b",
+            "grouped": "08c6bd022f32f4181478f25a7154f5cce5636707ae943c7f82fa44deda3763f0"
+          }
+        }
+      }
+    },
+    "down": {
+      "0": {
+        "input_exact": true,
+        "stock_different_words": 0,
+        "reference_different_words": 0,
+        "weight_sha256": "544b022675392ac9970594fdb7f147e34b40610fb373102b678bd2ac442b1daf",
+        "stock_vs_reference_indices": {
+          "solo": [
+            491
+          ],
+          "grouped": [
+            491
+          ]
+        }
+      },
+      "1": {
+        "input_exact": false,
+        "stock_different_words": 273,
+        "reference_different_words": 273,
+        "weight_sha256": "88ad50d7dcbf73eee70d21e0c5442b1afae4f38c06ebf1f321d7084d511cd66e",
+        "stock_vs_reference_indices": {
+          "solo": [
+            445
+          ],
+          "grouped": []
+        }
+      }
+    }
+  }
+}

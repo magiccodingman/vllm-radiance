@@ -1,0 +1,23 @@
+{
+  "run": "ie026-a14-wrapper-death.vdM3ZX8J",
+  "scope": "wrapper-only SIGKILL at idle after target smoke on ai-deploy",
+  "research_container_was_healthy": true,
+  "lease_contender_rejected_before_and_during_recovery": true,
+  "supervisor_terminal_receipt": 125,
+  "original_image_verified": true,
+  "restored_health_http_200": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "lease_reacquired_after_restoration": true,
+  "restore_seconds": 88.63,
+  "monotonic_stage_timestamps_tsv": "449803.02 old_stop_begin\n449808.33 old_stop_end\n449808.33 target_launch_begin\n449808.53 target_launch_end\n449808.54 target_health_and_smoke_begin\n449865.26 target_health_and_smoke_end\n449867.26 restore_begin\n449955.89 restore_end\n",
+  "limits": [
+    "no reboot or Docker daemon failure injected",
+    "no active request at fault gate",
+    "no production changes"
+  ]
+}

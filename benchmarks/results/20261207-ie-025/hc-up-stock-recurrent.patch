@@ -1,0 +1,41 @@
+--- a/qwen_gdn_linear_attn.py
++++ b/qwen_gdn_linear_attn.py
+@@ -2684,0 +2685,38 @@
++            if self.prefix.endswith(".layers.4.linear_attn") and num_actual_tokens in (1737, 1738):
++                import hashlib
++                import json
++                from pathlib import Path
++
++                dest = Path("/phase2-captures")
++                marker = dest / "checkpoint-active"
++                if marker.is_file() and marker.read_text().strip() == "1-device-a-resume":
++                    lengths = attn_metadata.prefill_query_start_loc.diff().tolist()
++                    slots = prefill_state_indices.reshape(-1)
++                    if len(lengths) != 1 or lengths[0] != 1737 or slots.numel() != 1:
++                        raise RuntimeError("unsealed HC recurrent capture geometry")
++                    slot = int(slots[0])
++                    rows = {
++                        "recurrent_written": ssm_state[slot:slot + 1],
++                        "q_non_spec": query_non_spec,
++                        "k_non_spec": key_non_spec,
++                        "v_non_spec": value_non_spec,
++                        "g_non_spec": g_non_spec,
++                        "beta_non_spec": beta_non_spec,
++                        "prefill_core_output": core_attn_out_non_spec,
++                    }
++                    conv_slots = non_spec_state_indices_tensor.reshape(-1)
++                    if conv_slots.numel() == 1 and int(conv_slots[0]) == slot:
++                        rows["convolution_written"] = conv_state[slot:slot + 1]
++
++                    def describe(tensor):
++                        if tensor is None or tensor.numel() * tensor.element_size() > 32 * 1024**2:
++                            raise RuntimeError("unsealed HC recurrent tensor size")
++                        raw = tensor.detach().cpu().contiguous().view(torch.uint8).numpy()
++                        return dict(shape=list(tensor.shape), dtype=str(tensor.dtype),
++                                    sha256=hashlib.sha256(raw.tobytes()).hexdigest())
++
++                    rank = torch.distributed.get_rank()
++                    with (dest / f"hc-resume-state-rank{rank}-m{num_actual_tokens}.json").open("x") as stream:
++                        json.dump(dict(rank=rank, packed_rows=num_actual_tokens, prefill_lengths=lengths,
++                                       decode_rows=attn_metadata.num_decodes, has_initial=prefill_has_initial_state.tolist(),
++                                       tensors={name: describe(value) for name, value in rows.items()}), stream)

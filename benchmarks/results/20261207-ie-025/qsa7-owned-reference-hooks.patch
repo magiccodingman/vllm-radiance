@@ -1,0 +1,88 @@
+--- a/qsa_piecewise_owned_key.py
++++ b/qsa_piecewise_owned_key.py
+@@ -1,4 +1,4 @@
+-"""Guarded layer-11 exact K substitution inside the live-metadata QSA seam."""
++"""Guarded descriptor-scoped exact K substitution inside the live-metadata QSA seam."""
+ import json
+ import os
+ from pathlib import Path
+@@ -10,6 +10,9 @@
+ 
+ ROOT = Path("/width-layer-captures")
+ _SCOPE = None
++_LAYER = int(os.getenv("RADIANCE_QSA_PIECEWISE_KEY_LAYER", "11"))
++if _LAYER not in (7, 11):
++    raise ValueError("unsupported exact QSA K layer")
+ 
+ 
+ def begin(receipt, requests=(), *, apply=True):
+@@ -30,11 +33,11 @@
+     global _SCOPE
+     scope, _SCOPE = _SCOPE, None
+     if scope is not None and scope["calls"] != int(scope["apply"] or scope["calibrate"]):
+-        raise ValueError("live PIECEWISE owner did not execute exactly one layer-11 K intervention")
++        raise ValueError("live PIECEWISE owner did not execute exactly one selected K intervention")
+ 
+ 
+ def substitute(indexer, hidden, raw_q, raw_k):
+-    if _SCOPE is None or not (_SCOPE["apply"] or _SCOPE["calibrate"]) or indexer.layer_id != 11:
++    if _SCOPE is None or not (_SCOPE["apply"] or _SCOPE["calibrate"]) or indexer.layer_id != _LAYER:
+         return raw_q, raw_k
+     import torch
+ 
+@@ -43,13 +46,13 @@
+     packed, first, span = (_SCOPE[field] for field in ("packed", "physical", "owned"))
+     if (_SCOPE["calls"] or span != 1424 or hidden.shape != (packed, 2048)
+             or raw_q.shape != (packed, 512) or raw_k.shape != (packed, 128)):
+-        raise ValueError("unexpected PIECEWISE layer-11 owner descriptor")
++        raise ValueError("unexpected PIECEWISE owner descriptor")
+     layer = indexer.index_qk_proj
+     weight = layer.weight
+     if (weight.shape != (640, 2048) or layer.bias is not None
+             or any(value.dtype != torch.bfloat16 for value in (hidden, raw_q, raw_k, weight))
+             or type(layer.quant_method).__name__ != "UnquantizedLinearMethod"):
+-        raise ValueError("unsupported layer-11 QSA projection")
++        raise ValueError("unsupported QSA projection descriptor")
+ 
+     rank = torch.distributed.get_rank()
+     focal = slice(first, first + span)
+@@ -68,15 +71,15 @@
+         reference = torch.cat(refs)
+         _SCOPE["calls"] += 1
+         with (ROOT / f"qsa-piecewise-key-reference-rank{rank}.jsonl").open("a") as out:
+-            print(json.dumps(dict(owner=_SCOPE["owner"], packed=packed, first_row=first,
++            print(json.dumps(dict(owner=_SCOPE["owner"], layer=_LAYER, packed=packed, first_row=first,
+                                   rows=measured, weight=digest(weight), rational_words=rationals,
+                                   focal_k_reference=digest(reference))), file=out)
+         return raw_q, raw_k
+-    seal = json.loads(Path(__file__).with_name("qsa-layer11-owned-seal.json").read_text())
++    seal = json.loads(Path(__file__).with_name(f"qsa-layer{_LAYER}-owned-seal.json").read_text())
+     expected = seal["ranks"][str(rank)][str(packed)]
+-    if (seal["layer"] != 11 or seal["span"] != span or expected["first_row"] != first
++    if (seal["layer"] != _LAYER or seal["span"] != span or expected["first_row"] != first
+             or measured != expected["rows"] or digest(weight) != seal["weight"]):
+-        raise ValueError("live layer-11 owner or stock operands differ from the sealed reference")
++        raise ValueError("live QSA owner or stock operands differ from the sealed reference")
+ 
+     project = getattr(indexer, "radiance_exact_key_project", None)
+     if project is None:
+@@ -108,7 +111,7 @@
+             public_scope.update(projection_ms=start.elapsed_time(projected),
+                                 assembly_ms=projected.elapsed_time(assembled),
+                                 total_ms=start.elapsed_time(assembled))
+-        print(json.dumps(dict(public_scope, reference_key_sha256=realized, changed_key_rows=changed,
++        print(json.dumps(dict(public_scope, layer=_LAYER, reference_key_sha256=realized, changed_key_rows=changed,
+                               raw_query_stock=True, peer_key_stock=True)), file=out)
+     return raw_q, key
+ 
+--- a/qsa-indexer.py
++++ b/qsa-indexer.py
+@@ -219,7 +219,7 @@
+             from qsa_k_causal import substitute_selector_span
+ 
+             raw_q, raw_k = substitute_selector_span(self, hidden_states, raw_q, raw_k)
+-        if self.layer_id == 11:
++        if self.layer_id in (7, 11):
+             from qsa_piecewise_owned_key import substitute as substitute_live_key
+ 
+             raw_q, raw_k = substitute_live_key(self, hidden_states, raw_q, raw_k)

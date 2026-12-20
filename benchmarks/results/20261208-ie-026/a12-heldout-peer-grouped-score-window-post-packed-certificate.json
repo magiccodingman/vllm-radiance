@@ -1,0 +1,107 @@
+{
+  "run": "ie026-a12-head-peer-post-packed.i501T0PR",
+  "results": [
+    {
+      "layer": 2,
+      "position": 51,
+      "ranks": {
+        "0": {
+          "input_exact": true,
+          "weight_sha256": "5c977d442442693dd0f55faa26dd0f7f1275b7f10560fe66c4774fce7af6497a",
+          "stock_different_words": 0,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          }
+        },
+        "1": {
+          "input_exact": true,
+          "weight_sha256": "b298614aa789dacf93095e7b318f86c3189c10acc3386334ace09cb528b4fc16",
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              878
+            ]
+          }
+        }
+      },
+      "reduced_equals_rounded_stock_sum": {
+        "solo": true,
+        "grouped": true
+      }
+    },
+    {
+      "layer": 3,
+      "position": 52,
+      "ranks": {
+        "0": {
+          "input_exact": false,
+          "weight_sha256": "80796370da95dfe28e949d74c5b33e8bec1b0a0895eb80e56f69e128e1d6362a",
+          "stock_different_words": 1194,
+          "reference_different_words": 1194,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          }
+        },
+        "1": {
+          "input_exact": false,
+          "weight_sha256": "4c88411cacd9c3c93d0cdd9ddf102482def78b079ca09d168ddc8f110f3a1e79",
+          "stock_different_words": 461,
+          "reference_different_words": 461,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          }
+        }
+      },
+      "reduced_equals_rounded_stock_sum": {
+        "solo": true,
+        "grouped": true
+      }
+    },
+    {
+      "layer": 17,
+      "position": 50,
+      "ranks": {
+        "0": {
+          "input_exact": true,
+          "weight_sha256": "3b65561a9c069b0258ced5791740a4627cd9e2f6ad63da6073a8d00c359be38a",
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              1048
+            ]
+          }
+        },
+        "1": {
+          "input_exact": false,
+          "weight_sha256": "aeef3bd979106e3521ebb2eadb9a6d936b46c4ba708e0732a95995d33583e9ec",
+          "stock_different_words": 113,
+          "reference_different_words": 113,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              1367
+            ]
+          }
+        }
+      },
+      "reduced_equals_rounded_stock_sum": {
+        "solo": true,
+        "grouped": true
+      }
+    }
+  ]
+}

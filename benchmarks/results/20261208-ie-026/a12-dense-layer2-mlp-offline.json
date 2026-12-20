@@ -1,0 +1,45 @@
+{
+  "offline": "ie026-a12-dense-layer2-mlp-offline-w03tnbu5",
+  "capture": "ie026-a12-dense-layer2-mlp-capture-javi3an3",
+  "contract": "Native replay uses complete frames at M2164/M2168/M2292. Canonical arithmetic uses fixed M2164 focal tensors sliced from solo and mixed frames. Serving peer preservation and causal effects require a separate live check.",
+  "rank_results": [
+    {
+      "rank": 0,
+      "native_full": [
+        "8b1b5277771facee101352d5e6e7e89c1ca7e2cf45061db838c41512d146fecb",
+        "8b1b5277771facee101352d5e6e7e89c1ca7e2cf45061db838c41512d146fecb",
+        "8b1b5277771facee101352d5e6e7e89c1ca7e2cf45061db838c41512d146fecb",
+        "85c7985d82ce72d706b560dedd81d77caa5cdba010f67cae8254e0dd1b22c917",
+        "469b3a6c86e39a8e80daf23fc2df10de3663e9168c1768e23a400b54c8003269",
+        "469b3a6c86e39a8e80daf23fc2df10de3663e9168c1768e23a400b54c8003269"
+      ],
+      "canonical_focal": [
+        "8c3d6071ef90b645d2c0e3913520917fc39e87944684da02d27dc082cf438835",
+        "8c3d6071ef90b645d2c0e3913520917fc39e87944684da02d27dc082cf438835"
+      ]
+    },
+    {
+      "rank": 1,
+      "native_full": [
+        "8b1b5277771facee101352d5e6e7e89c1ca7e2cf45061db838c41512d146fecb",
+        "8b1b5277771facee101352d5e6e7e89c1ca7e2cf45061db838c41512d146fecb",
+        "8b1b5277771facee101352d5e6e7e89c1ca7e2cf45061db838c41512d146fecb",
+        "85c7985d82ce72d706b560dedd81d77caa5cdba010f67cae8254e0dd1b22c917",
+        "469b3a6c86e39a8e80daf23fc2df10de3663e9168c1768e23a400b54c8003269",
+        "469b3a6c86e39a8e80daf23fc2df10de3663e9168c1768e23a400b54c8003269"
+      ],
+      "canonical_focal": [
+        "8c3d6071ef90b645d2c0e3913520917fc39e87944684da02d27dc082cf438835",
+        "8c3d6071ef90b645d2c0e3913520917fc39e87944684da02d27dc082cf438835"
+      ]
+    }
+  ],
+  "cert_sha256": "f2c3d4de98cd0be78c4220166b4dfd2d7ef8eaf4b9d9d5b16c19002ac58d6464",
+  "exit_status": 0,
+  "restore": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

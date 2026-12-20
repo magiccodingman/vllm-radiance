@@ -1,0 +1,6 @@
+# Experimental. Append to the IE-027 queue profile on ai-deploy only.
+services:
+  qwen4:
+    image: sha256:06c64520c3f4ecb6b6729500dc9f28644c714a7ddb518feaf6cf448667cb9f49
+    environment:
+      RADIANCE_QSA_STABLE_TIES: "1"

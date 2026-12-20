@@ -1,0 +1,81 @@
+{
+  "cases": {
+    "before": {
+      "wire_sha256": "866ab84ab85a8c25e0038dbcf9ae9a9e037cc6e577a108d28f381ce9820e7642",
+      "counters": {
+        "drafts": 14.0,
+        "drafted": 42.0,
+        "accepted": 18.0
+      }
+    },
+    "marked": {
+      "wire_sha256": "866ab84ab85a8c25e0038dbcf9ae9a9e037cc6e577a108d28f381ce9820e7642",
+      "counters": {
+        "drafts": 14.0,
+        "drafted": 42.0,
+        "accepted": 18.0
+      }
+    },
+    "after": {
+      "wire_sha256": "866ab84ab85a8c25e0038dbcf9ae9a9e037cc6e577a108d28f381ce9820e7642",
+      "counters": {
+        "drafts": 14.0,
+        "drafted": 42.0,
+        "accepted": 18.0
+      }
+    }
+  },
+  "same_wire_and_counters": true,
+  "marked_prefill_stock_only": true,
+  "projection_receipts": [
+    {
+      "site": "main_qkv",
+      "rank": 0,
+      "request": "cmpl-ie026-mhm-stock-1601-0-a8e09eda",
+      "mode": "stock",
+      "rows": 58,
+      "graph_mode": "NONE",
+      "focal_start": 0,
+      "focal_rows": 58
+    },
+    {
+      "site": "gdn_qkvz",
+      "rank": 0,
+      "request": "cmpl-ie026-mhm-stock-1601-0-a8e09eda",
+      "mode": "stock",
+      "rows": 58,
+      "graph_mode": "NONE",
+      "focal_start": 0,
+      "focal_rows": 58
+    },
+    {
+      "site": "main_qkv",
+      "rank": 1,
+      "request": "cmpl-ie026-mhm-stock-1601-0-a8e09eda",
+      "mode": "stock",
+      "rows": 58,
+      "graph_mode": "NONE",
+      "focal_start": 0,
+      "focal_rows": 58
+    },
+    {
+      "site": "gdn_qkvz",
+      "rank": 1,
+      "request": "cmpl-ie026-mhm-stock-1601-0-a8e09eda",
+      "mode": "stock",
+      "rows": 58,
+      "graph_mode": "NONE",
+      "focal_start": 0,
+      "focal_rows": 58
+    }
+  ],
+  "run": "ie026-qwen4-marked-stock-mtp.abcVFN8w",
+  "image": "sha256:78ce0628f83efc2708978d64b37a9f29367f7238259d5342507573558c97c9be",
+  "candidate_sha256": "773eccfc1fbfc5861c67fe12abdb8f1d6151e35425343c823a4aa793865c00da",
+  "restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

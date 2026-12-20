@@ -1,0 +1,53 @@
+{
+  "run": "ie026-a12-moe35-operators.llts4rh2",
+  "position": 50,
+  "after_gate_up": false,
+  "shared": {
+    "gate-up": {
+      "0": {
+        "input_exact": false,
+        "stock_different_words": 4,
+        "reference_different_words": 4,
+        "weight_sha256": "aac520dfa7f610215e7ef8a273aeddd69812104a56e62f143761891be564875a",
+        "stock_vs_reference_indices": {
+          "solo": [],
+          "grouped": []
+        }
+      },
+      "1": {
+        "input_exact": false,
+        "stock_different_words": 3,
+        "reference_different_words": 3,
+        "weight_sha256": "a4a13ca46b198868745df882d1cdb896c515873d93929d6e7abd935004c2a11c",
+        "stock_vs_reference_indices": {
+          "solo": [],
+          "grouped": []
+        }
+      }
+    },
+    "down": {
+      "0": {
+        "input_exact": false,
+        "stock_different_words": 48,
+        "reference_different_words": 48,
+        "weight_sha256": "b62d1de95ab58dd3c55649c0460ed887d1ccd8ffc2a8bb406df6b112a5f4e163",
+        "stock_vs_reference_indices": {
+          "solo": [],
+          "grouped": []
+        }
+      },
+      "1": {
+        "input_exact": false,
+        "stock_different_words": 55,
+        "reference_different_words": 54,
+        "weight_sha256": "bfaffdcff10ea0e738d28c4ef6df62128a1d1fa3d6363be5b57c49490ba087bb",
+        "stock_vs_reference_indices": {
+          "solo": [
+            1378
+          ],
+          "grouped": []
+        }
+      }
+    }
+  }
+}

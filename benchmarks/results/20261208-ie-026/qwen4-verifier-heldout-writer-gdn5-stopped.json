@@ -1,0 +1,181 @@
+{
+  "ranks": {
+    "0": {
+      "writer_prefix": [
+        {
+          "site": "layer5.attention_input",
+          "mixed_from_live_solo": [],
+          "mixed_from_frozen_mixed": []
+        },
+        {
+          "site": "gdn5.qkv",
+          "mixed_from_live_solo": [],
+          "mixed_from_frozen_mixed": [
+            44,
+            45
+          ]
+        },
+        {
+          "site": "gdn5.conv",
+          "mixed_from_live_solo": [],
+          "mixed_from_frozen_mixed": [
+            44,
+            45
+          ]
+        },
+        {
+          "site": "gdn5.recurrent",
+          "mixed_from_live_solo": [],
+          "mixed_from_frozen_mixed": [
+            45
+          ]
+        },
+        {
+          "site": "writer.exit.05.block",
+          "mixed_from_live_solo": [],
+          "mixed_from_frozen_mixed": [
+            45
+          ]
+        },
+        {
+          "site": "writer.exit.06.block",
+          "mixed_from_live_solo": [],
+          "mixed_from_frozen_mixed": [
+            45
+          ]
+        },
+        {
+          "site": "qsa7.input",
+          "mixed_from_live_solo": [],
+          "mixed_from_frozen_mixed": [
+            45
+          ]
+        },
+        {
+          "site": "writer.exit.07.block",
+          "mixed_from_live_solo": [
+            44
+          ],
+          "mixed_from_frozen_mixed": [
+            45
+          ]
+        }
+      ],
+      "consumer_state": {
+        "5": {
+          "from_live_solo": {
+            "accepted": true,
+            "history_sha256": true,
+            "recurrent_sha256": true
+          },
+          "from_frozen_mixed": {
+            "accepted": true,
+            "history_sha256": false,
+            "recurrent_sha256": false
+          }
+        },
+        "6": {
+          "from_live_solo": {
+            "accepted": true,
+            "history_sha256": true,
+            "recurrent_sha256": true
+          },
+          "from_frozen_mixed": {
+            "accepted": true,
+            "history_sha256": false,
+            "recurrent_sha256": false
+          }
+        }
+      }
+    },
+    "1": {
+      "writer_prefix": [
+        {
+          "site": "layer5.attention_input",
+          "mixed_from_live_solo": [],
+          "mixed_from_frozen_mixed": []
+        },
+        {
+          "site": "gdn5.qkv",
+          "mixed_from_live_solo": [],
+          "mixed_from_frozen_mixed": [
+            44
+          ]
+        },
+        {
+          "site": "gdn5.conv",
+          "mixed_from_live_solo": [],
+          "mixed_from_frozen_mixed": []
+        },
+        {
+          "site": "gdn5.recurrent",
+          "mixed_from_live_solo": [],
+          "mixed_from_frozen_mixed": []
+        },
+        {
+          "site": "writer.exit.05.block",
+          "mixed_from_live_solo": [],
+          "mixed_from_frozen_mixed": [
+            45
+          ]
+        },
+        {
+          "site": "writer.exit.06.block",
+          "mixed_from_live_solo": [],
+          "mixed_from_frozen_mixed": [
+            45
+          ]
+        },
+        {
+          "site": "qsa7.input",
+          "mixed_from_live_solo": [],
+          "mixed_from_frozen_mixed": [
+            45
+          ]
+        },
+        {
+          "site": "writer.exit.07.block",
+          "mixed_from_live_solo": [
+            44
+          ],
+          "mixed_from_frozen_mixed": [
+            45
+          ]
+        }
+      ],
+      "consumer_state": {
+        "5": {
+          "from_live_solo": {
+            "accepted": true,
+            "history_sha256": true,
+            "recurrent_sha256": true
+          },
+          "from_frozen_mixed": {
+            "accepted": true,
+            "history_sha256": false,
+            "recurrent_sha256": true
+          }
+        },
+        "6": {
+          "from_live_solo": {
+            "accepted": true,
+            "history_sha256": false,
+            "recurrent_sha256": false
+          },
+          "from_frozen_mixed": {
+            "accepted": true,
+            "history_sha256": false,
+            "recurrent_sha256": false
+          }
+        }
+      }
+    }
+  },
+  "stopped_before_integrated_gate": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

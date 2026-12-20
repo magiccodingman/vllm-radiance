@@ -1,0 +1,88 @@
+{
+  "ranks": {
+    "0": {
+      "native": {
+        "placements": [
+          {
+            "rows": 4,
+            "gpu_us": 896.8659400939941,
+            "exact_differences": 113
+          },
+          {
+            "rows": 8,
+            "gpu_us": 845.3054428100586,
+            "exact_differences": 100
+          }
+        ],
+        "cross_shape_differences": 148
+      },
+      "batch_invariant": {
+        "placements": [
+          {
+            "rows": 4,
+            "gpu_us": 1512.9606246948242,
+            "exact_differences": 108
+          },
+          {
+            "rows": 8,
+            "gpu_us": 1633.8098526000977,
+            "exact_differences": 108
+          }
+        ],
+        "cross_shape_differences": 0
+      },
+      "staged_tiled": {
+        "rows": 4,
+        "max_tile_columns": 6144,
+        "exact_differences": 0,
+        "sum_of_warm_tile_gpu_us": 1333.2205951213837,
+        "max_declared_tile_workspace_bytes": 38129764
+      }
+    },
+    "1": {
+      "native": {
+        "placements": [
+          {
+            "rows": 4,
+            "gpu_us": 871.5662002563477,
+            "exact_differences": 137
+          },
+          {
+            "rows": 8,
+            "gpu_us": 845.7980155944824,
+            "exact_differences": 109
+          }
+        ],
+        "cross_shape_differences": 173
+      },
+      "batch_invariant": {
+        "placements": [
+          {
+            "rows": 4,
+            "gpu_us": 1398.508358001709,
+            "exact_differences": 127
+          },
+          {
+            "rows": 8,
+            "gpu_us": 1614.9871826171875,
+            "exact_differences": 127
+          }
+        ],
+        "cross_shape_differences": 0
+      },
+      "staged_tiled": {
+        "rows": 4,
+        "max_tile_columns": 6144,
+        "exact_differences": 0,
+        "sum_of_warm_tile_gpu_us": 1239.1195893287659,
+        "max_declared_tile_workspace_bytes": 38129764
+      }
+    }
+  },
+  "m8_peer_source": "synthetic reversed focal rows",
+  "staged_timing_excludes": [
+    "plan construction",
+    "tile copies",
+    "scheduling"
+  ]
+}

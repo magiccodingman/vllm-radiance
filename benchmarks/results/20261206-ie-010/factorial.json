@@ -1,0 +1,471 @@
+{
+  "targets": [
+    {
+      "all_strict_resource_controls": true,
+      "runner_prompt_hashes_match_original": null,
+      "verifier_dispatch_log_counts": {
+        "qkv": 0,
+        "qsa": 0,
+        "vocabulary": 0
+      },
+      "log_sha256": "e50d470d969bc1e8bdf2c550497e2a11a6befbd11848e47a4a19ce1738cf24d2",
+      "receipt_sha256": "ee83b0208312c75948e741a5d1d23f9fc6bd6acfe24992d947ffee349b3070fa",
+      "original_target_prefill_geometry_exact_waves": 4,
+      "original_wire_exact": 8,
+      "within_mode_exact": 4
+    },
+    {
+      "all_strict_resource_controls": true,
+      "runner_prompt_hashes_match_original": null,
+      "verifier_dispatch_log_counts": {
+        "qkv": 0,
+        "qsa": 0,
+        "vocabulary": 0
+      },
+      "log_sha256": "214ca277823e92590bfebfd3521e4223d34509024acb8f6385af1aa1be878aa0",
+      "receipt_sha256": "9b8ba9691e6504128fda25460541e33c74b8a9e4cf9d01824bf01af9e73f4a1a",
+      "original_target_prefill_geometry_exact_waves": 4,
+      "original_wire_exact": 8,
+      "within_mode_exact": 4
+    }
+  ],
+  "cells": {
+    "A0": {
+      "all_strict_resource_controls": true,
+      "runner_prompt_hashes_match_original": true,
+      "verifier_dispatch_log_counts": {
+        "qkv": 0,
+        "qsa": 0,
+        "vocabulary": 0
+      },
+      "log_sha256": "d817a31169d52e91cd5b6c39d6686ce29ed3045f3c0ae4ba13e374bc534676d9",
+      "receipt_sha256": "65661eef84778bc334464034baeae361e6fbad3a13a23f1e03a6c508c726a086",
+      "strict_original_target_exact": 4,
+      "within_mode_exact": 3,
+      "original_verifier_prefill_geometry_exact_waves": 4,
+      "verifier_vs_target_prefill_geometry_exact_waves": 0,
+      "owner_prefill_batch_rows": {
+        "device-a:0": [
+          2834,
+          2834
+        ],
+        "device-b:0": [
+          2834,
+          2834
+        ],
+        "device-b:1": [
+          2834,
+          2834
+        ],
+        "device-a:1": [
+          2834,
+          2834
+        ]
+      }
+    },
+    "B0": {
+      "all_strict_resource_controls": true,
+      "runner_prompt_hashes_match_original": true,
+      "verifier_dispatch_log_counts": {
+        "qkv": 8,
+        "qsa": 0,
+        "vocabulary": 0
+      },
+      "log_sha256": "92301e12d09085bafe42bf7c3581dd31d13d05d740e49b32cbfad44ea16f137d",
+      "receipt_sha256": "6df7952824493db33f4665d71ef86fbd137e9f6e408197b120926b4e94154592",
+      "strict_original_target_exact": 7,
+      "within_mode_exact": 3,
+      "original_verifier_prefill_geometry_exact_waves": 4,
+      "verifier_vs_target_prefill_geometry_exact_waves": 0,
+      "owner_prefill_batch_rows": {
+        "device-a:0": [
+          2834,
+          2834
+        ],
+        "device-b:0": [
+          2834,
+          2834
+        ],
+        "device-b:1": [
+          2834,
+          2834
+        ],
+        "device-a:1": [
+          2834,
+          2834
+        ]
+      }
+    },
+    "D0": {
+      "all_strict_resource_controls": true,
+      "runner_prompt_hashes_match_original": true,
+      "verifier_dispatch_log_counts": {
+        "qkv": 8,
+        "qsa": 62,
+        "vocabulary": 78
+      },
+      "log_sha256": "b23ca95ef4b1d865e193c3d8f450aa0560d0e7023ce6a904eb0ad3efa04ad76c",
+      "receipt_sha256": "1f44beb6a6e95b964e27d2ce0090818d6c2e51e7cd8a00439a64a3d1a3548d1a",
+      "strict_original_target_exact": 1,
+      "within_mode_exact": 2,
+      "original_verifier_prefill_geometry_exact_waves": 4,
+      "verifier_vs_target_prefill_geometry_exact_waves": 0,
+      "owner_prefill_batch_rows": {
+        "device-a:0": [
+          2834,
+          2834
+        ],
+        "device-b:0": [
+          2834,
+          2834
+        ],
+        "device-b:1": [
+          2834,
+          2834
+        ],
+        "device-a:1": [
+          2834,
+          2834
+        ]
+      }
+    },
+    "C0": {
+      "all_strict_resource_controls": true,
+      "runner_prompt_hashes_match_original": true,
+      "verifier_dispatch_log_counts": {
+        "qkv": 0,
+        "qsa": 58,
+        "vocabulary": 90
+      },
+      "log_sha256": "0039692a46c0adc107bfe57a3670e0ca1575964fb0192e495d1a834ecae3327d",
+      "receipt_sha256": "9042f61fad09219c5860c566b7e27a951e65f47433a56221b356984038ff9ea4",
+      "strict_original_target_exact": 4,
+      "within_mode_exact": 3,
+      "original_verifier_prefill_geometry_exact_waves": 4,
+      "verifier_vs_target_prefill_geometry_exact_waves": 0,
+      "owner_prefill_batch_rows": {
+        "device-a:0": [
+          2834,
+          2834
+        ],
+        "device-b:0": [
+          2834,
+          2834
+        ],
+        "device-b:1": [
+          2834,
+          2834
+        ],
+        "device-a:1": [
+          2834,
+          2834
+        ]
+      }
+    },
+    "C1": {
+      "all_strict_resource_controls": true,
+      "runner_prompt_hashes_match_original": true,
+      "verifier_dispatch_log_counts": {
+        "qkv": 0,
+        "qsa": 58,
+        "vocabulary": 90
+      },
+      "log_sha256": "93aba31a35cfab06377552cd31f6f65e988318ba2848496c959e1c0332bbca29",
+      "receipt_sha256": "7d6a1dcca22a82c97eb1cd85e098933be452c8ed0b586783f93ef53445f260f2",
+      "strict_original_target_exact": 4,
+      "within_mode_exact": 3,
+      "original_verifier_prefill_geometry_exact_waves": 4,
+      "verifier_vs_target_prefill_geometry_exact_waves": 0,
+      "owner_prefill_batch_rows": {
+        "device-a:0": [
+          2834,
+          2834
+        ],
+        "device-b:0": [
+          2834,
+          2834
+        ],
+        "device-b:1": [
+          2834,
+          2834
+        ],
+        "device-a:1": [
+          2834,
+          2834
+        ]
+      }
+    },
+    "D1": {
+      "all_strict_resource_controls": true,
+      "runner_prompt_hashes_match_original": true,
+      "verifier_dispatch_log_counts": {
+        "qkv": 8,
+        "qsa": 62,
+        "vocabulary": 78
+      },
+      "log_sha256": "c40c5f0a6dbd69cd4f68bf7a498ca7bec4a1212667cf5c625a0ba3672f74d985",
+      "receipt_sha256": "b610bb8f757f24b7775bbf46973f137fd4209234b9391a88403738645fc800e1",
+      "strict_original_target_exact": 1,
+      "within_mode_exact": 2,
+      "original_verifier_prefill_geometry_exact_waves": 4,
+      "verifier_vs_target_prefill_geometry_exact_waves": 0,
+      "owner_prefill_batch_rows": {
+        "device-a:0": [
+          2834,
+          2834
+        ],
+        "device-b:0": [
+          2834,
+          2834
+        ],
+        "device-b:1": [
+          2834,
+          2834
+        ],
+        "device-a:1": [
+          2834,
+          2834
+        ]
+      }
+    },
+    "B1": {
+      "all_strict_resource_controls": true,
+      "runner_prompt_hashes_match_original": true,
+      "verifier_dispatch_log_counts": {
+        "qkv": 8,
+        "qsa": 0,
+        "vocabulary": 0
+      },
+      "log_sha256": "b89c18d120014ea2d87bf23893fdf5be867b37b08fb9366faa32a31a39f608ae",
+      "receipt_sha256": "0c3637727681390b83313f2cec6569aadf517a2b43dc00dab85c9f85396aeec2",
+      "strict_original_target_exact": 7,
+      "within_mode_exact": 3,
+      "original_verifier_prefill_geometry_exact_waves": 4,
+      "verifier_vs_target_prefill_geometry_exact_waves": 0,
+      "owner_prefill_batch_rows": {
+        "device-a:0": [
+          2834,
+          2834
+        ],
+        "device-b:0": [
+          2834,
+          2834
+        ],
+        "device-b:1": [
+          2834,
+          2834
+        ],
+        "device-a:1": [
+          2834,
+          2834
+        ]
+      }
+    },
+    "A1": {
+      "all_strict_resource_controls": true,
+      "runner_prompt_hashes_match_original": true,
+      "verifier_dispatch_log_counts": {
+        "qkv": 0,
+        "qsa": 0,
+        "vocabulary": 0
+      },
+      "log_sha256": "4387bb90fa38ab5c14626dd4b0ef7a4576604427a6c4e3011cb3c936e8598ccb",
+      "receipt_sha256": "625cf92dfd3b57c94aa71b16a431f612f94d25b73793e9d3f81f4f831de5451f",
+      "strict_original_target_exact": 4,
+      "within_mode_exact": 3,
+      "original_verifier_prefill_geometry_exact_waves": 4,
+      "verifier_vs_target_prefill_geometry_exact_waves": 0,
+      "owner_prefill_batch_rows": {
+        "device-a:0": [
+          2834,
+          2834
+        ],
+        "device-b:0": [
+          2834,
+          2834
+        ],
+        "device-b:1": [
+          2834,
+          2834
+        ],
+        "device-a:1": [
+          2834,
+          2834
+        ]
+      }
+    }
+  },
+  "within_verifier_contrasts": [
+    {
+      "pair": [
+        "A0",
+        "B0"
+      ],
+      "valid_prefill_geometry_matched_waves": 4,
+      "decision_12298_same_native_positions_and_input_rows": 4,
+      "complete_native_schedule_matched_waves": 0,
+      "matched_waves_with_both_target_prefill_geometries": 0,
+      "wire_unchanged_matches_from_matched_waves": 5,
+      "left_original_exact_from_matched_waves": 4,
+      "right_original_exact_from_matched_waves": 7
+    },
+    {
+      "pair": [
+        "A0",
+        "C0"
+      ],
+      "valid_prefill_geometry_matched_waves": 4,
+      "decision_12298_same_native_positions_and_input_rows": 4,
+      "complete_native_schedule_matched_waves": 0,
+      "matched_waves_with_both_target_prefill_geometries": 0,
+      "wire_unchanged_matches_from_matched_waves": 8,
+      "left_original_exact_from_matched_waves": 4,
+      "right_original_exact_from_matched_waves": 4
+    },
+    {
+      "pair": [
+        "B0",
+        "D0"
+      ],
+      "valid_prefill_geometry_matched_waves": 4,
+      "decision_12298_same_native_positions_and_input_rows": 5,
+      "complete_native_schedule_matched_waves": 1,
+      "matched_waves_with_both_target_prefill_geometries": 0,
+      "wire_unchanged_matches_from_matched_waves": 2,
+      "left_original_exact_from_matched_waves": 7,
+      "right_original_exact_from_matched_waves": 1
+    },
+    {
+      "pair": [
+        "C0",
+        "D0"
+      ],
+      "valid_prefill_geometry_matched_waves": 4,
+      "decision_12298_same_native_positions_and_input_rows": 4,
+      "complete_native_schedule_matched_waves": 0,
+      "matched_waves_with_both_target_prefill_geometries": 0,
+      "wire_unchanged_matches_from_matched_waves": 2,
+      "left_original_exact_from_matched_waves": 4,
+      "right_original_exact_from_matched_waves": 1
+    },
+    {
+      "pair": [
+        "A1",
+        "B1"
+      ],
+      "valid_prefill_geometry_matched_waves": 4,
+      "decision_12298_same_native_positions_and_input_rows": 4,
+      "complete_native_schedule_matched_waves": 0,
+      "matched_waves_with_both_target_prefill_geometries": 0,
+      "wire_unchanged_matches_from_matched_waves": 5,
+      "left_original_exact_from_matched_waves": 4,
+      "right_original_exact_from_matched_waves": 7
+    },
+    {
+      "pair": [
+        "A1",
+        "C1"
+      ],
+      "valid_prefill_geometry_matched_waves": 4,
+      "decision_12298_same_native_positions_and_input_rows": 4,
+      "complete_native_schedule_matched_waves": 0,
+      "matched_waves_with_both_target_prefill_geometries": 0,
+      "wire_unchanged_matches_from_matched_waves": 8,
+      "left_original_exact_from_matched_waves": 4,
+      "right_original_exact_from_matched_waves": 4
+    },
+    {
+      "pair": [
+        "B1",
+        "D1"
+      ],
+      "valid_prefill_geometry_matched_waves": 4,
+      "decision_12298_same_native_positions_and_input_rows": 5,
+      "complete_native_schedule_matched_waves": 1,
+      "matched_waves_with_both_target_prefill_geometries": 0,
+      "wire_unchanged_matches_from_matched_waves": 2,
+      "left_original_exact_from_matched_waves": 7,
+      "right_original_exact_from_matched_waves": 1
+    },
+    {
+      "pair": [
+        "C1",
+        "D1"
+      ],
+      "valid_prefill_geometry_matched_waves": 4,
+      "decision_12298_same_native_positions_and_input_rows": 4,
+      "complete_native_schedule_matched_waves": 0,
+      "matched_waves_with_both_target_prefill_geometries": 0,
+      "wire_unchanged_matches_from_matched_waves": 2,
+      "left_original_exact_from_matched_waves": 4,
+      "right_original_exact_from_matched_waves": 1
+    }
+  ],
+  "repeat_rounds": [
+    {
+      "pair": [
+        "A0",
+        "A1"
+      ],
+      "valid_prefill_geometry_matched_waves": 4,
+      "decision_12298_same_native_positions_and_input_rows": 4,
+      "complete_native_schedule_matched_waves": 4,
+      "matched_waves_with_both_target_prefill_geometries": 0,
+      "wire_unchanged_matches_from_matched_waves": 8,
+      "left_original_exact_from_matched_waves": 4,
+      "right_original_exact_from_matched_waves": 4
+    },
+    {
+      "pair": [
+        "B0",
+        "B1"
+      ],
+      "valid_prefill_geometry_matched_waves": 4,
+      "decision_12298_same_native_positions_and_input_rows": 8,
+      "complete_native_schedule_matched_waves": 4,
+      "matched_waves_with_both_target_prefill_geometries": 0,
+      "wire_unchanged_matches_from_matched_waves": 8,
+      "left_original_exact_from_matched_waves": 7,
+      "right_original_exact_from_matched_waves": 7
+    },
+    {
+      "pair": [
+        "C0",
+        "C1"
+      ],
+      "valid_prefill_geometry_matched_waves": 4,
+      "decision_12298_same_native_positions_and_input_rows": 7,
+      "complete_native_schedule_matched_waves": 4,
+      "matched_waves_with_both_target_prefill_geometries": 0,
+      "wire_unchanged_matches_from_matched_waves": 8,
+      "left_original_exact_from_matched_waves": 4,
+      "right_original_exact_from_matched_waves": 4
+    },
+    {
+      "pair": [
+        "D0",
+        "D1"
+      ],
+      "valid_prefill_geometry_matched_waves": 4,
+      "decision_12298_same_native_positions_and_input_rows": 5,
+      "complete_native_schedule_matched_waves": 4,
+      "matched_waves_with_both_target_prefill_geometries": 0,
+      "wire_unchanged_matches_from_matched_waves": 8,
+      "left_original_exact_from_matched_waves": 1,
+      "right_original_exact_from_matched_waves": 1
+    }
+  ],
+  "fixture": {
+    "arrival_gap_ms": 2,
+    "max_tokens": 12,
+    "model": "qwen4-fp8-control",
+    "primer_token_sha256": "6a938ebf714dca23b040c920c88863fbb697ece371508718da347462683d81c0",
+    "prompt_sha256": [
+      "c0d0273345305f806ddefef1184bfdf86e0fa399ac26e8784c8f0c5379be6c24",
+      "2373863c6f56a45fabac8cb55809f12120f8eff2a122118f52ec9a45b44b14cd"
+    ],
+    "repeats": 2,
+    "seed": 17,
+    "temperature": 0
+  }
+}

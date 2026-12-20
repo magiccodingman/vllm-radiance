@@ -1,0 +1,161 @@
+{
+  "run": "ie026-q38-layer9-10-operands.1w25CGaA",
+  "serial": "ie026-q38-layer8-joint.xRoB7XN1",
+  "verifier": "ie026-q38-layer9-10-verifier.Orl1Fjbo",
+  "frozen_trace_exact": true,
+  "position": 12,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "layers": [
+        {
+          "layer": 9,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": false,
+            "core": false,
+            "z": true,
+            "norm": false,
+            "output": false
+          },
+          "first_measured_unequal": "convolution_split",
+          "convolution_operands_exact": true,
+          "current_operand_exact": true,
+          "private_convolution": {
+            "rank": 0,
+            "position": 12,
+            "channels": 5120,
+            "native_different_words": 2662,
+            "cpu_model_different_words": {
+              "bf16_products_fp32_division": {
+                "serial": 2719,
+                "verifier": 1591
+              },
+              "fp64_division": {
+                "serial": 2662,
+                "verifier": 0
+              },
+              "fp32_steps_division": {
+                "serial": 2662,
+                "verifier": 0
+              },
+              "fp32_steps_reciprocal": {
+                "serial": 2662,
+                "verifier": 0
+              },
+              "one_round_per_tap_division": {
+                "serial": 2662,
+                "verifier": 0
+              }
+            }
+          },
+          "capture_hashes": {
+            "control": "d262e0a14cb8b8040b5e1f5bfa014431fdb71343dca9a21baab4782677eff7b0",
+            "mtp": "de3c4e7e0ba8ef54c34f5a5a20929b4a63ad8978cead5925adf5035c34275b0f"
+          }
+        },
+        {
+          "layer": 10,
+          "stages_exact": {
+            "input": false,
+            "qkvz": false,
+            "ba": false,
+            "convolution_split": false,
+            "core": false,
+            "z": false,
+            "norm": false,
+            "output": false
+          },
+          "first_measured_unequal": "input",
+          "convolution_operands_exact": true,
+          "current_operand_exact": false,
+          "capture_hashes": {
+            "control": "9af24ff8566ce6993906b4891e5b6317347a5b5dbbaf7e5d50aafbeb704c9d5e",
+            "mtp": "d1a305095f5dcc16e65f1297011879db9334d5ddb83031b6a7201f78b689e5f6"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "layers": [
+        {
+          "layer": 9,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": false,
+            "core": false,
+            "z": true,
+            "norm": false,
+            "output": false
+          },
+          "first_measured_unequal": "convolution_split",
+          "convolution_operands_exact": true,
+          "current_operand_exact": true,
+          "private_convolution": {
+            "rank": 1,
+            "position": 12,
+            "channels": 5120,
+            "native_different_words": 2674,
+            "cpu_model_different_words": {
+              "bf16_products_fp32_division": {
+                "serial": 2706,
+                "verifier": 1629
+              },
+              "fp64_division": {
+                "serial": 2674,
+                "verifier": 0
+              },
+              "fp32_steps_division": {
+                "serial": 2674,
+                "verifier": 0
+              },
+              "fp32_steps_reciprocal": {
+                "serial": 2674,
+                "verifier": 0
+              },
+              "one_round_per_tap_division": {
+                "serial": 2674,
+                "verifier": 0
+              }
+            }
+          },
+          "capture_hashes": {
+            "control": "a33a174f9a62cb37b119ac73b8353d2f05a4a635fd004413328aa4c217efc216",
+            "mtp": "dd37c8dcb51399d305a22e7e9ee4184a97d637a5f851bb667a107562625fd71f"
+          }
+        },
+        {
+          "layer": 10,
+          "stages_exact": {
+            "input": false,
+            "qkvz": false,
+            "ba": false,
+            "convolution_split": false,
+            "core": false,
+            "z": false,
+            "norm": false,
+            "output": false
+          },
+          "first_measured_unequal": "input",
+          "convolution_operands_exact": true,
+          "current_operand_exact": false,
+          "capture_hashes": {
+            "control": "651001b80ab65dfc0201d14278a29cd316dfc2b5947e98a8d446922bc3d5f13e",
+            "mtp": "3b726d8898b4cb4449cced217a8059c451737d0fbf9fb5ea09cfe358ba7dce0c"
+          }
+        }
+      ]
+    }
+  ]
+}

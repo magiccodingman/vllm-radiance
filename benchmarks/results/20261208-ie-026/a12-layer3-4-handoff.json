@@ -1,0 +1,204 @@
+[
+  {
+    "rank": 0,
+    "witnesses": [
+      {
+        "sample": 4,
+        "rows": 2292,
+        "first_decoder_difference": "3:mlp-input",
+        "decoder_changed_blocks": {
+          "3:entry": 0,
+          "3:attention-input": 0,
+          "3:attention-output": 0,
+          "3:mlp-hc-residual": 0,
+          "3:mlp-hc-injection": 0,
+          "3:mlp-input": 30,
+          "3:mlp-output": 34,
+          "4:entry": 0,
+          "4:attention-input": 34,
+          "4:attention-output": 34,
+          "4:mlp-hc-residual": 34,
+          "4:mlp-hc-injection": 4,
+          "4:mlp-input": 34,
+          "4:mlp-output": 34
+        },
+        "stage_changed_blocks": {
+          "mlp-family-layer3": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 30
+          },
+          "layer3-moe": {
+            "router": 25,
+            "shared-gate_up_proj": 28,
+            "shared-down_proj": 34,
+            "shared-gate": 2,
+            "shared-output": 34,
+            "experts-output": 34,
+            "final-output": 34
+          },
+          "attention-family-layer4": {
+            "combine-combined": 34,
+            "combine-normalized": 34,
+            "combine-down": 33,
+            "combine-silu": 32,
+            "combine-up": 34,
+            "combine-output": 34
+          }
+        }
+      },
+      {
+        "sample": 5,
+        "rows": 2292,
+        "first_decoder_difference": "3:mlp-input",
+        "decoder_changed_blocks": {
+          "3:entry": 0,
+          "3:attention-input": 0,
+          "3:attention-output": 0,
+          "3:mlp-hc-residual": 0,
+          "3:mlp-hc-injection": 0,
+          "3:mlp-input": 30,
+          "3:mlp-output": 34,
+          "4:entry": 0,
+          "4:attention-input": 34,
+          "4:attention-output": 34,
+          "4:mlp-hc-residual": 34,
+          "4:mlp-hc-injection": 4,
+          "4:mlp-input": 34,
+          "4:mlp-output": 34
+        },
+        "stage_changed_blocks": {
+          "mlp-family-layer3": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 30
+          },
+          "layer3-moe": {
+            "router": 25,
+            "shared-gate_up_proj": 28,
+            "shared-down_proj": 34,
+            "shared-gate": 2,
+            "shared-output": 34,
+            "experts-output": 34,
+            "final-output": 34
+          },
+          "attention-family-layer4": {
+            "combine-combined": 34,
+            "combine-normalized": 34,
+            "combine-down": 33,
+            "combine-silu": 32,
+            "combine-up": 34,
+            "combine-output": 34
+          }
+        }
+      }
+    ]
+  },
+  {
+    "rank": 1,
+    "witnesses": [
+      {
+        "sample": 4,
+        "rows": 2292,
+        "first_decoder_difference": "3:mlp-input",
+        "decoder_changed_blocks": {
+          "3:entry": 0,
+          "3:attention-input": 0,
+          "3:attention-output": 0,
+          "3:mlp-hc-residual": 0,
+          "3:mlp-hc-injection": 0,
+          "3:mlp-input": 30,
+          "3:mlp-output": 34,
+          "4:entry": 0,
+          "4:attention-input": 34,
+          "4:attention-output": 34,
+          "4:mlp-hc-residual": 34,
+          "4:mlp-hc-injection": 4,
+          "4:mlp-input": 34,
+          "4:mlp-output": 34
+        },
+        "stage_changed_blocks": {
+          "mlp-family-layer3": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 30
+          },
+          "layer3-moe": {
+            "router": 25,
+            "shared-gate_up_proj": 29,
+            "shared-down_proj": 34,
+            "shared-gate": 2,
+            "shared-output": 34,
+            "experts-output": 34,
+            "final-output": 34
+          },
+          "attention-family-layer4": {
+            "combine-combined": 34,
+            "combine-normalized": 34,
+            "combine-down": 33,
+            "combine-silu": 32,
+            "combine-up": 34,
+            "combine-output": 34
+          }
+        }
+      },
+      {
+        "sample": 5,
+        "rows": 2292,
+        "first_decoder_difference": "3:mlp-input",
+        "decoder_changed_blocks": {
+          "3:entry": 0,
+          "3:attention-input": 0,
+          "3:attention-output": 0,
+          "3:mlp-hc-residual": 0,
+          "3:mlp-hc-injection": 0,
+          "3:mlp-input": 30,
+          "3:mlp-output": 34,
+          "4:entry": 0,
+          "4:attention-input": 34,
+          "4:attention-output": 34,
+          "4:mlp-hc-residual": 34,
+          "4:mlp-hc-injection": 4,
+          "4:mlp-input": 34,
+          "4:mlp-output": 34
+        },
+        "stage_changed_blocks": {
+          "mlp-family-layer3": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 30
+          },
+          "layer3-moe": {
+            "router": 25,
+            "shared-gate_up_proj": 29,
+            "shared-down_proj": 34,
+            "shared-gate": 2,
+            "shared-output": 34,
+            "experts-output": 34,
+            "final-output": 34
+          },
+          "attention-family-layer4": {
+            "combine-combined": 34,
+            "combine-normalized": 34,
+            "combine-down": 33,
+            "combine-silu": 32,
+            "combine-up": 34,
+            "combine-output": 34
+          }
+        }
+      }
+    ]
+  }
+]

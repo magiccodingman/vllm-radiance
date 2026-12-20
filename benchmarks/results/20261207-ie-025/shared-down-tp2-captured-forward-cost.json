@@ -1,0 +1,387 @@
+{
+  "implementation": "5a14e28e6edf95e824f9716d13fb69f1758450fb",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "measured_interval": "worker GPU events bracketing runner model forward, before CPU certification",
+  "matched_scope": "two admission orders, each one joint 256-token PIECEWISE prefill followed by seven FULL decode steps",
+  "arms": {
+    "control": {
+      "graph_capture": {
+        "0": {
+          "seconds": 3,
+          "gib": 0.64
+        },
+        "1": {
+          "seconds": 3,
+          "gib": 0.64
+        }
+      },
+      "timings": {
+        "focal-first": {
+          "0": [
+            {
+              "mode": "PIECEWISE",
+              "tokens": 256,
+              "milliseconds": 74.14110565185547
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 22.992799758911133
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 23.374752044677734
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 23.55052375793457
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 23.54409408569336
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 23.516374588012695
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 24.052459716796875
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 23.48606300354004
+            }
+          ],
+          "1": [
+            {
+              "mode": "PIECEWISE",
+              "tokens": 256,
+              "milliseconds": 74.07829284667969
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 23.499483108520508
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 23.97917938232422
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 24.047870635986328
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 24.098920822143555
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 24.284399032592773
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 24.611003875732422
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 24.06488037109375
+            }
+          ]
+        },
+        "focal-last": {
+          "0": [
+            {
+              "mode": "PIECEWISE",
+              "tokens": 256,
+              "milliseconds": 73.51512908935547
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 23.057710647583008
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 23.34619140625
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 23.481304168701172
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 24.562423706054688
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 23.691486358642578
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 23.514753341674805
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 23.79520606994629
+            }
+          ],
+          "1": [
+            {
+              "mode": "PIECEWISE",
+              "tokens": 256,
+              "milliseconds": 73.50527954101562
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 23.127992630004883
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 23.965620040893555
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 23.934167861938477
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 25.09880828857422
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 24.307302474975586
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 24.104700088500977
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 24.233959197998047
+            }
+          ]
+        }
+      },
+      "exact_frozen_reference": true
+    },
+    "candidate": {
+      "graph_capture": {
+        "0": {
+          "seconds": 4,
+          "gib": 0.87
+        },
+        "1": {
+          "seconds": 4,
+          "gib": 0.8
+        }
+      },
+      "timings": {
+        "focal-first": {
+          "0": [
+            {
+              "mode": "PIECEWISE",
+              "tokens": 256,
+              "milliseconds": 93.52933502197266
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 12.17662239074707
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 11.448334693908691
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 11.297563552856445
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 11.825697898864746
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 11.693657875061035
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 11.629767417907715
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 10.97826099395752
+            }
+          ],
+          "1": [
+            {
+              "mode": "PIECEWISE",
+              "tokens": 256,
+              "milliseconds": 93.52204132080078
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 12.566080093383789
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 12.048694610595703
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 11.793791770935059
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 14.166496276855469
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 11.754912376403809
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 12.119895935058594
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 11.410248756408691
+            }
+          ]
+        },
+        "focal-last": {
+          "0": [
+            {
+              "mode": "PIECEWISE",
+              "tokens": 256,
+              "milliseconds": 93.8136978149414
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 12.068140983581543
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 11.498955726623535
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 11.693817138671875
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 11.09780216217041
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 10.992371559143066
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 11.782388687133789
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 11.68228816986084
+            }
+          ],
+          "1": [
+            {
+              "mode": "PIECEWISE",
+              "tokens": 256,
+              "milliseconds": 93.79779052734375
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 12.223506927490234
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 11.941523551940918
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 12.327077865600586
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 11.507240295410156
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 11.562240600585938
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 12.404818534851074
+            },
+            {
+              "mode": "FULL",
+              "tokens": 2,
+              "milliseconds": 12.148897171020508
+            }
+          ]
+        }
+      },
+      "exact_frozen_reference": true
+    }
+  },
+  "limitations": [
+    "One sequential process per arm and one measured wave per order.",
+    "CUDA/HIP event timestamps bracket worker forward, not HTTP TTFT or throughput.",
+    "FULL decode candidate uses the stock operation and its observed timing difference is unassigned."
+  ]
+}

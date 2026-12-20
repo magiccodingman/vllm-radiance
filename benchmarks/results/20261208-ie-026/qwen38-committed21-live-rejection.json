@@ -1,0 +1,113 @@
+{
+  "status": "rejected",
+  "ranks": [
+    {
+      "rank": 0,
+      "position": 21,
+      "rejected_at_layer": 4,
+      "mismatched_operands": [
+        "current",
+        "a",
+        "b"
+      ],
+      "first_unequal_layer": 3,
+      "verifier_decoder_observed": true,
+      "committed_before_rejection": {
+        "17": {
+          "exact_decoder_layers": 64,
+          "wire": {
+            "token": true,
+            "hidden_sha256": true,
+            "logits_sha256": true,
+            "top_ids": true,
+            "top_scores": true
+          }
+        },
+        "18": {
+          "exact_decoder_layers": 64,
+          "wire": {
+            "token": true,
+            "hidden_sha256": true,
+            "logits_sha256": true,
+            "top_ids": true,
+            "top_scores": true
+          }
+        },
+        "19": {
+          "exact_decoder_layers": 64,
+          "wire": {
+            "token": true,
+            "hidden_sha256": true,
+            "logits_sha256": true,
+            "top_ids": true,
+            "top_scores": true
+          }
+        },
+        "20": {
+          "exact_decoder_layers": 64,
+          "wire": {
+            "token": true,
+            "hidden_sha256": true,
+            "logits_sha256": true,
+            "top_ids": true,
+            "top_scores": true
+          }
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "position": 21,
+      "rejected_at_layer": 4,
+      "mismatched_operands": [
+        "current",
+        "a",
+        "b"
+      ],
+      "first_unequal_layer": 3,
+      "verifier_decoder_observed": true,
+      "committed_before_rejection": {
+        "17": {
+          "exact_decoder_layers": 64,
+          "wire": {
+            "token": true,
+            "hidden_sha256": true,
+            "logits_sha256": true,
+            "top_ids": true,
+            "top_scores": true
+          }
+        },
+        "18": {
+          "exact_decoder_layers": 64,
+          "wire": {
+            "token": true,
+            "hidden_sha256": true,
+            "logits_sha256": true,
+            "top_ids": true,
+            "top_scores": true
+          }
+        },
+        "19": {
+          "exact_decoder_layers": 64,
+          "wire": {
+            "token": true,
+            "hidden_sha256": true,
+            "logits_sha256": true,
+            "top_ids": true,
+            "top_scores": true
+          }
+        },
+        "20": {
+          "exact_decoder_layers": 64,
+          "wire": {
+            "token": true,
+            "hidden_sha256": true,
+            "logits_sha256": true,
+            "top_ids": true,
+            "top_scores": true
+          }
+        }
+      }
+    }
+  ]
+}

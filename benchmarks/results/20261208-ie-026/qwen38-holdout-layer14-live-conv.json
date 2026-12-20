@@ -1,0 +1,139 @@
+{
+  "run": "ie026-q38-layer14-live.2S06eoyt",
+  "stock_run": "ie026-q38-layer14-operands.kDHyzVOr",
+  "wire": {
+    "mode": "control",
+    "fixture": "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee",
+    "prefix_tokens": 12,
+    "prefix_digest": "d7702cab7813fbbcaa04eba71d1ec10dea28ef8224981f5fb16424c63f87994d",
+    "initial_position": 11,
+    "frozen_wire": false,
+    "arms": [
+      {
+        "marked": false,
+        "metrics": {
+          "vllm:spec_decode_num_drafts_total": 0,
+          "vllm:spec_decode_num_draft_tokens_total": 0,
+          "vllm:spec_decode_num_accepted_tokens_total": 0
+        },
+        "matches_stock_wire": true
+      },
+      {
+        "marked": true,
+        "metrics": {
+          "vllm:spec_decode_num_drafts_total": 0,
+          "vllm:spec_decode_num_draft_tokens_total": 0,
+          "vllm:spec_decode_num_accepted_tokens_total": 0
+        },
+        "matches_stock_wire": false
+      },
+      {
+        "marked": false,
+        "metrics": {
+          "vllm:spec_decode_num_drafts_total": 0,
+          "vllm:spec_decode_num_draft_tokens_total": 0,
+          "vllm:spec_decode_num_accepted_tokens_total": 0
+        },
+        "matches_stock_wire": true
+      }
+    ]
+  },
+  "layer": 14,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "position": 12,
+      "logical_cache_update_verified": true,
+      "stages_exact_to_mtp": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": true,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "first_unequal_decoder_layer": 14,
+      "logits_exact_to_mtp": false,
+      "logits_changed_from_stock": true,
+      "serial_recurrence_capture_sha256": "73bd965ced0140417b8eae805ec1379caedb8d513845c6e8bcbb69e8ed5591f0",
+      "verifier_recurrence_capture_sha256": "730749a614b4bb3fd4668280b64c1ae105bdf153d77da25c453ce04568102baa",
+      "recurrence_comparison": {
+        "operands_exact": {
+          "packed_qkv": true,
+          "a": true,
+          "b": true,
+          "A_log": true,
+          "entry_state": true,
+          "dt_bias": true
+        },
+        "dt_bias_storage": {
+          "serial": "torch.bfloat16",
+          "mtp": "torch.float32"
+        },
+        "native_output": {
+          "words": 3072,
+          "unequal_words": 575,
+          "max_abs": 7.62939453125e-06
+        },
+        "next_state": {
+          "words": 393216,
+          "unequal_words": 393192,
+          "max_abs": 0.0005085766315460205
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "position": 12,
+      "logical_cache_update_verified": true,
+      "stages_exact_to_mtp": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": true,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "first_unequal_decoder_layer": 14,
+      "logits_exact_to_mtp": false,
+      "logits_changed_from_stock": true,
+      "serial_recurrence_capture_sha256": "1bc9520bb19c0de2bc82328e62237f6475cee5704cc1fb13c1aff2186d841e9f",
+      "verifier_recurrence_capture_sha256": "e74c553a7877badc03614244448b30ce50c37c5a4d6ba6bac011f78be29f2d41",
+      "recurrence_comparison": {
+        "operands_exact": {
+          "packed_qkv": true,
+          "a": true,
+          "b": true,
+          "A_log": true,
+          "entry_state": true,
+          "dt_bias": true
+        },
+        "dt_bias_storage": {
+          "serial": "torch.bfloat16",
+          "mtp": "torch.float32"
+        },
+        "native_output": {
+          "words": 3072,
+          "unequal_words": 588,
+          "max_abs": 1.52587890625e-05
+        },
+        "next_state": {
+          "words": 393216,
+          "unequal_words": 392803,
+          "max_abs": 0.0005206763744354248
+        }
+      }
+    }
+  ],
+  "verifier_reference": "ie026-q38-layer12-14-operands.27XBAlqQ"
+}

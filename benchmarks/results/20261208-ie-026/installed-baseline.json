@@ -1,0 +1,52 @@
+{
+  "host": "ai-deploy",
+  "date": "2026-12-08",
+  "experimental_runtime": {
+    "image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "qsa_indexer_sha256": "cf201533b24bce92a7900293c9441b535abb88d52fe39cd7fd51338fcdb2ddb7",
+    "gpu_model_runner_sha256": "6bf1ce97129055d0921ec5d232c29da25971e9d78c42242ae1b8cf7bcb43f331"
+  },
+  "checkpoint_evidence": "Matching revision in local Hugging Face metadata for config and index, SHA-256 of both files, all index-referenced shards present and nonempty. Shard payloads were not hashed or loaded.",
+  "checkpoints": {
+    "Qwen3.8-27B-FP8-Qwen": {
+      "revision": "017b9c7af6b5689d5dd426a76e0bc077eb5ca20a",
+      "architecture": "Qwen3_5ForConditionalGeneration",
+      "config_sha256": "74227dd615bf1ea975aa676bdf355a0379858c12f394b5365cd9dfa5fc2c70bc",
+      "index_sha256": "f0838c766951bdfe76d6afbdb2771a8f67aaa2231dedb3d33cebd817729843a2",
+      "shards": 66,
+      "shard_bytes": 30866866928
+    },
+    "Qwen3.8-Flash-Next-Quark-MXFP4-fp8-magiccodingman": {
+      "revision": "972a926e3fd756ff4e53cd6904e42a1a2b294e9e",
+      "architecture": "Qwen4ExpForConditionalGeneration",
+      "config_sha256": "11df9bb6933062311420de9c4096a90261c73881362b45fd34fcadea62a99309",
+      "index_sha256": "e32441ca302cfb789864c4166ba92b36ce87e57325499592a8e97e14c26a803f",
+      "shards": 132,
+      "shard_bytes": 128539083428
+    }
+  },
+  "cross_generation_runtime_candidates": [
+    {
+      "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+      "local_tag": "vllm-radiance:v028-release-candidate",
+      "vllm": "0.28.0",
+      "registered_architecture": "Qwen3_5ForConditionalGeneration"
+    },
+    {
+      "image": "sha256:73a8b608d16e968fb4b15ea3237e596a98bef3716c5602554111549e006e3305",
+      "local_tag": "vllm-radiance:r7-hc-up-strided",
+      "vllm": "0.28.0",
+      "registered_architecture": "Qwen3_5ForConditionalGeneration",
+      "revision_label": "f295b9ef51ad413a68e4192371e0377741a354ce",
+      "note": "No Qwen4ExpForConditionalGeneration registry entry in this retained image."
+    },
+    {
+      "image": "sha256:9a28c5b7f7be522bbcb7dff1c81e67e007784387bd1b81079ca1857112a8ad49",
+      "local_tag": "vllm-radiance:flash-next-v2-graph-handoff-fixed",
+      "vllm": "0.30.0",
+      "registered_architecture": "Qwen4ExpForConditionalGeneration",
+      "revision_label": "487a62e829f16d35d86a0e5b6790050ed62a4c24"
+    }
+  ],
+  "cross_generation_runtime_candidate_scope": "Read-only local image metadata and installed registry verified. All three report torch 2.12.0+rocm7.14 and triton 3.7.1+gitf0b55c07. Registry support does not establish checkpoint loading or live token fidelity."
+}

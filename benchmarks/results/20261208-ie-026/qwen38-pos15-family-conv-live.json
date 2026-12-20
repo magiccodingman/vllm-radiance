@@ -1,0 +1,53 @@
+{
+  "wire": "0fc7c89e2bdfef88a9473d6384ebbc0601aad01291067e401df7b96d0c3c64f8",
+  "ranks": [
+    {
+      "rank": 0,
+      "heldout_layer2": {
+        "rank": 0,
+        "applied": false,
+        "target_inputs_exact": false,
+        "verifier_inputs_exact": false,
+        "output": "dbef7391f6eefcc6dc3fbba7a59d6f253b43715beb4f6bd1193d27da34d3452f",
+        "next_state": "5e439edcdfc935c1feb5f36fbb56fb6e1b2a0b425a07ffee6b42050cd6fb46b5"
+      },
+      "layer1_vs_verifier": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "conv_current": true,
+        "convolution_operands": true,
+        "convolution_split": true,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "layer1_effective_entry_exact": true
+    },
+    {
+      "rank": 1,
+      "heldout_layer2": {
+        "rank": 1,
+        "applied": false,
+        "target_inputs_exact": false,
+        "verifier_inputs_exact": false,
+        "output": "821237b8f0ffc5202c5b80845672d458f414085f62ce601f3d22c419a9882a7b",
+        "next_state": "7196d2c48099a93fc388b4029e5b73f389c41b1d8c04acd399bc37704a1efbae"
+      },
+      "layer1_vs_verifier": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "conv_current": true,
+        "convolution_operands": true,
+        "convolution_split": true,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "layer1_effective_entry_exact": true
+    }
+  ]
+}

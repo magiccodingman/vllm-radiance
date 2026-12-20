@@ -1,0 +1,376 @@
+{
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "observer_off_exact": true,
+  "accepted_wire_exact": true,
+  "ranks": {
+    "0": [
+      {
+        "rows": 4,
+        "writer": {
+          "rank": 0,
+          "step": 0,
+          "reference_step": 0,
+          "slot": 0,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "7efb3de1116fa9075ecf52d46381f476d08fff185cbfcd3b651dba36c0c9f0bf",
+          "peers_exact": true
+        },
+        "reader": {
+          "rank": 0,
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "7a3c1c6080f240fe06203302acfe30247c14aadcaea018423a7010faac778ce9",
+          "stock_sha256": "0ad8ed53fb1b5b051e4083a467909fc57c935d8580b3d576c5cb53d0f83cf06e"
+        },
+        "native_conv_consumed_certified_qkv": true,
+        "reader_history_exact": true,
+        "reader_recurrent_exact": true,
+        "raw_logits_exact": true,
+        "first_different_block_exit": null,
+        "lineage": {
+          "writer_step": 0,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          }
+        }
+      },
+      {
+        "rows": 8,
+        "writer": {
+          "rank": 0,
+          "step": 6,
+          "reference_step": 6,
+          "slot": 0,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "7efb3de1116fa9075ecf52d46381f476d08fff185cbfcd3b651dba36c0c9f0bf",
+          "peers_exact": true
+        },
+        "reader": {
+          "rank": 0,
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "7a3c1c6080f240fe06203302acfe30247c14aadcaea018423a7010faac778ce9",
+          "stock_sha256": "f391bbb3ab7a7081ccbaaadf6af44bc7d821fb0b5012a686a591dadc4777745b"
+        },
+        "native_conv_consumed_certified_qkv": true,
+        "reader_history_exact": true,
+        "reader_recurrent_exact": true,
+        "raw_logits_exact": false,
+        "first_different_block_exit": 19,
+        "lineage": {
+          "writer_step": 6,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          }
+        }
+      },
+      {
+        "rows": 8,
+        "writer": {
+          "rank": 0,
+          "step": 11,
+          "reference_step": 11,
+          "slot": 1,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "7efb3de1116fa9075ecf52d46381f476d08fff185cbfcd3b651dba36c0c9f0bf",
+          "peers_exact": true
+        },
+        "reader": {
+          "rank": 0,
+          "step": 12,
+          "slot": 1,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "7a3c1c6080f240fe06203302acfe30247c14aadcaea018423a7010faac778ce9",
+          "stock_sha256": "f391bbb3ab7a7081ccbaaadf6af44bc7d821fb0b5012a686a591dadc4777745b"
+        },
+        "native_conv_consumed_certified_qkv": true,
+        "reader_history_exact": true,
+        "reader_recurrent_exact": true,
+        "raw_logits_exact": false,
+        "first_different_block_exit": 19,
+        "lineage": {
+          "writer_step": 11,
+          "owner_slot": 1,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          }
+        }
+      },
+      {
+        "rows": 4,
+        "writer": {
+          "rank": 0,
+          "step": 16,
+          "reference_step": 16,
+          "slot": 0,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "7efb3de1116fa9075ecf52d46381f476d08fff185cbfcd3b651dba36c0c9f0bf",
+          "peers_exact": true
+        },
+        "reader": {
+          "rank": 0,
+          "step": 17,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "7a3c1c6080f240fe06203302acfe30247c14aadcaea018423a7010faac778ce9",
+          "stock_sha256": "0ad8ed53fb1b5b051e4083a467909fc57c935d8580b3d576c5cb53d0f83cf06e"
+        },
+        "native_conv_consumed_certified_qkv": true,
+        "reader_history_exact": true,
+        "reader_recurrent_exact": true,
+        "raw_logits_exact": true,
+        "first_different_block_exit": null,
+        "lineage": {
+          "writer_step": 16,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          }
+        }
+      }
+    ],
+    "1": [
+      {
+        "rows": 4,
+        "writer": {
+          "rank": 1,
+          "step": 0,
+          "reference_step": 0,
+          "slot": 0,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "04b89cadc8a8380f7d1b725d7809cf2c4a5469296d4f6735707cd7ac385ae278",
+          "peers_exact": true
+        },
+        "reader": {
+          "rank": 1,
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "1ea066ee6498b330b82023bd0023f314d95caa19e9041584bd0a60c61f564753",
+          "stock_sha256": "7b9efaf40cfbac7fdccc9b2e3d74a887ba93b39fe4eb4117c1a701dc0c155ac0"
+        },
+        "native_conv_consumed_certified_qkv": true,
+        "reader_history_exact": true,
+        "reader_recurrent_exact": true,
+        "raw_logits_exact": true,
+        "first_different_block_exit": null,
+        "lineage": {
+          "writer_step": 0,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          }
+        }
+      },
+      {
+        "rows": 8,
+        "writer": {
+          "rank": 1,
+          "step": 6,
+          "reference_step": 6,
+          "slot": 0,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "04b89cadc8a8380f7d1b725d7809cf2c4a5469296d4f6735707cd7ac385ae278",
+          "peers_exact": true
+        },
+        "reader": {
+          "rank": 1,
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "1ea066ee6498b330b82023bd0023f314d95caa19e9041584bd0a60c61f564753",
+          "stock_sha256": "1ea066ee6498b330b82023bd0023f314d95caa19e9041584bd0a60c61f564753"
+        },
+        "native_conv_consumed_certified_qkv": true,
+        "reader_history_exact": true,
+        "reader_recurrent_exact": true,
+        "raw_logits_exact": false,
+        "first_different_block_exit": 19,
+        "lineage": {
+          "writer_step": 6,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          }
+        }
+      },
+      {
+        "rows": 8,
+        "writer": {
+          "rank": 1,
+          "step": 11,
+          "reference_step": 11,
+          "slot": 1,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "04b89cadc8a8380f7d1b725d7809cf2c4a5469296d4f6735707cd7ac385ae278",
+          "peers_exact": true
+        },
+        "reader": {
+          "rank": 1,
+          "step": 12,
+          "slot": 1,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "1ea066ee6498b330b82023bd0023f314d95caa19e9041584bd0a60c61f564753",
+          "stock_sha256": "1ea066ee6498b330b82023bd0023f314d95caa19e9041584bd0a60c61f564753"
+        },
+        "native_conv_consumed_certified_qkv": true,
+        "reader_history_exact": true,
+        "reader_recurrent_exact": true,
+        "raw_logits_exact": false,
+        "first_different_block_exit": 19,
+        "lineage": {
+          "writer_step": 11,
+          "owner_slot": 1,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          }
+        }
+      },
+      {
+        "rows": 4,
+        "writer": {
+          "rank": 1,
+          "step": 16,
+          "reference_step": 16,
+          "slot": 0,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "04b89cadc8a8380f7d1b725d7809cf2c4a5469296d4f6735707cd7ac385ae278",
+          "peers_exact": true
+        },
+        "reader": {
+          "rank": 1,
+          "step": 17,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "1ea066ee6498b330b82023bd0023f314d95caa19e9041584bd0a60c61f564753",
+          "stock_sha256": "7b9efaf40cfbac7fdccc9b2e3d74a887ba93b39fe4eb4117c1a701dc0c155ac0"
+        },
+        "native_conv_consumed_certified_qkv": true,
+        "reader_history_exact": true,
+        "reader_recurrent_exact": true,
+        "raw_logits_exact": true,
+        "first_different_block_exit": null,
+        "lineage": {
+          "writer_step": 16,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          }
+        }
+      }
+    ]
+  }
+}

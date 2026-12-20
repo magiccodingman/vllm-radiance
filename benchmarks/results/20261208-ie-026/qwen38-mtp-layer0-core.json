@@ -1,0 +1,289 @@
+{
+  "run": "ie026-qwen38-gdn0-boundary-tWZtudxq",
+  "image_id": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "ranks": {
+    "0": {
+      "13": {
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": true,
+          "z": true,
+          "norm": true,
+          "output": true
+        },
+        "paths": [
+          [],
+          []
+        ],
+        "observed_sites": [
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ],
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ]
+        ],
+        "state_candidate_comparison": null
+      },
+      "14": {
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false
+        },
+        "paths": [
+          [
+            "native_serial"
+          ],
+          [
+            "r4d_verifier"
+          ]
+        ],
+        "observed_sites": [
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "convolution",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ],
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "convolution_split",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ]
+        ],
+        "state_candidate_comparison": {
+          "conv_storage_shape_exact": false,
+          "whole_conv_slot_exact": false,
+          "serial_state_matches_any_verifier_slot": true,
+          "verifier_accepted_counts": [
+            1
+          ]
+        }
+      },
+      "26": {
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false
+        },
+        "paths": [
+          [
+            "native_serial"
+          ],
+          [
+            "r4d_verifier"
+          ]
+        ],
+        "observed_sites": [
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "convolution",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ],
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "convolution_split",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ]
+        ],
+        "state_candidate_comparison": {
+          "conv_storage_shape_exact": false,
+          "whole_conv_slot_exact": false,
+          "serial_state_matches_any_verifier_slot": false,
+          "verifier_accepted_counts": [
+            4
+          ]
+        }
+      }
+    },
+    "1": {
+      "13": {
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": true,
+          "z": true,
+          "norm": true,
+          "output": true
+        },
+        "paths": [
+          [],
+          []
+        ],
+        "observed_sites": [
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ],
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ]
+        ],
+        "state_candidate_comparison": null
+      },
+      "14": {
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false
+        },
+        "paths": [
+          [
+            "native_serial"
+          ],
+          [
+            "r4d_verifier"
+          ]
+        ],
+        "observed_sites": [
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "convolution",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ],
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "convolution_split",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ]
+        ],
+        "state_candidate_comparison": {
+          "conv_storage_shape_exact": false,
+          "whole_conv_slot_exact": false,
+          "serial_state_matches_any_verifier_slot": true,
+          "verifier_accepted_counts": [
+            1
+          ]
+        }
+      },
+      "26": {
+        "stage_exact": {
+          "input": true,
+          "qkvz": true,
+          "ba": true,
+          "core": false,
+          "z": true,
+          "norm": false,
+          "output": false
+        },
+        "paths": [
+          [
+            "native_serial"
+          ],
+          [
+            "r4d_verifier"
+          ]
+        ],
+        "observed_sites": [
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "convolution",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ],
+          [
+            "input",
+            "qkvz",
+            "ba",
+            "convolution_split",
+            "core",
+            "z",
+            "norm",
+            "output"
+          ]
+        ],
+        "state_candidate_comparison": {
+          "conv_storage_shape_exact": false,
+          "whole_conv_slot_exact": false,
+          "serial_state_matches_any_verifier_slot": false,
+          "verifier_accepted_counts": [
+            4
+          ]
+        }
+      }
+    }
+  },
+  "sha256": {
+    "run.sh": "268cc5f611de46c1dc0f24bbfcf2706d020dc6aba5d33214f1d1983e4661a678",
+    "assess_gdn0.py": "a8499e62437d2bdef7d64111f53be4150c5951e475fd125a22f5629198f7793b",
+    "target/stock-gdn.py": "05cc80646bf5f91cac2589e9780b7c8071f639f85203612c80a4886135d2065c",
+    "target/radiance_gdn.py": "d7cf8560836aaa27ff7e652eedeb18c15f5f48bdf80af5f0ca6824af174ab30d",
+    "target/ie026_gdn_boundary.py": "9a263d8091791d3691afdd18eead7eee8d82cbf227a25118987d9ca92d13f751",
+    "capture/control/gdn0-rank0.jsonl": "0d26bd3f1da7fd8661fa4c9d216f4075c23c362d9a349428df786a759940a41b",
+    "capture/control/gdn0-rank1.jsonl": "c31463d10c2f7f8e3397554c27c4f37f42450de273cbd87bc5267e2131b82786",
+    "capture/mtp/gdn0-rank0.jsonl": "3ceb46a090455cd9615309454b105fa991c17c5a5b347db21cf42784dda72147",
+    "capture/mtp/gdn0-rank1.jsonl": "2e0c5e47d535b5c7b6f33207d3b30b3f0cd28292f3e15d42ae863fa7dfa94ee0"
+  }
+}

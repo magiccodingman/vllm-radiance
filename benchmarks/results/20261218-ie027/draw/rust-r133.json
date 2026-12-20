@@ -1,0 +1,441 @@
+{
+  "run": "ie027-rust-OYj0u3Rv",
+  "reference": {
+    "R66": {
+      "category": "code",
+      "completion_tokens": 800,
+      "decode_tps": 80.17884236196592,
+      "elapsed_ns": 16257781194,
+      "finish_reason": "length",
+      "messages_sha256": "40911b4131e3b25c80d7bbc56ffcc8b854a921067892903243eacba7b860520a",
+      "offset_ns": 456334813665,
+      "ok": true,
+      "prompt_id": "code-rust-long",
+      "prompt_tokens": 91,
+      "text_sha256": {
+        "reasoning": "f0388fa8a9fd3cc7cbe9d52e878a772ee8f01b38e66bda754f5643e3d72243ae"
+      },
+      "ttft_ms": 6292.159500007983
+    },
+    "R132": {
+      "category": "code",
+      "completion_tokens": 800,
+      "decode_tps": 79.7396055060321,
+      "elapsed_ns": 14929855289,
+      "finish_reason": "length",
+      "messages_sha256": "40911b4131e3b25c80d7bbc56ffcc8b854a921067892903243eacba7b860520a",
+      "offset_ns": 651056789664,
+      "ok": true,
+      "prompt_id": "code-rust-long",
+      "prompt_tokens": 91,
+      "text_sha256": {
+        "reasoning": "04f4a2ccded36dadba98c72422732b5efa9a663aa80f6d4ce2b840b020f6c854"
+      },
+      "ttft_ms": 4909.355101000983
+    }
+  },
+  "scripts": {
+    "replay.py": "0235e330d4787228adddd137e9b823cca380eb62f91bfda2e8c19200db190a8c",
+    "run_betterbench_receipted.py": "c3a505433dac157cd3ae46aebacdb9f39105d1cb4a4dc4553216bfbafba6ffdf",
+    "standard.json": "49ab66a3cb314d3ac008b0c3bcd574fdcdb49e98fcd5c0340e91c9c01e3ac830",
+    "run.sh": "49ca59c71f2a707c20e95e0cd188a730daeb466225b705d1e32f6fb01fb27ce3"
+  },
+  "arms": {
+    "direct": {
+      "manifest": "216d4b5b7053c911755096cba5ce51b6f5ebde15f6f38d370531ef3060d5238e",
+      "journal": {
+        "status": "complete",
+        "requests": {
+          "ok": 30
+        },
+        "stages": {}
+      },
+      "peak_running": 2.0,
+      "peak_waiting": 2.0,
+      "max_preemptions": 0.0,
+      "probes": {
+        "solo": {
+          "receipt": {
+            "category": "code",
+            "completion_tokens": 800,
+            "decode_tps": 79.59007319067328,
+            "elapsed_ns": 10145815623,
+            "finish_reason": "length",
+            "messages_sha256": "40911b4131e3b25c80d7bbc56ffcc8b854a921067892903243eacba7b860520a",
+            "offset_ns": 2631174,
+            "ok": true,
+            "prompt_id": "code-rust-long",
+            "prompt_tokens": 91,
+            "text_sha256": {
+              "reasoning": "f0388fa8a9fd3cc7cbe9d52e878a772ee8f01b38e66bda754f5643e3d72243ae"
+            },
+            "ttft_ms": 105.447762995027
+          },
+          "visible_overlap_ms": {},
+          "vs_solo": []
+        },
+        "queued": {
+          "receipt": {
+            "category": "code",
+            "completion_tokens": 800,
+            "decode_tps": 66.00579986151544,
+            "elapsed_ns": 19454525490,
+            "finish_reason": "length",
+            "messages_sha256": "40911b4131e3b25c80d7bbc56ffcc8b854a921067892903243eacba7b860520a",
+            "offset_ns": 23562035679,
+            "ok": true,
+            "prompt_id": "code-rust-long",
+            "prompt_tokens": 91,
+            "text_sha256": {
+              "reasoning": "f0388fa8a9fd3cc7cbe9d52e878a772ee8f01b38e66bda754f5643e3d72243ae"
+            },
+            "ttft_ms": 7349.1212079825345
+          },
+          "visible_overlap_ms": {
+            "164": 2034.024,
+            "167": 7307.646,
+            "168": 2331.676
+          },
+          "vs_solo": []
+        },
+        "sql": {
+          "receipt": {
+            "category": "code",
+            "completion_tokens": 800,
+            "decode_tps": 73.12384888684024,
+            "elapsed_ns": 11117020686,
+            "finish_reason": "length",
+            "messages_sha256": "40911b4131e3b25c80d7bbc56ffcc8b854a921067892903243eacba7b860520a",
+            "offset_ns": 52704972805,
+            "ok": true,
+            "prompt_id": "code-rust-long",
+            "prompt_tokens": 91,
+            "text_sha256": {
+              "reasoning": "f0388fa8a9fd3cc7cbe9d52e878a772ee8f01b38e66bda754f5643e3d72243ae"
+            },
+            "ttft_ms": 189.97162199229933
+          },
+          "visible_overlap_ms": {
+            "165": 4430.043
+          },
+          "vs_solo": []
+        },
+        "debug": {
+          "receipt": {
+            "category": "code",
+            "completion_tokens": 800,
+            "decode_tps": 71.21874904973878,
+            "elapsed_ns": 11433394564,
+            "finish_reason": "length",
+            "messages_sha256": "40911b4131e3b25c80d7bbc56ffcc8b854a921067892903243eacba7b860520a",
+            "offset_ns": 63830727459,
+            "ok": true,
+            "prompt_id": "code-rust-long",
+            "prompt_tokens": 91,
+            "text_sha256": {
+              "reasoning": "f0388fa8a9fd3cc7cbe9d52e878a772ee8f01b38e66bda754f5643e3d72243ae"
+            },
+            "ttft_ms": 214.07968900166452
+          },
+          "visible_overlap_ms": {
+            "164": 8684.374
+          },
+          "vs_solo": []
+        },
+        "queued-repeat": {
+          "receipt": {
+            "category": "code",
+            "completion_tokens": 800,
+            "decode_tps": 65.81218040376264,
+            "elapsed_ns": 19508964545,
+            "finish_reason": "length",
+            "messages_sha256": "40911b4131e3b25c80d7bbc56ffcc8b854a921067892903243eacba7b860520a",
+            "offset_ns": 84731881935,
+            "ok": true,
+            "prompt_id": "code-rust-long",
+            "prompt_tokens": 91,
+            "text_sha256": {
+              "reasoning": "f0388fa8a9fd3cc7cbe9d52e878a772ee8f01b38e66bda754f5643e3d72243ae"
+            },
+            "ttft_ms": 7367.95207799878
+          },
+          "visible_overlap_ms": {
+            "164": 2039.022,
+            "167": 7366.253,
+            "168": 2309.634
+          },
+          "vs_solo": []
+        },
+        "solo-repeat": {
+          "receipt": {
+            "category": "code",
+            "completion_tokens": 800,
+            "decode_tps": 79.23365209316968,
+            "elapsed_ns": 10246804683,
+            "finish_reason": "length",
+            "messages_sha256": "40911b4131e3b25c80d7bbc56ffcc8b854a921067892903243eacba7b860520a",
+            "offset_ns": 113817675641,
+            "ok": true,
+            "prompt_id": "code-rust-long",
+            "prompt_tokens": 91,
+            "text_sha256": {
+              "reasoning": "f0388fa8a9fd3cc7cbe9d52e878a772ee8f01b38e66bda754f5643e3d72243ae"
+            },
+            "ttft_ms": 162.27272700052708
+          },
+          "visible_overlap_ms": {},
+          "vs_solo": []
+        }
+      },
+      "changes_from_R66": [
+        [
+          "queued",
+          163,
+          [
+            "text_sha256"
+          ],
+          {
+            "category": "code",
+            "completion_tokens": 600,
+            "decode_tps": 45.811510079463815,
+            "elapsed_ns": 13262655468,
+            "finish_reason": "length",
+            "messages_sha256": "37ef3681130455474692ecfcaccb50e222cc35f3ea302629237d443385d94f6a",
+            "offset_ns": 10157969059,
+            "ok": true,
+            "prompt_id": "code-gen-medium",
+            "prompt_tokens": 79,
+            "text_sha256": {
+              "reasoning": "1440bec1b58f97cdcc7b6c89844c2f21c2bf7f38c45f8efbe0d9d7630cab7a85"
+            },
+            "ttft_ms": 186.82627700036392
+          },
+          {
+            "category": "code",
+            "completion_tokens": 600,
+            "decode_tps": 106.16441798364966,
+            "elapsed_ns": 10882418402,
+            "finish_reason": "length",
+            "messages_sha256": "37ef3681130455474692ecfcaccb50e222cc35f3ea302629237d443385d94f6a",
+            "offset_ns": 450709024632,
+            "ok": true,
+            "prompt_id": "code-gen-medium",
+            "prompt_tokens": 79,
+            "text_sha256": {
+              "content": "d1039e8cfc8b06689ccf5d145bfef11320fa2223f353a88f5494a2e1f26fd7ee",
+              "reasoning": "ecd57985a121c651a4eda4f8ea663dd22644e4c98b0c9132234eccaf701f5d91"
+            },
+            "ttft_ms": 5239.6100529877
+          }
+        ],
+        [
+          "queued-repeat",
+          163,
+          [
+            "text_sha256"
+          ],
+          {
+            "category": "code",
+            "completion_tokens": 600,
+            "decode_tps": 65.72205504622941,
+            "elapsed_ns": 9450247448,
+            "finish_reason": "length",
+            "messages_sha256": "37ef3681130455474692ecfcaccb50e222cc35f3ea302629237d443385d94f6a",
+            "offset_ns": 75273269603,
+            "ok": true,
+            "prompt_id": "code-gen-medium",
+            "prompt_tokens": 79,
+            "text_sha256": {
+              "reasoning": "1440bec1b58f97cdcc7b6c89844c2f21c2bf7f38c45f8efbe0d9d7630cab7a85"
+            },
+            "ttft_ms": 335.7215790019836
+          },
+          {
+            "category": "code",
+            "completion_tokens": 600,
+            "decode_tps": 106.16441798364966,
+            "elapsed_ns": 10882418402,
+            "finish_reason": "length",
+            "messages_sha256": "37ef3681130455474692ecfcaccb50e222cc35f3ea302629237d443385d94f6a",
+            "offset_ns": 450709024632,
+            "ok": true,
+            "prompt_id": "code-gen-medium",
+            "prompt_tokens": 79,
+            "text_sha256": {
+              "content": "d1039e8cfc8b06689ccf5d145bfef11320fa2223f353a88f5494a2e1f26fd7ee",
+              "reasoning": "ecd57985a121c651a4eda4f8ea663dd22644e4c98b0c9132234eccaf701f5d91"
+            },
+            "ttft_ms": 5239.6100529877
+          }
+        ]
+      ],
+      "changes_from_direct": []
+    },
+    "draft": {
+      "manifest": "be22b708f0ceebd7fea182ff82e0e1e9842d5b29ab7fa1bde93c85a4b722ff18",
+      "journal": {
+        "status": "complete",
+        "requests": {
+          "ok": 30
+        },
+        "stages": {}
+      },
+      "peak_running": 2.0,
+      "peak_waiting": 2.0,
+      "max_preemptions": 0.0,
+      "probes": {
+        "solo": {
+          "receipt": {
+            "category": "code",
+            "completion_tokens": 800,
+            "decode_tps": 134.58921339179017,
+            "elapsed_ns": 6089651750,
+            "finish_reason": "length",
+            "messages_sha256": "40911b4131e3b25c80d7bbc56ffcc8b854a921067892903243eacba7b860520a",
+            "offset_ns": 8127758,
+            "ok": true,
+            "prompt_id": "code-rust-long",
+            "prompt_tokens": 91,
+            "text_sha256": {
+              "reasoning": "f0388fa8a9fd3cc7cbe9d52e878a772ee8f01b38e66bda754f5643e3d72243ae"
+            },
+            "ttft_ms": 152.0584970130585
+          },
+          "visible_overlap_ms": {},
+          "vs_solo": []
+        },
+        "queued": {
+          "receipt": {
+            "category": "code",
+            "completion_tokens": 800,
+            "decode_tps": 80.54532562087698,
+            "elapsed_ns": 15322497694,
+            "finish_reason": "length",
+            "messages_sha256": "40911b4131e3b25c80d7bbc56ffcc8b854a921067892903243eacba7b860520a",
+            "offset_ns": 17104095491,
+            "ok": true,
+            "prompt_id": "code-rust-long",
+            "prompt_tokens": 91,
+            "text_sha256": {
+              "reasoning": "f0388fa8a9fd3cc7cbe9d52e878a772ee8f01b38e66bda754f5643e3d72243ae"
+            },
+            "ttft_ms": 5402.233472006628
+          },
+          "visible_overlap_ms": {
+            "164": 916.576,
+            "167": 5157.904,
+            "168": 1907.132,
+            "169": 1202.654
+          },
+          "vs_solo": []
+        },
+        "sql": {
+          "receipt": {
+            "category": "code",
+            "completion_tokens": 800,
+            "decode_tps": 115.54378929079064,
+            "elapsed_ns": 7129310682,
+            "finish_reason": "length",
+            "messages_sha256": "40911b4131e3b25c80d7bbc56ffcc8b854a921067892903243eacba7b860520a",
+            "offset_ns": 37887613612,
+            "ok": true,
+            "prompt_id": "code-rust-long",
+            "prompt_tokens": 91,
+            "text_sha256": {
+              "reasoning": "f0388fa8a9fd3cc7cbe9d52e878a772ee8f01b38e66bda754f5643e3d72243ae"
+            },
+            "ttft_ms": 213.85016798740253
+          },
+          "visible_overlap_ms": {
+            "165": 2769.026
+          },
+          "vs_solo": []
+        },
+        "debug": {
+          "receipt": {
+            "category": "code",
+            "completion_tokens": 800,
+            "decode_tps": 99.68702529791523,
+            "elapsed_ns": 8224857870,
+            "finish_reason": "length",
+            "messages_sha256": "40911b4131e3b25c80d7bbc56ffcc8b854a921067892903243eacba7b860520a",
+            "offset_ns": 45025693101,
+            "ok": true,
+            "prompt_id": "code-rust-long",
+            "prompt_tokens": 91,
+            "text_sha256": {
+              "reasoning": "f0388fa8a9fd3cc7cbe9d52e878a772ee8f01b38e66bda754f5643e3d72243ae"
+            },
+            "ttft_ms": 209.41412699175999
+          },
+          "visible_overlap_ms": {
+            "164": 5683.608
+          },
+          "vs_solo": []
+        },
+        "queued-repeat": {
+          "receipt": {
+            "category": "code",
+            "completion_tokens": 800,
+            "decode_tps": 80.90057174262597,
+            "elapsed_ns": 16224610936,
+            "finish_reason": "length",
+            "messages_sha256": "40911b4131e3b25c80d7bbc56ffcc8b854a921067892903243eacba7b860520a",
+            "offset_ns": 58745299109,
+            "ok": true,
+            "prompt_id": "code-rust-long",
+            "prompt_tokens": 91,
+            "text_sha256": {
+              "reasoning": "f0388fa8a9fd3cc7cbe9d52e878a772ee8f01b38e66bda754f5643e3d72243ae"
+            },
+            "ttft_ms": 6347.876006009756
+          },
+          "visible_overlap_ms": {
+            "165": 2108.799,
+            "167": 5232.138,
+            "168": 1863.468,
+            "169": 38.057
+          },
+          "vs_solo": []
+        },
+        "solo-repeat": {
+          "receipt": {
+            "category": "code",
+            "completion_tokens": 800,
+            "decode_tps": 133.860494254095,
+            "elapsed_ns": 6146221183,
+            "finish_reason": "length",
+            "messages_sha256": "40911b4131e3b25c80d7bbc56ffcc8b854a921067892903243eacba7b860520a",
+            "offset_ns": 80953328108,
+            "ok": true,
+            "prompt_id": "code-rust-long",
+            "prompt_tokens": 91,
+            "text_sha256": {
+              "reasoning": "f0388fa8a9fd3cc7cbe9d52e878a772ee8f01b38e66bda754f5643e3d72243ae"
+            },
+            "ttft_ms": 176.91439398913644
+          },
+          "visible_overlap_ms": {},
+          "vs_solo": []
+        }
+      },
+      "changes_from_R66": [],
+      "changes_from_direct": [
+        [
+          "queued",
+          163,
+          [
+            "text_sha256"
+          ]
+        ],
+        [
+          "queued-repeat",
+          163,
+          [
+            "text_sha256"
+          ]
+        ]
+      ]
+    }
+  }
+}

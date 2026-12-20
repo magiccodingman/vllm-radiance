@@ -1,0 +1,292 @@
+{
+  "full_gate_passed": false,
+  "observer_off_positions_exact": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": {
+    "0": [
+      {
+        "control_step": 1,
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "state_changes": [],
+        "frozen_native_state_exact": true,
+        "target_logits_sha256": "26a48bf7513c7238326fd10d0169bd2a9e82d3cb39f4fef6e57a0794a73b24cd",
+        "differences_vs_solo": {},
+        "accepted_wire_exact_vs_solo": true
+      },
+      {
+        "control_step": 7,
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "state_changes": [],
+        "frozen_native_state_exact": true,
+        "target_logits_sha256": "50501179a206b4dc1336e2c89a605cc57cbba7b890ea0c75980c1bdd0c705cb7",
+        "differences_vs_solo": {
+          "gdn.recurrent": [
+            48,
+            49
+          ],
+          "gdn.normalized": [
+            48,
+            49
+          ],
+          "gdn.out_local": [
+            47,
+            48,
+            49
+          ],
+          "gdn.out_reduced": [
+            49
+          ],
+          "layer2.attention_result": [
+            49
+          ],
+          "mlp_hc2.block_in": [
+            49
+          ],
+          "mlp_hc2.residual_out": [
+            49
+          ],
+          "mlp_hc2.norm": [
+            49
+          ],
+          "mlp_hc2.down_packed": [
+            49
+          ],
+          "mlp_hc2.silu": [
+            49
+          ],
+          "mlp_hc2.up": [
+            49
+          ],
+          "layer2.mlp_residual": [
+            49
+          ],
+          "layer2.mlp_input": [
+            49
+          ],
+          "layer2.mlp_result": [
+            49
+          ],
+          "exit.02.block": [
+            49
+          ]
+        },
+        "accepted_wire_exact_vs_solo": true
+      },
+      {
+        "control_step": 11,
+        "step": 11,
+        "slot": 1,
+        "rows": 8,
+        "state_changes": [],
+        "frozen_native_state_exact": true,
+        "target_logits_sha256": "50501179a206b4dc1336e2c89a605cc57cbba7b890ea0c75980c1bdd0c705cb7",
+        "differences_vs_solo": {
+          "gdn.recurrent": [
+            48,
+            49
+          ],
+          "gdn.normalized": [
+            48,
+            49
+          ],
+          "gdn.out_local": [
+            47,
+            48,
+            49
+          ],
+          "gdn.out_reduced": [
+            49
+          ],
+          "layer2.attention_result": [
+            49
+          ],
+          "mlp_hc2.block_in": [
+            49
+          ],
+          "mlp_hc2.residual_out": [
+            49
+          ],
+          "mlp_hc2.norm": [
+            49
+          ],
+          "mlp_hc2.down_packed": [
+            49
+          ],
+          "mlp_hc2.silu": [
+            49
+          ],
+          "mlp_hc2.up": [
+            49
+          ],
+          "layer2.mlp_residual": [
+            49
+          ],
+          "layer2.mlp_input": [
+            49
+          ],
+          "layer2.mlp_result": [
+            49
+          ],
+          "exit.02.block": [
+            49
+          ]
+        },
+        "accepted_wire_exact_vs_solo": true
+      },
+      {
+        "control_step": 15,
+        "step": 15,
+        "slot": 0,
+        "rows": 4,
+        "state_changes": [],
+        "frozen_native_state_exact": true,
+        "target_logits_sha256": "26a48bf7513c7238326fd10d0169bd2a9e82d3cb39f4fef6e57a0794a73b24cd",
+        "differences_vs_solo": {},
+        "accepted_wire_exact_vs_solo": true
+      }
+    ],
+    "1": [
+      {
+        "control_step": 1,
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "state_changes": [],
+        "frozen_native_state_exact": true,
+        "target_logits_sha256": "26a48bf7513c7238326fd10d0169bd2a9e82d3cb39f4fef6e57a0794a73b24cd",
+        "differences_vs_solo": {},
+        "accepted_wire_exact_vs_solo": true
+      },
+      {
+        "control_step": 7,
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "state_changes": [],
+        "frozen_native_state_exact": true,
+        "target_logits_sha256": "50501179a206b4dc1336e2c89a605cc57cbba7b890ea0c75980c1bdd0c705cb7",
+        "differences_vs_solo": {
+          "gdn.out_local": [
+            46,
+            48,
+            49
+          ],
+          "gdn.out_reduced": [
+            49
+          ],
+          "layer2.attention_result": [
+            49
+          ],
+          "mlp_hc2.block_in": [
+            49
+          ],
+          "mlp_hc2.residual_out": [
+            49
+          ],
+          "mlp_hc2.norm": [
+            49
+          ],
+          "mlp_hc2.down_packed": [
+            49
+          ],
+          "mlp_hc2.silu": [
+            49
+          ],
+          "mlp_hc2.up": [
+            49
+          ],
+          "layer2.mlp_residual": [
+            49
+          ],
+          "layer2.mlp_input": [
+            49
+          ],
+          "layer2.mlp_result": [
+            49
+          ],
+          "exit.02.block": [
+            49
+          ]
+        },
+        "accepted_wire_exact_vs_solo": true
+      },
+      {
+        "control_step": 11,
+        "step": 11,
+        "slot": 1,
+        "rows": 8,
+        "state_changes": [],
+        "frozen_native_state_exact": true,
+        "target_logits_sha256": "50501179a206b4dc1336e2c89a605cc57cbba7b890ea0c75980c1bdd0c705cb7",
+        "differences_vs_solo": {
+          "gdn.out_local": [
+            46,
+            48,
+            49
+          ],
+          "gdn.out_reduced": [
+            49
+          ],
+          "layer2.attention_result": [
+            49
+          ],
+          "mlp_hc2.block_in": [
+            49
+          ],
+          "mlp_hc2.residual_out": [
+            49
+          ],
+          "mlp_hc2.norm": [
+            49
+          ],
+          "mlp_hc2.down_packed": [
+            49
+          ],
+          "mlp_hc2.silu": [
+            49
+          ],
+          "mlp_hc2.up": [
+            49
+          ],
+          "layer2.mlp_residual": [
+            49
+          ],
+          "layer2.mlp_input": [
+            49
+          ],
+          "layer2.mlp_result": [
+            49
+          ],
+          "exit.02.block": [
+            49
+          ]
+        },
+        "accepted_wire_exact_vs_solo": true
+      },
+      {
+        "control_step": 15,
+        "step": 15,
+        "slot": 0,
+        "rows": 4,
+        "state_changes": [],
+        "frozen_native_state_exact": true,
+        "target_logits_sha256": "26a48bf7513c7238326fd10d0169bd2a9e82d3cb39f4fef6e57a0794a73b24cd",
+        "differences_vs_solo": {},
+        "accepted_wire_exact_vs_solo": true
+      }
+    ]
+  },
+  "rank_one_certified_output_sha256": "ca701744d208ffec84cd125d42019322a5193b5f498f5c09946dbd52668e5988",
+  "rank_zero_two_word_intervention": true,
+  "all_four_predecessor_controls_exact": true,
+  "full_frontier_sha256": "288f88597c8be0d04ae71fbc6cc920f6c7ce233491ff5a50416d28d9c01adacb"
+}

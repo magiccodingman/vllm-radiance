@@ -1,0 +1,830 @@
+{
+  "observer_exact": true,
+  "position": 12305,
+  "arms": [
+    {
+      "rank": 0,
+      "label": "baseline",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1422,
+        1424
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null
+        }
+      },
+      "boundary_trace": {
+        "position": 10974,
+        "compared": 36,
+        "first": null,
+        "different": []
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": true,
+        "query": true,
+        "sparse-output": true,
+        "projection-input": true
+      },
+      "selector": {
+        "physical_row": 1516,
+        "visible": 2743,
+        "geometry": {
+          "columns": 3076,
+          "rows": 2846,
+          "scored_rows": 2846,
+          "column_stride": 3076,
+          "chunk_offset": 0,
+          "compress_ratio": 4,
+          "token_topk": 2048,
+          "block_topk": 512,
+          "backend": "triton",
+          "stable_sort": true,
+          "projection_candidate": false,
+          "page_size": 544,
+          "pages": 214,
+          "key_dtype": "torch.bfloat16"
+        },
+        "exact": {
+          "query": true,
+          "key-bytes": true,
+          "scores": true,
+          "blocks": true,
+          "selected": true
+        }
+      },
+      "selector_raw_exact": {
+        "input": true,
+        "raw-q": true,
+        "raw-k": true
+      },
+      "q_permutation": [
+        {
+          "row": 94,
+          "tile_offset": 30,
+          "q_sha256": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "q_different": 1,
+          "k_exact": true,
+          "matches_stock": [
+            "later-peer"
+          ]
+        },
+        {
+          "row": 108,
+          "tile_offset": 44,
+          "q_sha256": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "q_different": 1,
+          "k_exact": true,
+          "matches_stock": [
+            "later-peer"
+          ]
+        },
+        {
+          "row": 1502,
+          "tile_offset": 30,
+          "q_sha256": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "q_different": 0,
+          "k_exact": true,
+          "matches_stock": [
+            "baseline",
+            "swap"
+          ]
+        },
+        {
+          "row": 1516,
+          "tile_offset": 44,
+          "q_sha256": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "q_different": 0,
+          "k_exact": true,
+          "matches_stock": [
+            "baseline",
+            "swap"
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 0,
+      "label": "swap",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1424,
+        1422
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null
+        }
+      },
+      "boundary_trace": {
+        "position": 10974,
+        "compared": 36,
+        "first": null,
+        "different": []
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": true,
+        "query": true,
+        "sparse-output": true,
+        "projection-input": true
+      },
+      "selector": {
+        "physical_row": 1516,
+        "visible": 2743,
+        "geometry": {
+          "columns": 3076,
+          "rows": 2846,
+          "scored_rows": 2846,
+          "column_stride": 3076,
+          "chunk_offset": 0,
+          "compress_ratio": 4,
+          "token_topk": 2048,
+          "block_topk": 512,
+          "backend": "triton",
+          "stable_sort": true,
+          "projection_candidate": false,
+          "page_size": 544,
+          "pages": 214,
+          "key_dtype": "torch.bfloat16"
+        },
+        "exact": {
+          "query": true,
+          "key-bytes": true,
+          "scores": true,
+          "blocks": true,
+          "selected": true
+        }
+      },
+      "selector_raw_exact": {
+        "input": true,
+        "raw-q": true,
+        "raw-k": true
+      },
+      "q_permutation": [
+        {
+          "row": 94,
+          "tile_offset": 30,
+          "q_sha256": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "q_different": 1,
+          "k_exact": true,
+          "matches_stock": [
+            "later-peer"
+          ]
+        },
+        {
+          "row": 108,
+          "tile_offset": 44,
+          "q_sha256": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "q_different": 1,
+          "k_exact": true,
+          "matches_stock": [
+            "later-peer"
+          ]
+        },
+        {
+          "row": 1502,
+          "tile_offset": 30,
+          "q_sha256": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "q_different": 0,
+          "k_exact": true,
+          "matches_stock": [
+            "baseline",
+            "swap"
+          ]
+        },
+        {
+          "row": 1516,
+          "tile_offset": 44,
+          "q_sha256": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "q_different": 0,
+          "k_exact": true,
+          "matches_stock": [
+            "baseline",
+            "swap"
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 0,
+      "label": "later-peer",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1429,
+        1424
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": false,
+      "verifier_entry_exact": false,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": false,
+        "k": false,
+        "v": false,
+        "g": false,
+        "beta": false
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 5,
+          "first": 10974
+        },
+        "projected-qkvz": {
+          "different_rows": 5,
+          "first": 10974
+        },
+        "projected-ba": {
+          "different_rows": 5,
+          "first": 10974
+        }
+      },
+      "boundary_trace": {
+        "position": 10974,
+        "compared": 36,
+        "first": [
+          7,
+          "attention-output"
+        ],
+        "different": [
+          [
+            7,
+            "attention-output"
+          ],
+          [
+            7,
+            "mlp-output"
+          ],
+          [
+            8,
+            "input"
+          ],
+          [
+            8,
+            "attention-input"
+          ],
+          [
+            8,
+            "attention-output"
+          ],
+          [
+            8,
+            "mlp-output"
+          ]
+        ]
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": false,
+        "query": true,
+        "sparse-output": false,
+        "projection-input": false
+      },
+      "selector": {
+        "physical_row": 94,
+        "visible": 2743,
+        "geometry": {
+          "columns": 3078,
+          "rows": 2853,
+          "scored_rows": 2853,
+          "column_stride": 3078,
+          "chunk_offset": 0,
+          "compress_ratio": 4,
+          "token_topk": 2048,
+          "block_topk": 512,
+          "backend": "triton",
+          "stable_sort": true,
+          "projection_candidate": false,
+          "page_size": 544,
+          "pages": 214,
+          "key_dtype": "torch.bfloat16"
+        },
+        "exact": {
+          "query": false,
+          "key-bytes": true,
+          "scores": false,
+          "blocks": false,
+          "selected": false
+        }
+      },
+      "selector_raw_exact": {
+        "input": true,
+        "raw-q": false,
+        "raw-k": true
+      },
+      "q_permutation": [
+        {
+          "row": 94,
+          "tile_offset": 30,
+          "q_sha256": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "q_different": 0,
+          "k_exact": true,
+          "matches_stock": [
+            "later-peer"
+          ]
+        },
+        {
+          "row": 108,
+          "tile_offset": 44,
+          "q_sha256": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "q_different": 0,
+          "k_exact": true,
+          "matches_stock": [
+            "later-peer"
+          ]
+        },
+        {
+          "row": 1502,
+          "tile_offset": 30,
+          "q_sha256": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "q_different": 1,
+          "k_exact": true,
+          "matches_stock": [
+            "baseline",
+            "swap"
+          ]
+        },
+        {
+          "row": 1516,
+          "tile_offset": 44,
+          "q_sha256": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "q_different": 1,
+          "k_exact": true,
+          "matches_stock": [
+            "baseline",
+            "swap"
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "label": "baseline",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1422,
+        1424
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null
+        }
+      },
+      "boundary_trace": {
+        "position": 10974,
+        "compared": 36,
+        "first": null,
+        "different": []
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": true,
+        "query": true,
+        "sparse-output": true,
+        "projection-input": true
+      },
+      "selector": {
+        "physical_row": 1516,
+        "visible": 2743,
+        "geometry": {
+          "columns": 3076,
+          "rows": 2846,
+          "scored_rows": 2846,
+          "column_stride": 3076,
+          "chunk_offset": 0,
+          "compress_ratio": 4,
+          "token_topk": 2048,
+          "block_topk": 512,
+          "backend": "triton",
+          "stable_sort": true,
+          "projection_candidate": false,
+          "page_size": 544,
+          "pages": 214,
+          "key_dtype": "torch.bfloat16"
+        },
+        "exact": {
+          "query": true,
+          "key-bytes": true,
+          "scores": true,
+          "blocks": true,
+          "selected": true
+        }
+      },
+      "selector_raw_exact": {
+        "input": true,
+        "raw-q": true,
+        "raw-k": true
+      },
+      "q_permutation": [
+        {
+          "row": 94,
+          "tile_offset": 30,
+          "q_sha256": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "q_different": 1,
+          "k_exact": true,
+          "matches_stock": [
+            "later-peer"
+          ]
+        },
+        {
+          "row": 108,
+          "tile_offset": 44,
+          "q_sha256": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "q_different": 1,
+          "k_exact": true,
+          "matches_stock": [
+            "later-peer"
+          ]
+        },
+        {
+          "row": 1502,
+          "tile_offset": 30,
+          "q_sha256": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "q_different": 0,
+          "k_exact": true,
+          "matches_stock": [
+            "baseline",
+            "swap"
+          ]
+        },
+        {
+          "row": 1516,
+          "tile_offset": 44,
+          "q_sha256": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "q_different": 0,
+          "k_exact": true,
+          "matches_stock": [
+            "baseline",
+            "swap"
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "label": "swap",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1424,
+        1422
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": true,
+      "verifier_entry_exact": true,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": true,
+        "k": true,
+        "v": true,
+        "g": true,
+        "beta": true
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-qkvz": {
+          "different_rows": 0,
+          "first": null
+        },
+        "projected-ba": {
+          "different_rows": 0,
+          "first": null
+        }
+      },
+      "boundary_trace": {
+        "position": 10974,
+        "compared": 36,
+        "first": null,
+        "different": []
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": true,
+        "query": true,
+        "sparse-output": true,
+        "projection-input": true
+      },
+      "selector": {
+        "physical_row": 1516,
+        "visible": 2743,
+        "geometry": {
+          "columns": 3076,
+          "rows": 2846,
+          "scored_rows": 2846,
+          "column_stride": 3076,
+          "chunk_offset": 0,
+          "compress_ratio": 4,
+          "token_topk": 2048,
+          "block_topk": 512,
+          "backend": "triton",
+          "stable_sort": true,
+          "projection_candidate": false,
+          "page_size": 544,
+          "pages": 214,
+          "key_dtype": "torch.bfloat16"
+        },
+        "exact": {
+          "query": true,
+          "key-bytes": true,
+          "scores": true,
+          "blocks": true,
+          "selected": true
+        }
+      },
+      "selector_raw_exact": {
+        "input": true,
+        "raw-q": true,
+        "raw-k": true
+      },
+      "q_permutation": [
+        {
+          "row": 94,
+          "tile_offset": 30,
+          "q_sha256": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "q_different": 1,
+          "k_exact": true,
+          "matches_stock": [
+            "later-peer"
+          ]
+        },
+        {
+          "row": 108,
+          "tile_offset": 44,
+          "q_sha256": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "q_different": 1,
+          "k_exact": true,
+          "matches_stock": [
+            "later-peer"
+          ]
+        },
+        {
+          "row": 1502,
+          "tile_offset": 30,
+          "q_sha256": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "q_different": 0,
+          "k_exact": true,
+          "matches_stock": [
+            "baseline",
+            "swap"
+          ]
+        },
+        {
+          "row": 1516,
+          "tile_offset": 44,
+          "q_sha256": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "q_different": 0,
+          "k_exact": true,
+          "matches_stock": [
+            "baseline",
+            "swap"
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "label": "later-peer",
+      "timestamp_prefill": [
+        10880,
+        12303
+      ],
+      "backend": "triton",
+      "scheduler_rows": [
+        1429,
+        1424
+      ],
+      "prefill_input_exact": true,
+      "prefill_write_exact": false,
+      "verifier_entry_exact": false,
+      "write_matches_verifier_entry": true,
+      "same_prefill_and_verifier_slot": true,
+      "operands_exact": {
+        "q": false,
+        "k": false,
+        "v": false,
+        "g": false,
+        "beta": false
+      },
+      "activations": {
+        "attention-input": {
+          "different_rows": 5,
+          "first": 10974
+        },
+        "projected-qkvz": {
+          "different_rows": 5,
+          "first": 10974
+        },
+        "projected-ba": {
+          "different_rows": 5,
+          "first": 10974
+        }
+      },
+      "boundary_trace": {
+        "position": 10974,
+        "compared": 36,
+        "first": [
+          7,
+          "attention-output"
+        ],
+        "different": [
+          [
+            7,
+            "attention-output"
+          ],
+          [
+            7,
+            "mlp-output"
+          ],
+          [
+            8,
+            "input"
+          ],
+          [
+            8,
+            "attention-input"
+          ],
+          [
+            8,
+            "attention-output"
+          ],
+          [
+            8,
+            "mlp-output"
+          ]
+        ]
+      },
+      "qsa_exact": {
+        "qkv": true,
+        "selected": false,
+        "query": true,
+        "sparse-output": false,
+        "projection-input": false
+      },
+      "selector": {
+        "physical_row": 94,
+        "visible": 2743,
+        "geometry": {
+          "columns": 3078,
+          "rows": 2853,
+          "scored_rows": 2853,
+          "column_stride": 3078,
+          "chunk_offset": 0,
+          "compress_ratio": 4,
+          "token_topk": 2048,
+          "block_topk": 512,
+          "backend": "triton",
+          "stable_sort": true,
+          "projection_candidate": false,
+          "page_size": 544,
+          "pages": 214,
+          "key_dtype": "torch.bfloat16"
+        },
+        "exact": {
+          "query": false,
+          "key-bytes": true,
+          "scores": false,
+          "blocks": false,
+          "selected": false
+        }
+      },
+      "selector_raw_exact": {
+        "input": true,
+        "raw-q": false,
+        "raw-k": true
+      },
+      "q_permutation": [
+        {
+          "row": 94,
+          "tile_offset": 30,
+          "q_sha256": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "q_different": 0,
+          "k_exact": true,
+          "matches_stock": [
+            "later-peer"
+          ]
+        },
+        {
+          "row": 108,
+          "tile_offset": 44,
+          "q_sha256": "6987d439e7c1bdcc99d01037ac5f937719ceaa4c330d131973f57bcc4f0ba2e9",
+          "q_different": 0,
+          "k_exact": true,
+          "matches_stock": [
+            "later-peer"
+          ]
+        },
+        {
+          "row": 1502,
+          "tile_offset": 30,
+          "q_sha256": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "q_different": 1,
+          "k_exact": true,
+          "matches_stock": [
+            "baseline",
+            "swap"
+          ]
+        },
+        {
+          "row": 1516,
+          "tile_offset": 44,
+          "q_sha256": "15f01d748824f4f050e10581a8ecd4760a9a888258538aa31848cb2d64638f1d",
+          "q_different": 1,
+          "k_exact": true,
+          "matches_stock": [
+            "baseline",
+            "swap"
+          ]
+        }
+      ]
+    }
+  ]
+}

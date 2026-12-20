@@ -1,0 +1,870 @@
+{
+  "frozen_wire_exact": true,
+  "exact": true,
+  "observations": [
+    {
+      "site": 12,
+      "rank": 0,
+      "rows": 4,
+      "exact": true,
+      "original": [
+        0,
+        19,
+        511,
+        1000
+      ],
+      "remap": [
+        1416,
+        1415,
+        1414,
+        0
+      ],
+      "original_stock_exact": true,
+      "changed_peers": {
+        "source_rows": [
+          1416,
+          1415,
+          1414,
+          0
+        ],
+        "serial_focal_exact": true,
+        "stock_local_exact": true,
+        "candidate_local_exact": true,
+        "candidate_focal_exact": true,
+        "candidate_reduced_exact": true,
+        "candidate_graph": {
+          "initial_exact": true,
+          "changed_exact": true,
+          "changed_eager_exact": true,
+          "restored_exact": true
+        }
+      },
+      "original_collective_graph": {
+        "initial_exact": true,
+        "changed_exact": true,
+        "changed_eager_exact": true,
+        "restored_exact": true
+      },
+      "capture_sha256": "49ecf12b6e5d1312aa9bb70c224d9e99f3971a77eaec1d035d3e7ba365df3f5b",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "52ce3a08b2136bc1ff52fb678b74bf843d16cbc9675da1fe257de3dc1906a76a",
+      "input": "92845554e69a3a6314e348864e5a0ac9d35d95b718bc34430c4fc0dcfe467b82"
+    },
+    {
+      "site": 12,
+      "rank": 0,
+      "rows": 8,
+      "exact": true,
+      "original": [
+        0,
+        19,
+        511,
+        1000,
+        1100,
+        1200,
+        1300,
+        1417
+      ],
+      "remap": [
+        1416,
+        1415,
+        1414,
+        1413,
+        1412,
+        1411,
+        1410,
+        0
+      ],
+      "original_stock_exact": true,
+      "changed_peers": {
+        "source_rows": [
+          1416,
+          1415,
+          1414,
+          1413,
+          1412,
+          1411,
+          1410,
+          0
+        ],
+        "serial_focal_exact": true,
+        "stock_local_exact": true,
+        "candidate_local_exact": true,
+        "candidate_focal_exact": true,
+        "candidate_reduced_exact": true,
+        "candidate_graph": {
+          "initial_exact": true,
+          "changed_exact": true,
+          "changed_eager_exact": true,
+          "restored_exact": true
+        }
+      },
+      "original_collective_graph": {
+        "initial_exact": true,
+        "changed_exact": true,
+        "changed_eager_exact": true,
+        "restored_exact": true
+      },
+      "capture_sha256": "49ecf12b6e5d1312aa9bb70c224d9e99f3971a77eaec1d035d3e7ba365df3f5b",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "52ce3a08b2136bc1ff52fb678b74bf843d16cbc9675da1fe257de3dc1906a76a",
+      "input": "92845554e69a3a6314e348864e5a0ac9d35d95b718bc34430c4fc0dcfe467b82"
+    },
+    {
+      "site": 12,
+      "rank": 1,
+      "rows": 4,
+      "exact": true,
+      "original": [
+        0,
+        19,
+        511,
+        1000
+      ],
+      "remap": [
+        1416,
+        1415,
+        1414,
+        0
+      ],
+      "original_stock_exact": true,
+      "changed_peers": {
+        "source_rows": [
+          1416,
+          1415,
+          1414,
+          0
+        ],
+        "serial_focal_exact": true,
+        "stock_local_exact": true,
+        "candidate_local_exact": true,
+        "candidate_focal_exact": true,
+        "candidate_reduced_exact": true,
+        "candidate_graph": {
+          "initial_exact": true,
+          "changed_exact": true,
+          "changed_eager_exact": true,
+          "restored_exact": true
+        }
+      },
+      "original_collective_graph": {
+        "initial_exact": true,
+        "changed_exact": true,
+        "changed_eager_exact": true,
+        "restored_exact": true
+      },
+      "capture_sha256": "8599f45f9a7f8dda2cfefbd1d1c0eaf1720d9f61cc7178781a4f14ff8a97d6f5",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "c971f23a4ce0222261de7bfc3988202d2155d7d737226dca65451aaae07b2e22",
+      "input": "dffbd3985511efe190ae5713d1019e543d871693947763383f385db0fb040372"
+    },
+    {
+      "site": 12,
+      "rank": 1,
+      "rows": 8,
+      "exact": true,
+      "original": [
+        0,
+        19,
+        511,
+        1000,
+        1100,
+        1200,
+        1300,
+        1417
+      ],
+      "remap": [
+        1416,
+        1415,
+        1414,
+        1413,
+        1412,
+        1411,
+        1410,
+        0
+      ],
+      "original_stock_exact": true,
+      "changed_peers": {
+        "source_rows": [
+          1416,
+          1415,
+          1414,
+          1413,
+          1412,
+          1411,
+          1410,
+          0
+        ],
+        "serial_focal_exact": true,
+        "stock_local_exact": true,
+        "candidate_local_exact": true,
+        "candidate_focal_exact": true,
+        "candidate_reduced_exact": true,
+        "candidate_graph": {
+          "initial_exact": true,
+          "changed_exact": true,
+          "changed_eager_exact": true,
+          "restored_exact": true
+        }
+      },
+      "original_collective_graph": {
+        "initial_exact": true,
+        "changed_exact": true,
+        "changed_eager_exact": true,
+        "restored_exact": true
+      },
+      "capture_sha256": "8599f45f9a7f8dda2cfefbd1d1c0eaf1720d9f61cc7178781a4f14ff8a97d6f5",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "c971f23a4ce0222261de7bfc3988202d2155d7d737226dca65451aaae07b2e22",
+      "input": "dffbd3985511efe190ae5713d1019e543d871693947763383f385db0fb040372"
+    },
+    {
+      "site": 16,
+      "rank": 0,
+      "rows": 4,
+      "exact": true,
+      "original": [
+        0,
+        19,
+        511,
+        1000
+      ],
+      "remap": [
+        1416,
+        1415,
+        1414,
+        0
+      ],
+      "original_stock_exact": true,
+      "changed_peers": {
+        "source_rows": [
+          1416,
+          1415,
+          1414,
+          0
+        ],
+        "serial_focal_exact": true,
+        "stock_local_exact": true,
+        "candidate_local_exact": true,
+        "candidate_focal_exact": true,
+        "candidate_reduced_exact": true,
+        "candidate_graph": {
+          "initial_exact": true,
+          "changed_exact": true,
+          "changed_eager_exact": true,
+          "restored_exact": true
+        }
+      },
+      "original_collective_graph": {
+        "initial_exact": true,
+        "changed_exact": true,
+        "changed_eager_exact": true,
+        "restored_exact": true
+      },
+      "capture_sha256": "08b3763f379ae9c469eae72592d638dd5cf536c51f439b441e2bdb6bf1ba2c16",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "1936af743640ffb0d75b257a1da3b37e923957d0c358686ec8d19d431e9cf99c",
+      "input": "b871332b8959e058cc39fe50eea679387904a2dd34bc3c1bea92fb286dd581a5"
+    },
+    {
+      "site": 16,
+      "rank": 0,
+      "rows": 8,
+      "exact": true,
+      "original": [
+        0,
+        19,
+        511,
+        1000,
+        1100,
+        1200,
+        1300,
+        1417
+      ],
+      "remap": [
+        1416,
+        1415,
+        1414,
+        1413,
+        1412,
+        1411,
+        1410,
+        0
+      ],
+      "original_stock_exact": true,
+      "changed_peers": {
+        "source_rows": [
+          1416,
+          1415,
+          1414,
+          1413,
+          1412,
+          1411,
+          1410,
+          0
+        ],
+        "serial_focal_exact": true,
+        "stock_local_exact": true,
+        "candidate_local_exact": true,
+        "candidate_focal_exact": true,
+        "candidate_reduced_exact": true,
+        "candidate_graph": {
+          "initial_exact": true,
+          "changed_exact": true,
+          "changed_eager_exact": true,
+          "restored_exact": true
+        }
+      },
+      "original_collective_graph": {
+        "initial_exact": true,
+        "changed_exact": true,
+        "changed_eager_exact": true,
+        "restored_exact": true
+      },
+      "capture_sha256": "08b3763f379ae9c469eae72592d638dd5cf536c51f439b441e2bdb6bf1ba2c16",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "1936af743640ffb0d75b257a1da3b37e923957d0c358686ec8d19d431e9cf99c",
+      "input": "b871332b8959e058cc39fe50eea679387904a2dd34bc3c1bea92fb286dd581a5"
+    },
+    {
+      "site": 16,
+      "rank": 1,
+      "rows": 4,
+      "exact": true,
+      "original": [
+        0,
+        19,
+        511,
+        1000
+      ],
+      "remap": [
+        1416,
+        1415,
+        1414,
+        0
+      ],
+      "original_stock_exact": true,
+      "changed_peers": {
+        "source_rows": [
+          1416,
+          1415,
+          1414,
+          0
+        ],
+        "serial_focal_exact": true,
+        "stock_local_exact": true,
+        "candidate_local_exact": true,
+        "candidate_focal_exact": true,
+        "candidate_reduced_exact": true,
+        "candidate_graph": {
+          "initial_exact": true,
+          "changed_exact": true,
+          "changed_eager_exact": true,
+          "restored_exact": true
+        }
+      },
+      "original_collective_graph": {
+        "initial_exact": true,
+        "changed_exact": true,
+        "changed_eager_exact": true,
+        "restored_exact": true
+      },
+      "capture_sha256": "2a2cbdf4effb702ba32b0a036f92f2500c47dcbcf67e362a8092b5777436f4b2",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "19581c6c8c2b2e23ac69bda61b81283af632ad04d11284e95dfc85f0aee97a46",
+      "input": "bf7e0fef86b27e4e78a8a18031cfdbab565afe2612b8bc34e883df8656585503"
+    },
+    {
+      "site": 16,
+      "rank": 1,
+      "rows": 8,
+      "exact": true,
+      "original": [
+        0,
+        19,
+        511,
+        1000,
+        1100,
+        1200,
+        1300,
+        1417
+      ],
+      "remap": [
+        1416,
+        1415,
+        1414,
+        1413,
+        1412,
+        1411,
+        1410,
+        0
+      ],
+      "original_stock_exact": true,
+      "changed_peers": {
+        "source_rows": [
+          1416,
+          1415,
+          1414,
+          1413,
+          1412,
+          1411,
+          1410,
+          0
+        ],
+        "serial_focal_exact": true,
+        "stock_local_exact": true,
+        "candidate_local_exact": true,
+        "candidate_focal_exact": true,
+        "candidate_reduced_exact": true,
+        "candidate_graph": {
+          "initial_exact": true,
+          "changed_exact": true,
+          "changed_eager_exact": true,
+          "restored_exact": true
+        }
+      },
+      "original_collective_graph": {
+        "initial_exact": true,
+        "changed_exact": true,
+        "changed_eager_exact": true,
+        "restored_exact": true
+      },
+      "capture_sha256": "2a2cbdf4effb702ba32b0a036f92f2500c47dcbcf67e362a8092b5777436f4b2",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "19581c6c8c2b2e23ac69bda61b81283af632ad04d11284e95dfc85f0aee97a46",
+      "input": "bf7e0fef86b27e4e78a8a18031cfdbab565afe2612b8bc34e883df8656585503"
+    },
+    {
+      "site": 20,
+      "rank": 0,
+      "rows": 4,
+      "exact": true,
+      "original": [
+        0,
+        19,
+        511,
+        1000
+      ],
+      "remap": [
+        1416,
+        1415,
+        1414,
+        0
+      ],
+      "original_stock_exact": true,
+      "changed_peers": {
+        "source_rows": [
+          1416,
+          1415,
+          1414,
+          0
+        ],
+        "serial_focal_exact": true,
+        "stock_local_exact": true,
+        "candidate_local_exact": true,
+        "candidate_focal_exact": true,
+        "candidate_reduced_exact": true,
+        "candidate_graph": {
+          "initial_exact": true,
+          "changed_exact": true,
+          "changed_eager_exact": true,
+          "restored_exact": true
+        }
+      },
+      "original_collective_graph": {
+        "initial_exact": true,
+        "changed_exact": true,
+        "changed_eager_exact": true,
+        "restored_exact": true
+      },
+      "capture_sha256": "6313878e95bf6d0e138ba0eaf913fae427fd2e6aa2daea55aef667ef892c2547",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "cc4e65fd98001fe0552b4bdbf783e2d0dfed85c7d091c912207e9a45151f11ad",
+      "input": "1f5da24c0e8bee2e36da6fbae2dc5384ebb7b41b8bf21abaccbd54c68a194cca"
+    },
+    {
+      "site": 20,
+      "rank": 0,
+      "rows": 8,
+      "exact": true,
+      "original": [
+        0,
+        19,
+        511,
+        1000,
+        1100,
+        1200,
+        1300,
+        1417
+      ],
+      "remap": [
+        1416,
+        1415,
+        1414,
+        1413,
+        1412,
+        1411,
+        1410,
+        0
+      ],
+      "original_stock_exact": true,
+      "changed_peers": {
+        "source_rows": [
+          1416,
+          1415,
+          1414,
+          1413,
+          1412,
+          1411,
+          1410,
+          0
+        ],
+        "serial_focal_exact": true,
+        "stock_local_exact": true,
+        "candidate_local_exact": true,
+        "candidate_focal_exact": true,
+        "candidate_reduced_exact": true,
+        "candidate_graph": {
+          "initial_exact": true,
+          "changed_exact": true,
+          "changed_eager_exact": true,
+          "restored_exact": true
+        }
+      },
+      "original_collective_graph": {
+        "initial_exact": true,
+        "changed_exact": true,
+        "changed_eager_exact": true,
+        "restored_exact": true
+      },
+      "capture_sha256": "6313878e95bf6d0e138ba0eaf913fae427fd2e6aa2daea55aef667ef892c2547",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "cc4e65fd98001fe0552b4bdbf783e2d0dfed85c7d091c912207e9a45151f11ad",
+      "input": "1f5da24c0e8bee2e36da6fbae2dc5384ebb7b41b8bf21abaccbd54c68a194cca"
+    },
+    {
+      "site": 20,
+      "rank": 1,
+      "rows": 4,
+      "exact": true,
+      "original": [
+        0,
+        19,
+        511,
+        1000
+      ],
+      "remap": [
+        1416,
+        1415,
+        1414,
+        0
+      ],
+      "original_stock_exact": true,
+      "changed_peers": {
+        "source_rows": [
+          1416,
+          1415,
+          1414,
+          0
+        ],
+        "serial_focal_exact": true,
+        "stock_local_exact": true,
+        "candidate_local_exact": true,
+        "candidate_focal_exact": true,
+        "candidate_reduced_exact": true,
+        "candidate_graph": {
+          "initial_exact": true,
+          "changed_exact": true,
+          "changed_eager_exact": true,
+          "restored_exact": true
+        }
+      },
+      "original_collective_graph": {
+        "initial_exact": true,
+        "changed_exact": true,
+        "changed_eager_exact": true,
+        "restored_exact": true
+      },
+      "capture_sha256": "c288f33507091fe55ea2009078240289bf80888094e34f628cfe7c69972e19a3",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "500d6fd96a9bc6fb942398497665559094b91c9f97461395df1b59e1a4607022",
+      "input": "a55bb0c6fe1b0c6ea09c37681c46e000458e4e6e76f66a65cdda23fca8da00ce"
+    },
+    {
+      "site": 20,
+      "rank": 1,
+      "rows": 8,
+      "exact": true,
+      "original": [
+        0,
+        19,
+        511,
+        1000,
+        1100,
+        1200,
+        1300,
+        1417
+      ],
+      "remap": [
+        1416,
+        1415,
+        1414,
+        1413,
+        1412,
+        1411,
+        1410,
+        0
+      ],
+      "original_stock_exact": true,
+      "changed_peers": {
+        "source_rows": [
+          1416,
+          1415,
+          1414,
+          1413,
+          1412,
+          1411,
+          1410,
+          0
+        ],
+        "serial_focal_exact": true,
+        "stock_local_exact": true,
+        "candidate_local_exact": true,
+        "candidate_focal_exact": true,
+        "candidate_reduced_exact": true,
+        "candidate_graph": {
+          "initial_exact": true,
+          "changed_exact": true,
+          "changed_eager_exact": true,
+          "restored_exact": true
+        }
+      },
+      "original_collective_graph": {
+        "initial_exact": true,
+        "changed_exact": true,
+        "changed_eager_exact": true,
+        "restored_exact": true
+      },
+      "capture_sha256": "c288f33507091fe55ea2009078240289bf80888094e34f628cfe7c69972e19a3",
+      "descriptor": {
+        "shape": [
+          2048,
+          2048
+        ],
+        "strides": [
+          2048,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "weight_dtype": "torch.bfloat16",
+        "input_width": 2048,
+        "input_stride": 1,
+        "method": "UnquantizedLinearMethod",
+        "bias": false,
+        "parallel": true,
+        "reduce": true,
+        "tp": 2
+      },
+      "weight": "500d6fd96a9bc6fb942398497665559094b91c9f97461395df1b59e1a4607022",
+      "input": "a55bb0c6fe1b0c6ea09c37681c46e000458e4e6e76f66a65cdda23fca8da00ce"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "run": "ie026-q38-later-paged.uFs6dW8Q",
+  "frozen_shadow": "ie026-q38-later-attn.Qb18ehYS",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "later_rows": [
+    {
+      "output_offset": 2,
+      "context_position": 13,
+      "same_exposed_embedding": true,
+      "first_unequal_layer": 4,
+      "unequal_layer_count": 60,
+      "hidden_exact": false,
+      "logits_exact": false,
+      "rank": 0,
+      "prior_first_unequal_layer": 3,
+      "paged_attention_matches_serial": true,
+      "untouched_fourth_attention_row_exact": true,
+      "output_projection_input_exact": true,
+      "output_projection_exact": true
+    },
+    {
+      "output_offset": 3,
+      "context_position": 14,
+      "same_exposed_embedding": true,
+      "first_unequal_layer": 4,
+      "unequal_layer_count": 60,
+      "hidden_exact": false,
+      "logits_exact": false,
+      "rank": 0,
+      "prior_first_unequal_layer": 3,
+      "paged_attention_matches_serial": true,
+      "untouched_fourth_attention_row_exact": true,
+      "output_projection_input_exact": true,
+      "output_projection_exact": true
+    },
+    {
+      "output_offset": 2,
+      "context_position": 13,
+      "same_exposed_embedding": true,
+      "first_unequal_layer": 4,
+      "unequal_layer_count": 60,
+      "hidden_exact": false,
+      "logits_exact": false,
+      "rank": 1,
+      "prior_first_unequal_layer": 3,
+      "paged_attention_matches_serial": true,
+      "untouched_fourth_attention_row_exact": true,
+      "output_projection_input_exact": true,
+      "output_projection_exact": true
+    },
+    {
+      "output_offset": 3,
+      "context_position": 14,
+      "same_exposed_embedding": true,
+      "first_unequal_layer": 4,
+      "unequal_layer_count": 60,
+      "hidden_exact": false,
+      "logits_exact": false,
+      "rank": 1,
+      "prior_first_unequal_layer": 3,
+      "paged_attention_matches_serial": true,
+      "untouched_fourth_attention_row_exact": true,
+      "output_projection_input_exact": true,
+      "output_projection_exact": true
+    }
+  ]
+}

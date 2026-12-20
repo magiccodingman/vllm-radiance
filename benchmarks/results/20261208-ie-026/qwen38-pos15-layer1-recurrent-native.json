@@ -1,0 +1,32 @@
+{
+  "run": "ie026-q38-l1rec-replay-etY3hIMv",
+  "exit_status": 0,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "layer": 1,
+      "full_packet_and_prefix_exact": true,
+      "serial_exact": true,
+      "effective_entries_equal": true,
+      "serial_with_verifier_entry_output_matches_verifier": false,
+      "serial_with_verifier_entry_next_matches_verifier": false,
+      "verifier_output_includes_fused_norm": false
+    },
+    {
+      "rank": 1,
+      "layer": 1,
+      "full_packet_and_prefix_exact": true,
+      "serial_exact": true,
+      "effective_entries_equal": true,
+      "serial_with_verifier_entry_output_matches_verifier": false,
+      "serial_with_verifier_entry_next_matches_verifier": false,
+      "verifier_output_includes_fused_norm": false
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+--- a/model_runner.py
++++ b/model_runner.py
+@@ -2241,6 +2241,10 @@
+             if self.use_pp or self.pcp_manager is not None or ubatch_state is not None:
+                 raise RuntimeError("unsupported graph projection trial layout")
+             self.radiance_graph_projection.refresh(input_batch, batch_desc.cg_mode)
++        from qsa_prefill_owner_audit import observe as observe_qsa_prefill
++
++        observe_qsa_prefill(input_batch, batch_desc.cg_mode)
++
+         # Run model.
+         if batch_desc.cg_mode == CUDAGraphMode.FULL:
+             # Use explicit cudagraph replay for FULL mode.

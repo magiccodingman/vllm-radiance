@@ -1,0 +1,95 @@
+{
+  "solo": "ie026-a12-layer29-prepared-clean-solo.fY7rxj3a",
+  "mixed": "ie026-a12-layer29-prepared-clean-mixed.HZbQjEqJ",
+  "ranks": [
+    {
+      "rank": 0,
+      "input_stock_reference_and_peer_exact": true,
+      "entry_exact": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "history_window": true,
+        "recurrent_sha256": true
+      },
+      "stage_exact": {
+        "layer29.attention_input": true,
+        "gdn29.qkv": true,
+        "gdn29.a": true,
+        "gdn29.b": true,
+        "gdn29.conv": true,
+        "gdn29.recurrent": true,
+        "gdn29.z": true,
+        "gdn29.normalized": true,
+        "gdn29.out_local": true,
+        "gdn29.out_reduced": true,
+        "layer29.attention_result": true
+      },
+      "stages_changed_from_respective_stock": {
+        "4": [
+          "gdn29.qkv",
+          "gdn29.conv",
+          "gdn29.recurrent",
+          "gdn29.normalized",
+          "gdn29.out_local",
+          "gdn29.out_reduced",
+          "layer29.attention_result"
+        ],
+        "7": [
+          "gdn29.qkv",
+          "gdn29.conv",
+          "gdn29.recurrent",
+          "gdn29.z",
+          "gdn29.normalized",
+          "gdn29.out_local",
+          "gdn29.out_reduced",
+          "layer29.attention_result"
+        ]
+      },
+      "different_blocks": [
+        30
+      ],
+      "raw_target_logit_exact": false
+    },
+    {
+      "rank": 1,
+      "input_stock_reference_and_peer_exact": true,
+      "entry_exact": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "history_window": true,
+        "recurrent_sha256": true
+      },
+      "stage_exact": {
+        "layer29.attention_input": true,
+        "gdn29.qkv": true,
+        "gdn29.a": true,
+        "gdn29.b": true,
+        "gdn29.conv": true,
+        "gdn29.recurrent": true,
+        "gdn29.z": true,
+        "gdn29.normalized": true,
+        "gdn29.out_local": false,
+        "gdn29.out_reduced": true,
+        "layer29.attention_result": true
+      },
+      "stages_changed_from_respective_stock": {
+        "4": [
+          "gdn29.qkv",
+          "gdn29.out_reduced",
+          "layer29.attention_result"
+        ],
+        "7": [
+          "gdn29.qkv",
+          "gdn29.conv",
+          "gdn29.z",
+          "gdn29.out_reduced",
+          "layer29.attention_result"
+        ]
+      },
+      "different_blocks": [
+        30
+      ],
+      "raw_target_logit_exact": false
+    }
+  ]
+}

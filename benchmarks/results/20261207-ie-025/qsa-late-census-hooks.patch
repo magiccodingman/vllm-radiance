@@ -1,0 +1,85 @@
+--- a/qsa_long_boundary_trace.py
++++ b/qsa_long_boundary_trace.py
+@@ -15,7 +15,7 @@
+ QSA_BOUNDARIES = ("qsa-main-qkv", "qsa-index-raw-q", "qsa-index-raw-k",
+                   "qsa-index-prepared-q", "qsa-main-slots", "qsa-token-to-req",
+                   "qsa-selected", "qsa-main-query", "qsa-sparse-output", "qsa-projection-input")
+-PROPAGATION_LAYERS = (*range(4, 20), 23, 27, 31, 35, 39)
++PROPAGATION_LAYERS = tuple(range(4, 40))
+ PROPAGATION_TAPS = tuple(f"layer{layer}-{stage}" for layer in PROPAGATION_LAYERS
+                         for stage in ("post-ple", "attention-input", "attention-output",
+                                       "mlp-input", "mlp-output"))
+@@ -25,8 +25,10 @@
+ GDN_STATES = {}
+ GDN_FULL = {}
+ GDN_FOCAL_SLICES = {2846: (1422, 2846), 2853: (0, 1424)}
+-GDN_FULL_TAPS = ("conv-input", "prepared-q", "prepared-k", "prepared-v", "prepared-g",
+-                 "prepared-beta", "recurrent-output", "qsa15-sparse-output", "qsa15-output")
++LATE_QSA_LAYERS = (19, 23, 27, 31, 35, 39)
++GDN_FULL_TAPS = (*(f"qsa{layer}-sparse-output" for layer in LATE_QSA_LAYERS),
++                 "qsa19-index-input", "qsa19-index-raw-q", "qsa19-index-raw-k")
++
+ SPAN_TAPS = ("qsa-sparse-output", "qsa-output")
+ PROPAGATION = os.getenv("RADIANCE_QSA_SPAN_PROPAGATION") == "1"
+ RESIDUAL_POSITIONS = (11456, 11622, 11666)
+@@ -236,7 +238,7 @@
+     if size not in GDN_FOCAL_SLICES:
+         return
+     if stage not in GDN_FULL_TAPS:
+-        raise ValueError("unexpected GDN full-span stage")
++        return
+     import torch
+ 
+     start, end = GDN_FOCAL_SLICES[size]
+@@ -274,5 +276,5 @@
+         raw = buffer.detach().contiguous().view(torch.uint8).cpu().numpy()
+         result[site] = dict(dtype=str(buffer.dtype), shape=list(buffer.shape),
+                             rows=[sha256(row.tobytes()).hexdigest() for row in raw])
+-    with (ROOT / f"qsa-gdn16-span-rank{rank}.jsonl").open("a") as out:
++    with (ROOT / f"qsa-late-span-rank{rank}.jsonl").open("a") as out:
+         print(json.dumps(dict(scope, spans=result)), file=out)
+--- a/qsa.py
++++ b/qsa.py
+@@ -836,10 +836,10 @@
+             if self.indexer.layer_id in (7, 11, 15):
+                 long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-sparse-output", attn_output)
+                 long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-projection-input", flat_output)
+-            if self.indexer.layer_id == 15:
++            if self.indexer.layer_id in (19, 23, 27, 31, 35, 39):
+                 from qsa_long_boundary_trace import tap_gdn_span
+-            
+-                tap_gdn_span("qsa15-sparse-output", attn_output)
++
++                tap_gdn_span(f"qsa{self.indexer.layer_id}-sparse-output", attn_output)
+             output, _ = self.o_proj(flat_output)
+             if self.indexer.layer_id in (7, 11):
+                 long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-output", output)
+@@ -882,10 +882,10 @@
+         if self.indexer.layer_id in (7, 11, 15):
+             long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-sparse-output", attn_output)
+             long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-projection-input", flat_output)
+-        if self.indexer.layer_id == 15:
++        if self.indexer.layer_id in (19, 23, 27, 31, 35, 39):
+             from qsa_long_boundary_trace import tap_gdn_span
+-        
+-            tap_gdn_span("qsa15-sparse-output", attn_output)
++
++            tap_gdn_span(f"qsa{self.indexer.layer_id}-sparse-output", attn_output)
+         output, _ = self.o_proj(flat_output)
+         if self.indexer.layer_id in (7, 11):
+             long_tap(f"{'qsa' if self.indexer.layer_id == 11 else f'qsa{self.indexer.layer_id}'}-output", output)
+--- a/qsa-indexer.py
++++ b/qsa-indexer.py
+@@ -472,6 +472,12 @@
+             if qkv is None or slot_mapping is None:
+                 raise ValueError("fused QSA prepare requires qkv and slot_mapping")
+             projected_q, raw_keys = self.project(hidden_states)
++            if self.layer_id == 19:
++                from qsa_long_boundary_trace import tap_gdn_span
++
++                tap_gdn_span("qsa19-index-input", hidden_states)
++                tap_gdn_span("qsa19-index-raw-q", projected_q)
++                tap_gdn_span("qsa19-index-raw-k", raw_keys)
+             if self.layer_id == 7:
+                 from qsa7_producer_capture import record_projection
+ 

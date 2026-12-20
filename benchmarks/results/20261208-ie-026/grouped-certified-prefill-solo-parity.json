@@ -1,0 +1,54 @@
+{
+  "run": "ie026-grouped-solo.tV6GySAd",
+  "image": "sha256:84d4c4d37ad7644d6e4ce9931bc6626ddb4ad8385ba670dd66adb0627be9ac53",
+  "mode": "eager",
+  "TP": 2,
+  "marked_prompt_tokens": 15,
+  "peer_prompt_tokens": 15,
+  "output_tokens": 1,
+  "solo_grouped": [
+    {
+      "mode": "stock",
+      "focal_first": true,
+      "wire_exact": true,
+      "token_exact": true
+    },
+    {
+      "mode": "check",
+      "focal_first": true,
+      "wire_exact": true,
+      "token_exact": true
+    },
+    {
+      "mode": "cert",
+      "focal_first": true,
+      "wire_exact": true,
+      "token_exact": true
+    },
+    {
+      "mode": "stock",
+      "focal_first": false,
+      "wire_exact": true,
+      "token_exact": true
+    },
+    {
+      "mode": "check",
+      "focal_first": false,
+      "wire_exact": true,
+      "token_exact": true
+    },
+    {
+      "mode": "cert",
+      "focal_first": false,
+      "wire_exact": true,
+      "token_exact": true
+    }
+  ],
+  "peer_wire_exact_all_modes_slots": true,
+  "solo_stock_cert_scores_exact": false,
+  "artifacts": {
+    "solo-grouped-comparison.json": "db2ab7c957b57471e4931361b88d5bc635e234f4d0418c81e861882e841c4f76",
+    "solo-serving.json": "e0a4a9c66a7313e6f5c1543f767a12193fad5c570a2f6661015cf6d43859f891",
+    "grouped-serving.json": "b53e653a3b8dfb0cc8263f452930b539587b5a517fd99eb4939795311a3b2a20"
+  }
+}

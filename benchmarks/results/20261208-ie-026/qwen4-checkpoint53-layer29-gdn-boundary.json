@@ -1,0 +1,54 @@
+{
+  "solo": "ie026-a12-layer29-solo.9GqjmznO",
+  "mixed": "ie026-a12-layer29-mixed.DJpCh9Ov",
+  "ranks": [
+    {
+      "rank": 0,
+      "entry_exact": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "history_window": true,
+        "recurrent_sha256": true
+      },
+      "stage_exact": {
+        "layer29.attention_input": true,
+        "gdn29.qkv": false,
+        "gdn29.a": true,
+        "gdn29.b": true,
+        "gdn29.conv": false,
+        "gdn29.recurrent": false,
+        "gdn29.z": false,
+        "gdn29.normalized": false,
+        "gdn29.out_local": false,
+        "gdn29.out_reduced": false,
+        "layer29.attention_result": false
+      },
+      "block29_exact": false,
+      "raw_target_logit_exact": false
+    },
+    {
+      "rank": 1,
+      "entry_exact": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "history_window": true,
+        "recurrent_sha256": true
+      },
+      "stage_exact": {
+        "layer29.attention_input": true,
+        "gdn29.qkv": false,
+        "gdn29.a": true,
+        "gdn29.b": true,
+        "gdn29.conv": false,
+        "gdn29.recurrent": true,
+        "gdn29.z": false,
+        "gdn29.normalized": true,
+        "gdn29.out_local": false,
+        "gdn29.out_reduced": false,
+        "layer29.attention_result": false
+      },
+      "block29_exact": false,
+      "raw_target_logit_exact": false
+    }
+  ]
+}

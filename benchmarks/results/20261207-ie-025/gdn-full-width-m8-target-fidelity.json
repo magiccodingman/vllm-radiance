@@ -1,0 +1,155 @@
+{
+  "source_receipt": "gdn-full-width-m8-logit-metrics.json",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "scope": "Same held-out eight-token eager TP1 prompt and emitted prefix in three frozen arms. Strict full-logit byte fidelity, independent of exact projection arithmetic.",
+  "numerical_metrics_unchanged": true,
+  "all_top_tokens_unchanged": true,
+  "classification": {
+    "serial": {
+      "compared": [
+        [
+          "focal:position10",
+          "logits"
+        ],
+        [
+          "focal:position11",
+          "logits"
+        ],
+        [
+          "focal:position12",
+          "logits"
+        ],
+        [
+          "focal:position13",
+          "logits"
+        ],
+        [
+          "focal:position14",
+          "logits"
+        ],
+        [
+          "focal:position7",
+          "logits"
+        ],
+        [
+          "focal:position8",
+          "logits"
+        ],
+        [
+          "focal:position9",
+          "logits"
+        ]
+      ],
+      "mismatches": [
+        [
+          "focal:position10",
+          "logits"
+        ],
+        [
+          "focal:position11",
+          "logits"
+        ],
+        [
+          "focal:position12",
+          "logits"
+        ],
+        [
+          "focal:position13",
+          "logits"
+        ],
+        [
+          "focal:position14",
+          "logits"
+        ],
+        [
+          "focal:position7",
+          "logits"
+        ],
+        [
+          "focal:position8",
+          "logits"
+        ],
+        [
+          "focal:position9",
+          "logits"
+        ]
+      ],
+      "missing": [],
+      "unmatched_history": [],
+      "preserves_target": false
+    },
+    "direct": {
+      "compared": [
+        [
+          "focal:position10",
+          "logits"
+        ],
+        [
+          "focal:position11",
+          "logits"
+        ],
+        [
+          "focal:position12",
+          "logits"
+        ],
+        [
+          "focal:position13",
+          "logits"
+        ],
+        [
+          "focal:position14",
+          "logits"
+        ],
+        [
+          "focal:position7",
+          "logits"
+        ],
+        [
+          "focal:position8",
+          "logits"
+        ],
+        [
+          "focal:position9",
+          "logits"
+        ]
+      ],
+      "mismatches": [
+        [
+          "focal:position10",
+          "logits"
+        ],
+        [
+          "focal:position11",
+          "logits"
+        ],
+        [
+          "focal:position12",
+          "logits"
+        ],
+        [
+          "focal:position13",
+          "logits"
+        ],
+        [
+          "focal:position14",
+          "logits"
+        ],
+        [
+          "focal:position7",
+          "logits"
+        ],
+        [
+          "focal:position8",
+          "logits"
+        ],
+        [
+          "focal:position9",
+          "logits"
+        ]
+      ],
+      "missing": [],
+      "unmatched_history": [],
+      "preserves_target": false
+    }
+  }
+}

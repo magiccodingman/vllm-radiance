@@ -1,0 +1,66 @@
+{
+  "layer": 3,
+  "position": 12298,
+  "rows": [
+    {
+      "rank": 0,
+      "stages": [
+        {
+          "equal": true,
+          "stage": "qkv"
+        },
+        {
+          "equal": true,
+          "stage": "query"
+        },
+        {
+          "equal": true,
+          "stage": "selector"
+        },
+        {
+          "equal": true,
+          "stage": "attention-core"
+        },
+        {
+          "equal": true,
+          "stage": "projection-input"
+        },
+        {
+          "equal": false,
+          "stage": "projection-output"
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "stages": [
+        {
+          "equal": true,
+          "stage": "qkv"
+        },
+        {
+          "equal": true,
+          "stage": "query"
+        },
+        {
+          "equal": true,
+          "stage": "selector"
+        },
+        {
+          "equal": true,
+          "stage": "attention-core"
+        },
+        {
+          "equal": true,
+          "stage": "projection-input"
+        },
+        {
+          "equal": false,
+          "stage": "projection-output"
+        }
+      ]
+    }
+  ],
+  "schema": "radiance/natural-qsa-boundary/v1",
+  "sha256": "abd6a247ed2a1741fe03ac9050bd69cfbcc0a4f5c65c1b55eacd008b3288ffc0"
+}

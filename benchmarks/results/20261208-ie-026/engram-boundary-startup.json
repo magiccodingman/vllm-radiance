@@ -1,0 +1,18 @@
+{
+  "run": "ie026-engram-boundary-5Qo34H9B",
+  "control": "ie026-piecewise-smoke-yj1n1d4G",
+  "launch_sha256": "9919164b2be06096fb9f9e9a56cc79d3186bf69b47083c75fbdfaa8dc4c6bff9",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "engram_source_sha256": "51bd68ffc053e8b742e900b875f22d37410f9798cb5c27ac107c5da07f7eb430",
+  "change": "Reuse historical eager break for Engram short convolution only",
+  "passed": [
+    "startup",
+    "health",
+    "models",
+    "chat",
+    "reasoning"
+  ],
+  "gpu_aperture_faults": 0,
+  "failed": "tool HTTP request returned without structured tool_calls; streaming not reached by smoke runner",
+  "next_control": "Retain isolated Engram change, then compare the historical live-metadata QSA function boundaries with stock QSA arithmetic."
+}

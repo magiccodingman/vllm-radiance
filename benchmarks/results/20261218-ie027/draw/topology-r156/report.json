@@ -1,0 +1,354 @@
+{
+  "first": {
+    "exports": {
+      "ie027-0-4.dot": {
+        "sha256": "adefccf2dd56fb12151f82405b008c6c3fec580099f8e87270040fa107f5e30c",
+        "nodes": 1688,
+        "edges": 1767,
+        "dtod": {
+          "8192": 30,
+          "16384": 41,
+          "32768": 0
+        }
+      },
+      "ie027-0-8.dot": {
+        "sha256": "78dd22e3d57e82ae1e100daa3ee342cc53176a95e17779255ce0e3548d5c1fd2",
+        "nodes": 2660,
+        "edges": 2739,
+        "dtod": {
+          "8192": 0,
+          "16384": 30,
+          "32768": 41
+        }
+      },
+      "ie027-1-4.dot": {
+        "sha256": "adefccf2dd56fb12151f82405b008c6c3fec580099f8e87270040fa107f5e30c",
+        "nodes": 1688,
+        "edges": 1767,
+        "dtod": {
+          "8192": 30,
+          "16384": 41,
+          "32768": 0
+        }
+      },
+      "ie027-1-8.dot": {
+        "sha256": "78dd22e3d57e82ae1e100daa3ee342cc53176a95e17779255ce0e3548d5c1fd2",
+        "nodes": 2660,
+        "edges": 2739,
+        "dtod": {
+          "8192": 0,
+          "16384": 30,
+          "32768": 41
+        }
+      }
+    },
+    "waves": {
+      "c1-warm": {
+        "sha256": "eb801a3cc9711e2bc0b874fa94e0e2af7112f5943d5c48955cb85e98bc6620e5",
+        "decode": 123.1541506198835,
+        "aggregate": 41.10455433947002,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-measured": {
+        "sha256": "b55b7ff19b94821f32bb938847010bdf60cdd227c1abf1937035e79310eec0a2",
+        "decode": 122.7224090084063,
+        "aggregate": 103.70979119289332,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-second": {
+        "sha256": "8cd1eba05afff3eff8681d3c4f1873809de06a82864a7df20b12317810593d4d",
+        "decode": 124.8918314899602,
+        "aggregate": 105.10361186523802,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-third": {
+        "sha256": "015f2c4868b201fa91b9ede4f5ce66696c2d488b437d01075778706e7993ac76",
+        "decode": 123.8319183415792,
+        "aggregate": 104.61123970419258,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-warm": {
+        "sha256": "a60037baa09972fe921cced2e828f10fa9f1283bb10ec0f5ab9f7c2dda8f229a",
+        "decode": 84.21635892746059,
+        "aggregate": 68.63566258592179,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-measured": {
+        "sha256": "26718ff94516e928535732eb3e9e12a079ac840afc43877ff49e2037abb3fee4",
+        "decode": 121.87973153247083,
+        "aggregate": 186.6522436001166,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-second": {
+        "sha256": "de12798a920506e49a490c620b7c07d72bc06370875d133da46d603d56a1a0d4",
+        "decode": 138.9170336212532,
+        "aggregate": 170.6192170646844,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-third": {
+        "sha256": "b09c10c1841f42f9746dc8f73889b8c5ea6603d450b42b8aafe47bd17d9b1397",
+        "decode": 138.4284998471798,
+        "aggregate": 194.82410792538852,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      }
+    },
+    "markers": [
+      "(Worker_TP0 pid=421) INFO 12-19 23:13:08 [cudagraph_utils.py:534] IE027 graph export rank=0 n=8 rc=0",
+      "(Worker_TP1 pid=422) INFO 12-19 23:13:08 [cudagraph_utils.py:534] IE027 graph export rank=1 n=8 rc=0",
+      "(Worker_TP1 pid=422) INFO 12-19 23:13:09 [cudagraph_utils.py:534] IE027 graph export rank=1 n=4 rc=0",
+      "(Worker_TP0 pid=421) INFO 12-19 23:13:09 [cudagraph_utils.py:534] IE027 graph export rank=0 n=4 rc=0"
+    ],
+    "footprint": [
+      "(Worker_TP0 pid=421) INFO 12-19 23:13:09 [model_runner.py:1247] Graph capturing finished in 3 secs, took 0.61 GiB",
+      "(Worker_TP1 pid=422) INFO 12-19 23:13:09 [model_runner.py:1247] Graph capturing finished in 3 secs, took 0.61 GiB"
+    ]
+  },
+  "second": {
+    "exports": {
+      "ie027-0-4.dot": {
+        "sha256": "adefccf2dd56fb12151f82405b008c6c3fec580099f8e87270040fa107f5e30c",
+        "nodes": 1688,
+        "edges": 1767,
+        "dtod": {
+          "8192": 30,
+          "16384": 41,
+          "32768": 0
+        }
+      },
+      "ie027-0-8.dot": {
+        "sha256": "78dd22e3d57e82ae1e100daa3ee342cc53176a95e17779255ce0e3548d5c1fd2",
+        "nodes": 2660,
+        "edges": 2739,
+        "dtod": {
+          "8192": 0,
+          "16384": 30,
+          "32768": 41
+        }
+      },
+      "ie027-1-4.dot": {
+        "sha256": "adefccf2dd56fb12151f82405b008c6c3fec580099f8e87270040fa107f5e30c",
+        "nodes": 1688,
+        "edges": 1767,
+        "dtod": {
+          "8192": 30,
+          "16384": 41,
+          "32768": 0
+        }
+      },
+      "ie027-1-8.dot": {
+        "sha256": "78dd22e3d57e82ae1e100daa3ee342cc53176a95e17779255ce0e3548d5c1fd2",
+        "nodes": 2660,
+        "edges": 2739,
+        "dtod": {
+          "8192": 0,
+          "16384": 30,
+          "32768": 41
+        }
+      }
+    },
+    "waves": {
+      "c1-warm": {
+        "sha256": "c168b47cef9516f9db50d570bcbc89a15fb5bab4233b6396349db958fe414d9f",
+        "decode": 202.38275342652662,
+        "aggregate": 49.19738812184716,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-measured": {
+        "sha256": "72194748b895c191e54ea0466f389f97b8e9cf4e6e9ec85644b8c6812cd93e1b",
+        "decode": 201.69828835377254,
+        "aggregate": 155.27702566705096,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-second": {
+        "sha256": "dfb599239837afd75bf150da76b41ff008e8f97d3393084b4d4365b05a3290ed",
+        "decode": 212.6489040295725,
+        "aggregate": 162.34074617089473,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-third": {
+        "sha256": "8b2cc76c81cf30eb71133b79853e3906748c9bbf49a86957b81f840d24967359",
+        "decode": 212.13729649160675,
+        "aggregate": 161.79895920011708,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-warm": {
+        "sha256": "ebef7cd9233eb15232451f7db02f608f67c895d06442c1f405433d574cfc9876",
+        "decode": 85.97336962714438,
+        "aggregate": 71.90476883546384,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-measured": {
+        "sha256": "a03bba36ca633eabd5e48f7ac74622bf30c5abad6f475dfa8efdb31ad4a6ce44",
+        "decode": 139.2381682651096,
+        "aggregate": 158.91362267430642,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-second": {
+        "sha256": "03e91222ebc0644ecca0c0d83f90c01c7690b4197a9c5c41f478c4ef610e33df",
+        "decode": 122.99377909958648,
+        "aggregate": 187.82347905487586,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-third": {
+        "sha256": "30edb10ba08817bfbb1e19f4c1d50ea753a1d54b29cd248ef2f1d929c70b5dc9",
+        "decode": 120.75592596999998,
+        "aggregate": 185.96912610537692,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      }
+    },
+    "markers": [
+      "(Worker_TP0 pid=421) INFO 12-19 23:16:53 [cudagraph_utils.py:534] IE027 graph export rank=0 n=8 rc=0",
+      "(Worker_TP1 pid=420) INFO 12-19 23:16:53 [cudagraph_utils.py:534] IE027 graph export rank=1 n=8 rc=0",
+      "(Worker_TP0 pid=421) INFO 12-19 23:16:53 [cudagraph_utils.py:534] IE027 graph export rank=0 n=4 rc=0",
+      "(Worker_TP1 pid=420) INFO 12-19 23:16:53 [cudagraph_utils.py:534] IE027 graph export rank=1 n=4 rc=0"
+    ],
+    "footprint": [
+      "(Worker_TP0 pid=421) INFO 12-19 23:16:54 [model_runner.py:1247] Graph capturing finished in 3 secs, took 0.67 GiB",
+      "(Worker_TP1 pid=420) INFO 12-19 23:16:54 [model_runner.py:1247] Graph capturing finished in 3 secs, took 0.67 GiB"
+    ]
+  }
+}

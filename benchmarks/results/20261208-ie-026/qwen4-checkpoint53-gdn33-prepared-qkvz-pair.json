@@ -1,0 +1,165 @@
+{
+  "runs": {
+    "solo": "ie026-a12-gdn33-qkvz-solo.1brpqLkQ",
+    "mixed": "ie026-a12-gdn33-qkvz-mixed.VA2zYVVu"
+  },
+  "ranks": {
+    "0": {
+      "receipt_sha256": {
+        "solo": "af6320f83eeaf638d5970ead2bc83f354ca47c6cba750a8529fcd9e85b809362",
+        "mixed": "e813abff76360a4b85d536526ce862e3dbcb7ea2956e6f1c6eedbcd60d45c5db"
+      },
+      "incoming_state_exact": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "history_window": true,
+        "recurrent_sha256": true
+      },
+      "first_unequal_block": 34,
+      "differing_rows_by_site": {
+        "exit.34.block": [
+          1
+        ],
+        "exit.35.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.36.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.37.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.38.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.39.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.gdn33.out_local": [
+          1
+        ],
+        "layer28.upstream.gdn33.out_reduced": [
+          0,
+          1
+        ],
+        "layer28.upstream.gdn34.conv": [
+          1,
+          3
+        ],
+        "layer28.upstream.gdn34.normalized": [
+          1,
+          3
+        ],
+        "layer28.upstream.gdn34.out_local": [
+          1,
+          2
+        ],
+        "layer28.upstream.gdn34.out_reduced": [
+          1,
+          2
+        ],
+        "layer28.upstream.gdn34.qkv": [
+          0,
+          3
+        ],
+        "layer28.upstream.gdn34.recurrent": [
+          1,
+          3
+        ],
+        "layer28.upstream.gdn34.z": [
+          1
+        ]
+      },
+      "raw_target_logits_exact": false
+    },
+    "1": {
+      "receipt_sha256": {
+        "solo": "b7cecee3face7ad6e98cedc1a4f5a33c2aa8d4853c736c3391170e9002fd57f0",
+        "mixed": "1dec7ae4c880b52bae7210370cf389ba6c5c213709ace0db7efed3b1296285b6"
+      },
+      "incoming_state_exact": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "history_window": true,
+        "recurrent_sha256": true
+      },
+      "first_unequal_block": 34,
+      "differing_rows_by_site": {
+        "exit.34.block": [
+          1
+        ],
+        "exit.35.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.36.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.37.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.38.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.39.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.gdn33.out_local": [
+          0,
+          3
+        ],
+        "layer28.upstream.gdn33.out_reduced": [
+          0,
+          1
+        ],
+        "layer28.upstream.gdn34.conv": [
+          1
+        ],
+        "layer28.upstream.gdn34.normalized": [
+          1
+        ],
+        "layer28.upstream.gdn34.out_local": [
+          1,
+          2
+        ],
+        "layer28.upstream.gdn34.out_reduced": [
+          1,
+          2
+        ],
+        "layer28.upstream.gdn34.qkv": [
+          0,
+          1
+        ],
+        "layer28.upstream.gdn34.recurrent": [
+          1
+        ]
+      },
+      "raw_target_logits_exact": false
+    }
+  }
+}

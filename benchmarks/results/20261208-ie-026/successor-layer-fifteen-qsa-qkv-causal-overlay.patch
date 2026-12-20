@@ -1,0 +1,28 @@
+--- a/gate/radiance_grouped_observer.py
++++ b/gate/radiance_grouped_observer.py
+@@ -2709,6 +2709,13 @@
+     )
+ 
+ 
++def substitute_successor_qsa15_qkv(inputs, weight, output):
++    return _substitute_successor_packed_projection(
++        inputs, weight, output, 15, "qsa15", "qkv", _SUCCESSOR_QSA15_FRAMES,
++        ([55], [55, 56]),
++    )
++
++
+ def _read_successor_projection_payload(root, family, kind, rank, position, expected_sha256):
+     payload_root = root if family == "qsa3" else root / f"successor-{family}-payloads"
+     payload = (payload_root / f"{kind}-rank-{rank}-position-{position}.raw").read_bytes()
+--- a/target/qsa.py
++++ b/target/qsa.py
+@@ -921,6 +921,9 @@
+             from vllm.v1.worker.gpu.radiance_grouped_observer import capture_successor_qsa15
+ 
+             capture_successor_qsa15(hidden_states, self.qkv_proj.weight, qkv, kind="qkv")
++            from vllm.v1.worker.gpu.radiance_grouped_observer import substitute_successor_qsa15_qkv
++
++            qkv = substitute_successor_qsa15_qkv(hidden_states, self.qkv_proj.weight, qkv)
+         if ".layers.15." in self.layer_name:
+             from vllm.v1.worker.gpu.radiance_grouped_observer import replay_qsa15_qk_gate_reference
+ 

@@ -1,0 +1,334 @@
+{
+  "run": "ie026-q38-serial24-26.ALVizNtb",
+  "previous": "ie026-q38-shared-serial-live.aQroIOiN",
+  "verifier": "ie026-q38-serial24-26.ALVizNtb",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "wire": {
+    "mode": "control",
+    "fixture": "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee",
+    "prefix_tokens": 12,
+    "prefix_digest": "d7702cab7813fbbcaa04eba71d1ec10dea28ef8224981f5fb16424c63f87994d",
+    "initial_position": 11,
+    "frozen_wire": false,
+    "arms": [
+      {
+        "marked": false,
+        "metrics": {
+          "vllm:spec_decode_num_drafts_total": 0,
+          "vllm:spec_decode_num_draft_tokens_total": 0,
+          "vllm:spec_decode_num_accepted_tokens_total": 0
+        },
+        "matches_stock_wire": true
+      },
+      {
+        "marked": true,
+        "metrics": {
+          "vllm:spec_decode_num_drafts_total": 0,
+          "vllm:spec_decode_num_draft_tokens_total": 0,
+          "vllm:spec_decode_num_accepted_tokens_total": 0
+        },
+        "matches_stock_wire": false
+      },
+      {
+        "marked": false,
+        "metrics": {
+          "vllm:spec_decode_num_drafts_total": 0,
+          "vllm:spec_decode_num_draft_tokens_total": 0,
+          "vllm:spec_decode_num_accepted_tokens_total": 0
+        },
+        "matches_stock_wire": true
+      }
+    ]
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "sites": [
+        {
+          "layer": 16,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        },
+        {
+          "layer": 17,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        },
+        {
+          "layer": 18,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        },
+        {
+          "layer": 20,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        },
+        {
+          "layer": 21,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        },
+        {
+          "layer": 22,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        },
+        {
+          "layer": 24,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        },
+        {
+          "layer": 25,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        },
+        {
+          "layer": 26,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        }
+      ],
+      "first_unequal_decoder_layer": 27,
+      "logits_exact": false
+    },
+    {
+      "rank": 1,
+      "sites": [
+        {
+          "layer": 16,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        },
+        {
+          "layer": 17,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        },
+        {
+          "layer": 18,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        },
+        {
+          "layer": 20,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        },
+        {
+          "layer": 21,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        },
+        {
+          "layer": 22,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        },
+        {
+          "layer": 24,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        },
+        {
+          "layer": 25,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        },
+        {
+          "layer": 26,
+          "dispatched": true,
+          "stages_exact": {
+            "input": true,
+            "qkvz": true,
+            "ba": true,
+            "convolution_split": true,
+            "core": true,
+            "z": true,
+            "norm": true,
+            "output": true
+          },
+          "decoder_exact": true
+        }
+      ],
+      "first_unequal_decoder_layer": 27,
+      "logits_exact": false
+    }
+  ]
+}

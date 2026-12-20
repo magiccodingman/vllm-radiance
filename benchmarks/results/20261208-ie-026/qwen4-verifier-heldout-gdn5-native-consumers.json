@@ -1,0 +1,1209 @@
+{
+  "ranks": {
+    "0": [
+      {
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "writer_changes": {
+          "writer_input": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_qkv": {
+            "from_frozen": [
+              45
+            ],
+            "from_solo": []
+          },
+          "writer_convolution": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_recurrence": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_block5_exit": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_qsa7_input": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_block7_exit": {
+            "from_frozen": [],
+            "from_solo": []
+          }
+        },
+        "native_consumer_states": {
+          "5": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "c68bbe0b3a4b5700c94849feac04a4b6a5f5b062be54bef22ac00d496bcdf912",
+              "recurrent_sha256": "b3ef1b72b5ed0fef5a077b109b861d400193d0b0ef695c72bee07652d87e7a81"
+            }
+          },
+          "6": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "d3b6159e7eb53d653379e0f07057041fe7275f1d6f7d2f7b527c6cd269916648",
+              "recurrent_sha256": "9921b967c03137129478f3e5ece984529de7d7af3e136e32588b8e8b97cd7957"
+            }
+          },
+          "8": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "7272442a59687852c033baa0578a217e86a9e0c652282e355242d0cc72bebd30",
+              "recurrent_sha256": "60d6525f1a7df7338feb39c2a2ab3f3b6ff30dafdc3414407c6270fcfd14f5c8"
+            }
+          },
+          "9": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "6cde6e84a76fba4df98ac809b2df5f875b51caf41f92417f542d49c688bb59af",
+              "recurrent_sha256": "4b92ef643d52ebe75dc482185157021f5a5de20ddbb07262748ef759e6ee674c"
+            }
+          },
+          "10": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "912dfb23a18e2282b51de9b788ac9cb4eae46b757d67513f0d100a160e82040f",
+              "recurrent_sha256": "0f26aa4d4d96b9c89c934d45519d931b49e372416a90ea81ccedc85cd9cdacd2"
+            }
+          },
+          "12": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "f233f3dacd865cc2e7dfe2df9da32bdf1dcf1cb13e1a755b76a6d0527cb2f35c",
+              "recurrent_sha256": "52f5cc9bb175586126fbeb52a7c93b5ed98ac892dd2f9d27bdf25f826407a4c9"
+            }
+          }
+        },
+        "first_different_consumer_exit": null,
+        "accepted_wire_unchanged": true,
+        "raw_logits_exact_to_solo": true
+      },
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "writer_changes": {
+          "writer_input": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_qkv": {
+            "from_frozen": [
+              44,
+              45
+            ],
+            "from_solo": []
+          },
+          "writer_convolution": {
+            "from_frozen": [
+              44,
+              45
+            ],
+            "from_solo": []
+          },
+          "writer_recurrence": {
+            "from_frozen": [
+              45
+            ],
+            "from_solo": []
+          },
+          "writer_block5_exit": {
+            "from_frozen": [
+              45
+            ],
+            "from_solo": []
+          },
+          "writer_qsa7_input": {
+            "from_frozen": [
+              45
+            ],
+            "from_solo": []
+          },
+          "writer_block7_exit": {
+            "from_frozen": [
+              45
+            ],
+            "from_solo": [
+              44
+            ]
+          }
+        },
+        "native_consumer_states": {
+          "5": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "c68bbe0b3a4b5700c94849feac04a4b6a5f5b062be54bef22ac00d496bcdf912",
+              "recurrent_sha256": "b3ef1b72b5ed0fef5a077b109b861d400193d0b0ef695c72bee07652d87e7a81"
+            }
+          },
+          "6": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "d3b6159e7eb53d653379e0f07057041fe7275f1d6f7d2f7b527c6cd269916648",
+              "recurrent_sha256": "9921b967c03137129478f3e5ece984529de7d7af3e136e32588b8e8b97cd7957"
+            }
+          },
+          "8": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "7b9f0ef1de52076cf7d4b581d06749cd29f100b42648473933d6716eaa073f90",
+              "recurrent_sha256": "5db432e4f5e1f12eed9c2d9e256082b2066e61bee18b518f179c3b81f36ad540"
+            }
+          },
+          "9": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "6265cae213409f346476b95ae068271a3ec5b2def3c837381de613399663283a",
+              "recurrent_sha256": "6e38ada81992197519c2ab0e10034ac95c910ca67d70cd69274c25e19eac93cd"
+            }
+          },
+          "10": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "78460bc84df9c027b8780f98c688f70dc2c07211f3f1af74329c79b420a1fc61",
+              "recurrent_sha256": "260bac92adcbd0cd3eb2c3fcbb8f203cc9ecef99d9df5c1e151226bf78f0c7ce"
+            }
+          },
+          "12": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "406c6a7dea9e7425a7e8c616a8b112080c643e61035cce1283cc5a05f283c3a2",
+              "recurrent_sha256": "f384e31b30e9c08956013758a3279be16061f6557fe5adbabf6ca1859ff67625"
+            }
+          }
+        },
+        "first_different_consumer_exit": 5,
+        "accepted_wire_unchanged": true,
+        "raw_logits_exact_to_solo": false
+      },
+      {
+        "step": 13,
+        "slot": 1,
+        "rows": 8,
+        "writer_changes": {
+          "writer_input": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_qkv": {
+            "from_frozen": [
+              44,
+              45
+            ],
+            "from_solo": []
+          },
+          "writer_convolution": {
+            "from_frozen": [
+              44,
+              45
+            ],
+            "from_solo": []
+          },
+          "writer_recurrence": {
+            "from_frozen": [
+              45
+            ],
+            "from_solo": []
+          },
+          "writer_block5_exit": {
+            "from_frozen": [
+              45
+            ],
+            "from_solo": []
+          },
+          "writer_qsa7_input": {
+            "from_frozen": [
+              45
+            ],
+            "from_solo": []
+          },
+          "writer_block7_exit": {
+            "from_frozen": [
+              45
+            ],
+            "from_solo": [
+              44
+            ]
+          }
+        },
+        "native_consumer_states": {
+          "5": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "c68bbe0b3a4b5700c94849feac04a4b6a5f5b062be54bef22ac00d496bcdf912",
+              "recurrent_sha256": "b3ef1b72b5ed0fef5a077b109b861d400193d0b0ef695c72bee07652d87e7a81"
+            }
+          },
+          "6": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "d3b6159e7eb53d653379e0f07057041fe7275f1d6f7d2f7b527c6cd269916648",
+              "recurrent_sha256": "9921b967c03137129478f3e5ece984529de7d7af3e136e32588b8e8b97cd7957"
+            }
+          },
+          "8": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "7b9f0ef1de52076cf7d4b581d06749cd29f100b42648473933d6716eaa073f90",
+              "recurrent_sha256": "5db432e4f5e1f12eed9c2d9e256082b2066e61bee18b518f179c3b81f36ad540"
+            }
+          },
+          "9": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "6265cae213409f346476b95ae068271a3ec5b2def3c837381de613399663283a",
+              "recurrent_sha256": "6e38ada81992197519c2ab0e10034ac95c910ca67d70cd69274c25e19eac93cd"
+            }
+          },
+          "10": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "78460bc84df9c027b8780f98c688f70dc2c07211f3f1af74329c79b420a1fc61",
+              "recurrent_sha256": "260bac92adcbd0cd3eb2c3fcbb8f203cc9ecef99d9df5c1e151226bf78f0c7ce"
+            }
+          },
+          "12": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "406c6a7dea9e7425a7e8c616a8b112080c643e61035cce1283cc5a05f283c3a2",
+              "recurrent_sha256": "f384e31b30e9c08956013758a3279be16061f6557fe5adbabf6ca1859ff67625"
+            }
+          }
+        },
+        "first_different_consumer_exit": 5,
+        "accepted_wire_unchanged": true,
+        "raw_logits_exact_to_solo": false
+      },
+      {
+        "step": 19,
+        "slot": 0,
+        "rows": 4,
+        "writer_changes": {
+          "writer_input": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_qkv": {
+            "from_frozen": [
+              45
+            ],
+            "from_solo": []
+          },
+          "writer_convolution": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_recurrence": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_block5_exit": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_qsa7_input": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_block7_exit": {
+            "from_frozen": [],
+            "from_solo": []
+          }
+        },
+        "native_consumer_states": {
+          "5": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "c68bbe0b3a4b5700c94849feac04a4b6a5f5b062be54bef22ac00d496bcdf912",
+              "recurrent_sha256": "b3ef1b72b5ed0fef5a077b109b861d400193d0b0ef695c72bee07652d87e7a81"
+            }
+          },
+          "6": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "d3b6159e7eb53d653379e0f07057041fe7275f1d6f7d2f7b527c6cd269916648",
+              "recurrent_sha256": "9921b967c03137129478f3e5ece984529de7d7af3e136e32588b8e8b97cd7957"
+            }
+          },
+          "8": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "7272442a59687852c033baa0578a217e86a9e0c652282e355242d0cc72bebd30",
+              "recurrent_sha256": "60d6525f1a7df7338feb39c2a2ab3f3b6ff30dafdc3414407c6270fcfd14f5c8"
+            }
+          },
+          "9": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "6cde6e84a76fba4df98ac809b2df5f875b51caf41f92417f542d49c688bb59af",
+              "recurrent_sha256": "4b92ef643d52ebe75dc482185157021f5a5de20ddbb07262748ef759e6ee674c"
+            }
+          },
+          "10": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "912dfb23a18e2282b51de9b788ac9cb4eae46b757d67513f0d100a160e82040f",
+              "recurrent_sha256": "0f26aa4d4d96b9c89c934d45519d931b49e372416a90ea81ccedc85cd9cdacd2"
+            }
+          },
+          "12": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "f233f3dacd865cc2e7dfe2df9da32bdf1dcf1cb13e1a755b76a6d0527cb2f35c",
+              "recurrent_sha256": "52f5cc9bb175586126fbeb52a7c93b5ed98ac892dd2f9d27bdf25f826407a4c9"
+            }
+          }
+        },
+        "first_different_consumer_exit": null,
+        "accepted_wire_unchanged": true,
+        "raw_logits_exact_to_solo": true
+      }
+    ],
+    "1": [
+      {
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "writer_changes": {
+          "writer_input": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_qkv": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_convolution": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_recurrence": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_block5_exit": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_qsa7_input": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_block7_exit": {
+            "from_frozen": [],
+            "from_solo": []
+          }
+        },
+        "native_consumer_states": {
+          "5": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "889f67e3513f44dfeb931393964a2c5e98e579cfdcfd1ef6bfd67f62a77b1d5e",
+              "recurrent_sha256": "50c1a7084a7819da240ed16812a518f8d0ae8706ccf8a771fae91c50e3b56312"
+            }
+          },
+          "6": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "f7846032223ecc7aa21e594d2a2ea31ce8f4227d1951c68913fcac53080cded2",
+              "recurrent_sha256": "ac1fa84e8a294b2f9aac018e4402289a3df6873c4b9a13ec6e0d93df2239d6ba"
+            }
+          },
+          "8": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "c7390a4b7e0784992a1421a15964213130468ce4724c08c8be713420251b7737",
+              "recurrent_sha256": "19e2c92e8478568d02c444d1f88d8758881e9955145e9774a26e1b3c25c44f7a"
+            }
+          },
+          "9": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "9e76579544763071e4812a7a370c12a07e38cc1ab51a2f5cce55f70bb91ac4cd",
+              "recurrent_sha256": "d2c561cb70227ae34cf2188cc23ecb1ba6fcd71b0d510b489d6b01381bd2ab31"
+            }
+          },
+          "10": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "84fbb77252dc46e077b16516e93b8e5c925cd87ee96088934d4608f071a27bdc",
+              "recurrent_sha256": "618c727cb31b98a354d3eb51a5f528a40a9f30281aab738bf2103a6643412131"
+            }
+          },
+          "12": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "bc16ff79b2199255179a4426a487b032da0d95b8ae0395ca64cd78f14743307c",
+              "recurrent_sha256": "22731375de762b165cfdf9ee26bc999ed16b35dac45d39141be487f2ad906551"
+            }
+          }
+        },
+        "first_different_consumer_exit": null,
+        "accepted_wire_unchanged": true,
+        "raw_logits_exact_to_solo": true
+      },
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "writer_changes": {
+          "writer_input": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_qkv": {
+            "from_frozen": [
+              44
+            ],
+            "from_solo": []
+          },
+          "writer_convolution": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_recurrence": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_block5_exit": {
+            "from_frozen": [
+              45
+            ],
+            "from_solo": []
+          },
+          "writer_qsa7_input": {
+            "from_frozen": [
+              45
+            ],
+            "from_solo": []
+          },
+          "writer_block7_exit": {
+            "from_frozen": [
+              45
+            ],
+            "from_solo": [
+              44
+            ]
+          }
+        },
+        "native_consumer_states": {
+          "5": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "889f67e3513f44dfeb931393964a2c5e98e579cfdcfd1ef6bfd67f62a77b1d5e",
+              "recurrent_sha256": "50c1a7084a7819da240ed16812a518f8d0ae8706ccf8a771fae91c50e3b56312"
+            }
+          },
+          "6": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "fad4053ab8a3b25ac6bd761806937d7c26b7893691d0106e45b456a21697958e",
+              "recurrent_sha256": "b75800c885306f676475483bccf5e8e4883286970e2b046ad70e8b7a4238bdf1"
+            }
+          },
+          "8": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "158ed3f93de6e10cdb0b929970945d7fcc8e07dd5803da504cccba31952ca382",
+              "recurrent_sha256": "3194e674837fb5c31dce61de896bfb37387565c8e616346c31b34b3ff0e7946e"
+            }
+          },
+          "9": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "5782f02e703a62b10bf75e402a5d165d5cc509815436dde009c8d2007793cd87",
+              "recurrent_sha256": "17addf34ac4b8a6f9ae85bcfd0504f2f7eabdced1e911f7a64af44a560efd5b0"
+            }
+          },
+          "10": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "7e95e0fe31e6bb451abf0d0132c9fe7338d9589c9cd6f380c0d4f01509dbf17b",
+              "recurrent_sha256": "d770a2091993dabd565163c808b10e6b3753437a00c7cbcb5041385ab02c95be"
+            }
+          },
+          "12": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "d744ea10d0e99a34b32b23b6ee48931b8d4f5a8bc90c14deb549b6363cf29ad9",
+              "recurrent_sha256": "ac30dedc26fd2219fd2af1f93e0b71be42a321d8379cffcb1d77ff29c9a9b0ab"
+            }
+          }
+        },
+        "first_different_consumer_exit": 5,
+        "accepted_wire_unchanged": true,
+        "raw_logits_exact_to_solo": false
+      },
+      {
+        "step": 13,
+        "slot": 1,
+        "rows": 8,
+        "writer_changes": {
+          "writer_input": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_qkv": {
+            "from_frozen": [
+              44
+            ],
+            "from_solo": []
+          },
+          "writer_convolution": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_recurrence": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_block5_exit": {
+            "from_frozen": [
+              45
+            ],
+            "from_solo": []
+          },
+          "writer_qsa7_input": {
+            "from_frozen": [
+              45
+            ],
+            "from_solo": []
+          },
+          "writer_block7_exit": {
+            "from_frozen": [
+              45
+            ],
+            "from_solo": [
+              44
+            ]
+          }
+        },
+        "native_consumer_states": {
+          "5": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "889f67e3513f44dfeb931393964a2c5e98e579cfdcfd1ef6bfd67f62a77b1d5e",
+              "recurrent_sha256": "50c1a7084a7819da240ed16812a518f8d0ae8706ccf8a771fae91c50e3b56312"
+            }
+          },
+          "6": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "fad4053ab8a3b25ac6bd761806937d7c26b7893691d0106e45b456a21697958e",
+              "recurrent_sha256": "b75800c885306f676475483bccf5e8e4883286970e2b046ad70e8b7a4238bdf1"
+            }
+          },
+          "8": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "158ed3f93de6e10cdb0b929970945d7fcc8e07dd5803da504cccba31952ca382",
+              "recurrent_sha256": "3194e674837fb5c31dce61de896bfb37387565c8e616346c31b34b3ff0e7946e"
+            }
+          },
+          "9": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "5782f02e703a62b10bf75e402a5d165d5cc509815436dde009c8d2007793cd87",
+              "recurrent_sha256": "17addf34ac4b8a6f9ae85bcfd0504f2f7eabdced1e911f7a64af44a560efd5b0"
+            }
+          },
+          "10": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "7e95e0fe31e6bb451abf0d0132c9fe7338d9589c9cd6f380c0d4f01509dbf17b",
+              "recurrent_sha256": "d770a2091993dabd565163c808b10e6b3753437a00c7cbcb5041385ab02c95be"
+            }
+          },
+          "12": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": false,
+              "recurrent_sha256": false
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "d744ea10d0e99a34b32b23b6ee48931b8d4f5a8bc90c14deb549b6363cf29ad9",
+              "recurrent_sha256": "ac30dedc26fd2219fd2af1f93e0b71be42a321d8379cffcb1d77ff29c9a9b0ab"
+            }
+          }
+        },
+        "first_different_consumer_exit": 5,
+        "accepted_wire_unchanged": true,
+        "raw_logits_exact_to_solo": false
+      },
+      {
+        "step": 19,
+        "slot": 0,
+        "rows": 4,
+        "writer_changes": {
+          "writer_input": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_qkv": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_convolution": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_recurrence": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_block5_exit": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_qsa7_input": {
+            "from_frozen": [],
+            "from_solo": []
+          },
+          "writer_block7_exit": {
+            "from_frozen": [],
+            "from_solo": []
+          }
+        },
+        "native_consumer_states": {
+          "5": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "889f67e3513f44dfeb931393964a2c5e98e579cfdcfd1ef6bfd67f62a77b1d5e",
+              "recurrent_sha256": "50c1a7084a7819da240ed16812a518f8d0ae8706ccf8a771fae91c50e3b56312"
+            }
+          },
+          "6": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "f7846032223ecc7aa21e594d2a2ea31ce8f4227d1951c68913fcac53080cded2",
+              "recurrent_sha256": "ac1fa84e8a294b2f9aac018e4402289a3df6873c4b9a13ec6e0d93df2239d6ba"
+            }
+          },
+          "8": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "c7390a4b7e0784992a1421a15964213130468ce4724c08c8be713420251b7737",
+              "recurrent_sha256": "19e2c92e8478568d02c444d1f88d8758881e9955145e9774a26e1b3c25c44f7a"
+            }
+          },
+          "9": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "9e76579544763071e4812a7a370c12a07e38cc1ab51a2f5cce55f70bb91ac4cd",
+              "recurrent_sha256": "d2c561cb70227ae34cf2188cc23ecb1ba6fcd71b0d510b489d6b01381bd2ab31"
+            }
+          },
+          "10": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "84fbb77252dc46e077b16516e93b8e5c925cd87ee96088934d4608f071a27bdc",
+              "recurrent_sha256": "618c727cb31b98a354d3eb51a5f528a40a9f30281aab738bf2103a6643412131"
+            }
+          },
+          "12": {
+            "from_live_solo": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "from_frozen": {
+              "accepted": true,
+              "history_sha256": true,
+              "recurrent_sha256": true
+            },
+            "read": {
+              "accepted": 2,
+              "history_sha256": "bc16ff79b2199255179a4426a487b032da0d95b8ae0395ca64cd78f14743307c",
+              "recurrent_sha256": "22731375de762b165cfdf9ee26bc999ed16b35dac45d39141be487f2ad906551"
+            }
+          }
+        },
+        "first_different_consumer_exit": null,
+        "accepted_wire_unchanged": true,
+        "raw_logits_exact_to_solo": true
+      }
+    ]
+  },
+  "native_writer": false,
+  "native_consumers": true,
+  "observer_off_exact": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

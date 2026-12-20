@@ -1,0 +1,76 @@
+{
+  "run": "ie026-q38-layer19-paged-retry.7AabsSTC",
+  "serial_reference": "ie026-q38-shared-serial-live.aQroIOiN",
+  "verifier_reference": "ie026-q38-layer17-operands.vp5BKqaF",
+  "layer": 19,
+  "position": 12,
+  "observer_fidelity": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "attention": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "cache": {
+        "keys": true,
+        "values": true,
+        "scales": true
+      },
+      "capture_sha256": {
+        "control": "8b8272b1628491045ade8af91522b3197787e56438ab9f85f166bdc38e3d1cb1",
+        "mtp": "a13edc6711be29643da1c3eee88687d5db31e3447813748f290677d289dd1d61"
+      },
+      "paged_shadow": {
+        "matches_serial": true,
+        "matches_verifier": false
+      }
+    },
+    {
+      "rank": 1,
+      "attention": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "cache": {
+        "keys": true,
+        "values": true,
+        "scales": true
+      },
+      "capture_sha256": {
+        "control": "95736def8e5fb03aa1256d18b045f0efd676c4e2dda7033b08f88a8ae5c408bc",
+        "mtp": "be5b248b51b094257f1724e55043c4b6c44ded7206931b018fd61d44962f50a8"
+      },
+      "paged_shadow": {
+        "matches_serial": true,
+        "matches_verifier": false
+      }
+    }
+  ]
+}

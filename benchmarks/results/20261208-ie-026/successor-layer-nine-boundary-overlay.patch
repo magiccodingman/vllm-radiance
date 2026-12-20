@@ -1,0 +1,59 @@
+--- a/qwen4-model.py
++++ b/qwen4-model.py
+@@ -686,0 +687,6 @@
++        if self.layer_idx == 9:
++            observe_target_layer("layer9.input", hidden_states)
++            if prev_block_output is not None:
++                observe_target_layer("successor.layer9.carried_block", prev_block_output)
++            if prev_injection is not None:
++                observe_target_layer("successor.layer9.carried_injection", prev_injection)
+@@ -836,0 +843,2 @@
++        if self.layer_idx == 9:
++            observe_target_layer("layer9.attention_input", block_input)
+@@ -926,0 +935,2 @@
++        if self.layer_idx == 9:
++            observe_target_layer("layer9.attention_result", attn_out)
+@@ -1006,0 +1017,2 @@
++        if self.layer_idx == 9:
++            observe_target_layer("layer9.mlp_input", block_input)
+@@ -1079,0 +1092,2 @@
++        if self.layer_idx == 9:
++            observe_target_layer("layer9.mlp_result", mlp_out)
+--- a/qwen_gdn_linear_attn.py
++++ b/qwen_gdn_linear_attn.py
+@@ -1543,0 +1544,2 @@
++            if self.prefix.endswith(".layers.9.linear_attn"):
++                site_prefix = "gdn9."
+@@ -2562,0 +2565,2 @@
++            if self.prefix.endswith(".layers.9.linear_attn"):
++                site_prefix = "gdn9."
+--- a/linear.py
++++ b/linear.py
+@@ -2012,0 +2013,6 @@
++        trace_gdn_nine = self.prefix.endswith(".layers.9.linear_attn.out_proj")
++        if trace_gdn_nine:
++            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
++
++            observe_target_layer("gdn9.out_local", output_parallel)
++
+@@ -2260,0 +2267,2 @@
++        if trace_gdn_nine:
++            observe_target_layer("gdn9.out_reduced", output)
+--- a/moe_runner.py
++++ b/moe_runner.py
+@@ -650,0 +651,7 @@
++        trace_layer9_moe = self.layer_name.endswith(".layers.9.mlp.experts")
++        if trace_layer9_moe:
++            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
++
++            observe_target_layer("successor.layer9.moe.input", hidden_states)
++            observe_target_layer("successor.layer9.moe.router_logits", router_logits)
++
+@@ -829,0 +837,7 @@
++
++        if self.layer_name.endswith(".layers.9.mlp.experts"):
++            from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
++
++            observe_target_layer("successor.layer9.moe.routed", fused_output)
++            if shared_output is not None:
++                observe_target_layer("successor.layer9.moe.shared", shared_output)

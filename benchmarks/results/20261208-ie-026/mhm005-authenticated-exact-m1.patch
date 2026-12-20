@@ -1,0 +1,103 @@
+--- a/qualify_mhm005_prepared.py
++++ b/qualify_mhm005_prepared.py
+@@ -20,46 +20,61 @@
+ 
+ 
+ def compare_prepared(rows, weights, frozen, peers):
+-    """Screen explicit corrected K128 contracts on authenticated activation rows."""
+-    result = {}
+-    for m in (8, len(rows)):
+-        inputs = rows[:m].clone()
+-        expected = frozen[:m]
+-        cases = {}
+-        for contract in CertifiedArithmetic:
+-            descriptor = Descriptor(contract, len(weights), rows.shape[1],
+-                                    fallback_capacity=m*len(weights)//8)
+-            plan = PreparedProjection(descriptor, weights, m)
+-            if not same_bits(plan.run(inputs), expected):
+-                raise ValueError(f"{contract.value} disagrees with the independent reference")
+-            stream = torch.cuda.Stream(device=weights.device)
+-            stream.wait_stream(torch.cuda.current_stream(weights.device))
+-            with torch.cuda.stream(stream):
+-                plan.run(inputs)
+-            stream.synchronize()
+-            graph = torch.cuda.CUDAGraph()
+-            with torch.cuda.graph(graph, stream=stream):
+-                plan.run(inputs)
+-            inputs.copy_(rows[:m].flip(0))
+-            graph.replay()
+-            if not same_bits(plan.output.flip(0), expected):
+-                raise ValueError(f"{contract.value} changed under graph permutation")
+-            inputs.copy_(peers[:m])
+-            inputs[0].copy_(rows[0])
+-            graph.replay()
+-            if not same_bits(plan.output[0], expected[0]):
+-                raise ValueError(f"{contract.value} changed the focal row with different peers")
+-            inputs.copy_(rows[:m])
++    """Compare the guarded exact M1 reduction with prepared K128."""
++    from bf16_exact_decode_schedule import boundary_controls
++    from bf16_fused_exact_prefill import fused_exact
++
++    del peers
++    result = {"span_boundaries": boundary_controls(), "rows": []}
++    n = len(weights)
++    descriptor = Descriptor(CertifiedArithmetic.STAGED, n, 2048, fallback_capacity=n // 8)
++    plan = PreparedProjection(descriptor, weights, 1)
++    inputs = rows[:1].clone()
++    narrow = torch.empty_like(plan.output)
++    stream = torch.cuda.Stream(device=weights.device)
++    stream.wait_stream(torch.cuda.current_stream(weights.device))
++
++    def narrow_op():
++        fused_exact[(n,)](inputs.view(torch.int16), weights.view(torch.int16),
++                          narrow.view(torch.int16), 1, n, 2048, True, num_warps=2)
++
++    operations = {"staged_k128": lambda: plan.run(inputs), "span_guarded_m1": narrow_op}
++    with torch.cuda.stream(stream):
++        for execute in operations.values():
++            execute()
++    stream.synchronize()
++    graphs = {}
++    for name, execute in operations.items():
++        graph = torch.cuda.CUDAGraph()
++        with torch.cuda.graph(graph, stream=stream):
++            execute()
++        graphs[name] = graph
++    for offset in (0, 107, 240, 875, 1131, 1393, len(rows) - 1):
++        inputs.copy_(rows[offset:offset+1])
++        expected = frozen[offset:offset+1]
++        for execute in operations.values():
++            execute()
++        finite = torch.isfinite(narrow)
++        rejected = int((~finite).sum())
++        if int((narrow.view(torch.int16)==0x7FC0).sum()) != rejected:
++            raise ValueError("rejected M1 word does not match the reserved encoding")
++        if not same_bits(plan.output, expected) or not same_bits(narrow[finite], expected[finite]):
++            raise ValueError("authentic M1 arithmetic mismatch")
++        direct = narrow.clone()
++        inputs.neg_()
++        graphs["span_guarded_m1"].replay()
++        if same_bits(narrow, direct):
++            raise ValueError("M1 graph did not incorporate changed inputs")
++        inputs.copy_(rows[offset:offset+1])
++        for graph in graphs.values():
+             graph.replay()
+-            if not same_bits(plan.output, expected):
+-                raise ValueError(f"{contract.value} did not restore its exact output")
+-            cases[contract.value] = {
+-                "output_words": expected.numel(),
+-                "workspace_bytes": plan.workspace_bytes,
+-                "gpu_eager_ms": timed(lambda: plan.run(inputs), 5),
+-                "gpu_graph_ms": timed(graph.replay, 5),
+-            }
+-        result[m] = cases
++        if not same_bits(narrow, direct) or not same_bits(plan.output, expected):
++            raise ValueError("M1 graph restore changed admitted or rejected words")
++        result["rows"].append({
++            "offset": offset, "compared": n - rejected, "rejected": rejected,
++            "eager_ms": {name: timed(execute, 5) for name, execute in operations.items()},
++            "graph_ms": {name: timed(graph.replay, 5) for name, graph in graphs.items()},
++        })
+     return result
+ 
+ 

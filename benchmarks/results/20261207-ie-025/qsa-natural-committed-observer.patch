@@ -1,0 +1,22 @@
+--- a/model_runner.py
++++ b/model_runner.py
+@@ -1817,6 +1817,10 @@
+                 grammar_output.grammar_bitmask,
+             )
+ 
++        from capture_natural_verifier import capture as capture_natural_rows, write_committed
++
++        natural_rows = capture_natural_rows(input_batch, logits, sample_hidden_states, defer_commit=True)
++
+         from qwen_r9700_lab.qwen4_forced_worker import (
+             apply_native_history, capture_raw_logits, diagnostic_batch,
+         )
+@@ -1852,6 +1856,8 @@
+                 self.speculator.draft_logits,
+             )
+ 
++        write_committed(natural_rows, sampler_output)
++
+         for witness in verifier_trace:
+             assert sampler_output is not None
+             slot = witness["slot"]

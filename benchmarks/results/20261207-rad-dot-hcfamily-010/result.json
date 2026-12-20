@@ -1,0 +1,583 @@
+{
+  "prior_assessment_exact": true,
+  "sites": {
+    "layer3-mlp": {
+      "0": [
+        {
+          "label": "solo-trace",
+          "rank": 0,
+          "position": 12298,
+          "batch_shape": [
+            1,
+            8192
+          ],
+          "batch_stride": [
+            8192,
+            1
+          ],
+          "row": 0,
+          "normalized_sha256": "62d51ddd0def6acaddb12852e60492c3b0ddd9aec9c0a978bb057fee3296c0e0",
+          "weight_sha256": "71884dc61d4579fae10efc7110a16584efd8fe2a0f6f15abe5d64fb02ce52e32",
+          "weight_dtype": "torch.bfloat16",
+          "weight_shape": [
+            272,
+            8192
+          ],
+          "weight_stride": [
+            8192,
+            1
+          ],
+          "checkpoint": {
+            "model.language_model.layers.3.mlp_hyper_connection.input_mix_weight_down.weight": "6983b6d5530f7d98986d364d2528d2f02c149a9958450198ce6a5f110caf1ba0",
+            "model.language_model.layers.3.mlp_hyper_connection.block_inject_weight.weight": "7822ca150fcde10a7ca0ee123aefa0db66a2df0780c7af4e33a9b21f212aa6fb"
+          },
+          "linear_method": "UnquantizedLinearMethod",
+          "native": {
+            "sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1",
+            "max_abs": 0.09235129200533265,
+            "relative_l2": 0.001519876274003265,
+            "exact_bf16_reference": 256
+          },
+          "matched": {
+            "sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1",
+            "max_abs": 0.09235129200533265,
+            "relative_l2": 0.001519876274003265,
+            "exact_bf16_reference": 256
+          },
+          "solo": {
+            "sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1",
+            "max_abs": 0.09235129200533265,
+            "relative_l2": 0.001519876274003265,
+            "exact_bf16_reference": 256
+          },
+          "differing_elements": 0,
+          "compared_elements": 256,
+          "native_match": true,
+          "output_sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1",
+          "intervention": "solo-trace"
+        },
+        {
+          "label": "mixed-oracle-trace",
+          "rank": 0,
+          "position": 12298,
+          "batch_shape": [
+            1418,
+            8192
+          ],
+          "batch_stride": [
+            8192,
+            1
+          ],
+          "row": 0,
+          "normalized_sha256": "62d51ddd0def6acaddb12852e60492c3b0ddd9aec9c0a978bb057fee3296c0e0",
+          "weight_sha256": "71884dc61d4579fae10efc7110a16584efd8fe2a0f6f15abe5d64fb02ce52e32",
+          "weight_dtype": "torch.bfloat16",
+          "weight_shape": [
+            272,
+            8192
+          ],
+          "weight_stride": [
+            8192,
+            1
+          ],
+          "checkpoint": {
+            "model.language_model.layers.3.mlp_hyper_connection.input_mix_weight_down.weight": "6983b6d5530f7d98986d364d2528d2f02c149a9958450198ce6a5f110caf1ba0",
+            "model.language_model.layers.3.mlp_hyper_connection.block_inject_weight.weight": "7822ca150fcde10a7ca0ee123aefa0db66a2df0780c7af4e33a9b21f212aa6fb"
+          },
+          "linear_method": "UnquantizedLinearMethod",
+          "native": {
+            "sha256": "8f24bcf3114a93b968cf87893c94614781ded817725dd7d9f87a63065fa9dcde",
+            "max_abs": 0.09235129200533265,
+            "relative_l2": 0.001519880214435411,
+            "exact_bf16_reference": 254
+          },
+          "matched": {
+            "sha256": "8f24bcf3114a93b968cf87893c94614781ded817725dd7d9f87a63065fa9dcde",
+            "max_abs": 0.09235129200533265,
+            "relative_l2": 0.001519880214435411,
+            "exact_bf16_reference": 254
+          },
+          "solo": {
+            "sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1",
+            "max_abs": 0.09235129200533265,
+            "relative_l2": 0.001519876274003265,
+            "exact_bf16_reference": 256
+          },
+          "differing_elements": 2,
+          "compared_elements": 256,
+          "native_match": true,
+          "output_sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1",
+          "intervention": "mixed-oracle-trace"
+        }
+      ],
+      "1": [
+        {
+          "label": "solo-trace",
+          "rank": 1,
+          "position": 12298,
+          "batch_shape": [
+            1,
+            8192
+          ],
+          "batch_stride": [
+            8192,
+            1
+          ],
+          "row": 0,
+          "normalized_sha256": "62d51ddd0def6acaddb12852e60492c3b0ddd9aec9c0a978bb057fee3296c0e0",
+          "weight_sha256": "71884dc61d4579fae10efc7110a16584efd8fe2a0f6f15abe5d64fb02ce52e32",
+          "weight_dtype": "torch.bfloat16",
+          "weight_shape": [
+            272,
+            8192
+          ],
+          "weight_stride": [
+            8192,
+            1
+          ],
+          "checkpoint": {
+            "model.language_model.layers.3.mlp_hyper_connection.input_mix_weight_down.weight": "6983b6d5530f7d98986d364d2528d2f02c149a9958450198ce6a5f110caf1ba0",
+            "model.language_model.layers.3.mlp_hyper_connection.block_inject_weight.weight": "7822ca150fcde10a7ca0ee123aefa0db66a2df0780c7af4e33a9b21f212aa6fb"
+          },
+          "linear_method": "UnquantizedLinearMethod",
+          "native": {
+            "sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1",
+            "max_abs": 0.09235129200533265,
+            "relative_l2": 0.001519876274003265,
+            "exact_bf16_reference": 256
+          },
+          "matched": {
+            "sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1",
+            "max_abs": 0.09235129200533265,
+            "relative_l2": 0.001519876274003265,
+            "exact_bf16_reference": 256
+          },
+          "solo": {
+            "sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1",
+            "max_abs": 0.09235129200533265,
+            "relative_l2": 0.001519876274003265,
+            "exact_bf16_reference": 256
+          },
+          "differing_elements": 0,
+          "compared_elements": 256,
+          "native_match": true,
+          "output_sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1",
+          "intervention": "solo-trace"
+        },
+        {
+          "label": "mixed-oracle-trace",
+          "rank": 1,
+          "position": 12298,
+          "batch_shape": [
+            1418,
+            8192
+          ],
+          "batch_stride": [
+            8192,
+            1
+          ],
+          "row": 0,
+          "normalized_sha256": "62d51ddd0def6acaddb12852e60492c3b0ddd9aec9c0a978bb057fee3296c0e0",
+          "weight_sha256": "71884dc61d4579fae10efc7110a16584efd8fe2a0f6f15abe5d64fb02ce52e32",
+          "weight_dtype": "torch.bfloat16",
+          "weight_shape": [
+            272,
+            8192
+          ],
+          "weight_stride": [
+            8192,
+            1
+          ],
+          "checkpoint": {
+            "model.language_model.layers.3.mlp_hyper_connection.input_mix_weight_down.weight": "6983b6d5530f7d98986d364d2528d2f02c149a9958450198ce6a5f110caf1ba0",
+            "model.language_model.layers.3.mlp_hyper_connection.block_inject_weight.weight": "7822ca150fcde10a7ca0ee123aefa0db66a2df0780c7af4e33a9b21f212aa6fb"
+          },
+          "linear_method": "UnquantizedLinearMethod",
+          "native": {
+            "sha256": "8f24bcf3114a93b968cf87893c94614781ded817725dd7d9f87a63065fa9dcde",
+            "max_abs": 0.09235129200533265,
+            "relative_l2": 0.001519880214435411,
+            "exact_bf16_reference": 254
+          },
+          "matched": {
+            "sha256": "8f24bcf3114a93b968cf87893c94614781ded817725dd7d9f87a63065fa9dcde",
+            "max_abs": 0.09235129200533265,
+            "relative_l2": 0.001519880214435411,
+            "exact_bf16_reference": 254
+          },
+          "solo": {
+            "sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1",
+            "max_abs": 0.09235129200533265,
+            "relative_l2": 0.001519876274003265,
+            "exact_bf16_reference": 256
+          },
+          "differing_elements": 2,
+          "compared_elements": 256,
+          "native_match": true,
+          "output_sha256": "3b376da649f3b802e563f2715a77d89d2bca00e38d3affac878405b3a98753d1",
+          "intervention": "mixed-oracle-trace"
+        }
+      ]
+    },
+    "layer4-attention": {
+      "0": [
+        {
+          "label": "solo-trace",
+          "rank": 0,
+          "position": 12298,
+          "batch_shape": [
+            1,
+            8192
+          ],
+          "batch_stride": [
+            8192,
+            1
+          ],
+          "normalized_sha256": "8e4c33f8714de081234009ffadd1a5a1fdd81054ab993702c89e547ed25514f2",
+          "activation_sha256": "8e4c33f8714de081234009ffadd1a5a1fdd81054ab993702c89e547ed25514f2",
+          "weight_sha256": "4e80ee8b57dea1c2f6f8422131c1a6dbb961320ec66d92628d1dc9f37b397a0f",
+          "weight_dtype": "torch.bfloat16",
+          "weight_shape": [
+            272,
+            8192
+          ],
+          "weight_stride": [
+            8192,
+            1
+          ],
+          "linear_method": "UnquantizedLinearMethod",
+          "checkpoint": {
+            "input_mix_weight_down.weight": "53b2d5431e005e43dc584c584063a60d54b6846d83dbf0f627f383758f88ae8c",
+            "block_inject_weight.weight": "bf3f969290754115c6605305d39a59f8544874e9b8bab5de9f0afa2efd8b0a1a"
+          },
+          "matched": {
+            "sha256": "abc44808fc6e0a07812519c48265402ebe52876c1209b973e48e9208ecf9de86",
+            "exact_bf16_reference": 256,
+            "relative_l2": 0.0017072193216106928
+          },
+          "solo": {
+            "sha256": "abc44808fc6e0a07812519c48265402ebe52876c1209b973e48e9208ecf9de86",
+            "exact_bf16_reference": 256,
+            "relative_l2": 0.0017072193216106928
+          },
+          "injection_sha256": "23a53b0d9bf3fbbb3267677c50880f43a58c4d468514e8812265dbf0b129df98",
+          "compared_elements": 256,
+          "differing_elements": 0
+        },
+        {
+          "label": "mixed-oracle-trace",
+          "rank": 0,
+          "position": 12298,
+          "batch_shape": [
+            1418,
+            8192
+          ],
+          "batch_stride": [
+            8192,
+            1
+          ],
+          "normalized_sha256": "8e4c33f8714de081234009ffadd1a5a1fdd81054ab993702c89e547ed25514f2",
+          "activation_sha256": "1cb7d3a35074df90b052b9df0cad8b67ddd7df48b512d09948254b2c943210da",
+          "weight_sha256": "4e80ee8b57dea1c2f6f8422131c1a6dbb961320ec66d92628d1dc9f37b397a0f",
+          "weight_dtype": "torch.bfloat16",
+          "weight_shape": [
+            272,
+            8192
+          ],
+          "weight_stride": [
+            8192,
+            1
+          ],
+          "linear_method": "UnquantizedLinearMethod",
+          "checkpoint": {
+            "input_mix_weight_down.weight": "53b2d5431e005e43dc584c584063a60d54b6846d83dbf0f627f383758f88ae8c",
+            "block_inject_weight.weight": "bf3f969290754115c6605305d39a59f8544874e9b8bab5de9f0afa2efd8b0a1a"
+          },
+          "matched": {
+            "sha256": "abf4820867e0a0ff2f3bbf241b972dee90dec05e2f45991656fa789a1af0d32d",
+            "exact_bf16_reference": 255,
+            "relative_l2": 0.0017072193832918425
+          },
+          "solo": {
+            "sha256": "abc44808fc6e0a07812519c48265402ebe52876c1209b973e48e9208ecf9de86",
+            "exact_bf16_reference": 256,
+            "relative_l2": 0.0017072193216106928
+          },
+          "injection_sha256": "23a53b0d9bf3fbbb3267677c50880f43a58c4d468514e8812265dbf0b129df98",
+          "compared_elements": 256,
+          "differing_elements": 1
+        }
+      ],
+      "1": [
+        {
+          "label": "solo-trace",
+          "rank": 1,
+          "position": 12298,
+          "batch_shape": [
+            1,
+            8192
+          ],
+          "batch_stride": [
+            8192,
+            1
+          ],
+          "normalized_sha256": "8e4c33f8714de081234009ffadd1a5a1fdd81054ab993702c89e547ed25514f2",
+          "activation_sha256": "8e4c33f8714de081234009ffadd1a5a1fdd81054ab993702c89e547ed25514f2",
+          "weight_sha256": "4e80ee8b57dea1c2f6f8422131c1a6dbb961320ec66d92628d1dc9f37b397a0f",
+          "weight_dtype": "torch.bfloat16",
+          "weight_shape": [
+            272,
+            8192
+          ],
+          "weight_stride": [
+            8192,
+            1
+          ],
+          "linear_method": "UnquantizedLinearMethod",
+          "checkpoint": {
+            "input_mix_weight_down.weight": "53b2d5431e005e43dc584c584063a60d54b6846d83dbf0f627f383758f88ae8c",
+            "block_inject_weight.weight": "bf3f969290754115c6605305d39a59f8544874e9b8bab5de9f0afa2efd8b0a1a"
+          },
+          "matched": {
+            "sha256": "abc44808fc6e0a07812519c48265402ebe52876c1209b973e48e9208ecf9de86",
+            "exact_bf16_reference": 256,
+            "relative_l2": 0.0017072193216106928
+          },
+          "solo": {
+            "sha256": "abc44808fc6e0a07812519c48265402ebe52876c1209b973e48e9208ecf9de86",
+            "exact_bf16_reference": 256,
+            "relative_l2": 0.0017072193216106928
+          },
+          "injection_sha256": "23a53b0d9bf3fbbb3267677c50880f43a58c4d468514e8812265dbf0b129df98",
+          "compared_elements": 256,
+          "differing_elements": 0
+        },
+        {
+          "label": "mixed-oracle-trace",
+          "rank": 1,
+          "position": 12298,
+          "batch_shape": [
+            1418,
+            8192
+          ],
+          "batch_stride": [
+            8192,
+            1
+          ],
+          "normalized_sha256": "8e4c33f8714de081234009ffadd1a5a1fdd81054ab993702c89e547ed25514f2",
+          "activation_sha256": "1cb7d3a35074df90b052b9df0cad8b67ddd7df48b512d09948254b2c943210da",
+          "weight_sha256": "4e80ee8b57dea1c2f6f8422131c1a6dbb961320ec66d92628d1dc9f37b397a0f",
+          "weight_dtype": "torch.bfloat16",
+          "weight_shape": [
+            272,
+            8192
+          ],
+          "weight_stride": [
+            8192,
+            1
+          ],
+          "linear_method": "UnquantizedLinearMethod",
+          "checkpoint": {
+            "input_mix_weight_down.weight": "53b2d5431e005e43dc584c584063a60d54b6846d83dbf0f627f383758f88ae8c",
+            "block_inject_weight.weight": "bf3f969290754115c6605305d39a59f8544874e9b8bab5de9f0afa2efd8b0a1a"
+          },
+          "matched": {
+            "sha256": "abf4820867e0a0ff2f3bbf241b972dee90dec05e2f45991656fa789a1af0d32d",
+            "exact_bf16_reference": 255,
+            "relative_l2": 0.0017072193832918425
+          },
+          "solo": {
+            "sha256": "abc44808fc6e0a07812519c48265402ebe52876c1209b973e48e9208ecf9de86",
+            "exact_bf16_reference": 256,
+            "relative_l2": 0.0017072193216106928
+          },
+          "injection_sha256": "23a53b0d9bf3fbbb3267677c50880f43a58c4d468514e8812265dbf0b129df98",
+          "compared_elements": 256,
+          "differing_elements": 1
+        }
+      ]
+    }
+  },
+  "dispatch": {
+    "0": {
+      "solo-trace": [
+        {
+          "label": "solo-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 0,
+          "boundary": "dispatch",
+          "route": "regular",
+          "rows": 1,
+          "max_tokens": 0
+        },
+        {
+          "label": "solo-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 0,
+          "boundary": "up-dispatch",
+          "route": "batch-invariant"
+        }
+      ],
+      "mixed-trace": [
+        {
+          "label": "mixed-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 0,
+          "boundary": "dispatch",
+          "route": "regular",
+          "rows": 1418,
+          "max_tokens": 0
+        },
+        {
+          "label": "mixed-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 0,
+          "boundary": "up-dispatch",
+          "route": "batch-invariant"
+        }
+      ],
+      "mixed-noop-trace": [
+        {
+          "label": "mixed-noop-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 0,
+          "boundary": "dispatch",
+          "route": "regular",
+          "rows": 1418,
+          "max_tokens": 0
+        },
+        {
+          "label": "mixed-noop-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 0,
+          "boundary": "up-dispatch",
+          "route": "batch-invariant"
+        }
+      ],
+      "mixed-oracle-trace": [
+        {
+          "label": "mixed-oracle-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 0,
+          "boundary": "dispatch",
+          "route": "regular",
+          "rows": 1418,
+          "max_tokens": 0
+        },
+        {
+          "label": "mixed-oracle-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 0,
+          "boundary": "up-dispatch",
+          "route": "batch-invariant"
+        }
+      ]
+    },
+    "1": {
+      "solo-trace": [
+        {
+          "label": "solo-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 1,
+          "boundary": "dispatch",
+          "route": "regular",
+          "rows": 1,
+          "max_tokens": 0
+        },
+        {
+          "label": "solo-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 1,
+          "boundary": "up-dispatch",
+          "route": "batch-invariant"
+        }
+      ],
+      "mixed-trace": [
+        {
+          "label": "mixed-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 1,
+          "boundary": "dispatch",
+          "route": "regular",
+          "rows": 1418,
+          "max_tokens": 0
+        },
+        {
+          "label": "mixed-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 1,
+          "boundary": "up-dispatch",
+          "route": "batch-invariant"
+        }
+      ],
+      "mixed-noop-trace": [
+        {
+          "label": "mixed-noop-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 1,
+          "boundary": "dispatch",
+          "route": "regular",
+          "rows": 1418,
+          "max_tokens": 0
+        },
+        {
+          "label": "mixed-noop-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 1,
+          "boundary": "up-dispatch",
+          "route": "batch-invariant"
+        }
+      ],
+      "mixed-oracle-trace": [
+        {
+          "label": "mixed-oracle-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 1,
+          "boundary": "dispatch",
+          "route": "regular",
+          "rows": 1418,
+          "max_tokens": 0
+        },
+        {
+          "label": "mixed-oracle-trace",
+          "row": 0,
+          "position": 12298,
+          "token": 20178,
+          "rank": 1,
+          "boundary": "up-dispatch",
+          "route": "batch-invariant"
+        }
+      ]
+    }
+  }
+}

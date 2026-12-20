@@ -1,0 +1,336 @@
+{
+  "first_differences": {
+    "focal": null,
+    "peer": {
+      "layer": 18,
+      "stage": "mlp-output",
+      "shape": [
+        256,
+        2048
+      ],
+      "dtype": "torch.bfloat16",
+      "focal_exact": true,
+      "peer_exact": false
+    }
+  },
+  "raw_and_wire": {
+    "cross_order": {
+      "focal": {
+        "wire": {
+          "token_ids": true,
+          "text": true,
+          "logprobs": true,
+          "finish_reason": true
+        },
+        "usage_exact": true,
+        "changed_raw_positions": {
+          "head": [],
+          "logits": []
+        },
+        "first_token_change": null,
+        "top_two_margins_at_change": null
+      },
+      "peer": {
+        "wire": {
+          "token_ids": false,
+          "text": false,
+          "logprobs": false,
+          "finish_reason": true
+        },
+        "usage_exact": true,
+        "changed_raw_positions": {
+          "head": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ],
+          "logits": [
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134
+          ]
+        },
+        "first_token_change": 2,
+        "top_two_margins_at_change": [
+          0.0,
+          0.12499994039535522
+        ]
+      }
+    },
+    "same_order": {
+      "focal-first": {
+        "focal": {
+          "wire": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "usage_exact": true,
+          "changed_raw_positions": {
+            "head": [],
+            "logits": []
+          },
+          "first_token_change": null,
+          "top_two_margins_at_change": null
+        },
+        "peer": {
+          "wire": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "usage_exact": true,
+          "changed_raw_positions": {
+            "head": [],
+            "logits": []
+          },
+          "first_token_change": null,
+          "top_two_margins_at_change": null
+        }
+      },
+      "focal-last": {
+        "focal": {
+          "wire": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "usage_exact": true,
+          "changed_raw_positions": {
+            "head": [],
+            "logits": []
+          },
+          "first_token_change": null,
+          "top_two_margins_at_change": null
+        },
+        "peer": {
+          "wire": {
+            "token_ids": true,
+            "text": true,
+            "logprobs": true,
+            "finish_reason": true
+          },
+          "usage_exact": true,
+          "changed_raw_positions": {
+            "head": [],
+            "logits": []
+          },
+          "first_token_change": null,
+          "top_two_margins_at_change": null
+        }
+      }
+    }
+  },
+  "observer_fidelity": true,
+  "shared": {
+    "observations": [
+      {
+        "stage": "input",
+        "shape": [
+          256,
+          2048
+        ],
+        "dtype": "torch.bfloat16",
+        "gate_up_method": "UnquantizedLinearMethod",
+        "down_method": "UnquantizedLinearMethod",
+        "focal_exact": true,
+        "peer_exact": true
+      },
+      {
+        "stage": "gate-up",
+        "shape": [
+          256,
+          1024
+        ],
+        "dtype": "torch.bfloat16",
+        "gate_up_method": "UnquantizedLinearMethod",
+        "down_method": "UnquantizedLinearMethod",
+        "focal_exact": true,
+        "peer_exact": true
+      },
+      {
+        "stage": "activation",
+        "shape": [
+          256,
+          512
+        ],
+        "dtype": "torch.bfloat16",
+        "gate_up_method": "UnquantizedLinearMethod",
+        "down_method": "UnquantizedLinearMethod",
+        "focal_exact": true,
+        "peer_exact": true
+      },
+      {
+        "stage": "down",
+        "shape": [
+          256,
+          2048
+        ],
+        "dtype": "torch.bfloat16",
+        "gate_up_method": "UnquantizedLinearMethod",
+        "down_method": "UnquantizedLinearMethod",
+        "focal_exact": false,
+        "peer_exact": false
+      },
+      {
+        "stage": "shared-gate",
+        "shape": [
+          256,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "gate_up_method": "UnquantizedLinearMethod",
+        "down_method": "UnquantizedLinearMethod",
+        "focal_exact": true,
+        "peer_exact": false
+      },
+      {
+        "stage": "gated-output",
+        "shape": [
+          256,
+          2048
+        ],
+        "dtype": "torch.bfloat16",
+        "gate_up_method": "UnquantizedLinearMethod",
+        "down_method": "UnquantizedLinearMethod",
+        "focal_exact": true,
+        "peer_exact": false
+      }
+    ],
+    "first_differences": {
+      "focal": "down",
+      "peer": "down"
+    }
+  },
+  "moe": {
+    "method": "QuarkOCP_MX_MoEMethod",
+    "modular": false,
+    "observations": [
+      {
+        "stage": "expert-input",
+        "layout": {
+          "shape": [
+            256,
+            2048
+          ],
+          "dtype": "torch.bfloat16",
+          "strides": [
+            2048,
+            1
+          ]
+        },
+        "focal_exact": true,
+        "peer_exact": true
+      },
+      {
+        "stage": "router-logits",
+        "layout": {
+          "shape": [
+            256,
+            256
+          ],
+          "dtype": "torch.bfloat16",
+          "strides": [
+            256,
+            1
+          ]
+        },
+        "focal_exact": true,
+        "peer_exact": true
+      },
+      {
+        "stage": "shared-output",
+        "layout": {
+          "shape": [
+            256,
+            2048
+          ],
+          "dtype": "torch.bfloat16",
+          "strides": [
+            2048,
+            1
+          ]
+        },
+        "focal_exact": true,
+        "peer_exact": false
+      },
+      {
+        "stage": "routed-output",
+        "layout": {
+          "shape": [
+            256,
+            2048
+          ],
+          "dtype": "torch.bfloat16",
+          "strides": [
+            2048,
+            1
+          ]
+        },
+        "focal_exact": true,
+        "peer_exact": true
+      }
+    ]
+  },
+  "fixture_sha256": {
+    "qsa-pair-focal-first-layer18-shared-input.pt": "1666064e66199a6944d3a6265d6ba2eb71145cfac13cda78314945431bca84cc",
+    "qsa-pair-focal-first-layer18-shared-activation.pt": "3965969d8b5decb2b8d091cb30923e1cf33de3305cbb927e2065ecdc107e8b2d",
+    "qsa-pair-focal-first-layer18-shared-down.pt": "71f32031b57df9e505c79958304b97cec05a9f9971c97ad9a3cde716a4dcd32e",
+    "qsa-pair-focal-first-layer18-shared-shared-gate.pt": "b3ef38ec378abd40bfad14f356dfc5e79f8ce1c73f92a9ceac99c516f59c2219",
+    "qsa-pair-focal-first-layer18-shared-gated-output.pt": "c8671990eae0faea139fa7cf7386324d2216277e6d30f4a89ff832e6dc935c9f",
+    "qsa-pair-focal-last-layer18-shared-input.pt": "a31eb8d8e23bdb254fa3e2a38f25b85d2c257d2922a79ec4de3f73a7f25e2170",
+    "qsa-pair-focal-last-layer18-shared-activation.pt": "8f96d07e907d4d0f99be675b273686f227c696c39cbcca3106debb0c73ef83b3",
+    "qsa-pair-focal-last-layer18-shared-down.pt": "7696b495d3a13434b77e4f9b9efcaa5d1d7dd69bf51da675b34942ebf323ec00",
+    "qsa-pair-focal-last-layer18-shared-shared-gate.pt": "6cd18d4d00504cf1b9f75c73fce80303c03018c6cd01a62b0ce9486887edf6b8",
+    "qsa-pair-focal-last-layer18-shared-gated-output.pt": "4ca394555d9f724694d2aa3a4ecb952ca6c9bbc19df6362a35ae8fef175eceb8"
+  },
+  "revision": "6486b2aa0ede7297bbe5ce9e46e4bf0cd988d43e",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "independent_gate": {
+    "weight_key": "model.language_model.layers.18.mlp.shared_expert_gate.weight",
+    "weight_sha256": "9169f11a0c12b1de6f0bccc06f0ae009f60849111673604b91f06ebdc63c0732",
+    "weight_shape": [
+      1,
+      2048
+    ],
+    "first_input_sha256": "ced76ffce1ed1c3fbdd7cbe1d2ae314b24bc61d1499f944eeac38f6470f20844",
+    "last_input_sha256": "5b430a923af6031f834103820986a73a857c4bc37f60e7f7777a12eb0df77131",
+    "first_stock_sha256": "591128946bbb18edece187baa5f65e541eae94eb8236deeb5e770041f3efd624",
+    "last_stock_sha256": "7595edb989855be72805d73966debb9351ecb63202e7ae2242d57216309c4fdc",
+    "first_reference_sha256": "591128946bbb18edece187baa5f65e541eae94eb8236deeb5e770041f3efd624",
+    "last_reference_sha256": "6e187c69d0e665793573585259ac3198a30f368cf2744c2b61957f9c3b9982ed",
+    "stock_order_differences": [
+      0,
+      1
+    ],
+    "stock_first_vs_reference": [
+      0,
+      0
+    ],
+    "stock_last_vs_reference": [
+      0,
+      1
+    ],
+    "certificate": {
+      "words": 256,
+      "fp64_interval_certified": 256,
+      "exact_rational_checks": 0,
+      "rational_coordinates": [],
+      "failed_coordinates": []
+    }
+  },
+  "scope": "fresh TP1 M256 pair with all down substitutions and layer-zero scalar gate fixed, stock QSA unchanged"
+}

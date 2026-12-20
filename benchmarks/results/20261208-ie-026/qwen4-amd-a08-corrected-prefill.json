@@ -1,0 +1,339 @@
+{
+  "run": "ie026-a08-corrected-prefill-TGic9CdQ",
+  "image": "sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e",
+  "scope": "Isolated TP2 AMD MXFP4 eager target-only. Same package, stock and corrected prefill, no speculation or certified grouped verifier.",
+  "protocol": "Same historical fixture, seed and output extent. Captures use distinct cache salts, require uncached prompt tokens, and mark stock/check arithmetic with per-request IDs.",
+  "artifacts": {
+    "run.sh": "3d0d80ddbaf3afb02e0c7d14640057c0fe5bcbc53f25f0c1eb6ab785f9319136",
+    "target/inputs.sha256": "2e79946e09494497ee33e5b4da4dbf25a7d72def5f90725a82e42bffbd46bff8",
+    "target/weight-manifest.json": "7a6547b76553215f4b448bf69c44f45a1f3c126e32ebeae0740ec53c252642fa",
+    "gate/check_qwen4_mtp_parity.py": "458d4476f5caada69c0de07253b2595863094da08c14486d295d58d32a067e0c",
+    "assess-prefill.py": "a5fb9db119edc616e6f27717bf37e9c126916407199f75649e870f67872fd4c7",
+    "server.log": "424d65dda268fe1a88acd3fae3b06a259e53ea844bc1b5804d3808aa71ac9d1e"
+  },
+  "projection_receipts": {
+    "0": {
+      "stock": 24,
+      "check": 24
+    },
+    "1": {
+      "stock": 24,
+      "check": 24
+    }
+  },
+  "comparisons": {
+    "stock-archive": {
+      "compared": 12,
+      "matched": 6,
+      "differences": [
+        {
+          "case": "short_csharp",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        }
+      ]
+    },
+    "check-archive": {
+      "compared": 12,
+      "matched": 3,
+      "differences": [
+        {
+          "case": "original_csharp",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text",
+            "finish_reason"
+          ]
+        },
+        {
+          "case": "original_csharp",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text",
+            "finish_reason"
+          ]
+        },
+        {
+          "case": "original_csharp",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text",
+            "finish_reason"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        }
+      ]
+    },
+    "stock-check": {
+      "compared": 12,
+      "matched": 3,
+      "differences": [
+        {
+          "case": "original_csharp",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text",
+            "finish_reason"
+          ]
+        },
+        {
+          "case": "original_csharp",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text",
+            "finish_reason"
+          ]
+        },
+        {
+          "case": "original_csharp",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text",
+            "finish_reason"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "case": "compact_json",
+      "trial": 0,
+      "stock_vs_check_first_token": 12,
+      "archive_vs_check_first_token": 12,
+      "prompt_tokens": 23
+    },
+    {
+      "case": "compact_json",
+      "trial": 1,
+      "stock_vs_check_first_token": 12,
+      "archive_vs_check_first_token": 12,
+      "prompt_tokens": 23
+    },
+    {
+      "case": "compact_json",
+      "trial": 2,
+      "stock_vs_check_first_token": 12,
+      "archive_vs_check_first_token": 12,
+      "prompt_tokens": 23
+    },
+    {
+      "case": "language_neutral",
+      "trial": 0,
+      "stock_vs_check_first_token": null,
+      "archive_vs_check_first_token": null,
+      "prompt_tokens": 17
+    },
+    {
+      "case": "language_neutral",
+      "trial": 1,
+      "stock_vs_check_first_token": null,
+      "archive_vs_check_first_token": null,
+      "prompt_tokens": 17
+    },
+    {
+      "case": "language_neutral",
+      "trial": 2,
+      "stock_vs_check_first_token": null,
+      "archive_vs_check_first_token": null,
+      "prompt_tokens": 17
+    },
+    {
+      "case": "original_csharp",
+      "trial": 0,
+      "stock_vs_check_first_token": 1,
+      "archive_vs_check_first_token": 1,
+      "prompt_tokens": 11
+    },
+    {
+      "case": "original_csharp",
+      "trial": 1,
+      "stock_vs_check_first_token": 1,
+      "archive_vs_check_first_token": 1,
+      "prompt_tokens": 11
+    },
+    {
+      "case": "original_csharp",
+      "trial": 2,
+      "stock_vs_check_first_token": 1,
+      "archive_vs_check_first_token": 1,
+      "prompt_tokens": 11
+    },
+    {
+      "case": "short_csharp",
+      "trial": 0,
+      "stock_vs_check_first_token": 0,
+      "archive_vs_check_first_token": 0,
+      "prompt_tokens": 18
+    },
+    {
+      "case": "short_csharp",
+      "trial": 1,
+      "stock_vs_check_first_token": 0,
+      "archive_vs_check_first_token": 0,
+      "prompt_tokens": 18
+    },
+    {
+      "case": "short_csharp",
+      "trial": 2,
+      "stock_vs_check_first_token": 0,
+      "archive_vs_check_first_token": 0,
+      "prompt_tokens": 18
+    }
+  ],
+  "restoration": {
+    "runner_exit": 0,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "lease_released_before_next_run": true
+  },
+  "verdict": "Both sites on both ranks passed independent arithmetic checks for the corrected requests; archived response parity did not recover."
+}

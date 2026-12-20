@@ -1,0 +1,103 @@
+{
+  "run": "ie026-a12-layer23-qkv.ff29jpd9",
+  "frozen_control": "ie026-a12-layer23-boundary.xaoa39h6",
+  "reference": {
+    "0": {
+      "weight_sha256": "3e74551ef485a7f65495a31482313b1bea45a783e932372383c8331d280ba2f4",
+      "certified_words": 18432,
+      "placements": [
+        {
+          "rows": 4,
+          "focal_start": 0,
+          "stock_vs_solo": {
+            "q_and_gate": 0,
+            "k": 0,
+            "v": 0
+          },
+          "stock_vs_reference": {
+            "q_and_gate": 1,
+            "k": 0,
+            "v": 0
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 0,
+          "stock_vs_solo": {
+            "q_and_gate": 1,
+            "k": 1,
+            "v": 0
+          },
+          "stock_vs_reference": {
+            "q_and_gate": 2,
+            "k": 1,
+            "v": 0
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 4,
+          "stock_vs_solo": {
+            "q_and_gate": 1,
+            "k": 1,
+            "v": 0
+          },
+          "stock_vs_reference": {
+            "q_and_gate": 2,
+            "k": 1,
+            "v": 0
+          }
+        }
+      ]
+    },
+    "1": {
+      "weight_sha256": "2af8106773c8d06f434ae0415f823f6ad5ce66678904c207919d31a3f3a53523",
+      "certified_words": 18432,
+      "placements": [
+        {
+          "rows": 4,
+          "focal_start": 0,
+          "stock_vs_solo": {
+            "q_and_gate": 0,
+            "k": 0,
+            "v": 0
+          },
+          "stock_vs_reference": {
+            "q_and_gate": 0,
+            "k": 0,
+            "v": 0
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 0,
+          "stock_vs_solo": {
+            "q_and_gate": 1,
+            "k": 1,
+            "v": 0
+          },
+          "stock_vs_reference": {
+            "q_and_gate": 1,
+            "k": 1,
+            "v": 0
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 4,
+          "stock_vs_solo": {
+            "q_and_gate": 1,
+            "k": 1,
+            "v": 0
+          },
+          "stock_vs_reference": {
+            "q_and_gate": 1,
+            "k": 1,
+            "v": 0
+          }
+        }
+      ]
+    }
+  },
+  "fixture_sha256": "ac0a3319346a7f172458c53395f5c3b7fcd97e772e5b6265ece1686bee04734d"
+}

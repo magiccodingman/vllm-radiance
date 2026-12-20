@@ -1,0 +1,12 @@
+--- a/qsa.py
++++ b/qsa.py
+@@ -773,6 +773,9 @@
+         hidden_states: torch.Tensor,
+     ) -> torch.Tensor:
+         qkv, _ = self.qkv_proj(hidden_states)
++        from main_qkv_causal import replace_main_qkv
++        if ".layers.3." in self.layer_name:
++            replace_main_qkv(hidden_states, qkv, self.qkv_proj.weight)
+         num_tokens = hidden_states.shape[0]
+         from early_producer_probe import attention_trace
+         attention_trace(self.layer_name, "qkv", qkv, num_tokens)

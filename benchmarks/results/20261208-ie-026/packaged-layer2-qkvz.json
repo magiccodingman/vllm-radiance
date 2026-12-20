@@ -1,0 +1,186 @@
+{
+  "observer_fidelity": true,
+  "ranks": {
+    "0": {
+      "weight_sha256": "e0838b10900d048e3efd9f1e4ca4dc1297292ecc8b3076fc02115cfdf674792a",
+      "descriptor": {
+        "input_stride": [
+          2048,
+          1
+        ],
+        "output_stride": [
+          6144,
+          1
+        ],
+        "weight_stride": [
+          2048,
+          1
+        ],
+        "method": "UnquantizedLinearMethod"
+      },
+      "identical_focal_inputs": true,
+      "qkv_matches_conv": true,
+      "differing_offsets": {
+        "qkv": [
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240,
+          364,
+          365,
+          366,
+          369,
+          491,
+          494,
+          495,
+          496,
+          619,
+          620,
+          621,
+          624,
+          747,
+          749,
+          750,
+          878,
+          881,
+          1004,
+          1005,
+          1006,
+          1008,
+          1009,
+          1132,
+          1133,
+          1136,
+          1259,
+          1260,
+          1261,
+          1264,
+          1387,
+          1389,
+          1390,
+          1391,
+          1392
+        ],
+        "z": [
+          236,
+          365,
+          367,
+          491,
+          493,
+          495,
+          625,
+          751,
+          1003,
+          1131,
+          1137
+        ]
+      },
+      "differing_rows": {
+        "qkv": 46,
+        "z": 11
+      }
+    },
+    "1": {
+      "weight_sha256": "727a079c0040fe13fab6f1ad6a453b2a1fcb8d32e1e84ebdaab7099d31e1e8f4",
+      "descriptor": {
+        "input_stride": [
+          2048,
+          1
+        ],
+        "output_stride": [
+          6144,
+          1
+        ],
+        "weight_stride": [
+          2048,
+          1
+        ],
+        "method": "UnquantizedLinearMethod"
+      },
+      "identical_focal_inputs": true,
+      "qkv_matches_conv": true,
+      "differing_offsets": {
+        "qkv": [
+          108,
+          109,
+          111,
+          112,
+          113,
+          236,
+          237,
+          239,
+          240,
+          241,
+          364,
+          366,
+          367,
+          368,
+          369,
+          491,
+          496,
+          619,
+          620,
+          621,
+          623,
+          625,
+          748,
+          751,
+          752,
+          879,
+          880,
+          1004,
+          1005,
+          1007,
+          1009,
+          1131,
+          1132,
+          1133,
+          1135,
+          1136,
+          1260,
+          1261,
+          1262,
+          1263,
+          1389,
+          1390,
+          1391,
+          1392
+        ],
+        "z": [
+          110,
+          365,
+          366,
+          368,
+          496,
+          623,
+          753,
+          875,
+          881,
+          1135,
+          1136,
+          1392
+        ]
+      },
+      "differing_rows": {
+        "qkv": 44,
+        "z": 12
+      }
+    }
+  },
+  "run": "ie026-qwen4-layer2-qkvz-graph-vEkU6YBy",
+  "control": "ie026-qwen4-layer2-conv-IgaMDZ6X",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "scope": "Exact live loaded BF16 shard against independent checkpoint concatenation. Equal focal inputs and matching raw QKV and convolution input bytes. Observed two native packed geometries, no one-row or independent math reference comparison yet.",
+  "prior_stopped_control": {
+    "run": "ie026-qwen4-layer2-qkvz-IxX3SyhL",
+    "reason": "The callback was conditional on request scope at a compiled site, where it missed graph replay. No QKVZ observation or numerical result."
+  }
+}

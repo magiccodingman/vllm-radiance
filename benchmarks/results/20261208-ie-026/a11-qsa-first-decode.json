@@ -1,0 +1,21 @@
+{
+  "run": "ie026-a11-qsa-first-decode-L7VDvwcU",
+  "observer_revision": "6bb6407a",
+  "assessor_revision": "a94dd639",
+  "scope": "TP2 eager target-only with canonical prefill selection in both arms; M1 decode positions 2056, 2057, 2164 and 2165",
+  "authenticated_stage_records": 6720,
+  "pairs": 24,
+  "first_difference": {"layer": 3, "stage": "attention-output", "pairs": 24},
+  "exact_token_pairs": 60,
+  "first_selected_zero_based": {
+    "2056": {"observer_off": [1, 1, 1], "observer_on": [1, 1, 1]},
+    "2164": {"observer_off": [1, 1, 2], "observer_on": [1, 1, 1]}
+  },
+  "receipt_sha256": {
+    "fidelity": "4b41a893c177251eac6578717d12e1d10bc5ccc859050743c0654db45e1b83bf",
+    "rank0": "793c5f0b2bbbd50dd0c568167542476ee99c008b40ef13838abdc7d513c5d8e4",
+    "rank1": "6fc1fb1266f5a2cb21bcbdfc37f9e70a7291f72f5431a446929bd269a1098f51"
+  },
+  "cleanup": {"runner_exit": 0, "health_http": 200, "lease_released": true, "stream_chunks_content_finish": [4, 2, 1]},
+  "interpretation": "Within each observed repeat pair, the first captured divergence is the first QSA layer's output. Compare the M1 paged sparse dispatch with exact selected K/V bytes, query and index sequence before attributing cause."
+}

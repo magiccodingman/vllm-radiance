@@ -1,0 +1,122 @@
+{
+    "run": "ie026-q38-layer14-operands.kDHyzVOr",
+    "serial": "ie026-q38-layer13-joint.wTBpAPqd",
+    "verifier": "ie026-q38-layer12-14-operands.27XBAlqQ",
+    "position": 12,
+    "frozen_trace_exact": true,
+    "reused_verifier": true,
+    "restored_stream": {
+        "done": true,
+        "chunks": 4,
+        "content_chunks": 2,
+        "finish_events": 1
+    },
+    "ranks": [
+        {
+            "rank": 0,
+            "layers": [
+                {
+                    "layer": 14,
+                    "stages_exact": {
+                        "input": true,
+                        "qkvz": true,
+                        "ba": true,
+                        "convolution_split": false,
+                        "core": false,
+                        "z": true,
+                        "norm": false,
+                        "output": false
+                    },
+                    "first_measured_unequal": "convolution_split",
+                    "convolution_operands_exact": true,
+                    "current_operand_exact": true,
+                    "private_convolution": {
+                        "rank": 0,
+                        "position": 12,
+                        "channels": 5120,
+                        "native_different_words": 2681,
+                        "cpu_model_different_words": {
+                            "bf16_products_fp32_division": {
+                                "serial": 2683,
+                                "verifier": 1648
+                            },
+                            "fp64_division": {
+                                "serial": 2681,
+                                "verifier": 0
+                            },
+                            "fp32_steps_division": {
+                                "serial": 2681,
+                                "verifier": 0
+                            },
+                            "fp32_steps_reciprocal": {
+                                "serial": 2681,
+                                "verifier": 0
+                            },
+                            "one_round_per_tap_division": {
+                                "serial": 2681,
+                                "verifier": 0
+                            }
+                        }
+                    },
+                    "capture_hashes": {
+                        "control": "19c810ade906986bddc1554468379b58b79f4610b33554c9df4f4f3409d94293",
+                        "mtp": "ce0c83a872cdfc12a3ba05b2eab886a57294d1e77f76e3d3019af0451664fa9a"
+                    }
+                }
+            ]
+        },
+        {
+            "rank": 1,
+            "layers": [
+                {
+                    "layer": 14,
+                    "stages_exact": {
+                        "input": true,
+                        "qkvz": true,
+                        "ba": true,
+                        "convolution_split": false,
+                        "core": false,
+                        "z": true,
+                        "norm": false,
+                        "output": false
+                    },
+                    "first_measured_unequal": "convolution_split",
+                    "convolution_operands_exact": true,
+                    "current_operand_exact": true,
+                    "private_convolution": {
+                        "rank": 1,
+                        "position": 12,
+                        "channels": 5120,
+                        "native_different_words": 2629,
+                        "cpu_model_different_words": {
+                            "bf16_products_fp32_division": {
+                                "serial": 2654,
+                                "verifier": 1539
+                            },
+                            "fp64_division": {
+                                "serial": 2629,
+                                "verifier": 0
+                            },
+                            "fp32_steps_division": {
+                                "serial": 2629,
+                                "verifier": 0
+                            },
+                            "fp32_steps_reciprocal": {
+                                "serial": 2629,
+                                "verifier": 0
+                            },
+                            "one_round_per_tap_division": {
+                                "serial": 2629,
+                                "verifier": 0
+                            }
+                        }
+                    },
+                    "capture_hashes": {
+                        "control": "514acb57b7cdadb1a0c791a18df8e3d27601be7db2b1ee2481f5351fdcc08da5",
+                        "mtp": "1e24c115a6584e70c77744c53636ddd461391d72c8cd7a4cee69b472c3b3631a"
+                    }
+                }
+            ]
+        }
+    ]
+}

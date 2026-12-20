@@ -1,0 +1,79 @@
+{
+  "image": "sha256:9a28c5b7f7be522bbcb7dff1c81e67e007784387bd1b81079ca1857112a8ad49",
+  "wire_off": [
+    {
+      "fixture": "sequence-0-512.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-1-json.json",
+      "equal": {
+        "message": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-n9-continuous.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true,
+        "logprobs": true
+      },
+      "wire_passed": true
+    }
+  ],
+  "wire_on": {
+    "fixture": "sequence-n9-continuous.json",
+    "equal": {
+      "token_ids": true,
+      "text": true,
+      "finish_reason": true,
+      "stop_reason": true,
+      "logprobs": true
+    },
+    "wire_passed": true
+  },
+  "paths": [
+    {
+      "rank": 0,
+      "step": 0,
+      "mode": "NONE",
+      "unpadded": 65,
+      "padded": 65,
+      "ubatched": false
+    },
+    {
+      "rank": 1,
+      "step": 0,
+      "mode": "NONE",
+      "unpadded": 65,
+      "padded": 65,
+      "ubatched": false
+    }
+  ],
+  "provenance": "V2 worker host forward path only",
+  "run": "ie026-flash-next-archived-path-PEcLsksQ",
+  "worker_sha256": "aebee8675815e33b0f109365fc13e4b0cbd0b6426a4d40775df203587e5108c1",
+  "observer_sha256": "a44e2bb1b0bc22bd33db5c8c08145525871e50d345630bf9d3981179fc1ac20f",
+  "restoration": {
+    "guarded_runner_exit": 0,
+    "health_http_status": 200,
+    "lease_released": true,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

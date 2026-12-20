@@ -1,0 +1,160 @@
+{
+  "layer": 7,
+  "ranks": {
+    "0": {
+      "first_differing_decoder_exit": 7,
+      "full_raw_logits_equal": false,
+      "emitted_tokens_equal": true,
+      "differing_device_positions": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [],
+        "exit.05.block": [],
+        "exit.06.block": [],
+        "exit.07.block": [
+          54,
+          56
+        ],
+        "layer7.attention_input": [],
+        "layer7.attention_result": [
+          54,
+          56
+        ],
+        "layer7.input": [],
+        "layer7.mlp_input": [
+          54,
+          56
+        ],
+        "layer7.mlp_result": [
+          54,
+          56
+        ],
+        "qsa7.attention-result": [
+          54
+        ],
+        "qsa7.effective-qkv": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "qsa7.input": [],
+        "qsa7.main-query": [
+          53,
+          54,
+          55
+        ],
+        "qsa7.out_local": [
+          54
+        ],
+        "qsa7.out_reduced": [
+          54,
+          56
+        ],
+        "qsa7.projection-input": [
+          54
+        ],
+        "qsa7.projection-output": [
+          54,
+          56
+        ],
+        "qsa7.raw-qkv": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "qsa7.selected": [],
+        "successor.layer7.carried_block": [],
+        "successor.layer7.carried_injection": []
+      }
+    },
+    "1": {
+      "first_differing_decoder_exit": 7,
+      "full_raw_logits_equal": false,
+      "emitted_tokens_equal": true,
+      "differing_device_positions": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [],
+        "exit.05.block": [],
+        "exit.06.block": [],
+        "exit.07.block": [
+          54,
+          56
+        ],
+        "layer7.attention_input": [],
+        "layer7.attention_result": [
+          54,
+          56
+        ],
+        "layer7.input": [],
+        "layer7.mlp_input": [
+          54,
+          56
+        ],
+        "layer7.mlp_result": [
+          54,
+          56
+        ],
+        "qsa7.attention-result": [
+          56
+        ],
+        "qsa7.effective-qkv": [
+          53,
+          54,
+          56
+        ],
+        "qsa7.input": [],
+        "qsa7.main-query": [
+          53,
+          54,
+          56
+        ],
+        "qsa7.out_local": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "qsa7.out_reduced": [
+          54,
+          56
+        ],
+        "qsa7.projection-input": [
+          56
+        ],
+        "qsa7.projection-output": [
+          54,
+          56
+        ],
+        "qsa7.raw-qkv": [
+          53,
+          54,
+          56
+        ],
+        "qsa7.selected": [],
+        "successor.layer7.carried_block": [],
+        "successor.layer7.carried_injection": []
+      }
+    }
+  },
+  "restored_streams": {
+    "solo": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mixed": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

@@ -1,0 +1,410 @@
+{
+  "ranks": {
+    "0": {
+      "unobserved_sites": [],
+      "cases": [
+        {
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "changed_positions": {
+            "layer8.input": [],
+            "layer8.carried_block": [],
+            "layer8.carried_injection": [],
+            "layer8.attention_input": [],
+            "gdn8.qkv": [],
+            "gdn8.a": [],
+            "gdn8.b": [],
+            "gdn8.conv": [],
+            "gdn8.recurrent": [],
+            "gdn8.z": [],
+            "gdn8.normalized": [],
+            "gdn8.out_local": [],
+            "gdn8.out_reduced": [],
+            "layer8.attention_result": [],
+            "layer8.mlp_input": [],
+            "layer8.mlp_result": [],
+            "exit.08.block": []
+          },
+          "first_observed_difference": null
+        },
+        {
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "changed_positions": {
+            "layer8.input": [],
+            "layer8.carried_block": [],
+            "layer8.carried_injection": [],
+            "layer8.attention_input": [],
+            "gdn8.qkv": [
+              49
+            ],
+            "gdn8.a": [],
+            "gdn8.b": [],
+            "gdn8.conv": [
+              46,
+              47,
+              48
+            ],
+            "gdn8.recurrent": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.z": [],
+            "gdn8.normalized": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.out_local": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.out_reduced": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.attention_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.mlp_input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.mlp_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.08.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "first_observed_difference": "gdn8.qkv"
+        },
+        {
+          "step": 10,
+          "slot": 1,
+          "rows": 8,
+          "changed_positions": {
+            "layer8.input": [],
+            "layer8.carried_block": [],
+            "layer8.carried_injection": [],
+            "layer8.attention_input": [],
+            "gdn8.qkv": [
+              49
+            ],
+            "gdn8.a": [],
+            "gdn8.b": [],
+            "gdn8.conv": [
+              46,
+              47,
+              48
+            ],
+            "gdn8.recurrent": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.z": [],
+            "gdn8.normalized": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.out_local": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.out_reduced": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.attention_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.mlp_input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.mlp_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.08.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "first_observed_difference": "gdn8.qkv"
+        },
+        {
+          "step": 13,
+          "slot": 0,
+          "rows": 4,
+          "changed_positions": {
+            "layer8.input": [],
+            "layer8.carried_block": [],
+            "layer8.carried_injection": [],
+            "layer8.attention_input": [],
+            "gdn8.qkv": [],
+            "gdn8.a": [],
+            "gdn8.b": [],
+            "gdn8.conv": [],
+            "gdn8.recurrent": [],
+            "gdn8.z": [],
+            "gdn8.normalized": [],
+            "gdn8.out_local": [],
+            "gdn8.out_reduced": [],
+            "layer8.attention_result": [],
+            "layer8.mlp_input": [],
+            "layer8.mlp_result": [],
+            "exit.08.block": []
+          },
+          "first_observed_difference": null
+        }
+      ]
+    },
+    "1": {
+      "unobserved_sites": [],
+      "cases": [
+        {
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "changed_positions": {
+            "layer8.input": [],
+            "layer8.carried_block": [],
+            "layer8.carried_injection": [],
+            "layer8.attention_input": [],
+            "gdn8.qkv": [],
+            "gdn8.a": [],
+            "gdn8.b": [],
+            "gdn8.conv": [],
+            "gdn8.recurrent": [],
+            "gdn8.z": [],
+            "gdn8.normalized": [],
+            "gdn8.out_local": [],
+            "gdn8.out_reduced": [],
+            "layer8.attention_result": [],
+            "layer8.mlp_input": [],
+            "layer8.mlp_result": [],
+            "exit.08.block": []
+          },
+          "first_observed_difference": null
+        },
+        {
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "changed_positions": {
+            "layer8.input": [],
+            "layer8.carried_block": [],
+            "layer8.carried_injection": [],
+            "layer8.attention_input": [],
+            "gdn8.qkv": [
+              46,
+              47,
+              48
+            ],
+            "gdn8.a": [],
+            "gdn8.b": [],
+            "gdn8.conv": [
+              46,
+              47,
+              48
+            ],
+            "gdn8.recurrent": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.z": [],
+            "gdn8.normalized": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.out_local": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.out_reduced": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.attention_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.mlp_input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.mlp_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.08.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "first_observed_difference": "gdn8.qkv"
+        },
+        {
+          "step": 10,
+          "slot": 1,
+          "rows": 8,
+          "changed_positions": {
+            "layer8.input": [],
+            "layer8.carried_block": [],
+            "layer8.carried_injection": [],
+            "layer8.attention_input": [],
+            "gdn8.qkv": [
+              46,
+              47,
+              48
+            ],
+            "gdn8.a": [],
+            "gdn8.b": [],
+            "gdn8.conv": [
+              46,
+              47,
+              48
+            ],
+            "gdn8.recurrent": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.z": [],
+            "gdn8.normalized": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.out_local": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "gdn8.out_reduced": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.attention_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.mlp_input": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "layer8.mlp_result": [
+              46,
+              47,
+              48,
+              49
+            ],
+            "exit.08.block": [
+              46,
+              47,
+              48,
+              49
+            ]
+          },
+          "first_observed_difference": "gdn8.qkv"
+        },
+        {
+          "step": 13,
+          "slot": 0,
+          "rows": 4,
+          "changed_positions": {
+            "layer8.input": [],
+            "layer8.carried_block": [],
+            "layer8.carried_injection": [],
+            "layer8.attention_input": [],
+            "gdn8.qkv": [],
+            "gdn8.a": [],
+            "gdn8.b": [],
+            "gdn8.conv": [],
+            "gdn8.recurrent": [],
+            "gdn8.z": [],
+            "gdn8.normalized": [],
+            "gdn8.out_local": [],
+            "gdn8.out_reduced": [],
+            "layer8.attention_result": [],
+            "layer8.mlp_input": [],
+            "layer8.mlp_result": [],
+            "exit.08.block": []
+          },
+          "first_observed_difference": null
+        }
+      ]
+    }
+  },
+  "frozen_raw_logits_exact": true,
+  "observer_off_exact": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "betterbench_version": "0.2.2",
+  "corpus_version": "1.0",
+  "samples": [
+    {
+      "ok": true,
+      "category": "code",
+      "prompt_id": "code-gen-medium",
+      "ttft_ms": 164.67574500711635,
+      "decode_tps": 79.89332166737645,
+      "total_tps": 78.30612869293023,
+      "pp_tps": 479.73063669204026,
+      "prompt_tokens": 79,
+      "completion_tokens": 600,
+      "n_chunks": 190,
+      "chunk_token_mismatch": true,
+      "finish_reason": "length",
+      "wall_ms": 7662.2355110011995,
+      "error": null
+    },
+    {
+      "ok": true,
+      "category": "file_edit",
+      "prompt_id": "edit-refactor-medium",
+      "ttft_ms": 165.62378000526223,
+      "decode_tps": 68.12879363428738,
+      "total_tps": 66.75540762066777,
+      "pp_tps": 706.4202978357495,
+      "prompt_tokens": 117,
+      "completion_tokens": 500,
+      "n_chunks": 178,
+      "chunk_token_mismatch": true,
+      "finish_reason": "length",
+      "wall_ms": 7490.029913999024,
+      "error": null
+    },
+    {
+      "ok": true,
+      "category": "json",
+      "prompt_id": "json-extract-short",
+      "ttft_ms": 132.52019000356086,
+      "decode_tps": 74.76531771860317,
+      "total_tps": 68.53277396075808,
+      "pp_tps": 656.5037372619394,
+      "prompt_tokens": 87,
+      "completion_tokens": 98,
+      "n_chunks": 30,
+      "chunk_token_mismatch": true,
+      "finish_reason": "stop",
+      "wall_ms": 1429.9727610050468,
+      "error": null
+    },
+    {
+      "ok": true,
+      "category": "reasoning",
+      "prompt_id": "reason-plan-medium",
+      "ttft_ms": 161.14297999592964,
+      "decode_tps": 66.32996640380372,
+      "total_tps": 65.27554943494295,
+      "pp_tps": 639.1839098582,
+      "prompt_tokens": 103,
+      "completion_tokens": 600,
+      "n_chunks": 222,
+      "chunk_token_mismatch": true,
+      "finish_reason": "length",
+      "wall_ms": 9191.803135996452,
+      "error": null
+    }
+  ]
+}

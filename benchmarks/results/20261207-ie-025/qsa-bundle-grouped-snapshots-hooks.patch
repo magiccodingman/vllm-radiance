@@ -1,0 +1,52 @@
+diff --git a/benchmarks/conformance/native/stock_order/qsa_bundled_reference.py b/benchmarks/conformance/native/stock_order/qsa_bundled_reference.py
+index d4c5c78..741d9fb 100644
+--- a/benchmarks/conformance/native/stock_order/qsa_bundled_reference.py
++++ b/benchmarks/conformance/native/stock_order/qsa_bundled_reference.py
+@@ -4,8 +4,9 @@ import os
+ from pathlib import Path
+ 
+ from bf16_partials_device import fused_partition_center
+-from qsa_exact_operation_panel import build_partitioned_exact_projection, digest, row_digest
++from qsa_exact_operation_panel import build_partitioned_exact_projection, digest
+ from qwen_r9700_lab.natural_telemetry import exact_native_id
++from qwen_r9700_lab.qsa_bundle_fingerprints import bundle_fingerprints
+ from qwen_r9700_lab.qsa_reference_bundle import PLACEMENT, SPAN, admit_cell, load_bundle
+ 
+ ROOT = Path("/width-layer-captures")
+@@ -55,9 +56,11 @@ def substitute(indexer, hidden, raw_q, raw_k):
+     rank = torch.distributed.get_rank()
+     focal = slice(first, first + span)
+     peer = (slice(first), slice(first + span, None))
+-    measured = {name: row_digest(value[focal]) for name, value in zip(
+-        ("input", "raw-q", "raw-k"), values[:3], strict=True)}
+-    weight_hash = digest(weight)
++    measured = bundle_fingerprints([
++        ("input", hidden[focal], True), ("raw-q", raw_q[focal], True),
++        ("raw-k", raw_k[focal], True), ("weight", weight, False),
++    ])
++    weight_hash = measured.pop("weight")
+     if _CALIBRATION:
+         reference = independently_certify(layer, rank, packed, first, span, hidden[focal],
+                                           weight, weight_hash, measured)
+@@ -71,14 +74,18 @@ def substitute(indexer, hidden, raw_q, raw_k):
+         indexer.radiance_exact_key_project = projector
+     projected = projector(hidden[focal])
+     exact_k = projected[:, 512:] if joint else projected
+-    key_hash = digest(exact_k)
++    exact_q = projected[:, :512] if joint else None
++    outputs = [("k", exact_k, False)]
++    if joint:
++        outputs.append(("q", exact_q, False))
++    signatures = bundle_fingerprints(outputs)
++    key_hash = signatures["k"]
+     if key_hash != reference["k"]:
+         raise ValueError("GPU K projection differs from the independent reference")
+     key = replace_owned(raw_k, exact_k, focal, peer)
+     query = raw_q
+     if joint:
+-        exact_q = projected[:, :512]
+-        query_hash = digest(exact_q)
++        query_hash = signatures["q"]
+         if query_hash != reference["q"]:
+             raise ValueError("GPU index Q projection differs from the independent reference")
+         query = replace_owned(raw_q, exact_q, focal, peer)

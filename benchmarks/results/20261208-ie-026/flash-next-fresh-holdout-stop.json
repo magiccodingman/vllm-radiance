@@ -1,0 +1,72 @@
+{
+  "run": "ie026-flash-next-holdouts-hy6GDNqX",
+  "image": "sha256:9a28c5b7f7be522bbcb7dff1c81e67e007784387bd1b81079ca1857112a8ad49",
+  "launch_sha256": "029a14930b6b50e06d4d9e91692d740297cebc893a56804a23d6433dc9bdf4ed",
+  "replay_sha256": "cc243af441b0a2cf4c8a099572b4497a9296fdd6587b5f80776116bba34d1322",
+  "retained_controls": [
+    {
+      "fixture": "sequence-0-512.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-1-json.json",
+      "equal": {
+        "message": true,
+        "finish_reason": true,
+        "stop_reason": true
+      },
+      "wire_passed": true
+    },
+    {
+      "fixture": "sequence-n9-continuous.json",
+      "equal": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "stop_reason": true,
+        "logprobs": true
+      },
+      "wire_passed": true
+    }
+  ],
+  "completed_holdouts": 0,
+  "first_holdout": "fresh C# completion",
+  "queue_exception_messages": 2,
+  "server_log_tail_sha256": "290723d7fdc1be5f210b8a05fd58304332c23d8e69a191289ee6d23cabd02825",
+  "stop": "Stopped the owned experimental container after both queues reported HSA hardware exceptions. Container exit 137 after the stop, OOMKilled=false.",
+  "interpretation": "Archived input replay remains reproducible. The fresh serving gate failed. The responsible kernel and whether the failure is specific to the new route remain unverified.",
+  "forensic_followup": {
+    "capture_source": "Original stopped container snapshot, read-only. No core copied out.",
+    "cores": [
+      {
+        "name": "gpucore.564.gpu",
+        "file_bytes": 9206785312,
+        "max_segment_end": 33382450464,
+        "segments_past_eof": 662
+      },
+      {
+        "name": "gpucore.565.gpu",
+        "file_bytes": 9206687008,
+        "max_segment_end": 33382442272,
+        "segments_past_eof": 662
+      }
+    ],
+    "rocgdb": "Installed debugger opened the original rank-0 core read-only and detected truncated segments and missing general-purpose registers. It did not recover a kernel.",
+    "next": "Use a bounded launch trace for the one failing fresh prompt after the same archived controls. Do not infer kernel attribution from an incomplete GPU core."
+  },
+  "planned_selective_trace": {
+    "status": "Prototype CPU control tested; no live trace or repeat of the hardware fault.",
+    "profiler": "Installed rocprofv3 supports kernel and ROCtx marker traces with --selected-regions.",
+    "hook": "flashnext-focal-roctx-hook.patch",
+    "module": "flashnext_focal_roctx.py (mount as flashnext_roctx.py)",
+    "admission": "Pass request_id=ie026-flash-next-csharp-trace on the same failed fresh completion after archived controls. Only that single scheduled request opens a marker. Cap at 24 execution steps per worker.",
+    "validation": "CPU controls confirm unrelated requests do not call ROCtx and the cap prevents subsequent capture.",
+    "worker_request_identity": "The pinned API prepends cmpl-, adds completion index -0, and the engine can append an eight-hex random suffix. The hook matches exactly that worker-level form."
+  }
+}

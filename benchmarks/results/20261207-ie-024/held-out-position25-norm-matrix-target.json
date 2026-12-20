@@ -1,0 +1,337 @@
+{
+  "target_arms": [
+    {
+      "rank": 0,
+      "arm": "held-target",
+      "matrix": [
+        {
+          "name": "layer25-component-norm-same-input-stock-1",
+          "width": 1,
+          "shape": [
+            1,
+            16,
+            128
+          ],
+          "core_strides": [
+            2048,
+            128,
+            1
+          ],
+          "gate_strides": [
+            6144,
+            128,
+            1
+          ],
+          "exact": true
+        },
+        {
+          "name": "layer25-component-norm-same-input-fixed-1",
+          "width": 1,
+          "shape": [
+            1,
+            16,
+            128
+          ],
+          "core_strides": [
+            2048,
+            128,
+            1
+          ],
+          "gate_strides": [
+            6144,
+            128,
+            1
+          ],
+          "exact": true
+        },
+        {
+          "name": "layer25-component-norm-same-input-stock-2",
+          "width": 2,
+          "shape": [
+            2,
+            16,
+            128
+          ],
+          "core_strides": [
+            2048,
+            128,
+            1
+          ],
+          "gate_strides": [
+            6144,
+            128,
+            1
+          ],
+          "exact": true
+        },
+        {
+          "name": "layer25-component-norm-same-input-fixed-2",
+          "width": 2,
+          "shape": [
+            2,
+            16,
+            128
+          ],
+          "core_strides": [
+            2048,
+            128,
+            1
+          ],
+          "gate_strides": [
+            6144,
+            128,
+            1
+          ],
+          "exact": true
+        },
+        {
+          "name": "layer25-component-norm-same-input-stock-4",
+          "width": 4,
+          "shape": [
+            4,
+            16,
+            128
+          ],
+          "core_strides": [
+            2048,
+            128,
+            1
+          ],
+          "gate_strides": [
+            6144,
+            128,
+            1
+          ],
+          "exact": true
+        },
+        {
+          "name": "layer25-component-norm-same-input-fixed-4",
+          "width": 4,
+          "shape": [
+            4,
+            16,
+            128
+          ],
+          "core_strides": [
+            2048,
+            128,
+            1
+          ],
+          "gate_strides": [
+            6144,
+            128,
+            1
+          ],
+          "exact": true
+        },
+        {
+          "name": "layer25-component-norm-same-input-stock-8",
+          "width": 8,
+          "shape": [
+            8,
+            16,
+            128
+          ],
+          "core_strides": [
+            2048,
+            128,
+            1
+          ],
+          "gate_strides": [
+            6144,
+            128,
+            1
+          ],
+          "exact": false
+        },
+        {
+          "name": "layer25-component-norm-same-input-fixed-8",
+          "width": 8,
+          "shape": [
+            8,
+            16,
+            128
+          ],
+          "core_strides": [
+            2048,
+            128,
+            1
+          ],
+          "gate_strides": [
+            6144,
+            128,
+            1
+          ],
+          "exact": true
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "arm": "held-target",
+      "matrix": [
+        {
+          "name": "layer25-component-norm-same-input-stock-1",
+          "width": 1,
+          "shape": [
+            1,
+            16,
+            128
+          ],
+          "core_strides": [
+            2048,
+            128,
+            1
+          ],
+          "gate_strides": [
+            6144,
+            128,
+            1
+          ],
+          "exact": true
+        },
+        {
+          "name": "layer25-component-norm-same-input-fixed-1",
+          "width": 1,
+          "shape": [
+            1,
+            16,
+            128
+          ],
+          "core_strides": [
+            2048,
+            128,
+            1
+          ],
+          "gate_strides": [
+            6144,
+            128,
+            1
+          ],
+          "exact": true
+        },
+        {
+          "name": "layer25-component-norm-same-input-stock-2",
+          "width": 2,
+          "shape": [
+            2,
+            16,
+            128
+          ],
+          "core_strides": [
+            2048,
+            128,
+            1
+          ],
+          "gate_strides": [
+            6144,
+            128,
+            1
+          ],
+          "exact": true
+        },
+        {
+          "name": "layer25-component-norm-same-input-fixed-2",
+          "width": 2,
+          "shape": [
+            2,
+            16,
+            128
+          ],
+          "core_strides": [
+            2048,
+            128,
+            1
+          ],
+          "gate_strides": [
+            6144,
+            128,
+            1
+          ],
+          "exact": true
+        },
+        {
+          "name": "layer25-component-norm-same-input-stock-4",
+          "width": 4,
+          "shape": [
+            4,
+            16,
+            128
+          ],
+          "core_strides": [
+            2048,
+            128,
+            1
+          ],
+          "gate_strides": [
+            6144,
+            128,
+            1
+          ],
+          "exact": true
+        },
+        {
+          "name": "layer25-component-norm-same-input-fixed-4",
+          "width": 4,
+          "shape": [
+            4,
+            16,
+            128
+          ],
+          "core_strides": [
+            2048,
+            128,
+            1
+          ],
+          "gate_strides": [
+            6144,
+            128,
+            1
+          ],
+          "exact": true
+        },
+        {
+          "name": "layer25-component-norm-same-input-stock-8",
+          "width": 8,
+          "shape": [
+            8,
+            16,
+            128
+          ],
+          "core_strides": [
+            2048,
+            128,
+            1
+          ],
+          "gate_strides": [
+            6144,
+            128,
+            1
+          ],
+          "exact": true
+        },
+        {
+          "name": "layer25-component-norm-same-input-fixed-8",
+          "width": 8,
+          "shape": [
+            8,
+            16,
+            128
+          ],
+          "core_strides": [
+            2048,
+            128,
+            1
+          ],
+          "gate_strides": [
+            6144,
+            128,
+            1
+          ],
+          "exact": true
+        }
+      ]
+    }
+  ],
+  "verifier_status": "rejected by existing HC geometry guard"
+}

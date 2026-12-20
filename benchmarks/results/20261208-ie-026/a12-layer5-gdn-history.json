@@ -1,0 +1,206 @@
+{
+  "run": "ie026-a12-layer5-gdn-cPxoWkep",
+  "probe_off": "ie026-a12-layer5-staged-candidate-JySKDmVl",
+  "exact_probe_off_wires": 6,
+  "exact_decoder_traces": 2,
+  "ranks": [
+    {
+      "rank": 0,
+      "waves": [
+        {
+          "wave": 0,
+          "rows": 2164,
+          "changes": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "unobserved": [],
+          "first_difference": null
+        },
+        {
+          "wave": 1,
+          "rows": 2164,
+          "changes": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "unobserved": [],
+          "first_difference": null
+        },
+        {
+          "wave": 2,
+          "rows": 2164,
+          "changes": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "unobserved": [],
+          "first_difference": null
+        },
+        {
+          "wave": 3,
+          "rows": 2168,
+          "changes": {
+            "input": 34,
+            "qkvz": 34,
+            "ba": 34,
+            "core": 34,
+            "gate-z": 34,
+            "normalized": 34
+          },
+          "unobserved": [
+            "post-conv"
+          ],
+          "first_difference": "input"
+        },
+        {
+          "wave": 4,
+          "rows": 2292,
+          "changes": {
+            "input": 0,
+            "qkvz": 34,
+            "ba": 0,
+            "post-conv": 34,
+            "core": 34,
+            "gate-z": 34,
+            "normalized": 34
+          },
+          "unobserved": [],
+          "first_difference": "qkvz"
+        },
+        {
+          "wave": 5,
+          "rows": 2292,
+          "changes": {
+            "input": 0,
+            "qkvz": 34,
+            "ba": 0,
+            "post-conv": 34,
+            "core": 34,
+            "gate-z": 34,
+            "normalized": 34
+          },
+          "unobserved": [],
+          "first_difference": "qkvz"
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "waves": [
+        {
+          "wave": 0,
+          "rows": 2164,
+          "changes": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "unobserved": [],
+          "first_difference": null
+        },
+        {
+          "wave": 1,
+          "rows": 2164,
+          "changes": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "unobserved": [],
+          "first_difference": null
+        },
+        {
+          "wave": 2,
+          "rows": 2164,
+          "changes": {
+            "input": 0,
+            "qkvz": 0,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "unobserved": [],
+          "first_difference": null
+        },
+        {
+          "wave": 3,
+          "rows": 2168,
+          "changes": {
+            "input": 34,
+            "qkvz": 34,
+            "ba": 34,
+            "core": 34,
+            "gate-z": 34,
+            "normalized": 34
+          },
+          "unobserved": [
+            "post-conv"
+          ],
+          "first_difference": "input"
+        },
+        {
+          "wave": 4,
+          "rows": 2292,
+          "changes": {
+            "input": 0,
+            "qkvz": 34,
+            "ba": 0,
+            "post-conv": 34,
+            "core": 34,
+            "gate-z": 34,
+            "normalized": 34
+          },
+          "unobserved": [],
+          "first_difference": "qkvz"
+        },
+        {
+          "wave": 5,
+          "rows": 2292,
+          "changes": {
+            "input": 0,
+            "qkvz": 34,
+            "ba": 0,
+            "post-conv": 34,
+            "core": 34,
+            "gate-z": 34,
+            "normalized": 34
+          },
+          "unobserved": [],
+          "first_difference": "qkvz"
+        }
+      ]
+    }
+  ],
+  "restoration": {
+    "exit_status": 0,
+    "health_http": 200,
+    "stream_receipt_sha256": "94d66eed3c1d4d09be97f1f092f71e8db4df263f77526b277d4e322f2e69a2d2",
+    "lease_reacquired": true
+  }
+}

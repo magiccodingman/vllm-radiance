@@ -1,0 +1,72 @@
+{
+  "peer_source": "synthetic relocation controls",
+  "timing_control": "paired eager torch linear, excluding plan construction",
+  "cells": [
+    {
+      "layer": 37,
+      "rank": 0,
+      "kind": "gate-up",
+      "words": 2048,
+      "exact_sha256": "4562fca121ee06001704c543185bd99b79b6d96bf8c277c19c152af86dc35092",
+      "geometries": [
+        {
+          "rows": 4,
+          "focal_start": 0,
+          "focal_sha256": "4562fca121ee06001704c543185bd99b79b6d96bf8c277c19c152af86dc35092",
+          "workspace_bytes": 3200100,
+          "prepared_candidate_us": 48.76905083656311,
+          "torch_linear_us": 9.770149737596512
+        },
+        {
+          "rows": 8,
+          "focal_start": 4,
+          "focal_sha256": "4562fca121ee06001704c543185bd99b79b6d96bf8c277c19c152af86dc35092",
+          "workspace_bytes": 3242180,
+          "prepared_candidate_us": 50.48609972000122,
+          "torch_linear_us": 10.56014969944954
+        },
+        {
+          "rows": 8,
+          "focal_start": 0,
+          "focal_sha256": "4562fca121ee06001704c543185bd99b79b6d96bf8c277c19c152af86dc35092",
+          "workspace_bytes": 3242180,
+          "prepared_candidate_us": 49.83859956264496,
+          "torch_linear_us": 10.426100343465805
+        }
+      ]
+    },
+    {
+      "layer": 37,
+      "rank": 1,
+      "kind": "gate-up",
+      "words": 2048,
+      "exact_sha256": "4fcd39df37a57b4271698a0227ce9aad9c7a0822408823874350f7c5b1eafd06",
+      "geometries": [
+        {
+          "rows": 4,
+          "focal_start": 0,
+          "focal_sha256": "4fcd39df37a57b4271698a0227ce9aad9c7a0822408823874350f7c5b1eafd06",
+          "workspace_bytes": 3200100,
+          "prepared_candidate_us": 48.55965077877045,
+          "torch_linear_us": 9.886150062084198
+        },
+        {
+          "rows": 8,
+          "focal_start": 4,
+          "focal_sha256": "4fcd39df37a57b4271698a0227ce9aad9c7a0822408823874350f7c5b1eafd06",
+          "workspace_bytes": 3242180,
+          "prepared_candidate_us": 48.87759983539581,
+          "torch_linear_us": 10.242149978876114
+        },
+        {
+          "rows": 8,
+          "focal_start": 0,
+          "focal_sha256": "4fcd39df37a57b4271698a0227ce9aad9c7a0822408823874350f7c5b1eafd06",
+          "workspace_bytes": 3242180,
+          "prepared_candidate_us": 48.486149311065674,
+          "torch_linear_us": 9.846150130033493
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "exact_visible_response": true,
+  "operation": {
+    "layer": 19,
+    "rows": 128,
+    "verified": {
+      "input": "b0f644b94f245eb8969b0ba1858d9f0e60f7e16d56f147e967cbc66289d64fcf",
+      "weight": "455df9f0dc0c0eedfa7d3a92a3006fa60e5ddd7ce61cbb5a87eb49f7980912aa",
+      "stock": "a1170ebfaea0647437254a875a56fe8aa95b76ab877c45e6bae22f0133357404",
+      "canonical": "5b35b2e24e0cc355bd0eb6323acbcd899946540bc90b36f5bfcfcb4d58d67274",
+      "canonical_k": "3ab17cccc4ed2e1ca338568930331c8564ac260b9f5c824727aecbc1e1387a3f"
+    },
+    "mode": "k-only",
+    "stock_q_sha256": "62b2645f5c2ae2c9c5f43649c3ee20ab7a35a7dd86759321f528762d418f0383",
+    "applied_q_sha256": "62b2645f5c2ae2c9c5f43649c3ee20ab7a35a7dd86759321f528762d418f0383",
+    "applied_k_sha256": "3ab17cccc4ed2e1ca338568930331c8564ac260b9f5c824727aecbc1e1387a3f",
+    "changed_q": 0,
+    "changed_k": 3
+  },
+  "streams": {
+    "head": {
+      "emitted_coverage": [
+        8,
+        8
+      ],
+      "exact": true,
+      "changed_positions": [],
+      "journal_sha256": "a21e318a3593da8e888abb02e93af0cbaa7c83f31c287cd852f83ffd8371366d"
+    },
+    "logits": {
+      "emitted_coverage": [
+        8,
+        8
+      ],
+      "exact": true,
+      "changed_positions": [],
+      "journal_sha256": "ce42ccc0c4b9276bfd01084a336475c1d3377d134c57369814afeebe45cfa0df"
+    }
+  },
+  "response_sha256": [
+    "0657a067bfb0584ab6a563532e07322ab50eeca594f48a988b8236e77bb7de98",
+    "0657a067bfb0584ab6a563532e07322ab50eeca594f48a988b8236e77bb7de98"
+  ],
+  "serving_revision": "a351119467f001b6fd7489c91c61e93c8f7c064e",
+  "assessor_revision": "1637f23",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "scope": "One sealed synthetic 128-token eager TP1 prompt, K-only layer-19 prefill; all subsequent decode stock.",
+  "first_attempt": "Frozen stock matched. Intervention aborted on a stale staged helper import; replay archive replaced with the coherent pinned conformance tree."
+}

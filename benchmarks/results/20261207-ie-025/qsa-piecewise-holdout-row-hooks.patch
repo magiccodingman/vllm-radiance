@@ -1,0 +1,42 @@
+--- a/model_runner.py
++++ b/model_runner.py
+@@ -2261,6 +2261,9 @@
+ 
+         long_prefill = begin(input_batch, batch_desc.cg_mode)
+         reset_selector(long_prefill)
++        from qsa_holdout_row_causality import begin as begin_row, finish as finish_row
++
++        begin_row(long_prefill, input_batch.positions.device)
+ 
+         # Run model.
+         if batch_desc.cg_mode == CUDAGraphMode.FULL:
+@@ -2338,6 +2341,7 @@
+             self.radiance_graph_projection.record_norm_dispatch(input_batch, batch_desc.cg_mode)
+         finish_owned_key()
+         self.kv_connector.finish_forward()
++        finish_row(long_prefill)
+         finish(long_prefill)
+         finish_selector(long_prefill)
+ 
+--- a/qsa.py
++++ b/qsa.py
+@@ -838,6 +838,9 @@
+                 long_tap("qsa-projection-input", flat_output)
+             output, _ = self.o_proj(flat_output)
+             if self.indexer.layer_id == 11:
++                from qsa_holdout_row_causality import apply as row_probe
++
++                output = row_probe(output)
+                 long_tap("qsa-output", output)
+             return output
+ 
+@@ -876,6 +879,9 @@
+             long_tap("qsa-projection-input", flat_output)
+         output, _ = self.o_proj(flat_output)
+         if self.indexer.layer_id == 11:
++            from qsa_holdout_row_causality import apply as row_probe
++
++            output = row_probe(output)
+             long_tap("qsa-output", output)
+         return output
+ 

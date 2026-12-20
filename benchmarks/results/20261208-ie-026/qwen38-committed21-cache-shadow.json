@@ -1,0 +1,65 @@
+{
+  "run": "ie026-q38-attention21-TMcyF7ch",
+  "manifests": {
+    "control": "133bb9f9aa242163274bc1608103c5654f872a613c9d89fddb0fabfed2dda762",
+    "mtp": "4dfd4482d7109ef6237ccebf5df909fa1e78cf1f6da97c12f03355f9d8db04cf"
+  },
+  "results": [
+    {
+      "rank": 0,
+      "stages": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "fp8_cache": {
+        "length": true,
+        "scales": true,
+        "keys": true,
+        "values": true
+      },
+      "paged_replay": {
+        "serial_reproduces_stock": true,
+        "verifier_matches_serial_stock": true,
+        "verifier_differs_from_stock": true
+      }
+    },
+    {
+      "rank": 1,
+      "stages": {
+        "qkv": {
+          "inputs": true,
+          "output": true
+        },
+        "core": {
+          "inputs": true,
+          "output": false
+        },
+        "output": {
+          "inputs": false,
+          "output": false
+        }
+      },
+      "fp8_cache": {
+        "length": true,
+        "scales": true,
+        "keys": true,
+        "values": true
+      },
+      "paged_replay": {
+        "serial_reproduces_stock": true,
+        "verifier_matches_serial_stock": true,
+        "verifier_differs_from_stock": true
+      }
+    }
+  ]
+}

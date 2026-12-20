@@ -1,0 +1,133 @@
+{
+  "checkpoint": 53,
+  "comparisons": [
+    {
+      "rank": 0,
+      "paired_step": 7,
+      "solo_step": 4,
+      "different_exits": [
+        "exit.01.block",
+        "exit.01.residual",
+        "layer1.attention_result",
+        "layer1.mlp_input"
+      ],
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      }
+    },
+    {
+      "rank": 0,
+      "paired_step": 7,
+      "solo_step": 18,
+      "different_exits": [
+        "exit.01.block",
+        "exit.01.residual",
+        "layer1.attention_result",
+        "layer1.mlp_input"
+      ],
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      }
+    },
+    {
+      "rank": 0,
+      "paired_step": 11,
+      "solo_step": 4,
+      "different_exits": [
+        "exit.01.block",
+        "exit.01.residual",
+        "layer1.attention_result",
+        "layer1.mlp_input"
+      ],
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      }
+    },
+    {
+      "rank": 0,
+      "paired_step": 11,
+      "solo_step": 18,
+      "different_exits": [
+        "exit.01.block",
+        "exit.01.residual",
+        "layer1.attention_result",
+        "layer1.mlp_input"
+      ],
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 7,
+      "solo_step": 4,
+      "different_exits": [
+        "exit.01.block",
+        "exit.01.residual",
+        "layer1.attention_result",
+        "layer1.mlp_input"
+      ],
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 7,
+      "solo_step": 18,
+      "different_exits": [
+        "exit.01.block",
+        "exit.01.residual",
+        "layer1.attention_result",
+        "layer1.mlp_input"
+      ],
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 11,
+      "solo_step": 4,
+      "different_exits": [
+        "exit.01.block",
+        "exit.01.residual",
+        "layer1.attention_result",
+        "layer1.mlp_input"
+      ],
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 11,
+      "solo_step": 18,
+      "different_exits": [
+        "exit.01.block",
+        "exit.01.residual",
+        "layer1.attention_result",
+        "layer1.mlp_input"
+      ],
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      }
+    }
+  ]
+}

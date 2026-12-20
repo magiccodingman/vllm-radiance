@@ -1,0 +1,139 @@
+{
+  "exact": true,
+  "comparisons": [
+    {
+      "pair": 0,
+      "exact": [
+        {
+          "tokens": true,
+          "wire": true,
+          "finish": true,
+          "usage": true
+        },
+        {
+          "tokens": true,
+          "wire": true,
+          "finish": true,
+          "usage": true
+        }
+      ],
+      "control_wall_seconds": 0.9690773210022599,
+      "trial_wall_seconds": 0.9492258730169851
+    },
+    {
+      "pair": 1,
+      "exact": [
+        {
+          "tokens": true,
+          "wire": true,
+          "finish": true,
+          "usage": true
+        },
+        {
+          "tokens": true,
+          "wire": true,
+          "finish": true,
+          "usage": true
+        }
+      ],
+      "control_wall_seconds": 1.0997716879937798,
+      "trial_wall_seconds": 0.9997332729981281
+    },
+    {
+      "pair": 2,
+      "exact": [
+        {
+          "tokens": true,
+          "wire": true,
+          "finish": true,
+          "usage": true
+        },
+        {
+          "tokens": true,
+          "wire": true,
+          "finish": true,
+          "usage": true
+        }
+      ],
+      "control_wall_seconds": 1.1269469390099403,
+      "trial_wall_seconds": 1.050119163992349
+    }
+  ],
+  "control_widths": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4,
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+  ],
+  "trial_widths": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4,
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+  ],
+  "graph_widths_exact": true,
+  "audited_sites": [
+    12,
+    16,
+    20
+  ],
+  "lane_custody": {
+    "matched_input_files": 65,
+    "binding_sha256": "9192011d6d8143f47ad7be021eae9903c286de2d500182eb753ac0c0763d326b",
+    "normalized_launcher_sha256": "e61b2f8867ab181009f9404196271d203dc1483c8a7eff495bc3e02ca076906e",
+    "only_effective_setting_difference": "RADIANCE_GDN_VERIFIER_GRAPH_TRIAL"
+  },
+  "scope": "Fresh natural requests; visible output and dispatch; sequential descriptive wall time"
+}

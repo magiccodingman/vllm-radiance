@@ -1,0 +1,76 @@
+{
+  "run": "ie026-q38-familyconv-replay-JrxSUHUQ",
+  "exit_status": 0,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "rows": [
+    {
+      "layer": 1,
+      "rank": 0,
+      "operand_source": "target",
+      "native_cross_role_inputs_equal": true,
+      "stock_vs_verifier_differing_words": 2667,
+      "single_row_r4d_vs_verifier_differing_words": 0
+    },
+    {
+      "layer": 1,
+      "rank": 0,
+      "operand_source": "verifier",
+      "native_cross_role_inputs_equal": true,
+      "stock_vs_verifier_differing_words": 2667,
+      "single_row_r4d_vs_verifier_differing_words": 0
+    },
+    {
+      "layer": 2,
+      "rank": 0,
+      "operand_source": "target",
+      "native_cross_role_inputs_equal": false,
+      "stock_vs_verifier_differing_words": 2679,
+      "single_row_r4d_vs_verifier_differing_words": 0
+    },
+    {
+      "layer": 2,
+      "rank": 0,
+      "operand_source": "verifier",
+      "native_cross_role_inputs_equal": false,
+      "stock_vs_verifier_differing_words": 2717,
+      "single_row_r4d_vs_verifier_differing_words": 0
+    },
+    {
+      "layer": 1,
+      "rank": 1,
+      "operand_source": "target",
+      "native_cross_role_inputs_equal": true,
+      "stock_vs_verifier_differing_words": 2680,
+      "single_row_r4d_vs_verifier_differing_words": 0
+    },
+    {
+      "layer": 1,
+      "rank": 1,
+      "operand_source": "verifier",
+      "native_cross_role_inputs_equal": true,
+      "stock_vs_verifier_differing_words": 2680,
+      "single_row_r4d_vs_verifier_differing_words": 0
+    },
+    {
+      "layer": 2,
+      "rank": 1,
+      "operand_source": "target",
+      "native_cross_role_inputs_equal": false,
+      "stock_vs_verifier_differing_words": 2745,
+      "single_row_r4d_vs_verifier_differing_words": 0
+    },
+    {
+      "layer": 2,
+      "rank": 1,
+      "operand_source": "verifier",
+      "native_cross_role_inputs_equal": false,
+      "stock_vs_verifier_differing_words": 2744,
+      "single_row_r4d_vs_verifier_differing_words": 0
+    }
+  ]
+}

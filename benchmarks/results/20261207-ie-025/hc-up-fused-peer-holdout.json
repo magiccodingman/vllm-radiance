@@ -1,0 +1,322 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "fixture_manifest": {
+    "hc-gemm-weight-rank0.pt": "002a89a96f6352668466c08436b4ca0ef5446cab0339eeac61c68ec55ed71c40",
+    "hc-gemm-weight-rank1.pt": "2f39458e560b3ad2dbc800ac608dc1920b357406b3152624e18935afbe254896",
+    "hc-gemm-1-device-a-resume-rank0-m1737.pt": "39026f8e140b8e6a983077c1068aaab1d5cd612640679d90ab454e996c9613f3",
+    "hc-gemm-1-device-a-resume-rank0-m1738.pt": "33fed65a993b57c3d7b62f73e4865eec32b7f8782ba65a3c160c605d48e83e0c",
+    "hc-gemm-1-device-a-resume-rank1-m1737.pt": "b0bd402690a32bef5382c84950250a95735fc891e329733ee635a12fb7642550",
+    "hc-gemm-1-device-a-resume-rank1-m1738.pt": "e28b98fcee36be986de610eb1925fa77b67cdee979d94c598f2437eb20bc88d8",
+    "hc-gemm-1-device-b-resume-rank0-m1737.pt": "63f57a462db58342c782be107aa28c120542fb1b862379be5b65eaf963c0a9d0",
+    "hc-gemm-1-device-b-resume-rank0-m1738.pt": "319f6aa5078b3e3c6c0f0abf48e3037f7ef47e9443816f232c9e6597d7094416",
+    "hc-gemm-1-device-b-resume-rank1-m1737.pt": "cd2d9cc672a97a8f623d0093bad02cfb671b88b9a4acb00753c3abf79ab4ca4b",
+    "hc-gemm-1-device-b-resume-rank1-m1738.pt": "91626e8085fc772ebdddff93a76719f512e72e0fa81ec7f85b7f137f634d280d"
+  },
+  "candidate": "Same fused M64 K16 path as hc-up-selective-fused-center.json",
+  "scope": "Retained device-b activation captures, same checkpoint weights and request case as device-a. Only two or three rows per packed arm differed, so coverage is peer/history variation, not independent layer or workload.",
+  "historical_control": "All four device-b capture geometries reproduced their frozen stock outputs in the original replay journal and live current image.",
+  "devices": {
+    "renderD128": {
+      "midpoint_interval_controls": true,
+      "results": [
+        {
+          "rank": 0,
+          "placements": [
+            {
+              "m": 1737,
+              "words": 14229504,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "5d2d9b758f3d94ddb657a2a0fe03d880f6bf2d7678d5f5c777521a78116cc1b2",
+              "rows_different_from_device_a": 2,
+              "input_digest": "2fb9be1e1271ac26b4e45147406c9497259e1e5e18538d4dc6df365958eb3e68",
+              "candidate_ms": 9.489357948303223,
+              "selected_words": 232032,
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.1221809983253479
+            },
+            {
+              "m": 1738,
+              "words": 14237696,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "64625d63ad969b22e42826129df4d0fde607a174c475380f3654d8f146391d71",
+              "rows_different_from_device_a": 3,
+              "input_digest": "ac05ff5fc5c7bcaf45391c40a07fc0a0991c54c551d6e9f055bf5b97da310087",
+              "candidate_ms": 9.498208045959473,
+              "selected_words": 232171,
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12016099691390991
+            }
+          ]
+        },
+        {
+          "rank": 1,
+          "placements": [
+            {
+              "m": 1737,
+              "words": 14229504,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "5d2d9b758f3d94ddb657a2a0fe03d880f6bf2d7678d5f5c777521a78116cc1b2",
+              "rows_different_from_device_a": 2,
+              "input_digest": "2fb9be1e1271ac26b4e45147406c9497259e1e5e18538d4dc6df365958eb3e68",
+              "candidate_ms": 9.52586841583252,
+              "selected_words": 232032,
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12077099829912186
+            },
+            {
+              "m": 1738,
+              "words": 14237696,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "64625d63ad969b22e42826129df4d0fde607a174c475380f3654d8f146391d71",
+              "rows_different_from_device_a": 3,
+              "input_digest": "ac05ff5fc5c7bcaf45391c40a07fc0a0991c54c551d6e9f055bf5b97da310087",
+              "candidate_ms": 9.369585990905762,
+              "selected_words": 232171,
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12091100215911865
+            }
+          ]
+        }
+      ]
+    },
+    "renderD129": {
+      "midpoint_interval_controls": true,
+      "results": [
+        {
+          "rank": 0,
+          "placements": [
+            {
+              "m": 1737,
+              "words": 14229504,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "5d2d9b758f3d94ddb657a2a0fe03d880f6bf2d7678d5f5c777521a78116cc1b2",
+              "rows_different_from_device_a": 2,
+              "input_digest": "2fb9be1e1271ac26b4e45147406c9497259e1e5e18538d4dc6df365958eb3e68",
+              "candidate_ms": 9.387800216674805,
+              "selected_words": 232032,
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12268099933862686
+            },
+            {
+              "m": 1738,
+              "words": 14237696,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "64625d63ad969b22e42826129df4d0fde607a174c475380f3654d8f146391d71",
+              "rows_different_from_device_a": 3,
+              "input_digest": "ac05ff5fc5c7bcaf45391c40a07fc0a0991c54c551d6e9f055bf5b97da310087",
+              "candidate_ms": 9.455769538879395,
+              "selected_words": 232171,
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12139099836349487
+            }
+          ]
+        },
+        {
+          "rank": 1,
+          "placements": [
+            {
+              "m": 1737,
+              "words": 14229504,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "5d2d9b758f3d94ddb657a2a0fe03d880f6bf2d7678d5f5c777521a78116cc1b2",
+              "rows_different_from_device_a": 2,
+              "input_digest": "2fb9be1e1271ac26b4e45147406c9497259e1e5e18538d4dc6df365958eb3e68",
+              "candidate_ms": 9.354317665100098,
+              "selected_words": 232032,
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12118099629878998
+            },
+            {
+              "m": 1738,
+              "words": 14237696,
+              "reference_mismatches": 0,
+              "reversed_mismatches": 0,
+              "stock_frozen_mismatches": 0,
+              "oracle_chunks": 56,
+              "output_sha256": "64625d63ad969b22e42826129df4d0fde607a174c475380f3654d8f146391d71",
+              "rows_different_from_device_a": 3,
+              "input_digest": "ac05ff5fc5c7bcaf45391c40a07fc0a0991c54c551d6e9f055bf5b97da310087",
+              "candidate_ms": 9.490489959716797,
+              "selected_words": 232171,
+              "m8_graph": {
+                "initial": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "changed": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                },
+                "restored": {
+                  "executions": 1,
+                  "input_exact": true,
+                  "recorded_output_exact": true,
+                  "output_exact": true
+                }
+              },
+              "stock_ms": 0.12207099795341492
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

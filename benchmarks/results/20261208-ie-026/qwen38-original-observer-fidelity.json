@@ -1,0 +1,76 @@
+{
+  "run": "ie026-qwen38-control-fidelity-b9ZbP7cy",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "observer_sha256": "e1f771f17c48594cbf73f1908bd424e23be819d8f467d7d3115db929dc624dff",
+  "responses": [
+    {
+      "arm": "before",
+      "sha256": "b8e5b0202e2c0e05037885f25a02af4ed76f3b4734dddecb09a8877a8ee4b4e4",
+      "versus_archive": {
+        "ids": {
+          "exact": true,
+          "first_difference": null
+        },
+        "top": {
+          "exact": true,
+          "first_difference": null
+        },
+        "chosen": {
+          "exact": true,
+          "first_difference": null
+        }
+      }
+    },
+    {
+      "arm": "marked",
+      "sha256": "6f28eb7f129b0e73453f1cadbdd2b432c4358dde882b10488e81efe9ac2d4282",
+      "versus_archive": {
+        "ids": {
+          "exact": false,
+          "first_difference": 39
+        },
+        "top": {
+          "exact": false,
+          "first_difference": 1
+        },
+        "chosen": {
+          "exact": false,
+          "first_difference": 1
+        }
+      },
+      "matches_frozen": true
+    },
+    {
+      "arm": "after",
+      "sha256": "b8e5b0202e2c0e05037885f25a02af4ed76f3b4734dddecb09a8877a8ee4b4e4",
+      "versus_archive": {
+        "ids": {
+          "exact": true,
+          "first_difference": null
+        },
+        "top": {
+          "exact": true,
+          "first_difference": null
+        },
+        "chosen": {
+          "exact": true,
+          "first_difference": null
+        }
+      },
+      "versus_before": {
+        "ids": {
+          "exact": true,
+          "first_difference": null
+        },
+        "top": {
+          "exact": true,
+          "first_difference": null
+        },
+        "chosen": {
+          "exact": true,
+          "first_difference": null
+        }
+      }
+    }
+  ]
+}

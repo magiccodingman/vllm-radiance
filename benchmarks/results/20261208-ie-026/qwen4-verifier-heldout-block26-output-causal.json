@@ -1,0 +1,374 @@
+{
+  "run": "ie026-a12-block26-out-causal.o9ldyv1J",
+  "observer_off_exact": true,
+  "accepted_wire_exact": true,
+  "prior_exits_exact": true,
+  "ranks": {
+    "0": [
+      {
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true,
+        "raw_logits_exact_to_prior": true,
+        "application": {
+          "rank": 0,
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "b0d9ed15f703393f77ea686913a7a8f21676f37df30f6cd62549d40b9a8f159b",
+          "stock_sha256": "cd7ea36aabbf51913f9331da41f8991a789063fe254dd1b969dcb92b178b408d"
+        },
+        "boundary_deltas": {}
+      },
+      {
+        "first_unequal_exit": 27,
+        "raw_logits_exact_to_solo": false,
+        "raw_logits_exact_to_prior": true,
+        "application": {
+          "rank": 0,
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "b0d9ed15f703393f77ea686913a7a8f21676f37df30f6cd62549d40b9a8f159b",
+          "stock_sha256": "c09a3986456245f2b00a234914a0b9693c02054c6a2fe1135f8f3adb533a0834"
+        },
+        "boundary_deltas": {
+          "layer27.attention_result": [
+            47,
+            49
+          ],
+          "layer27.mlp_hc_block_in": [
+            47,
+            49
+          ],
+          "layer27.mlp_hc_down": [
+            49
+          ],
+          "layer27.mlp_hc_norm": [
+            49
+          ],
+          "layer27.mlp_hc_residual_out": [
+            49
+          ],
+          "layer27.mlp_hc_silu": [
+            49
+          ],
+          "layer27.mlp_hc_up": [
+            49
+          ],
+          "layer27.mlp_input": [
+            49
+          ],
+          "qsa27.attention-result": [
+            49
+          ],
+          "qsa27.effective-qkv": [
+            46,
+            49
+          ],
+          "qsa27.main-query": [
+            46,
+            49
+          ],
+          "qsa27.out_local": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "qsa27.out_reduced": [
+            47,
+            49
+          ],
+          "qsa27.out_replayed": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "qsa27.projection-input": [
+            49
+          ],
+          "qsa27.projection-output": [
+            47,
+            49
+          ],
+          "qsa27.raw-qkv": [
+            46,
+            49
+          ]
+        }
+      },
+      {
+        "first_unequal_exit": 27,
+        "raw_logits_exact_to_solo": false,
+        "raw_logits_exact_to_prior": true,
+        "application": {
+          "rank": 0,
+          "step": 12,
+          "slot": 1,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "b0d9ed15f703393f77ea686913a7a8f21676f37df30f6cd62549d40b9a8f159b",
+          "stock_sha256": "c09a3986456245f2b00a234914a0b9693c02054c6a2fe1135f8f3adb533a0834"
+        },
+        "boundary_deltas": {
+          "layer27.attention_result": [
+            47,
+            49
+          ],
+          "layer27.mlp_hc_block_in": [
+            47,
+            49
+          ],
+          "layer27.mlp_hc_down": [
+            49
+          ],
+          "layer27.mlp_hc_norm": [
+            49
+          ],
+          "layer27.mlp_hc_residual_out": [
+            49
+          ],
+          "layer27.mlp_hc_silu": [
+            49
+          ],
+          "layer27.mlp_hc_up": [
+            49
+          ],
+          "layer27.mlp_input": [
+            49
+          ],
+          "qsa27.attention-result": [
+            49
+          ],
+          "qsa27.effective-qkv": [
+            46,
+            49
+          ],
+          "qsa27.main-query": [
+            46,
+            49
+          ],
+          "qsa27.out_local": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "qsa27.out_reduced": [
+            47,
+            49
+          ],
+          "qsa27.out_replayed": [
+            46,
+            47,
+            48,
+            49
+          ],
+          "qsa27.projection-input": [
+            49
+          ],
+          "qsa27.projection-output": [
+            47,
+            49
+          ],
+          "qsa27.raw-qkv": [
+            46,
+            49
+          ]
+        }
+      },
+      {
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true,
+        "raw_logits_exact_to_prior": true,
+        "application": {
+          "rank": 0,
+          "step": 17,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "b0d9ed15f703393f77ea686913a7a8f21676f37df30f6cd62549d40b9a8f159b",
+          "stock_sha256": "cd7ea36aabbf51913f9331da41f8991a789063fe254dd1b969dcb92b178b408d"
+        },
+        "boundary_deltas": {}
+      }
+    ],
+    "1": [
+      {
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true,
+        "raw_logits_exact_to_prior": true,
+        "application": {
+          "rank": 1,
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "90558e2d9346ea4870ef918f464c76c470340b95461c221d2b4a0d8ae72a65ad",
+          "stock_sha256": "90558e2d9346ea4870ef918f464c76c470340b95461c221d2b4a0d8ae72a65ad"
+        },
+        "boundary_deltas": {}
+      },
+      {
+        "first_unequal_exit": 27,
+        "raw_logits_exact_to_solo": false,
+        "raw_logits_exact_to_prior": true,
+        "application": {
+          "rank": 1,
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "90558e2d9346ea4870ef918f464c76c470340b95461c221d2b4a0d8ae72a65ad",
+          "stock_sha256": "416c685f19dbd4a25aea92b401c445845880bc51b1ee5fd2a0d1f742632bf150"
+        },
+        "boundary_deltas": {
+          "layer27.attention_result": [
+            47,
+            49
+          ],
+          "layer27.mlp_hc_block_in": [
+            47,
+            49
+          ],
+          "layer27.mlp_hc_down": [
+            49
+          ],
+          "layer27.mlp_hc_norm": [
+            49
+          ],
+          "layer27.mlp_hc_residual_out": [
+            49
+          ],
+          "layer27.mlp_hc_silu": [
+            49
+          ],
+          "layer27.mlp_hc_up": [
+            49
+          ],
+          "layer27.mlp_input": [
+            49
+          ],
+          "qsa27.effective-qkv": [
+            46,
+            47
+          ],
+          "qsa27.main-query": [
+            47
+          ],
+          "qsa27.out_local": [
+            47,
+            48,
+            49
+          ],
+          "qsa27.out_reduced": [
+            47,
+            49
+          ],
+          "qsa27.out_replayed": [
+            47,
+            48,
+            49
+          ],
+          "qsa27.projection-output": [
+            47,
+            49
+          ],
+          "qsa27.raw-qkv": [
+            46,
+            47
+          ]
+        }
+      },
+      {
+        "first_unequal_exit": 27,
+        "raw_logits_exact_to_solo": false,
+        "raw_logits_exact_to_prior": true,
+        "application": {
+          "rank": 1,
+          "step": 12,
+          "slot": 1,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "90558e2d9346ea4870ef918f464c76c470340b95461c221d2b4a0d8ae72a65ad",
+          "stock_sha256": "416c685f19dbd4a25aea92b401c445845880bc51b1ee5fd2a0d1f742632bf150"
+        },
+        "boundary_deltas": {
+          "layer27.attention_result": [
+            47,
+            49
+          ],
+          "layer27.mlp_hc_block_in": [
+            47,
+            49
+          ],
+          "layer27.mlp_hc_down": [
+            49
+          ],
+          "layer27.mlp_hc_norm": [
+            49
+          ],
+          "layer27.mlp_hc_residual_out": [
+            49
+          ],
+          "layer27.mlp_hc_silu": [
+            49
+          ],
+          "layer27.mlp_hc_up": [
+            49
+          ],
+          "layer27.mlp_input": [
+            49
+          ],
+          "qsa27.effective-qkv": [
+            46,
+            47
+          ],
+          "qsa27.main-query": [
+            47
+          ],
+          "qsa27.out_local": [
+            47,
+            48,
+            49
+          ],
+          "qsa27.out_reduced": [
+            47,
+            49
+          ],
+          "qsa27.out_replayed": [
+            47,
+            48,
+            49
+          ],
+          "qsa27.projection-output": [
+            47,
+            49
+          ],
+          "qsa27.raw-qkv": [
+            46,
+            47
+          ]
+        }
+      },
+      {
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true,
+        "raw_logits_exact_to_prior": true,
+        "application": {
+          "rank": 1,
+          "step": 17,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "90558e2d9346ea4870ef918f464c76c470340b95461c221d2b4a0d8ae72a65ad",
+          "stock_sha256": "90558e2d9346ea4870ef918f464c76c470340b95461c221d2b4a0d8ae72a65ad"
+        },
+        "boundary_deltas": {}
+      }
+    ]
+  }
+}

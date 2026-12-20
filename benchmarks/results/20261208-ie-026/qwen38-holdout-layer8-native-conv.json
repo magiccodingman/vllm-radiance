@@ -1,0 +1,174 @@
+{
+  "native_run": "ie026-q38-layer8-native.monz176n",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "capture": {
+    "run": "ie026-q38-layer8-capture.506r2xwu",
+    "serial": "ie026-q38-layer6-joint.9lx2ny7x",
+    "verifier": "ie026-q38-layer7-causal.uf3vnwag",
+    "frozen_trace_exact": true,
+    "layer": 8,
+    "position": 12,
+    "restored_stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "ranks": [
+      {
+        "rank": 0,
+        "normalization_differences": {
+          "normalized": 0,
+          "added": 0
+        },
+        "normalization_capture": {
+          "control": "0f9d1c8f9d4789eb2fd3486c9e4eebeba38e9809c611c62bd3c905ba1bd329a3",
+          "mtp": "010cf70b480f91f478bcdf3b09cbde651a7dc64a47f694a62618535311db02ea"
+        },
+        "convolution": {
+          "rank": 0,
+          "position": 12,
+          "channels": 5120,
+          "native_different_words": 2630,
+          "cpu_model_different_words": {
+            "bf16_products_fp32_division": {
+              "serial": 2731,
+              "verifier": 1643
+            },
+            "fp64_division": {
+              "serial": 2630,
+              "verifier": 0
+            },
+            "fp32_steps_division": {
+              "serial": 2630,
+              "verifier": 0
+            },
+            "fp32_steps_reciprocal": {
+              "serial": 2630,
+              "verifier": 0
+            },
+            "one_round_per_tap_division": {
+              "serial": 2630,
+              "verifier": 0
+            }
+          },
+          "operands_exact": {
+            "current": true,
+            "history": true,
+            "weight": true,
+            "bias": true
+          },
+          "captures": {
+            "control": "391ef9bf3fffd85bd668c1b65d51c470fbca6dbb572ad7d7811d094c725f897a",
+            "mtp": "a8aa103444d88657aacf77fb8c40b91a644927e9d6bc9f0ae7c462e127eb31f2"
+          }
+        },
+        "verifier_recurrence_capture": "907fe1497d1ed2efd0bdeb554d10bae75bd3ec5ee11a7a30948cc51712201681",
+        "normalization_inputs_exact": true
+      },
+      {
+        "rank": 1,
+        "normalization_differences": {
+          "normalized": 0,
+          "added": 0
+        },
+        "normalization_capture": {
+          "control": "0262504694d9d7cca5ffad6c2262eca04ee438f52c5a43d85768508d6b7498c3",
+          "mtp": "1b3176ad4b44d0b9a6f5769c5dca1bef78dc293e507d538a1e4d9aa350439018"
+        },
+        "convolution": {
+          "rank": 1,
+          "position": 12,
+          "channels": 5120,
+          "native_different_words": 2712,
+          "cpu_model_different_words": {
+            "bf16_products_fp32_division": {
+              "serial": 2761,
+              "verifier": 1631
+            },
+            "fp64_division": {
+              "serial": 2712,
+              "verifier": 0
+            },
+            "fp32_steps_division": {
+              "serial": 2712,
+              "verifier": 0
+            },
+            "fp32_steps_reciprocal": {
+              "serial": 2712,
+              "verifier": 0
+            },
+            "one_round_per_tap_division": {
+              "serial": 2712,
+              "verifier": 0
+            }
+          },
+          "operands_exact": {
+            "current": true,
+            "history": true,
+            "weight": true,
+            "bias": true
+          },
+          "captures": {
+            "control": "1301e2f383c8628de92136d1ad877db22cb2c40c817aef89b82f2c6061e8e96a",
+            "mtp": "1815de201a8248092ebe2274c03d2b2af6f70666e3e0aca2e438f33e87613564"
+          }
+        },
+        "verifier_recurrence_capture": "c2c1345d14fd6406de0edfc1de93606ee6807951ad18e1f0dca4301c8f18e4fe",
+        "normalization_inputs_exact": true
+      }
+    ]
+  },
+  "native": [
+    {
+      "rank": 0,
+      "position": 12,
+      "mode": "control",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0,
+      "single_row_r4d": {
+        "candidate_vs_verifier_different": 0,
+        "candidate_vs_stock_different": 2630,
+        "stock_state_equals_logical_next": true,
+        "candidate_state_equals_stock": true
+      }
+    },
+    {
+      "rank": 0,
+      "position": 12,
+      "mode": "mtp",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0
+    },
+    {
+      "rank": 1,
+      "position": 12,
+      "mode": "control",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0,
+      "single_row_r4d": {
+        "candidate_vs_verifier_different": 0,
+        "candidate_vs_stock_different": 2712,
+        "stock_state_equals_logical_next": true,
+        "candidate_state_equals_stock": true
+      }
+    },
+    {
+      "rank": 1,
+      "position": 12,
+      "mode": "mtp",
+      "cells": 5120,
+      "exact": true,
+      "different_words": 0
+    }
+  ],
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

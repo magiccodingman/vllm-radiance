@@ -1,0 +1,131 @@
+{
+  "run": "ie026-a12-layer5-mlp-capture-CdmYsLZD",
+  "frozen": "ie026-a12-layer5-gdn-qkvz-candidate-ptyimoZ9",
+  "probe_off": "ie026-a12-layer5-gdn-qkvz-candidate-ptyimoZ9",
+  "site": "layer5-mlp",
+  "exact_full_wires": 6,
+  "ranks": [
+    {
+      "held_out_geometry": 2168,
+      "held_out_operand_equal": false,
+      "rank": 0,
+      "geometry": [
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2168,
+          4
+        ],
+        [
+          2292,
+          128
+        ],
+        [
+          2292,
+          128
+        ]
+      ],
+      "mlp_family_deltas": [
+        {
+          "wave": 4,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 28
+          },
+          "first_difference": "combine-up"
+        },
+        {
+          "wave": 5,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 28
+          },
+          "first_difference": "combine-up"
+        }
+      ],
+      "frozen_attention_records": 36,
+      "frozen_qsa_records": 36,
+      "capture_manifest_sha256": "27f20d5bebd911e38f08ad0969b55133d7ca1901ea458f11f98e32812fa3efe0",
+      "retained_bytes": 19363840
+    },
+    {
+      "held_out_geometry": 2168,
+      "held_out_operand_equal": false,
+      "rank": 1,
+      "geometry": [
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2168,
+          4
+        ],
+        [
+          2292,
+          128
+        ],
+        [
+          2292,
+          128
+        ]
+      ],
+      "mlp_family_deltas": [
+        {
+          "wave": 4,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 28
+          },
+          "first_difference": "combine-up"
+        },
+        {
+          "wave": 5,
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 28
+          },
+          "first_difference": "combine-up"
+        }
+      ],
+      "frozen_attention_records": 36,
+      "frozen_qsa_records": 36,
+      "capture_manifest_sha256": "604ac799cb629b48d278c375637a91551394b9f56a2bd89cf60265048b319fed",
+      "retained_bytes": 19363840
+    }
+  ]
+}

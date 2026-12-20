@@ -1,0 +1,17 @@
+--- a/model.py
++++ b/model.py
+@@ -350,0 +351,4 @@
++        from early_producer_probe import tap as observe_producer
++
++        packed = positions.shape[-1]
++        observe_producer(self.layer_idx, "entry", hidden_states, packed)
+@@ -369,0 +374 @@
++        observe_producer(self.layer_idx, "post-ple", hidden_states, packed)
+@@ -380,0 +386 @@
++        observe_producer(self.layer_idx, "attention-input", block_input, packed)
+@@ -392,0 +399 @@
++        observe_producer(self.layer_idx, "attention-output", attn_out, packed)
+@@ -398,0 +406 @@
++        observe_producer(self.layer_idx, "mlp-input", block_input, packed)
+@@ -412,0 +421 @@
++        observe_producer(self.layer_idx, "mlp-output", mlp_out, packed)

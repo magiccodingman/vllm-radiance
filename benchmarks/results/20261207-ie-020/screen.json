@@ -1,0 +1,277 @@
+{
+  "isolated_pass": true,
+  "cases": {
+    "0": [
+      {
+        "rank": 0,
+        "label": "solo-candidate0-trace",
+        "rows": 1,
+        "row": 0,
+        "activation": "5c73cc777c6307719a3d560fc93cd384305583cf12df8c0b6bd59a21142e4428",
+        "peers": "5c73cc777c6307719a3d560fc93cd384305583cf12df8c0b6bd59a21142e4428",
+        "weight": "74a9723fbce4276caa8fa605a0dd931fdbcf9323e512a711521ef8895075dbd5",
+        "stock": "d2e64e3802c31f9238d9a717898200c17a286893a24547373378b654e9ada4ac",
+        "expected": "d2e64e3802c31f9238d9a717898200c17a286893a24547373378b654e9ada4ac",
+        "got": "d2e64e3802c31f9238d9a717898200c17a286893a24547373378b654e9ada4ac",
+        "exact": true,
+        "wrong_order_rejected": true,
+        "permutation": true,
+        "stock_differing_elements": 0,
+        "candidate_differing_elements": 0,
+        "peer_exact": true,
+        "shapes": {
+          "1": true
+        },
+        "bytes": 4096,
+        "time_ms": {
+          "stock": [
+            0.04874100163578987,
+            0.045441001653671265,
+            0.04288100078701973,
+            0.043460000306367874,
+            0.04397999867796898
+          ],
+          "candidate": [
+            0.03720000013709068,
+            0.06008100137114525,
+            0.05713000148534775,
+            0.05711999908089638,
+            0.0575300008058548
+          ],
+          "serial": [
+            0.04768100008368492,
+            0.0379210002720356,
+            0.03848100081086159,
+            0.034960001707077026,
+            0.03488000109791756
+          ]
+        },
+        "median_ms": {
+          "stock": 0.04397999867796898,
+          "candidate": 0.05713000148534775,
+          "serial": 0.0379210002720356
+        }
+      },
+      {
+        "rank": 0,
+        "label": "mixed-candidate0-trace",
+        "rows": 1418,
+        "row": 0,
+        "activation": "5c73cc777c6307719a3d560fc93cd384305583cf12df8c0b6bd59a21142e4428",
+        "peers": "3cff44f4d8544502e81ff2508e72123914d7a7295ca2fe4ed35fa9df8fa52b5d",
+        "weight": "74a9723fbce4276caa8fa605a0dd931fdbcf9323e512a711521ef8895075dbd5",
+        "stock": "73d93427e4e48f6a2490507191e82f118289b33198fc44bf6e6b9a04bb77b8eb",
+        "expected": "d2e64e3802c31f9238d9a717898200c17a286893a24547373378b654e9ada4ac",
+        "got": "d2e64e3802c31f9238d9a717898200c17a286893a24547373378b654e9ada4ac",
+        "exact": true,
+        "wrong_order_rejected": true,
+        "permutation": true,
+        "stock_differing_elements": 1,
+        "candidate_differing_elements": 0,
+        "peer_exact": true,
+        "shapes": {
+          "1": true,
+          "2": true,
+          "31": true,
+          "32": true,
+          "33": true,
+          "held_out": true
+        },
+        "bytes": 5808128,
+        "time_ms": {
+          "stock": [
+            0.1628420054912567,
+            0.19942200183868408,
+            0.19067199528217316,
+            0.18830199539661407,
+            0.18667200207710266
+          ],
+          "candidate": [
+            0.95033198595047,
+            0.9717230200767517,
+            0.9537630081176758,
+            0.9478129744529724,
+            0.9448729753494263
+          ],
+          "serial": [
+            24.588611602783203,
+            46.84983825683594,
+            24.190723419189453,
+            24.39438819885254,
+            44.58000946044922
+          ]
+        },
+        "median_ms": {
+          "stock": 0.18830199539661407,
+          "candidate": 0.95033198595047,
+          "serial": 24.588611602783203
+        }
+      }
+    ],
+    "1": [
+      {
+        "rank": 1,
+        "label": "solo-candidate0-trace",
+        "rows": 1,
+        "row": 0,
+        "activation": "51ecbd0ea804fade4b64141c45a52ef766254f21e35eefe773099678dc9de5b3",
+        "peers": "51ecbd0ea804fade4b64141c45a52ef766254f21e35eefe773099678dc9de5b3",
+        "weight": "4b3265a9d7d0814a1a5eb7b6d19a8e191b7a073af0fef2a41526fd07f25d623f",
+        "stock": "0de838d39cd6f261f10ff4d24ce5fbf78fe10a6162add1d00531e5f8407b9b95",
+        "expected": "0de838d39cd6f261f10ff4d24ce5fbf78fe10a6162add1d00531e5f8407b9b95",
+        "got": "0de838d39cd6f261f10ff4d24ce5fbf78fe10a6162add1d00531e5f8407b9b95",
+        "exact": true,
+        "wrong_order_rejected": true,
+        "permutation": true,
+        "stock_differing_elements": 0,
+        "candidate_differing_elements": 0,
+        "peer_exact": true,
+        "shapes": {
+          "1": true
+        },
+        "bytes": 4096,
+        "time_ms": {
+          "stock": [
+            0.04805000126361847,
+            0.046640001237392426,
+            0.04267999902367592,
+            0.044130001217126846,
+            0.04493999853730202
+          ],
+          "candidate": [
+            0.038359999656677246,
+            0.06145099923014641,
+            0.05956999957561493,
+            0.05904100090265274,
+            0.058830998837947845
+          ],
+          "serial": [
+            0.046959999948740005,
+            0.03516000136733055,
+            0.036281000822782516,
+            0.03524100035429001,
+            0.03532100096344948
+          ]
+        },
+        "median_ms": {
+          "stock": 0.04493999853730202,
+          "candidate": 0.05904100090265274,
+          "serial": 0.03532100096344948
+        }
+      },
+      {
+        "rank": 1,
+        "label": "mixed-candidate0-trace",
+        "rows": 1418,
+        "row": 0,
+        "activation": "51ecbd0ea804fade4b64141c45a52ef766254f21e35eefe773099678dc9de5b3",
+        "peers": "3bdcb3619609187d3041a057f14e6644fdf5b3932db5398cac1d59b3dfe32da5",
+        "weight": "4b3265a9d7d0814a1a5eb7b6d19a8e191b7a073af0fef2a41526fd07f25d623f",
+        "stock": "2b6c713022b4b031eb255b1783b485e71487f4be54e06d342cffebfd246fc446",
+        "expected": "0de838d39cd6f261f10ff4d24ce5fbf78fe10a6162add1d00531e5f8407b9b95",
+        "got": "0de838d39cd6f261f10ff4d24ce5fbf78fe10a6162add1d00531e5f8407b9b95",
+        "exact": true,
+        "wrong_order_rejected": true,
+        "permutation": true,
+        "stock_differing_elements": 1,
+        "candidate_differing_elements": 0,
+        "peer_exact": true,
+        "shapes": {
+          "1": true,
+          "2": true,
+          "31": true,
+          "32": true,
+          "33": true,
+          "held_out": true
+        },
+        "bytes": 5808128,
+        "time_ms": {
+          "stock": [
+            0.1650020033121109,
+            0.2007029950618744,
+            0.19450299441814423,
+            0.19396300613880157,
+            0.19857299327850342
+          ],
+          "candidate": [
+            0.9801740050315857,
+            1.003214955329895,
+            0.9763839840888977,
+            0.9811540246009827,
+            0.9705229997634888
+          ],
+          "serial": [
+            25.203828811645508,
+            44.58930206298828,
+            24.93409538269043,
+            25.15458869934082,
+            46.838966369628906
+          ]
+        },
+        "median_ms": {
+          "stock": 0.19450299441814423,
+          "candidate": 0.9801740050315857,
+          "serial": 25.203828811645508
+        }
+      }
+    ]
+  },
+  "stock_fidelity": {
+    "solo-stock-trace": true,
+    "mixed-stock-trace": true
+  },
+  "repeats": [
+    true,
+    true
+  ],
+  "full_logits": [
+    {
+      "position": 12296,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12297,
+      "logit_exact": true,
+      "head_exact": [
+        true,
+        true
+      ]
+    },
+    {
+      "position": 12298,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12299,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12300,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    },
+    {
+      "position": 12301,
+      "logit_exact": false,
+      "head_exact": [
+        false,
+        false
+      ]
+    }
+  ]
+}

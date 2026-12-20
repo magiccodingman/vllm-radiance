@@ -1,0 +1,390 @@
+{
+  "qsa": {
+    "exit": 0,
+    "sha256": "e109ea812575c6fc3ed66d7a6b71313b46a8d3972eff21eb68bfda3c29f74988",
+    "summary": "10 passed, 96 deselected, 7 warnings in 9.25s"
+  },
+  "gdn-chunk": {
+    "exit": 0,
+    "sha256": "7ecc676cc5b27c377fadb86ea28745b5d510224798987d456c026bc6ab185d46",
+    "cases": [
+      {
+        "seed": 1234,
+        "device": "AMD Radeon AI PRO R9700",
+        "length": 5129,
+        "split": 2112,
+        "first_chunk_vs_full_prefix": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "different_elements": 0,
+          "elements": 4325376
+        },
+        "resumed_vs_full_suffix": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "different_elements": 0,
+          "elements": 6178816
+        },
+        "final_state": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "different_elements": 0,
+          "elements": 262144
+        }
+      },
+      {
+        "seed": 4321,
+        "device": "AMD Radeon AI PRO R9700",
+        "length": 5129,
+        "split": 2112,
+        "first_chunk_vs_full_prefix": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "different_elements": 0,
+          "elements": 4325376
+        },
+        "resumed_vs_full_suffix": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "different_elements": 0,
+          "elements": 6178816
+        },
+        "final_state": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "different_elements": 0,
+          "elements": 262144
+        }
+      }
+    ]
+  },
+  "gdn-recurrence": {
+    "exit": 0,
+    "sha256": "225e39d3207687665c2021cc7bc933e189f856d2a10429354687e33dded2bb40",
+    "cases": [
+      {
+        "seed": 1234,
+        "tokens": 1,
+        "chunk_output": {
+          "elements": 1000,
+          "max_abs": 0.0001220703125,
+          "rel_l2": 0.0036012365017086267
+        },
+        "chunk_final_state": {
+          "elements": 262113,
+          "max_abs": 0.002077937126159668,
+          "rel_l2": 0.002251141471788287
+        },
+        "recurrent_output": {
+          "elements": 2,
+          "max_abs": 1.9073486328125e-06,
+          "rel_l2": 1.2558756679936778e-05
+        },
+        "recurrent_final_state": {
+          "elements": 104891,
+          "max_abs": 2.9802322387695312e-08,
+          "rel_l2": 5.007441217230735e-08
+        },
+        "last_token_chunk_vs_recurrent": {
+          "elements": 1000,
+          "max_abs": 0.0001220703125,
+          "rel_l2": 0.003601039294153452
+        }
+      },
+      {
+        "seed": 1234,
+        "tokens": 63,
+        "chunk_output": {
+          "elements": 72608,
+          "max_abs": 0.00048828125,
+          "rel_l2": 0.004072450567036867
+        },
+        "chunk_final_state": {
+          "elements": 262139,
+          "max_abs": 0.004122495651245117,
+          "rel_l2": 0.0029835649766027927
+        },
+        "recurrent_output": {
+          "elements": 17,
+          "max_abs": 7.62939453125e-06,
+          "rel_l2": 3.4645083815121325e-06
+        },
+        "recurrent_final_state": {
+          "elements": 199054,
+          "max_abs": 4.76837158203125e-07,
+          "rel_l2": 1.7806297591960174e-07
+        },
+        "last_token_chunk_vs_recurrent": {
+          "elements": 1174,
+          "max_abs": 0.00048828125,
+          "rel_l2": 0.004209587816148996
+        }
+      },
+      {
+        "seed": 1234,
+        "tokens": 64,
+        "chunk_output": {
+          "elements": 73776,
+          "max_abs": 0.00048828125,
+          "rel_l2": 0.004073105752468109
+        },
+        "chunk_final_state": {
+          "elements": 262142,
+          "max_abs": 0.0042133629322052,
+          "rel_l2": 0.00301029602997005
+        },
+        "recurrent_output": {
+          "elements": 17,
+          "max_abs": 7.62939453125e-06,
+          "rel_l2": 3.4288407277927035e-06
+        },
+        "recurrent_final_state": {
+          "elements": 200491,
+          "max_abs": 4.470348358154297e-07,
+          "rel_l2": 1.7720763878514845e-07
+        },
+        "last_token_chunk_vs_recurrent": {
+          "elements": 1168,
+          "max_abs": 0.00048828125,
+          "rel_l2": 0.004103812389075756
+        }
+      },
+      {
+        "seed": 1234,
+        "tokens": 65,
+        "chunk_output": {
+          "elements": 74935,
+          "max_abs": 0.00048828125,
+          "rel_l2": 0.0040721888653934
+        },
+        "chunk_final_state": {
+          "elements": 262143,
+          "max_abs": 0.004179656505584717,
+          "rel_l2": 0.0029800543561577797
+        },
+        "recurrent_output": {
+          "elements": 17,
+          "max_abs": 7.62939453125e-06,
+          "rel_l2": 3.3880533010233194e-06
+        },
+        "recurrent_final_state": {
+          "elements": 200076,
+          "max_abs": 4.470348358154297e-07,
+          "rel_l2": 1.8018464231772668e-07
+        },
+        "last_token_chunk_vs_recurrent": {
+          "elements": 1159,
+          "max_abs": 0.00048828125,
+          "rel_l2": 0.004034147597849369
+        }
+      },
+      {
+        "seed": 1234,
+        "tokens": 129,
+        "chunk_output": {
+          "elements": 150526,
+          "max_abs": 0.00048828125,
+          "rel_l2": 0.004112339112907648
+        },
+        "chunk_final_state": {
+          "elements": 262143,
+          "max_abs": 0.0042792558670043945,
+          "rel_l2": 0.0030231215059757233
+        },
+        "recurrent_output": {
+          "elements": 37,
+          "max_abs": 0.0001220703125,
+          "rel_l2": 2.164635225199163e-05
+        },
+        "recurrent_final_state": {
+          "elements": 201798,
+          "max_abs": 7.152557373046875e-07,
+          "rel_l2": 2.471303446327511e-07
+        },
+        "last_token_chunk_vs_recurrent": {
+          "elements": 1198,
+          "max_abs": 0.00048828125,
+          "rel_l2": 0.0038814456202089787
+        }
+      },
+      {
+        "seed": 1235,
+        "tokens": 1,
+        "chunk_output": {
+          "elements": 947,
+          "max_abs": 6.103515625e-05,
+          "rel_l2": 0.0035026816185563803
+        },
+        "chunk_final_state": {
+          "elements": 262138,
+          "max_abs": 0.0019919872283935547,
+          "rel_l2": 0.0022405628114938736
+        },
+        "recurrent_output": {
+          "elements": 0,
+          "max_abs": 0.0,
+          "rel_l2": 0.0
+        },
+        "recurrent_final_state": {
+          "elements": 106532,
+          "max_abs": 2.9802322387695312e-08,
+          "rel_l2": 4.947564491430967e-08
+        },
+        "last_token_chunk_vs_recurrent": {
+          "elements": 947,
+          "max_abs": 6.103515625e-05,
+          "rel_l2": 0.0035026816185563803
+        }
+      },
+      {
+        "seed": 1235,
+        "tokens": 63,
+        "chunk_output": {
+          "elements": 73003,
+          "max_abs": 0.00048828125,
+          "rel_l2": 0.004089959431439638
+        },
+        "chunk_final_state": {
+          "elements": 262140,
+          "max_abs": 0.0037235617637634277,
+          "rel_l2": 0.002975655486807227
+        },
+        "recurrent_output": {
+          "elements": 26,
+          "max_abs": 3.0517578125e-05,
+          "rel_l2": 1.0510958418308292e-05
+        },
+        "recurrent_final_state": {
+          "elements": 200392,
+          "max_abs": 4.172325134277344e-07,
+          "rel_l2": 1.76908173443735e-07
+        },
+        "last_token_chunk_vs_recurrent": {
+          "elements": 1186,
+          "max_abs": 0.00048828125,
+          "rel_l2": 0.0041952114552259445
+        }
+      },
+      {
+        "seed": 1235,
+        "tokens": 64,
+        "chunk_output": {
+          "elements": 74112,
+          "max_abs": 0.00048828125,
+          "rel_l2": 0.00408620061352849
+        },
+        "chunk_final_state": {
+          "elements": 262143,
+          "max_abs": 0.004458310082554817,
+          "rel_l2": 0.002956204116344452
+        },
+        "recurrent_output": {
+          "elements": 26,
+          "max_abs": 3.0517578125e-05,
+          "rel_l2": 1.0405701686977409e-05
+        },
+        "recurrent_final_state": {
+          "elements": 199065,
+          "max_abs": 4.172325134277344e-07,
+          "rel_l2": 1.7872227431325882e-07
+        },
+        "last_token_chunk_vs_recurrent": {
+          "elements": 1109,
+          "max_abs": 0.000244140625,
+          "rel_l2": 0.0038968855515122414
+        }
+      },
+      {
+        "seed": 1235,
+        "tokens": 65,
+        "chunk_output": {
+          "elements": 75334,
+          "max_abs": 0.00048828125,
+          "rel_l2": 0.0040855128318071365
+        },
+        "chunk_final_state": {
+          "elements": 262140,
+          "max_abs": 0.004380553960800171,
+          "rel_l2": 0.002932743402197957
+        },
+        "recurrent_output": {
+          "elements": 26,
+          "max_abs": 3.0517578125e-05,
+          "rel_l2": 1.0293731065758038e-05
+        },
+        "recurrent_final_state": {
+          "elements": 198765,
+          "max_abs": 4.172325134277344e-07,
+          "rel_l2": 1.7845579236563935e-07
+        },
+        "last_token_chunk_vs_recurrent": {
+          "elements": 1222,
+          "max_abs": 0.00048828125,
+          "rel_l2": 0.004053943790495396
+        }
+      },
+      {
+        "seed": 1235,
+        "tokens": 129,
+        "chunk_output": {
+          "elements": 150648,
+          "max_abs": 0.00048828125,
+          "rel_l2": 0.004088754300028086
+        },
+        "chunk_final_state": {
+          "elements": 262141,
+          "max_abs": 0.00489647313952446,
+          "rel_l2": 0.003045418066903949
+        },
+        "recurrent_output": {
+          "elements": 50,
+          "max_abs": 0.0001220703125,
+          "rel_l2": 2.1297715647961013e-05
+        },
+        "recurrent_final_state": {
+          "elements": 200673,
+          "max_abs": 7.152557373046875e-07,
+          "rel_l2": 2.2115956710422324e-07
+        },
+        "last_token_chunk_vs_recurrent": {
+          "elements": 1197,
+          "max_abs": 0.00048828125,
+          "rel_l2": 0.004018829204142094
+        }
+      }
+    ]
+  },
+  "gdn-layout": {
+    "exit": 0,
+    "sha256": "c35860f47635dbbb568e8f67db996f3ca92d3ffaeecc6d0454b726a2a6921879",
+    "summary": "3 passed, 79 deselected, 19 warnings in 56.60s"
+  },
+  "engram-buffered": {
+    "exit": 0,
+    "sha256": "1df07355a9edb599269ce7d06cd8185c510a56c70932ba0ade6aa8c5407b9e98",
+    "summary": "2 passed, 170 deselected, 5 warnings in 6.95s"
+  },
+  "engram-pread": {
+    "exit": 0,
+    "sha256": "2d1427639b616c5e61a74a25b2bd777a202dee778898d25a80a0581bf86cad41",
+    "summary": "2 passed, 170 deselected, 5 warnings in 6.87s"
+  },
+  "engram-io_uring": {
+    "exit": 0,
+    "sha256": "b7c7d4ed318c4e747eab8383c99a93621a610daff82b3ceae565d4168911c69c",
+    "summary": "2 passed, 170 deselected, 5 warnings in 6.88s"
+  },
+  "engram-pinned-graph": {
+    "exit": 0,
+    "sha256": "5213e42e80ea5d42e5303e12834576b6a01b655ad63d1829a75a4cbfb466c17c",
+    "summary": "2 passed, 170 deselected, 4 warnings in 6.84s"
+  },
+  "quark": {
+    "exit": 0,
+    "sha256": "2df4f5abc23d660adf233c84ff6c13f783bb315f8ed0fa32c0a2cdb9612cadfb"
+  },
+  "noise": {
+    "exit": 0,
+    "sha256": "6863904267e2b4dd50dba0b543f1ed77cb387b0d296dad5449f5236f51000941"
+  }
+}

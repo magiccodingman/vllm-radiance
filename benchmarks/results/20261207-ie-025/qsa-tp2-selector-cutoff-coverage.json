@@ -1,0 +1,34 @@
+{
+  "source_receipt": "qsa-natural-tp2-target-fidelity.json",
+  "model_config_sha256": "4854b584c25e9cad5e417a0660e1d4ba3734a8fb5febef7a33a89c6ff4e260dd",
+  "observer_qsa_ops_sha256": "422a297e391a9afa7c4d2c90b2191db0de05c74d3f47c104f7a6504061d87cb5",
+  "short_pair": {
+    "per_rank": {
+      "0": {
+        "token_budget": 2048,
+        "compression_ratio": 4,
+        "group_budget": 512,
+        "largest_visible_groups": 32,
+        "covered_rows": 500,
+        "competitive_rows": 0
+      },
+      "1": {
+        "token_budget": 2048,
+        "compression_ratio": 4,
+        "group_budget": 512,
+        "largest_visible_groups": 32,
+        "covered_rows": 500,
+        "competitive_rows": 0
+      }
+    },
+    "prior_fidelity_exact": true
+  },
+  "long_held_context": {
+    "source_receipt": "qsa-held-compressed-groups.json",
+    "visible_groups": 2743,
+    "cached_groups": 2720,
+    "exceeds_group_budget": true,
+    "scope": "Separate held-history compressed-group diagnostic, not the short natural-pair replay."
+  },
+  "implication": "Short natural pair verifies ordering and emitted response for a noncompetitive selector. It does not test whether changed scores move a group across rank 512."
+}

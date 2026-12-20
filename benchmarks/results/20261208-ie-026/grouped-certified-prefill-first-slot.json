@@ -1,0 +1,158 @@
+{
+  "run": "ie026-grouped-admission.6Fonct3G",
+  "image": "sha256:84d4c4d37ad7644d6e4ce9931bc6626ddb4ad8385ba670dd66adb0627be9ac53",
+  "first_slot": {
+    "focal_check_cert_wire_exact": true,
+    "peer_wire_exact_all_modes": true,
+    "focal_stock_cert_wire_exact": false,
+    "focal_stock_cert_token_ids_exact": true,
+    "projection_receipts": [
+      {
+        "site": "main_qkv",
+        "rank": 0,
+        "request": "cmpl-ie026-mhm-stock-1-0-91d0f749",
+        "mode": "stock",
+        "rows": 31,
+        "graph_mode": "NONE",
+        "focal_start": 0,
+        "focal_rows": 15
+      },
+      {
+        "site": "gdn_qkvz",
+        "rank": 0,
+        "request": "cmpl-ie026-mhm-stock-1-0-91d0f749",
+        "mode": "stock",
+        "rows": 31,
+        "graph_mode": "NONE",
+        "focal_start": 0,
+        "focal_rows": 15
+      },
+      {
+        "site": "main_qkv",
+        "rank": 1,
+        "request": "cmpl-ie026-mhm-stock-1-0-91d0f749",
+        "mode": "stock",
+        "rows": 31,
+        "graph_mode": "NONE",
+        "focal_start": 0,
+        "focal_rows": 15
+      },
+      {
+        "site": "gdn_qkvz",
+        "rank": 1,
+        "request": "cmpl-ie026-mhm-stock-1-0-91d0f749",
+        "mode": "stock",
+        "rows": 31,
+        "graph_mode": "NONE",
+        "focal_start": 0,
+        "focal_rows": 15
+      },
+      {
+        "site": "main_qkv",
+        "rank": 0,
+        "request": "cmpl-ie026-mhm-check-2-0-95326c41",
+        "mode": "check",
+        "rows": 31,
+        "graph_mode": "NONE",
+        "focal_start": 0,
+        "focal_rows": 15,
+        "certified_ms": 610.6152954101562,
+        "temporary_bytes": 29240428,
+        "exact_crosscheck": true
+      },
+      {
+        "site": "gdn_qkvz",
+        "rank": 0,
+        "request": "cmpl-ie026-mhm-check-2-0-95326c41",
+        "mode": "check",
+        "rows": 31,
+        "graph_mode": "NONE",
+        "focal_start": 0,
+        "focal_rows": 15,
+        "certified_ms": 340.8089294433594,
+        "temporary_bytes": 38956396,
+        "exact_crosscheck": true
+      },
+      {
+        "site": "main_qkv",
+        "rank": 1,
+        "request": "cmpl-ie026-mhm-check-2-0-95326c41",
+        "mode": "check",
+        "rows": 31,
+        "graph_mode": "NONE",
+        "focal_start": 0,
+        "focal_rows": 15,
+        "certified_ms": 609.2833862304688,
+        "temporary_bytes": 29240428,
+        "exact_crosscheck": true
+      },
+      {
+        "site": "gdn_qkvz",
+        "rank": 1,
+        "request": "cmpl-ie026-mhm-check-2-0-95326c41",
+        "mode": "check",
+        "rows": 31,
+        "graph_mode": "NONE",
+        "focal_start": 0,
+        "focal_rows": 15,
+        "certified_ms": 343.4335021972656,
+        "temporary_bytes": 38956396,
+        "exact_crosscheck": true
+      },
+      {
+        "site": "main_qkv",
+        "rank": 0,
+        "request": "cmpl-ie026-mhm-cert-3-0-bb1e4227",
+        "mode": "cert",
+        "rows": 31,
+        "graph_mode": "NONE",
+        "focal_start": 0,
+        "focal_rows": 15,
+        "certified_ms": 0.0851610004901886,
+        "temporary_bytes": 29240428,
+        "exact_crosscheck": false
+      },
+      {
+        "site": "gdn_qkvz",
+        "rank": 0,
+        "request": "cmpl-ie026-mhm-cert-3-0-bb1e4227",
+        "mode": "cert",
+        "rows": 31,
+        "graph_mode": "NONE",
+        "focal_start": 0,
+        "focal_rows": 15,
+        "certified_ms": 0.069241002202034,
+        "temporary_bytes": 38956396,
+        "exact_crosscheck": false
+      },
+      {
+        "site": "main_qkv",
+        "rank": 1,
+        "request": "cmpl-ie026-mhm-cert-3-0-bb1e4227",
+        "mode": "cert",
+        "rows": 31,
+        "graph_mode": "NONE",
+        "focal_start": 0,
+        "focal_rows": 15,
+        "certified_ms": 0.13530099391937256,
+        "temporary_bytes": 29240428,
+        "exact_crosscheck": false
+      },
+      {
+        "site": "gdn_qkvz",
+        "rank": 1,
+        "request": "cmpl-ie026-mhm-cert-3-0-bb1e4227",
+        "mode": "cert",
+        "rows": 31,
+        "graph_mode": "NONE",
+        "focal_start": 0,
+        "focal_rows": 15,
+        "certified_ms": 0.07484100013971329,
+        "temporary_bytes": 38956396,
+        "exact_crosscheck": false
+      }
+    ]
+  },
+  "relocation": "unverified; installed runner sorts by token count before deriving positions",
+  "artifact_sha256": "3b7415533984799f8095dcbdcdecf06204f47982e126f20aa12bb18592358082"
+}

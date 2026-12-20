@@ -1,0 +1,882 @@
+{
+  "ranks": {
+    "0": [
+      {
+        "block6_mlp": {
+          "changed_positions": {
+            "layer6.attention_result": [],
+            "mlp_hc6.norm": [],
+            "mlp_hc6.down_packed": [],
+            "mlp_hc6.up": [],
+            "layer6.mlp_input": [],
+            "mlp6.router_input": [],
+            "mlp6.router_logits": [],
+            "mlp6.routed_before_combine": [],
+            "mlp6.gate-up.input": [],
+            "mlp6.gate-up.output": [],
+            "mlp6.down.input": [],
+            "mlp6.down.output": [],
+            "mlp6.gate.input": [],
+            "mlp6.gate.output": [],
+            "mlp6.shared_before_combine": [],
+            "layer6.mlp_result": [],
+            "exit.06.block": []
+          },
+          "projections": {
+            "gate-up": {
+              "weight_sha256": "27b1c67edb5cf4364311a5c41633d97075e033490558289d584de46ee920928d",
+              "input_sha256": "7f4018a61b3b9d328d3e0f352f144673197b6e067bc1824f88c26516c0cf677f",
+              "stock_sha256": "22544118414f4d7fa1480d1c1f832d18b2933898a6b2e17759af9831992d0c49",
+              "canonical_sha256": "22544118414f4d7fa1480d1c1f832d18b2933898a6b2e17759af9831992d0c49",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "down": {
+              "weight_sha256": "a995f136d601325222aab50477a293bb4acf2fa0afa625269502b74fb34ad562",
+              "input_sha256": "4575eea35dd695966b9bd67798158905563a9ffab67456d9f5d4014b710c4e74",
+              "stock_sha256": "e9dc8a3b3cac45a576c6324a2862cd2dcd97dfc18d2e4151a7c55a136327e034",
+              "canonical_sha256": "e9dc8a3b3cac45a576c6324a2862cd2dcd97dfc18d2e4151a7c55a136327e034",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "gate": {
+              "weight_sha256": "973afae333ff34db5cd2f14b71cf41b72c1a8507db92046b707cc4d7c111f397",
+              "input_sha256": "7f4018a61b3b9d328d3e0f352f144673197b6e067bc1824f88c26516c0cf677f",
+              "stock_sha256": "3a1cdcdf8178ad0eed64be66299837cace48543ba8d4b260319ed85a678778df",
+              "canonical_sha256": "3a1cdcdf8178ad0eed64be66299837cace48543ba8d4b260319ed85a678778df",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "unobserved_router_stages": [
+            "mlp6.topk_ids",
+            "mlp6.topk_weights"
+          ],
+          "frozen_logits_exact": true
+        }
+      },
+      {
+        "block6_mlp": {
+          "changed_positions": {
+            "layer6.attention_result": [],
+            "mlp_hc6.norm": [],
+            "mlp_hc6.down_packed": [],
+            "mlp_hc6.up": [],
+            "layer6.mlp_input": [],
+            "mlp6.router_input": [],
+            "mlp6.router_logits": [],
+            "mlp6.routed_before_combine": [],
+            "mlp6.gate-up.input": [],
+            "mlp6.gate-up.output": [],
+            "mlp6.down.input": [],
+            "mlp6.down.output": [],
+            "mlp6.gate.input": [],
+            "mlp6.gate.output": [],
+            "mlp6.shared_before_combine": [],
+            "layer6.mlp_result": [
+              49
+            ],
+            "exit.06.block": [
+              49
+            ]
+          },
+          "projections": {
+            "gate-up": {
+              "weight_sha256": "27b1c67edb5cf4364311a5c41633d97075e033490558289d584de46ee920928d",
+              "input_sha256": "7f4018a61b3b9d328d3e0f352f144673197b6e067bc1824f88c26516c0cf677f",
+              "stock_sha256": "22544118414f4d7fa1480d1c1f832d18b2933898a6b2e17759af9831992d0c49",
+              "canonical_sha256": "22544118414f4d7fa1480d1c1f832d18b2933898a6b2e17759af9831992d0c49",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "down": {
+              "weight_sha256": "a995f136d601325222aab50477a293bb4acf2fa0afa625269502b74fb34ad562",
+              "input_sha256": "4575eea35dd695966b9bd67798158905563a9ffab67456d9f5d4014b710c4e74",
+              "stock_sha256": "e9dc8a3b3cac45a576c6324a2862cd2dcd97dfc18d2e4151a7c55a136327e034",
+              "canonical_sha256": "e9dc8a3b3cac45a576c6324a2862cd2dcd97dfc18d2e4151a7c55a136327e034",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "gate": {
+              "weight_sha256": "973afae333ff34db5cd2f14b71cf41b72c1a8507db92046b707cc4d7c111f397",
+              "input_sha256": "7f4018a61b3b9d328d3e0f352f144673197b6e067bc1824f88c26516c0cf677f",
+              "stock_sha256": "3a1cdcdf8178ad0eed64be66299837cace48543ba8d4b260319ed85a678778df",
+              "canonical_sha256": "3a1cdcdf8178ad0eed64be66299837cace48543ba8d4b260319ed85a678778df",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "unobserved_router_stages": [
+            "mlp6.topk_ids",
+            "mlp6.topk_weights"
+          ],
+          "frozen_logits_exact": true
+        }
+      },
+      {
+        "block6_mlp": {
+          "changed_positions": {
+            "layer6.attention_result": [],
+            "mlp_hc6.norm": [],
+            "mlp_hc6.down_packed": [],
+            "mlp_hc6.up": [],
+            "layer6.mlp_input": [],
+            "mlp6.router_input": [],
+            "mlp6.router_logits": [],
+            "mlp6.routed_before_combine": [],
+            "mlp6.gate-up.input": [],
+            "mlp6.gate-up.output": [],
+            "mlp6.down.input": [],
+            "mlp6.down.output": [],
+            "mlp6.gate.input": [],
+            "mlp6.gate.output": [],
+            "mlp6.shared_before_combine": [],
+            "layer6.mlp_result": [
+              49
+            ],
+            "exit.06.block": [
+              49
+            ]
+          },
+          "projections": {
+            "gate-up": {
+              "weight_sha256": "27b1c67edb5cf4364311a5c41633d97075e033490558289d584de46ee920928d",
+              "input_sha256": "7f4018a61b3b9d328d3e0f352f144673197b6e067bc1824f88c26516c0cf677f",
+              "stock_sha256": "22544118414f4d7fa1480d1c1f832d18b2933898a6b2e17759af9831992d0c49",
+              "canonical_sha256": "22544118414f4d7fa1480d1c1f832d18b2933898a6b2e17759af9831992d0c49",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "down": {
+              "weight_sha256": "a995f136d601325222aab50477a293bb4acf2fa0afa625269502b74fb34ad562",
+              "input_sha256": "4575eea35dd695966b9bd67798158905563a9ffab67456d9f5d4014b710c4e74",
+              "stock_sha256": "e9dc8a3b3cac45a576c6324a2862cd2dcd97dfc18d2e4151a7c55a136327e034",
+              "canonical_sha256": "e9dc8a3b3cac45a576c6324a2862cd2dcd97dfc18d2e4151a7c55a136327e034",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "gate": {
+              "weight_sha256": "973afae333ff34db5cd2f14b71cf41b72c1a8507db92046b707cc4d7c111f397",
+              "input_sha256": "7f4018a61b3b9d328d3e0f352f144673197b6e067bc1824f88c26516c0cf677f",
+              "stock_sha256": "3a1cdcdf8178ad0eed64be66299837cace48543ba8d4b260319ed85a678778df",
+              "canonical_sha256": "3a1cdcdf8178ad0eed64be66299837cace48543ba8d4b260319ed85a678778df",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "unobserved_router_stages": [
+            "mlp6.topk_ids",
+            "mlp6.topk_weights"
+          ],
+          "frozen_logits_exact": true
+        }
+      },
+      {
+        "block6_mlp": {
+          "changed_positions": {
+            "layer6.attention_result": [],
+            "mlp_hc6.norm": [],
+            "mlp_hc6.down_packed": [],
+            "mlp_hc6.up": [],
+            "layer6.mlp_input": [],
+            "mlp6.router_input": [],
+            "mlp6.router_logits": [],
+            "mlp6.routed_before_combine": [],
+            "mlp6.gate-up.input": [],
+            "mlp6.gate-up.output": [],
+            "mlp6.down.input": [],
+            "mlp6.down.output": [],
+            "mlp6.gate.input": [],
+            "mlp6.gate.output": [],
+            "mlp6.shared_before_combine": [],
+            "layer6.mlp_result": [],
+            "exit.06.block": []
+          },
+          "projections": {
+            "gate-up": {
+              "weight_sha256": "27b1c67edb5cf4364311a5c41633d97075e033490558289d584de46ee920928d",
+              "input_sha256": "7f4018a61b3b9d328d3e0f352f144673197b6e067bc1824f88c26516c0cf677f",
+              "stock_sha256": "22544118414f4d7fa1480d1c1f832d18b2933898a6b2e17759af9831992d0c49",
+              "canonical_sha256": "22544118414f4d7fa1480d1c1f832d18b2933898a6b2e17759af9831992d0c49",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "down": {
+              "weight_sha256": "a995f136d601325222aab50477a293bb4acf2fa0afa625269502b74fb34ad562",
+              "input_sha256": "4575eea35dd695966b9bd67798158905563a9ffab67456d9f5d4014b710c4e74",
+              "stock_sha256": "e9dc8a3b3cac45a576c6324a2862cd2dcd97dfc18d2e4151a7c55a136327e034",
+              "canonical_sha256": "e9dc8a3b3cac45a576c6324a2862cd2dcd97dfc18d2e4151a7c55a136327e034",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "gate": {
+              "weight_sha256": "973afae333ff34db5cd2f14b71cf41b72c1a8507db92046b707cc4d7c111f397",
+              "input_sha256": "7f4018a61b3b9d328d3e0f352f144673197b6e067bc1824f88c26516c0cf677f",
+              "stock_sha256": "3a1cdcdf8178ad0eed64be66299837cace48543ba8d4b260319ed85a678778df",
+              "canonical_sha256": "3a1cdcdf8178ad0eed64be66299837cace48543ba8d4b260319ed85a678778df",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "unobserved_router_stages": [
+            "mlp6.topk_ids",
+            "mlp6.topk_weights"
+          ],
+          "frozen_logits_exact": true
+        }
+      }
+    ],
+    "1": [
+      {
+        "block6_mlp": {
+          "changed_positions": {
+            "layer6.attention_result": [],
+            "mlp_hc6.norm": [],
+            "mlp_hc6.down_packed": [],
+            "mlp_hc6.up": [],
+            "layer6.mlp_input": [],
+            "mlp6.router_input": [],
+            "mlp6.router_logits": [],
+            "mlp6.routed_before_combine": [],
+            "mlp6.gate-up.input": [],
+            "mlp6.gate-up.output": [],
+            "mlp6.down.input": [],
+            "mlp6.down.output": [],
+            "mlp6.gate.input": [],
+            "mlp6.gate.output": [],
+            "mlp6.shared_before_combine": [],
+            "layer6.mlp_result": [],
+            "exit.06.block": []
+          },
+          "projections": {
+            "gate-up": {
+              "weight_sha256": "0167a1fa7c57723bf0a09e13f4e98657785ba381c61d4796b7d574f856895f4c",
+              "input_sha256": "7f4018a61b3b9d328d3e0f352f144673197b6e067bc1824f88c26516c0cf677f",
+              "stock_sha256": "6d7cc86cf0338eab9cc2c3e0b72daa3a75327b7d83fc581a48e0fc15ec22261f",
+              "canonical_sha256": "2afc87a334865ad664c7899e916ccbc9540a9dd2c0ba41ea4fad34844a332c69",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "down": {
+              "weight_sha256": "6a47b3ff401254aa4cb48c7a69800e7d53f15132611fe7bedfcd9e1263d0fd12",
+              "input_sha256": "5525c8ab1b1cb95ebba13eb79fffae86228a6cd2b2855d1769cadff91b3d3ed7",
+              "stock_sha256": "7ec8a0239ccbfbd0a0de8ee2fb9bbc988103239852f754dc5f1bff6f0ed4a869",
+              "canonical_sha256": "7ec8a0239ccbfbd0a0de8ee2fb9bbc988103239852f754dc5f1bff6f0ed4a869",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "gate": {
+              "weight_sha256": "973afae333ff34db5cd2f14b71cf41b72c1a8507db92046b707cc4d7c111f397",
+              "input_sha256": "7f4018a61b3b9d328d3e0f352f144673197b6e067bc1824f88c26516c0cf677f",
+              "stock_sha256": "3a1cdcdf8178ad0eed64be66299837cace48543ba8d4b260319ed85a678778df",
+              "canonical_sha256": "3a1cdcdf8178ad0eed64be66299837cace48543ba8d4b260319ed85a678778df",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "unobserved_router_stages": [
+            "mlp6.topk_ids",
+            "mlp6.topk_weights"
+          ],
+          "frozen_logits_exact": true
+        }
+      },
+      {
+        "block6_mlp": {
+          "changed_positions": {
+            "layer6.attention_result": [],
+            "mlp_hc6.norm": [],
+            "mlp_hc6.down_packed": [],
+            "mlp_hc6.up": [],
+            "layer6.mlp_input": [],
+            "mlp6.router_input": [],
+            "mlp6.router_logits": [],
+            "mlp6.routed_before_combine": [],
+            "mlp6.gate-up.input": [],
+            "mlp6.gate-up.output": [
+              49
+            ],
+            "mlp6.down.input": [
+              49
+            ],
+            "mlp6.down.output": [
+              49
+            ],
+            "mlp6.gate.input": [],
+            "mlp6.gate.output": [],
+            "mlp6.shared_before_combine": [
+              49
+            ],
+            "layer6.mlp_result": [
+              49
+            ],
+            "exit.06.block": [
+              49
+            ]
+          },
+          "projections": {
+            "gate-up": {
+              "weight_sha256": "0167a1fa7c57723bf0a09e13f4e98657785ba381c61d4796b7d574f856895f4c",
+              "input_sha256": "7f4018a61b3b9d328d3e0f352f144673197b6e067bc1824f88c26516c0cf677f",
+              "stock_sha256": "2afc87a334865ad664c7899e916ccbc9540a9dd2c0ba41ea4fad34844a332c69",
+              "canonical_sha256": "2afc87a334865ad664c7899e916ccbc9540a9dd2c0ba41ea4fad34844a332c69",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "down": {
+              "weight_sha256": "6a47b3ff401254aa4cb48c7a69800e7d53f15132611fe7bedfcd9e1263d0fd12",
+              "input_sha256": "02178e34ef2b1cd9bc978e49b5ce95603f74ef31dee2922b71617ee124c213ba",
+              "stock_sha256": "944224c10f1af4a9ea70dde7b900e8f68f4fec1d7004be696b6b03c2e24d828d",
+              "canonical_sha256": "4cacd13307ef4b0149e97bb202dac1f58e316ed32101657a7182246704aa5451",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                140
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "gate": {
+              "weight_sha256": "973afae333ff34db5cd2f14b71cf41b72c1a8507db92046b707cc4d7c111f397",
+              "input_sha256": "7f4018a61b3b9d328d3e0f352f144673197b6e067bc1824f88c26516c0cf677f",
+              "stock_sha256": "3a1cdcdf8178ad0eed64be66299837cace48543ba8d4b260319ed85a678778df",
+              "canonical_sha256": "3a1cdcdf8178ad0eed64be66299837cace48543ba8d4b260319ed85a678778df",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "unobserved_router_stages": [
+            "mlp6.topk_ids",
+            "mlp6.topk_weights"
+          ],
+          "frozen_logits_exact": true
+        }
+      },
+      {
+        "block6_mlp": {
+          "changed_positions": {
+            "layer6.attention_result": [],
+            "mlp_hc6.norm": [],
+            "mlp_hc6.down_packed": [],
+            "mlp_hc6.up": [],
+            "layer6.mlp_input": [],
+            "mlp6.router_input": [],
+            "mlp6.router_logits": [],
+            "mlp6.routed_before_combine": [],
+            "mlp6.gate-up.input": [],
+            "mlp6.gate-up.output": [
+              49
+            ],
+            "mlp6.down.input": [
+              49
+            ],
+            "mlp6.down.output": [
+              49
+            ],
+            "mlp6.gate.input": [],
+            "mlp6.gate.output": [],
+            "mlp6.shared_before_combine": [
+              49
+            ],
+            "layer6.mlp_result": [
+              49
+            ],
+            "exit.06.block": [
+              49
+            ]
+          },
+          "projections": {
+            "gate-up": {
+              "weight_sha256": "0167a1fa7c57723bf0a09e13f4e98657785ba381c61d4796b7d574f856895f4c",
+              "input_sha256": "7f4018a61b3b9d328d3e0f352f144673197b6e067bc1824f88c26516c0cf677f",
+              "stock_sha256": "2afc87a334865ad664c7899e916ccbc9540a9dd2c0ba41ea4fad34844a332c69",
+              "canonical_sha256": "2afc87a334865ad664c7899e916ccbc9540a9dd2c0ba41ea4fad34844a332c69",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "down": {
+              "weight_sha256": "6a47b3ff401254aa4cb48c7a69800e7d53f15132611fe7bedfcd9e1263d0fd12",
+              "input_sha256": "02178e34ef2b1cd9bc978e49b5ce95603f74ef31dee2922b71617ee124c213ba",
+              "stock_sha256": "944224c10f1af4a9ea70dde7b900e8f68f4fec1d7004be696b6b03c2e24d828d",
+              "canonical_sha256": "4cacd13307ef4b0149e97bb202dac1f58e316ed32101657a7182246704aa5451",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                140
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "gate": {
+              "weight_sha256": "973afae333ff34db5cd2f14b71cf41b72c1a8507db92046b707cc4d7c111f397",
+              "input_sha256": "7f4018a61b3b9d328d3e0f352f144673197b6e067bc1824f88c26516c0cf677f",
+              "stock_sha256": "3a1cdcdf8178ad0eed64be66299837cace48543ba8d4b260319ed85a678778df",
+              "canonical_sha256": "3a1cdcdf8178ad0eed64be66299837cace48543ba8d4b260319ed85a678778df",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "unobserved_router_stages": [
+            "mlp6.topk_ids",
+            "mlp6.topk_weights"
+          ],
+          "frozen_logits_exact": true
+        }
+      },
+      {
+        "block6_mlp": {
+          "changed_positions": {
+            "layer6.attention_result": [],
+            "mlp_hc6.norm": [],
+            "mlp_hc6.down_packed": [],
+            "mlp_hc6.up": [],
+            "layer6.mlp_input": [],
+            "mlp6.router_input": [],
+            "mlp6.router_logits": [],
+            "mlp6.routed_before_combine": [],
+            "mlp6.gate-up.input": [],
+            "mlp6.gate-up.output": [],
+            "mlp6.down.input": [],
+            "mlp6.down.output": [],
+            "mlp6.gate.input": [],
+            "mlp6.gate.output": [],
+            "mlp6.shared_before_combine": [],
+            "layer6.mlp_result": [],
+            "exit.06.block": []
+          },
+          "projections": {
+            "gate-up": {
+              "weight_sha256": "0167a1fa7c57723bf0a09e13f4e98657785ba381c61d4796b7d574f856895f4c",
+              "input_sha256": "7f4018a61b3b9d328d3e0f352f144673197b6e067bc1824f88c26516c0cf677f",
+              "stock_sha256": "6d7cc86cf0338eab9cc2c3e0b72daa3a75327b7d83fc581a48e0fc15ec22261f",
+              "canonical_sha256": "2afc87a334865ad664c7899e916ccbc9540a9dd2c0ba41ea4fad34844a332c69",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "down": {
+              "weight_sha256": "6a47b3ff401254aa4cb48c7a69800e7d53f15132611fe7bedfcd9e1263d0fd12",
+              "input_sha256": "5525c8ab1b1cb95ebba13eb79fffae86228a6cd2b2855d1769cadff91b3d3ed7",
+              "stock_sha256": "7ec8a0239ccbfbd0a0de8ee2fb9bbc988103239852f754dc5f1bff6f0ed4a869",
+              "canonical_sha256": "7ec8a0239ccbfbd0a0de8ee2fb9bbc988103239852f754dc5f1bff6f0ed4a869",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "gate": {
+              "weight_sha256": "973afae333ff34db5cd2f14b71cf41b72c1a8507db92046b707cc4d7c111f397",
+              "input_sha256": "7f4018a61b3b9d328d3e0f352f144673197b6e067bc1824f88c26516c0cf677f",
+              "stock_sha256": "3a1cdcdf8178ad0eed64be66299837cace48543ba8d4b260319ed85a678778df",
+              "canonical_sha256": "3a1cdcdf8178ad0eed64be66299837cace48543ba8d4b260319ed85a678778df",
+              "input_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_changed": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_words_from_canonical": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "unobserved_router_stages": [
+            "mlp6.topk_ids",
+            "mlp6.topk_weights"
+          ],
+          "frozen_logits_exact": true
+        }
+      }
+    ]
+  },
+  "sealed_placements": [
+    {
+      "step": 1,
+      "control_step": 1,
+      "slot": 0,
+      "rows": 4
+    },
+    {
+      "step": 7,
+      "control_step": 7,
+      "slot": 0,
+      "rows": 8
+    },
+    {
+      "step": 10,
+      "control_step": 11,
+      "slot": 1,
+      "rows": 8
+    },
+    {
+      "step": 13,
+      "control_step": 15,
+      "slot": 0,
+      "rows": 4
+    }
+  ]
+}

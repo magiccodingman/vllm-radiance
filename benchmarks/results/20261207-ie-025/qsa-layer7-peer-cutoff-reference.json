@@ -1,0 +1,153 @@
+{
+  "block_pair": [
+    2935,
+    638
+  ],
+  "ranks": {
+    "0": {
+      "baseline": {
+        "backend": "triton",
+        "changed_key_blocks": [],
+        "changed_score_blocks": [],
+        "native_pair": [
+          5.718668460845947,
+          5.717748165130615
+        ],
+        "fp64_pair": [
+          5.718668524465822,
+          5.717747571044832
+        ],
+        "native_margin": -0.0009202957153320312,
+        "fp64_margin": -0.0009209534209899672,
+        "fp64_membership_exact": true,
+        "additional_in_reference": [],
+        "additional_in_native": [],
+        "max_native_abs_error": 1.5337869943010674e-06
+      },
+      "swap": {
+        "backend": "triton",
+        "changed_key_blocks": [],
+        "changed_score_blocks": [],
+        "native_pair": [
+          5.718668460845947,
+          5.717748165130615
+        ],
+        "fp64_pair": [
+          5.718668524465822,
+          5.717747571044832
+        ],
+        "native_margin": -0.0009202957153320312,
+        "fp64_margin": -0.0009209534209899672,
+        "fp64_membership_exact": true,
+        "additional_in_reference": [],
+        "additional_in_native": [],
+        "max_native_abs_error": 1.5337869943010674e-06
+      },
+      "later-peer": {
+        "backend": "triton",
+        "changed_key_blocks": [
+          2725,
+          2911,
+          2935,
+          2958
+        ],
+        "changed_score_blocks": [
+          2725,
+          2911,
+          2935,
+          2958
+        ],
+        "native_pair": [
+          5.717702865600586,
+          5.717748165130615
+        ],
+        "fp64_pair": [
+          5.71770285587274,
+          5.717747571044832
+        ],
+        "native_margin": 4.5299530029296875e-05,
+        "fp64_margin": 4.4715172092146815e-05,
+        "fp64_membership_exact": true,
+        "additional_in_reference": [],
+        "additional_in_native": [],
+        "max_native_abs_error": 1.5337869943010674e-06
+      }
+    },
+    "1": {
+      "baseline": {
+        "backend": "triton",
+        "changed_key_blocks": [],
+        "changed_score_blocks": [],
+        "native_pair": [
+          5.718668460845947,
+          5.717748165130615
+        ],
+        "fp64_pair": [
+          5.718668524465822,
+          5.717747571044832
+        ],
+        "native_margin": -0.0009202957153320312,
+        "fp64_margin": -0.0009209534209899672,
+        "fp64_membership_exact": true,
+        "additional_in_reference": [],
+        "additional_in_native": [],
+        "max_native_abs_error": 1.5337869943010674e-06
+      },
+      "swap": {
+        "backend": "triton",
+        "changed_key_blocks": [],
+        "changed_score_blocks": [],
+        "native_pair": [
+          5.718668460845947,
+          5.717748165130615
+        ],
+        "fp64_pair": [
+          5.718668524465822,
+          5.717747571044832
+        ],
+        "native_margin": -0.0009202957153320312,
+        "fp64_margin": -0.0009209534209899672,
+        "fp64_membership_exact": true,
+        "additional_in_reference": [],
+        "additional_in_native": [],
+        "max_native_abs_error": 1.5337869943010674e-06
+      },
+      "later-peer": {
+        "backend": "triton",
+        "changed_key_blocks": [
+          2725,
+          2911,
+          2935,
+          2958
+        ],
+        "changed_score_blocks": [
+          2725,
+          2911,
+          2935,
+          2958
+        ],
+        "native_pair": [
+          5.717702865600586,
+          5.717748165130615
+        ],
+        "fp64_pair": [
+          5.71770285587274,
+          5.717747571044832
+        ],
+        "native_margin": 4.5299530029296875e-05,
+        "fp64_margin": 4.4715172092146815e-05,
+        "fp64_membership_exact": true,
+        "additional_in_reference": [],
+        "additional_in_native": [],
+        "max_native_abs_error": 1.5337869943010674e-06
+      }
+    }
+  },
+  "source": "cc17350de5fe22493ebea5ed35ee0366261fc1d5",
+  "run": "ie-025-qsa7-cutoff-11fylwcu",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "hook_sha256": "f65731c23a4593cfb1902d02e37fa3012c39a894ea76a9ffd181f84c01e983ae",
+  "scope": "Position 12146, layer 7, 3036 compressed visible blocks, 512 selected blocks and three residual tokens, dual gfx1201",
+  "method": "CPU FP64 all-visible score replay and independent scalar reduction for the competing pair",
+  "qualification": "Producer trace, verifier, cutoff, and full-span evidence preserved"
+}

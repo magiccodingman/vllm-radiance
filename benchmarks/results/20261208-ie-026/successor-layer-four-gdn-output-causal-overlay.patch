@@ -1,0 +1,8 @@
+--- a/linear.py
++++ b/linear.py
+@@ -2189,2 +2189,5 @@
+                 capture_successor_gdn4_out(input_parallel, self.weight, output_parallel)
++                from vllm.v1.worker.gpu.radiance_grouped_observer import substitute_successor_gdn4_out
++
++                output_parallel = substitute_successor_gdn4_out(input_parallel, self.weight, output_parallel)
+             from vllm.v1.worker.gpu.radiance_grouped_observer import substitute_target_projection

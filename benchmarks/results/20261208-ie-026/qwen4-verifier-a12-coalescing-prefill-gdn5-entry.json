@@ -1,0 +1,377 @@
+{
+  "run": "ie026-a12-coalescing-prefill-gdn5-input.n3EEqvQW",
+  "baseline": "ie026-a12-coalescing-prefill-full-range.McdR54z4",
+  "frozen_census_exact": true,
+  "prior_projection_receipts_exact": 32,
+  "phases": {
+    "0": {
+      "entry": [
+        {
+          "step": 3,
+          "changes": []
+        },
+        {
+          "step": 6,
+          "changes": [
+            "residual"
+          ]
+        },
+        {
+          "step": 12,
+          "changes": [
+            "residual"
+          ]
+        },
+        {
+          "step": 21,
+          "changes": []
+        }
+      ],
+      "hc_operands": [
+        {
+          "step": 3,
+          "changes": []
+        },
+        {
+          "step": 6,
+          "changes": [
+            "residual"
+          ]
+        },
+        {
+          "step": 12,
+          "changes": [
+            "residual"
+          ]
+        },
+        {
+          "step": 21,
+          "changes": []
+        }
+      ],
+      "attention_input": [
+        {
+          "step": 3,
+          "changes": []
+        },
+        {
+          "step": 6,
+          "changes": [
+            "hidden"
+          ]
+        },
+        {
+          "step": 12,
+          "changes": [
+            "hidden"
+          ]
+        },
+        {
+          "step": 21,
+          "changes": []
+        }
+      ],
+      "recurrent": [
+        {
+          "step": 3,
+          "changes": []
+        },
+        {
+          "step": 6,
+          "changes": [
+            "output"
+          ]
+        },
+        {
+          "step": 12,
+          "changes": [
+            "output"
+          ]
+        },
+        {
+          "step": 21,
+          "changes": []
+        }
+      ],
+      "out_projection": [
+        {
+          "step": 3,
+          "changes": []
+        },
+        {
+          "step": 6,
+          "changes": [
+            "normalized",
+            "local"
+          ]
+        },
+        {
+          "step": 12,
+          "changes": [
+            "normalized",
+            "local"
+          ]
+        },
+        {
+          "step": 21,
+          "changes": []
+        }
+      ],
+      "attention_result": [
+        {
+          "step": 3,
+          "changes": []
+        },
+        {
+          "step": 6,
+          "changes": [
+            "hidden"
+          ]
+        },
+        {
+          "step": 12,
+          "changes": [
+            "hidden"
+          ]
+        },
+        {
+          "step": 21,
+          "changes": []
+        }
+      ],
+      "mlp_input": [
+        {
+          "step": 3,
+          "changes": []
+        },
+        {
+          "step": 6,
+          "changes": [
+            "hidden"
+          ]
+        },
+        {
+          "step": 12,
+          "changes": [
+            "hidden"
+          ]
+        },
+        {
+          "step": 21,
+          "changes": []
+        }
+      ],
+      "mlp_result": [
+        {
+          "step": 3,
+          "changes": []
+        },
+        {
+          "step": 6,
+          "changes": [
+            "hidden"
+          ]
+        },
+        {
+          "step": 12,
+          "changes": [
+            "hidden"
+          ]
+        },
+        {
+          "step": 21,
+          "changes": []
+        }
+      ]
+    },
+    "1": {
+      "entry": [
+        {
+          "step": 3,
+          "changes": []
+        },
+        {
+          "step": 6,
+          "changes": [
+            "residual"
+          ]
+        },
+        {
+          "step": 12,
+          "changes": [
+            "residual"
+          ]
+        },
+        {
+          "step": 21,
+          "changes": []
+        }
+      ],
+      "hc_operands": [
+        {
+          "step": 3,
+          "changes": []
+        },
+        {
+          "step": 6,
+          "changes": [
+            "residual"
+          ]
+        },
+        {
+          "step": 12,
+          "changes": [
+            "residual"
+          ]
+        },
+        {
+          "step": 21,
+          "changes": []
+        }
+      ],
+      "attention_input": [
+        {
+          "step": 3,
+          "changes": []
+        },
+        {
+          "step": 6,
+          "changes": [
+            "hidden"
+          ]
+        },
+        {
+          "step": 12,
+          "changes": [
+            "hidden"
+          ]
+        },
+        {
+          "step": 21,
+          "changes": []
+        }
+      ],
+      "recurrent": [
+        {
+          "step": 3,
+          "changes": []
+        },
+        {
+          "step": 6,
+          "changes": [
+            "output"
+          ]
+        },
+        {
+          "step": 12,
+          "changes": [
+            "output"
+          ]
+        },
+        {
+          "step": 21,
+          "changes": []
+        }
+      ],
+      "out_projection": [
+        {
+          "step": 3,
+          "changes": []
+        },
+        {
+          "step": 6,
+          "changes": [
+            "normalized",
+            "local"
+          ]
+        },
+        {
+          "step": 12,
+          "changes": [
+            "normalized",
+            "local"
+          ]
+        },
+        {
+          "step": 21,
+          "changes": []
+        }
+      ],
+      "attention_result": [
+        {
+          "step": 3,
+          "changes": []
+        },
+        {
+          "step": 6,
+          "changes": [
+            "hidden"
+          ]
+        },
+        {
+          "step": 12,
+          "changes": [
+            "hidden"
+          ]
+        },
+        {
+          "step": 21,
+          "changes": []
+        }
+      ],
+      "mlp_input": [
+        {
+          "step": 3,
+          "changes": []
+        },
+        {
+          "step": 6,
+          "changes": [
+            "hidden"
+          ]
+        },
+        {
+          "step": 12,
+          "changes": [
+            "hidden"
+          ]
+        },
+        {
+          "step": 21,
+          "changes": []
+        }
+      ],
+      "mlp_result": [
+        {
+          "step": 3,
+          "changes": []
+        },
+        {
+          "step": 6,
+          "changes": [
+            "hidden"
+          ]
+        },
+        {
+          "step": 12,
+          "changes": [
+            "hidden"
+          ]
+        },
+        {
+          "step": 21,
+          "changes": []
+        }
+      ]
+    }
+  },
+  "exit_status": 0,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "original_health_verified": true,
+  "exclusive_lease_reacquired": true
+}

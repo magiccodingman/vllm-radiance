@@ -1,0 +1,10 @@
+{
+  "run": "ie026-piecewise-smoke-yj1n1d4G",
+  "combined_control": "ie026-no-dflash-smoke-W2zcRcuo",
+  "launch_sha256": "5154843047e9eb4fee66b38a37f980f03e997c1c59a15268564587f9e53b8d05",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "changed_setting": "cudagraph_mode PIECEWISE only",
+  "gpu_fault": "HSA_STATUS_ERROR_MEMORY_APERTURE_VIOLATION on both ranks after PIECEWISE capture completed and before HTTP startup",
+  "verdict": "FULL graph execution is not required for this fault. The previous eager control passed.",
+  "next_control": "Port and isolate the previously evaluated Engram eager callback boundary. Keep metadata and numerical substitutions separate."
+}

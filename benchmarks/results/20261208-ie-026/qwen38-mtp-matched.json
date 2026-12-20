@@ -1,0 +1,158 @@
+{
+  "run": "ie026-qwen38-mtp-matched-PJmVW3Ug",
+  "image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "checkpoint": "Qwen3.8-27B-FP8-Qwen",
+  "checkpoint_revision": "017b9c7af6b5689d5dd426a76e0bc077eb5ca20a",
+  "gpu_pci": [
+    "0000:03:00.0",
+    "0000:06:00.0"
+  ],
+  "profile": {
+    "tp": 2,
+    "execution": "eager",
+    "kv_dtype": "fp8",
+    "configured_width": 3,
+    "effective_block_tokens": {
+      "control": 1568,
+      "mtp": 1600
+    }
+  },
+  "config_sha256": {
+    "target/launch.sh": "6ccf8294abba5532df19bf07ca03e98bfea0eb946fd23705f0a1b27d3e6787ac",
+    "run.sh": "a5e9e310a8efe87302d4e8df1d6b11fb254662d49e68a3a2b3b94d0c73aeb61d",
+    "gate/mtp.py": "d806d29b5f89cfda13eba07c38101ed0ff28288a8aead3692fbcd0101d4e6814"
+  },
+  "diagnostic": "Legacy GPU n-gram matcher failed Triton compilation and explicitly fell back to native draft.",
+  "acceptance_fraction": 0.6950354609929078,
+  "cross_mode_exact_cases": 1,
+  "checks": {
+    "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41": {
+      "control_repeat_exact": true,
+      "mtp_repeat_exact": true,
+      "cross_mode_equal": false
+    },
+    "2e5863f9a33908a71dc9ccac51d6be6977cc001c811562556ab38df69c81c70d": {
+      "control_repeat_exact": true,
+      "mtp_repeat_exact": true,
+      "cross_mode_equal": true
+    },
+    "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee": {
+      "control_repeat_exact": true,
+      "mtp_repeat_exact": true,
+      "cross_mode_equal": false
+    }
+  },
+  "arms": {
+    "control": {
+      "mode": "control",
+      "metrics": {
+        "vllm:spec_decode_num_drafts_total": 0,
+        "vllm:spec_decode_num_draft_tokens_total": 0,
+        "vllm:spec_decode_num_accepted_tokens_total": 0
+      },
+      "cases": {
+        "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41": {
+          "result": {
+            "ids": "1c086a977fe71a3e7da93a49e398963bed09408bd1c8e19c8f19afc2684d3bc9",
+            "text": "ef2e7c3f5043264fb3ce35d0db9bb186b951a56e90c717b84fc1c949f39ccfed",
+            "finish_reason": "length",
+            "output_tokens": 48
+          },
+          "repeat": {
+            "ids": "1c086a977fe71a3e7da93a49e398963bed09408bd1c8e19c8f19afc2684d3bc9",
+            "text": "ef2e7c3f5043264fb3ce35d0db9bb186b951a56e90c717b84fc1c949f39ccfed",
+            "finish_reason": "length",
+            "output_tokens": 48
+          },
+          "repeat_exact": true
+        },
+        "2e5863f9a33908a71dc9ccac51d6be6977cc001c811562556ab38df69c81c70d": {
+          "result": {
+            "ids": "4e8d5ad4af98197716ae061816bb984082c88acc9971adcade5ffbc5fdf697d0",
+            "text": "a8d0025f9d65bdee048879cdc6c034ce52a7a12e79a67aa5de002351aa42f7f1",
+            "finish_reason": "length",
+            "output_tokens": 48
+          },
+          "repeat": {
+            "ids": "4e8d5ad4af98197716ae061816bb984082c88acc9971adcade5ffbc5fdf697d0",
+            "text": "a8d0025f9d65bdee048879cdc6c034ce52a7a12e79a67aa5de002351aa42f7f1",
+            "finish_reason": "length",
+            "output_tokens": 48
+          },
+          "repeat_exact": true
+        },
+        "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee": {
+          "result": {
+            "ids": "8179bd1fe759e12617ed8cc4861ac55881132916b275276bd64d9dea9a58558e",
+            "text": "52ccfed8da4debb10f978b064c59537b709cf294485fee180b669111d5c0b9f8",
+            "finish_reason": "length",
+            "output_tokens": 48
+          },
+          "repeat": {
+            "ids": "8179bd1fe759e12617ed8cc4861ac55881132916b275276bd64d9dea9a58558e",
+            "text": "52ccfed8da4debb10f978b064c59537b709cf294485fee180b669111d5c0b9f8",
+            "finish_reason": "length",
+            "output_tokens": 48
+          },
+          "repeat_exact": true
+        }
+      }
+    },
+    "mtp": {
+      "mode": "mtp",
+      "metrics": {
+        "vllm:spec_decode_num_drafts_total": 94,
+        "vllm:spec_decode_num_draft_tokens_total": 282,
+        "vllm:spec_decode_num_accepted_tokens_total": 196
+      },
+      "cases": {
+        "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41": {
+          "result": {
+            "ids": "432f19419f3ef3a54d23c82f725059355e2bfcfd568dbba6038db5a95033a7d4",
+            "text": "1a8de56c8afceb9635c7a7658185be22c083c6e81a9829b8ad75097855188dd0",
+            "finish_reason": "length",
+            "output_tokens": 48
+          },
+          "repeat": {
+            "ids": "432f19419f3ef3a54d23c82f725059355e2bfcfd568dbba6038db5a95033a7d4",
+            "text": "1a8de56c8afceb9635c7a7658185be22c083c6e81a9829b8ad75097855188dd0",
+            "finish_reason": "length",
+            "output_tokens": 48
+          },
+          "repeat_exact": true
+        },
+        "2e5863f9a33908a71dc9ccac51d6be6977cc001c811562556ab38df69c81c70d": {
+          "result": {
+            "ids": "4e8d5ad4af98197716ae061816bb984082c88acc9971adcade5ffbc5fdf697d0",
+            "text": "a8d0025f9d65bdee048879cdc6c034ce52a7a12e79a67aa5de002351aa42f7f1",
+            "finish_reason": "length",
+            "output_tokens": 48
+          },
+          "repeat": {
+            "ids": "4e8d5ad4af98197716ae061816bb984082c88acc9971adcade5ffbc5fdf697d0",
+            "text": "a8d0025f9d65bdee048879cdc6c034ce52a7a12e79a67aa5de002351aa42f7f1",
+            "finish_reason": "length",
+            "output_tokens": 48
+          },
+          "repeat_exact": true
+        },
+        "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee": {
+          "result": {
+            "ids": "3f17d14d174baf78777aa743a4f06dab7040d245ad601b633abeccad492fea95",
+            "text": "ca4415b5a68c804a2a559792be039cffdd50ad010f7fad459cd9f4fd0f77cbda",
+            "finish_reason": "length",
+            "output_tokens": 48
+          },
+          "repeat": {
+            "ids": "3f17d14d174baf78777aa743a4f06dab7040d245ad601b633abeccad492fea95",
+            "text": "ca4415b5a68c804a2a559792be039cffdd50ad010f7fad459cd9f4fd0f77cbda",
+            "finish_reason": "length",
+            "output_tokens": 48
+          },
+          "repeat_exact": true
+        }
+      }
+    }
+  },
+  "scope": "Repeated sequential greedy 48-token outputs, with stock and fixed width-3 MTP on the same v0.28 image. A divergence is observed, but its originating operation is unverified. No graph, sampled, cross-geometry or throughput qualification."
+}

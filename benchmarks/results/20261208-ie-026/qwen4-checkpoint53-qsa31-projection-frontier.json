@@ -1,0 +1,169 @@
+{
+  "runs": {
+    "solo": "ie026-a12-qsa31-retry-solo.4p1jj28x",
+    "mixed": "ie026-a12-qsa31-retry-mixed.82swtx4b"
+  },
+  "ranks": {
+    "0": {
+      "stage_differing_row_offsets": {
+        "input": [],
+        "raw-qkv": [
+          2
+        ],
+        "effective-qkv": [
+          2
+        ],
+        "selected": [],
+        "attention-result": [],
+        "projection-input": [],
+        "out_local": [
+          0
+        ],
+        "out_reduced": [],
+        "projection-output": []
+      },
+      "projections": {
+        "qkv": {
+          "weight_sha256": "57635d041019c1f076356767b07e6a4e91111a219caa3cb5e05d4a93dcc6425a",
+          "same_focal_operands": true,
+          "input_different_words": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_different_words": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "solo_vs_cpu": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "mixed_vs_cpu": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "cpu_certified_words": 18432
+        },
+        "out": {
+          "weight_sha256": "8132bf19001afbe4ae606c331fd6bfd574ffa4cdd6797f910089d83f798b1f4a",
+          "same_focal_operands": true,
+          "input_different_words": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_different_words": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "solo_vs_cpu": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "mixed_vs_cpu": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "cpu_certified_words": 8192
+        }
+      }
+    },
+    "1": {
+      "stage_differing_row_offsets": {
+        "input": [],
+        "raw-qkv": [
+          1,
+          2
+        ],
+        "effective-qkv": [
+          1,
+          2
+        ],
+        "selected": [],
+        "attention-result": [],
+        "projection-input": [],
+        "out_local": [
+          0,
+          2
+        ],
+        "out_reduced": [],
+        "projection-output": []
+      },
+      "projections": {
+        "qkv": {
+          "weight_sha256": "010e34586ec55c2f00e03fe0aba1c68cd3ccce6fa6604023f92798a479fb234f",
+          "same_focal_operands": true,
+          "input_different_words": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_different_words": [
+            0,
+            1,
+            1,
+            0
+          ],
+          "solo_vs_cpu": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "mixed_vs_cpu": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "cpu_certified_words": 18432
+        },
+        "out": {
+          "weight_sha256": "1e6dc080591266b2288e0e8022f6ef6c21aef148429414da747b82b520c041e9",
+          "same_focal_operands": true,
+          "input_different_words": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_different_words": [
+            2,
+            0,
+            1,
+            0
+          ],
+          "solo_vs_cpu": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "mixed_vs_cpu": [
+            2,
+            0,
+            1,
+            1
+          ],
+          "cpu_certified_words": 8192
+        }
+      }
+    }
+  }
+}

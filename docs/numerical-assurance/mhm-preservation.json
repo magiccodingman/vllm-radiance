@@ -1,0 +1,1378 @@
+{
+  "schema": 1,
+  "common_base": "6617040a39378f7e905134651bd50201549bf8f4",
+  "snapshot": "bd12372c60945a5b024e1fe5c3e6370f41e19552",
+  "stages": [
+    {
+      "phase": "MHM-001",
+      "mr": 103,
+      "head": "ad767dc23b226937ab7068b62a78cbbfeba54956",
+      "parent_range": "6617040a39378f7e905134651bd50201549bf8f4",
+      "ci": 16994
+    },
+    {
+      "phase": "MHM-002",
+      "mr": 104,
+      "head": "50ac64f6bfa3a44cf76b5c15ef418199b7ebf3cd",
+      "parent_range": "ad767dc23b226937ab7068b62a78cbbfeba54956",
+      "ci": 17005
+    },
+    {
+      "phase": "MHM-003",
+      "mr": 105,
+      "head": "8f080388e1cf65b3f629849aa41a97d6a24475b7",
+      "parent_range": "50ac64f6bfa3a44cf76b5c15ef418199b7ebf3cd",
+      "ci": 17014
+    },
+    {
+      "phase": "MHM-004",
+      "mr": 107,
+      "head": "5e35f96033e03244c75c5f9dd46b52a48cd31a30",
+      "parent_range": "8f080388e1cf65b3f629849aa41a97d6a24475b7",
+      "ci": 17537
+    },
+    {
+      "phase": "MHM-005",
+      "mr": 108,
+      "head": "bd12372c60945a5b024e1fe5c3e6370f41e19552",
+      "parent_range": "5e35f96033e03244c75c5f9dd46b52a48cd31a30",
+      "ci": 17595
+    }
+  ],
+  "artifacts": [
+    {
+      "source": "benchmarks/conformance/native/bf16_approx_hc_propagation.py",
+      "destination": "benchmarks/conformance/native/bf16_approx_hc_propagation.py",
+      "blob": "3f8c22bce999d06d76b9dbefec6763864bdfe66a",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-002",
+        "MHM-003"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_backend_qualification.py",
+      "destination": "benchmarks/conformance/native/bf16_backend_qualification.py",
+      "blob": "cbf7ab61a7200bb595cb9075ea617f315e732ddc",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-003"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_backend_smoke.py",
+      "destination": "benchmarks/conformance/native/bf16_backend_smoke.py",
+      "blob": "6753d4adb430942a03bd061ea884271ca29fea47",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-003",
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_balanced_digit_center.py",
+      "destination": "benchmarks/conformance/native/bf16_balanced_digit_center.py",
+      "blob": "a677c7d4f79f14fe73929f7e004a9e73eb8943f0",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_binary16_center_screen.py",
+      "destination": "benchmarks/conformance/native/bf16_binary16_center_screen.py",
+      "blob": "c4f807bd6b331f31a0eefea477a7481d910721de",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_certificate_width_screen.py",
+      "destination": "benchmarks/conformance/native/bf16_certificate_width_screen.py",
+      "blob": "bb64bc5f77c18eb40ddb23923a7a129383c01895",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_certified_digit_pipeline.py",
+      "destination": "benchmarks/conformance/research_archive/mhm005/bf16_certified_digit_pipeline.py",
+      "blob": "ec43d22d8d512b48da22d995f16bc4e3cc760f88",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-004",
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_compact_center_screen.py",
+      "destination": "benchmarks/conformance/native/bf16_compact_center_screen.py",
+      "blob": "143de2f0343e8020f72e479c6a6519501bacf60d",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_digit_center.py",
+      "destination": "benchmarks/conformance/native/bf16_digit_center.py",
+      "blob": "a4876637f27d1a9ed0784c3272508dabf280412a",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-004",
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_digit_epilogue.py",
+      "destination": "benchmarks/conformance/native/bf16_digit_epilogue.py",
+      "blob": "f794de64bbb17600c60329cc5c4e975bfbf12a3d",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-004",
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_digit_schedule_screen.py",
+      "destination": "benchmarks/conformance/native/bf16_digit_schedule_screen.py",
+      "blob": "d8c63d38468f3a5bdfd407aad2420213187e4e90",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_dual_wmma_prefill.py",
+      "destination": "benchmarks/conformance/native/bf16_dual_wmma_prefill.py",
+      "blob": "652a20437d7f36bd436985e8791d031e8c8c859a",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-002"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_exact_decode_schedule.py",
+      "destination": "benchmarks/conformance/native/bf16_exact_decode_schedule.py",
+      "blob": "84a12e8277bbc755b07b147fef4d2fdd8567f504",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_experimental_backend.py",
+      "destination": "benchmarks/conformance/research_archive/mhm005/bf16_experimental_backend.py",
+      "blob": "b6e47c2e848c8db0baae45be275136730ad17587",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-003",
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_fallback_density.py",
+      "destination": "benchmarks/conformance/native/bf16_fallback_density.py",
+      "blob": "a6d913f0f8d3a7ddad4e2dd4de2d3a4e670178ed",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-001"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_full_range_oracle.py",
+      "destination": "benchmarks/conformance/research_archive/mhm005/bf16_full_range_oracle.py",
+      "blob": "dfdc20f1a432b51119b31d3c21ea1938551123c4",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_fused_exact_prefill.py",
+      "destination": "benchmarks/conformance/native/bf16_fused_exact_prefill.py",
+      "blob": "9617ddc97ff530d7291dbf0bb003d7af2826c330",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-002",
+        "MHM-004",
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_group_schedule_equivalence.py",
+      "destination": "benchmarks/conformance/native/bf16_group_schedule_equivalence.py",
+      "blob": "fab4681168d10367ff4fe4b1059b52c9ad0bcbd3",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-003"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_integer_decode.py",
+      "destination": "benchmarks/conformance/native/bf16_integer_decode.py",
+      "blob": "e910a2ac5a3a12a578d225251dfc2d289c41df53",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-001",
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_integer_plane_census.py",
+      "destination": "benchmarks/conformance/native/bf16_integer_plane_census.py",
+      "blob": "df9765fe2923d3dab2a07256f93aadbf3dc12829",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-002"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_integer_tiles.py",
+      "destination": "benchmarks/conformance/native/bf16_integer_tiles.py",
+      "blob": "d1c7c8ef2aa7bf0865fd3890cd8f66d456423f2b",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-001"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_invariance_propagation.py",
+      "destination": "benchmarks/conformance/native/bf16_invariance_propagation.py",
+      "blob": "ceed9dc2d524c67c7a28c426296068eb3b283408",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-001"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_lattice_census.py",
+      "destination": "benchmarks/conformance/native/bf16_lattice_census.py",
+      "blob": "cf51d7480e919f776a7854554cc0a81adaaecc87",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_prepared_certified_screen.py",
+      "destination": "benchmarks/conformance/native/bf16_prepared_certified_screen.py",
+      "blob": "eb09a37d9ebe9a643f6afed79f5a2f327ca9839e",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_prepared_trace_fixture.py",
+      "destination": "benchmarks/conformance/native/bf16_prepared_trace_fixture.py",
+      "blob": "21d8d7003cd621f51290ec480b6bb8a1c5d5ad24",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_repair_density_screen.py",
+      "destination": "benchmarks/conformance/native/bf16_repair_density_screen.py",
+      "blob": "e957fc5be2dd543c355146c82a88610592b9a8ad",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_sparse_center_screen.py",
+      "destination": "benchmarks/conformance/native/bf16_sparse_center_screen.py",
+      "blob": "bb900926dc8d2f5a53f177fab03a331939863c77",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_split_diagonal_screen.py",
+      "destination": "benchmarks/conformance/native/bf16_split_diagonal_screen.py",
+      "blob": "a99f6899900f501409de897f94f44ff4073b00bb",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_truncated_census.py",
+      "destination": "benchmarks/conformance/native/bf16_truncated_census.py",
+      "blob": "ae5ff814798f30f3c86a73f1f31ef465e58a355c",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/bf16_wmma_prefill_qualification.py",
+      "destination": "benchmarks/conformance/native/bf16_wmma_prefill_qualification.py",
+      "blob": "a98532bacc9ace5fa770ba0d6b6d1e4baf814122",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-002"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/fixed_library_bf16_screen.py",
+      "destination": "benchmarks/conformance/native/fixed_library_bf16_screen.py",
+      "blob": "c56f1075bb40da5f67aa7f4af0a935918f9e3023",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-001"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/fp8_exact_partial_screen.py",
+      "destination": "benchmarks/conformance/native/fp8_exact_partial_screen.py",
+      "blob": "b4c2c4022ca85dfbd2763dc1d831f72545aaf1df",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/fp8_lattice_checkpoint_screen.py",
+      "destination": "benchmarks/conformance/native/fp8_lattice_checkpoint_screen.py",
+      "blob": "742d8cba318eac017f143a6c8a960d56e2b189e5",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/fp8_scaled_exact_screen.py",
+      "destination": "benchmarks/conformance/native/fp8_scaled_exact_screen.py",
+      "blob": "1793d702d979a4015861b8ae508e5b6ade0d5594",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/invariant_bf16_screen.py",
+      "destination": "benchmarks/conformance/native/invariant_bf16_screen.py",
+      "blob": "afa6d2e761beef3e03e1824ffb1ad3f4ccc6655f",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-001"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/mxfp4_w4a16_exact_screen.py",
+      "destination": "benchmarks/conformance/native/mxfp4_w4a16_exact_screen.py",
+      "blob": "aa8ce3831d916cbddf0ab6167d447ff3d611a156",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/mxfp4_w4a4_exact_screen.py",
+      "destination": "benchmarks/conformance/native/mxfp4_w4a4_exact_screen.py",
+      "blob": "be6a2c594c4e8a8b630ae20cd59ddea7283c6a0a",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/summarize_bf16_prepared_trace.py",
+      "destination": "benchmarks/conformance/native/summarize_bf16_prepared_trace.py",
+      "blob": "172e52296938f444b9693a9d5e065568d8c47bd6",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/native/wmma_layout_screen.py",
+      "destination": "benchmarks/conformance/native/wmma_layout_screen.py",
+      "blob": "0da7014f65c8589190a3f7dd204be60d84e9b8ad",
+      "role": "opt-in-research-or-diagnostic",
+      "changed_in": [
+        "MHM-001"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/src/qwen_r9700_lab/bf16_backend_contract.py",
+      "destination": "benchmarks/conformance/src/qwen_r9700_lab/bf16_backend_contract.py",
+      "blob": "a61a9a51a2b7a9114cdbb7acf4062cb9e1a3d38b",
+      "role": "independent-reference-or-contract",
+      "changed_in": [
+        "MHM-003",
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/src/qwen_r9700_lab/bf16_dot_reference.py",
+      "destination": "benchmarks/conformance/src/qwen_r9700_lab/bf16_dot_reference.py",
+      "blob": "29832d0a19f6684bfce9e969df0fd67af2116405",
+      "role": "independent-reference-or-contract",
+      "changed_in": [
+        "MHM-001"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/src/qwen_r9700_lab/bf16_lattice_certificate.py",
+      "destination": "benchmarks/conformance/src/qwen_r9700_lab/bf16_lattice_certificate.py",
+      "blob": "3c7ee146b1f596b11b6e7205a6e459c960d0f832",
+      "role": "independent-reference-or-contract",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/src/qwen_r9700_lab/bf16_rounding_screen.py",
+      "destination": "benchmarks/conformance/src/qwen_r9700_lab/bf16_rounding_screen.py",
+      "blob": "994379c5eb44c2e696790cf60037d217ea78c208",
+      "role": "independent-reference-or-contract",
+      "changed_in": [
+        "MHM-001"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/src/qwen_r9700_lab/bf16_truncated_certificate.py",
+      "destination": "benchmarks/conformance/src/qwen_r9700_lab/bf16_truncated_certificate.py",
+      "blob": "df09c834f25c054a1452d810faa319ad1def32c7",
+      "role": "independent-reference-or-contract",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/tests/test_bf16_backend_contract.py",
+      "destination": "benchmarks/conformance/tests/test_bf16_backend_contract.py",
+      "blob": "157792e589ebc4cdbee8b5a782545b68362be745",
+      "role": "cpu-regression",
+      "changed_in": [
+        "MHM-003",
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/tests/test_bf16_dot_reference.py",
+      "destination": "benchmarks/conformance/tests/test_bf16_dot_reference.py",
+      "blob": "0ee39d88786f274489ce9924166b2d4e01aafe32",
+      "role": "cpu-regression",
+      "changed_in": [
+        "MHM-001"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/tests/test_bf16_lattice_certificate.py",
+      "destination": "benchmarks/conformance/tests/test_bf16_lattice_certificate.py",
+      "blob": "7513b8360eb9dce53ba1379bfd14059f46f82e73",
+      "role": "cpu-regression",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/tests/test_bf16_rounding_screen.py",
+      "destination": "benchmarks/conformance/tests/test_bf16_rounding_screen.py",
+      "blob": "38cf86458bbf9b789c78c9527852eceaa8e77305",
+      "role": "cpu-regression",
+      "changed_in": [
+        "MHM-001"
+      ]
+    },
+    {
+      "source": "benchmarks/conformance/tests/test_bf16_truncated_certificate.py",
+      "destination": "benchmarks/conformance/tests/test_bf16_truncated_certificate.py",
+      "blob": "d467f9ca9d3d640f2eaa9f9158ef396d6600d8b8",
+      "role": "cpu-regression",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261207-mhm-001/qualification.json",
+      "destination": "benchmarks/results/20261207-mhm-001/qualification.json",
+      "blob": "d46ceef50fe862783412e1a23e8a0faf5c41d1a4",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-001"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261207-mhm-002/qualification.json",
+      "destination": "benchmarks/results/20261207-mhm-002/qualification.json",
+      "blob": "8fc041a18728a7014f7ed2e225ae0ebe49e3789b",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-002"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261207-mhm-003/backend-qualification.json",
+      "destination": "benchmarks/results/20261207-mhm-003/backend-qualification.json",
+      "blob": "24a9543a4caed7198ccdb59d27609cba24c3371e",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-003"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-004/balanced-center.json",
+      "destination": "benchmarks/results/20261208-mhm-004/balanced-center.json",
+      "blob": "56e928f509494609089ecd4984a04f412ab02994",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-004/certified-fused-gdn.json",
+      "destination": "benchmarks/results/20261208-mhm-004/certified-fused-gdn.json",
+      "blob": "5c00744bc47611d0f8d7f2b9f374a3338c6ff695",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-004/certified-holdout-capacity-rejection.json",
+      "destination": "benchmarks/results/20261208-mhm-004/certified-holdout-capacity-rejection.json",
+      "blob": "2203a52ed6fa1f2f4cd0030f0d3014a976167163",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-004/certified-holdout-gdn.json",
+      "destination": "benchmarks/results/20261208-mhm-004/certified-holdout-gdn.json",
+      "blob": "e80514015234cfac887e1daf519bdddf8f6874dc",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-004/certified-holdout-main.json",
+      "destination": "benchmarks/results/20261208-mhm-004/certified-holdout-main.json",
+      "blob": "41334f8cfc678e6a9c01e10573c7ac48181e510e",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-004/certified-pipeline-gdn.json",
+      "destination": "benchmarks/results/20261208-mhm-004/certified-pipeline-gdn.json",
+      "blob": "c3f166850c91b53df6b3593315894941b09e47fd",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-004/certified-pipeline-main.json",
+      "destination": "benchmarks/results/20261208-mhm-004/certified-pipeline-main.json",
+      "blob": "8210346a1b36f443fa91d41a17a252619bd607d8",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-004/digit-center.json",
+      "destination": "benchmarks/results/20261208-mhm-004/digit-center.json",
+      "blob": "894ce54d71e4f75fd3ee8b74b5dfa2ac6e8f638c",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-004/lattice-census.json",
+      "destination": "benchmarks/results/20261208-mhm-004/lattice-census.json",
+      "blob": "fbf19fe8fc936358bd746095a25d37b6ac01b7e1",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-004/truncated-census-balanced.json",
+      "destination": "benchmarks/results/20261208-mhm-004/truncated-census-balanced.json",
+      "blob": "77ce65dc5de5ba75550dfe5c855bc4a0ed13c15b",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-004/truncated-census.json",
+      "destination": "benchmarks/results/20261208-mhm-004/truncated-census.json",
+      "blob": "31b4bd818ea05b13ad1599f59fae0dac7ed86a4c",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/binary16-center-boundary.json",
+      "destination": "benchmarks/results/20261208-mhm-005/binary16-center-boundary.json",
+      "blob": "4172ecd5caa8c7352b02df2ac8b3aeaf09cb0c27",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/binary16-center-gdn.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/binary16-center-gdn.jsonl",
+      "blob": "033dcb93c7bbb515525ae3bccbadb12e66509cf1",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/center-waves-gdn-paired.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/center-waves-gdn-paired.jsonl",
+      "blob": "c7014f339af992e79f0a176cfb24687a127b91a1",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/center-waves-main-paired.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/center-waves-main-paired.jsonl",
+      "blob": "2e55f3d4fd047b9b37964950597967c27984351d",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/certificate-extended-timing.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/certificate-extended-timing.jsonl",
+      "blob": "e95e0958a19844e91534feb2b6e70a2bfb37f429",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/certificate-extended.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/certificate-extended.jsonl",
+      "blob": "8aad4fd4590b6683935a8fe4e5e103b3ae2d5118",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/certificate-width.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/certificate-width.jsonl",
+      "blob": "24fc37e85088efe10390a27a26cea9fabc56d41b",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/checkpoint-schedule-gdn.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/checkpoint-schedule-gdn.jsonl",
+      "blob": "165b98d3b3852da07556426735cb0bfc859fb683",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/checkpoint-schedule-main-holdout.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/checkpoint-schedule-main-holdout.jsonl",
+      "blob": "8e1d79ce7d70a6ae0ff1934d798ae645f67d925c",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/combined-epilogue-gdn.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/combined-epilogue-gdn.jsonl",
+      "blob": "c3343a948eb8ec9069045369e330fb893543e5ea",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/combined-epilogue-main.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/combined-epilogue-main.jsonl",
+      "blob": "04d6f5a0107f95398ff04288ffe5c2c35160c1f9",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/compact-adaptive-gdn.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/compact-adaptive-gdn.jsonl",
+      "blob": "9c8922c583a7fa6137d928db58c227329220a4cc",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/compact-adaptive-main.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/compact-adaptive-main.jsonl",
+      "blob": "d9d7b482282da19617231064747c760c861fe9ed",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/compact-center-bounds.json",
+      "destination": "benchmarks/results/20261208-mhm-005/compact-center-bounds.json",
+      "blob": "de32e7e9eeeab4c1acb836cb1446c3c82bb71967",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/exact-decode-boundaries.json",
+      "destination": "benchmarks/results/20261208-mhm-005/exact-decode-boundaries.json",
+      "blob": "47df049e7ae0e8b5188a77d9ee69c70648d680da",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/exact-decode-gdn.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/exact-decode-gdn.jsonl",
+      "blob": "0bdc4e4948ba79c5188174ca7eee7cf2beeda838",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/exact-decode-narrow-gdn.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/exact-decode-narrow-gdn.jsonl",
+      "blob": "d778119d506e1ef1bdcbbcf79964cc9a76accb73",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/exact-decode-narrow-main-holdout.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/exact-decode-narrow-main-holdout.jsonl",
+      "blob": "7664b6ab56cc8a4546d4aea4bac475ad2ac2ef6a",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/extended-merge-fp8-regression.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/extended-merge-fp8-regression.jsonl",
+      "blob": "62e58290fdb5622ee9074b06b7280f0361718a6f",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/extended-merge-mxfp4-regression.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/extended-merge-mxfp4-regression.jsonl",
+      "blob": "51014e113f525795f25f86046ecc3f54ea604627",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/fallback-gdn-standard.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/fallback-gdn-standard.jsonl",
+      "blob": "974ed11dde813e4b55ad8fa1f0518a1824922891",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/fallback-gdn-stress.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/fallback-gdn-stress.jsonl",
+      "blob": "4bf4d45bd8effb05f81f1a7ca6dcc1fe4194020b",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/fallback-main-holdout.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/fallback-main-holdout.jsonl",
+      "blob": "e8561cb0611a63cbe2bddd519c3cd567dc0c3d77",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/final-verification/fp8.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/final-verification/fp8.jsonl",
+      "blob": "1b374695a28d2d7ec897dc5ae2f72b9f897b7665",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/final-verification/full-range.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/final-verification/full-range.jsonl",
+      "blob": "87c47feeb2dfc22140446186b98e0e2bdee18c70",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/final-verification/prepared-gdn.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/final-verification/prepared-gdn.jsonl",
+      "blob": "09b304f5ad550c0f83e559c7936d991c80f0f5b0",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/final-verification/prepared-main.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/final-verification/prepared-main.jsonl",
+      "blob": "0f06efc6ba2e3b73f4558b3da874a3d72f2a6a81",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/final-verification/w4a16.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/final-verification/w4a16.jsonl",
+      "blob": "f23c4ddfa5965359cbf97236e2515e0651d99619",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/final-verification/w4a4.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/final-verification/w4a4.jsonl",
+      "blob": "fbb02a1fc4603c371c7283c76fac147f96da594f",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/final-verification/width.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/final-verification/width.jsonl",
+      "blob": "8aad4fd4590b6683935a8fe4e5e103b3ae2d5118",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/fp8-lattice-scaled.json",
+      "destination": "benchmarks/results/20261208-mhm-005/fp8-lattice-scaled.json",
+      "blob": "e35d02573ab597722d0a9f38b316c5f923d9a075",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/fp8-partial-gpu.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/fp8-partial-gpu.jsonl",
+      "blob": "7eb3b136d030865bc70385d1d72ee6e96e6e7ae8",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/fp8-scaled-gpu-expanded.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/fp8-scaled-gpu-expanded.jsonl",
+      "blob": "9852a87ae71592d50349d9e8fc3a2100130fee60",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/fp8-scaled-gpu-small.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/fp8-scaled-gpu-small.jsonl",
+      "blob": "51076875407f9491f0da226ecac9f98d80ed0a15",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/full-range-oracle.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/full-range-oracle.jsonl",
+      "blob": "ee72c4ec9ff670b534e8920f94402528739b7394",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/mxfp4-w4a16-exact.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/mxfp4-w4a16-exact.jsonl",
+      "blob": "9ec1b0724f347c17a51cc54184fec96cd50a518b",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/mxfp4-w4a16-initial.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/mxfp4-w4a16-initial.jsonl",
+      "blob": "12351dd74c576a18afca4fc30585499ca42ae8ce",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/mxfp4-w4a16-tile-confirm.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/mxfp4-w4a16-tile-confirm.jsonl",
+      "blob": "ab72491aad9e1e0dbd8bb2d5894eb76cffcb17d6",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/mxfp4-w4a16-tiles.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/mxfp4-w4a16-tiles.jsonl",
+      "blob": "16936075ee69adc214c972eb70083243bd6fdc6f",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/mxfp4-w4a4-exact.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/mxfp4-w4a4-exact.jsonl",
+      "blob": "13c2b5c430cd3fa0e8a0b8e65e8b35283bcd47f7",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/mxfp4-w4a4-fused-confirm.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/mxfp4-w4a4-fused-confirm.jsonl",
+      "blob": "8d7bfbd518981e6a22708cfa3ac9a159cbf5da27",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/mxfp4-w4a4-fused.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/mxfp4-w4a4-fused.jsonl",
+      "blob": "323d3d85c73a576224490cf00eed935afbabff4e",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/mxfp4-w4a4-storage.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/mxfp4-w4a4-storage.jsonl",
+      "blob": "df816f57838e25c5fd6c467cc31d017e26435abe",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/omit-low-gdn.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/omit-low-gdn.jsonl",
+      "blob": "e6b07b908454a79a58a2afa3668348c02019f69b",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/prepared-all-certified.json",
+      "destination": "benchmarks/results/20261208-mhm-005/prepared-all-certified.json",
+      "blob": "428fe260fe06ec58608bf74912fcc6daf39c4f90",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/prepared-certified.json",
+      "destination": "benchmarks/results/20261208-mhm-005/prepared-certified.json",
+      "blob": "375ea561bcb69e065ea0330f342a92b10293251d",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/prepared-checkpoint-gdn.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/prepared-checkpoint-gdn.jsonl",
+      "blob": "ed1ce892cc36de5c73044e0970e178c703531115",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/prepared-checkpoint-main.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/prepared-checkpoint-main.jsonl",
+      "blob": "8bd302842a026bc1b0d54015d907675f96d70adb",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/prepared-compact-gdn.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/prepared-compact-gdn.jsonl",
+      "blob": "03e5fae4be7b27df8f92f26ac582e4f7566c0110",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/prepared-compact-main.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/prepared-compact-main.jsonl",
+      "blob": "528ab00857b1f930b0925dedbcfc9243a9a9da0d",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/prepared-legacy.json",
+      "destination": "benchmarks/results/20261208-mhm-005/prepared-legacy.json",
+      "blob": "c18fbddc0314676f46d27d373f1044f6a3347b6e",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/profile-gdn-summary.json",
+      "destination": "benchmarks/results/20261208-mhm-005/profile-gdn-summary.json",
+      "blob": "75fc3e10846f34792a8b9e57956d7e2d23ba4770",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/profile-main-summary.json",
+      "destination": "benchmarks/results/20261208-mhm-005/profile-main-summary.json",
+      "blob": "a0cb9a511f5a681ae257d094af58b12041435a21",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/rectangular-gdn.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/rectangular-gdn.jsonl",
+      "blob": "8f89a1cc07cc48791cbd4f22055b8ebd1f64f544",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/rectangular-main-holdout.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/rectangular-main-holdout.jsonl",
+      "blob": "bce43691206afb33f7f3696b475628f136bfb5d3",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/repair-density-gdn-final.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/repair-density-gdn-final.jsonl",
+      "blob": "9870a393b6b8c0d720b3e6a91124ec38ed823f75",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/repair-density-main-final.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/repair-density-main-final.jsonl",
+      "blob": "e82bf9c7834c0c750a3bf88e7e9869e0db346817",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/sparse-center-grid-natural.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/sparse-center-grid-natural.jsonl",
+      "blob": "139bfec671015151007ea81be4f3fd32aeccaf9c",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/sparse-center-grid-stress.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/sparse-center-grid-stress.jsonl",
+      "blob": "3225ed5350f83ef9866f6e767299aabc8c4e594c",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/sparse-center-stress-gdn.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/sparse-center-stress-gdn.jsonl",
+      "blob": "672508dce03a8265bc272a6f7f50d9e4d2f7e9cc",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/sparse-center-stress-main.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/sparse-center-stress-main.jsonl",
+      "blob": "d7b94424bc27aa76319665f85cab4ada7b3e4363",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/sparse-center-tight-gdn-confirm.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/sparse-center-tight-gdn-confirm.jsonl",
+      "blob": "5a0c2aa8b0a377f5b058e9566e736bcde244a13e",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/sparse-center-tight-gdn-holdout.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/sparse-center-tight-gdn-holdout.jsonl",
+      "blob": "e4b5b232c1bccba5088963580910c827984753e3",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/sparse-center-tight-main-confirm.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/sparse-center-tight-main-confirm.jsonl",
+      "blob": "41f98ff6f5c9ca071e8350b9c04bca2fda7b6b62",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/sparse-center-unsigned-main.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/sparse-center-unsigned-main.jsonl",
+      "blob": "1edc8dbe1424f800f7383af5c173f1cb201cd532",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/split-center-gdn-paired.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/split-center-gdn-paired.jsonl",
+      "blob": "a987830e636adabc4a038ca18bb289f7d02372bd",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/split-center-main-paired.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/split-center-main-paired.jsonl",
+      "blob": "85d775650b315d20d9d6f422b1b5248db9d89bf4",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/synthetic-schedule-screen.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/synthetic-schedule-screen.jsonl",
+      "blob": "d6931abc5b2874b43ad61005052d74634080141a",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/tile-order-gdn.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/tile-order-gdn.jsonl",
+      "blob": "f166cabb75a213c1edcada22219aa7a7b6fb68d4",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/unroll-gdn.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/unroll-gdn.jsonl",
+      "blob": "540512a169dcce28827414fad0ae8b0930590b1e",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/weight-layout-gdn.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/weight-layout-gdn.jsonl",
+      "blob": "580d53000ed73b0946ac43687cb90c01b380f711",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "benchmarks/results/20261208-mhm-005/weight-layout-main.jsonl",
+      "destination": "benchmarks/results/20261208-mhm-005/weight-layout-main.jsonl",
+      "blob": "ff419619c10f18344c9f38ce9409efdfb1027ecc",
+      "role": "sanitized-evidence",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "docs/diagnostics/MATRIX_HAIL_MARY_BACKEND_FINDINGS.md",
+      "destination": "docs/diagnostics/MATRIX_HAIL_MARY_BACKEND_FINDINGS.md",
+      "blob": "5daf74276f02cfd82f018412dc0412a3ea294818",
+      "role": "research-documentation",
+      "changed_in": [
+        "MHM-003"
+      ]
+    },
+    {
+      "source": "docs/diagnostics/MATRIX_HAIL_MARY_BF16_GEMM.md",
+      "destination": "docs/diagnostics/MATRIX_HAIL_MARY_BF16_GEMM.md",
+      "blob": "956b2f746ad642884189576e7f98ac1fc8ee06e5",
+      "role": "research-documentation",
+      "changed_in": [
+        "MHM-001"
+      ]
+    },
+    {
+      "source": "docs/diagnostics/MATRIX_HAIL_MARY_CERTIFIED_ARITHMETIC.md",
+      "destination": "docs/diagnostics/MATRIX_HAIL_MARY_CERTIFIED_ARITHMETIC.md",
+      "blob": "302c0f0f4c39b9f0923364cdfaddbe7d002560ee",
+      "role": "research-documentation",
+      "changed_in": [
+        "MHM-004",
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "docs/diagnostics/MATRIX_HAIL_MARY_CERTIFIED_FINDINGS.md",
+      "destination": "docs/diagnostics/MATRIX_HAIL_MARY_CERTIFIED_FINDINGS.md",
+      "blob": "922e73801b1491f44a45578cdbd8ce7b0b97be2d",
+      "role": "research-documentation",
+      "changed_in": [
+        "MHM-004"
+      ]
+    },
+    {
+      "source": "docs/diagnostics/MATRIX_HAIL_MARY_EXPERIMENTAL_BACKEND.md",
+      "destination": "docs/diagnostics/MATRIX_HAIL_MARY_EXPERIMENTAL_BACKEND.md",
+      "blob": "bb710577d6ed3bda450a2c9d8c227696ec348295",
+      "role": "research-documentation",
+      "changed_in": [
+        "MHM-003",
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "docs/diagnostics/MATRIX_HAIL_MARY_FINDINGS.md",
+      "destination": "docs/diagnostics/MATRIX_HAIL_MARY_FINDINGS.md",
+      "blob": "0be19ad8a02514283b0002fe8ce530dca4aeaba2",
+      "role": "research-documentation",
+      "changed_in": [
+        "MHM-001"
+      ]
+    },
+    {
+      "source": "docs/diagnostics/MATRIX_HAIL_MARY_MHM005_FINDINGS.md",
+      "destination": "docs/diagnostics/MATRIX_HAIL_MARY_MHM005_FINDINGS.md",
+      "blob": "fe707439d7816a913069adfdb32d78adcfc619d4",
+      "role": "research-documentation",
+      "changed_in": [
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "docs/diagnostics/MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md",
+      "destination": "docs/diagnostics/MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md",
+      "blob": "96649754b6ce41a8d889d0534e39a8370645b793",
+      "role": "research-documentation",
+      "changed_in": [
+        "MHM-001",
+        "MHM-002",
+        "MHM-003",
+        "MHM-004",
+        "MHM-005"
+      ]
+    },
+    {
+      "source": "docs/diagnostics/MATRIX_HAIL_MARY_PREFILL_FINDINGS.md",
+      "destination": "docs/diagnostics/MATRIX_HAIL_MARY_PREFILL_FINDINGS.md",
+      "blob": "5091128a48fb3f4221015b40a70ee613d8f2d0fa",
+      "role": "research-documentation",
+      "changed_in": [
+        "MHM-002"
+      ]
+    },
+    {
+      "source": "docs/diagnostics/MATRIX_HAIL_MARY_PREFILL_RESEARCH.md",
+      "destination": "docs/diagnostics/MATRIX_HAIL_MARY_PREFILL_RESEARCH.md",
+      "blob": "a14dce7ccd45c86b574277b68b3b03642c628513",
+      "role": "research-documentation",
+      "changed_in": [
+        "MHM-002"
+      ]
+    },
+    {
+      "source": "docs/diagnostics/README.md",
+      "destination": "docs/diagnostics/MHM_PINNED_INDEX.md",
+      "blob": "8714958ef37218319088b2405b1a5530ea8e5194",
+      "role": "historical-index",
+      "changed_in": [
+        "MHM-001",
+        "MHM-005"
+      ]
+    }
+  ],
+  "historical_policy": "Intermediate implementations are retrievable by pinned commit and original path. No raw private operands are imported.",
+  "runtime_activation": "none"
+}

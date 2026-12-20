@@ -1,0 +1,186 @@
+{
+  "run": "ie026-a12-final-down.AJ4tHgSn",
+  "control": "ie026-a12-final-mixer.MxqaapcP",
+  "score_and_wire_exact_to_control": true,
+  "frozen_projection_receipts_exact": 320,
+  "first_unequal_phase": {
+    "0": {
+      "6": "down",
+      "12": "down"
+    },
+    "1": {
+      "6": "down",
+      "12": "down"
+    }
+  },
+  "ranks": {
+    "0": {
+      "entry": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "combine_norm": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "down": {
+        "3": [],
+        "6": [
+          "lowrank"
+        ],
+        "12": [
+          "lowrank"
+        ],
+        "21": []
+      },
+      "silu": {
+        "3": [],
+        "6": [
+          "lowrank"
+        ],
+        "12": [
+          "lowrank"
+        ],
+        "21": []
+      },
+      "up": {
+        "3": [],
+        "6": [
+          "gate"
+        ],
+        "12": [
+          "gate"
+        ],
+        "21": []
+      },
+      "exit": {
+        "3": [],
+        "6": [
+          "sample"
+        ],
+        "12": [
+          "sample"
+        ],
+        "21": []
+      }
+    },
+    "1": {
+      "entry": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "combine_norm": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "down": {
+        "3": [],
+        "6": [
+          "lowrank"
+        ],
+        "12": [
+          "lowrank"
+        ],
+        "21": []
+      },
+      "silu": {
+        "3": [],
+        "6": [
+          "lowrank"
+        ],
+        "12": [
+          "lowrank"
+        ],
+        "21": []
+      },
+      "up": {
+        "3": [],
+        "6": [
+          "gate"
+        ],
+        "12": [
+          "gate"
+        ],
+        "21": []
+      },
+      "exit": {
+        "3": [],
+        "6": [
+          "sample"
+        ],
+        "12": [
+          "sample"
+        ],
+        "21": []
+      }
+    }
+  },
+  "independent_arithmetic": {
+    "0": {
+      "weight_sha256": "f44ff7b7a0e7790ec4c6faa4db0dc2e823b09f3aa3247e46e5e7a2b8a7e34392",
+      "normalized_sha256": "7637b1a3849831cb34240b9c63facda6ef00eece08a29e19015b5ea35b6dc1b7",
+      "reference_sha256": "9850a2f20ecbaedbf7dff2b9f8edeb6ceb68c106795de72c182236fdfc9211d8",
+      "reference_words": 8192,
+      "integer_fallbacks": 0,
+      "differences": {
+        "3": {
+          "vs_reference": 0,
+          "vs_solo": 0,
+          "stock_sha256": "9850a2f20ecbaedbf7dff2b9f8edeb6ceb68c106795de72c182236fdfc9211d8"
+        },
+        "6": {
+          "vs_reference": 5,
+          "vs_solo": 5,
+          "stock_sha256": "2e8aedbfe60cf9434c435b22b3ad3d9c7a17f5f515eece5a83028eb4edec9c1a"
+        },
+        "12": {
+          "vs_reference": 5,
+          "vs_solo": 5,
+          "stock_sha256": "2e8aedbfe60cf9434c435b22b3ad3d9c7a17f5f515eece5a83028eb4edec9c1a"
+        },
+        "21": {
+          "vs_reference": 0,
+          "vs_solo": 0,
+          "stock_sha256": "9850a2f20ecbaedbf7dff2b9f8edeb6ceb68c106795de72c182236fdfc9211d8"
+        }
+      }
+    },
+    "1": {
+      "weight_sha256": "f44ff7b7a0e7790ec4c6faa4db0dc2e823b09f3aa3247e46e5e7a2b8a7e34392",
+      "normalized_sha256": "7637b1a3849831cb34240b9c63facda6ef00eece08a29e19015b5ea35b6dc1b7",
+      "reference_sha256": "9850a2f20ecbaedbf7dff2b9f8edeb6ceb68c106795de72c182236fdfc9211d8",
+      "reference_words": 8192,
+      "integer_fallbacks": 0,
+      "differences": {
+        "3": {
+          "vs_reference": 0,
+          "vs_solo": 0,
+          "stock_sha256": "9850a2f20ecbaedbf7dff2b9f8edeb6ceb68c106795de72c182236fdfc9211d8"
+        },
+        "6": {
+          "vs_reference": 5,
+          "vs_solo": 5,
+          "stock_sha256": "2e8aedbfe60cf9434c435b22b3ad3d9c7a17f5f515eece5a83028eb4edec9c1a"
+        },
+        "12": {
+          "vs_reference": 5,
+          "vs_solo": 5,
+          "stock_sha256": "2e8aedbfe60cf9434c435b22b3ad3d9c7a17f5f515eece5a83028eb4edec9c1a"
+        },
+        "21": {
+          "vs_reference": 0,
+          "vs_solo": 0,
+          "stock_sha256": "9850a2f20ecbaedbf7dff2b9f8edeb6ceb68c106795de72c182236fdfc9211d8"
+        }
+      }
+    }
+  }
+}

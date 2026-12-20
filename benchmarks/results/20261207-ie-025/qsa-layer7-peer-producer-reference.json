@@ -1,0 +1,459 @@
+{
+  "source": "b396b240ef0d364a8bc2a8ba5937e6f30d7c23c3",
+  "run": "ie-025-qsa7-producer-mk6d8blk",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "hooks_sha256": "435af51cb3353853f3456c82ed558c74f5c673ec0f625651605ad80fbed51dbe",
+  "scope": "Layer 7, eight authenticated groups, TP2 across three PIECEWISE placements",
+  "method": "Native hidden/raw K/weight capture; independent FP64 projection directly rounded to BF16; FP64 group mean and live compressed-cache fingerprints.",
+  "ranks": {
+    "0": {
+      "baseline": {
+        "2724": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2725": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2910": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2911": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2934": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2935": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 1,
+          "raw_vs_reference_words": 1,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2957": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2958": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        }
+      },
+      "swap": {
+        "2724": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2725": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2910": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2911": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2934": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2935": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 1,
+          "raw_vs_reference_words": 1,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2957": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2958": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        }
+      },
+      "later-peer": {
+        "2724": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2725": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 1,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 1,
+          "fp64_mean_changed_words": 1,
+          "cached_key_exact": false
+        },
+        "2910": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2911": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 1,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 1,
+          "fp64_mean_changed_words": 1,
+          "cached_key_exact": false
+        },
+        "2934": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2935": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 1,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 1,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 1,
+          "cached_key_exact": false
+        },
+        "2957": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2958": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 1,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 1,
+          "fp64_mean_changed_words": 1,
+          "cached_key_exact": false
+        }
+      }
+    },
+    "1": {
+      "baseline": {
+        "2724": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2725": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2910": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2911": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2934": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2935": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 1,
+          "raw_vs_reference_words": 1,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2957": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2958": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        }
+      },
+      "swap": {
+        "2724": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2725": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2910": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2911": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2934": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2935": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 1,
+          "raw_vs_reference_words": 1,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2957": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2958": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        }
+      },
+      "later-peer": {
+        "2724": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2725": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 1,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 1,
+          "fp64_mean_changed_words": 1,
+          "cached_key_exact": false
+        },
+        "2910": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2911": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 1,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 1,
+          "fp64_mean_changed_words": 1,
+          "cached_key_exact": false
+        },
+        "2934": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2935": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 1,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 1,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 1,
+          "cached_key_exact": false
+        },
+        "2957": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 0,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 0,
+          "fp64_mean_changed_words": 0,
+          "cached_key_exact": true
+        },
+        "2958": {
+          "hidden_changed_rows": 0,
+          "raw_changed_words": 1,
+          "reference_changed_words": 0,
+          "baseline_raw_vs_reference_words": 0,
+          "raw_vs_reference_words": 1,
+          "fp64_mean_changed_words": 1,
+          "cached_key_exact": false
+        }
+      }
+    }
+  },
+  "limitation": "Device kernel symbol and separate pooled/normalized intermediates in the fused kernel were not observed."
+}

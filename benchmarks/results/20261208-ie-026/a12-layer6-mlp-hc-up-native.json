@@ -1,0 +1,332 @@
+{
+  "run": "ie026-a12-layer6-mlp-hcup-native-dqmeejaf",
+  "private_results_sha256": "45af7ca98fd660b32dd4898e28001d58750a406ade4166bd3ff4935f7efd93c2",
+  "ranks": [
+    {
+      "rank": 0,
+      "site": "layer6-mlp",
+      "geometry": [
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2168,
+          4
+        ],
+        [
+          2292,
+          128
+        ],
+        [
+          2292,
+          128
+        ]
+      ],
+      "weight_sha256": "0583428c94d359692776fd3011e3b61967c68d4f56678317158505b077419a4a",
+      "observations": [
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0
+        },
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0
+        },
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0
+        },
+        {
+          "rows": 2168,
+          "focal_start": 4,
+          "exact_stock_replay": true,
+          "differing_words": 867252
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true,
+          "differing_words": 97
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true,
+          "differing_words": 97
+        }
+      ],
+      "full_intervention_plan": [
+        {
+          "rows": 2164,
+          "start": 0,
+          "span": 2164,
+          "input_sha256": "73b8b015cbb7335f08ecf54e6f06d540574d4aa929616a7a8bc41ecbfe3753f1",
+          "gate_sha256": "f71c3b587d18ae971a905cf1b9e01a1029df4ae1e178f32eb307498b93c0088e",
+          "disputed_coordinates": 1664,
+          "expected_gate_sha256": "f247056a58c52bded221e0bdf8b08ef8579b863375b892e2f7363c82529f5e84"
+        },
+        {
+          "rows": 2292,
+          "start": 128,
+          "span": 2164,
+          "input_sha256": "c4990d99b8fc4db397abf24d57db4c9fb91a12bde4a004ac31ff7d7e6eba646a",
+          "gate_sha256": "b5a5a6a37b79f1ea50f12a3a03e8e26213445bbc0e51448fb0ac8fa521b3d2ea",
+          "disputed_coordinates": 1664,
+          "expected_gate_sha256": "f247056a58c52bded221e0bdf8b08ef8579b863375b892e2f7363c82529f5e84"
+        }
+      ],
+      "partitioned_exact_screen": {
+        "matched_focal_output_exact": true,
+        "comparisons": [
+          {
+            "rows": 2164,
+            "permutation_equal": true,
+            "packed_candidate_sha256": "371e92b88567b0b3638fa840a1fd4f8b6b027ac491478d6fd0cf0e11935b3f1c",
+            "unpermuted_candidate_sha256": "371e92b88567b0b3638fa840a1fd4f8b6b027ac491478d6fd0cf0e11935b3f1c",
+            "focal_candidate_sha256": "371e92b88567b0b3638fa840a1fd4f8b6b027ac491478d6fd0cf0e11935b3f1c",
+            "checked_words": 1728,
+            "exact_word_mismatches": 0,
+            "held_out_words": 64,
+            "held_out_mismatches": 0
+          },
+          {
+            "rows": 2292,
+            "permutation_equal": true,
+            "packed_candidate_sha256": "4167516001fcfaf9a63697204690fcca0b33e58abe0ead309c7615ffa46417b0",
+            "unpermuted_candidate_sha256": "4167516001fcfaf9a63697204690fcca0b33e58abe0ead309c7615ffa46417b0",
+            "focal_candidate_sha256": "371e92b88567b0b3638fa840a1fd4f8b6b027ac491478d6fd0cf0e11935b3f1c",
+            "checked_words": 1728,
+            "exact_word_mismatches": 0,
+            "held_out_words": 64,
+            "held_out_mismatches": 0
+          }
+        ],
+        "exact_sample_and_invariance_passed": true,
+        "isolated_eager_gpu_event_ms": {
+          "2164": {
+            "stock": [
+              0.12196200340986252,
+              0.18226200342178345,
+              0.14057199656963348,
+              0.18835300207138062,
+              0.14600199460983276,
+              0.16209200024604797,
+              0.13885100185871124,
+              0.1794320046901703
+            ],
+            "candidate": [
+              7.346123218536377,
+              7.27153205871582,
+              7.297811985015869,
+              7.306801795959473,
+              7.263061046600342,
+              7.332272052764893,
+              7.302731990814209,
+              7.322261810302734
+            ]
+          },
+          "2292": {
+            "stock": [
+              0.1312820017337799,
+              0.19675199687480927,
+              0.14907099306583405,
+              0.17792199552059174,
+              0.14580200612545013,
+              0.18924200534820557,
+              0.14784200489521027,
+              0.193121999502182
+            ],
+            "candidate": [
+              7.751646995544434,
+              7.760406970977783,
+              7.755667209625244,
+              7.769526958465576,
+              7.77650785446167,
+              7.771906852722168,
+              7.7055158615112305,
+              7.74226713180542
+            ]
+          }
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "site": "layer6-mlp",
+      "geometry": [
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2168,
+          4
+        ],
+        [
+          2292,
+          128
+        ],
+        [
+          2292,
+          128
+        ]
+      ],
+      "weight_sha256": "0583428c94d359692776fd3011e3b61967c68d4f56678317158505b077419a4a",
+      "observations": [
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0
+        },
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0
+        },
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0
+        },
+        {
+          "rows": 2168,
+          "focal_start": 4,
+          "exact_stock_replay": true,
+          "differing_words": 867252
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true,
+          "differing_words": 97
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true,
+          "differing_words": 97
+        }
+      ],
+      "full_intervention_plan": [
+        {
+          "rows": 2164,
+          "start": 0,
+          "span": 2164,
+          "input_sha256": "73b8b015cbb7335f08ecf54e6f06d540574d4aa929616a7a8bc41ecbfe3753f1",
+          "gate_sha256": "f71c3b587d18ae971a905cf1b9e01a1029df4ae1e178f32eb307498b93c0088e",
+          "disputed_coordinates": 1664,
+          "expected_gate_sha256": "f247056a58c52bded221e0bdf8b08ef8579b863375b892e2f7363c82529f5e84"
+        },
+        {
+          "rows": 2292,
+          "start": 128,
+          "span": 2164,
+          "input_sha256": "c4990d99b8fc4db397abf24d57db4c9fb91a12bde4a004ac31ff7d7e6eba646a",
+          "gate_sha256": "b5a5a6a37b79f1ea50f12a3a03e8e26213445bbc0e51448fb0ac8fa521b3d2ea",
+          "disputed_coordinates": 1664,
+          "expected_gate_sha256": "f247056a58c52bded221e0bdf8b08ef8579b863375b892e2f7363c82529f5e84"
+        }
+      ],
+      "partitioned_exact_screen": {
+        "matched_focal_output_exact": true,
+        "comparisons": [
+          {
+            "rows": 2164,
+            "permutation_equal": true,
+            "packed_candidate_sha256": "371e92b88567b0b3638fa840a1fd4f8b6b027ac491478d6fd0cf0e11935b3f1c",
+            "unpermuted_candidate_sha256": "371e92b88567b0b3638fa840a1fd4f8b6b027ac491478d6fd0cf0e11935b3f1c",
+            "focal_candidate_sha256": "371e92b88567b0b3638fa840a1fd4f8b6b027ac491478d6fd0cf0e11935b3f1c",
+            "checked_words": 1728,
+            "exact_word_mismatches": 0,
+            "held_out_words": 64,
+            "held_out_mismatches": 0
+          },
+          {
+            "rows": 2292,
+            "permutation_equal": true,
+            "packed_candidate_sha256": "4167516001fcfaf9a63697204690fcca0b33e58abe0ead309c7615ffa46417b0",
+            "unpermuted_candidate_sha256": "4167516001fcfaf9a63697204690fcca0b33e58abe0ead309c7615ffa46417b0",
+            "focal_candidate_sha256": "371e92b88567b0b3638fa840a1fd4f8b6b027ac491478d6fd0cf0e11935b3f1c",
+            "checked_words": 1728,
+            "exact_word_mismatches": 0,
+            "held_out_words": 64,
+            "held_out_mismatches": 0
+          }
+        ],
+        "exact_sample_and_invariance_passed": true,
+        "isolated_eager_gpu_event_ms": {
+          "2164": {
+            "stock": [
+              0.12084099650382996,
+              0.19447200000286102,
+              0.14287200570106506,
+              0.19468200206756592,
+              0.13838200271129608,
+              0.17276200652122498,
+              0.13623100519180298,
+              0.1870419979095459
+            ],
+            "candidate": [
+              7.3443779945373535,
+              7.35040807723999,
+              7.317318916320801,
+              7.336308002471924,
+              7.348278045654297,
+              7.319427967071533,
+              7.351047992706299,
+              7.3720479011535645
+            ]
+          },
+          "2292": {
+            "stock": [
+              0.13008099794387817,
+              0.18868200480937958,
+              0.14854200184345245,
+              0.18212300539016724,
+              0.15161199867725372,
+              0.19742199778556824,
+              0.15257200598716736,
+              0.21948300302028656
+            ],
+            "candidate": [
+              7.785603046417236,
+              7.853323936462402,
+              7.819293975830078,
+              7.784083843231201,
+              7.784073829650879,
+              7.787263870239258,
+              7.800863742828369,
+              7.799263954162598
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

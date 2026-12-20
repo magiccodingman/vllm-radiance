@@ -1,0 +1,55 @@
+{
+  "canonical_solo": "ie026-a12-layer27-one-step-solo.n65hb2PG",
+  "canonical_mixed": "ie026-a12-layer27-one-step-checked.m6jObBra",
+  "ranks": [
+    {
+      "rank": 0,
+      "canonical_local_exact": true,
+      "canonical_reduced_exact": true,
+      "different_sites": [
+        "exit.29.block",
+        "exit.30.block",
+        "exit.31.block",
+        "exit.32.block",
+        "exit.33.block",
+        "exit.34.block",
+        "exit.35.block",
+        "exit.36.block",
+        "exit.37.block",
+        "exit.38.block",
+        "exit.39.block",
+        "layer28.upstream.qsa27.effective-qkv",
+        "layer28.upstream.qsa27.main-query",
+        "layer28.upstream.qsa27.out_local",
+        "layer28.upstream.qsa27.raw-qkv"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    },
+    {
+      "rank": 1,
+      "canonical_local_exact": true,
+      "canonical_reduced_exact": true,
+      "different_sites": [
+        "exit.29.block",
+        "exit.30.block",
+        "exit.31.block",
+        "exit.32.block",
+        "exit.33.block",
+        "exit.34.block",
+        "exit.35.block",
+        "exit.36.block",
+        "exit.37.block",
+        "exit.38.block",
+        "exit.39.block",
+        "layer28.upstream.qsa27.out_local"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      }
+    }
+  ]
+}

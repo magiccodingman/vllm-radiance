@@ -1,0 +1,86 @@
+{
+  "ranks": {
+    "0": {
+      "exit.37.block": [
+        56
+      ],
+      "exit.37.injection": [],
+      "exit.37.residual": [],
+      "exit.38.block": [],
+      "exit.38.injection": [],
+      "exit.38.residual": [],
+      "exit.39.block": [],
+      "exit.39.injection": [],
+      "exit.39.residual": [],
+      "mlp37.down.input": [],
+      "mlp37.down.output": [],
+      "mlp37.experts_input": [],
+      "mlp37.experts_output": [
+        56
+      ],
+      "mlp37.gate.input": [],
+      "mlp37.gate.output": [],
+      "mlp37.gate_up.input": [],
+      "mlp37.gate_up.output": [],
+      "mlp37.result": [
+        56
+      ],
+      "mlp37.routed_before_combine": [],
+      "mlp37.router.input": [],
+      "mlp37.router.output": [],
+      "mlp37.shared_output": []
+    },
+    "1": {
+      "exit.37.block": [
+        56
+      ],
+      "exit.37.injection": [],
+      "exit.37.residual": [],
+      "exit.38.block": [],
+      "exit.38.injection": [],
+      "exit.38.residual": [],
+      "exit.39.block": [],
+      "exit.39.injection": [],
+      "exit.39.residual": [],
+      "mlp37.down.input": [
+        56
+      ],
+      "mlp37.down.output": [
+        56
+      ],
+      "mlp37.experts_input": [],
+      "mlp37.experts_output": [
+        56
+      ],
+      "mlp37.gate.input": [],
+      "mlp37.gate.output": [],
+      "mlp37.gate_up.input": [],
+      "mlp37.gate_up.output": [
+        56
+      ],
+      "mlp37.result": [
+        56
+      ],
+      "mlp37.routed_before_combine": [],
+      "mlp37.router.input": [],
+      "mlp37.router.output": [],
+      "mlp37.shared_output": [
+        56
+      ]
+    }
+  },
+  "restored_streams": {
+    "solo": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mixed": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

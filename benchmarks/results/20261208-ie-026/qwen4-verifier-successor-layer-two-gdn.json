@@ -1,0 +1,146 @@
+{
+  "ranks": {
+    "0": {
+      "state_equal": {
+        "accepted_tokens": true,
+        "history_window": true,
+        "convolution_sha256": true,
+        "recurrent_sha256": true
+      },
+      "differing_device_positions": {
+        "after_ple": [],
+        "attention_injection": [],
+        "attention_input": [],
+        "attention_residual": [],
+        "attention_result": [
+          55
+        ],
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [
+          55
+        ],
+        "exit.03.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "gdn.a": [],
+        "gdn.b": [],
+        "gdn.conv": [],
+        "gdn.normalized": [],
+        "gdn.out_local": [
+          55,
+          56
+        ],
+        "gdn.out_reduced": [
+          55
+        ],
+        "gdn.out_replayed": [
+          55,
+          56
+        ],
+        "gdn.qkv": [],
+        "gdn.recurrent": [],
+        "gdn.z": [
+          55
+        ],
+        "input": [],
+        "mlp_injection": [],
+        "mlp_input": [
+          55
+        ],
+        "mlp_residual": [
+          55
+        ],
+        "mlp_result": [
+          55
+        ],
+        "pre_mix_block": [],
+        "pre_mix_injection": [],
+        "prior_block": [],
+        "prior_injection": []
+      }
+    },
+    "1": {
+      "state_equal": {
+        "accepted_tokens": true,
+        "history_window": true,
+        "convolution_sha256": true,
+        "recurrent_sha256": true
+      },
+      "differing_device_positions": {
+        "after_ple": [],
+        "attention_injection": [],
+        "attention_input": [],
+        "attention_residual": [],
+        "attention_result": [
+          55
+        ],
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [
+          55
+        ],
+        "exit.03.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "gdn.a": [],
+        "gdn.b": [],
+        "gdn.conv": [],
+        "gdn.normalized": [
+          55
+        ],
+        "gdn.out_local": [
+          55
+        ],
+        "gdn.out_reduced": [
+          55
+        ],
+        "gdn.out_replayed": [
+          55
+        ],
+        "gdn.qkv": [
+          56
+        ],
+        "gdn.recurrent": [],
+        "gdn.z": [
+          55
+        ],
+        "input": [],
+        "mlp_injection": [],
+        "mlp_input": [
+          55
+        ],
+        "mlp_residual": [
+          55
+        ],
+        "mlp_result": [
+          55
+        ],
+        "pre_mix_block": [],
+        "pre_mix_injection": [],
+        "prior_block": [],
+        "prior_injection": []
+      }
+    }
+  },
+  "restored_streams": {
+    "solo": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mixed": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

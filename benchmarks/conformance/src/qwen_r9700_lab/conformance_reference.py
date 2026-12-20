@@ -75,18 +75,21 @@ def activation_quantize(value):
     return code, scale
 
 
-def unpack_mxfp4(packed, scales):
+def unpack_mxfp4(packed, scales, *, dtype=np.float32):
+    dtype = np.dtype(dtype)
+    if dtype not in (np.dtype(np.float32), np.dtype(np.float64)):
+        raise DiagnosticError("unsupported MXFP4 reference precision")
     packed, scales = np.asarray(packed), np.asarray(scales)
     if packed.dtype != np.uint8 or scales.dtype != np.uint8 or packed.ndim != 2:
         raise DiagnosticError("MXFP4 storage must be a packed matrix with E8M0 scales")
     n, half_k = packed.shape
     if half_k * 2 % 32 or scales.shape != (n, half_k * 2 // 32) or np.any(scales == 255):
-        raise DiagnosticError("unsupported MXFP4 shape or nonfinite E8M0 scale")
+        raise DiagnosticError("unsupported MXFP4 packing or nonfinite E8M0 scale")
     codes = np.stack((low_nibble(packed), high_nibble(packed)), axis=-1).reshape(n, -1)
     expanded = np.repeat(
-        np.ldexp(np.ones_like(scales, dtype=np.float32), scales.astype(np.int32) - 127), 32, axis=-1
+        np.ldexp(np.ones_like(scales, dtype=dtype), scales.astype(np.int32) - 127), 32, axis=-1
     )
-    return np.multiply(LEVELS[codes], expanded, dtype=np.float32)
+    return np.multiply(LEVELS[codes], expanded, dtype=dtype)
 
 
 def ordered_sum(value, axis=-1):

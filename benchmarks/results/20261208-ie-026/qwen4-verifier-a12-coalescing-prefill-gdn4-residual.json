@@ -1,0 +1,257 @@
+{
+  "run": "ie026-a12-coalescing-prefill-gdn4-residual.o3VQL3YU",
+  "baseline": "ie026-a12-coalescing-prefill-gdn5-input.n3EEqvQW",
+  "frozen_census_exact": true,
+  "prior_projection_receipts_exact": 32,
+  "phases": {
+    "0": {
+      "frontier.layer4.attention_hc_in": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "residual"
+          ],
+          [
+            "residual"
+          ],
+          []
+        ]
+      },
+      "frontier.layer4.attention_hc_out": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "residual"
+          ],
+          [
+            "residual"
+          ],
+          []
+        ]
+      },
+      "frontier.layer4.attention_result": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.layer4.mlp_hc_in": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "residual"
+          ],
+          [
+            "residual"
+          ],
+          []
+        ]
+      },
+      "frontier.layer4.mlp_input": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.layer4.return": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "residual"
+          ],
+          [
+            "residual"
+          ],
+          []
+        ]
+      },
+      "frontier.layer5.entry": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "residual"
+          ],
+          [
+            "residual"
+          ],
+          []
+        ]
+      }
+    },
+    "1": {
+      "frontier.layer4.attention_hc_in": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "residual"
+          ],
+          [
+            "residual"
+          ],
+          []
+        ]
+      },
+      "frontier.layer4.attention_hc_out": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "residual"
+          ],
+          [
+            "residual"
+          ],
+          []
+        ]
+      },
+      "frontier.layer4.attention_result": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.layer4.mlp_hc_in": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "residual"
+          ],
+          [
+            "residual"
+          ],
+          []
+        ]
+      },
+      "frontier.layer4.mlp_input": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.layer4.return": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "residual"
+          ],
+          [
+            "residual"
+          ],
+          []
+        ]
+      },
+      "frontier.layer5.entry": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "residual"
+          ],
+          [
+            "residual"
+          ],
+          []
+        ]
+      }
+    }
+  },
+  "exit_status": 0,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "original_health_verified": true,
+  "exclusive_lease_reacquired": true
+}

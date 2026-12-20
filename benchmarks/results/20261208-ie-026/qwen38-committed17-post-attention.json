@@ -1,0 +1,31 @@
+{
+  "capture": "ie026-q38-post-attn-capture-FWxFlorQ",
+  "capture_manifest": "d1b1072e0b34d2ad49da80d3ce439bb83a95b9871c553576c7265153c08981b8",
+  "authenticated_sites": 96,
+  "capture_bytes": 168572832,
+  "replay": "ie026-q38-post-attn-replay-15UJv3HP",
+  "replay_cells": 384,
+  "native_convolution_exact": true,
+  "joint": "ie026-q38-post-attn-joint-DNAE4VJC",
+  "joint_manifest": "18607c2549771716d6ab1afcfbf33c41b003020c0e2d434327d6722ed93e0338",
+  "position": 17,
+  "rank_first_unequal_layers": [
+    7,
+    7
+  ],
+  "rank_first_rejected_sites": [
+    8,
+    8
+  ],
+  "serial_rejection_fields": [
+    "current",
+    "a",
+    "b"
+  ],
+  "restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

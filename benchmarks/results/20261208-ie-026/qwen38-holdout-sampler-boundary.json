@@ -1,0 +1,81 @@
+{
+  "run": "run-data",
+  "reference": "frozen",
+  "frozen_trace_count": 226,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "matched_outputs": [
+    {
+      "context_position": 11,
+      "conditioning_token_exact": true,
+      "raw_logits_exact": true,
+      "api_equals_native_sampler_on_both_arms": true,
+      "api_top_scores_exact": true,
+      "ordinary_serial_score_exact": {
+        "control": true,
+        "mtp": true
+      },
+      "common_score_tokens": 5,
+      "max_common_score_difference": 0.0,
+      "max_absolute_error_from_local_fp64_logsoftmax": {
+        "control": 1.0766497015035625e-06,
+        "mtp": 1.0766497015035625e-06
+      }
+    },
+    {
+      "context_position": 12,
+      "conditioning_token_exact": true,
+      "raw_logits_exact": true,
+      "api_equals_native_sampler_on_both_arms": true,
+      "api_top_scores_exact": true,
+      "ordinary_serial_score_exact": {
+        "control": false,
+        "mtp": false
+      },
+      "common_score_tokens": 5,
+      "max_common_score_difference": 0.0,
+      "max_absolute_error_from_local_fp64_logsoftmax": {
+        "control": 1.0675741357601964e-07,
+        "mtp": 1.0675741357601964e-07
+      }
+    },
+    {
+      "context_position": 13,
+      "conditioning_token_exact": true,
+      "raw_logits_exact": false,
+      "api_equals_native_sampler_on_both_arms": true,
+      "api_top_scores_exact": false,
+      "ordinary_serial_score_exact": {
+        "control": false,
+        "mtp": false
+      },
+      "common_score_tokens": 5,
+      "max_common_score_difference": 0.12499618530273438,
+      "max_absolute_error_from_local_fp64_logsoftmax": {
+        "control": 2.7568661753463175e-07,
+        "mtp": 1.6110281109149582e-07
+      }
+    },
+    {
+      "context_position": 14,
+      "conditioning_token_exact": true,
+      "raw_logits_exact": false,
+      "api_equals_native_sampler_on_both_arms": true,
+      "api_top_scores_exact": false,
+      "ordinary_serial_score_exact": {
+        "control": false,
+        "mtp": false
+      },
+      "common_score_tokens": 5,
+      "max_common_score_difference": 0.11969804763793945,
+      "max_absolute_error_from_local_fp64_logsoftmax": {
+        "control": 1.7778504712850918e-07,
+        "mtp": 1.339909259101546e-07
+      }
+    }
+  ]
+}

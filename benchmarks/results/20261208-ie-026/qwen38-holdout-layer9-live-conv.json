@@ -1,0 +1,138 @@
+{
+  "run": "ie026-q38-layer9-live.0HbE9NEi",
+  "stock_run": "ie026-q38-layer9-10-operands.1w25CGaA",
+  "wire": {
+    "mode": "control",
+    "fixture": "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee",
+    "prefix_tokens": 12,
+    "prefix_digest": "d7702cab7813fbbcaa04eba71d1ec10dea28ef8224981f5fb16424c63f87994d",
+    "initial_position": 11,
+    "frozen_wire": false,
+    "arms": [
+      {
+        "marked": false,
+        "metrics": {
+          "vllm:spec_decode_num_drafts_total": 0,
+          "vllm:spec_decode_num_draft_tokens_total": 0,
+          "vllm:spec_decode_num_accepted_tokens_total": 0
+        },
+        "matches_stock_wire": true
+      },
+      {
+        "marked": true,
+        "metrics": {
+          "vllm:spec_decode_num_drafts_total": 0,
+          "vllm:spec_decode_num_draft_tokens_total": 0,
+          "vllm:spec_decode_num_accepted_tokens_total": 0
+        },
+        "matches_stock_wire": false
+      },
+      {
+        "marked": false,
+        "metrics": {
+          "vllm:spec_decode_num_drafts_total": 0,
+          "vllm:spec_decode_num_draft_tokens_total": 0,
+          "vllm:spec_decode_num_accepted_tokens_total": 0
+        },
+        "matches_stock_wire": true
+      }
+    ]
+  },
+  "layer": 9,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "position": 12,
+      "logical_cache_update_verified": true,
+      "stages_exact_to_mtp": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": true,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "first_unequal_decoder_layer": 9,
+      "logits_exact_to_mtp": false,
+      "logits_changed_from_stock": true,
+      "serial_recurrence_capture_sha256": "84b758c66c8cc4d4243f8c482ac44129750f5caa151078b167c9389361384b8a",
+      "verifier_recurrence_capture_sha256": "0c69b1406697d76c4304ea122d34784664ec54beb679ffa5c2ef51e8c5ba87dc",
+      "recurrence_comparison": {
+        "operands_exact": {
+          "packed_qkv": true,
+          "a": true,
+          "b": true,
+          "A_log": true,
+          "entry_state": true,
+          "dt_bias": true
+        },
+        "dt_bias_storage": {
+          "serial": "torch.bfloat16",
+          "mtp": "torch.float32"
+        },
+        "native_output": {
+          "words": 3072,
+          "unequal_words": 522,
+          "max_abs": 6.103515625e-05
+        },
+        "next_state": {
+          "words": 393216,
+          "unequal_words": 393027,
+          "max_abs": 0.00045055150985717773
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "position": 12,
+      "logical_cache_update_verified": true,
+      "stages_exact_to_mtp": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": true,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "first_unequal_decoder_layer": 9,
+      "logits_exact_to_mtp": false,
+      "logits_changed_from_stock": true,
+      "serial_recurrence_capture_sha256": "c2ff4d8d80887e010b06f775afe70f1433caa934d81f2adb388fb42e356795fa",
+      "verifier_recurrence_capture_sha256": "1cb6fe50ad4ee9927da1570b7010752fbf4d8c5e8ba402cff4a74f9d6c97fbaf",
+      "recurrence_comparison": {
+        "operands_exact": {
+          "packed_qkv": true,
+          "a": true,
+          "b": true,
+          "A_log": true,
+          "entry_state": true,
+          "dt_bias": true
+        },
+        "dt_bias_storage": {
+          "serial": "torch.bfloat16",
+          "mtp": "torch.float32"
+        },
+        "native_output": {
+          "words": 3072,
+          "unequal_words": 627,
+          "max_abs": 7.62939453125e-06
+        },
+        "next_state": {
+          "words": 393216,
+          "unequal_words": 392975,
+          "max_abs": 0.0002657771110534668
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+--- a/gdn.py
++++ b/gdn.py
+@@ -1510,0 +1511,3 @@
++        from early_producer_probe import gdn_tap
++        gdn_tap(self.prefix, "core", core_attn_out)
++        gdn_tap(self.prefix, "gate-z", z)
+@@ -1511,0 +1515 @@
++        gdn_tap(self.prefix, "normalized", core_attn_out)
+@@ -1530,0 +1535,4 @@
++            from early_producer_probe import gdn_tap
++            gdn_tap(self.prefix, "hip-input", hidden_states)
++            gdn_tap(self.prefix, "qkvz", projected_states_qkvz)
++            gdn_tap(self.prefix, "ba", projected_states_ba)
+@@ -1609,0 +1618,4 @@
++        from early_producer_probe import gdn_tap
++        gdn_tap(self.prefix, "generic-input", hidden_states)
++        gdn_tap(self.prefix, "qkvz", mixed_qkvz)
++        gdn_tap(self.prefix, "ba", ba)
+@@ -2373,0 +2386,3 @@
++        if mixed_qkv_non_spec is not None:
++            from early_producer_probe import gdn_tap
++            gdn_tap(self.prefix, "post-conv", mixed_qkv_non_spec)

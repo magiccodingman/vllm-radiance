@@ -1,0 +1,390 @@
+{
+  "observer_fidelity": true,
+  "ranks": {
+    "0": {
+      "pre_conv_differing_offsets": [
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        235,
+        236,
+        237,
+        238,
+        239,
+        240,
+        364,
+        365,
+        366,
+        369,
+        491,
+        494,
+        495,
+        496,
+        619,
+        620,
+        621,
+        624,
+        747,
+        749,
+        750,
+        878,
+        881,
+        1004,
+        1005,
+        1006,
+        1008,
+        1009,
+        1132,
+        1133,
+        1136,
+        1259,
+        1260,
+        1261,
+        1264,
+        1387,
+        1389,
+        1390,
+        1391,
+        1392
+      ],
+      "initial_conv_state_exact": true,
+      "materialized_post_conv": true,
+      "observer_bytes": [
+        100411528,
+        100411528
+      ],
+      "recurrence": {
+        "q": {
+          "differing_rows": 9,
+          "first_offsets": [
+            108,
+            491,
+            492,
+            494,
+            496,
+            747,
+            750,
+            1004,
+            1260
+          ],
+          "strides": [
+            [
+              1024,
+              128,
+              1
+            ],
+            [
+              1024,
+              128,
+              1
+            ]
+          ],
+          "dtype": "torch.bfloat16"
+        },
+        "k": {
+          "differing_rows": 8,
+          "first_offsets": [
+            370,
+            495,
+            496,
+            497,
+            498,
+            621,
+            1006,
+            1266
+          ],
+          "strides": [
+            [
+              1024,
+              128,
+              1
+            ],
+            [
+              1024,
+              128,
+              1
+            ]
+          ],
+          "dtype": "torch.bfloat16"
+        },
+        "v": {
+          "differing_rows": 11,
+          "first_offsets": [
+            239,
+            240,
+            367,
+            496,
+            879,
+            880,
+            882,
+            883,
+            1010,
+            1260,
+            1263
+          ],
+          "strides": [
+            [
+              2048,
+              128,
+              1
+            ],
+            [
+              2048,
+              128,
+              1
+            ]
+          ],
+          "dtype": "torch.bfloat16"
+        },
+        "g": {
+          "differing_rows": 0,
+          "first_offsets": [],
+          "strides": [
+            [
+              16,
+              1
+            ],
+            [
+              16,
+              1
+            ]
+          ],
+          "dtype": "torch.float32"
+        },
+        "beta": {
+          "differing_rows": 0,
+          "first_offsets": [],
+          "strides": [
+            [
+              16,
+              1
+            ],
+            [
+              16,
+              1
+            ]
+          ],
+          "dtype": "torch.float32"
+        }
+      },
+      "post_conv_differing_offsets": [
+        108,
+        239,
+        240,
+        367,
+        370,
+        491,
+        492,
+        494,
+        495,
+        496,
+        497,
+        498,
+        621,
+        747,
+        750,
+        879,
+        880,
+        882,
+        883,
+        1004,
+        1006,
+        1010,
+        1260,
+        1263,
+        1266
+      ],
+      "pre_conv_differing_rows": 46,
+      "post_conv_differing_rows": 25
+    },
+    "1": {
+      "pre_conv_differing_offsets": [
+        108,
+        109,
+        111,
+        112,
+        113,
+        236,
+        237,
+        239,
+        240,
+        241,
+        364,
+        366,
+        367,
+        368,
+        369,
+        491,
+        496,
+        619,
+        620,
+        621,
+        623,
+        625,
+        748,
+        751,
+        752,
+        879,
+        880,
+        1004,
+        1005,
+        1007,
+        1009,
+        1131,
+        1132,
+        1133,
+        1135,
+        1136,
+        1260,
+        1261,
+        1262,
+        1263,
+        1389,
+        1390,
+        1391,
+        1392
+      ],
+      "initial_conv_state_exact": true,
+      "materialized_post_conv": true,
+      "observer_bytes": [
+        100411528,
+        100411528
+      ],
+      "recurrence": {
+        "q": {
+          "differing_rows": 6,
+          "first_offsets": [
+            108,
+            112,
+            237,
+            238,
+            366,
+            621
+          ],
+          "strides": [
+            [
+              1024,
+              128,
+              1
+            ],
+            [
+              1024,
+              128,
+              1
+            ]
+          ],
+          "dtype": "torch.bfloat16"
+        },
+        "k": {
+          "differing_rows": 6,
+          "first_offsets": [
+            114,
+            115,
+            369,
+            620,
+            1134,
+            1391
+          ],
+          "strides": [
+            [
+              1024,
+              128,
+              1
+            ],
+            [
+              1024,
+              128,
+              1
+            ]
+          ],
+          "dtype": "torch.bfloat16"
+        },
+        "v": {
+          "differing_rows": 8,
+          "first_offsets": [
+            114,
+            237,
+            242,
+            243,
+            620,
+            1006,
+            1009,
+            1262
+          ],
+          "strides": [
+            [
+              2048,
+              128,
+              1
+            ],
+            [
+              2048,
+              128,
+              1
+            ]
+          ],
+          "dtype": "torch.bfloat16"
+        },
+        "g": {
+          "differing_rows": 0,
+          "first_offsets": [],
+          "strides": [
+            [
+              16,
+              1
+            ],
+            [
+              16,
+              1
+            ]
+          ],
+          "dtype": "torch.float32"
+        },
+        "beta": {
+          "differing_rows": 0,
+          "first_offsets": [],
+          "strides": [
+            [
+              16,
+              1
+            ],
+            [
+              16,
+              1
+            ]
+          ],
+          "dtype": "torch.float32"
+        }
+      },
+      "post_conv_differing_offsets": [
+        108,
+        112,
+        114,
+        115,
+        237,
+        238,
+        242,
+        243,
+        366,
+        369,
+        620,
+        621,
+        1006,
+        1009,
+        1134,
+        1262,
+        1391
+      ],
+      "pre_conv_differing_rows": 44,
+      "post_conv_differing_rows": 17
+    }
+  },
+  "run": "ie026-qwen4-layer2-conv-IgaMDZ6X",
+  "control": "ie026-qwen4-layer2-owned-state-mZGxKaG4",
+  "image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "observer_sha256": "b7f5d0b84c7f58e177ab27fbf3b6ebfa61331bb9b718625a81f7775c20d27e29",
+  "scope": "Same live held-history and PLE causal intervention. Native initial convolution state is equal, and QKV already differs before convolution. This does not prove geometry-dependent convolution invariance, nor establish a specific projection kernel as the cause."
+}

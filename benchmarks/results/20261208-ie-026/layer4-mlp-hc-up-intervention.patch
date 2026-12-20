@@ -1,0 +1,11 @@
+--- a/hyperconnection.py
++++ b/hyperconnection.py
+@@ -403,6 +403,6 @@
+                 intervene_hc_up(f"layer3-{history_site}", lowrank, gate, mlp_history_positions,
+                                 weight=self.input_mix_weight_up.weight)
+-            elif mlp_history_layer == 4 and history_site == "attention":
+-                intervene_hc_up("layer4-attention", lowrank, gate, mlp_history_positions,
++            elif mlp_history_layer == 4 and history_site in ("attention", "mlp"):
++                intervene_hc_up(f"layer4-{history_site}", lowrank, gate, mlp_history_positions,
+                                 weight=self.input_mix_weight_up.weight)
+         block_input = hc_gate_mix(xn, gate, self.hc_count)

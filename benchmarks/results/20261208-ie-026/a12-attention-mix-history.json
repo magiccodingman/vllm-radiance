@@ -1,0 +1,166 @@
+{
+  "run": "ie026-a12-attention-mix-yTCWg9br",
+  "instrumentation_revision": "7b73858c",
+  "assessor_revision": "40756ed6",
+  "fidelity_sha256": "afe388d8bf04993c947fdaa928214fdf4847f2bb6a1725477bbd477a24af97a3",
+  "fidelity_matches": "ie026-a12-gdn-history-NUUfF3RH",
+  "boundary_assessment_sha256": "ed34a2aa65f6c4ea09fab8ec2f35b2886d1369c626f540339d76167ac8f24f1a",
+  "wire": {
+    "exact_focal_token_text_finish_comparisons": 9,
+    "exact_focal_top_logprob_comparisons": 0,
+    "changed_selected_scores_per_comparison": 31,
+    "max_selected_score_abs_diff": 0.0015020306454971433
+  },
+  "outer": {
+    "0": {
+      "2164": {
+        "entry": {},
+        "attention-input": {}
+      },
+      "2168": {
+        "entry": {
+          "exact": 3
+        },
+        "attention-input": {
+          "first:64-128": 3
+        }
+      },
+      "2292": {
+        "entry": {
+          "exact": 6
+        },
+        "attention-input": {
+          "first:0-64": 6
+        }
+      },
+      "solo_count": 3,
+      "mixed_witnesses_by_geometry": {
+        "2164": 0,
+        "2168": 1,
+        "2292": 2
+      }
+    },
+    "1": {
+      "2164": {
+        "entry": {},
+        "attention-input": {}
+      },
+      "2168": {
+        "entry": {
+          "exact": 3
+        },
+        "attention-input": {
+          "first:64-128": 3
+        }
+      },
+      "2292": {
+        "entry": {
+          "exact": 6
+        },
+        "attention-input": {
+          "first:0-64": 6
+        }
+      },
+      "solo_count": 3,
+      "mixed_witnesses_by_geometry": {
+        "2164": 0,
+        "2168": 1,
+        "2292": 2
+      }
+    }
+  },
+  "mix": {
+    "0": {
+      "2164": {
+        "hc-normalized": {},
+        "hc-down": {},
+        "hc-silu": {},
+        "hc-up": {}
+      },
+      "2168": {
+        "hc-normalized": {
+          "exact": 3
+        },
+        "hc-down": {
+          "exact": 3
+        },
+        "hc-silu": {
+          "exact": 3
+        },
+        "hc-up": {
+          "first:64-128": 3
+        }
+      },
+      "2292": {
+        "hc-normalized": {
+          "exact": 6
+        },
+        "hc-down": {
+          "exact": 6
+        },
+        "hc-silu": {
+          "exact": 6
+        },
+        "hc-up": {
+          "first:0-64": 6
+        }
+      },
+      "solo_count": 3,
+      "mixed_witnesses_by_geometry": {
+        "2164": 0,
+        "2168": 1,
+        "2292": 2
+      }
+    },
+    "1": {
+      "2164": {
+        "hc-normalized": {},
+        "hc-down": {},
+        "hc-silu": {},
+        "hc-up": {}
+      },
+      "2168": {
+        "hc-normalized": {
+          "exact": 3
+        },
+        "hc-down": {
+          "exact": 3
+        },
+        "hc-silu": {
+          "exact": 3
+        },
+        "hc-up": {
+          "first:64-128": 3
+        }
+      },
+      "2292": {
+        "hc-normalized": {
+          "exact": 6
+        },
+        "hc-down": {
+          "exact": 6
+        },
+        "hc-silu": {
+          "exact": 6
+        },
+        "hc-up": {
+          "first:0-64": 6
+        }
+      },
+      "solo_count": 3,
+      "mixed_witnesses_by_geometry": {
+        "2164": 0,
+        "2168": 1,
+        "2292": 2
+      }
+    }
+  },
+  "restoration": {
+    "exit_status": 0,
+    "health_http": 200,
+    "stream_done": true,
+    "stream_chunks": 4,
+    "lease_free": true
+  },
+  "interpretation": "The first measured mixed-prefill difference is at the layer-zero attention HC up output, with exact post-SiLU activations. Counts compare each actual mixed witness against all three solo repetitions, not independent trials. This qualifies the passive observation at these geometries; stock numerical parity and a repair remain open."
+}

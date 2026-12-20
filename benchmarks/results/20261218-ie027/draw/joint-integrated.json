@@ -1,0 +1,1750 @@
+{
+  "session": "ie027-jointaccept-l4RpfhaX",
+  "image": "sha256:5f00c2afaadcc445990fa47dc6e6452c9f40029b0c060adb5425eec14b4498ec",
+  "direct": {
+    "archive": {
+      "compared": 12,
+      "matched": 6,
+      "differences": [
+        {
+          "case": "short_csharp",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        }
+      ]
+    },
+    "prior": {
+      "compared": 12,
+      "matched": 12,
+      "differences": []
+    },
+    "live": {
+      "compared": 12,
+      "matched": 12,
+      "differences": []
+    },
+    "tool/summary": {
+      "run_id": "20261219T100332Z_tool-schema-gate",
+      "completed_utc": "2026-12-19T10:04:22Z",
+      "attempts": 30,
+      "passes": 30,
+      "failures": 0,
+      "pass": true
+    },
+    "raw": [
+      {
+        "length": 8192,
+        "user_ids_exact": true,
+        "passed": false,
+        "exact_plain_response": false,
+        "finish": "length",
+        "input_ids_sha256": "55329b8217649362dbaa1af213116a5a28782d91b3c4d1677cce4ad0406fc4c5",
+        "contains_expected": true
+      },
+      {
+        "length": 32512,
+        "user_ids_exact": true,
+        "passed": true,
+        "exact_plain_response": false,
+        "finish": "length",
+        "input_ids_sha256": "0f7ef2a255a7ed5914407cba123b752c2367d196d8b4d87bbc13fd756ab88256",
+        "contains_expected": true
+      }
+    ],
+    "chat": [
+      {
+        "length": 8192,
+        "user_ids_exact": true,
+        "passed": true,
+        "exact_plain_response": true,
+        "finish": "stop",
+        "input_ids_sha256": "55329b8217649362dbaa1af213116a5a28782d91b3c4d1677cce4ad0406fc4c5"
+      },
+      {
+        "length": 32512,
+        "user_ids_exact": false,
+        "passed": true,
+        "exact_plain_response": true,
+        "finish": "stop",
+        "input_ids_sha256": "0f7ef2a255a7ed5914407cba123b752c2367d196d8b4d87bbc13fd756ab88256"
+      }
+    ],
+    "1": {
+      "aggregate_output_tps": [
+        64.08675481665223,
+        64.19126052392743,
+        64.01935032855879
+      ],
+      "median_request_decode_tps": [
+        79.50223308799056,
+        79.38773448798943,
+        79.3384651332952
+      ],
+      "median_ttft_s": [
+        0.39957335000508465,
+        0.3939863170089666,
+        0.3984589090105146
+      ],
+      "peak_active": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "peak_queued": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "2": {
+      "aggregate_output_tps": [
+        82.87271781154902,
+        80.42708978843785,
+        81.88878928655885
+      ],
+      "median_request_decode_tps": [
+        52.09522629554704,
+        50.057388897549224,
+        51.4394195337142
+      ],
+      "median_ttft_s": [
+        0.6271543055045186,
+        0.6223215840000194,
+        0.6288608914910583
+      ],
+      "peak_active": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "peak_queued": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "draft": {
+    "archive": {
+      "compared": 12,
+      "matched": 6,
+      "differences": [
+        {
+          "case": "short_csharp",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        }
+      ]
+    },
+    "prior": {
+      "compared": 12,
+      "matched": 12,
+      "differences": []
+    },
+    "live": {
+      "compared": 12,
+      "matched": 12,
+      "differences": []
+    },
+    "tool/summary": {
+      "run_id": "20261219T100856Z_tool-schema-gate",
+      "completed_utc": "2026-12-19T10:09:54Z",
+      "attempts": 30,
+      "passes": 30,
+      "failures": 0,
+      "pass": true
+    },
+    "raw": [
+      {
+        "length": 8192,
+        "user_ids_exact": true,
+        "passed": false,
+        "exact_plain_response": false,
+        "finish": "length",
+        "input_ids_sha256": "55329b8217649362dbaa1af213116a5a28782d91b3c4d1677cce4ad0406fc4c5",
+        "contains_expected": true
+      },
+      {
+        "length": 32512,
+        "user_ids_exact": true,
+        "passed": true,
+        "exact_plain_response": false,
+        "finish": "length",
+        "input_ids_sha256": "0f7ef2a255a7ed5914407cba123b752c2367d196d8b4d87bbc13fd756ab88256",
+        "contains_expected": true
+      }
+    ],
+    "chat": [
+      {
+        "length": 8192,
+        "user_ids_exact": true,
+        "passed": true,
+        "exact_plain_response": true,
+        "finish": "stop",
+        "input_ids_sha256": "55329b8217649362dbaa1af213116a5a28782d91b3c4d1677cce4ad0406fc4c5"
+      },
+      {
+        "length": 32512,
+        "user_ids_exact": false,
+        "passed": true,
+        "exact_plain_response": true,
+        "finish": "stop",
+        "input_ids_sha256": "0f7ef2a255a7ed5914407cba123b752c2367d196d8b4d87bbc13fd756ab88256"
+      }
+    ],
+    "1": {
+      "aggregate_output_tps": [
+        87.01072900950433,
+        86.75140734821737,
+        85.91523838823252
+      ],
+      "median_request_decode_tps": [
+        118.07569086354314,
+        116.97151144681303,
+        116.42847216313267
+      ],
+      "median_ttft_s": [
+        0.39529572799801826,
+        0.3895317069836892,
+        0.3988257379969582
+      ],
+      "peak_active": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "peak_queued": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "2": {
+      "aggregate_output_tps": [
+        101.95331881688581,
+        102.15086649898932,
+        102.09895335384796
+      ],
+      "median_request_decode_tps": [
+        68.86339159063417,
+        69.2429705770972,
+        69.30959398499728
+      ],
+      "median_ttft_s": [
+        0.6202528284920845,
+        0.6263434044958558,
+        0.6271394555078587
+      ],
+      "peak_active": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "peak_queued": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "client": {
+    "requests": 40,
+    "passed": 40,
+    "failed": 0
+  },
+  "open": {
+    "requests": 40,
+    "passed": 40,
+    "failed": 0
+  },
+  "gdn": {
+    "passed": true,
+    "cases": 3
+  },
+  "structured": [
+    {
+      "compact_requested": false,
+      "finish_reason": "stop",
+      "completion_tokens": 39
+    },
+    {
+      "compact_requested": true,
+      "finish_reason": "stop",
+      "completion_tokens": 32
+    },
+    {
+      "compact_requested": false,
+      "finish_reason": "stop",
+      "completion_tokens": 39
+    },
+    {
+      "compact_requested": true,
+      "finish_reason": "stop",
+      "completion_tokens": 32
+    }
+  ],
+  "order": {
+    "target": {
+      "run": "panel-direct",
+      "peer": {
+        "solo": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "grouped": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_grouped": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "first": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_first": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "second": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_second": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        }
+      },
+      "focal": {
+        "solo": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "grouped": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_grouped": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "first": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_first": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "second": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_second": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        }
+      }
+    },
+    "candidate": {
+      "run": "panel-draft",
+      "peer": {
+        "solo": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "grouped": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_grouped": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "first": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_first": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "second": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_second": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        }
+      },
+      "focal": {
+        "solo": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "grouped": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_grouped": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "first": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_first": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "second": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_second": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        }
+      }
+    },
+    "peer_cross": {
+      "peeronly": {
+        "pairs": 9,
+        "exact": 9
+      },
+      "grouped": {
+        "pairs": 9,
+        "exact": 9
+      },
+      "first": {
+        "pairs": 9,
+        "exact": 9
+      },
+      "second": {
+        "pairs": 9,
+        "exact": 9
+      }
+    },
+    "focal_cross": {
+      "solo": {
+        "pairs": 9,
+        "exact": 9
+      },
+      "grouped": {
+        "pairs": 9,
+        "exact": 9
+      },
+      "first": {
+        "pairs": 9,
+        "exact": 9
+      },
+      "second": {
+        "pairs": 9,
+        "exact": 9
+      }
+    },
+    "passed": true
+  },
+  "prior-order": {
+    "target": {
+      "run": "panel-direct",
+      "peer": {
+        "solo": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "grouped": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_grouped": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "first": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_first": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "second": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_second": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        }
+      },
+      "focal": {
+        "solo": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "grouped": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_grouped": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "first": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_first": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "second": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_second": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        }
+      }
+    },
+    "candidate": {
+      "run": "panel-direct",
+      "peer": {
+        "solo": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "grouped": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_grouped": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "first": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_first": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "second": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_second": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        }
+      },
+      "focal": {
+        "solo": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "grouped": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_grouped": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "first": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_first": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "second": {
+          "pairs": 3,
+          "exact": 3,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        },
+        "solo_vs_second": {
+          "pairs": 9,
+          "exact": 9,
+          "results": [
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            },
+            {
+              "changed": []
+            }
+          ]
+        }
+      }
+    },
+    "peer_cross": {
+      "peeronly": {
+        "pairs": 9,
+        "exact": 9
+      },
+      "grouped": {
+        "pairs": 9,
+        "exact": 9
+      },
+      "first": {
+        "pairs": 9,
+        "exact": 9
+      },
+      "second": {
+        "pairs": 9,
+        "exact": 9
+      }
+    },
+    "focal_cross": {
+      "solo": {
+        "pairs": 9,
+        "exact": 9
+      },
+      "grouped": {
+        "pairs": 9,
+        "exact": 9
+      },
+      "first": {
+        "pairs": 9,
+        "exact": 9
+      },
+      "second": {
+        "pairs": 9,
+        "exact": 9
+      }
+    },
+    "passed": true
+  }
+}

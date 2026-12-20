@@ -1,0 +1,430 @@
+{
+  "run": "ie026-a12-layer1-ple-internal-TNkJ9yDO",
+  "observer_revision": "c45dfb3c",
+  "assessor_revision": "1516ed07",
+  "packaged_source_sha256": "81c716e0207715a306300babb6c66e49ca49202644fa20d9a43619a953bc0d56",
+  "fidelity_sha256": "74854e34fd65c91a9403bb8671dc8452b5f801febf0dc3c37372275c283e4fc3",
+  "span": [
+    0,
+    2164
+  ],
+  "scope": "matched M2164/M2292 after both HC-up and all three MoE corrections",
+  "matched_wires_preserved": true,
+  "ranks": [
+    {
+      "rank": 0,
+      "observations": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "first_difference": null,
+          "stages": {
+            "token-ids": {
+              "count": 0,
+              "first": null
+            },
+            "lookup": {
+              "count": 0,
+              "first": null
+            },
+            "dequantized": {
+              "count": 0,
+              "first": null
+            },
+            "kv-projection": {
+              "count": 0,
+              "first": null
+            },
+            "gate": {
+              "count": 0,
+              "first": null
+            },
+            "conv-input": {
+              "count": 0,
+              "first": null
+            },
+            "conv-residual-output": {
+              "count": 0,
+              "first": null
+            }
+          }
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "first_difference": null,
+          "stages": {
+            "token-ids": {
+              "count": 0,
+              "first": null
+            },
+            "lookup": {
+              "count": 0,
+              "first": null
+            },
+            "dequantized": {
+              "count": 0,
+              "first": null
+            },
+            "kv-projection": {
+              "count": 0,
+              "first": null
+            },
+            "gate": {
+              "count": 0,
+              "first": null
+            },
+            "conv-input": {
+              "count": 0,
+              "first": null
+            },
+            "conv-residual-output": {
+              "count": 0,
+              "first": null
+            }
+          }
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "first_difference": null,
+          "stages": {
+            "token-ids": {
+              "count": 0,
+              "first": null
+            },
+            "lookup": {
+              "count": 0,
+              "first": null
+            },
+            "dequantized": {
+              "count": 0,
+              "first": null
+            },
+            "kv-projection": {
+              "count": 0,
+              "first": null
+            },
+            "gate": {
+              "count": 0,
+              "first": null
+            },
+            "conv-input": {
+              "count": 0,
+              "first": null
+            },
+            "conv-residual-output": {
+              "count": 0,
+              "first": null
+            }
+          }
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "first_difference": "kv-projection",
+          "stages": {
+            "token-ids": {
+              "count": 0,
+              "first": null
+            },
+            "lookup": {
+              "count": 0,
+              "first": null
+            },
+            "dequantized": {
+              "count": 0,
+              "first": null
+            },
+            "kv-projection": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "gate": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "conv-input": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "conv-residual-output": {
+              "count": 33,
+              "first": [
+                0,
+                64
+              ]
+            }
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "first_difference": "kv-projection",
+          "stages": {
+            "token-ids": {
+              "count": 0,
+              "first": null
+            },
+            "lookup": {
+              "count": 0,
+              "first": null
+            },
+            "dequantized": {
+              "count": 0,
+              "first": null
+            },
+            "kv-projection": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "gate": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "conv-input": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "conv-residual-output": {
+              "count": 33,
+              "first": [
+                0,
+                64
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "observations": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "first_difference": null,
+          "stages": {
+            "token-ids": {
+              "count": 0,
+              "first": null
+            },
+            "lookup": {
+              "count": 0,
+              "first": null
+            },
+            "dequantized": {
+              "count": 0,
+              "first": null
+            },
+            "kv-projection": {
+              "count": 0,
+              "first": null
+            },
+            "gate": {
+              "count": 0,
+              "first": null
+            },
+            "conv-input": {
+              "count": 0,
+              "first": null
+            },
+            "conv-residual-output": {
+              "count": 0,
+              "first": null
+            }
+          }
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "first_difference": null,
+          "stages": {
+            "token-ids": {
+              "count": 0,
+              "first": null
+            },
+            "lookup": {
+              "count": 0,
+              "first": null
+            },
+            "dequantized": {
+              "count": 0,
+              "first": null
+            },
+            "kv-projection": {
+              "count": 0,
+              "first": null
+            },
+            "gate": {
+              "count": 0,
+              "first": null
+            },
+            "conv-input": {
+              "count": 0,
+              "first": null
+            },
+            "conv-residual-output": {
+              "count": 0,
+              "first": null
+            }
+          }
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "first_difference": null,
+          "stages": {
+            "token-ids": {
+              "count": 0,
+              "first": null
+            },
+            "lookup": {
+              "count": 0,
+              "first": null
+            },
+            "dequantized": {
+              "count": 0,
+              "first": null
+            },
+            "kv-projection": {
+              "count": 0,
+              "first": null
+            },
+            "gate": {
+              "count": 0,
+              "first": null
+            },
+            "conv-input": {
+              "count": 0,
+              "first": null
+            },
+            "conv-residual-output": {
+              "count": 0,
+              "first": null
+            }
+          }
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "first_difference": "kv-projection",
+          "stages": {
+            "token-ids": {
+              "count": 0,
+              "first": null
+            },
+            "lookup": {
+              "count": 0,
+              "first": null
+            },
+            "dequantized": {
+              "count": 0,
+              "first": null
+            },
+            "kv-projection": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "gate": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "conv-input": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "conv-residual-output": {
+              "count": 33,
+              "first": [
+                0,
+                64
+              ]
+            }
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "first_difference": "kv-projection",
+          "stages": {
+            "token-ids": {
+              "count": 0,
+              "first": null
+            },
+            "lookup": {
+              "count": 0,
+              "first": null
+            },
+            "dequantized": {
+              "count": 0,
+              "first": null
+            },
+            "kv-projection": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "gate": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "conv-input": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "conv-residual-output": {
+              "count": 33,
+              "first": [
+                0,
+                64
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "interpretation": "Token IDs, Engram lookups, and dequantized projection input match at the retained pair. The merged K/V output is the first differing PLE operation, preceding gate and convolution.",
+  "restoration": {
+    "exit_status": 0,
+    "stream_done": true,
+    "http_health": 200,
+    "lease_free_before_followup": true
+  }
+}

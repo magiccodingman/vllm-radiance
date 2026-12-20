@@ -1,0 +1,55 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "checkpoint": "AMD Quark MXFP4 3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+  "dispatch_note": "Captured rank-local BF16 head. At M4 the installed weight guard bypasses wvSplitK.",
+  "ranks": [
+    {
+      "rank": 0,
+      "position": 12288,
+      "rows": [
+        1,
+        4
+      ],
+      "history_sha256": "b46a5f35363fd338dd63c772a248976025106fa75d86547a82e9923629a942e6",
+      "source_sha256": [
+        "d6fa376a5ccfadf4c6d2fe0cd3a5a987ab32fa36c5e803f0de790d2389dbf602",
+        "35acd846c19ebb8ddadb7b14628395ebaf445e518327e8b06f92350a416eea2d"
+      ],
+      "stock_vs_capture": [
+        0,
+        0
+      ],
+      "stock_geometry_differences": 45,
+      "single_row_differences": 0,
+      "invariant_differences": 0,
+      "single_row_target_changes": 45,
+      "invariant_target_changes": 42,
+      "elapsed_seconds": 2.142311917996267,
+      "peak_allocated_bytes": 597860864
+    },
+    {
+      "rank": 1,
+      "position": 12288,
+      "rows": [
+        1,
+        4
+      ],
+      "history_sha256": "b46a5f35363fd338dd63c772a248976025106fa75d86547a82e9923629a942e6",
+      "source_sha256": [
+        "d318f96b2ebe2e7cdfafded9fe2b74847aea9132ae0d23cf35d588c7c92361e9",
+        "23ee86fdb31d4af5f0d23cf871a4231834cfc7f947dec10d98bd103fff0ab1ae"
+      ],
+      "stock_vs_capture": [
+        0,
+        0
+      ],
+      "stock_geometry_differences": 39,
+      "single_row_differences": 0,
+      "invariant_differences": 0,
+      "single_row_target_changes": 39,
+      "invariant_target_changes": 36,
+      "elapsed_seconds": 2.0635820199968293,
+      "peak_allocated_bytes": 597860864
+    }
+  ]
+}

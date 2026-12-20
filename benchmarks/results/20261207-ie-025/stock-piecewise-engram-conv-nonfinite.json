@@ -1,0 +1,300 @@
+{
+  "implementation": "ca587e75ac0fb6b6053119f2e7b555bfe44af615",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "installed_ple_sha256": "db0c2c01478ecc9c9d77043204022d656a08ffcd60aa54812e34a0ddca0d2642",
+  "ple_overlay_sha256": "928f0b4f666d3c3cabdc2fcf6467c3d2dc23a6c9718886b1778ce6e9cc276f9b",
+  "prior": "stock-piecewise-hc-mix-operations.json",
+  "ranks": {
+    "rank0": {
+      "nonfinite_by_stage": {
+        "embedding": [
+          0,
+          0
+        ],
+        "layer0-mlp-injection": [
+          0,
+          0
+        ],
+        "layer0-carry": [
+          0,
+          0
+        ],
+        "layer0-block": [
+          0,
+          0
+        ],
+        "layer1-entry": [
+          0,
+          0
+        ],
+        "layer1-post-combine": [
+          0,
+          0
+        ],
+        "engram-dequantized": [
+          0,
+          0
+        ],
+        "engram-kv": [
+          0,
+          0
+        ],
+        "engram-gated": [
+          0,
+          0
+        ],
+        "engram-conv-input": [
+          0,
+          0
+        ],
+        "engram-conv-output": [
+          1455,
+          1416
+        ],
+        "layer1-post-ple": [
+          1455,
+          1416
+        ],
+        "hc1-mix-input": [
+          1455,
+          1416
+        ],
+        "hc1-mix-norm": [
+          8192,
+          8192
+        ],
+        "hc1-mix-injection": [
+          4,
+          4
+        ],
+        "hc1-mix-down": [
+          256,
+          256
+        ],
+        "hc1-mix-silu": [
+          256,
+          256
+        ],
+        "hc1-mix-up": [
+          8192,
+          8192
+        ],
+        "hc1-mix-output": [
+          2048,
+          2048
+        ],
+        "layer1-attn-input": [
+          2048,
+          2048
+        ],
+        "layer1-attn-injection": [
+          4,
+          4
+        ],
+        "layer1-attn-output": [
+          2048,
+          2048
+        ],
+        "layer1-mlp-input": [
+          2048,
+          2048
+        ],
+        "layer1-mlp-injection": [
+          4,
+          4
+        ],
+        "layer1-mlp-output": [
+          2048,
+          2048
+        ],
+        "layer1-carry": [
+          8192,
+          8192
+        ],
+        "layer1-block": [
+          2048,
+          2048
+        ],
+        "layer3-carry": [
+          8192,
+          8192
+        ],
+        "layer3-block": [
+          2048,
+          2048
+        ],
+        "layer19-carry": [
+          8192,
+          8192
+        ],
+        "layer19-block": [
+          2048,
+          2048
+        ],
+        "layer39-carry": [
+          8192,
+          8192
+        ],
+        "layer39-block": [
+          2048,
+          2048
+        ]
+      },
+      "head": {
+        "owner": "ie025-stock-chat-compare",
+        "position": 36,
+        "consumed": 248069,
+        "dtype": "torch.bfloat16",
+        "sha256": "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00"
+      }
+    },
+    "rank1": {
+      "nonfinite_by_stage": {
+        "embedding": [
+          0,
+          0
+        ],
+        "layer0-mlp-injection": [
+          0,
+          0
+        ],
+        "layer0-carry": [
+          0,
+          0
+        ],
+        "layer0-block": [
+          0,
+          0
+        ],
+        "layer1-entry": [
+          0,
+          0
+        ],
+        "layer1-post-combine": [
+          0,
+          0
+        ],
+        "engram-dequantized": [
+          0,
+          0
+        ],
+        "engram-kv": [
+          0,
+          0
+        ],
+        "engram-gated": [
+          0,
+          0
+        ],
+        "engram-conv-input": [
+          0,
+          0
+        ],
+        "engram-conv-output": [
+          1455,
+          1416
+        ],
+        "layer1-post-ple": [
+          1455,
+          1416
+        ],
+        "hc1-mix-input": [
+          1455,
+          1416
+        ],
+        "hc1-mix-norm": [
+          8192,
+          8192
+        ],
+        "hc1-mix-injection": [
+          4,
+          4
+        ],
+        "hc1-mix-down": [
+          256,
+          256
+        ],
+        "hc1-mix-silu": [
+          256,
+          256
+        ],
+        "hc1-mix-up": [
+          8192,
+          8192
+        ],
+        "hc1-mix-output": [
+          2048,
+          2048
+        ],
+        "layer1-attn-input": [
+          2048,
+          2048
+        ],
+        "layer1-attn-injection": [
+          4,
+          4
+        ],
+        "layer1-attn-output": [
+          2048,
+          2048
+        ],
+        "layer1-mlp-input": [
+          2048,
+          2048
+        ],
+        "layer1-mlp-injection": [
+          4,
+          4
+        ],
+        "layer1-mlp-output": [
+          2048,
+          2048
+        ],
+        "layer1-carry": [
+          8192,
+          8192
+        ],
+        "layer1-block": [
+          2048,
+          2048
+        ],
+        "layer3-carry": [
+          8192,
+          8192
+        ],
+        "layer3-block": [
+          2048,
+          2048
+        ],
+        "layer19-carry": [
+          8192,
+          8192
+        ],
+        "layer19-block": [
+          2048,
+          2048
+        ],
+        "layer39-carry": [
+          8192,
+          8192
+        ],
+        "layer39-block": [
+          2048,
+          2048
+        ]
+      },
+      "head": {
+        "owner": "ie025-stock-chat-compare",
+        "position": 36,
+        "consumed": 248069,
+        "dtype": "torch.bfloat16",
+        "sha256": "e0972ef45e34fcafcfeb1a47d36743a565787919f001553d2654fd87db707c00"
+      }
+    }
+  },
+  "wire": {
+    "finish_reason": "length",
+    "first_token_id": 775,
+    "completion_tokens": 96
+  }
+}

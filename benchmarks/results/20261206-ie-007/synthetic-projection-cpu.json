@@ -1,0 +1,35 @@
+{
+  "backend": "cpu",
+  "seed": 17,
+  "shape": [
+    8,
+    64,
+    64
+  ],
+  "baseline_rows": 1,
+  "dtype": "bf16",
+  "native_gpu_events": {},
+  "torch": "2.11.0+cu130",
+  "hip": null,
+  "device": "cpu",
+  "evidence": {
+    "stock": {
+      "geometry_differences": 0,
+      "stock_target_differences": 0,
+      "target_vs_fp64_differences": 0,
+      "alternate_vs_fp64_differences": 0
+    },
+    "identity_control": {
+      "geometry_differences": 0,
+      "stock_target_differences": 0,
+      "target_vs_fp64_differences": 0,
+      "alternate_vs_fp64_differences": 0
+    },
+    "wrong_value_control": {
+      "geometry_differences": 1,
+      "stock_target_differences": 0,
+      "target_vs_fp64_differences": 0,
+      "alternate_vs_fp64_differences": 1
+    }
+  }
+}

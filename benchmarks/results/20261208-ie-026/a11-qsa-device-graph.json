@@ -1,0 +1,11 @@
+{
+  "run": "ie026-a11-qsa-device-graph-hHcXo3bu",
+  "source": "582529a9",
+  "fidelity_sha256": "05a6c113a63932239d322df6e11a3e28f5dc27e91251570230ab24e34b80a572",
+  "scope": "TP2 target-only, canonical prefill, device-only competitive decode ordering, FULL_AND_PIECEWISE configured",
+  "startup_capture": {"piecewise_shapes": 4, "full_shapes": 2, "capture_gib_by_rank": [0.52, 0.45]},
+  "exact_tokens_and_top_score_pairs": 60,
+  "exact_tokens_and_top_score_pairs_against_eager_canonical": 36,
+  "prompt_lengths": [64, 2016, 2056, 2164],
+  "interpretation": "Graph-enabled startup and exact response repeatability passed, including exact response agreement with the earlier eager canonical arm. Per-request runtime graph mode and candidate execution within graph replay were not observed in this run."
+}

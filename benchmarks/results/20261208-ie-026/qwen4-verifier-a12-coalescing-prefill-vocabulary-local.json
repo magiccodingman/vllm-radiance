@@ -1,0 +1,59 @@
+{
+  "run": "ie026-a12-coalescing-prefill-vocabulary-local.evkkkYFl",
+  "frozen": "ie026-a12-coalescing-prefill-qsa39-apply.jL8DMbE2",
+  "observer_off_exact": true,
+  "decoder_census_exact": true,
+  "local_matches_gathered_slices": true,
+  "ranks": {
+    "0": {
+      "weight_sha256": "447e22475719e15e4021dce0bf9c474c81374f8877a796c99f7fc5a5888d285d",
+      "frames": {
+        "3": {
+          "stock_sha256": "8c9c4c243a2399c18b8acc3c415623b86b64d0024a9670d0be055365dec0c684",
+          "diff_vs_solo": 0,
+          "diff_vs_independent": 12
+        },
+        "6": {
+          "stock_sha256": "44005d28466b5fd1d105e91ee39290d7bc9ddbacfa379cbbb1411614e71f051c",
+          "diff_vs_solo": 30,
+          "diff_vs_independent": 28
+        },
+        "12": {
+          "stock_sha256": "44005d28466b5fd1d105e91ee39290d7bc9ddbacfa379cbbb1411614e71f051c",
+          "diff_vs_solo": 30,
+          "diff_vs_independent": 28
+        },
+        "21": {
+          "stock_sha256": "8c9c4c243a2399c18b8acc3c415623b86b64d0024a9670d0be055365dec0c684",
+          "diff_vs_solo": 0,
+          "diff_vs_independent": 12
+        }
+      }
+    },
+    "1": {
+      "weight_sha256": "5a490b0f7c4b3ea70b133b195e65bb1e135b8db66b570a1e536de1ba959c07ff",
+      "frames": {
+        "3": {
+          "stock_sha256": "e3d6f76171fb940e82b9b62cdc4aa2406104e47a15350b2db7ce55a6b5a89b4d",
+          "diff_vs_solo": 0,
+          "diff_vs_independent": 6
+        },
+        "6": {
+          "stock_sha256": "91635b0fb2f3261f532c0791c85def244dcc323775fcbec002f7a5f24fb7ea3a",
+          "diff_vs_solo": 23,
+          "diff_vs_independent": 21
+        },
+        "12": {
+          "stock_sha256": "91635b0fb2f3261f532c0791c85def244dcc323775fcbec002f7a5f24fb7ea3a",
+          "diff_vs_solo": 23,
+          "diff_vs_independent": 21
+        },
+        "21": {
+          "stock_sha256": "e3d6f76171fb940e82b9b62cdc4aa2406104e47a15350b2db7ce55a6b5a89b4d",
+          "diff_vs_solo": 0,
+          "diff_vs_independent": 6
+        }
+      }
+    }
+  }
+}

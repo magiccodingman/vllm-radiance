@@ -1,0 +1,200 @@
+{
+  "revision": "b2362a5",
+  "scope": "CPU direct arithmetic on sealed live eager TP1 BF16 GDN operand frames. Compare packed stock and authenticate M4/M8 order and reversal. Serial stock and serving effects are separate contracts.",
+  "reference": "gdn-full-width-authentic-replay.json",
+  "results": [
+    {
+      "layer": 12,
+      "custody": {
+        "layer": 12,
+        "dtype": "bfloat16",
+        "tp": 1,
+        "activation_shape": [
+          80,
+          4096
+        ],
+        "output_shape": [
+          80,
+          2048
+        ],
+        "input_sha256": "81a15089dfc118782c499a114d47bb5fe588bbeb4a79299828227dfac99bc49b",
+        "output_sha256": "c6ce3aa4dc80885f2ad8dca798c78d9fb8f138f2caa9a04f8ccb2197f3c450f2",
+        "weight_sha256": "74f8ae66e5d53df0b620a4c39c8fa2d0cb291854072d4f20971d4d005633ec76"
+      },
+      "stock_changed_words": 77,
+      "reference_sha256": "6bd295c0b95f5c0332e00b9772c6c11e09716816bdc7a343ee353ea6f6ed2be5",
+      "layouts": {
+        "4": {
+          "reference_sha256": "5676289f5e3a952430dfdd87addca478be668dd44fff7011370cf426ad956e55",
+          "full_and_reversed_exact": true
+        },
+        "8": {
+          "reference_sha256": "ba6c3e286d8905251bf9efbc2b3ab950ab6937c7884a2c53f3bfa8d793ef3dd5",
+          "full_and_reversed_exact": true
+        }
+      },
+      "certification": [
+        {
+          "words": 40960,
+          "fp64_interval_certified": 40959,
+          "exact_rational_checks": 1,
+          "rational_coordinates": [
+            [
+              2,
+              265
+            ]
+          ],
+          "failed_coordinates": []
+        },
+        {
+          "words": 40960,
+          "fp64_interval_certified": 40960,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 40960,
+          "fp64_interval_certified": 40960,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 40960,
+          "fp64_interval_certified": 40960,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        }
+      ]
+    },
+    {
+      "layer": 16,
+      "custody": {
+        "layer": 16,
+        "dtype": "bfloat16",
+        "tp": 1,
+        "activation_shape": [
+          80,
+          4096
+        ],
+        "output_shape": [
+          80,
+          2048
+        ],
+        "input_sha256": "168bdd54578be91ed156fcffe6cd650d28b030b905e79a586c62cd6ef18031f3",
+        "output_sha256": "8ff71c000f9631df2c2521e86d1ece676916f2a508a95867fce4009a64245a2f",
+        "weight_sha256": "d34f9c83ac3674fa47432a25f6149a3196125147946f37a198f862adbe7f989d"
+      },
+      "stock_changed_words": 91,
+      "reference_sha256": "0fe535f610703917d4ac6d86401fc66b3898f6d07af33eceea082134766a1634",
+      "layouts": {
+        "4": {
+          "reference_sha256": "d8d36dc600d928d3b945a0915b151b6e7ea9e5a8d5a0549966fe519d26389f22",
+          "full_and_reversed_exact": true
+        },
+        "8": {
+          "reference_sha256": "e5cacd7ea1dc994fe61b9cbf68e18f6e297dd958f39e42233f3eb240bd59fa33",
+          "full_and_reversed_exact": true
+        }
+      },
+      "certification": [
+        {
+          "words": 40960,
+          "fp64_interval_certified": 40959,
+          "exact_rational_checks": 1,
+          "rational_coordinates": [
+            [
+              69,
+              464
+            ]
+          ],
+          "failed_coordinates": []
+        },
+        {
+          "words": 40960,
+          "fp64_interval_certified": 40960,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 40960,
+          "fp64_interval_certified": 40960,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 40960,
+          "fp64_interval_certified": 40960,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        }
+      ]
+    },
+    {
+      "layer": 20,
+      "custody": {
+        "layer": 20,
+        "dtype": "bfloat16",
+        "tp": 1,
+        "activation_shape": [
+          80,
+          4096
+        ],
+        "output_shape": [
+          80,
+          2048
+        ],
+        "input_sha256": "65ffae978daff0c818f73a80dcc89eed8d9eaa3b6096ca8d48dd1c11d5d51f5b",
+        "output_sha256": "c81567040d8de23ce9c832093f149d823b15632aa1baa15cd7b213bb864f6da4",
+        "weight_sha256": "19fcf0dea3c0722fe78e7c415077362dd489d8bcb3d6e4fc35c35a75975984aa"
+      },
+      "stock_changed_words": 76,
+      "reference_sha256": "a8a778d5f0e22dd29b140dc416d32e3bc69170c05e2f0bd8d204ba1341f77010",
+      "layouts": {
+        "4": {
+          "reference_sha256": "c758c68ec302650078a7d1e6e5e7fdcf046c87370b17930d97019a0978fa3a03",
+          "full_and_reversed_exact": true
+        },
+        "8": {
+          "reference_sha256": "a9878c81c07f907adba813b322f171a77365701a05997767f316f9f6e35d17fb",
+          "full_and_reversed_exact": true
+        }
+      },
+      "certification": [
+        {
+          "words": 40960,
+          "fp64_interval_certified": 40960,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 40960,
+          "fp64_interval_certified": 40960,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 40960,
+          "fp64_interval_certified": 40960,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        },
+        {
+          "words": 40960,
+          "fp64_interval_certified": 40960,
+          "exact_rational_checks": 0,
+          "rational_coordinates": [],
+          "failed_coordinates": []
+        }
+      ]
+    }
+  ]
+}

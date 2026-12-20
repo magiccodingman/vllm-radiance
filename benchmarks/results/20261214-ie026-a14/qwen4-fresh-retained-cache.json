@@ -1,0 +1,317 @@
+{
+  "run": "ie026-a14-qwen4-cache-retained.Hf1h1OIC",
+  "warm_artifact_manifest_sha256": "74a99816ef3af2635c8202c60d5a8a13d6bdc2c1de4feb75a0da3ebb74e8991d",
+  "warm_artifact_file_count": 1881,
+  "arms": [
+    {
+      "arm": "fresh",
+      "startup": {
+        "profile": "fresh",
+        "container_started_at": "2026-12-14T19:23:03.400452+00:00",
+        "log_sha256": "90ff440f5c492deebe377d074c44969bbed887a06d5bfee6dc2a9b69e9ae54db",
+        "events": {
+          "api_args_logged": [
+            {
+              "since_container_start_s": 7.440362
+            }
+          ],
+          "architecture_resolved": [
+            {
+              "since_container_start_s": 24.343148
+            },
+            {
+              "since_container_start_s": 31.415517
+            }
+          ],
+          "aiter_import_logged": [
+            {
+              "since_container_start_s": 24.959553
+            },
+            {
+              "since_container_start_s": 41.691839
+            },
+            {
+              "since_container_start_s": 41.691943
+            }
+          ],
+          "worker_group_declared": [
+            {
+              "since_container_start_s": 35.746655
+            }
+          ],
+          "rank_init_logged": [
+            {
+              "since_container_start_s": 39.938223
+            },
+            {
+              "since_container_start_s": 39.938244
+            }
+          ],
+          "model_construction": [
+            {
+              "since_container_start_s": 42.647016,
+              "reported_s": 0.334582
+            },
+            {
+              "since_container_start_s": 56.194319,
+              "reported_s": 0.033293
+            }
+          ],
+          "weights": [
+            {
+              "since_container_start_s": 55.844467,
+              "reported_s": 13.15
+            },
+            {
+              "since_container_start_s": 56.619521,
+              "reported_s": 0.42
+            }
+          ],
+          "rank_model_load": [
+            {
+              "since_container_start_s": 56.934258,
+              "reported_s": 14.691515
+            },
+            {
+              "since_container_start_s": 56.935414,
+              "reported_s": 14.692436
+            }
+          ],
+          "engine_profile_cache_warmup": [
+            {
+              "since_container_start_s": 108.231791,
+              "reported_s": 51.27
+            }
+          ],
+          "http_ready_logged": [
+            {
+              "since_container_start_s": 110.466604
+            }
+          ]
+        },
+        "unattributed": [
+          "checkpoint I/O vs deserialization vs upload vs weight transformations",
+          "allocation vs profiling vs warmup inside the bundled engine timer",
+          "GPU active time and cache state"
+        ]
+      },
+      "weight_residency_before": {
+        "resident_bytes": 5146324992,
+        "file_bytes": 66343513232,
+        "resident_fraction": 0.07757088434559616
+      },
+      "weight_residency_after": {
+        "resident_bytes": 22077160976,
+        "file_bytes": 66343513232,
+        "resident_fraction": 0.33277045336440436
+      },
+      "device_wide_io_until_bracket": {
+        "read_ios": 228449,
+        "read_bytes": 21436555264
+      },
+      "launch_to_smoke_s": 127.45,
+      "launch_to_bracket_s": 131.86,
+      "launch_to_stop_s": 166.65,
+      "wire_sha256": {
+        "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+        "on": "97583b8b186aae4bd0c67ac66d5d4fc748ae5dc631ba004e3c0f615885f88250",
+        "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+      },
+      "artifact_bytes_after": 83376510
+    },
+    {
+      "arm": "retained",
+      "startup": {
+        "profile": "retained",
+        "container_started_at": "2026-12-14T19:27:27.474819+00:00",
+        "log_sha256": "ee82c8be51d86bb0a133b93ab7e6208ab45df2a9f6143460b58dac160bc29f8b",
+        "events": {
+          "api_args_logged": [
+            {
+              "since_container_start_s": 7.461452
+            }
+          ],
+          "architecture_resolved": [
+            {
+              "since_container_start_s": 7.481647
+            },
+            {
+              "since_container_start_s": 9.870452
+            }
+          ],
+          "aiter_import_logged": [
+            {
+              "since_container_start_s": 8.145382
+            },
+            {
+              "since_container_start_s": 20.111369
+            },
+            {
+              "since_container_start_s": 20.111385
+            }
+          ],
+          "worker_group_declared": [
+            {
+              "since_container_start_s": 14.164798
+            }
+          ],
+          "rank_init_logged": [
+            {
+              "since_container_start_s": 18.360995
+            },
+            {
+              "since_container_start_s": 18.361137
+            }
+          ],
+          "model_construction": [
+            {
+              "since_container_start_s": 21.078272,
+              "reported_s": 0.342202
+            },
+            {
+              "since_container_start_s": 35.330195,
+              "reported_s": 0.045022
+            }
+          ],
+          "weights": [
+            {
+              "since_container_start_s": 34.973264,
+              "reported_s": 13.85
+            },
+            {
+              "since_container_start_s": 35.747992,
+              "reported_s": 0.42
+            }
+          ],
+          "rank_model_load": [
+            {
+              "since_container_start_s": 36.048648,
+              "reported_s": 15.379639
+            },
+            {
+              "since_container_start_s": 36.049088,
+              "reported_s": 15.380434
+            }
+          ],
+          "engine_profile_cache_warmup": [
+            {
+              "since_container_start_s": 40.481843,
+              "reported_s": 4.4
+            }
+          ],
+          "http_ready_logged": [
+            {
+              "since_container_start_s": 42.730254
+            }
+          ]
+        },
+        "unattributed": [
+          "checkpoint I/O vs deserialization vs upload vs weight transformations",
+          "allocation vs profiling vs warmup inside the bundled engine timer",
+          "GPU active time and cache state"
+        ]
+      },
+      "weight_residency_before": {
+        "resident_bytes": 5051281408,
+        "file_bytes": 66343513232,
+        "resident_fraction": 0.07613828635116017
+      },
+      "weight_residency_after": {
+        "resident_bytes": 22652570368,
+        "file_bytes": 66343513232,
+        "resident_fraction": 0.34144363577468495
+      },
+      "device_wide_io_until_bracket": {
+        "read_ios": 226823,
+        "read_bytes": 21602418688
+      },
+      "launch_to_smoke_s": 51.87,
+      "launch_to_bracket_s": 56.23,
+      "launch_to_stop_s": 86.36,
+      "wire_sha256": {
+        "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+        "on": "97583b8b186aae4bd0c67ac66d5d4fc748ae5dc631ba004e3c0f615885f88250",
+        "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+      },
+      "artifact_bytes_after": 83376510
+    }
+  ],
+  "final_restore_s": 73.45,
+  "reported_session_s": 165.59,
+  "session_layout": "separate guarded leases and restoration",
+  "fresh_session": "ie026-a14-qwen4-cache-pair.9BAoXqFd",
+  "fresh_session_timing": {
+    "old_stop_begin": 450050.23,
+    "old_stop_end": 450056.1,
+    "restore_begin": 450222.92,
+    "restore_end": 450301.18
+  },
+  "limitations": [
+    "single order; filesystem page cache and compiler artifacts may warm together",
+    "device I/O counters include unrelated system I/O"
+  ],
+  "fresh_session_exit_code": 123,
+  "retained_session_exit_code": 0,
+  "panel_assessments": {
+    "fresh": {
+      "panel": "panel-1",
+      "frozen_wires_exact": true,
+      "packet": {
+        "files": 36,
+        "variation_counts": {
+          "owners": 36,
+          "cache_slots": 24
+        }
+      },
+      "layers": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8
+        }
+      },
+      "verifier": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8,
+          "sampled_ids": 1
+        }
+      },
+      "projection": {
+        "files": 268,
+        "variation_counts": {
+          "owner": 268
+        }
+      }
+    },
+    "retained": {
+      "panel": "panel-1",
+      "frozen_wires_exact": true,
+      "packet": {
+        "files": 36,
+        "variation_counts": {
+          "owners": 36,
+          "cache_slots": 24
+        }
+      },
+      "layers": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8
+        }
+      },
+      "verifier": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8,
+          "sampled_ids": 1
+        }
+      },
+      "projection": {
+        "files": 268,
+        "variation_counts": {
+          "owner": 268
+        }
+      }
+    }
+  }
+}

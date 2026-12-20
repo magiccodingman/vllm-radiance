@@ -1,0 +1,6 @@
+# IE-027 R162 experimental. Use after joint, without the separate HSA override.
+services:
+  qwen4:
+    image: sha256:261e427d618b8ec7315b0818110f734b84d53b92bc50db37e3430e21863f21a6
+    environment:
+      DEBUG_HIP_DYNAMIC_QUEUES: "0"

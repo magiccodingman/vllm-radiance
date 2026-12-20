@@ -1,0 +1,76 @@
+--- a/early_producer_probe.py
++++ b/early_producer_probe.py
+@@ -130,6 +130,8 @@
+ 
+ 
+ def reset(packed):
++    if packed in QKVZ:
++        QKVZ[packed][3].zero_()
+     for _, seen in BUFFERS.get(packed, {}).values():
+         seen.zero_()
+ 
+@@ -154,6 +156,7 @@
+             site = "gdn-input"
+         spans[f"{layer}:{site}"] = [sha256(row).hexdigest() for row in host]
+     report_gdn_family(rank, packed)
++    report_qkvz(packed, rank)
+     attention = {}
+     for (size, site), item in ATTENTION_STAGES.items():
+         if size != packed:
+@@ -224,3 +227,56 @@
+     path=Path(f"/width-layer-captures/gdn-family-rank{rank}.jsonl")
+     with path.open("a") as stream:
+         print(json.dumps(dict(packed=packed, rank=rank, stages=stages)),file=stream)
++
++
++QKVZ = {}
++
++def record_qkvz(linear, input_tensor, output_tensor):
++    packed = len(input_tensor)
++    expected = ((packed, 2048), (packed, 6144), (6144, 2048))
++    if (tuple(tuple(x.shape) for x in (input_tensor, output_tensor, linear.weight)) != expected
++            or any(x.dtype != torch.bfloat16 for x in (input_tensor, output_tensor, linear.weight))
++            or linear.bias is not None or type(linear.quant_method).__name__ != "UnquantizedLinearMethod"
++            or not input_tensor.is_contiguous() or not output_tensor.is_contiguous()):
++        raise ValueError("unexpected loaded layer-4 QKVZ descriptor")
++    signature = {
++        "input_stride": list(input_tensor.stride()),
++        "output_stride": list(output_tensor.stride()),
++        "weight_stride": list(linear.weight.stride()),
++        "method": type(linear.quant_method).__name__,
++    }
++    buffers = reserve_buffers("qkvz-packed", {"input": input_tensor}, {"input": (max(FIRST), 2048)})
++    buffers["input"]["value"][:packed].copy_(input_tensor)
++    buffers["input"]["placement"].fill_(packed)
++    if packed not in QKVZ:
++        QKVZ[packed] = (buffers["input"], linear.weight, signature,
++                        input_tensor.new_zeros((), dtype=torch.int32))
++    _, weight, descriptor, seen = QKVZ[packed]
++    if weight is not linear.weight or descriptor != signature:
++        raise ValueError("QKVZ projection identity changed")
++    seen.add_(1)
++
++
++def report_qkvz(packed, rank):
++    if packed not in QKVZ:
++        raise ValueError("no QKVZ producer observer registered for the focal geometry")
++    data, weight, signature, seen = QKVZ[packed]
++    if seen.item() != 1:
++        raise ValueError("expected one observed QKVZ producer execution")
++    hidden = read_owned(data, packed)[:packed].clone()
++    output = read_owned(GDN_FAMILY[packed, (4, "qkvz")], packed)
++    qkvz = output.contiguous().view(torch.uint8).numpy()
++    host_weight = weight.detach().contiguous().cpu().view(torch.uint8).numpy()
++    receipt = dict(packed=packed, rank=rank, descriptor=signature,
++                   weight_sha256=sha256(host_weight).hexdigest(),
++                   logical_input_sha256=sha256(hidden[FIRST[packed]:].view(torch.uint8).numpy()).hexdigest(),
++                   parts={name:[sha256(row).hexdigest() for row in qkvz[:, start*2:stop*2]]
++                          for name, start, stop in (("qkv", 0, 4096), ("z", 4096, 6144))})
++    with Path(f"/width-layer-captures/qkvz-layer4-rank{rank}.jsonl").open("a") as stream:
++        print(json.dumps(receipt),file=stream)
++    raw = Path(f"/width-layer-captures/qkvz-private-rank{rank}-m{packed}.pt")
++    import os
++    with os.fdopen(os.open(raw, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
++        torch.save({"packed_input": hidden, "focal_stock": output}, stream)
++
++

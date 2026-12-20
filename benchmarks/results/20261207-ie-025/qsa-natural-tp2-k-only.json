@@ -1,0 +1,176 @@
+{
+  "serving_revision": "c9eb9fc9dc0e1e51791e831b791a26605352bf0a",
+  "assessor_revision": "48755fb",
+  "stock_contract": "qsa-natural-tp2-stock-k.json",
+  "scope": "One pair of natural 128-token requests in two owner-proven M256 orders, eager TP2, layer-19 prefill K only, stock decode. On each rank the head journal covers all eight emitted positions per request; the driver records full logits.",
+  "ranks": {
+    "0": {
+      "focal-first": {
+        "operation": {
+          "label": "focal-first",
+          "rows": 256,
+          "canonical_sha256": "58e1375f206540c58d82b8919dabd27053165cd277572c236a1168a428925c9b",
+          "stock_sha256": "b809228f29e38b009447ee4ce864ef01cbe500670407451722997283ed4c27be",
+          "rank": 0,
+          "mode": "k-only",
+          "applied_q_sha256": "f1782bf660b36259b83ed7caa076803ffee4e05c09178a34ae2df34c9e4c7a4a",
+          "applied_k_sha256": "25864dea3002f2dd3ac4ef9479789bb054358f24f1e63e9db7ecef9a98d6aaf4",
+          "changed_k": 1
+        },
+        "owners": {
+          "focal": {
+            "wire_exact": {
+              "token_ids": true,
+              "text": true,
+              "logprobs": true,
+              "finish_reason": true
+            },
+            "usage_exact": true,
+            "changed_raw_positions": {
+              "head": [],
+              "logits": []
+            }
+          },
+          "peer": {
+            "wire_exact": {
+              "token_ids": true,
+              "text": true,
+              "logprobs": true,
+              "finish_reason": true
+            },
+            "usage_exact": true,
+            "changed_raw_positions": {
+              "head": [],
+              "logits": []
+            }
+          }
+        }
+      },
+      "focal-last": {
+        "operation": {
+          "label": "focal-last",
+          "rows": 256,
+          "canonical_sha256": "1a9070233324f108f3d32b7c0e65aef09f164dd6866c67d1cdcf3a3d9d607bdc",
+          "stock_sha256": "406e93b1e7dcf83bae8487ba547b0f656a6d326032f6735e891e24ac2c649905",
+          "rank": 0,
+          "mode": "k-only",
+          "applied_q_sha256": "3aab1fdb048fddbccf8589e15f65a6cdc2ee94b35a09f29b27b093529641cab4",
+          "applied_k_sha256": "7cc67dfb253896990dd74aac91e3290a9b2f738752267e74a8ebda77a1e2ebfa",
+          "changed_k": 5
+        },
+        "owners": {
+          "focal": {
+            "wire_exact": {
+              "token_ids": true,
+              "text": true,
+              "logprobs": true,
+              "finish_reason": true
+            },
+            "usage_exact": true,
+            "changed_raw_positions": {
+              "head": [],
+              "logits": []
+            }
+          },
+          "peer": {
+            "wire_exact": {
+              "token_ids": true,
+              "text": true,
+              "logprobs": true,
+              "finish_reason": true
+            },
+            "usage_exact": true,
+            "changed_raw_positions": {
+              "head": [],
+              "logits": []
+            }
+          }
+        }
+      }
+    },
+    "1": {
+      "focal-first": {
+        "operation": {
+          "label": "focal-first",
+          "rows": 256,
+          "canonical_sha256": "58e1375f206540c58d82b8919dabd27053165cd277572c236a1168a428925c9b",
+          "stock_sha256": "b809228f29e38b009447ee4ce864ef01cbe500670407451722997283ed4c27be",
+          "rank": 1,
+          "mode": "k-only",
+          "applied_q_sha256": "f1782bf660b36259b83ed7caa076803ffee4e05c09178a34ae2df34c9e4c7a4a",
+          "applied_k_sha256": "25864dea3002f2dd3ac4ef9479789bb054358f24f1e63e9db7ecef9a98d6aaf4",
+          "changed_k": 1
+        },
+        "owners": {
+          "focal": {
+            "wire_exact": {
+              "token_ids": true,
+              "text": true,
+              "logprobs": true,
+              "finish_reason": true
+            },
+            "usage_exact": true,
+            "changed_raw_positions": {
+              "head": [],
+              "logits": []
+            }
+          },
+          "peer": {
+            "wire_exact": {
+              "token_ids": true,
+              "text": true,
+              "logprobs": true,
+              "finish_reason": true
+            },
+            "usage_exact": true,
+            "changed_raw_positions": {
+              "head": [],
+              "logits": []
+            }
+          }
+        }
+      },
+      "focal-last": {
+        "operation": {
+          "label": "focal-last",
+          "rows": 256,
+          "canonical_sha256": "1a9070233324f108f3d32b7c0e65aef09f164dd6866c67d1cdcf3a3d9d607bdc",
+          "stock_sha256": "406e93b1e7dcf83bae8487ba547b0f656a6d326032f6735e891e24ac2c649905",
+          "rank": 1,
+          "mode": "k-only",
+          "applied_q_sha256": "3aab1fdb048fddbccf8589e15f65a6cdc2ee94b35a09f29b27b093529641cab4",
+          "applied_k_sha256": "7cc67dfb253896990dd74aac91e3290a9b2f738752267e74a8ebda77a1e2ebfa",
+          "changed_k": 5
+        },
+        "owners": {
+          "focal": {
+            "wire_exact": {
+              "token_ids": true,
+              "text": true,
+              "logprobs": true,
+              "finish_reason": true
+            },
+            "usage_exact": true,
+            "changed_raw_positions": {
+              "head": [],
+              "logits": []
+            }
+          },
+          "peer": {
+            "wire_exact": {
+              "token_ids": true,
+              "text": true,
+              "logprobs": true,
+              "finish_reason": true
+            },
+            "usage_exact": true,
+            "changed_raw_positions": {
+              "head": [],
+              "logits": []
+            }
+          }
+        }
+      }
+    }
+  }
+}

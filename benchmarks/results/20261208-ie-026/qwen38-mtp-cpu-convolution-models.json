@@ -1,0 +1,169 @@
+{
+  "rows": [
+    {
+      "rank": 0,
+      "position": 14,
+      "channels": 5120,
+      "native_different_words": 2743,
+      "cpu_model_different_words": {
+        "bf16_products_fp32_division": {
+          "serial": 2731,
+          "verifier": 1463
+        },
+        "fp64_division": {
+          "serial": 2743,
+          "verifier": 0
+        },
+        "fp32_steps_division": {
+          "serial": 2743,
+          "verifier": 0
+        },
+        "fp32_steps_reciprocal": {
+          "serial": 2743,
+          "verifier": 0
+        },
+        "one_round_per_tap_division": {
+          "serial": 2743,
+          "verifier": 0
+        }
+      }
+    },
+    {
+      "rank": 0,
+      "position": 26,
+      "channels": 5120,
+      "native_different_words": 2686,
+      "cpu_model_different_words": {
+        "bf16_products_fp32_division": {
+          "serial": 2708,
+          "verifier": 1535
+        },
+        "fp64_division": {
+          "serial": 2686,
+          "verifier": 0
+        },
+        "fp32_steps_division": {
+          "serial": 2686,
+          "verifier": 0
+        },
+        "fp32_steps_reciprocal": {
+          "serial": 2686,
+          "verifier": 0
+        },
+        "one_round_per_tap_division": {
+          "serial": 2686,
+          "verifier": 0
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "position": 14,
+      "channels": 5120,
+      "native_different_words": 2657,
+      "cpu_model_different_words": {
+        "bf16_products_fp32_division": {
+          "serial": 2644,
+          "verifier": 1549
+        },
+        "fp64_division": {
+          "serial": 2657,
+          "verifier": 0
+        },
+        "fp32_steps_division": {
+          "serial": 2657,
+          "verifier": 0
+        },
+        "fp32_steps_reciprocal": {
+          "serial": 2657,
+          "verifier": 0
+        },
+        "one_round_per_tap_division": {
+          "serial": 2657,
+          "verifier": 0
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "position": 26,
+      "channels": 5120,
+      "native_different_words": 2681,
+      "cpu_model_different_words": {
+        "bf16_products_fp32_division": {
+          "serial": 2651,
+          "verifier": 1543
+        },
+        "fp64_division": {
+          "serial": 2681,
+          "verifier": 0
+        },
+        "fp32_steps_division": {
+          "serial": 2681,
+          "verifier": 0
+        },
+        "fp32_steps_reciprocal": {
+          "serial": 2681,
+          "verifier": 0
+        },
+        "one_round_per_tap_division": {
+          "serial": 2681,
+          "verifier": 0
+        }
+      }
+    }
+  ],
+  "scope": "CPU arithmetic models, not device SiLU instruction reproduction",
+  "capture_image": "sha256:d948325639106aeee3d6b56860d1a4b3c89ae921e27877aa64caba53748df2cf",
+  "frozen_replay_exact": true,
+  "negative_operand_and_activation_controls": [
+    {
+      "rank": 0,
+      "position": 14,
+      "best_permutation": "(0, 1, 2, 3)",
+      "best_errors": 2743,
+      "variants": {
+        "shifted": 5079,
+        "zero_old": 5099,
+        "no_activation": 5110,
+        "sigmoid": 5120
+      }
+    },
+    {
+      "rank": 0,
+      "position": 26,
+      "best_permutation": "(0, 1, 2, 3)",
+      "best_errors": 2686,
+      "variants": {
+        "shifted": 5092,
+        "zero_old": 5102,
+        "no_activation": 5106,
+        "sigmoid": 5120
+      }
+    },
+    {
+      "rank": 1,
+      "position": 14,
+      "best_permutation": "(0, 1, 2, 3)",
+      "best_errors": 2657,
+      "variants": {
+        "shifted": 5094,
+        "zero_old": 5108,
+        "no_activation": 5106,
+        "sigmoid": 5119
+      }
+    },
+    {
+      "rank": 1,
+      "position": 26,
+      "best_permutation": "(0, 1, 2, 3)",
+      "best_errors": 2681,
+      "variants": {
+        "shifted": 5101,
+        "zero_old": 5107,
+        "no_activation": 5107,
+        "sigmoid": 5120
+      }
+    }
+  ]
+}

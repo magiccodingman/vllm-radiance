@@ -1,0 +1,143 @@
+{
+  "run": "ie026-qwen38-off-MTP-1duokZXm",
+  "exact_historical_repeats": false,
+  "ranks": [
+    {
+      "rank": {
+        "archive_differences": [
+          [],
+          [],
+          [],
+          []
+        ],
+        "second_to_later_differences": [
+          [],
+          []
+        ]
+      },
+      "layers-rank": {
+        "archive_differences": [
+          [],
+          [],
+          [],
+          []
+        ],
+        "second_to_later_differences": [
+          [],
+          []
+        ]
+      },
+      "gdn0-rank": {
+        "archive_differences": [
+          [],
+          [
+            "1.states.r4d_verifier.conv_slot",
+            "1.states.r4d_verifier.recurrent_slots.1",
+            "1.states.r4d_verifier.recurrent_slots.2",
+            "1.states.r4d_verifier.recurrent_slots.3"
+          ],
+          [
+            "1.states.r4d_verifier.conv_slot",
+            "1.states.r4d_verifier.recurrent_slots.1",
+            "1.states.r4d_verifier.recurrent_slots.2",
+            "1.states.r4d_verifier.recurrent_slots.3"
+          ],
+          [
+            "1.states.r4d_verifier.conv_slot",
+            "1.states.r4d_verifier.recurrent_slots.1",
+            "1.states.r4d_verifier.recurrent_slots.2",
+            "1.states.r4d_verifier.recurrent_slots.3"
+          ]
+        ],
+        "second_to_later_differences": [
+          [],
+          []
+        ]
+      }
+    },
+    {
+      "rank": {
+        "archive_differences": [
+          [],
+          [],
+          [],
+          []
+        ],
+        "second_to_later_differences": [
+          [],
+          []
+        ]
+      },
+      "layers-rank": {
+        "archive_differences": [
+          [],
+          [],
+          [],
+          []
+        ],
+        "second_to_later_differences": [
+          [],
+          []
+        ]
+      },
+      "gdn0-rank": {
+        "archive_differences": [
+          [],
+          [
+            "1.states.r4d_verifier.conv_slot",
+            "1.states.r4d_verifier.recurrent_slots.1",
+            "1.states.r4d_verifier.recurrent_slots.2",
+            "1.states.r4d_verifier.recurrent_slots.3"
+          ],
+          [
+            "1.states.r4d_verifier.conv_slot",
+            "1.states.r4d_verifier.recurrent_slots.1",
+            "1.states.r4d_verifier.recurrent_slots.2",
+            "1.states.r4d_verifier.recurrent_slots.3"
+          ],
+          [
+            "1.states.r4d_verifier.conv_slot",
+            "1.states.r4d_verifier.recurrent_slots.1",
+            "1.states.r4d_verifier.recurrent_slots.2",
+            "1.states.r4d_verifier.recurrent_slots.3"
+          ]
+        ],
+        "second_to_later_differences": [
+          [],
+          []
+        ]
+      }
+    }
+  ],
+  "step1_verifier_state_by_marked_request": {
+    "0": {
+      "ie026-qwen38-off-MTP-1duokZXm": [
+        "d1a36e86f52a423993e21ae3651fde0e5b25f9447430da9e33fcd747b2afdf7f",
+        "8645fa833028a6c598d7716d18f8b16e70c5fdc280a8dbd14df169460e8924fa",
+        "8645fa833028a6c598d7716d18f8b16e70c5fdc280a8dbd14df169460e8924fa",
+        "8645fa833028a6c598d7716d18f8b16e70c5fdc280a8dbd14df169460e8924fa"
+      ],
+      "ie026-qwen38-pos15-mtp-final-XowVlqlt": [
+        "d1a36e86f52a423993e21ae3651fde0e5b25f9447430da9e33fcd747b2afdf7f",
+        "8645fa833028a6c598d7716d18f8b16e70c5fdc280a8dbd14df169460e8924fa",
+        "8645fa833028a6c598d7716d18f8b16e70c5fdc280a8dbd14df169460e8924fa",
+        "8645fa833028a6c598d7716d18f8b16e70c5fdc280a8dbd14df169460e8924fa"
+      ]
+    },
+    "1": {
+      "ie026-qwen38-off-MTP-1duokZXm": [
+        "b5de10bb8309efda6abb526d04cc4fb45a87501305650f2e43b75e4700f7242f",
+        "cfaa9dd934e01e30fd4ae63066245cd64c20d25daa1fa2da1eb61eef010422e1",
+        "cfaa9dd934e01e30fd4ae63066245cd64c20d25daa1fa2da1eb61eef010422e1",
+        "cfaa9dd934e01e30fd4ae63066245cd64c20d25daa1fa2da1eb61eef010422e1"
+      ],
+      "ie026-qwen38-pos15-mtp-final-XowVlqlt": [
+        "b5de10bb8309efda6abb526d04cc4fb45a87501305650f2e43b75e4700f7242f",
+        "cfaa9dd934e01e30fd4ae63066245cd64c20d25daa1fa2da1eb61eef010422e1",
+        "cfaa9dd934e01e30fd4ae63066245cd64c20d25daa1fa2da1eb61eef010422e1",
+        "cfaa9dd934e01e30fd4ae63066245cd64c20d25daa1fa2da1eb61eef010422e1"
+      ]
+    }
+  },
+  "state_hash_format": "sha256(UTF-8 sorted compact JSON of states.r4d_verifier)"
+}

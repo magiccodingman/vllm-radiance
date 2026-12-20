@@ -1,0 +1,77 @@
+{
+  "image": "sha256:78ce0628f83efc2708978d64b37a9f29367f7238259d5342507573558c97c9be",
+  "mode": "stock TP2 FULL_DECODE_ONLY",
+  "counters": {
+    "drafts": 0,
+    "drafted": 0,
+    "accepted": 0
+  },
+  "cases": [
+    {
+      "task": "csharp-first-duplicate",
+      "temperature": 0,
+      "repeat_wire_exact": true,
+      "target_only_tokens_exact": true,
+      "target_only_scores_exact": true
+    },
+    {
+      "task": "csharp-first-duplicate",
+      "temperature": 0.6,
+      "repeat_wire_exact": true,
+      "target_only_tokens_exact": true,
+      "target_only_scores_exact": true
+    },
+    {
+      "task": "transaction-retry",
+      "temperature": 0,
+      "repeat_wire_exact": true,
+      "target_only_tokens_exact": true,
+      "target_only_scores_exact": true
+    },
+    {
+      "task": "transaction-retry",
+      "temperature": 0.6,
+      "repeat_wire_exact": true,
+      "target_only_tokens_exact": true,
+      "target_only_scores_exact": true
+    }
+  ],
+  "run": "ie026-qwen4-package-full-telemetry-r9awJaGb",
+  "log_sha256": "f16353a77bd171b69118e7a8096c65f84b1778dd41b35242d4d33a87cc03461c",
+  "runtime": [
+    {
+      "mode": "FULL",
+      "unpadded": 1,
+      "padded": 1,
+      "padding": 0,
+      "iterations": 248
+    },
+    {
+      "mode": "NONE",
+      "unpadded": 49,
+      "padded": 49,
+      "padding": 0,
+      "iterations": 4
+    },
+    {
+      "mode": "NONE",
+      "unpadded": 58,
+      "padded": 58,
+      "padding": 0,
+      "iterations": 4
+    }
+  ],
+  "certified_projection_receipts": 0,
+  "restoration": {
+    "guarded_runner_exit": 0,
+    "health_http_status": 200,
+    "lease_released": true,
+    "original_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

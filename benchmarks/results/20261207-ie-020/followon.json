@@ -1,0 +1,220 @@
+{
+  "observer_fidelity": {
+    "solo-stock-trace": true,
+    "mixed-stock-trace": true,
+    "solo-candidate0-trace": true,
+    "mixed-candidate0-trace": true,
+    "solo-combined0-trace": true,
+    "mixed-combined0-trace": true
+  },
+  "ranks": {
+    "0": {
+      "matches": [
+        {
+          "stage": [
+            null,
+            "followon-projected-qkvz"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-projected-ba"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-entry-qkvz"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-entry-ba"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-entry-convolution-state"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-entry-recurrent-state"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-post-convolution"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-recurrent-output"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-core-before-norm"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-gate-z"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-gated-norm"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-projection-input"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-projection-local"
+          ],
+          "exact": false
+        },
+        {
+          "stage": [
+            null,
+            "followon-projection-return"
+          ],
+          "exact": false
+        }
+      ],
+      "only_solo": [],
+      "only_mixed": []
+    },
+    "1": {
+      "matches": [
+        {
+          "stage": [
+            null,
+            "followon-projected-qkvz"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-projected-ba"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-entry-qkvz"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-entry-ba"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-entry-convolution-state"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-entry-recurrent-state"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-post-convolution"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-recurrent-output"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-core-before-norm"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-gate-z"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-gated-norm"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-projection-input"
+          ],
+          "exact": true
+        },
+        {
+          "stage": [
+            null,
+            "followon-projection-local"
+          ],
+          "exact": false
+        },
+        {
+          "stage": [
+            null,
+            "followon-projection-return"
+          ],
+          "exact": false
+        }
+      ],
+      "only_solo": [],
+      "only_mixed": []
+    }
+  }
+}

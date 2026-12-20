@@ -1,0 +1,32 @@
+{
+  "run": "ie026-canonical-wire-stock-j9PIVXP5",
+  "reference": "ie-025-qsa-peer-geometry-matched-stock-gtTxHPEJ",
+  "image": "sha256:360405fefb31b4edd4b47160b4838ab51abfd04c550b3bd84c67d6b75b381c52",
+  "launch_sha256": "d8759d852a6198aa75d1c926cb5f4e08c323156d18e9fec60f17f09a2316ac1d",
+  "wire": {
+    "label": "later-peer",
+    "outputs": [
+      {
+        "case": "key",
+        "prompt_sha256": "48eb3f238967d35f5a28c216565559b09c8bca0d3ab5a0534d81e5392f8dd043",
+        "token_sha256": "94da228d77ee5ce62e0754d9654e4fb6c66e4618fd2c378211032e8146bb7140",
+        "text_sha256": "ddd3742d470b99d3326fb141fdb87c357d69b7a32b92ca693788affb4464091c",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      },
+      {
+        "case": "timestamp",
+        "prompt_sha256": "429bd6f758ab14f1b206d8f1980b78e4b3ec198f2aaaf476aeea7c38462d47bf",
+        "token_sha256": "14b364dcb5a3369bb76623d27636ddff67f052e9a714321941eb192f1825a0d2",
+        "text_sha256": "cc9466781e3fecb41c406384beacd1be2f5a476bbd6ece1df71c486af621dcd7",
+        "committed": 8,
+        "cached": 10880,
+        "finish": "length"
+      }
+    ]
+  },
+  "historical_stock_wire_exact": true,
+  "raw_verifier_observer": false,
+  "scope": "Non-speculative packaged TP2 PIECEWISE. Only the pinned scheduler request-pair admission overlay is mounted; graph and QSA implementation are read from the image. Exact wire comparison does not establish full-logit parity."
+}

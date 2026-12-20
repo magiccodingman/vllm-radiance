@@ -1,0 +1,371 @@
+{
+  "implementation": "09c10b997daadb6f71b75c5ce05aae8746deb4a8",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "ple_overlay_sha256": "b92fd7d952d6e17646fdc17f1675c2c6bd99cd49885d3f5169ceb93e03a4c0da",
+  "stock_negative": "stock-piecewise-engram-conv-nonfinite.json",
+  "frozen_control": "stock-piecewise-first-token.json",
+  "comparison": {
+    "first_token": 51076,
+    "exact_rows": {
+      "head-rank0": [
+        true,
+        true
+      ],
+      "head-rank1": [
+        true,
+        true
+      ],
+      "logits-rank0": [
+        true,
+        true
+      ]
+    },
+    "finish": "stop",
+    "output_tokens": 3
+  },
+  "ranks": {
+    "rank0": {
+      "nonfinite_by_stage": {
+        "embedding": [
+          0,
+          0
+        ],
+        "layer0-mlp-injection": [
+          0,
+          0
+        ],
+        "layer0-carry": [
+          0,
+          0
+        ],
+        "layer0-block": [
+          0,
+          0
+        ],
+        "layer1-entry": [
+          0,
+          0
+        ],
+        "layer1-post-combine": [
+          0,
+          0
+        ],
+        "engram-dequantized": [
+          0,
+          0
+        ],
+        "engram-kv": [
+          0,
+          0
+        ],
+        "engram-gated": [
+          0,
+          0
+        ],
+        "engram-conv-input": [
+          0,
+          0
+        ],
+        "engram-conv-output": [
+          0,
+          0
+        ],
+        "layer1-post-ple": [
+          0,
+          0
+        ],
+        "hc1-mix-input": [
+          0,
+          0
+        ],
+        "hc1-mix-norm": [
+          0,
+          0
+        ],
+        "hc1-mix-injection": [
+          0,
+          0
+        ],
+        "hc1-mix-down": [
+          0,
+          0
+        ],
+        "hc1-mix-silu": [
+          0,
+          0
+        ],
+        "hc1-mix-up": [
+          0,
+          0
+        ],
+        "hc1-mix-output": [
+          0,
+          0
+        ],
+        "layer1-attn-input": [
+          0,
+          0
+        ],
+        "layer1-attn-injection": [
+          0,
+          0
+        ],
+        "layer1-attn-output": [
+          0,
+          0
+        ],
+        "layer1-mlp-input": [
+          0,
+          0
+        ],
+        "layer1-mlp-injection": [
+          0,
+          0
+        ],
+        "layer1-mlp-output": [
+          0,
+          0
+        ],
+        "layer1-carry": [
+          0,
+          0
+        ],
+        "layer1-block": [
+          0,
+          0
+        ],
+        "layer3-carry": [
+          0,
+          0
+        ],
+        "layer3-block": [
+          0,
+          0
+        ],
+        "layer19-carry": [
+          0,
+          0
+        ],
+        "layer19-block": [
+          0,
+          0
+        ],
+        "layer39-carry": [
+          0,
+          0
+        ],
+        "layer39-block": [
+          0,
+          0
+        ]
+      },
+      "prefill": [
+        {
+          "mode": "PIECEWISE",
+          "prompt_or_decode_tokens": 37,
+          "input_rows": 37,
+          "descriptor_rows": 37
+        },
+        {
+          "mode": "PIECEWISE",
+          "prompt_or_decode_tokens": 37,
+          "input_rows": 37,
+          "descriptor_rows": 37
+        },
+        {
+          "mode": "PIECEWISE",
+          "prompt_or_decode_tokens": 44,
+          "input_rows": 44,
+          "descriptor_rows": 44
+        },
+        {
+          "mode": "PIECEWISE",
+          "prompt_or_decode_tokens": 177,
+          "input_rows": 177,
+          "descriptor_rows": 177
+        }
+      ],
+      "output_rows": {
+        "0": "56cdada3fbc08f0777d4b39c207b5292fe0ba6cb2141f44eeb965eaf476ab8a1",
+        "36": "e5358ac9f15069df86f0a668d3bbb9ec63197e8da911325f007c42460dcc2e99"
+      }
+    },
+    "rank1": {
+      "nonfinite_by_stage": {
+        "embedding": [
+          0,
+          0
+        ],
+        "layer0-mlp-injection": [
+          0,
+          0
+        ],
+        "layer0-carry": [
+          0,
+          0
+        ],
+        "layer0-block": [
+          0,
+          0
+        ],
+        "layer1-entry": [
+          0,
+          0
+        ],
+        "layer1-post-combine": [
+          0,
+          0
+        ],
+        "engram-dequantized": [
+          0,
+          0
+        ],
+        "engram-kv": [
+          0,
+          0
+        ],
+        "engram-gated": [
+          0,
+          0
+        ],
+        "engram-conv-input": [
+          0,
+          0
+        ],
+        "engram-conv-output": [
+          0,
+          0
+        ],
+        "layer1-post-ple": [
+          0,
+          0
+        ],
+        "hc1-mix-input": [
+          0,
+          0
+        ],
+        "hc1-mix-norm": [
+          0,
+          0
+        ],
+        "hc1-mix-injection": [
+          0,
+          0
+        ],
+        "hc1-mix-down": [
+          0,
+          0
+        ],
+        "hc1-mix-silu": [
+          0,
+          0
+        ],
+        "hc1-mix-up": [
+          0,
+          0
+        ],
+        "hc1-mix-output": [
+          0,
+          0
+        ],
+        "layer1-attn-input": [
+          0,
+          0
+        ],
+        "layer1-attn-injection": [
+          0,
+          0
+        ],
+        "layer1-attn-output": [
+          0,
+          0
+        ],
+        "layer1-mlp-input": [
+          0,
+          0
+        ],
+        "layer1-mlp-injection": [
+          0,
+          0
+        ],
+        "layer1-mlp-output": [
+          0,
+          0
+        ],
+        "layer1-carry": [
+          0,
+          0
+        ],
+        "layer1-block": [
+          0,
+          0
+        ],
+        "layer3-carry": [
+          0,
+          0
+        ],
+        "layer3-block": [
+          0,
+          0
+        ],
+        "layer19-carry": [
+          0,
+          0
+        ],
+        "layer19-block": [
+          0,
+          0
+        ],
+        "layer39-carry": [
+          0,
+          0
+        ],
+        "layer39-block": [
+          0,
+          0
+        ]
+      },
+      "prefill": [
+        {
+          "mode": "PIECEWISE",
+          "prompt_or_decode_tokens": 37,
+          "input_rows": 37,
+          "descriptor_rows": 37
+        },
+        {
+          "mode": "PIECEWISE",
+          "prompt_or_decode_tokens": 37,
+          "input_rows": 37,
+          "descriptor_rows": 37
+        },
+        {
+          "mode": "PIECEWISE",
+          "prompt_or_decode_tokens": 44,
+          "input_rows": 44,
+          "descriptor_rows": 44
+        },
+        {
+          "mode": "PIECEWISE",
+          "prompt_or_decode_tokens": 177,
+          "input_rows": 177,
+          "descriptor_rows": 177
+        }
+      ],
+      "output_rows": {
+        "0": "56cdada3fbc08f0777d4b39c207b5292fe0ba6cb2141f44eeb965eaf476ab8a1",
+        "36": "e5358ac9f15069df86f0a668d3bbb9ec63197e8da911325f007c42460dcc2e99"
+      }
+    }
+  },
+  "smoke": {
+    "stages": [
+      "models",
+      "chat",
+      "reasoning",
+      "tool",
+      "stream"
+    ],
+    "tool_name": "lookup_city",
+    "stream_output_tokens": 64
+  }
+}

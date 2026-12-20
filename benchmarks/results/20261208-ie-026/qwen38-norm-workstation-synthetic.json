@@ -1,0 +1,60 @@
+{
+  "seed": 264819,
+  "width": 5120,
+  "rows": [
+    {
+      "mismatches": [],
+      "rows": 1,
+      "focal_index": 0,
+      "output_word_differences": 0,
+      "residual_word_differences": 0
+    },
+    {
+      "mismatches": [],
+      "rows": 4,
+      "focal_index": 3,
+      "output_word_differences": 0,
+      "residual_word_differences": 0
+    },
+    {
+      "mismatches": [],
+      "rows": 8,
+      "focal_index": 7,
+      "output_word_differences": 0,
+      "residual_word_differences": 0
+    },
+    {
+      "mismatches": [],
+      "rows": 32,
+      "focal_index": 31,
+      "output_word_differences": 0,
+      "residual_word_differences": 0
+    },
+    {
+      "mismatches": [
+        {
+          "source_row": 79,
+          "column": 891,
+          "grouped_equals_alone": true,
+          "gpu_word": -16927,
+          "cpu_word": -16926,
+          "decimal_nearest": "gpu"
+        },
+        {
+          "source_row": 125,
+          "column": 465,
+          "grouped_equals_alone": true,
+          "gpu_word": -16509,
+          "cpu_word": -16508,
+          "decimal_nearest": "gpu"
+        }
+      ],
+      "rows": 128,
+      "focal_index": 127,
+      "output_word_differences": 2,
+      "residual_word_differences": 0
+    }
+  ],
+  "torch": "2.14.1+rocm7.2",
+  "triton": "3.8.0"
+}

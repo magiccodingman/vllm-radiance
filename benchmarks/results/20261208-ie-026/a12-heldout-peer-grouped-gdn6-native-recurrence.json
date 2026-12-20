@@ -1,0 +1,84 @@
+{
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "run": "ie026-a12-gdn6-recurrence.RoqCQlSd",
+      "layer": 6,
+      "rank": 0,
+      "native_stock_reproduced": true,
+      "peers_exact": true,
+      "recurrence": {
+        "stock_reproduced": true,
+        "peers_exact": true,
+        "stock_different_words": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "corrected_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "corrected_state_different_words": 0
+      },
+      "stock_output_differences_by_position": {
+        "49": 0,
+        "50": 0,
+        "51": 1,
+        "52": 0
+      },
+      "canonical_output_differences_by_position": {
+        "49": 0,
+        "50": 0,
+        "51": 0,
+        "52": 0
+      },
+      "canonical_written_state_differences": 0
+    },
+    {
+      "run": "ie026-a12-gdn6-recurrence.RoqCQlSd",
+      "layer": 6,
+      "rank": 1,
+      "native_stock_reproduced": true,
+      "peers_exact": true,
+      "recurrence": {
+        "stock_reproduced": true,
+        "peers_exact": true,
+        "stock_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "corrected_different_words": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "corrected_state_different_words": 0
+      },
+      "stock_output_differences_by_position": {
+        "49": 0,
+        "50": 0,
+        "51": 0,
+        "52": 0
+      },
+      "canonical_output_differences_by_position": {
+        "49": 0,
+        "50": 0,
+        "51": 0,
+        "52": 0
+      },
+      "canonical_written_state_differences": 0
+    }
+  ]
+}

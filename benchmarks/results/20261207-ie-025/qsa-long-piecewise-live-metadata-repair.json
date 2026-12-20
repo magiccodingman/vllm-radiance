@@ -1,0 +1,1073 @@
+{
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "source_sha256": "9ba25ed8b35e9ce4ba4f4e882e015d994b59741005053d8925fc649bb3b8cd5e",
+  "sealed_manifest_sha256": "ceaf7eb8f71dabdeda9ab94f09ef5047fab03dd9f620cdaeaae286b5a972df1e",
+  "eager_run": "ie-025-qsa-piecewise-selector-eager-3yKgZMWn",
+  "candidate_run": "ie-025-qsa-piecewise-live-metadata-retry-ThH8x2X9",
+  "negative": "qsa-long-piecewise-selector-width.json",
+  "observer_patch": "qsa-piecewise-live-metadata.patch",
+  "candidate_source_sha256": "87936cde021e78cfb0777b0c2ffe4cf76c17117ffee06d72da76ad2392383b3b",
+  "rejected_attempt": "ie-025-qsa-piecewise-live-metadata-MdFHKCXY",
+  "rejected_reason": "Custom-op schema inference could not resolve LayerNameType in the decorator wrapper globals. The registered function now delegates to an internal decorated callback.",
+  "scope": "Captured PIECEWISE prefill with QSA transaction eager seam and FULL decode. Same guarded six-request panel, canonical layer-11 K disabled.",
+  "limits": "No new K numerical path, packaged image, matched performance cost, broader contexts or deployment qualification.",
+  "wire": {
+    "rank_masks_match": true,
+    "waves": {
+      "baseline": {
+        "mode": "PIECEWISE",
+        "cases": {
+          "key": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          },
+          "timestamp": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          }
+        },
+        "packed": 2846
+      },
+      "swap": {
+        "mode": "PIECEWISE",
+        "cases": {
+          "timestamp": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          },
+          "key": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          }
+        },
+        "packed": 2846
+      },
+      "later-peer": {
+        "mode": "PIECEWISE",
+        "cases": {
+          "key": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          },
+          "timestamp": {
+            "token_sha256": true,
+            "text_sha256": true,
+            "finish": true,
+            "committed": true
+          }
+        },
+        "packed": 2853
+      }
+    }
+  },
+  "selector_ranks": {
+    "0": {
+      "baseline:key": {
+        "eager": {
+          "position": 12301,
+          "sequence_length": 12302,
+          "visible": 3075,
+          "columns": 3076,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3075,
+          "scheduled_position": 12301
+        },
+        "piecewise": {
+          "position": 12301,
+          "sequence_length": 12302,
+          "visible": 3075,
+          "columns": 3076,
+          "backend": "triton",
+          "max_seq_len": 12304,
+          "table_capacity": 33184,
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3075,
+          "scheduled_position": 12301
+        },
+        "key_groups": {
+          "compared": 3075,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 3075,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "baseline:timestamp": {
+        "eager": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3076,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "piecewise": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3076,
+          "backend": "triton",
+          "max_seq_len": 12304,
+          "table_capacity": 33184,
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "key_groups": {
+          "compared": 3076,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 3076,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "swap:key": {
+        "eager": {
+          "position": 12301,
+          "sequence_length": 12302,
+          "visible": 3075,
+          "columns": 3076,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3075,
+          "scheduled_position": 12301
+        },
+        "piecewise": {
+          "position": 12301,
+          "sequence_length": 12302,
+          "visible": 3075,
+          "columns": 3076,
+          "backend": "triton",
+          "max_seq_len": 12304,
+          "table_capacity": 33184,
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3075,
+          "scheduled_position": 12301
+        },
+        "key_groups": {
+          "compared": 3075,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 3075,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "swap:timestamp": {
+        "eager": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3076,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "piecewise": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3076,
+          "backend": "triton",
+          "max_seq_len": 12304,
+          "table_capacity": 33184,
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "key_groups": {
+          "compared": 3076,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 3076,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "later-peer:timestamp": {
+        "eager": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3078,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "piecewise": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3078,
+          "backend": "triton",
+          "max_seq_len": 12309,
+          "table_capacity": 33184,
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "key_groups": {
+          "compared": 3076,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 3076,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "later-peer:key": {
+        "eager": {
+          "position": 12308,
+          "sequence_length": 12309,
+          "visible": 3077,
+          "columns": 3078,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3077,
+          "scheduled_position": 12308
+        },
+        "piecewise": {
+          "position": 12308,
+          "sequence_length": 12309,
+          "visible": 3077,
+          "columns": 3078,
+          "backend": "triton",
+          "max_seq_len": 12309,
+          "table_capacity": 33184,
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3077,
+          "scheduled_position": 12308
+        },
+        "key_groups": {
+          "compared": 3077,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 3077,
+          "differing": 0,
+          "first_differing": null
+        }
+      }
+    },
+    "1": {
+      "baseline:key": {
+        "eager": {
+          "position": 12301,
+          "sequence_length": 12302,
+          "visible": 3075,
+          "columns": 3076,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3075,
+          "scheduled_position": 12301
+        },
+        "piecewise": {
+          "position": 12301,
+          "sequence_length": 12302,
+          "visible": 3075,
+          "columns": 3076,
+          "backend": "triton",
+          "max_seq_len": 12304,
+          "table_capacity": 33184,
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3075,
+          "scheduled_position": 12301
+        },
+        "key_groups": {
+          "compared": 3075,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 3075,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "baseline:timestamp": {
+        "eager": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3076,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "piecewise": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3076,
+          "backend": "triton",
+          "max_seq_len": 12304,
+          "table_capacity": 33184,
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "key_groups": {
+          "compared": 3076,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 3076,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "swap:key": {
+        "eager": {
+          "position": 12301,
+          "sequence_length": 12302,
+          "visible": 3075,
+          "columns": 3076,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3075,
+          "scheduled_position": 12301
+        },
+        "piecewise": {
+          "position": 12301,
+          "sequence_length": 12302,
+          "visible": 3075,
+          "columns": 3076,
+          "backend": "triton",
+          "max_seq_len": 12304,
+          "table_capacity": 33184,
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3075,
+          "scheduled_position": 12301
+        },
+        "key_groups": {
+          "compared": 3075,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 3075,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "swap:timestamp": {
+        "eager": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3076,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "piecewise": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3076,
+          "backend": "triton",
+          "max_seq_len": 12304,
+          "table_capacity": 33184,
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "key_groups": {
+          "compared": 3076,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 3076,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "later-peer:timestamp": {
+        "eager": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3078,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "piecewise": {
+          "position": 12303,
+          "sequence_length": 12304,
+          "visible": 3076,
+          "columns": 3078,
+          "backend": "triton",
+          "max_seq_len": 12309,
+          "table_capacity": 33184,
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3076,
+          "scheduled_position": 12303
+        },
+        "key_groups": {
+          "compared": 3076,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 3076,
+          "differing": 0,
+          "first_differing": null
+        }
+      },
+      "later-peer:key": {
+        "eager": {
+          "position": 12308,
+          "sequence_length": 12309,
+          "visible": 3077,
+          "columns": 3078,
+          "backend": "triton",
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3077,
+          "scheduled_position": 12308
+        },
+        "piecewise": {
+          "position": 12308,
+          "sequence_length": 12309,
+          "visible": 3077,
+          "columns": 3078,
+          "backend": "triton",
+          "max_seq_len": 12309,
+          "table_capacity": 33184,
+          "invalid_visible_pages": 0,
+          "finite_visible_scores": 3077,
+          "scheduled_position": 12308
+        },
+        "key_groups": {
+          "compared": 3077,
+          "differing": 0,
+          "first_differing": null
+        },
+        "score_groups": {
+          "compared": 3077,
+          "differing": 0,
+          "first_differing": null
+        }
+      }
+    }
+  },
+  "fidelity": {
+    "compared": [
+      [
+        "baseline:key:position12301",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12301",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12301",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12302",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12302",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12302",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12303",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12303",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12303",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12304",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12304",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12304",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12305",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12305",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12305",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12306",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12306",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12306",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12307",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12307",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12307",
+        "logits-rank0"
+      ],
+      [
+        "baseline:key:position12308",
+        "head-rank0"
+      ],
+      [
+        "baseline:key:position12308",
+        "head-rank1"
+      ],
+      [
+        "baseline:key:position12308",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12303",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12303",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12303",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12304",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12304",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12304",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12305",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12305",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12305",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12306",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12306",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12306",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12307",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12307",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12307",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12308",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12308",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12308",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12309",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12309",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12309",
+        "logits-rank0"
+      ],
+      [
+        "baseline:timestamp:position12310",
+        "head-rank0"
+      ],
+      [
+        "baseline:timestamp:position12310",
+        "head-rank1"
+      ],
+      [
+        "baseline:timestamp:position12310",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12308",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12308",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12308",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12309",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12309",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12309",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12310",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12310",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12310",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12311",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12311",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12311",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12312",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12312",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12312",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12313",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12313",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12313",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12314",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12314",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12314",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:key:position12315",
+        "head-rank0"
+      ],
+      [
+        "later-peer:key:position12315",
+        "head-rank1"
+      ],
+      [
+        "later-peer:key:position12315",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12303",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12303",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12303",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12304",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12304",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12304",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12305",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12305",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12305",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12306",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12306",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12306",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12307",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12307",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12307",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12308",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12308",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12308",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12309",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12309",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12309",
+        "logits-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12310",
+        "head-rank0"
+      ],
+      [
+        "later-peer:timestamp:position12310",
+        "head-rank1"
+      ],
+      [
+        "later-peer:timestamp:position12310",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12301",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12301",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12301",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12302",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12302",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12302",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12303",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12303",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12303",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12304",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12304",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12304",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12305",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12305",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12305",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12306",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12306",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12306",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12307",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12307",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12307",
+        "logits-rank0"
+      ],
+      [
+        "swap:key:position12308",
+        "head-rank0"
+      ],
+      [
+        "swap:key:position12308",
+        "head-rank1"
+      ],
+      [
+        "swap:key:position12308",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12303",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12303",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12303",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12304",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12304",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12304",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12305",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12305",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12305",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12306",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12306",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12306",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12307",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12307",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12307",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12308",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12308",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12308",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12309",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12309",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12309",
+        "logits-rank0"
+      ],
+      [
+        "swap:timestamp:position12310",
+        "head-rank0"
+      ],
+      [
+        "swap:timestamp:position12310",
+        "head-rank1"
+      ],
+      [
+        "swap:timestamp:position12310",
+        "logits-rank0"
+      ]
+    ],
+    "mismatches": [],
+    "missing": [],
+    "unmatched_history": [],
+    "preserves_target": true
+  },
+  "full_selector_exact": true,
+  "passed": true
+}

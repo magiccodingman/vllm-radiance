@@ -1,0 +1,35 @@
+--- a/qsa_long_boundary_trace.py
++++ b/qsa_long_boundary_trace.py
+@@ -63,6 +63,9 @@
+     focal = logical.index("timestamp")
+     if not starts[focal] <= producer < starts[focal+1] or positions[producer] != 12146:
+         raise ValueError("producer row does not match logical position and owner")
++    from qsa7_producer_capture import reset as reset_producer
++
++    reset_producer(size)
+     return dict(owner=next(iter(plan)), mode=mode.name, size=size, logical=logical,
+                 positions=[positions[row] for row in LAST_ROWS[size]])
+ 
+@@ -126,6 +129,9 @@
+         save_spans(scope, rank)
+     save_gdn_states(scope, rank)
+     save_gdn_span(scope, rank)
++    from qsa7_producer_capture import finish as finish_producer
++
++    finish_producer(scope, rank)
+     with (ROOT / f"qsa-long-hidden-rank{rank}.jsonl").open("a") as out:
+         print(json.dumps(dict(scope, boundaries=evidence)), file=out)
+ 
+--- a/qsa-indexer.py
++++ b/qsa-indexer.py
+@@ -472,6 +472,10 @@
+             if qkv is None or slot_mapping is None:
+                 raise ValueError("fused QSA prepare requires qkv and slot_mapping")
+             projected_q, raw_keys = self.project(hidden_states)
++            if self.layer_id == 7:
++                from qsa7_producer_capture import record_projection
++
++                record_projection(self, hidden_states, raw_keys)
+             from qsa_long_boundary_trace import tap as long_tap
+ 
+             if self.layer_id in (7, 11):

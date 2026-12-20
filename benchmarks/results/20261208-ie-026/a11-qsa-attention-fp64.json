@@ -1,0 +1,101 @@
+{
+  "cleanup": {
+    "health_http": 200,
+    "lease_released": true,
+    "restored_image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f",
+    "runner_exit": 0,
+    "stream_chunks_content_finish": [
+      4,
+      2,
+      1
+    ]
+  },
+  "interpretation": "Isolated A/B/A reproduces the prior order sensitivity; both permutations have nearly identical error against the independent FP64 reference. This does not establish a preferred production ordering or whole-model parity.",
+  "matched_control": "ie026-a11-qsa-order-replay-GYLz8JtU",
+  "observer_revision": "ae2a25cd",
+  "ranks": [
+    {
+      "different_output_words": 2,
+      "first_order_repeats_exactly": true,
+      "first_sha256": "46acf0da824ad85e1d7abd17fb8ac71b1e161240334db4b4e5c5ca065ed0e897",
+      "fp64_error": {
+        "first": {
+          "different_rounded_words": 17,
+          "l2": 0.033502573592347464,
+          "max_abs": 0.007685286108222833
+        },
+        "second": {
+          "different_rounded_words": 18,
+          "l2": 0.03350257597819485,
+          "max_abs": 0.007685286108222833
+        },
+        "stock": {
+          "different_rounded_words": 18,
+          "l2": 0.03350257597819485,
+          "max_abs": 0.007685286108222833
+        }
+      },
+      "fp64_reference_sha256": "9a031aa14330521712823798aaca8561905340cb362953cd2ac621dacc2c3ae9",
+      "max_abs_delta": 1.52587890625e-05,
+      "plan_sha256": "26a3e377a60281b90e929a93b04de6f65f60466a2b3bf05e8332f18968228afe",
+      "q_row_sha256": "ec6aafe0c24a4a4e4e90bc47ea2a43fc90a4fa4d765f709cd0912d0d59127d50",
+      "rank": 0,
+      "receipt_sha256": "d69c7564b08046cc4d852b432baa7802893bafafc596ec333ed93f4a30a44a83",
+      "repeated_sha256": "46acf0da824ad85e1d7abd17fb8ac71b1e161240334db4b4e5c5ca065ed0e897",
+      "rows": 2056,
+      "scratch_span_bytes": 25288800,
+      "second_sha256": "e1b58a0f6bc65e2edb94c3fefc1089cbbd2f9bc4eb0398cc4bdb1f35df22cf25",
+      "selection_width": 2048,
+      "stock_row_sha256": "e1b58a0f6bc65e2edb94c3fefc1089cbbd2f9bc4eb0398cc4bdb1f35df22cf25"
+    },
+    {
+      "different_output_words": 7,
+      "first_order_repeats_exactly": true,
+      "first_sha256": "fa71748155278c89821a46c7558f2262e69cba0fb3dbef6fada3df0a8b2a16ea",
+      "fp64_error": {
+        "first": {
+          "different_rounded_words": 27,
+          "l2": 0.031002458077996245,
+          "max_abs": 0.0038731494366650576
+        },
+        "second": {
+          "different_rounded_words": 28,
+          "l2": 0.031002704034579383,
+          "max_abs": 0.0038731494366650576
+        },
+        "stock": {
+          "different_rounded_words": 29,
+          "l2": 0.03100270628997347,
+          "max_abs": 0.0038731494366650576
+        }
+      },
+      "fp64_reference_sha256": "f73271d3c8c25d799e5d99d9ba709288802d4faaaa5d568dbd398cc5404e44d4",
+      "max_abs_delta": 0.001953125,
+      "plan_sha256": "2d0baf0f75336a04ef5b522788fba7188727cd0147b168d8c2e6d372572b3ac3",
+      "q_row_sha256": "d9bbbec7943681c77dc35c6c0af79659d2347cfb8e6b90b8b04f189a58864ff1",
+      "rank": 1,
+      "receipt_sha256": "efbdf184327b9cee7c8b5ab2eae4cbdebea4f497d0160a2753053e6f76c20717",
+      "repeated_sha256": "fa71748155278c89821a46c7558f2262e69cba0fb3dbef6fada3df0a8b2a16ea",
+      "rows": 2056,
+      "scratch_span_bytes": 25288800,
+      "second_sha256": "e0073c70d965a066be6f042c4aad23f9e50aa92b130f6e951a8675d238a32c80",
+      "selection_width": 2048,
+      "stock_row_sha256": "7ff8bf3c97140de2ed5117dff37a3a7305609f1e5a666903464eaf17bc8732c1"
+    }
+  ],
+  "run": "ie026-a11-qsa-order-fp64-yLW6GiEz",
+  "scope": "Single layer-3 focal row at 2056 tokens, paged grouped-query attention, two verified permutations",
+  "wire_receipt": {
+    "exact_token_pairs": 60,
+    "exact_top_pairs_by_length": {
+      "2016": 15,
+      "2056": 0,
+      "2164": 0,
+      "64": 15
+    },
+    "interpretation": "Both observer states retained the known long-row score variability. The response comparison does not isolate observer-induced drift at long lengths.",
+    "pairs_per_length": 15,
+    "sha256": "5ae15246e6c6c6aa9a58bfd09f43b53fb987a34c9d41ee5495c5a1b143caea01",
+    "total_pairs": 60
+  }
+}

@@ -1,0 +1,309 @@
+{
+  "run": "ie026-a12-layer0-mlp-live-fl6PX7la",
+  "probe_revision": "0d0cbff2",
+  "assessor_revision": "0c25cfd9",
+  "source_sha256": {
+    "model": "252387ac698812f29f89e1457b65d5aaf297a409bb18f6bcc4249180ffdf66d8",
+    "hyperconnection": "d01097e2ade458315cd94558c2ca157780483379bb9e7deddb5144649999ac08"
+  },
+  "fidelity_sha256": "8358207858f9995ba747f8b341316539ba7c23e19906dc22e10bd5a1ff9d51ed",
+  "span": [
+    0,
+    2164
+  ],
+  "scope": "M2164 and M2292 after frozen complete-prompt layer-zero substitution",
+  "matched_wire_exact": true,
+  "restore": {
+    "job_exit": 0,
+    "health_http": 200,
+    "stream_done": true,
+    "lease_free": true
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "route": "decomposed",
+      "observations": [
+        {
+          "rows": 2164,
+          "sample": 1,
+          "first_difference": null,
+          "blocks": {
+            "combined": {
+              "count": 0,
+              "first": null
+            },
+            "normalized": {
+              "count": 0,
+              "first": null
+            },
+            "down": {
+              "count": 0,
+              "first": null
+            },
+            "silu": {
+              "count": 0,
+              "first": null
+            },
+            "up": {
+              "count": 0,
+              "first": null
+            },
+            "output": {
+              "count": 0,
+              "first": null
+            }
+          }
+        },
+        {
+          "rows": 2164,
+          "sample": 2,
+          "first_difference": null,
+          "blocks": {
+            "combined": {
+              "count": 0,
+              "first": null
+            },
+            "normalized": {
+              "count": 0,
+              "first": null
+            },
+            "down": {
+              "count": 0,
+              "first": null
+            },
+            "silu": {
+              "count": 0,
+              "first": null
+            },
+            "up": {
+              "count": 0,
+              "first": null
+            },
+            "output": {
+              "count": 0,
+              "first": null
+            }
+          }
+        },
+        {
+          "rows": 2292,
+          "sample": 4,
+          "first_difference": "up",
+          "blocks": {
+            "combined": {
+              "count": 0,
+              "first": null
+            },
+            "normalized": {
+              "count": 0,
+              "first": null
+            },
+            "down": {
+              "count": 0,
+              "first": null
+            },
+            "silu": {
+              "count": 0,
+              "first": null
+            },
+            "up": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "output": {
+              "count": 33,
+              "first": [
+                0,
+                64
+              ]
+            }
+          }
+        },
+        {
+          "rows": 2292,
+          "sample": 5,
+          "first_difference": "up",
+          "blocks": {
+            "combined": {
+              "count": 0,
+              "first": null
+            },
+            "normalized": {
+              "count": 0,
+              "first": null
+            },
+            "down": {
+              "count": 0,
+              "first": null
+            },
+            "silu": {
+              "count": 0,
+              "first": null
+            },
+            "up": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "output": {
+              "count": 33,
+              "first": [
+                0,
+                64
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "route": "decomposed",
+      "observations": [
+        {
+          "rows": 2164,
+          "sample": 1,
+          "first_difference": null,
+          "blocks": {
+            "combined": {
+              "count": 0,
+              "first": null
+            },
+            "normalized": {
+              "count": 0,
+              "first": null
+            },
+            "down": {
+              "count": 0,
+              "first": null
+            },
+            "silu": {
+              "count": 0,
+              "first": null
+            },
+            "up": {
+              "count": 0,
+              "first": null
+            },
+            "output": {
+              "count": 0,
+              "first": null
+            }
+          }
+        },
+        {
+          "rows": 2164,
+          "sample": 2,
+          "first_difference": null,
+          "blocks": {
+            "combined": {
+              "count": 0,
+              "first": null
+            },
+            "normalized": {
+              "count": 0,
+              "first": null
+            },
+            "down": {
+              "count": 0,
+              "first": null
+            },
+            "silu": {
+              "count": 0,
+              "first": null
+            },
+            "up": {
+              "count": 0,
+              "first": null
+            },
+            "output": {
+              "count": 0,
+              "first": null
+            }
+          }
+        },
+        {
+          "rows": 2292,
+          "sample": 4,
+          "first_difference": "up",
+          "blocks": {
+            "combined": {
+              "count": 0,
+              "first": null
+            },
+            "normalized": {
+              "count": 0,
+              "first": null
+            },
+            "down": {
+              "count": 0,
+              "first": null
+            },
+            "silu": {
+              "count": 0,
+              "first": null
+            },
+            "up": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "output": {
+              "count": 33,
+              "first": [
+                0,
+                64
+              ]
+            }
+          }
+        },
+        {
+          "rows": 2292,
+          "sample": 5,
+          "first_difference": "up",
+          "blocks": {
+            "combined": {
+              "count": 0,
+              "first": null
+            },
+            "normalized": {
+              "count": 0,
+              "first": null
+            },
+            "down": {
+              "count": 0,
+              "first": null
+            },
+            "silu": {
+              "count": 0,
+              "first": null
+            },
+            "up": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "output": {
+              "count": 33,
+              "first": [
+                0,
+                64
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "interpretation": "The input, combined residual, normalization, down projection, and SiLU remain exact under the canonical attention HC-up intervention. The independently differing MLP HC-up output supports a shared HC-up operation-family investigation. Isolated replay and joint downstream behavior remain open."
+}

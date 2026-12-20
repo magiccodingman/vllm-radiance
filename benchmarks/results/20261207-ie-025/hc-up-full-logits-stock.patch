@@ -1,0 +1,19 @@
+--- a/model_runner.py
++++ b/model_runner.py
+@@ -1771,0 +1772,7 @@
++            from pathlib import Path
++
++            scope = Path("/phase2-captures/hc-full-logit-scope.json")
++            if scope.is_file():
++                from capture_natural_verifier import capture_tp2_prompt_logits
++
++                capture_tp2_prompt_logits(input_batch, logits, self.vocab_size, scope, scope.parent)
+--- a/probe.py
++++ b/probe.py
+@@ -92,0 +93,6 @@
++    if repeat == 1 and arm == "device-a":
++        scope = Path(os.environ["PHASE2_CAPTURE_DIR"]) / "hc-full-logit-scope.json"
++        pending = scope.with_suffix(".new")
++        pending.write_text(json.dumps({f"phase2-trace-{salt}-{len(ids)}": len(ids)-1
++                                       for salt, ids in zip(salts, variants, strict=True)}))
++        pending.replace(scope)

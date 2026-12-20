@@ -1,0 +1,29 @@
+{
+  "schema": "radiance/ie006-combined-natural/v1",
+  "verifier_controls": [
+    "layer-3 QSA rank-local M1",
+    "stock-M1 vocabulary"
+  ],
+  "original_target_exact": 8,
+  "original_target_total": 8,
+  "cross_mode_exact": 4,
+  "cross_mode_total": 8,
+  "target_repeat_exact": 4,
+  "verifier_repeat_exact": 3,
+  "within_mode_total": 4,
+  "natural_gate_exit": 1,
+  "failure_witness_sha256": "42af5ec6b892e1c0bf462da346b00bc7b7431e4497dcd68e83ac0cda3121a43f",
+  "execution_sha256": "411ac359b2e2477ecabea86009a0db13fc7601ed2d727d7053e800e38b887a94",
+  "first_decision_position": 12298,
+  "first_decision": {
+    "left": {
+      "top_two_margin": 0.25,
+      "committed": 13
+    },
+    "right": {
+      "top_two_margin": 0.25,
+      "committed": 198
+    }
+  },
+  "sha256": "c59a2523f684274dc3c0da860959ac633182a505b4e1fccaf23f206c755ddd14"
+}

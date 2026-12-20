@@ -1,0 +1,216 @@
+{
+  "run": "ie026-a12-dense-layer4-moe-apply-Hlkifono",
+  "frozen": "ie026-a12-dense-layer4-mlp-apply-XFzZRVMp",
+  "ranks": {
+    "0": {
+      "readbacks": 10,
+      "primary": [
+        {
+          "wave": 4,
+          "moe_changed_blocks": {
+            "router": 24,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 34,
+            "shared-gate": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "layer5_combine_changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 31
+          },
+          "decoder_changed_blocks": {
+            "4:entry": 0,
+            "4:attention-input": 0,
+            "4:attention-output": 0,
+            "4:mlp-hc-residual": 0,
+            "4:mlp-hc-injection": 0,
+            "4:mlp-input": 0,
+            "4:mlp-output": 0,
+            "5:entry": 0,
+            "5:attention-input": 31,
+            "5:attention-output": 34,
+            "5:mlp-hc-residual": 0,
+            "5:mlp-hc-injection": 0,
+            "5:mlp-input": 34,
+            "5:mlp-output": 34
+          },
+          "first_decoder_difference": "5:attention-input"
+        },
+        {
+          "wave": 5,
+          "moe_changed_blocks": {
+            "router": 24,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 34,
+            "shared-gate": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "layer5_combine_changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 31
+          },
+          "decoder_changed_blocks": {
+            "4:entry": 0,
+            "4:attention-input": 0,
+            "4:attention-output": 0,
+            "4:mlp-hc-residual": 0,
+            "4:mlp-hc-injection": 0,
+            "4:mlp-input": 0,
+            "4:mlp-output": 0,
+            "5:entry": 0,
+            "5:attention-input": 31,
+            "5:attention-output": 34,
+            "5:mlp-hc-residual": 0,
+            "5:mlp-hc-injection": 0,
+            "5:mlp-input": 34,
+            "5:mlp-output": 34
+          },
+          "first_decoder_difference": "5:attention-input"
+        }
+      ]
+    },
+    "1": {
+      "readbacks": 10,
+      "primary": [
+        {
+          "wave": 4,
+          "moe_changed_blocks": {
+            "router": 24,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 34,
+            "shared-gate": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "layer5_combine_changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 31
+          },
+          "decoder_changed_blocks": {
+            "4:entry": 0,
+            "4:attention-input": 0,
+            "4:attention-output": 0,
+            "4:mlp-hc-residual": 0,
+            "4:mlp-hc-injection": 0,
+            "4:mlp-input": 0,
+            "4:mlp-output": 0,
+            "5:entry": 0,
+            "5:attention-input": 31,
+            "5:attention-output": 34,
+            "5:mlp-hc-residual": 0,
+            "5:mlp-hc-injection": 0,
+            "5:mlp-input": 34,
+            "5:mlp-output": 34
+          },
+          "first_decoder_difference": "5:attention-input"
+        },
+        {
+          "wave": 5,
+          "moe_changed_blocks": {
+            "router": 24,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 34,
+            "shared-gate": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "layer5_combine_changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 31
+          },
+          "decoder_changed_blocks": {
+            "4:entry": 0,
+            "4:attention-input": 0,
+            "4:attention-output": 0,
+            "4:mlp-hc-residual": 0,
+            "4:mlp-hc-injection": 0,
+            "4:mlp-input": 0,
+            "4:mlp-output": 0,
+            "5:entry": 0,
+            "5:attention-input": 31,
+            "5:attention-output": 34,
+            "5:mlp-hc-residual": 0,
+            "5:mlp-hc-injection": 0,
+            "5:mlp-input": 34,
+            "5:mlp-output": 34
+          },
+          "first_decoder_difference": "5:attention-input"
+        }
+      ]
+    }
+  },
+  "wire": [
+    {
+      "wave": 4,
+      "peer": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0007819137535989285,
+        "exact_top": false
+      }
+    },
+    {
+      "wave": 5,
+      "peer": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0007819137535989285,
+        "exact_top": false
+      }
+    }
+  ],
+  "held_out_wire_exact": true,
+  "restoration": {
+    "exit_code": 0,
+    "health_http": 200,
+    "stream_done": true,
+    "lease_reacquired": true,
+    "control_smoke": "control-smoke-bwk5vX6I"
+  }
+}

@@ -1,0 +1,294 @@
+{
+  "ranks": {
+    "0": {
+      "stock_mixed_differences_from_solo": {
+        "after_ple": [],
+        "attention_injection": [],
+        "attention_input": [],
+        "attention_residual": [],
+        "attention_result": [
+          55
+        ],
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [
+          55
+        ],
+        "exit.03.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "gdn.a": [],
+        "gdn.b": [],
+        "gdn.conv": [],
+        "gdn.normalized": [],
+        "gdn.out_local": [
+          55,
+          56
+        ],
+        "gdn.out_reduced": [
+          55
+        ],
+        "gdn.out_replayed": [
+          55,
+          56
+        ],
+        "gdn.qkv": [],
+        "gdn.recurrent": [],
+        "gdn.z": [
+          55
+        ],
+        "input": [],
+        "mlp_injection": [],
+        "mlp_input": [
+          55
+        ],
+        "mlp_residual": [
+          55
+        ],
+        "mlp_result": [
+          55
+        ],
+        "pre_mix_block": [],
+        "pre_mix_injection": [],
+        "prior_block": [],
+        "prior_injection": [],
+        "successor.layer0.attention_input": [],
+        "successor.layer0.attention_result": [],
+        "successor.layer0.hc_down": [],
+        "successor.layer0.hc_norm": [],
+        "successor.layer0.hc_silu": [],
+        "successor.layer0.hc_up": [],
+        "successor.layer0.layer_input": [],
+        "successor.layer0.mix_input": [],
+        "successor.layer0.mlp.attention_injection": [],
+        "successor.layer0.mlp.down": [],
+        "successor.layer0.mlp.injection": [],
+        "successor.layer0.mlp.input": [],
+        "successor.layer0.mlp.norm": [],
+        "successor.layer0.mlp.pre_combine": [],
+        "successor.layer0.mlp.residual_in": [],
+        "successor.layer0.mlp.residual_out": [],
+        "successor.layer0.mlp.silu": [],
+        "successor.layer0.mlp.up": []
+      },
+      "corrected_mixed_differences_from_solo": {
+        "after_ple": [],
+        "attention_injection": [],
+        "attention_input": [],
+        "attention_residual": [],
+        "attention_result": [],
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [
+          53,
+          54
+        ],
+        "gdn.a": [],
+        "gdn.b": [],
+        "gdn.conv": [],
+        "gdn.normalized": [],
+        "gdn.out_local": [
+          55,
+          56
+        ],
+        "gdn.out_reduced": [],
+        "gdn.out_replayed": [
+          55,
+          56
+        ],
+        "gdn.qkv": [],
+        "gdn.recurrent": [],
+        "gdn.z": [],
+        "input": [],
+        "mlp_injection": [],
+        "mlp_input": [],
+        "mlp_residual": [],
+        "mlp_result": [],
+        "pre_mix_block": [],
+        "pre_mix_injection": [],
+        "prior_block": [],
+        "prior_injection": [],
+        "successor.layer0.attention_input": [],
+        "successor.layer0.attention_result": [],
+        "successor.layer0.hc_down": [],
+        "successor.layer0.hc_norm": [],
+        "successor.layer0.hc_silu": [],
+        "successor.layer0.hc_up": [],
+        "successor.layer0.layer_input": [],
+        "successor.layer0.mix_input": [],
+        "successor.layer0.mlp.attention_injection": [],
+        "successor.layer0.mlp.down": [],
+        "successor.layer0.mlp.injection": [],
+        "successor.layer0.mlp.input": [],
+        "successor.layer0.mlp.norm": [],
+        "successor.layer0.mlp.pre_combine": [],
+        "successor.layer0.mlp.residual_in": [],
+        "successor.layer0.mlp.residual_out": [],
+        "successor.layer0.mlp.silu": [],
+        "successor.layer0.mlp.up": []
+      },
+      "raw_target_logits_match_solo": false,
+      "accepted_ids_match_solo": true,
+      "intervention": {
+        "rank": 0,
+        "step": 8,
+        "position": 55,
+        "reference_sha256": "f5649420349c1dfcd72432af565c2d876c32fdd9d33d97963ea0b37e1311b0d8",
+        "other_words_exact": true
+      }
+    },
+    "1": {
+      "stock_mixed_differences_from_solo": {
+        "after_ple": [],
+        "attention_injection": [],
+        "attention_input": [],
+        "attention_residual": [],
+        "attention_result": [
+          55
+        ],
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [
+          55
+        ],
+        "exit.03.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "gdn.a": [],
+        "gdn.b": [],
+        "gdn.conv": [],
+        "gdn.normalized": [
+          55
+        ],
+        "gdn.out_local": [
+          55
+        ],
+        "gdn.out_reduced": [
+          55
+        ],
+        "gdn.out_replayed": [
+          55
+        ],
+        "gdn.qkv": [
+          56
+        ],
+        "gdn.recurrent": [],
+        "gdn.z": [
+          55
+        ],
+        "input": [],
+        "mlp_injection": [],
+        "mlp_input": [
+          55
+        ],
+        "mlp_residual": [
+          55
+        ],
+        "mlp_result": [
+          55
+        ],
+        "pre_mix_block": [],
+        "pre_mix_injection": [],
+        "prior_block": [],
+        "prior_injection": [],
+        "successor.layer0.attention_input": [],
+        "successor.layer0.attention_result": [],
+        "successor.layer0.hc_down": [],
+        "successor.layer0.hc_norm": [],
+        "successor.layer0.hc_silu": [],
+        "successor.layer0.hc_up": [],
+        "successor.layer0.layer_input": [],
+        "successor.layer0.mix_input": [],
+        "successor.layer0.mlp.attention_injection": [],
+        "successor.layer0.mlp.down": [],
+        "successor.layer0.mlp.injection": [],
+        "successor.layer0.mlp.input": [],
+        "successor.layer0.mlp.norm": [],
+        "successor.layer0.mlp.pre_combine": [],
+        "successor.layer0.mlp.residual_in": [],
+        "successor.layer0.mlp.residual_out": [],
+        "successor.layer0.mlp.silu": [],
+        "successor.layer0.mlp.up": []
+      },
+      "corrected_mixed_differences_from_solo": {
+        "after_ple": [],
+        "attention_injection": [],
+        "attention_input": [],
+        "attention_residual": [],
+        "attention_result": [],
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [
+          53,
+          54
+        ],
+        "gdn.a": [],
+        "gdn.b": [],
+        "gdn.conv": [],
+        "gdn.normalized": [],
+        "gdn.out_local": [
+          55
+        ],
+        "gdn.out_reduced": [],
+        "gdn.out_replayed": [
+          55
+        ],
+        "gdn.qkv": [
+          56
+        ],
+        "gdn.recurrent": [],
+        "gdn.z": [],
+        "input": [],
+        "mlp_injection": [],
+        "mlp_input": [],
+        "mlp_residual": [],
+        "mlp_result": [],
+        "pre_mix_block": [],
+        "pre_mix_injection": [],
+        "prior_block": [],
+        "prior_injection": [],
+        "successor.layer0.attention_input": [],
+        "successor.layer0.attention_result": [],
+        "successor.layer0.hc_down": [],
+        "successor.layer0.hc_norm": [],
+        "successor.layer0.hc_silu": [],
+        "successor.layer0.hc_up": [],
+        "successor.layer0.layer_input": [],
+        "successor.layer0.mix_input": [],
+        "successor.layer0.mlp.attention_injection": [],
+        "successor.layer0.mlp.down": [],
+        "successor.layer0.mlp.injection": [],
+        "successor.layer0.mlp.input": [],
+        "successor.layer0.mlp.norm": [],
+        "successor.layer0.mlp.pre_combine": [],
+        "successor.layer0.mlp.residual_in": [],
+        "successor.layer0.mlp.residual_out": [],
+        "successor.layer0.mlp.silu": [],
+        "successor.layer0.mlp.up": []
+      },
+      "raw_target_logits_match_solo": false,
+      "accepted_ids_match_solo": true,
+      "intervention": {
+        "rank": 1,
+        "step": 8,
+        "position": 55,
+        "reference_sha256": "97ac6a17ad6005e746920a4e7e0e80b7fecd019a7dd33b46d505ac5199a44382",
+        "other_words_exact": true
+      }
+    }
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

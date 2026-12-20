@@ -1,0 +1,111 @@
+{
+  "control": "ie026-a12-head54-vocabulary-live-solo.Z0rJ7pW3",
+  "candidate": "ie026-a12-next-wire-rocblas-solo.DqzQtF6h",
+  "target_smoke_passed": true,
+  "frozen_wire_exact": false,
+  "candidate_diagnostic_started": false,
+  "control_wire_sha256": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+  "candidate_wire_sha256": "7a64ce8d1b70109a568ab0a569b1be1fe8cbc417047fb2d9557fd3558e3a8329",
+  "switches": {
+    "TORCH_BLAS_PREFER_HIPBLASLT": "0",
+    "ROCBLAS_USE_HIPBLASLT": "0"
+  },
+  "cases": {
+    "solo_before": {
+      "changed_fields": {
+        "csharp-first-duplicate": [
+          "token_ids",
+          "text",
+          "logprobs"
+        ],
+        "transaction-retry": [
+          "token_ids",
+          "text",
+          "logprobs"
+        ]
+      },
+      "control_counters": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "candidate_counters": {
+        "drafts": 29.0,
+        "drafted": 87.0,
+        "accepted": 38.0
+      }
+    },
+    "paired_first": {
+      "changed_fields": {
+        "csharp-first-duplicate": [
+          "token_ids",
+          "text",
+          "logprobs"
+        ],
+        "transaction-retry": [
+          "token_ids",
+          "text",
+          "logprobs"
+        ]
+      },
+      "control_counters": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "candidate_counters": {
+        "drafts": 29.0,
+        "drafted": 87.0,
+        "accepted": 39.0
+      }
+    },
+    "paired_reversed": {
+      "changed_fields": {
+        "transaction-retry": [
+          "token_ids",
+          "text",
+          "logprobs"
+        ],
+        "csharp-first-duplicate": [
+          "token_ids",
+          "text",
+          "logprobs"
+        ]
+      },
+      "control_counters": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "candidate_counters": {
+        "drafts": 29.0,
+        "drafted": 87.0,
+        "accepted": 39.0
+      }
+    },
+    "solo_after": {
+      "changed_fields": {
+        "csharp-first-duplicate": [
+          "token_ids",
+          "text",
+          "logprobs"
+        ],
+        "transaction-retry": [
+          "token_ids",
+          "text",
+          "logprobs"
+        ]
+      },
+      "control_counters": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "candidate_counters": {
+        "drafts": 29.0,
+        "drafted": 87.0,
+        "accepted": 38.0
+      }
+    }
+  }
+}

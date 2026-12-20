@@ -1,0 +1,1794 @@
+{
+  "run": "ie026-a12-layer12-hcup-native-u1Gd5tKm",
+  "private_results_sha256": "c7bfc598fd97ce00ec79306f51c4d303e5df6774e3f16a9c028fb3e5076eed5e",
+  "ranks": [
+    {
+      "rank": 0,
+      "site": "layer12-attention",
+      "geometry": [
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2168,
+          4
+        ],
+        [
+          2292,
+          128
+        ],
+        [
+          2292,
+          128
+        ]
+      ],
+      "weight_sha256": "2dc42cd8a15fd79a16ca69b68ae3403403e5644f1d4eddfe7d7c2337b70cb8d4",
+      "observations": [
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0,
+          "first_witnesses": [],
+          "full_history_changed_blocks": []
+        },
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0,
+          "first_witnesses": [],
+          "full_history_changed_blocks": []
+        },
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0,
+          "first_witnesses": [],
+          "full_history_changed_blocks": []
+        },
+        {
+          "rows": 2168,
+          "focal_start": 4,
+          "exact_stock_replay": true,
+          "differing_words": 991052,
+          "first_witnesses": [],
+          "full_history_changed_blocks": [
+            {
+              "start": 0,
+              "stop": 64,
+              "differing_words": 482552
+            },
+            {
+              "start": 64,
+              "stop": 128,
+              "differing_words": 508500
+            },
+            {
+              "start": 128,
+              "stop": 192,
+              "differing_words": 509606
+            },
+            {
+              "start": 192,
+              "stop": 256,
+              "differing_words": 507732
+            },
+            {
+              "start": 256,
+              "stop": 320,
+              "differing_words": 508422
+            },
+            {
+              "start": 320,
+              "stop": 384,
+              "differing_words": 510035
+            },
+            {
+              "start": 384,
+              "stop": 448,
+              "differing_words": 507977
+            },
+            {
+              "start": 448,
+              "stop": 512,
+              "differing_words": 506615
+            },
+            {
+              "start": 512,
+              "stop": 576,
+              "differing_words": 508842
+            },
+            {
+              "start": 576,
+              "stop": 640,
+              "differing_words": 509807
+            },
+            {
+              "start": 640,
+              "stop": 704,
+              "differing_words": 509386
+            },
+            {
+              "start": 704,
+              "stop": 768,
+              "differing_words": 507095
+            },
+            {
+              "start": 768,
+              "stop": 832,
+              "differing_words": 507152
+            },
+            {
+              "start": 832,
+              "stop": 896,
+              "differing_words": 508060
+            },
+            {
+              "start": 896,
+              "stop": 960,
+              "differing_words": 509208
+            },
+            {
+              "start": 960,
+              "stop": 1024,
+              "differing_words": 507372
+            },
+            {
+              "start": 1024,
+              "stop": 1088,
+              "differing_words": 508948
+            },
+            {
+              "start": 1088,
+              "stop": 1152,
+              "differing_words": 507366
+            },
+            {
+              "start": 1152,
+              "stop": 1216,
+              "differing_words": 508067
+            },
+            {
+              "start": 1216,
+              "stop": 1280,
+              "differing_words": 510672
+            },
+            {
+              "start": 1280,
+              "stop": 1344,
+              "differing_words": 506849
+            },
+            {
+              "start": 1344,
+              "stop": 1408,
+              "differing_words": 509148
+            },
+            {
+              "start": 1408,
+              "stop": 1472,
+              "differing_words": 506742
+            },
+            {
+              "start": 1472,
+              "stop": 1536,
+              "differing_words": 504720
+            },
+            {
+              "start": 1536,
+              "stop": 1600,
+              "differing_words": 510652
+            },
+            {
+              "start": 1600,
+              "stop": 1664,
+              "differing_words": 509110
+            },
+            {
+              "start": 1664,
+              "stop": 1728,
+              "differing_words": 506402
+            },
+            {
+              "start": 1728,
+              "stop": 1792,
+              "differing_words": 509925
+            },
+            {
+              "start": 1792,
+              "stop": 1856,
+              "differing_words": 506514
+            },
+            {
+              "start": 1856,
+              "stop": 1920,
+              "differing_words": 505694
+            },
+            {
+              "start": 1920,
+              "stop": 1984,
+              "differing_words": 506638
+            },
+            {
+              "start": 1984,
+              "stop": 2048,
+              "differing_words": 506198
+            },
+            {
+              "start": 2048,
+              "stop": 2112,
+              "differing_words": 508460
+            },
+            {
+              "start": 2112,
+              "stop": 2164,
+              "differing_words": 412336
+            }
+          ]
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true,
+          "differing_words": 75,
+          "first_witnesses": [
+            {
+              "row": 0,
+              "column": 1445,
+              "solo_word": 48864,
+              "stock_word": 48863,
+              "fp64_rounded_word": 48863
+            },
+            {
+              "row": 2,
+              "column": 4900,
+              "solo_word": 16348,
+              "stock_word": 16349,
+              "fp64_rounded_word": 16348
+            },
+            {
+              "row": 4,
+              "column": 7659,
+              "solo_word": 15630,
+              "stock_word": 15631,
+              "fp64_rounded_word": 15630
+            },
+            {
+              "row": 8,
+              "column": 7591,
+              "solo_word": 16040,
+              "stock_word": 16039,
+              "fp64_rounded_word": 16040
+            },
+            {
+              "row": 8,
+              "column": 8159,
+              "solo_word": 49021,
+              "stock_word": 49020,
+              "fp64_rounded_word": 49020
+            },
+            {
+              "row": 9,
+              "column": 4793,
+              "solo_word": 16371,
+              "stock_word": 16370,
+              "fp64_rounded_word": 16370
+            },
+            {
+              "row": 9,
+              "column": 6799,
+              "solo_word": 48344,
+              "stock_word": 48345,
+              "fp64_rounded_word": 48344
+            },
+            {
+              "row": 10,
+              "column": 344,
+              "solo_word": 47747,
+              "stock_word": 47746,
+              "fp64_rounded_word": 47746
+            },
+            {
+              "row": 10,
+              "column": 4490,
+              "solo_word": 15471,
+              "stock_word": 15470,
+              "fp64_rounded_word": 15471
+            },
+            {
+              "row": 11,
+              "column": 732,
+              "solo_word": 49145,
+              "stock_word": 49144,
+              "fp64_rounded_word": 49144
+            },
+            {
+              "row": 12,
+              "column": 61,
+              "solo_word": 47814,
+              "stock_word": 47815,
+              "fp64_rounded_word": 47814
+            },
+            {
+              "row": 13,
+              "column": 7515,
+              "solo_word": 15220,
+              "stock_word": 15219,
+              "fp64_rounded_word": 15219
+            },
+            {
+              "row": 15,
+              "column": 5344,
+              "solo_word": 16561,
+              "stock_word": 16562,
+              "fp64_rounded_word": 16562
+            },
+            {
+              "row": 16,
+              "column": 1980,
+              "solo_word": 49333,
+              "stock_word": 49334,
+              "fp64_rounded_word": 49333
+            },
+            {
+              "row": 16,
+              "column": 3111,
+              "solo_word": 14950,
+              "stock_word": 14949,
+              "fp64_rounded_word": 14950
+            },
+            {
+              "row": 17,
+              "column": 819,
+              "solo_word": 47376,
+              "stock_word": 47377,
+              "fp64_rounded_word": 47376
+            }
+          ],
+          "full_history_changed_blocks": [
+            {
+              "start": 0,
+              "stop": 64,
+              "differing_words": 39
+            },
+            {
+              "start": 64,
+              "stop": 128,
+              "differing_words": 36
+            },
+            {
+              "start": 128,
+              "stop": 192,
+              "differing_words": 46
+            },
+            {
+              "start": 192,
+              "stop": 256,
+              "differing_words": 32
+            },
+            {
+              "start": 256,
+              "stop": 320,
+              "differing_words": 52
+            },
+            {
+              "start": 320,
+              "stop": 384,
+              "differing_words": 34
+            },
+            {
+              "start": 384,
+              "stop": 448,
+              "differing_words": 38
+            },
+            {
+              "start": 448,
+              "stop": 512,
+              "differing_words": 35
+            },
+            {
+              "start": 512,
+              "stop": 576,
+              "differing_words": 46
+            },
+            {
+              "start": 576,
+              "stop": 640,
+              "differing_words": 46
+            },
+            {
+              "start": 640,
+              "stop": 704,
+              "differing_words": 55
+            },
+            {
+              "start": 704,
+              "stop": 768,
+              "differing_words": 47
+            },
+            {
+              "start": 768,
+              "stop": 832,
+              "differing_words": 65
+            },
+            {
+              "start": 832,
+              "stop": 896,
+              "differing_words": 52
+            },
+            {
+              "start": 896,
+              "stop": 960,
+              "differing_words": 47
+            },
+            {
+              "start": 960,
+              "stop": 1024,
+              "differing_words": 42
+            },
+            {
+              "start": 1024,
+              "stop": 1088,
+              "differing_words": 39
+            },
+            {
+              "start": 1088,
+              "stop": 1152,
+              "differing_words": 52
+            },
+            {
+              "start": 1152,
+              "stop": 1216,
+              "differing_words": 52
+            },
+            {
+              "start": 1216,
+              "stop": 1280,
+              "differing_words": 38
+            },
+            {
+              "start": 1280,
+              "stop": 1344,
+              "differing_words": 45
+            },
+            {
+              "start": 1344,
+              "stop": 1408,
+              "differing_words": 51
+            },
+            {
+              "start": 1408,
+              "stop": 1472,
+              "differing_words": 37
+            },
+            {
+              "start": 1472,
+              "stop": 1536,
+              "differing_words": 49
+            },
+            {
+              "start": 1536,
+              "stop": 1600,
+              "differing_words": 54
+            },
+            {
+              "start": 1600,
+              "stop": 1664,
+              "differing_words": 52
+            },
+            {
+              "start": 1664,
+              "stop": 1728,
+              "differing_words": 43
+            },
+            {
+              "start": 1728,
+              "stop": 1792,
+              "differing_words": 35
+            },
+            {
+              "start": 1792,
+              "stop": 1856,
+              "differing_words": 46
+            },
+            {
+              "start": 1856,
+              "stop": 1920,
+              "differing_words": 44
+            },
+            {
+              "start": 1920,
+              "stop": 1984,
+              "differing_words": 45
+            },
+            {
+              "start": 1984,
+              "stop": 2048,
+              "differing_words": 43
+            },
+            {
+              "start": 2048,
+              "stop": 2112,
+              "differing_words": 39
+            },
+            {
+              "start": 2112,
+              "stop": 2164,
+              "differing_words": 40
+            }
+          ]
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true,
+          "differing_words": 75,
+          "first_witnesses": [
+            {
+              "row": 0,
+              "column": 1445,
+              "solo_word": 48864,
+              "stock_word": 48863,
+              "fp64_rounded_word": 48863
+            },
+            {
+              "row": 2,
+              "column": 4900,
+              "solo_word": 16348,
+              "stock_word": 16349,
+              "fp64_rounded_word": 16348
+            },
+            {
+              "row": 4,
+              "column": 7659,
+              "solo_word": 15630,
+              "stock_word": 15631,
+              "fp64_rounded_word": 15630
+            },
+            {
+              "row": 8,
+              "column": 7591,
+              "solo_word": 16040,
+              "stock_word": 16039,
+              "fp64_rounded_word": 16040
+            },
+            {
+              "row": 8,
+              "column": 8159,
+              "solo_word": 49021,
+              "stock_word": 49020,
+              "fp64_rounded_word": 49020
+            },
+            {
+              "row": 9,
+              "column": 4793,
+              "solo_word": 16371,
+              "stock_word": 16370,
+              "fp64_rounded_word": 16370
+            },
+            {
+              "row": 9,
+              "column": 6799,
+              "solo_word": 48344,
+              "stock_word": 48345,
+              "fp64_rounded_word": 48344
+            },
+            {
+              "row": 10,
+              "column": 344,
+              "solo_word": 47747,
+              "stock_word": 47746,
+              "fp64_rounded_word": 47746
+            },
+            {
+              "row": 10,
+              "column": 4490,
+              "solo_word": 15471,
+              "stock_word": 15470,
+              "fp64_rounded_word": 15471
+            },
+            {
+              "row": 11,
+              "column": 732,
+              "solo_word": 49145,
+              "stock_word": 49144,
+              "fp64_rounded_word": 49144
+            },
+            {
+              "row": 12,
+              "column": 61,
+              "solo_word": 47814,
+              "stock_word": 47815,
+              "fp64_rounded_word": 47814
+            },
+            {
+              "row": 13,
+              "column": 7515,
+              "solo_word": 15220,
+              "stock_word": 15219,
+              "fp64_rounded_word": 15219
+            },
+            {
+              "row": 15,
+              "column": 5344,
+              "solo_word": 16561,
+              "stock_word": 16562,
+              "fp64_rounded_word": 16562
+            },
+            {
+              "row": 16,
+              "column": 1980,
+              "solo_word": 49333,
+              "stock_word": 49334,
+              "fp64_rounded_word": 49333
+            },
+            {
+              "row": 16,
+              "column": 3111,
+              "solo_word": 14950,
+              "stock_word": 14949,
+              "fp64_rounded_word": 14950
+            },
+            {
+              "row": 17,
+              "column": 819,
+              "solo_word": 47376,
+              "stock_word": 47377,
+              "fp64_rounded_word": 47376
+            }
+          ],
+          "full_history_changed_blocks": [
+            {
+              "start": 0,
+              "stop": 64,
+              "differing_words": 39
+            },
+            {
+              "start": 64,
+              "stop": 128,
+              "differing_words": 36
+            },
+            {
+              "start": 128,
+              "stop": 192,
+              "differing_words": 46
+            },
+            {
+              "start": 192,
+              "stop": 256,
+              "differing_words": 32
+            },
+            {
+              "start": 256,
+              "stop": 320,
+              "differing_words": 52
+            },
+            {
+              "start": 320,
+              "stop": 384,
+              "differing_words": 34
+            },
+            {
+              "start": 384,
+              "stop": 448,
+              "differing_words": 38
+            },
+            {
+              "start": 448,
+              "stop": 512,
+              "differing_words": 35
+            },
+            {
+              "start": 512,
+              "stop": 576,
+              "differing_words": 46
+            },
+            {
+              "start": 576,
+              "stop": 640,
+              "differing_words": 46
+            },
+            {
+              "start": 640,
+              "stop": 704,
+              "differing_words": 55
+            },
+            {
+              "start": 704,
+              "stop": 768,
+              "differing_words": 47
+            },
+            {
+              "start": 768,
+              "stop": 832,
+              "differing_words": 65
+            },
+            {
+              "start": 832,
+              "stop": 896,
+              "differing_words": 52
+            },
+            {
+              "start": 896,
+              "stop": 960,
+              "differing_words": 47
+            },
+            {
+              "start": 960,
+              "stop": 1024,
+              "differing_words": 42
+            },
+            {
+              "start": 1024,
+              "stop": 1088,
+              "differing_words": 39
+            },
+            {
+              "start": 1088,
+              "stop": 1152,
+              "differing_words": 52
+            },
+            {
+              "start": 1152,
+              "stop": 1216,
+              "differing_words": 52
+            },
+            {
+              "start": 1216,
+              "stop": 1280,
+              "differing_words": 38
+            },
+            {
+              "start": 1280,
+              "stop": 1344,
+              "differing_words": 45
+            },
+            {
+              "start": 1344,
+              "stop": 1408,
+              "differing_words": 51
+            },
+            {
+              "start": 1408,
+              "stop": 1472,
+              "differing_words": 37
+            },
+            {
+              "start": 1472,
+              "stop": 1536,
+              "differing_words": 49
+            },
+            {
+              "start": 1536,
+              "stop": 1600,
+              "differing_words": 54
+            },
+            {
+              "start": 1600,
+              "stop": 1664,
+              "differing_words": 52
+            },
+            {
+              "start": 1664,
+              "stop": 1728,
+              "differing_words": 43
+            },
+            {
+              "start": 1728,
+              "stop": 1792,
+              "differing_words": 35
+            },
+            {
+              "start": 1792,
+              "stop": 1856,
+              "differing_words": 46
+            },
+            {
+              "start": 1856,
+              "stop": 1920,
+              "differing_words": 44
+            },
+            {
+              "start": 1920,
+              "stop": 1984,
+              "differing_words": 45
+            },
+            {
+              "start": 1984,
+              "stop": 2048,
+              "differing_words": 43
+            },
+            {
+              "start": 2048,
+              "stop": 2112,
+              "differing_words": 39
+            },
+            {
+              "start": 2112,
+              "stop": 2164,
+              "differing_words": 40
+            }
+          ]
+        }
+      ],
+      "partitioned_exact_screen": {
+        "matched_focal_output_exact": true,
+        "comparisons": [
+          {
+            "rows": 2164,
+            "permutation_equal": true,
+            "packed_candidate_sha256": "64147b4bef9876d1259c4038ccc4ed43369b8e369e4923a73bf1f6783557ac32",
+            "unpermuted_candidate_sha256": "64147b4bef9876d1259c4038ccc4ed43369b8e369e4923a73bf1f6783557ac32",
+            "focal_candidate_sha256": "64147b4bef9876d1259c4038ccc4ed43369b8e369e4923a73bf1f6783557ac32",
+            "checked_words": 1580,
+            "exact_word_mismatches": 0,
+            "held_out_words": 64,
+            "held_out_mismatches": 0
+          },
+          {
+            "rows": 2292,
+            "permutation_equal": true,
+            "packed_candidate_sha256": "250e79d0171314fbbdf393d0f03de2c02a8e326924596abfcde8fa765e9a99e2",
+            "unpermuted_candidate_sha256": "250e79d0171314fbbdf393d0f03de2c02a8e326924596abfcde8fa765e9a99e2",
+            "focal_candidate_sha256": "64147b4bef9876d1259c4038ccc4ed43369b8e369e4923a73bf1f6783557ac32",
+            "checked_words": 1580,
+            "exact_word_mismatches": 0,
+            "held_out_words": 64,
+            "held_out_mismatches": 0
+          }
+        ],
+        "exact_sample_and_invariance_passed": true,
+        "isolated_eager_gpu_event_ms": {
+          "2164": {
+            "stock": [
+              0.12084200233221054,
+              0.1793929934501648,
+              0.13718099892139435,
+              0.1808920055627823,
+              0.14219200611114502,
+              0.15915200114250183,
+              0.1404609978199005,
+              0.16824199259281158
+            ],
+            "candidate": [
+              6.954148769378662,
+              6.873898029327393,
+              6.8974480628967285,
+              6.904277801513672,
+              6.899888038635254,
+              6.875237941741943,
+              6.900857925415039,
+              6.865437984466553
+            ]
+          },
+          "2292": {
+            "stock": [
+              0.13048100471496582,
+              0.18816199898719788,
+              0.14350099861621857,
+              0.17314200103282928,
+              0.14803199470043182,
+              0.18602199852466583,
+              0.1512710005044937,
+              0.17384199798107147
+            ],
+            "candidate": [
+              7.299572944641113,
+              7.2249321937561035,
+              7.28215217590332,
+              7.263852119445801,
+              7.316483020782471,
+              7.2967729568481445,
+              7.281921863555908,
+              7.306612014770508
+            ]
+          }
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "site": "layer12-attention",
+      "geometry": [
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2164,
+          0
+        ],
+        [
+          2168,
+          4
+        ],
+        [
+          2292,
+          128
+        ],
+        [
+          2292,
+          128
+        ]
+      ],
+      "weight_sha256": "2dc42cd8a15fd79a16ca69b68ae3403403e5644f1d4eddfe7d7c2337b70cb8d4",
+      "observations": [
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0,
+          "first_witnesses": [],
+          "full_history_changed_blocks": []
+        },
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0,
+          "first_witnesses": [],
+          "full_history_changed_blocks": []
+        },
+        {
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true,
+          "differing_words": 0,
+          "first_witnesses": [],
+          "full_history_changed_blocks": []
+        },
+        {
+          "rows": 2168,
+          "focal_start": 4,
+          "exact_stock_replay": true,
+          "differing_words": 991052,
+          "first_witnesses": [],
+          "full_history_changed_blocks": [
+            {
+              "start": 0,
+              "stop": 64,
+              "differing_words": 482552
+            },
+            {
+              "start": 64,
+              "stop": 128,
+              "differing_words": 508500
+            },
+            {
+              "start": 128,
+              "stop": 192,
+              "differing_words": 509606
+            },
+            {
+              "start": 192,
+              "stop": 256,
+              "differing_words": 507732
+            },
+            {
+              "start": 256,
+              "stop": 320,
+              "differing_words": 508422
+            },
+            {
+              "start": 320,
+              "stop": 384,
+              "differing_words": 510035
+            },
+            {
+              "start": 384,
+              "stop": 448,
+              "differing_words": 507977
+            },
+            {
+              "start": 448,
+              "stop": 512,
+              "differing_words": 506615
+            },
+            {
+              "start": 512,
+              "stop": 576,
+              "differing_words": 508842
+            },
+            {
+              "start": 576,
+              "stop": 640,
+              "differing_words": 509807
+            },
+            {
+              "start": 640,
+              "stop": 704,
+              "differing_words": 509386
+            },
+            {
+              "start": 704,
+              "stop": 768,
+              "differing_words": 507095
+            },
+            {
+              "start": 768,
+              "stop": 832,
+              "differing_words": 507152
+            },
+            {
+              "start": 832,
+              "stop": 896,
+              "differing_words": 508060
+            },
+            {
+              "start": 896,
+              "stop": 960,
+              "differing_words": 509208
+            },
+            {
+              "start": 960,
+              "stop": 1024,
+              "differing_words": 507372
+            },
+            {
+              "start": 1024,
+              "stop": 1088,
+              "differing_words": 508948
+            },
+            {
+              "start": 1088,
+              "stop": 1152,
+              "differing_words": 507366
+            },
+            {
+              "start": 1152,
+              "stop": 1216,
+              "differing_words": 508067
+            },
+            {
+              "start": 1216,
+              "stop": 1280,
+              "differing_words": 510672
+            },
+            {
+              "start": 1280,
+              "stop": 1344,
+              "differing_words": 506849
+            },
+            {
+              "start": 1344,
+              "stop": 1408,
+              "differing_words": 509148
+            },
+            {
+              "start": 1408,
+              "stop": 1472,
+              "differing_words": 506742
+            },
+            {
+              "start": 1472,
+              "stop": 1536,
+              "differing_words": 504720
+            },
+            {
+              "start": 1536,
+              "stop": 1600,
+              "differing_words": 510652
+            },
+            {
+              "start": 1600,
+              "stop": 1664,
+              "differing_words": 509110
+            },
+            {
+              "start": 1664,
+              "stop": 1728,
+              "differing_words": 506402
+            },
+            {
+              "start": 1728,
+              "stop": 1792,
+              "differing_words": 509925
+            },
+            {
+              "start": 1792,
+              "stop": 1856,
+              "differing_words": 506514
+            },
+            {
+              "start": 1856,
+              "stop": 1920,
+              "differing_words": 505694
+            },
+            {
+              "start": 1920,
+              "stop": 1984,
+              "differing_words": 506638
+            },
+            {
+              "start": 1984,
+              "stop": 2048,
+              "differing_words": 506198
+            },
+            {
+              "start": 2048,
+              "stop": 2112,
+              "differing_words": 508460
+            },
+            {
+              "start": 2112,
+              "stop": 2164,
+              "differing_words": 412336
+            }
+          ]
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true,
+          "differing_words": 75,
+          "first_witnesses": [
+            {
+              "row": 0,
+              "column": 1445,
+              "solo_word": 48864,
+              "stock_word": 48863,
+              "fp64_rounded_word": 48863
+            },
+            {
+              "row": 2,
+              "column": 4900,
+              "solo_word": 16348,
+              "stock_word": 16349,
+              "fp64_rounded_word": 16348
+            },
+            {
+              "row": 4,
+              "column": 7659,
+              "solo_word": 15630,
+              "stock_word": 15631,
+              "fp64_rounded_word": 15630
+            },
+            {
+              "row": 8,
+              "column": 7591,
+              "solo_word": 16040,
+              "stock_word": 16039,
+              "fp64_rounded_word": 16040
+            },
+            {
+              "row": 8,
+              "column": 8159,
+              "solo_word": 49021,
+              "stock_word": 49020,
+              "fp64_rounded_word": 49020
+            },
+            {
+              "row": 9,
+              "column": 4793,
+              "solo_word": 16371,
+              "stock_word": 16370,
+              "fp64_rounded_word": 16370
+            },
+            {
+              "row": 9,
+              "column": 6799,
+              "solo_word": 48344,
+              "stock_word": 48345,
+              "fp64_rounded_word": 48344
+            },
+            {
+              "row": 10,
+              "column": 344,
+              "solo_word": 47747,
+              "stock_word": 47746,
+              "fp64_rounded_word": 47746
+            },
+            {
+              "row": 10,
+              "column": 4490,
+              "solo_word": 15471,
+              "stock_word": 15470,
+              "fp64_rounded_word": 15471
+            },
+            {
+              "row": 11,
+              "column": 732,
+              "solo_word": 49145,
+              "stock_word": 49144,
+              "fp64_rounded_word": 49144
+            },
+            {
+              "row": 12,
+              "column": 61,
+              "solo_word": 47814,
+              "stock_word": 47815,
+              "fp64_rounded_word": 47814
+            },
+            {
+              "row": 13,
+              "column": 7515,
+              "solo_word": 15220,
+              "stock_word": 15219,
+              "fp64_rounded_word": 15219
+            },
+            {
+              "row": 15,
+              "column": 5344,
+              "solo_word": 16561,
+              "stock_word": 16562,
+              "fp64_rounded_word": 16562
+            },
+            {
+              "row": 16,
+              "column": 1980,
+              "solo_word": 49333,
+              "stock_word": 49334,
+              "fp64_rounded_word": 49333
+            },
+            {
+              "row": 16,
+              "column": 3111,
+              "solo_word": 14950,
+              "stock_word": 14949,
+              "fp64_rounded_word": 14950
+            },
+            {
+              "row": 17,
+              "column": 819,
+              "solo_word": 47376,
+              "stock_word": 47377,
+              "fp64_rounded_word": 47376
+            }
+          ],
+          "full_history_changed_blocks": [
+            {
+              "start": 0,
+              "stop": 64,
+              "differing_words": 39
+            },
+            {
+              "start": 64,
+              "stop": 128,
+              "differing_words": 36
+            },
+            {
+              "start": 128,
+              "stop": 192,
+              "differing_words": 46
+            },
+            {
+              "start": 192,
+              "stop": 256,
+              "differing_words": 32
+            },
+            {
+              "start": 256,
+              "stop": 320,
+              "differing_words": 52
+            },
+            {
+              "start": 320,
+              "stop": 384,
+              "differing_words": 34
+            },
+            {
+              "start": 384,
+              "stop": 448,
+              "differing_words": 38
+            },
+            {
+              "start": 448,
+              "stop": 512,
+              "differing_words": 35
+            },
+            {
+              "start": 512,
+              "stop": 576,
+              "differing_words": 46
+            },
+            {
+              "start": 576,
+              "stop": 640,
+              "differing_words": 46
+            },
+            {
+              "start": 640,
+              "stop": 704,
+              "differing_words": 55
+            },
+            {
+              "start": 704,
+              "stop": 768,
+              "differing_words": 47
+            },
+            {
+              "start": 768,
+              "stop": 832,
+              "differing_words": 65
+            },
+            {
+              "start": 832,
+              "stop": 896,
+              "differing_words": 52
+            },
+            {
+              "start": 896,
+              "stop": 960,
+              "differing_words": 47
+            },
+            {
+              "start": 960,
+              "stop": 1024,
+              "differing_words": 42
+            },
+            {
+              "start": 1024,
+              "stop": 1088,
+              "differing_words": 39
+            },
+            {
+              "start": 1088,
+              "stop": 1152,
+              "differing_words": 52
+            },
+            {
+              "start": 1152,
+              "stop": 1216,
+              "differing_words": 52
+            },
+            {
+              "start": 1216,
+              "stop": 1280,
+              "differing_words": 38
+            },
+            {
+              "start": 1280,
+              "stop": 1344,
+              "differing_words": 45
+            },
+            {
+              "start": 1344,
+              "stop": 1408,
+              "differing_words": 51
+            },
+            {
+              "start": 1408,
+              "stop": 1472,
+              "differing_words": 37
+            },
+            {
+              "start": 1472,
+              "stop": 1536,
+              "differing_words": 49
+            },
+            {
+              "start": 1536,
+              "stop": 1600,
+              "differing_words": 54
+            },
+            {
+              "start": 1600,
+              "stop": 1664,
+              "differing_words": 52
+            },
+            {
+              "start": 1664,
+              "stop": 1728,
+              "differing_words": 43
+            },
+            {
+              "start": 1728,
+              "stop": 1792,
+              "differing_words": 35
+            },
+            {
+              "start": 1792,
+              "stop": 1856,
+              "differing_words": 46
+            },
+            {
+              "start": 1856,
+              "stop": 1920,
+              "differing_words": 44
+            },
+            {
+              "start": 1920,
+              "stop": 1984,
+              "differing_words": 45
+            },
+            {
+              "start": 1984,
+              "stop": 2048,
+              "differing_words": 43
+            },
+            {
+              "start": 2048,
+              "stop": 2112,
+              "differing_words": 39
+            },
+            {
+              "start": 2112,
+              "stop": 2164,
+              "differing_words": 40
+            }
+          ]
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true,
+          "differing_words": 75,
+          "first_witnesses": [
+            {
+              "row": 0,
+              "column": 1445,
+              "solo_word": 48864,
+              "stock_word": 48863,
+              "fp64_rounded_word": 48863
+            },
+            {
+              "row": 2,
+              "column": 4900,
+              "solo_word": 16348,
+              "stock_word": 16349,
+              "fp64_rounded_word": 16348
+            },
+            {
+              "row": 4,
+              "column": 7659,
+              "solo_word": 15630,
+              "stock_word": 15631,
+              "fp64_rounded_word": 15630
+            },
+            {
+              "row": 8,
+              "column": 7591,
+              "solo_word": 16040,
+              "stock_word": 16039,
+              "fp64_rounded_word": 16040
+            },
+            {
+              "row": 8,
+              "column": 8159,
+              "solo_word": 49021,
+              "stock_word": 49020,
+              "fp64_rounded_word": 49020
+            },
+            {
+              "row": 9,
+              "column": 4793,
+              "solo_word": 16371,
+              "stock_word": 16370,
+              "fp64_rounded_word": 16370
+            },
+            {
+              "row": 9,
+              "column": 6799,
+              "solo_word": 48344,
+              "stock_word": 48345,
+              "fp64_rounded_word": 48344
+            },
+            {
+              "row": 10,
+              "column": 344,
+              "solo_word": 47747,
+              "stock_word": 47746,
+              "fp64_rounded_word": 47746
+            },
+            {
+              "row": 10,
+              "column": 4490,
+              "solo_word": 15471,
+              "stock_word": 15470,
+              "fp64_rounded_word": 15471
+            },
+            {
+              "row": 11,
+              "column": 732,
+              "solo_word": 49145,
+              "stock_word": 49144,
+              "fp64_rounded_word": 49144
+            },
+            {
+              "row": 12,
+              "column": 61,
+              "solo_word": 47814,
+              "stock_word": 47815,
+              "fp64_rounded_word": 47814
+            },
+            {
+              "row": 13,
+              "column": 7515,
+              "solo_word": 15220,
+              "stock_word": 15219,
+              "fp64_rounded_word": 15219
+            },
+            {
+              "row": 15,
+              "column": 5344,
+              "solo_word": 16561,
+              "stock_word": 16562,
+              "fp64_rounded_word": 16562
+            },
+            {
+              "row": 16,
+              "column": 1980,
+              "solo_word": 49333,
+              "stock_word": 49334,
+              "fp64_rounded_word": 49333
+            },
+            {
+              "row": 16,
+              "column": 3111,
+              "solo_word": 14950,
+              "stock_word": 14949,
+              "fp64_rounded_word": 14950
+            },
+            {
+              "row": 17,
+              "column": 819,
+              "solo_word": 47376,
+              "stock_word": 47377,
+              "fp64_rounded_word": 47376
+            }
+          ],
+          "full_history_changed_blocks": [
+            {
+              "start": 0,
+              "stop": 64,
+              "differing_words": 39
+            },
+            {
+              "start": 64,
+              "stop": 128,
+              "differing_words": 36
+            },
+            {
+              "start": 128,
+              "stop": 192,
+              "differing_words": 46
+            },
+            {
+              "start": 192,
+              "stop": 256,
+              "differing_words": 32
+            },
+            {
+              "start": 256,
+              "stop": 320,
+              "differing_words": 52
+            },
+            {
+              "start": 320,
+              "stop": 384,
+              "differing_words": 34
+            },
+            {
+              "start": 384,
+              "stop": 448,
+              "differing_words": 38
+            },
+            {
+              "start": 448,
+              "stop": 512,
+              "differing_words": 35
+            },
+            {
+              "start": 512,
+              "stop": 576,
+              "differing_words": 46
+            },
+            {
+              "start": 576,
+              "stop": 640,
+              "differing_words": 46
+            },
+            {
+              "start": 640,
+              "stop": 704,
+              "differing_words": 55
+            },
+            {
+              "start": 704,
+              "stop": 768,
+              "differing_words": 47
+            },
+            {
+              "start": 768,
+              "stop": 832,
+              "differing_words": 65
+            },
+            {
+              "start": 832,
+              "stop": 896,
+              "differing_words": 52
+            },
+            {
+              "start": 896,
+              "stop": 960,
+              "differing_words": 47
+            },
+            {
+              "start": 960,
+              "stop": 1024,
+              "differing_words": 42
+            },
+            {
+              "start": 1024,
+              "stop": 1088,
+              "differing_words": 39
+            },
+            {
+              "start": 1088,
+              "stop": 1152,
+              "differing_words": 52
+            },
+            {
+              "start": 1152,
+              "stop": 1216,
+              "differing_words": 52
+            },
+            {
+              "start": 1216,
+              "stop": 1280,
+              "differing_words": 38
+            },
+            {
+              "start": 1280,
+              "stop": 1344,
+              "differing_words": 45
+            },
+            {
+              "start": 1344,
+              "stop": 1408,
+              "differing_words": 51
+            },
+            {
+              "start": 1408,
+              "stop": 1472,
+              "differing_words": 37
+            },
+            {
+              "start": 1472,
+              "stop": 1536,
+              "differing_words": 49
+            },
+            {
+              "start": 1536,
+              "stop": 1600,
+              "differing_words": 54
+            },
+            {
+              "start": 1600,
+              "stop": 1664,
+              "differing_words": 52
+            },
+            {
+              "start": 1664,
+              "stop": 1728,
+              "differing_words": 43
+            },
+            {
+              "start": 1728,
+              "stop": 1792,
+              "differing_words": 35
+            },
+            {
+              "start": 1792,
+              "stop": 1856,
+              "differing_words": 46
+            },
+            {
+              "start": 1856,
+              "stop": 1920,
+              "differing_words": 44
+            },
+            {
+              "start": 1920,
+              "stop": 1984,
+              "differing_words": 45
+            },
+            {
+              "start": 1984,
+              "stop": 2048,
+              "differing_words": 43
+            },
+            {
+              "start": 2048,
+              "stop": 2112,
+              "differing_words": 39
+            },
+            {
+              "start": 2112,
+              "stop": 2164,
+              "differing_words": 40
+            }
+          ]
+        }
+      ],
+      "partitioned_exact_screen": {
+        "matched_focal_output_exact": true,
+        "comparisons": [
+          {
+            "rows": 2164,
+            "permutation_equal": true,
+            "packed_candidate_sha256": "64147b4bef9876d1259c4038ccc4ed43369b8e369e4923a73bf1f6783557ac32",
+            "unpermuted_candidate_sha256": "64147b4bef9876d1259c4038ccc4ed43369b8e369e4923a73bf1f6783557ac32",
+            "focal_candidate_sha256": "64147b4bef9876d1259c4038ccc4ed43369b8e369e4923a73bf1f6783557ac32",
+            "checked_words": 1580,
+            "exact_word_mismatches": 0,
+            "held_out_words": 64,
+            "held_out_mismatches": 0
+          },
+          {
+            "rows": 2292,
+            "permutation_equal": true,
+            "packed_candidate_sha256": "250e79d0171314fbbdf393d0f03de2c02a8e326924596abfcde8fa765e9a99e2",
+            "unpermuted_candidate_sha256": "250e79d0171314fbbdf393d0f03de2c02a8e326924596abfcde8fa765e9a99e2",
+            "focal_candidate_sha256": "64147b4bef9876d1259c4038ccc4ed43369b8e369e4923a73bf1f6783557ac32",
+            "checked_words": 1580,
+            "exact_word_mismatches": 0,
+            "held_out_words": 64,
+            "held_out_mismatches": 0
+          }
+        ],
+        "exact_sample_and_invariance_passed": true,
+        "isolated_eager_gpu_event_ms": {
+          "2164": {
+            "stock": [
+              0.12156199663877487,
+              0.1777620017528534,
+              0.14117200672626495,
+              0.17789199948310852,
+              0.14121200144290924,
+              0.16217200458049774,
+              0.14059199392795563,
+              0.17092199623584747
+            ],
+            "candidate": [
+              7.049836158752441,
+              6.868602752685547,
+              6.910813808441162,
+              6.975045204162598,
+              6.875884056091309,
+              6.863022804260254,
+              6.9179840087890625,
+              6.857314109802246
+            ]
+          },
+          "2292": {
+            "stock": [
+              0.13256199657917023,
+              0.1831119954586029,
+              0.14982199668884277,
+              0.17283199727535248,
+              0.1491820067167282,
+              0.18638299405574799,
+              0.14815199375152588,
+              0.19961300492286682
+            ],
+            "candidate": [
+              7.326098918914795,
+              7.295807838439941,
+              7.3499298095703125,
+              7.271788120269775,
+              7.368229866027832,
+              7.275238990783691,
+              7.309459209442139,
+              7.23640775680542
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

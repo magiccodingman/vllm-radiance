@@ -1,0 +1,17 @@
+{
+  "source_role": "layer-8 serial target actual cache window",
+  "source_positions": [
+    12297,
+    12298
+  ],
+  "target_probe_fidelity": true,
+  "destination": "layer-8 speculative Triton causal_conv1d_update",
+  "guard_both_ranks": "convolution witness exceeds compact state budget",
+  "per_compact_tensor_limit_bytes": 16777216,
+  "operation": "allocate remapped slot scratch with captured pool strides",
+  "native_consumer_executed_with_injected_state": false,
+  "execution_manifest_sha256": {
+    "target": "31d384dcb984d3107679a7a28a2647b1be54938bfdf06532ef9dbf5ab08c1715",
+    "width-three": "b907adab1c6e9ae342e29a8a17117aae8e0423c81ae04670bf59468f51757246"
+  }
+}

@@ -1,0 +1,34 @@
+--- a/hooks/model.py
++++ b/hooks/model.py
+@@ -434,8 +434,9 @@
+         else:
+             if self.use_hc_sequence_parallel:
+                 block_input = sp_all_gather(block_input)[: positions.shape[-1]]
+-            if self.layer_idx == 0:
+-                mlp_out = self.mlp(block_input, moe_history_positions=positions)
++            if self.layer_idx in (0, 1):
++                mlp_out = self.mlp(block_input, moe_history_positions=positions,
++                                   moe_history_layer=self.layer_idx)
+             else:
+                 mlp_out = self.mlp(block_input)
+             if self.use_hc_sequence_parallel:
+--- a/hooks/qwen3_next.py
++++ b/hooks/qwen3_next.py
+@@ -273,7 +273,7 @@
+         self,
+         hidden_states: torch.Tensor,
+         already_sequence_parallel: bool = False,
+-        *, moe_history_positions=None,
++        *, moe_history_positions=None, moe_history_layer=0,
+     ) -> torch.Tensor:
+         # NOTE: hidden_states can have either 1D or 2D shape.
+         orig_shape = hidden_states.shape
+@@ -284,7 +284,7 @@
+             hidden_states = sequence_parallel_chunk(hidden_states)
+ 
+         from ie026_qwen4_prefill_boundary import moe_history_trace
+-        with moe_history_trace(self, moe_history_positions) as tap:
++        with moe_history_trace(self, moe_history_positions, layer=moe_history_layer) as tap:
+             replicated_shared_output = (
+                 self.shared_expert(hidden_states)
+                 if self.replicate_shared_expert and self.shared_expert is not None

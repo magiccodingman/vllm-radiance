@@ -1,0 +1,43 @@
+--- a/ple_layer.py
++++ b/ple_layer.py
+@@ -818,0 +819,4 @@
++        if watch and packed in (2718, 2725):
++            from early_producer_probe import bind_ple_weight
++
++            bind_ple_weight(self.kv_proj)
+--- a/early_producer_probe.py
++++ b/early_producer_probe.py
+@@ -63,0 +64,31 @@
++PLE_WEIGHT = None
++WEIGHT_REPORTED = False
++
++
++def bind_ple_weight(linear):
++    global PLE_WEIGHT
++    weight = linear.weight
++    if (weight.shape != (10240, 2048) or weight.dtype != torch.bfloat16
++            or linear.bias is not None):
++        raise ValueError("unexpected live PLE projection descriptor")
++    if PLE_WEIGHT is not None and weight is not PLE_WEIGHT[0]:
++        raise ValueError("live PLE projection weight object changed")
++    PLE_WEIGHT = weight, type(linear.quant_method).__name__
++
++
++def report_ple_weight(rank):
++    global WEIGHT_REPORTED
++    if WEIGHT_REPORTED:
++        return
++    if PLE_WEIGHT is None:
++        raise ValueError("target PLE layer was not observed")
++    weight, method = PLE_WEIGHT
++    payload = weight.detach().contiguous().cpu().view(torch.uint8).numpy()
++    value = dict(rank=rank, method=method, dtype=str(weight.dtype), shape=list(weight.shape),
++                 strides=list(weight.stride()), sha256=sha256(payload).hexdigest())
++    path = Path(f"/width-layer-captures/ple-loaded-weight-rank{rank}.json")
++    with path.open("x") as stream:
++        json.dump(value, stream)
++    WEIGHT_REPORTED = True
++
++
+@@ -71,0 +103 @@
++    report_ple_weight(rank)

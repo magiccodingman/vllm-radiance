@@ -1,0 +1,24 @@
+{
+  "run": "ie026-qsa-metadata-UqCMJj4V",
+  "control": "ie026-engram-boundary-5Qo34H9B",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "qsa_source_sha256": "a730adae6edb60d8ea13e20680e54dd177f748d4cdee016f1c83f54df37419af",
+  "launch_sha256": "f7333b9e8e6f3bae00d677565b8d128591f9de86b4aa89729630a33529b09de9",
+  "scope": "TP2, PIECEWISE-only, no speculation, stock QSA arithmetic, historical Engram eager boundary retained",
+  "change": "historical live-metadata QSA boundary wraps both custom op callbacks without changing their registered signatures",
+  "passed": [
+    "health",
+    "models",
+    "chat",
+    "reasoning",
+    "tool",
+    "streaming"
+  ],
+  "streaming": {
+    "done": true,
+    "chunks": 12,
+    "content_chunks": 10,
+    "finish_events": 1
+  },
+  "next_lane": "repeat from installed image with live metadata enabled and canonical substitution disabled"
+}

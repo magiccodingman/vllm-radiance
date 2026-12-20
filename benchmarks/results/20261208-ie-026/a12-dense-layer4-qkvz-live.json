@@ -1,0 +1,237 @@
+{
+  "ranks": [
+    {
+      "rank": 0,
+      "witnesses": [
+        {
+          "sample": 4,
+          "rows": 2292,
+          "first_difference": null,
+          "changed_blocks": {
+            "input": 0,
+            "qkvz": 34,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "decoder_changed_blocks": {
+            "4:entry": 0,
+            "4:attention-input": 0,
+            "4:attention-output": 0,
+            "4:mlp-hc-residual": 0,
+            "4:mlp-hc-injection": 0,
+            "4:mlp-input": 28,
+            "4:mlp-output": 33
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "first_difference": null,
+          "changed_blocks": {
+            "input": 0,
+            "qkvz": 34,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "decoder_changed_blocks": {
+            "4:entry": 0,
+            "4:attention-input": 0,
+            "4:attention-output": 0,
+            "4:mlp-hc-residual": 0,
+            "4:mlp-hc-injection": 0,
+            "4:mlp-input": 28,
+            "4:mlp-output": 33
+          }
+        }
+      ],
+      "hc_readback": [],
+      "qkvz_readback": [
+        {
+          "rank": 0,
+          "rows": 2164,
+          "start": 0,
+          "canonical_focal_sha256": "7521f58bdb70737ca306c61ed4d645cacd76861b4c999125385ae39315abbe50",
+          "planned_workspace_bytes": 97514216
+        },
+        {
+          "rank": 0,
+          "rows": 2164,
+          "start": 0,
+          "canonical_focal_sha256": "7521f58bdb70737ca306c61ed4d645cacd76861b4c999125385ae39315abbe50",
+          "planned_workspace_bytes": 97514216
+        },
+        {
+          "rank": 0,
+          "rows": 2164,
+          "start": 0,
+          "canonical_focal_sha256": "7521f58bdb70737ca306c61ed4d645cacd76861b4c999125385ae39315abbe50",
+          "planned_workspace_bytes": 97514216
+        },
+        {
+          "rank": 0,
+          "rows": 2292,
+          "start": 128,
+          "canonical_focal_sha256": "7521f58bdb70737ca306c61ed4d645cacd76861b4c999125385ae39315abbe50",
+          "planned_workspace_bytes": 97514216
+        },
+        {
+          "rank": 0,
+          "rows": 2292,
+          "start": 128,
+          "canonical_focal_sha256": "7521f58bdb70737ca306c61ed4d645cacd76861b4c999125385ae39315abbe50",
+          "planned_workspace_bytes": 97514216
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "witnesses": [
+        {
+          "sample": 4,
+          "rows": 2292,
+          "first_difference": null,
+          "changed_blocks": {
+            "input": 0,
+            "qkvz": 34,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "decoder_changed_blocks": {
+            "4:entry": 0,
+            "4:attention-input": 0,
+            "4:attention-output": 0,
+            "4:mlp-hc-residual": 0,
+            "4:mlp-hc-injection": 0,
+            "4:mlp-input": 28,
+            "4:mlp-output": 33
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "first_difference": null,
+          "changed_blocks": {
+            "input": 0,
+            "qkvz": 34,
+            "ba": 0,
+            "post-conv": 0,
+            "core": 0,
+            "gate-z": 0,
+            "normalized": 0
+          },
+          "decoder_changed_blocks": {
+            "4:entry": 0,
+            "4:attention-input": 0,
+            "4:attention-output": 0,
+            "4:mlp-hc-residual": 0,
+            "4:mlp-hc-injection": 0,
+            "4:mlp-input": 28,
+            "4:mlp-output": 33
+          }
+        }
+      ],
+      "hc_readback": [],
+      "qkvz_readback": [
+        {
+          "rank": 1,
+          "rows": 2164,
+          "start": 0,
+          "canonical_focal_sha256": "5207eb049036e8ade670a3a9ece994db5763da9964f8a116a297b8ea93f7eaac",
+          "planned_workspace_bytes": 97514216
+        },
+        {
+          "rank": 1,
+          "rows": 2164,
+          "start": 0,
+          "canonical_focal_sha256": "5207eb049036e8ade670a3a9ece994db5763da9964f8a116a297b8ea93f7eaac",
+          "planned_workspace_bytes": 97514216
+        },
+        {
+          "rank": 1,
+          "rows": 2164,
+          "start": 0,
+          "canonical_focal_sha256": "5207eb049036e8ade670a3a9ece994db5763da9964f8a116a297b8ea93f7eaac",
+          "planned_workspace_bytes": 97514216
+        },
+        {
+          "rank": 1,
+          "rows": 2292,
+          "start": 128,
+          "canonical_focal_sha256": "5207eb049036e8ade670a3a9ece994db5763da9964f8a116a297b8ea93f7eaac",
+          "planned_workspace_bytes": 97514216
+        },
+        {
+          "rank": 1,
+          "rows": 2292,
+          "start": 128,
+          "canonical_focal_sha256": "5207eb049036e8ade670a3a9ece994db5763da9964f8a116a297b8ea93f7eaac",
+          "planned_workspace_bytes": 97514216
+        }
+      ]
+    }
+  ],
+  "wire": [
+    {
+      "sample": 4,
+      "focal": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0007042963989078999,
+        "exact_top": false
+      },
+      "peer": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    },
+    {
+      "sample": 5,
+      "focal": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0007042963989078999,
+        "exact_top": false
+      },
+      "peer": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    }
+  ],
+  "run": "ie026-a12-dense-layer4-qkvz-apply-b80uupUV",
+  "frozen": "ie026-a12-dense-layer4-hcup-apply-WkvkNUck",
+  "held_out_wire_exact": true,
+  "live_tile_rows": 256,
+  "restoration": {
+    "exit_code": 0,
+    "health_http": 200,
+    "stream_done": true,
+    "lease_reacquired": true,
+    "control_smoke": "control-smoke-KfaCqlft"
+  }
+}

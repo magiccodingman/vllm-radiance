@@ -1,0 +1,301 @@
+{
+  "peer_source": "synthetic relocation controls",
+  "timing_control": "paired eager torch linear, excluding plan construction",
+  "cells": [
+    {
+      "layer": 37,
+      "rank": 0,
+      "kind": "qkvz",
+      "words": 24576,
+      "exact_sha256": "1815eb4222d573d6b349bffc3853cd203aa47ccc87504e93643d8265fe926954",
+      "geometries": [
+        {
+          "rows": 4,
+          "focal_start": 0,
+          "paths": {
+            "runtime_native": {
+              "focal_sha256": "5cc8284c32b23aff270e3093f2b3fa133c0119a6be0e6c9debcd8ee59d712fd4",
+              "exact_reference": false,
+              "warm_us": 65.94070196151733
+            },
+            "dense_actual_m": {
+              "focal_sha256": "83c128387cb8138f23523cfdca193d0e92e881ca90b5fd6b3121b363bb6d5f32",
+              "exact_reference": false,
+              "warm_us": 18.618199229240417
+            },
+            "dense_fixed_m8": {
+              "focal_sha256": "83c128387cb8138f23523cfdca193d0e92e881ca90b5fd6b3121b363bb6d5f32",
+              "exact_reference": false,
+              "warm_us": 18.338149785995483
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 0,
+          "paths": {
+            "runtime_native": {
+              "focal_sha256": "1815eb4222d573d6b349bffc3853cd203aa47ccc87504e93643d8265fe926954",
+              "exact_reference": true,
+              "warm_us": 66.98064804077148
+            },
+            "dense_actual_m": {
+              "focal_sha256": "83c128387cb8138f23523cfdca193d0e92e881ca90b5fd6b3121b363bb6d5f32",
+              "exact_reference": false,
+              "warm_us": 19.728149473667145
+            },
+            "dense_fixed_m8": {
+              "focal_sha256": "83c128387cb8138f23523cfdca193d0e92e881ca90b5fd6b3121b363bb6d5f32",
+              "exact_reference": false,
+              "warm_us": 19.748200476169586
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 4,
+          "paths": {
+            "runtime_native": {
+              "focal_sha256": "1815eb4222d573d6b349bffc3853cd203aa47ccc87504e93643d8265fe926954",
+              "exact_reference": true,
+              "warm_us": 54.174548387527466
+            },
+            "dense_actual_m": {
+              "focal_sha256": "83c128387cb8138f23523cfdca193d0e92e881ca90b5fd6b3121b363bb6d5f32",
+              "exact_reference": false,
+              "warm_us": 19.540199637413025
+            },
+            "dense_fixed_m8": {
+              "focal_sha256": "83c128387cb8138f23523cfdca193d0e92e881ca90b5fd6b3121b363bb6d5f32",
+              "exact_reference": false,
+              "warm_us": 19.310200214385986
+            }
+          }
+        }
+      ]
+    },
+    {
+      "layer": 37,
+      "rank": 1,
+      "kind": "qkvz",
+      "words": 24576,
+      "exact_sha256": "d484a546b5ba2f1f4676d304fdf19d943d3224a3a7a1d893a4376da4ca697a80",
+      "geometries": [
+        {
+          "rows": 4,
+          "focal_start": 0,
+          "paths": {
+            "runtime_native": {
+              "focal_sha256": "2b50f5a8c954ac63b0301688814e4f0b6c2c0249ad592a373cf4295000e56136",
+              "exact_reference": false,
+              "warm_us": 65.12069702148438
+            },
+            "dense_actual_m": {
+              "focal_sha256": "275df1177e4e675eaa790e0257928d80278ce48f47a41a716920688dd8aae341",
+              "exact_reference": false,
+              "warm_us": 18.632200360298157
+            },
+            "dense_fixed_m8": {
+              "focal_sha256": "275df1177e4e675eaa790e0257928d80278ce48f47a41a716920688dd8aae341",
+              "exact_reference": false,
+              "warm_us": 18.396200239658356
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 0,
+          "paths": {
+            "runtime_native": {
+              "focal_sha256": "84749e3f8e7cffb6d9b754589dc94c207b0bfd614113ed859ff6c4fd975ebd16",
+              "exact_reference": false,
+              "warm_us": 66.94675087928772
+            },
+            "dense_actual_m": {
+              "focal_sha256": "275df1177e4e675eaa790e0257928d80278ce48f47a41a716920688dd8aae341",
+              "exact_reference": false,
+              "warm_us": 19.846250116825104
+            },
+            "dense_fixed_m8": {
+              "focal_sha256": "275df1177e4e675eaa790e0257928d80278ce48f47a41a716920688dd8aae341",
+              "exact_reference": false,
+              "warm_us": 19.804200530052185
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 4,
+          "paths": {
+            "runtime_native": {
+              "focal_sha256": "84749e3f8e7cffb6d9b754589dc94c207b0bfd614113ed859ff6c4fd975ebd16",
+              "exact_reference": false,
+              "warm_us": 54.25059795379639
+            },
+            "dense_actual_m": {
+              "focal_sha256": "275df1177e4e675eaa790e0257928d80278ce48f47a41a716920688dd8aae341",
+              "exact_reference": false,
+              "warm_us": 19.64225023984909
+            },
+            "dense_fixed_m8": {
+              "focal_sha256": "275df1177e4e675eaa790e0257928d80278ce48f47a41a716920688dd8aae341",
+              "exact_reference": false,
+              "warm_us": 19.54219937324524
+            }
+          }
+        }
+      ]
+    },
+    {
+      "layer": 38,
+      "rank": 0,
+      "kind": "qkvz",
+      "words": 24576,
+      "exact_sha256": "067503eae5e1bfb5443c2fc0390aebca5ef9b71f58bb9d3ea5a15ca329dedee9",
+      "geometries": [
+        {
+          "rows": 4,
+          "focal_start": 0,
+          "paths": {
+            "runtime_native": {
+              "focal_sha256": "3a178e1cdf4e1d2224dca1fdc46aecfab9d16a510ef62ea3acc5c0dfbef7f9bd",
+              "exact_reference": false,
+              "warm_us": 65.24069905281067
+            },
+            "dense_actual_m": {
+              "focal_sha256": "e40de287f251dce4dae7b86142bf31e76a4fb9936ea3a242eec661e57b545641",
+              "exact_reference": false,
+              "warm_us": 18.208150565624237
+            },
+            "dense_fixed_m8": {
+              "focal_sha256": "e40de287f251dce4dae7b86142bf31e76a4fb9936ea3a242eec661e57b545641",
+              "exact_reference": false,
+              "warm_us": 18.288199603557587
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 0,
+          "paths": {
+            "runtime_native": {
+              "focal_sha256": "a99b77b77d0e509df6e8b74d692accce34618f03b88146905f35d00a94acd7ac",
+              "exact_reference": false,
+              "warm_us": 54.32854890823364
+            },
+            "dense_actual_m": {
+              "focal_sha256": "e40de287f251dce4dae7b86142bf31e76a4fb9936ea3a242eec661e57b545641",
+              "exact_reference": false,
+              "warm_us": 19.77420002222061
+            },
+            "dense_fixed_m8": {
+              "focal_sha256": "e40de287f251dce4dae7b86142bf31e76a4fb9936ea3a242eec661e57b545641",
+              "exact_reference": false,
+              "warm_us": 19.734199345111847
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 4,
+          "paths": {
+            "runtime_native": {
+              "focal_sha256": "a99b77b77d0e509df6e8b74d692accce34618f03b88146905f35d00a94acd7ac",
+              "exact_reference": false,
+              "warm_us": 54.32255268096924
+            },
+            "dense_actual_m": {
+              "focal_sha256": "e40de287f251dce4dae7b86142bf31e76a4fb9936ea3a242eec661e57b545641",
+              "exact_reference": false,
+              "warm_us": 19.734199345111847
+            },
+            "dense_fixed_m8": {
+              "focal_sha256": "e40de287f251dce4dae7b86142bf31e76a4fb9936ea3a242eec661e57b545641",
+              "exact_reference": false,
+              "warm_us": 19.76419985294342
+            }
+          }
+        }
+      ]
+    },
+    {
+      "layer": 38,
+      "rank": 1,
+      "kind": "qkvz",
+      "words": 24576,
+      "exact_sha256": "31350641c349def086b65d3425a4f4b11e2d47790b6918d6abffb3866dff2067",
+      "geometries": [
+        {
+          "rows": 4,
+          "focal_start": 0,
+          "paths": {
+            "runtime_native": {
+              "focal_sha256": "202b29a3bdba56ff1d2d811ad4b54a31ddf03cde2025d48d3fbd536f3c387bf5",
+              "exact_reference": false,
+              "warm_us": 48.988550901412964
+            },
+            "dense_actual_m": {
+              "focal_sha256": "db7d46182ca5973340857b48fa6b6c9f62fbb5204178ab3bba5a41992f83233f",
+              "exact_reference": false,
+              "warm_us": 18.222199380397797
+            },
+            "dense_fixed_m8": {
+              "focal_sha256": "db7d46182ca5973340857b48fa6b6c9f62fbb5204178ab3bba5a41992f83233f",
+              "exact_reference": false,
+              "warm_us": 18.17220002412796
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 0,
+          "paths": {
+            "runtime_native": {
+              "focal_sha256": "60b9dbfaaecd92ec21e6adfdb11b6bf1fa64bd53b351f2818f4e09b59e491d60",
+              "exact_reference": false,
+              "warm_us": 53.98859977722168
+            },
+            "dense_actual_m": {
+              "focal_sha256": "db7d46182ca5973340857b48fa6b6c9f62fbb5204178ab3bba5a41992f83233f",
+              "exact_reference": false,
+              "warm_us": 18.396200239658356
+            },
+            "dense_fixed_m8": {
+              "focal_sha256": "db7d46182ca5973340857b48fa6b6c9f62fbb5204178ab3bba5a41992f83233f",
+              "exact_reference": false,
+              "warm_us": 19.744250178337097
+            }
+          }
+        },
+        {
+          "rows": 8,
+          "focal_start": 4,
+          "paths": {
+            "runtime_native": {
+              "focal_sha256": "60b9dbfaaecd92ec21e6adfdb11b6bf1fa64bd53b351f2818f4e09b59e491d60",
+              "exact_reference": false,
+              "warm_us": 54.08859848976135
+            },
+            "dense_actual_m": {
+              "focal_sha256": "db7d46182ca5973340857b48fa6b6c9f62fbb5204178ab3bba5a41992f83233f",
+              "exact_reference": false,
+              "warm_us": 19.76819932460785
+            },
+            "dense_fixed_m8": {
+              "focal_sha256": "db7d46182ca5973340857b48fa6b6c9f62fbb5204178ab3bba5a41992f83233f",
+              "exact_reference": false,
+              "warm_us": 19.81624960899353
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "lease_released": true
+}

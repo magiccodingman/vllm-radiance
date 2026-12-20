@@ -1,0 +1,565 @@
+{
+  "run": "ie026-a12-conv-valid.zHpgDhT5",
+  "image": "sha256:d56c7e8556848c8e0d04c5150f28a0eeec19b95ff036830aa7e0fbd13d2bb731",
+  "revision": "065c0267",
+  "ranks": [
+    {
+      "rank": 0,
+      "activation_origin_layer": 29,
+      "weight_layer": 30,
+      "weight_sha256": "80442efa66a15f8ee97aa5fe6a47bd8d2dae6b212b4e8f56b75d586414af081e",
+      "witness": "archived outputs and constructed history",
+      "placements": [
+        {
+          "accepted": 1,
+          "dim_first": true,
+          "placement": 0,
+          "output_sha256": "44c8075d4f52ed3231918cfe34348e8e64212994e2a746ee82634ab1dcd9905a",
+          "state_sha256": "cbde088ae9427a7604e8144c97b7d4d301268252219ec04201dffb7e51fd277d",
+          "reference_output_mismatch_words": 7939,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28481
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 1,
+          "dim_first": true,
+          "placement": 1,
+          "output_sha256": "44c8075d4f52ed3231918cfe34348e8e64212994e2a746ee82634ab1dcd9905a",
+          "state_sha256": "cbde088ae9427a7604e8144c97b7d4d301268252219ec04201dffb7e51fd277d",
+          "reference_output_mismatch_words": 7939,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28481
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 1,
+          "dim_first": true,
+          "placement": 2,
+          "output_sha256": "44c8075d4f52ed3231918cfe34348e8e64212994e2a746ee82634ab1dcd9905a",
+          "state_sha256": "cbde088ae9427a7604e8144c97b7d4d301268252219ec04201dffb7e51fd277d",
+          "reference_output_mismatch_words": 7939,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28481
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 1,
+          "dim_first": false,
+          "placement": 0,
+          "output_sha256": "44c8075d4f52ed3231918cfe34348e8e64212994e2a746ee82634ab1dcd9905a",
+          "state_sha256": "cbde088ae9427a7604e8144c97b7d4d301268252219ec04201dffb7e51fd277d",
+          "reference_output_mismatch_words": 7939,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28481
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 1,
+          "dim_first": false,
+          "placement": 1,
+          "output_sha256": "44c8075d4f52ed3231918cfe34348e8e64212994e2a746ee82634ab1dcd9905a",
+          "state_sha256": "cbde088ae9427a7604e8144c97b7d4d301268252219ec04201dffb7e51fd277d",
+          "reference_output_mismatch_words": 7939,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28481
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 1,
+          "dim_first": false,
+          "placement": 2,
+          "output_sha256": "44c8075d4f52ed3231918cfe34348e8e64212994e2a746ee82634ab1dcd9905a",
+          "state_sha256": "cbde088ae9427a7604e8144c97b7d4d301268252219ec04201dffb7e51fd277d",
+          "reference_output_mismatch_words": 7939,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28481
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 2,
+          "dim_first": true,
+          "placement": 0,
+          "output_sha256": "66ba1c04ed41ebd82706856c66a5fac22e87a80cfdc17fc32ce858fcab1046db",
+          "state_sha256": "000192a08b8aced10f80c493e864656fea6d047929cc32e2454fc443c728b422",
+          "reference_output_mismatch_words": 8112,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28034
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 2,
+          "dim_first": true,
+          "placement": 1,
+          "output_sha256": "66ba1c04ed41ebd82706856c66a5fac22e87a80cfdc17fc32ce858fcab1046db",
+          "state_sha256": "000192a08b8aced10f80c493e864656fea6d047929cc32e2454fc443c728b422",
+          "reference_output_mismatch_words": 8112,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28034
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 2,
+          "dim_first": true,
+          "placement": 2,
+          "output_sha256": "66ba1c04ed41ebd82706856c66a5fac22e87a80cfdc17fc32ce858fcab1046db",
+          "state_sha256": "000192a08b8aced10f80c493e864656fea6d047929cc32e2454fc443c728b422",
+          "reference_output_mismatch_words": 8112,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28034
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 2,
+          "dim_first": false,
+          "placement": 0,
+          "output_sha256": "66ba1c04ed41ebd82706856c66a5fac22e87a80cfdc17fc32ce858fcab1046db",
+          "state_sha256": "000192a08b8aced10f80c493e864656fea6d047929cc32e2454fc443c728b422",
+          "reference_output_mismatch_words": 8112,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28034
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 2,
+          "dim_first": false,
+          "placement": 1,
+          "output_sha256": "66ba1c04ed41ebd82706856c66a5fac22e87a80cfdc17fc32ce858fcab1046db",
+          "state_sha256": "000192a08b8aced10f80c493e864656fea6d047929cc32e2454fc443c728b422",
+          "reference_output_mismatch_words": 8112,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28034
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 2,
+          "dim_first": false,
+          "placement": 2,
+          "output_sha256": "66ba1c04ed41ebd82706856c66a5fac22e87a80cfdc17fc32ce858fcab1046db",
+          "state_sha256": "000192a08b8aced10f80c493e864656fea6d047929cc32e2454fc443c728b422",
+          "reference_output_mismatch_words": 8112,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28034
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 4,
+          "dim_first": true,
+          "placement": 0,
+          "output_sha256": "19761dbfa1762d1685300944e5578dcd97a2a2eb58e8d3b95ca699ba26f63f76",
+          "state_sha256": "5461e799760db95240d5eef9860f03acd34cc09ce76ee0b080694138321ef2f8",
+          "reference_output_mismatch_words": 8146,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 27974
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 4,
+          "dim_first": true,
+          "placement": 1,
+          "output_sha256": "19761dbfa1762d1685300944e5578dcd97a2a2eb58e8d3b95ca699ba26f63f76",
+          "state_sha256": "5461e799760db95240d5eef9860f03acd34cc09ce76ee0b080694138321ef2f8",
+          "reference_output_mismatch_words": 8146,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 27974
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 4,
+          "dim_first": true,
+          "placement": 2,
+          "output_sha256": "19761dbfa1762d1685300944e5578dcd97a2a2eb58e8d3b95ca699ba26f63f76",
+          "state_sha256": "5461e799760db95240d5eef9860f03acd34cc09ce76ee0b080694138321ef2f8",
+          "reference_output_mismatch_words": 8146,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 27974
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 4,
+          "dim_first": false,
+          "placement": 0,
+          "output_sha256": "19761dbfa1762d1685300944e5578dcd97a2a2eb58e8d3b95ca699ba26f63f76",
+          "state_sha256": "5461e799760db95240d5eef9860f03acd34cc09ce76ee0b080694138321ef2f8",
+          "reference_output_mismatch_words": 8146,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 27974
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 4,
+          "dim_first": false,
+          "placement": 1,
+          "output_sha256": "19761dbfa1762d1685300944e5578dcd97a2a2eb58e8d3b95ca699ba26f63f76",
+          "state_sha256": "5461e799760db95240d5eef9860f03acd34cc09ce76ee0b080694138321ef2f8",
+          "reference_output_mismatch_words": 8146,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 27974
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 4,
+          "dim_first": false,
+          "placement": 2,
+          "output_sha256": "19761dbfa1762d1685300944e5578dcd97a2a2eb58e8d3b95ca699ba26f63f76",
+          "state_sha256": "5461e799760db95240d5eef9860f03acd34cc09ce76ee0b080694138321ef2f8",
+          "reference_output_mismatch_words": 8146,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 27974
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "activation_origin_layer": 29,
+      "weight_layer": 30,
+      "weight_sha256": "4959e5c69328495135041f30e91e9a70c30a1dcc4a2638c3322fe044a0017bae",
+      "witness": "archived outputs and constructed history",
+      "placements": [
+        {
+          "accepted": 1,
+          "dim_first": true,
+          "placement": 0,
+          "output_sha256": "ffa7ff631ca3ba79ec117f3f7c96f979f11466eff4f85f3db1ac790b00944a7a",
+          "state_sha256": "be41ad6b867da3461748acff5a47e62984dc1b31058e8ec44ec9545ee4720a03",
+          "reference_output_mismatch_words": 8113,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 29083
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 1,
+          "dim_first": true,
+          "placement": 1,
+          "output_sha256": "ffa7ff631ca3ba79ec117f3f7c96f979f11466eff4f85f3db1ac790b00944a7a",
+          "state_sha256": "be41ad6b867da3461748acff5a47e62984dc1b31058e8ec44ec9545ee4720a03",
+          "reference_output_mismatch_words": 8113,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 29083
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 1,
+          "dim_first": true,
+          "placement": 2,
+          "output_sha256": "ffa7ff631ca3ba79ec117f3f7c96f979f11466eff4f85f3db1ac790b00944a7a",
+          "state_sha256": "be41ad6b867da3461748acff5a47e62984dc1b31058e8ec44ec9545ee4720a03",
+          "reference_output_mismatch_words": 8113,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 29083
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 1,
+          "dim_first": false,
+          "placement": 0,
+          "output_sha256": "ffa7ff631ca3ba79ec117f3f7c96f979f11466eff4f85f3db1ac790b00944a7a",
+          "state_sha256": "be41ad6b867da3461748acff5a47e62984dc1b31058e8ec44ec9545ee4720a03",
+          "reference_output_mismatch_words": 8113,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 29083
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 1,
+          "dim_first": false,
+          "placement": 1,
+          "output_sha256": "ffa7ff631ca3ba79ec117f3f7c96f979f11466eff4f85f3db1ac790b00944a7a",
+          "state_sha256": "be41ad6b867da3461748acff5a47e62984dc1b31058e8ec44ec9545ee4720a03",
+          "reference_output_mismatch_words": 8113,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 29083
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 1,
+          "dim_first": false,
+          "placement": 2,
+          "output_sha256": "ffa7ff631ca3ba79ec117f3f7c96f979f11466eff4f85f3db1ac790b00944a7a",
+          "state_sha256": "be41ad6b867da3461748acff5a47e62984dc1b31058e8ec44ec9545ee4720a03",
+          "reference_output_mismatch_words": 8113,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 29083
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 2,
+          "dim_first": true,
+          "placement": 0,
+          "output_sha256": "4815be226a7c066f42d10cffff0524bac63f4d2ff25713ec580ec5f80d1e4673",
+          "state_sha256": "044c6bf6b4f53c543ad08fa9741fed23fd3a330ba244a9ecdd9160d1c80defe5",
+          "reference_output_mismatch_words": 8153,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 14064
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 2,
+          "dim_first": true,
+          "placement": 1,
+          "output_sha256": "4815be226a7c066f42d10cffff0524bac63f4d2ff25713ec580ec5f80d1e4673",
+          "state_sha256": "044c6bf6b4f53c543ad08fa9741fed23fd3a330ba244a9ecdd9160d1c80defe5",
+          "reference_output_mismatch_words": 8153,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 14064
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 2,
+          "dim_first": true,
+          "placement": 2,
+          "output_sha256": "4815be226a7c066f42d10cffff0524bac63f4d2ff25713ec580ec5f80d1e4673",
+          "state_sha256": "044c6bf6b4f53c543ad08fa9741fed23fd3a330ba244a9ecdd9160d1c80defe5",
+          "reference_output_mismatch_words": 8153,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 14064
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 2,
+          "dim_first": false,
+          "placement": 0,
+          "output_sha256": "4815be226a7c066f42d10cffff0524bac63f4d2ff25713ec580ec5f80d1e4673",
+          "state_sha256": "044c6bf6b4f53c543ad08fa9741fed23fd3a330ba244a9ecdd9160d1c80defe5",
+          "reference_output_mismatch_words": 8153,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 14064
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 2,
+          "dim_first": false,
+          "placement": 1,
+          "output_sha256": "4815be226a7c066f42d10cffff0524bac63f4d2ff25713ec580ec5f80d1e4673",
+          "state_sha256": "044c6bf6b4f53c543ad08fa9741fed23fd3a330ba244a9ecdd9160d1c80defe5",
+          "reference_output_mismatch_words": 8153,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 14064
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 2,
+          "dim_first": false,
+          "placement": 2,
+          "output_sha256": "4815be226a7c066f42d10cffff0524bac63f4d2ff25713ec580ec5f80d1e4673",
+          "state_sha256": "044c6bf6b4f53c543ad08fa9741fed23fd3a330ba244a9ecdd9160d1c80defe5",
+          "reference_output_mismatch_words": 8153,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 14064
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 4,
+          "dim_first": true,
+          "placement": 0,
+          "output_sha256": "368ab88638bd6c7ca8ece2eaa319f4cdada9fb056429ad5a66c061cd6f4d1354",
+          "state_sha256": "72001557db5102b43fafa5df8dadecb6ee28acdb4737104256f20e08b2cf9e46",
+          "reference_output_mismatch_words": 8078,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28576
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 4,
+          "dim_first": true,
+          "placement": 1,
+          "output_sha256": "368ab88638bd6c7ca8ece2eaa319f4cdada9fb056429ad5a66c061cd6f4d1354",
+          "state_sha256": "72001557db5102b43fafa5df8dadecb6ee28acdb4737104256f20e08b2cf9e46",
+          "reference_output_mismatch_words": 8078,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28576
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 4,
+          "dim_first": true,
+          "placement": 2,
+          "output_sha256": "368ab88638bd6c7ca8ece2eaa319f4cdada9fb056429ad5a66c061cd6f4d1354",
+          "state_sha256": "72001557db5102b43fafa5df8dadecb6ee28acdb4737104256f20e08b2cf9e46",
+          "reference_output_mismatch_words": 8078,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28576
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 4,
+          "dim_first": false,
+          "placement": 0,
+          "output_sha256": "368ab88638bd6c7ca8ece2eaa319f4cdada9fb056429ad5a66c061cd6f4d1354",
+          "state_sha256": "72001557db5102b43fafa5df8dadecb6ee28acdb4737104256f20e08b2cf9e46",
+          "reference_output_mismatch_words": 8078,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28576
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 4,
+          "dim_first": false,
+          "placement": 1,
+          "output_sha256": "368ab88638bd6c7ca8ece2eaa319f4cdada9fb056429ad5a66c061cd6f4d1354",
+          "state_sha256": "72001557db5102b43fafa5df8dadecb6ee28acdb4737104256f20e08b2cf9e46",
+          "reference_output_mismatch_words": 8078,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28576
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        },
+        {
+          "accepted": 4,
+          "dim_first": false,
+          "placement": 2,
+          "output_sha256": "368ab88638bd6c7ca8ece2eaa319f4cdada9fb056429ad5a66c061cd6f4d1354",
+          "state_sha256": "72001557db5102b43fafa5df8dadecb6ee28acdb4737104256f20e08b2cf9e46",
+          "reference_output_mismatch_words": 8078,
+          "reference_state_mismatch_words": 0,
+          "reference_error": {
+            "max_abs_error": 0.015625,
+            "max_bf16_word_distance": 28576
+          },
+          "output_words_different": 0,
+          "state_words_different": 0
+        }
+      ]
+    }
+  ]
+}

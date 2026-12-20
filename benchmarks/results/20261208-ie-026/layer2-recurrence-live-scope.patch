@@ -1,0 +1,71 @@
+--- a/early_producer_probe.py
++++ b/early_producer_probe.py
+@@ -131,7 +131,9 @@
+                        seen=q.new_zeros((), dtype=torch.int32))
+         RECURRENCE[packed] = current
+     if current["path"] != path or current["signature"] != signature:
+-        raise ValueError("recurrence capture layout drift")
++        changed = sorted(name for name in signature
++                         if current["signature"].get(name) != signature[name])
++        raise ValueError(f"recurrence capture layout drift: {current['path']}->{path}, {changed}")
+     for name, value in selected.items():
+         item = current["values"][name]
+         if name == "initial":
+--- a/gdn.py
++++ b/gdn.py
+@@ -2633,12 +2633,15 @@
+                 initial_state = gather_initial_states(
+                     ssm_state, prefill_state_indices, prefill_has_initial_state
+                 )
+-                from early_producer_probe import record_recurrence
+-                record_recurrence(
+-                    self.prefix, "chunk", attn_metadata,
+-                    query_non_spec, key_non_spec, value_non_spec,
+-                    g_non_spec, beta_non_spec, initial_state,
+-                )
++                if '.layers.2.' in '.' + self.prefix:
++                    from vllm.radiance_qsa_backend import observes_recurrence
++                    if observes_recurrence(attn_metadata.num_actual_tokens):
++                        from early_producer_probe import record_recurrence
++                        record_recurrence(
++                            self.prefix, "chunk", attn_metadata,
++                            query_non_spec, key_non_spec, value_non_spec,
++                            g_non_spec, beta_non_spec, initial_state,
++                        )
+                 # AITER writes the prefill rows straight into core_attn_out;
+                 # they follow the peeled decodes when there are no spec decodes.
+                 prefill_out = None
+@@ -2850,11 +2853,14 @@
+             attn_metadata.prefill_state_indices,
+             attn_metadata.prefill_has_initial_state,
+         )
+-        from early_producer_probe import record_recurrence
+-        record_recurrence(
+-            self.prefix, "checkpoint", attn_metadata,
+-            q, k, v, g, beta, initial_state,
+-        )
++        if '.layers.2.' in '.' + self.prefix:
++            from vllm.radiance_qsa_backend import observes_recurrence
++            if observes_recurrence(attn_metadata.num_actual_tokens):
++                from early_producer_probe import record_recurrence
++                record_recurrence(
++                    self.prefix, "checkpoint", attn_metadata,
++                    q, k, v, g, beta, initial_state,
++                )
+         num_rows = checkpoint.checkpoint_offsets.shape[0]
+         (checkpoint_state,) = current_workspace_manager().get_simultaneous(
+             self._checkpoint_buffer_spec
+--- a/observer_backend.py
++++ b/observer_backend.py
+@@ -75,6 +75,11 @@
+         _SCOPE.reset(token)
+ 
+ 
++def observes_recurrence(packed):
++    scope = _SCOPE.get()
++    return scope is not None and packed == scope[2]
++
++
+ def substitute(indexer, hidden, raw_q, raw_k):
+     scope = _SCOPE.get()
+     layer = str(indexer.layer_id)

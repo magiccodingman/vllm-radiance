@@ -1,0 +1,309 @@
+{
+  "run": "ie026-qwen4-gdn4-causal-mYUnxKJO",
+  "image_id": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "fixture_sha256": "09f862852b65e74ce40596ab2c0b95201bf30b9ea27e0331113cff652d72b299",
+  "sha256": {
+    "run.sh": "6349cf2410ea9ad57ae1352ebaefdcb927af01534e7d0ee2527d425b874fa677",
+    "assess_gdn4_causal.py": "8da8139f9117be1a09ef99b087c43f72c7c39a6fe180655d8930d0bd6074e598",
+    "target/gdn.py": "24751367ff72f8a72f320a677debd3da15539ffb3bd696752fee0ff5a0725059",
+    "target/gdn4_causal.py": "2cb4a5ca41adfadd196b43ab0bd759832afbb93df25d58118a1cf6eaa5c5dc3d",
+    "gdn4-certificate.json": "1e7c679db992e7eed0ff851f6c1057c65b5cc67bc9f87383177f4b5a7ec44b03"
+  },
+  "modes": {
+    "disabled": {
+      "ranks": {
+        "0": {
+          "full_span_different_counts": {
+            "3:attention-input": 0,
+            "3:attention-output": 0,
+            "3:mlp-input": 0,
+            "3:mlp-output": 0,
+            "4:attention-input": 0,
+            "4:attention-output": 1165,
+            "4:mlp-input": 1108,
+            "4:mlp-output": 1108,
+            "5:attention-input": 1122,
+            "5:attention-output": 1316,
+            "5:mlp-input": 1316,
+            "5:mlp-output": 1316,
+            "6:attention-input": 1316,
+            "6:attention-output": 1316,
+            "6:mlp-input": 1316,
+            "6:mlp-output": 1316,
+            "7:attention-input": 1316
+          },
+          "gdn_stage_different_counts": {
+            "4:hip-input": 0,
+            "4:qkvz": 58,
+            "4:ba": 0,
+            "4:post-conv": 0,
+            "4:core": 24,
+            "4:gate-z": 0,
+            "4:normalized": 22,
+            "5:hip-input": 22,
+            "5:qkvz": 22,
+            "5:ba": 22,
+            "5:post-conv": 27,
+            "5:core": 27,
+            "5:gate-z": 22,
+            "5:normalized": 27,
+            "6:hip-input": 27,
+            "6:qkvz": 27,
+            "6:ba": 27,
+            "6:post-conv": 27,
+            "6:core": 27,
+            "6:gate-z": 27,
+            "6:normalized": 27
+          }
+        },
+        "1": {
+          "full_span_different_counts": {
+            "3:attention-input": 0,
+            "3:attention-output": 0,
+            "3:mlp-input": 0,
+            "3:mlp-output": 0,
+            "4:attention-input": 0,
+            "4:attention-output": 1165,
+            "4:mlp-input": 1108,
+            "4:mlp-output": 1108,
+            "5:attention-input": 1122,
+            "5:attention-output": 1316,
+            "5:mlp-input": 1316,
+            "5:mlp-output": 1316,
+            "6:attention-input": 1316,
+            "6:attention-output": 1316,
+            "6:mlp-input": 1316,
+            "6:mlp-output": 1316,
+            "7:attention-input": 1316
+          },
+          "gdn_stage_different_counts": {
+            "4:hip-input": 0,
+            "4:qkvz": 44,
+            "4:ba": 0,
+            "4:post-conv": 1,
+            "4:core": 3,
+            "4:gate-z": 0,
+            "4:normalized": 3,
+            "5:hip-input": 22,
+            "5:qkvz": 22,
+            "5:ba": 22,
+            "5:post-conv": 27,
+            "5:core": 27,
+            "5:gate-z": 22,
+            "5:normalized": 27,
+            "6:hip-input": 27,
+            "6:qkvz": 27,
+            "6:ba": 27,
+            "6:post-conv": 27,
+            "6:core": 27,
+            "6:gate-z": 27,
+            "6:normalized": 27
+          }
+        }
+      },
+      "matches_stock_wire": {
+        "baseline/key": true,
+        "baseline/timestamp": true,
+        "later-peer/key": true,
+        "later-peer/timestamp": true
+      }
+    },
+    "noop": {
+      "ranks": {
+        "0": {
+          "full_span_different_counts": {
+            "3:attention-input": 0,
+            "3:attention-output": 0,
+            "3:mlp-input": 0,
+            "3:mlp-output": 0,
+            "4:attention-input": 0,
+            "4:attention-output": 1165,
+            "4:mlp-input": 1108,
+            "4:mlp-output": 1108,
+            "5:attention-input": 1122,
+            "5:attention-output": 1316,
+            "5:mlp-input": 1316,
+            "5:mlp-output": 1316,
+            "6:attention-input": 1316,
+            "6:attention-output": 1316,
+            "6:mlp-input": 1316,
+            "6:mlp-output": 1316,
+            "7:attention-input": 1316
+          },
+          "gdn_stage_different_counts": {
+            "4:hip-input": 0,
+            "4:qkvz": 58,
+            "4:ba": 0,
+            "4:post-conv": 0,
+            "4:core": 24,
+            "4:gate-z": 0,
+            "4:normalized": 22,
+            "5:hip-input": 22,
+            "5:qkvz": 22,
+            "5:ba": 22,
+            "5:post-conv": 27,
+            "5:core": 27,
+            "5:gate-z": 22,
+            "5:normalized": 27,
+            "6:hip-input": 27,
+            "6:qkvz": 27,
+            "6:ba": 27,
+            "6:post-conv": 27,
+            "6:core": 27,
+            "6:gate-z": 27,
+            "6:normalized": 27
+          }
+        },
+        "1": {
+          "full_span_different_counts": {
+            "3:attention-input": 0,
+            "3:attention-output": 0,
+            "3:mlp-input": 0,
+            "3:mlp-output": 0,
+            "4:attention-input": 0,
+            "4:attention-output": 1165,
+            "4:mlp-input": 1108,
+            "4:mlp-output": 1108,
+            "5:attention-input": 1122,
+            "5:attention-output": 1316,
+            "5:mlp-input": 1316,
+            "5:mlp-output": 1316,
+            "6:attention-input": 1316,
+            "6:attention-output": 1316,
+            "6:mlp-input": 1316,
+            "6:mlp-output": 1316,
+            "7:attention-input": 1316
+          },
+          "gdn_stage_different_counts": {
+            "4:hip-input": 0,
+            "4:qkvz": 44,
+            "4:ba": 0,
+            "4:post-conv": 1,
+            "4:core": 3,
+            "4:gate-z": 0,
+            "4:normalized": 3,
+            "5:hip-input": 22,
+            "5:qkvz": 22,
+            "5:ba": 22,
+            "5:post-conv": 27,
+            "5:core": 27,
+            "5:gate-z": 22,
+            "5:normalized": 27,
+            "6:hip-input": 27,
+            "6:qkvz": 27,
+            "6:ba": 27,
+            "6:post-conv": 27,
+            "6:core": 27,
+            "6:gate-z": 27,
+            "6:normalized": 27
+          }
+        }
+      },
+      "matches_stock_wire": {
+        "baseline/key": true,
+        "baseline/timestamp": true,
+        "later-peer/key": true,
+        "later-peer/timestamp": true
+      }
+    },
+    "canonical": {
+      "ranks": {
+        "0": {
+          "full_span_different_counts": {
+            "3:attention-input": 0,
+            "3:attention-output": 0,
+            "3:mlp-input": 0,
+            "3:mlp-output": 0,
+            "4:attention-input": 0,
+            "4:attention-output": 0,
+            "4:mlp-input": 0,
+            "4:mlp-output": 0,
+            "5:attention-input": 0,
+            "5:attention-output": 614,
+            "5:mlp-input": 573,
+            "5:mlp-output": 573,
+            "6:attention-input": 578,
+            "6:attention-output": 1316,
+            "6:mlp-input": 1316,
+            "6:mlp-output": 1316,
+            "7:attention-input": 1316
+          },
+          "gdn_stage_different_counts": {
+            "4:hip-input": 0,
+            "4:qkvz": 58,
+            "4:ba": 0,
+            "4:post-conv": 0,
+            "4:core": 0,
+            "4:gate-z": 0,
+            "4:normalized": 0,
+            "5:hip-input": 0,
+            "5:qkvz": 0,
+            "5:ba": 0,
+            "5:post-conv": 0,
+            "5:core": 6,
+            "5:gate-z": 0,
+            "5:normalized": 6,
+            "6:hip-input": 10,
+            "6:qkvz": 11,
+            "6:ba": 10,
+            "6:post-conv": 21,
+            "6:core": 27,
+            "6:gate-z": 10,
+            "6:normalized": 27
+          }
+        },
+        "1": {
+          "full_span_different_counts": {
+            "3:attention-input": 0,
+            "3:attention-output": 0,
+            "3:mlp-input": 0,
+            "3:mlp-output": 0,
+            "4:attention-input": 0,
+            "4:attention-output": 0,
+            "4:mlp-input": 0,
+            "4:mlp-output": 0,
+            "5:attention-input": 0,
+            "5:attention-output": 614,
+            "5:mlp-input": 573,
+            "5:mlp-output": 573,
+            "6:attention-input": 578,
+            "6:attention-output": 1316,
+            "6:mlp-input": 1316,
+            "6:mlp-output": 1316,
+            "7:attention-input": 1316
+          },
+          "gdn_stage_different_counts": {
+            "4:hip-input": 0,
+            "4:qkvz": 44,
+            "4:ba": 0,
+            "4:post-conv": 0,
+            "4:core": 0,
+            "4:gate-z": 0,
+            "4:normalized": 0,
+            "5:hip-input": 0,
+            "5:qkvz": 1,
+            "5:ba": 0,
+            "5:post-conv": 1,
+            "5:core": 12,
+            "5:gate-z": 0,
+            "5:normalized": 11,
+            "6:hip-input": 10,
+            "6:qkvz": 11,
+            "6:ba": 10,
+            "6:post-conv": 21,
+            "6:core": 27,
+            "6:gate-z": 11,
+            "6:normalized": 27
+          }
+        }
+      },
+      "matches_stock_wire": {
+        "baseline/key": true,
+        "baseline/timestamp": false,
+        "later-peer/key": true,
+        "later-peer/timestamp": true
+      }
+    }
+  },
+  "limit": "The QKVZ observer records before substitution. Its mismatch counts preserve the stock proof in all arms."
+}

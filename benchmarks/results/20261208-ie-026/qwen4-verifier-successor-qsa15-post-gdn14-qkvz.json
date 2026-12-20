@@ -1,0 +1,165 @@
+{
+  "layer": 15,
+  "cells": [
+    {
+      "kind": "qkv",
+      "rank": 0,
+      "weight_sha256": "a9774503ad9d97590d51570e3b57cff466b8969a5807c693fbc58e4b41158e65",
+      "certified_words": 18432,
+      "integer_fallback_words": 0,
+      "unequal_input_positions": [],
+      "matched_input_evidence": [
+        {
+          "position": 53,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 54,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 1,
+          "exact_vs_mixed": 1
+        },
+        {
+          "position": 55,
+          "stock_solo_vs_mixed": 1,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 1,
+          "canonical_sha256": "d0f90adfd2455c6aa63e3ec73a7d2e18ec74068c8158f4ad7f18f17f87dd1e55",
+          "input_sha256": "97c172fac546f58278756209aa437043a5f9506617b1488df3714eefbc56ef42",
+          "mixed_stock_sha256": "f5964e2a2792910754ab92431da8b9bc2ae3d534329e54755ed1c3db2408b558",
+          "solo_stock_sha256": "d0f90adfd2455c6aa63e3ec73a7d2e18ec74068c8158f4ad7f18f17f87dd1e55"
+        },
+        {
+          "position": 56,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        }
+      ]
+    },
+    {
+      "kind": "qkv",
+      "rank": 1,
+      "weight_sha256": "27dc91a92f8c9f5f58cd91f61e5b9d032692a514287b18868d0596f9621662a3",
+      "certified_words": 18432,
+      "integer_fallback_words": 0,
+      "unequal_input_positions": [],
+      "matched_input_evidence": [
+        {
+          "position": 53,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 54,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 1,
+          "exact_vs_mixed": 1
+        },
+        {
+          "position": 55,
+          "stock_solo_vs_mixed": 1,
+          "exact_vs_solo": 1,
+          "exact_vs_mixed": 0,
+          "canonical_sha256": "684c8b8d0d89f9298bad7e2f064a6f60b07c21633f0c325c8a201f7b6a14ff2c",
+          "input_sha256": "97c172fac546f58278756209aa437043a5f9506617b1488df3714eefbc56ef42",
+          "mixed_stock_sha256": "684c8b8d0d89f9298bad7e2f064a6f60b07c21633f0c325c8a201f7b6a14ff2c",
+          "solo_stock_sha256": "d636c6786dfa4873389fc87dc9d098d072dda2eb8e92046830525b67975a4daa"
+        },
+        {
+          "position": 56,
+          "stock_solo_vs_mixed": 2,
+          "exact_vs_solo": 1,
+          "exact_vs_mixed": 1,
+          "canonical_sha256": "68d205a98bdf86161e90b591da0d39cc9c9cc470348c59069a2a9652e329b0f4",
+          "input_sha256": "b5c9d819ff7f32856cdd3a773fd0f93ad43c938dffbd290c371f99566e168e93",
+          "mixed_stock_sha256": "2a9533a5d9de301ff4acaa0afa63327a2f647a6ef38d67b967b8a8767bbe41fe",
+          "solo_stock_sha256": "9cbe50122691e8ef413f813be411720ad902ab4efdda564657a8bb7cb1f846ea"
+        }
+      ]
+    },
+    {
+      "kind": "out",
+      "rank": 0,
+      "weight_sha256": "6a040da59e9aa56bb298b6d154278542fddffd4e3fb0aa562bda51ad0a5fe594",
+      "certified_words": 8192,
+      "integer_fallback_words": 1,
+      "unequal_input_positions": [],
+      "matched_input_evidence": [
+        {
+          "position": 53,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 54,
+          "stock_solo_vs_mixed": 1,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 1,
+          "canonical_sha256": "a1095ec83c371353e5ccdd0356a7835d2fe2a38993af1f7e62c61941ad4a82c4",
+          "input_sha256": "fe7f2f3fd933c5967f0605b6b955d5c1adf0c6696cb1184c7baa64f5027c1106",
+          "mixed_stock_sha256": "671452ebf09aee2049605a21375a413ee3b9a4c70a4c073f03db4c866eb3f66c",
+          "solo_stock_sha256": "a1095ec83c371353e5ccdd0356a7835d2fe2a38993af1f7e62c61941ad4a82c4"
+        },
+        {
+          "position": 55,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 56,
+          "stock_solo_vs_mixed": 2,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 2,
+          "canonical_sha256": "5c25564db74ece96229b7b41d3b73f131da119a7b058d3e52aa95f51a4e1364f",
+          "input_sha256": "15d4cd72a2f45667d097f3e302f3d1600d8c952f8a89f67128c8ffb653efa0ab",
+          "mixed_stock_sha256": "ea8844f82ca7e2a492545672f4b81fb2fd6d30550688213bb3652157db86f4e4",
+          "solo_stock_sha256": "5c25564db74ece96229b7b41d3b73f131da119a7b058d3e52aa95f51a4e1364f"
+        }
+      ]
+    },
+    {
+      "kind": "out",
+      "rank": 1,
+      "weight_sha256": "e54c067d038171db7363a30b2455852ce6f312f80a3636689ddc7333bab57fdb",
+      "certified_words": 6144,
+      "integer_fallback_words": 0,
+      "unequal_input_positions": [
+        56
+      ],
+      "matched_input_evidence": [
+        {
+          "position": 53,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 54,
+          "stock_solo_vs_mixed": 3,
+          "exact_vs_solo": 1,
+          "exact_vs_mixed": 2,
+          "canonical_sha256": "2c5ff9258d8db9aa82dbe049a75c1cdcfaebb238e801e3ca22070f9ed4ff2fd1",
+          "input_sha256": "4fc841ab8c7edf860e710e5d11ddef3c0135d1111ba99675d3591cb01173d840",
+          "mixed_stock_sha256": "c88dcd7737f09378615e2f177a4454e282fab8deaf0f9ebbd86ed3157578c033",
+          "solo_stock_sha256": "baad09f5020a09c58fb472476c37b8994b3c115c06ac6ed4cdb72e6d41f5fa01"
+        },
+        {
+          "position": 55,
+          "stock_solo_vs_mixed": 1,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 1,
+          "canonical_sha256": "3a29cff11e7f61b7a8c79241b561c2f9357e127e4cddbafaa33158425a479850",
+          "input_sha256": "0648737df009ac76dd25bbe8de2986403c4970c85337eb6e648d3ebd87f031c8",
+          "mixed_stock_sha256": "4599bd350823c293dcc48472043d96f772c078fd5315089dcbba6e9294a2e23c",
+          "solo_stock_sha256": "3a29cff11e7f61b7a8c79241b561c2f9357e127e4cddbafaa33158425a479850"
+        }
+      ]
+    }
+  ]
+}

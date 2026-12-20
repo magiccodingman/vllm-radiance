@@ -1,0 +1,164 @@
+{
+  "run": "ie026-qwen4-verifier-mlp18.VjoXlnQj",
+  "image": "sha256:d56c7e8556848c8e0d04c5150f28a0eeec19b95ff036830aa7e0fbd13d2bb731",
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "993d089386b547752820b5a6e6a72a1560304cbca29163fd5cf2fd6a80fd1001",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "off_controls_exact": true,
+  "packet_bundle_sha256": "ecd95acac8e9e603071de844faf3fe97b95b253e4ba76dce92c04db74dc9e458",
+  "required_mlp_sites": [
+    "mlp18.experts_input",
+    "mlp18.router_logits",
+    "mlp18.shared_output",
+    "mlp18.experts_output"
+  ],
+  "target_layers": {
+    "bundle_sha256": "1ef26e9e9d7899db5bda53063e0a5727c21ff73eada0bcb5b0931d22ded130ce",
+    "comparisons": [
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.18.block",
+        "differing_row_indices": {
+          "exit.18.block": "1",
+          "mlp18.experts_output": "1"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 10,
+        "first_differing_exit": "exit.18.block",
+        "differing_row_indices": {
+          "exit.18.block": "1",
+          "mlp18.experts_output": "1"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 17,
+        "peer_step": 6,
+        "first_differing_exit": "exit.18.block",
+        "differing_row_indices": {
+          "exit.18.block": "1",
+          "mlp18.experts_output": "1"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 17,
+        "peer_step": 10,
+        "first_differing_exit": "exit.18.block",
+        "differing_row_indices": {
+          "exit.18.block": "1",
+          "mlp18.experts_output": "1"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.18.block",
+        "differing_row_indices": {
+          "exit.18.block": "1",
+          "mlp18.shared_output": "1",
+          "mlp18.experts_output": "1"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 10,
+        "first_differing_exit": "exit.18.block",
+        "differing_row_indices": {
+          "exit.18.block": "1",
+          "mlp18.shared_output": "1",
+          "mlp18.experts_output": "1"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 17,
+        "peer_step": 6,
+        "first_differing_exit": "exit.18.block",
+        "differing_row_indices": {
+          "exit.18.block": "1",
+          "mlp18.shared_output": "1",
+          "mlp18.experts_output": "1"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 17,
+        "peer_step": 10,
+        "first_differing_exit": "exit.18.block",
+        "differing_row_indices": {
+          "exit.18.block": "1",
+          "mlp18.shared_output": "1",
+          "mlp18.experts_output": "1"
+        }
+      }
+    ]
+  },
+  "verifier": [
+    {
+      "rank": 0,
+      "solo_step": 3,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 3,
+      "peer_step": 10,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 17,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 17,
+      "peer_step": 10,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 3,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 3,
+      "peer_step": 10,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 17,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 17,
+      "peer_step": 10,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    }
+  ]
+}

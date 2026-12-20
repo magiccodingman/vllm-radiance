@@ -1,0 +1,369 @@
+{
+  "exact": true,
+  "raw_exact": true,
+  "raw_comparisons": [
+    {
+      "pair": 0,
+      "peer": 0,
+      "stream": "logits",
+      "rank": 0,
+      "control_rows": 33,
+      "trial_rows": 33,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 0,
+      "peer": 1,
+      "stream": "logits",
+      "rank": 0,
+      "control_rows": 37,
+      "trial_rows": 37,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 1,
+      "peer": 0,
+      "stream": "logits",
+      "rank": 0,
+      "control_rows": 37,
+      "trial_rows": 37,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 1,
+      "peer": 1,
+      "stream": "logits",
+      "rank": 0,
+      "control_rows": 45,
+      "trial_rows": 45,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 2,
+      "peer": 0,
+      "stream": "logits",
+      "rank": 0,
+      "control_rows": 37,
+      "trial_rows": 37,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 2,
+      "peer": 1,
+      "stream": "logits",
+      "rank": 0,
+      "control_rows": 37,
+      "trial_rows": 37,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 0,
+      "peer": 0,
+      "stream": "head",
+      "rank": 0,
+      "control_rows": 33,
+      "trial_rows": 33,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 0,
+      "peer": 1,
+      "stream": "head",
+      "rank": 0,
+      "control_rows": 37,
+      "trial_rows": 37,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 1,
+      "peer": 0,
+      "stream": "head",
+      "rank": 0,
+      "control_rows": 37,
+      "trial_rows": 37,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 1,
+      "peer": 1,
+      "stream": "head",
+      "rank": 0,
+      "control_rows": 45,
+      "trial_rows": 45,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 2,
+      "peer": 0,
+      "stream": "head",
+      "rank": 0,
+      "control_rows": 37,
+      "trial_rows": 37,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 2,
+      "peer": 1,
+      "stream": "head",
+      "rank": 0,
+      "control_rows": 37,
+      "trial_rows": 37,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 0,
+      "peer": 0,
+      "stream": "head",
+      "rank": 1,
+      "control_rows": 33,
+      "trial_rows": 33,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 0,
+      "peer": 1,
+      "stream": "head",
+      "rank": 1,
+      "control_rows": 37,
+      "trial_rows": 37,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 1,
+      "peer": 0,
+      "stream": "head",
+      "rank": 1,
+      "control_rows": 37,
+      "trial_rows": 37,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 1,
+      "peer": 1,
+      "stream": "head",
+      "rank": 1,
+      "control_rows": 45,
+      "trial_rows": 45,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 2,
+      "peer": 0,
+      "stream": "head",
+      "rank": 1,
+      "control_rows": 37,
+      "trial_rows": 37,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    },
+    {
+      "pair": 2,
+      "peer": 1,
+      "stream": "head",
+      "rank": 1,
+      "control_rows": 37,
+      "trial_rows": 37,
+      "emitted_coverage": [
+        24,
+        24
+      ],
+      "exact": true
+    }
+  ],
+  "comparisons": [
+    {
+      "pair": 0,
+      "exact": [
+        {
+          "tokens": true,
+          "wire": true,
+          "finish": true,
+          "usage": true
+        },
+        {
+          "tokens": true,
+          "wire": true,
+          "finish": true,
+          "usage": true
+        }
+      ],
+      "control_wall_seconds": 1.0496888509951532,
+      "trial_wall_seconds": 0.7386968439968769
+    },
+    {
+      "pair": 1,
+      "exact": [
+        {
+          "tokens": true,
+          "wire": true,
+          "finish": true,
+          "usage": true
+        },
+        {
+          "tokens": true,
+          "wire": true,
+          "finish": true,
+          "usage": true
+        }
+      ],
+      "control_wall_seconds": 0.9995260559953749,
+      "trial_wall_seconds": 0.7595404849853367
+    },
+    {
+      "pair": 2,
+      "exact": [
+        {
+          "tokens": true,
+          "wire": true,
+          "finish": true,
+          "usage": true
+        },
+        {
+          "tokens": true,
+          "wire": true,
+          "finish": true,
+          "usage": true
+        }
+      ],
+      "control_wall_seconds": 1.0494731250219047,
+      "trial_wall_seconds": 0.7568572699965443
+    }
+  ],
+  "control_widths": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4,
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+  ],
+  "trial_widths": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4,
+    4,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4
+  ],
+  "graph_widths_exact": true,
+  "audited_sites": [
+    12,
+    16,
+    20
+  ]
+}

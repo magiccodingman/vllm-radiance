@@ -1,0 +1,28 @@
+--- a/ie026_mhm_heldout.py
++++ b/ie026_mhm_heldout.py
+@@ -42,8 +42,7 @@
+         yield
+         return
+     mode=marks[0][1]
+-    if (num>MAX_ROWS or num!=batch.num_tokens_after_padding or positions[:num]!=list(range(num))
+-            or (mode=="check" and num>128)):
++    if (num>MAX_ROWS or num!=batch.num_tokens_after_padding or positions[:num]!=list(range(num))):
+         raise ValueError("held-out prefill geometry exceeds the declared envelope")
+     token=SCOPE.set({"mode":mode,"rows":num,"request":marks[0][0],"sites":set()})
+     try:
+@@ -62,8 +61,13 @@
+         stop=min(start+2048,len(weight))
+         exact,_,_=build_partitioned_exact_projection(
+             weight[start:stop].contiguous(),fused_center=fused_partition_center)
+-        if not same_bits(exact(inputs),candidate[:,start:stop]):
+-            raise ValueError("authentic held-out output differs from the independent exact route")
++        # Preserve the previous 128-row oracle allocation envelope while
++        # checking every output word of the full scheduler prefill.
++        for row_start in range(0, len(inputs), 128):
++            row_stop = min(row_start + 128, len(inputs))
++            rows = inputs[row_start:row_stop]
++            if not same_bits(exact(rows), candidate[row_start:row_stop, start:stop]):
++                raise ValueError("authentic held-out output differs from the independent exact route")
+ 
+ 
+ def apply(site,inputs,stock,weight):

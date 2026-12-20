@@ -1,0 +1,360 @@
+{
+  "fidelity": {
+    "mixed-0": true,
+    "solo-0": true,
+    "solo-trace": true,
+    "mixed-trace": true,
+    "mixed-1": true,
+    "solo-1": true
+  },
+  "ranks": {
+    "0": {
+      "solo-trace": {
+        "trace": {
+          "label": "solo-trace",
+          "rank": 0,
+          "position": 12298,
+          "token": 20178,
+          "shape": [
+            1,
+            8192
+          ],
+          "strides": [
+            8192,
+            1
+          ],
+          "method": "UnquantizedLinearMethod",
+          "bound_gemm": "vllm.model_executor.layers.utils.rocm_unquantized_gemm",
+          "source_sha256": {
+            "vllm.model_executor.layers.utils": "73de70b9397383a1ae16bf9dd89fae230acad5a0eeae56007232e04f4e7b73f2",
+            "vllm.model_executor.layers.linear": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0"
+          },
+          "kernels": [
+            {
+              "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]",
+              "device": 0
+            },
+            {
+              "name": "radiance_stock_hc_down",
+              "device": 0
+            }
+          ]
+        },
+        "trace_sha256": "09e69e499dcc038866e802470aa19936577d36688a317fdb3588acfdf335ef2a",
+        "launches": {
+          "cpu_ops": [
+            "vllm::rocm_unquantized_gemm",
+            "aten::reshape",
+            "aten::view",
+            "_rocm_C::wvSplitK",
+            "aten::empty",
+            "aten::reshape",
+            "aten::view"
+          ],
+          "apis": [
+            {
+              "name": "hipLaunchKernel",
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "block": [
+                32,
+                16,
+                1
+              ]
+            }
+          ],
+          "kernels": [
+            {
+              "name": "void wvSplitK_hf_sml_<__hip_bfloat16, 32, 2, 16, 8, 2, 1>(int, int, int, int, int, int, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16 const*, __hip_bfloat16*, int, int) [clone .kd]",
+              "launch_api": {
+                "name": "hipLaunchKernel",
+                "grid": [
+                  32,
+                  1,
+                  1
+                ],
+                "block": [
+                  32,
+                  16,
+                  1
+                ]
+              },
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "block": [
+                32,
+                16,
+                1
+              ]
+            }
+          ]
+        },
+        "selected": {
+          "indices": [
+            213,
+            236
+          ],
+          "dtype": "torch.bfloat16",
+          "k": 8192,
+          "native": [
+            0.023193359375,
+            -0.91796875
+          ],
+          "solo": [
+            0.023193359375,
+            -0.91796875
+          ],
+          "reference_fp64": [
+            0.023138586177083198,
+            -0.919807855039835
+          ],
+          "operands": {
+            "activation": "62d51ddd0def6acaddb12852e60492c3b0ddd9aec9c0a978bb057fee3296c0e0",
+            "weight-213": "89c2a086f86d38191224fe92020b29d3b40d824f53a5eb6a5b21ac0798a08edb",
+            "weight-236": "bc0abb32fcb0037e386602ad4dfa73287917356b38b1df6195d59d4260ef3912"
+          }
+        },
+        "weight_sha256": "71884dc61d4579fae10efc7110a16584efd8fe2a0f6f15abe5d64fb02ce52e32"
+      },
+      "mixed-trace": {
+        "trace": {
+          "label": "mixed-trace",
+          "rank": 0,
+          "position": 12298,
+          "token": 20178,
+          "shape": [
+            1418,
+            8192
+          ],
+          "strides": [
+            8192,
+            1
+          ],
+          "method": "UnquantizedLinearMethod",
+          "bound_gemm": "vllm.model_executor.layers.utils.rocm_unquantized_gemm",
+          "source_sha256": {
+            "vllm.model_executor.layers.utils": "73de70b9397383a1ae16bf9dd89fae230acad5a0eeae56007232e04f4e7b73f2",
+            "vllm.model_executor.layers.linear": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0"
+          },
+          "kernels": []
+        },
+        "trace_sha256": "eb971c9bc5b65020459bff84a3d2966f29c0643a913fd7de78a17f13b4c963f4",
+        "launches": {
+          "cpu_ops": [
+            "vllm::rocm_unquantized_gemm",
+            "aten::linear",
+            "aten::t",
+            "aten::transpose",
+            "aten::as_strided",
+            "aten::matmul",
+            "aten::mm"
+          ],
+          "apis": [
+            {
+              "name": "hipExtModuleLaunchKernel",
+              "grid": [
+                7680,
+                1,
+                1
+              ],
+              "block": [
+                128,
+                1,
+                1
+              ]
+            }
+          ],
+          "kernels": []
+        },
+        "selected": {
+          "indices": [
+            213,
+            236
+          ],
+          "dtype": "torch.bfloat16",
+          "k": 8192,
+          "native": [
+            0.0230712890625,
+            -0.921875
+          ],
+          "solo": [
+            0.023193359375,
+            -0.91796875
+          ],
+          "reference_fp64": [
+            0.023138586177083198,
+            -0.919807855039835
+          ],
+          "operands": {
+            "activation": "62d51ddd0def6acaddb12852e60492c3b0ddd9aec9c0a978bb057fee3296c0e0",
+            "weight-213": "89c2a086f86d38191224fe92020b29d3b40d824f53a5eb6a5b21ac0798a08edb",
+            "weight-236": "bc0abb32fcb0037e386602ad4dfa73287917356b38b1df6195d59d4260ef3912"
+          }
+        },
+        "weight_sha256": "71884dc61d4579fae10efc7110a16584efd8fe2a0f6f15abe5d64fb02ce52e32"
+      }
+    },
+    "1": {
+      "solo-trace": {
+        "trace": {
+          "label": "solo-trace",
+          "rank": 1,
+          "position": 12298,
+          "token": 20178,
+          "shape": [
+            1,
+            8192
+          ],
+          "strides": [
+            8192,
+            1
+          ],
+          "method": "UnquantizedLinearMethod",
+          "bound_gemm": "vllm.model_executor.layers.utils.rocm_unquantized_gemm",
+          "source_sha256": {
+            "vllm.model_executor.layers.utils": "73de70b9397383a1ae16bf9dd89fae230acad5a0eeae56007232e04f4e7b73f2",
+            "vllm.model_executor.layers.linear": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0"
+          },
+          "kernels": []
+        },
+        "trace_sha256": "e4cec917c283366d4db634f5b00b5285cdb1db98e6d40d1fa898adb8ec817b3f",
+        "launches": {
+          "cpu_ops": [
+            "vllm::rocm_unquantized_gemm",
+            "aten::reshape",
+            "aten::view",
+            "_rocm_C::wvSplitK",
+            "aten::empty",
+            "aten::reshape",
+            "aten::view"
+          ],
+          "apis": [
+            {
+              "name": "hipLaunchKernel",
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "block": [
+                32,
+                16,
+                1
+              ]
+            }
+          ],
+          "kernels": []
+        },
+        "selected": {
+          "indices": [
+            213,
+            236
+          ],
+          "dtype": "torch.bfloat16",
+          "k": 8192,
+          "native": [
+            0.023193359375,
+            -0.91796875
+          ],
+          "solo": [
+            0.023193359375,
+            -0.91796875
+          ],
+          "reference_fp64": [
+            0.023138586177083198,
+            -0.919807855039835
+          ],
+          "operands": {
+            "activation": "62d51ddd0def6acaddb12852e60492c3b0ddd9aec9c0a978bb057fee3296c0e0",
+            "weight-213": "89c2a086f86d38191224fe92020b29d3b40d824f53a5eb6a5b21ac0798a08edb",
+            "weight-236": "bc0abb32fcb0037e386602ad4dfa73287917356b38b1df6195d59d4260ef3912"
+          }
+        },
+        "weight_sha256": "71884dc61d4579fae10efc7110a16584efd8fe2a0f6f15abe5d64fb02ce52e32"
+      },
+      "mixed-trace": {
+        "trace": {
+          "label": "mixed-trace",
+          "rank": 1,
+          "position": 12298,
+          "token": 20178,
+          "shape": [
+            1418,
+            8192
+          ],
+          "strides": [
+            8192,
+            1
+          ],
+          "method": "UnquantizedLinearMethod",
+          "bound_gemm": "vllm.model_executor.layers.utils.rocm_unquantized_gemm",
+          "source_sha256": {
+            "vllm.model_executor.layers.utils": "73de70b9397383a1ae16bf9dd89fae230acad5a0eeae56007232e04f4e7b73f2",
+            "vllm.model_executor.layers.linear": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0"
+          },
+          "kernels": []
+        },
+        "trace_sha256": "d74dbab0af6de16ae6730abf11f4e1a45ab7e402881f992bddf9a1a843d254f8",
+        "launches": {
+          "cpu_ops": [
+            "vllm::rocm_unquantized_gemm",
+            "aten::linear",
+            "aten::t",
+            "aten::transpose",
+            "aten::as_strided",
+            "aten::matmul",
+            "aten::mm"
+          ],
+          "apis": [
+            {
+              "name": "hipExtModuleLaunchKernel",
+              "grid": [
+                7680,
+                1,
+                1
+              ],
+              "block": [
+                128,
+                1,
+                1
+              ]
+            }
+          ],
+          "kernels": []
+        },
+        "selected": {
+          "indices": [
+            213,
+            236
+          ],
+          "dtype": "torch.bfloat16",
+          "k": 8192,
+          "native": [
+            0.0230712890625,
+            -0.921875
+          ],
+          "solo": [
+            0.023193359375,
+            -0.91796875
+          ],
+          "reference_fp64": [
+            0.023138586177083198,
+            -0.919807855039835
+          ],
+          "operands": {
+            "activation": "62d51ddd0def6acaddb12852e60492c3b0ddd9aec9c0a978bb057fee3296c0e0",
+            "weight-213": "89c2a086f86d38191224fe92020b29d3b40d824f53a5eb6a5b21ac0798a08edb",
+            "weight-236": "bc0abb32fcb0037e386602ad4dfa73287917356b38b1df6195d59d4260ef3912"
+          }
+        },
+        "weight_sha256": "71884dc61d4579fae10efc7110a16584efd8fe2a0f6f15abe5d64fb02ce52e32"
+      }
+    }
+  }
+}

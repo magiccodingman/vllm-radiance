@@ -1,0 +1,381 @@
+{
+  "observer_off_exact": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "sealed_placements": [
+    {
+      "step": 1,
+      "control_step": 1,
+      "slot": 0,
+      "rows": 4
+    },
+    {
+      "step": 7,
+      "control_step": 7,
+      "slot": 0,
+      "rows": 8
+    },
+    {
+      "step": 12,
+      "control_step": 11,
+      "slot": 1,
+      "rows": 8
+    },
+    {
+      "step": 17,
+      "control_step": 15,
+      "slot": 0,
+      "rows": 4
+    }
+  ],
+  "ranks": {
+    "0": [
+      {
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "raw_logits_exact_to_solo": true,
+        "first_different_consumer_exit": null,
+        "block12_output_certified": true,
+        "block12_mlp_frontier": {
+          "gdn12.out_effective": [],
+          "gdn12.out_reduced": [],
+          "mlp_hc12.norm": [],
+          "mlp_hc12.down_packed": [],
+          "mlp_hc12.silu": [],
+          "mlp_hc12.up": [],
+          "layer12.mlp_input": [],
+          "mlp12.router": [],
+          "mlp12.gate-up.input": [],
+          "mlp12.gate-up.output": [],
+          "mlp12.down.input": [],
+          "mlp12.down.output": [],
+          "mlp12.gate.output": [],
+          "mlp12.shared": [],
+          "mlp12.experts": [],
+          "layer12.mlp_result": [],
+          "exit.12.block": [],
+          "exit.13.block": []
+        }
+      },
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "raw_logits_exact_to_solo": false,
+        "first_different_consumer_exit": 12,
+        "block12_output_certified": true,
+        "block12_mlp_frontier": {
+          "gdn12.out_effective": [],
+          "gdn12.out_reduced": [],
+          "mlp_hc12.norm": [],
+          "mlp_hc12.down_packed": [
+            48
+          ],
+          "mlp_hc12.silu": [
+            48
+          ],
+          "mlp_hc12.up": [
+            48
+          ],
+          "layer12.mlp_input": [
+            48
+          ],
+          "mlp12.router": [
+            48
+          ],
+          "mlp12.gate-up.input": [
+            48
+          ],
+          "mlp12.gate-up.output": [
+            48
+          ],
+          "mlp12.down.input": [
+            48
+          ],
+          "mlp12.down.output": [
+            48
+          ],
+          "mlp12.gate.output": [],
+          "mlp12.shared": [
+            48
+          ],
+          "mlp12.experts": [
+            48
+          ],
+          "layer12.mlp_result": [
+            48
+          ],
+          "exit.12.block": [
+            48
+          ],
+          "exit.13.block": [
+            48,
+            49
+          ]
+        }
+      },
+      {
+        "step": 12,
+        "slot": 1,
+        "rows": 8,
+        "raw_logits_exact_to_solo": false,
+        "first_different_consumer_exit": 12,
+        "block12_output_certified": true,
+        "block12_mlp_frontier": {
+          "gdn12.out_effective": [],
+          "gdn12.out_reduced": [],
+          "mlp_hc12.norm": [],
+          "mlp_hc12.down_packed": [
+            48
+          ],
+          "mlp_hc12.silu": [
+            48
+          ],
+          "mlp_hc12.up": [
+            48
+          ],
+          "layer12.mlp_input": [
+            48
+          ],
+          "mlp12.router": [
+            48
+          ],
+          "mlp12.gate-up.input": [
+            48
+          ],
+          "mlp12.gate-up.output": [
+            48
+          ],
+          "mlp12.down.input": [
+            48
+          ],
+          "mlp12.down.output": [
+            48
+          ],
+          "mlp12.gate.output": [],
+          "mlp12.shared": [
+            48
+          ],
+          "mlp12.experts": [
+            48
+          ],
+          "layer12.mlp_result": [
+            48
+          ],
+          "exit.12.block": [
+            48
+          ],
+          "exit.13.block": [
+            48,
+            49
+          ]
+        }
+      },
+      {
+        "step": 17,
+        "slot": 0,
+        "rows": 4,
+        "raw_logits_exact_to_solo": true,
+        "first_different_consumer_exit": null,
+        "block12_output_certified": true,
+        "block12_mlp_frontier": {
+          "gdn12.out_effective": [],
+          "gdn12.out_reduced": [],
+          "mlp_hc12.norm": [],
+          "mlp_hc12.down_packed": [],
+          "mlp_hc12.silu": [],
+          "mlp_hc12.up": [],
+          "layer12.mlp_input": [],
+          "mlp12.router": [],
+          "mlp12.gate-up.input": [],
+          "mlp12.gate-up.output": [],
+          "mlp12.down.input": [],
+          "mlp12.down.output": [],
+          "mlp12.gate.output": [],
+          "mlp12.shared": [],
+          "mlp12.experts": [],
+          "layer12.mlp_result": [],
+          "exit.12.block": [],
+          "exit.13.block": []
+        }
+      }
+    ],
+    "1": [
+      {
+        "step": 1,
+        "slot": 0,
+        "rows": 4,
+        "raw_logits_exact_to_solo": true,
+        "first_different_consumer_exit": null,
+        "block12_output_certified": true,
+        "block12_mlp_frontier": {
+          "gdn12.out_effective": [],
+          "gdn12.out_reduced": [],
+          "mlp_hc12.norm": [],
+          "mlp_hc12.down_packed": [],
+          "mlp_hc12.silu": [],
+          "mlp_hc12.up": [],
+          "layer12.mlp_input": [],
+          "mlp12.router": [],
+          "mlp12.gate-up.input": [],
+          "mlp12.gate-up.output": [],
+          "mlp12.down.input": [],
+          "mlp12.down.output": [],
+          "mlp12.gate.output": [],
+          "mlp12.shared": [],
+          "mlp12.experts": [],
+          "layer12.mlp_result": [],
+          "exit.12.block": [],
+          "exit.13.block": []
+        }
+      },
+      {
+        "step": 7,
+        "slot": 0,
+        "rows": 8,
+        "raw_logits_exact_to_solo": false,
+        "first_different_consumer_exit": 12,
+        "block12_output_certified": true,
+        "block12_mlp_frontier": {
+          "gdn12.out_effective": [],
+          "gdn12.out_reduced": [],
+          "mlp_hc12.norm": [],
+          "mlp_hc12.down_packed": [
+            48
+          ],
+          "mlp_hc12.silu": [
+            48
+          ],
+          "mlp_hc12.up": [
+            48
+          ],
+          "layer12.mlp_input": [
+            48
+          ],
+          "mlp12.router": [
+            48
+          ],
+          "mlp12.gate-up.input": [
+            48
+          ],
+          "mlp12.gate-up.output": [
+            48
+          ],
+          "mlp12.down.input": [
+            48
+          ],
+          "mlp12.down.output": [
+            48
+          ],
+          "mlp12.gate.output": [],
+          "mlp12.shared": [
+            48
+          ],
+          "mlp12.experts": [
+            48
+          ],
+          "layer12.mlp_result": [
+            48
+          ],
+          "exit.12.block": [
+            48
+          ],
+          "exit.13.block": [
+            48,
+            49
+          ]
+        }
+      },
+      {
+        "step": 12,
+        "slot": 1,
+        "rows": 8,
+        "raw_logits_exact_to_solo": false,
+        "first_different_consumer_exit": 12,
+        "block12_output_certified": true,
+        "block12_mlp_frontier": {
+          "gdn12.out_effective": [],
+          "gdn12.out_reduced": [],
+          "mlp_hc12.norm": [],
+          "mlp_hc12.down_packed": [
+            48
+          ],
+          "mlp_hc12.silu": [
+            48
+          ],
+          "mlp_hc12.up": [
+            48
+          ],
+          "layer12.mlp_input": [
+            48
+          ],
+          "mlp12.router": [
+            48
+          ],
+          "mlp12.gate-up.input": [
+            48
+          ],
+          "mlp12.gate-up.output": [
+            48
+          ],
+          "mlp12.down.input": [
+            48
+          ],
+          "mlp12.down.output": [
+            48
+          ],
+          "mlp12.gate.output": [],
+          "mlp12.shared": [
+            48
+          ],
+          "mlp12.experts": [
+            48
+          ],
+          "layer12.mlp_result": [
+            48
+          ],
+          "exit.12.block": [
+            48
+          ],
+          "exit.13.block": [
+            48,
+            49
+          ]
+        }
+      },
+      {
+        "step": 17,
+        "slot": 0,
+        "rows": 4,
+        "raw_logits_exact_to_solo": true,
+        "first_different_consumer_exit": null,
+        "block12_output_certified": true,
+        "block12_mlp_frontier": {
+          "gdn12.out_effective": [],
+          "gdn12.out_reduced": [],
+          "mlp_hc12.norm": [],
+          "mlp_hc12.down_packed": [],
+          "mlp_hc12.silu": [],
+          "mlp_hc12.up": [],
+          "layer12.mlp_input": [],
+          "mlp12.router": [],
+          "mlp12.gate-up.input": [],
+          "mlp12.gate-up.output": [],
+          "mlp12.down.input": [],
+          "mlp12.down.output": [],
+          "mlp12.gate.output": [],
+          "mlp12.shared": [],
+          "mlp12.experts": [],
+          "layer12.mlp_result": [],
+          "exit.12.block": [],
+          "exit.13.block": []
+        }
+      }
+    ]
+  }
+}

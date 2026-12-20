@@ -1,0 +1,330 @@
+{
+  "source_revision": "bb3ed146bf93e30068bf6f4a261d9a656afdefc9",
+  "geometry": {
+    "M": 256,
+    "N": 2048,
+    "rank_local_K": 256
+  },
+  "devices": {
+    "0000:03:00.0": {
+      "source_layer": 18,
+      "input_sha256": "ced76ffce1ed1c3fbdd7cbe1d2ae314b24bc61d1499f944eeac38f6470f20844",
+      "activation_sha256": "092d1aa26c3002d871e10442a4c61942c1a67096bbb7dd1b86bede2b0cb9eaf2",
+      "scope": "two rank shards evaluated independently on one GPU; shared branch BF16 composition only",
+      "reports": [
+        {
+          "layer": 0,
+          "gate_weight_sha256": "6b0ebddc027d5c62b8ca70b4e9bbb96420ed3f929ba4c70c227369d853b47ec4",
+          "shards": [
+            {
+              "weight_sha256": "4b8be016d1d629520fe743f067e6d294e37d5e86ae8b18992772dc252303a860",
+              "stock_placement_differences": 67,
+              "candidate_reference_differences": 0,
+              "candidate_repacked_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "stock_ms": 0.03223999962210655,
+              "exact_ms": 0.46253401041030884
+            },
+            {
+              "weight_sha256": "926fd997299dbaf7395c62dbc6e5e302541b9ca2c9388ddddf64834b68be8758",
+              "stock_placement_differences": 52,
+              "candidate_reference_differences": 0,
+              "candidate_repacked_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "stock_ms": 0.032361000776290894,
+              "exact_ms": 0.42402300238609314
+            }
+          ],
+          "modeled_reduced_reference_sha256": "9bc62fea12178c72a636bb281572aa8717c79a021af639ee6ebfeef55bbd8d29",
+          "modeled_reduced_candidate_differences": 0,
+          "modeled_reduced_stock_placement_differences": 16,
+          "modeled_tp2_vs_tp1_differences": 258232
+        },
+        {
+          "layer": 4,
+          "gate_weight_sha256": "148bccd3a74c5539e62e2198ffaae66c3953f9569c08c5448a54058d2afbdb2c",
+          "shards": [
+            {
+              "weight_sha256": "5a66b250f20de5054d0a7df7629a2091c11116e6422e3feb25cee3d232d1bb55",
+              "stock_placement_differences": 68,
+              "candidate_reference_differences": 0,
+              "candidate_repacked_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "stock_ms": 0.02988000027835369,
+              "exact_ms": 0.4205630123615265
+            },
+            {
+              "weight_sha256": "f6c4686b7fb7883e2d184e20efb3b21be231814706b8ca2babd1a31a56005d97",
+              "stock_placement_differences": 40,
+              "candidate_reference_differences": 0,
+              "candidate_repacked_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "stock_ms": 0.036249998956918716,
+              "exact_ms": 0.4194430112838745
+            }
+          ],
+          "modeled_reduced_reference_sha256": "a289f4af984d9edd6898d8091be33eed8ecc0a67c5935475f586c4e56b53e027",
+          "modeled_reduced_candidate_differences": 0,
+          "modeled_reduced_stock_placement_differences": 17,
+          "modeled_tp2_vs_tp1_differences": 258679
+        },
+        {
+          "layer": 18,
+          "gate_weight_sha256": "9169f11a0c12b1de6f0bccc06f0ae009f60849111673604b91f06ebdc63c0732",
+          "shards": [
+            {
+              "weight_sha256": "11dc04d22dc7bacf09846e4e4c69f64d9cf0a8a5059526d7e2f3216542b28ac3",
+              "stock_placement_differences": 63,
+              "candidate_reference_differences": 0,
+              "candidate_repacked_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "stock_ms": 0.03754999861121178,
+              "exact_ms": 0.4236130118370056
+            },
+            {
+              "weight_sha256": "0852e2c79d3537dd94b18305b7b26f4627ba5c228d0b9fbe7795741288605d5e",
+              "stock_placement_differences": 64,
+              "candidate_reference_differences": 0,
+              "candidate_repacked_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "stock_ms": 0.029920000582933426,
+              "exact_ms": 0.42124301195144653
+            }
+          ],
+          "modeled_reduced_reference_sha256": "075daa6587fadae9beb60b1177f63e774924e7423515bddfe96d1ccb3b43a392",
+          "modeled_reduced_candidate_differences": 0,
+          "modeled_reduced_stock_placement_differences": 16,
+          "modeled_tp2_vs_tp1_differences": 270510
+        },
+        {
+          "layer": 39,
+          "gate_weight_sha256": "d9b09703991668a09b3fb1fac07e27d52bd8f8aa21219853024ca9d2f32a8915",
+          "shards": [
+            {
+              "weight_sha256": "7e0356b1a0bd7859f7e7970fec277e4c6423146fab10f4fc9ae1a3d81216930b",
+              "stock_placement_differences": 46,
+              "candidate_reference_differences": 0,
+              "candidate_repacked_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "stock_ms": 0.03742999956011772,
+              "exact_ms": 0.4217030107975006
+            },
+            {
+              "weight_sha256": "9fbf4e132d6182c70517c9aec6c1e472ea988d82e4b94da1d48c916e45f4db15",
+              "stock_placement_differences": 75,
+              "candidate_reference_differences": 0,
+              "candidate_repacked_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "stock_ms": 0.04100000113248825,
+              "exact_ms": 0.4241119921207428
+            }
+          ],
+          "modeled_reduced_reference_sha256": "f377a31b2d3dcaf09e263ad28182fc6fcfcc488900f67243d7bc23fb5e1afc77",
+          "modeled_reduced_candidate_differences": 0,
+          "modeled_reduced_stock_placement_differences": 21,
+          "modeled_tp2_vs_tp1_differences": 253174
+        }
+      ]
+    },
+    "0000:06:00.0": {
+      "source_layer": 18,
+      "input_sha256": "ced76ffce1ed1c3fbdd7cbe1d2ae314b24bc61d1499f944eeac38f6470f20844",
+      "activation_sha256": "092d1aa26c3002d871e10442a4c61942c1a67096bbb7dd1b86bede2b0cb9eaf2",
+      "scope": "two rank shards evaluated independently on one GPU; shared branch BF16 composition only",
+      "reports": [
+        {
+          "layer": 0,
+          "gate_weight_sha256": "6b0ebddc027d5c62b8ca70b4e9bbb96420ed3f929ba4c70c227369d853b47ec4",
+          "shards": [
+            {
+              "weight_sha256": "4b8be016d1d629520fe743f067e6d294e37d5e86ae8b18992772dc252303a860",
+              "stock_placement_differences": 67,
+              "candidate_reference_differences": 0,
+              "candidate_repacked_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "stock_ms": 0.03181999921798706,
+              "exact_ms": 0.45095399022102356
+            },
+            {
+              "weight_sha256": "926fd997299dbaf7395c62dbc6e5e302541b9ca2c9388ddddf64834b68be8758",
+              "stock_placement_differences": 52,
+              "candidate_reference_differences": 0,
+              "candidate_repacked_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "stock_ms": 0.030321000143885612,
+              "exact_ms": 0.4255329966545105
+            }
+          ],
+          "modeled_reduced_reference_sha256": "9bc62fea12178c72a636bb281572aa8717c79a021af639ee6ebfeef55bbd8d29",
+          "modeled_reduced_candidate_differences": 0,
+          "modeled_reduced_stock_placement_differences": 16,
+          "modeled_tp2_vs_tp1_differences": 258232
+        },
+        {
+          "layer": 4,
+          "gate_weight_sha256": "148bccd3a74c5539e62e2198ffaae66c3953f9569c08c5448a54058d2afbdb2c",
+          "shards": [
+            {
+              "weight_sha256": "5a66b250f20de5054d0a7df7629a2091c11116e6422e3feb25cee3d232d1bb55",
+              "stock_placement_differences": 68,
+              "candidate_reference_differences": 0,
+              "candidate_repacked_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "stock_ms": 0.03463999927043915,
+              "exact_ms": 0.4253239929676056
+            },
+            {
+              "weight_sha256": "f6c4686b7fb7883e2d184e20efb3b21be231814706b8ca2babd1a31a56005d97",
+              "stock_placement_differences": 40,
+              "candidate_reference_differences": 0,
+              "candidate_repacked_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "stock_ms": 0.030321000143885612,
+              "exact_ms": 0.42843398451805115
+            }
+          ],
+          "modeled_reduced_reference_sha256": "a289f4af984d9edd6898d8091be33eed8ecc0a67c5935475f586c4e56b53e027",
+          "modeled_reduced_candidate_differences": 0,
+          "modeled_reduced_stock_placement_differences": 17,
+          "modeled_tp2_vs_tp1_differences": 258679
+        },
+        {
+          "layer": 18,
+          "gate_weight_sha256": "9169f11a0c12b1de6f0bccc06f0ae009f60849111673604b91f06ebdc63c0732",
+          "shards": [
+            {
+              "weight_sha256": "11dc04d22dc7bacf09846e4e4c69f64d9cf0a8a5059526d7e2f3216542b28ac3",
+              "stock_placement_differences": 63,
+              "candidate_reference_differences": 0,
+              "candidate_repacked_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "stock_ms": 0.03734000027179718,
+              "exact_ms": 0.42920398712158203
+            },
+            {
+              "weight_sha256": "0852e2c79d3537dd94b18305b7b26f4627ba5c228d0b9fbe7795741288605d5e",
+              "stock_placement_differences": 64,
+              "candidate_reference_differences": 0,
+              "candidate_repacked_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "stock_ms": 0.03505000099539757,
+              "exact_ms": 0.4275229871273041
+            }
+          ],
+          "modeled_reduced_reference_sha256": "075daa6587fadae9beb60b1177f63e774924e7423515bddfe96d1ccb3b43a392",
+          "modeled_reduced_candidate_differences": 0,
+          "modeled_reduced_stock_placement_differences": 16,
+          "modeled_tp2_vs_tp1_differences": 270510
+        },
+        {
+          "layer": 39,
+          "gate_weight_sha256": "d9b09703991668a09b3fb1fac07e27d52bd8f8aa21219853024ca9d2f32a8915",
+          "shards": [
+            {
+              "weight_sha256": "7e0356b1a0bd7859f7e7970fec277e4c6423146fab10f4fc9ae1a3d81216930b",
+              "stock_placement_differences": 46,
+              "candidate_reference_differences": 0,
+              "candidate_repacked_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "stock_ms": 0.03248000144958496,
+              "exact_ms": 0.42700400948524475
+            },
+            {
+              "weight_sha256": "9fbf4e132d6182c70517c9aec6c1e472ea988d82e4b94da1d48c916e45f4db15",
+              "stock_placement_differences": 75,
+              "candidate_reference_differences": 0,
+              "candidate_repacked_differences": 0,
+              "graph": {
+                "initial_exact": true,
+                "changed_exact": true,
+                "changed_eager_exact": true,
+                "restored_exact": true
+              },
+              "stock_ms": 0.03582099825143814,
+              "exact_ms": 0.4274730086326599
+            }
+          ],
+          "modeled_reduced_reference_sha256": "f377a31b2d3dcaf09e263ad28182fc6fcfcc488900f67243d7bc23fb5e1afc77",
+          "modeled_reduced_candidate_differences": 0,
+          "modeled_reduced_stock_placement_differences": 21,
+          "modeled_tp2_vs_tp1_differences": 253174
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,314 @@
+[
+  {
+    "fixture": {
+      "mode": "staged",
+      "family": "gdn",
+      "holdout": false,
+      "rows": 1424,
+      "n": 6144,
+      "k": 2048,
+      "repeat_count": 8,
+      "sha256": "70bd5e47d8f8eab3099cf9fcacece50920efcab352fb4615685f5842a536ea04",
+      "weight_sha256": "58e34a615c735590325848880351bfd32af0c5615a2b702b30ebe60932a32733"
+    },
+    "four_stage_median_sum_ns": 1688657.5,
+    "stages": {
+      "pack_rows": {
+        "durations_ns": [
+          19400,
+          15520,
+          15200,
+          15000,
+          14920,
+          14880,
+          15040,
+          14400
+        ],
+        "median_ns": 15020.0,
+        "lds_bytes": [
+          0
+        ],
+        "scratch_bytes": [
+          0
+        ],
+        "vgpr_count": [
+          96
+        ]
+      },
+      "digit_center": {
+        "durations_ns": [
+          1282654,
+          1631137,
+          1229133,
+          1213772,
+          1203133,
+          1195852,
+          1185293,
+          1154292
+        ],
+        "median_ns": 1208452.5,
+        "lds_bytes": [
+          0
+        ],
+        "scratch_bytes": [
+          0
+        ],
+        "vgpr_count": [
+          256
+        ]
+      },
+      "eval_certificate": {
+        "durations_ns": [
+          410684,
+          407644,
+          404565,
+          400724,
+          396124,
+          392244,
+          385404,
+          382364
+        ],
+        "median_ns": 398424.0,
+        "lds_bytes": [
+          0
+        ],
+        "scratch_bytes": [
+          0
+        ],
+        "vgpr_count": [
+          48
+        ]
+      },
+      "sparse_exact": {
+        "durations_ns": [
+          72921,
+          67961,
+          67920,
+          67001,
+          66521,
+          66081,
+          65681,
+          65081
+        ],
+        "median_ns": 66761.0,
+        "lds_bytes": [
+          0
+        ],
+        "scratch_bytes": [
+          0
+        ],
+        "vgpr_count": [
+          128
+        ]
+      }
+    }
+  },
+  {
+    "fixture": {
+      "mode": "sparse",
+      "family": "gdn",
+      "holdout": false,
+      "rows": 1424,
+      "n": 6144,
+      "k": 2048,
+      "repeat_count": 8,
+      "sha256": "70bd5e47d8f8eab3099cf9fcacece50920efcab352fb4615685f5842a536ea04",
+      "weight_sha256": "58e34a615c735590325848880351bfd32af0c5615a2b702b30ebe60932a32733"
+    },
+    "four_stage_median_sum_ns": 1610540.5,
+    "stages": {
+      "pack_rows": {
+        "durations_ns": [
+          20280,
+          16360,
+          16240,
+          26360,
+          16360,
+          15920,
+          15520,
+          15440
+        ],
+        "median_ns": 16300.0,
+        "lds_bytes": [
+          0
+        ],
+        "scratch_bytes": [
+          0
+        ],
+        "vgpr_count": [
+          96
+        ]
+      },
+      "digit_center": {
+        "durations_ns": [
+          1125454,
+          1313977,
+          1249215,
+          1063574,
+          1051334,
+          1039933,
+          1016250,
+          999970
+        ],
+        "median_ns": 1057454.0,
+        "lds_bytes": [
+          0
+        ],
+        "scratch_bytes": [
+          0
+        ],
+        "vgpr_count": [
+          240
+        ]
+      },
+      "eval_certificate": {
+        "durations_ns": [
+          430685,
+          427406,
+          421925,
+          417645,
+          413805,
+          408044,
+          394684,
+          397924
+        ],
+        "median_ns": 415725.0,
+        "lds_bytes": [
+          0
+        ],
+        "scratch_bytes": [
+          0
+        ],
+        "vgpr_count": [
+          48
+        ]
+      },
+      "sparse_center_correction": {
+        "durations_ns": [
+          129722,
+          123761,
+          124882,
+          118842,
+          121242,
+          117362,
+          114841,
+          120881
+        ],
+        "median_ns": 121061.5,
+        "lds_bytes": [
+          0
+        ],
+        "scratch_bytes": [
+          0
+        ],
+        "vgpr_count": [
+          128
+        ]
+      }
+    }
+  },
+  {
+    "fixture": {
+      "mode": "compact",
+      "family": "gdn",
+      "holdout": false,
+      "rows": 1424,
+      "n": 6144,
+      "k": 2048,
+      "repeat_count": 8,
+      "sha256": "70bd5e47d8f8eab3099cf9fcacece50920efcab352fb4615685f5842a536ea04",
+      "weight_sha256": "58e34a615c735590325848880351bfd32af0c5615a2b702b30ebe60932a32733"
+    },
+    "four_stage_median_sum_ns": 1681677.5,
+    "stages": {
+      "pack_rows": {
+        "durations_ns": [
+          19040,
+          15280,
+          15000,
+          15280,
+          14600,
+          14600,
+          14280,
+          14280
+        ],
+        "median_ns": 14800.0,
+        "lds_bytes": [
+          0
+        ],
+        "scratch_bytes": [
+          0
+        ],
+        "vgpr_count": [
+          96
+        ]
+      },
+      "digit_center": {
+        "durations_ns": [
+          1249693,
+          1656937,
+          1208573,
+          1193933,
+          1178772,
+          1164012,
+          1132172,
+          1117732
+        ],
+        "median_ns": 1186352.5,
+        "lds_bytes": [
+          0
+        ],
+        "scratch_bytes": [
+          0
+        ],
+        "vgpr_count": [
+          256
+        ]
+      },
+      "eval_certificate": {
+        "durations_ns": [
+          428765,
+          423044,
+          418604,
+          414285,
+          410324,
+          400644,
+          392044,
+          388805
+        ],
+        "median_ns": 412304.5,
+        "lds_bytes": [
+          0
+        ],
+        "scratch_bytes": [
+          0
+        ],
+        "vgpr_count": [
+          48
+        ]
+      },
+      "sparse_exact": {
+        "durations_ns": [
+          77720,
+          69241,
+          69361,
+          68361,
+          67561,
+          66561,
+          65481,
+          68080
+        ],
+        "median_ns": 68220.5,
+        "lds_bytes": [
+          0
+        ],
+        "scratch_bytes": [
+          0
+        ],
+        "vgpr_count": [
+          128
+        ]
+      }
+    }
+  }
+]

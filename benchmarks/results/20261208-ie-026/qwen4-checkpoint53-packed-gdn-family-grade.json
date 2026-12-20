@@ -1,0 +1,423 @@
+{
+  "solo": "ie026-a12-packed-family-solo.29ZHShZI",
+  "mixed": "ie026-a12-packed-family-mixed.WaFgWsZH",
+  "results": [
+    {
+      "rank": 0,
+      "layer": 26,
+      "weight_sha256": "6660c11b9d99446e263d7285a6abdc5888b8ec28faf6fd57f73a67a033c83c6b",
+      "same_focal_operand": true,
+      "stock_solo_vs_mixed": {
+        "qkv": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "solo_vs_independent": {
+        "qkv": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mixed_vs_independent": {
+        "qkv": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "certified_words": 24576,
+      "exact_rational_checks": 0,
+      "solo_input_sha256": "2558f99c79b301ea948fbf0cd23ec258f919a315c9143643306962ffbb966dea",
+      "mixed_input_sha256": "2558f99c79b301ea948fbf0cd23ec258f919a315c9143643306962ffbb966dea"
+    },
+    {
+      "rank": 1,
+      "layer": 26,
+      "weight_sha256": "d1f937115fa9cc51b320935b0e2e3a84c168b103a7f211b5e2ca257187a590fb",
+      "same_focal_operand": true,
+      "stock_solo_vs_mixed": {
+        "qkv": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "solo_vs_independent": {
+        "qkv": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mixed_vs_independent": {
+        "qkv": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "certified_words": 24576,
+      "exact_rational_checks": 0,
+      "solo_input_sha256": "2558f99c79b301ea948fbf0cd23ec258f919a315c9143643306962ffbb966dea",
+      "mixed_input_sha256": "2558f99c79b301ea948fbf0cd23ec258f919a315c9143643306962ffbb966dea"
+    },
+    {
+      "rank": 0,
+      "layer": 28,
+      "weight_sha256": "c02a11813358dcc4f590895cbe4b9184e6cc3b9659ea53d7376818726cf49950",
+      "same_focal_operand": true,
+      "stock_solo_vs_mixed": {
+        "qkv": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      "solo_vs_independent": {
+        "qkv": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mixed_vs_independent": {
+        "qkv": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      "certified_words": 24576,
+      "exact_rational_checks": 0,
+      "solo_input_sha256": "f1447a5bcd41f5c6660097b68a2dcc9835dcf3b71eb01d7098f13c5d6f4fd129",
+      "mixed_input_sha256": "f1447a5bcd41f5c6660097b68a2dcc9835dcf3b71eb01d7098f13c5d6f4fd129"
+    },
+    {
+      "rank": 1,
+      "layer": 28,
+      "weight_sha256": "d2b7c4f4e203cb50598a8bc55dd4e3109ad4210bbc6a25ad7801b4a1285a9b54",
+      "same_focal_operand": true,
+      "stock_solo_vs_mixed": {
+        "qkv": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "z": [
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "solo_vs_independent": {
+        "qkv": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "z": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "mixed_vs_independent": {
+        "qkv": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "certified_words": 24576,
+      "exact_rational_checks": 0,
+      "solo_input_sha256": "f1447a5bcd41f5c6660097b68a2dcc9835dcf3b71eb01d7098f13c5d6f4fd129",
+      "mixed_input_sha256": "f1447a5bcd41f5c6660097b68a2dcc9835dcf3b71eb01d7098f13c5d6f4fd129"
+    },
+    {
+      "rank": 0,
+      "layer": 29,
+      "weight_sha256": "ccc176ca4bc8fd788a73b5277c1f56672531ac9aba02e38e079c30c75520ea43",
+      "same_focal_operand": true,
+      "stock_solo_vs_mixed": {
+        "qkv": [
+          0,
+          0,
+          0,
+          3
+        ],
+        "z": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "solo_vs_independent": {
+        "qkv": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mixed_vs_independent": {
+        "qkv": [
+          0,
+          0,
+          1,
+          3
+        ],
+        "z": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "certified_words": 24576,
+      "exact_rational_checks": 0,
+      "solo_input_sha256": "496df1e627a9e3acd4b7cf7fc1a12cdd8d5affc36388c5b5e7e1566aa3c44844",
+      "mixed_input_sha256": "496df1e627a9e3acd4b7cf7fc1a12cdd8d5affc36388c5b5e7e1566aa3c44844"
+    },
+    {
+      "rank": 1,
+      "layer": 29,
+      "weight_sha256": "9faf3e3c0bee87de4f5a91e693716ac07ca56c4b1e305556244497d7213dd4a0",
+      "same_focal_operand": true,
+      "stock_solo_vs_mixed": {
+        "qkv": [
+          0,
+          2,
+          1,
+          2
+        ],
+        "z": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "solo_vs_independent": {
+        "qkv": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mixed_vs_independent": {
+        "qkv": [
+          0,
+          1,
+          1,
+          2
+        ],
+        "z": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "certified_words": 24576,
+      "exact_rational_checks": 0,
+      "solo_input_sha256": "496df1e627a9e3acd4b7cf7fc1a12cdd8d5affc36388c5b5e7e1566aa3c44844",
+      "mixed_input_sha256": "496df1e627a9e3acd4b7cf7fc1a12cdd8d5affc36388c5b5e7e1566aa3c44844"
+    },
+    {
+      "rank": 0,
+      "layer": 30,
+      "weight_sha256": "119e469df7a9b1df580328732f23fb4db2c16b24bf35329ba33f1b096147da3d",
+      "same_focal_operand": false,
+      "stock_solo_vs_mixed": {
+        "qkv": [
+          1,
+          0,
+          0,
+          1854
+        ],
+        "z": [
+          0,
+          0,
+          0,
+          394
+        ]
+      },
+      "solo_vs_independent": {
+        "qkv": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "z": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "mixed_vs_independent": {
+        "qkv": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "z": [
+          1,
+          0,
+          0,
+          1
+        ]
+      },
+      "certified_words": 49152,
+      "exact_rational_checks": 0,
+      "solo_input_sha256": "ec2c88ce5328a81e07a9aa454ca819cc26e519ff90fa0f8ac3f458f7357bada4",
+      "mixed_input_sha256": "7d969245e0f2ca0bff8894b90c3dc4149c53cafb444d4016cbd4cda5cfd09616"
+    },
+    {
+      "rank": 1,
+      "layer": 30,
+      "weight_sha256": "b054d811887172e9d3aa7023e867355e2c6db25a19fa4b0ce25a63b389c25242",
+      "same_focal_operand": false,
+      "stock_solo_vs_mixed": {
+        "qkv": [
+          2,
+          2,
+          0,
+          1456
+        ],
+        "z": [
+          0,
+          0,
+          0,
+          360
+        ]
+      },
+      "solo_vs_independent": {
+        "qkv": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "z": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mixed_vs_independent": {
+        "qkv": [
+          2,
+          2,
+          1,
+          1
+        ],
+        "z": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "certified_words": 49152,
+      "exact_rational_checks": 0,
+      "solo_input_sha256": "ec2c88ce5328a81e07a9aa454ca819cc26e519ff90fa0f8ac3f458f7357bada4",
+      "mixed_input_sha256": "7d969245e0f2ca0bff8894b90c3dc4149c53cafb444d4016cbd4cda5cfd09616"
+    }
+  ],
+  "cpu_grade_seconds": 0.8824722429999383
+}

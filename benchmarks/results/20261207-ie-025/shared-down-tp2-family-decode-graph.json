@@ -1,0 +1,146 @@
+{
+  "coverage": {
+    "focal-first": {
+      "0": {
+        "focal": {
+          "eager_prefill_tokens": 128,
+          "full_decode_tokens": 7
+        },
+        "peer": {
+          "eager_prefill_tokens": 128,
+          "full_decode_tokens": 7
+        }
+      },
+      "1": {
+        "focal": {
+          "eager_prefill_tokens": 128,
+          "full_decode_tokens": 7
+        },
+        "peer": {
+          "eager_prefill_tokens": 128,
+          "full_decode_tokens": 7
+        }
+      }
+    },
+    "focal-last": {
+      "0": {
+        "focal": {
+          "eager_prefill_tokens": 128,
+          "full_decode_tokens": 7
+        },
+        "peer": {
+          "eager_prefill_tokens": 128,
+          "full_decode_tokens": 7
+        }
+      },
+      "1": {
+        "focal": {
+          "eager_prefill_tokens": 128,
+          "full_decode_tokens": 7
+        },
+        "peer": {
+          "eager_prefill_tokens": 128,
+          "full_decode_tokens": 7
+        }
+      }
+    }
+  },
+  "eager_vs_full": {
+    "focal-first": {
+      "focal": {
+        "usage_exact": true,
+        "wire": {
+          "token_ids": true,
+          "text": true,
+          "logprobs": true,
+          "finish_reason": true
+        },
+        "changed_raw_positions": {
+          "gdn-natural-head-rank0": [],
+          "gdn-natural-head-rank1": [],
+          "gdn-natural-logits-rank0": []
+        }
+      },
+      "peer": {
+        "usage_exact": true,
+        "wire": {
+          "token_ids": true,
+          "text": true,
+          "logprobs": true,
+          "finish_reason": true
+        },
+        "changed_raw_positions": {
+          "gdn-natural-head-rank0": [],
+          "gdn-natural-head-rank1": [],
+          "gdn-natural-logits-rank0": []
+        }
+      }
+    },
+    "focal-last": {
+      "focal": {
+        "usage_exact": true,
+        "wire": {
+          "token_ids": true,
+          "text": true,
+          "logprobs": true,
+          "finish_reason": true
+        },
+        "changed_raw_positions": {
+          "gdn-natural-head-rank0": [],
+          "gdn-natural-head-rank1": [],
+          "gdn-natural-logits-rank0": []
+        }
+      },
+      "peer": {
+        "usage_exact": true,
+        "wire": {
+          "token_ids": true,
+          "text": true,
+          "logprobs": true,
+          "finish_reason": true
+        },
+        "changed_raw_positions": {
+          "gdn-natural-head-rank0": [],
+          "gdn-natural-head-rank1": [],
+          "gdn-natural-logits-rank0": []
+        }
+      }
+    }
+  },
+  "source_revision": "36266a9ec8f5e709a24e5038872f01aa5c0024c7",
+  "image": "sha256:c5e8ef7c9626270a535bc5a55a8dcfff295c0d8f45e0d8b25e7212f992c919d5",
+  "control": "shared-down-tp2-family-causal.json",
+  "graph_mode": "FULL_DECODE_ONLY",
+  "same_prefill_certificates": true,
+  "full_cross_order": {
+    "focal": {
+      "usage_exact": true,
+      "wire": {
+        "token_ids": true,
+        "text": true,
+        "logprobs": true,
+        "finish_reason": true
+      },
+      "raw": {
+        "gdn-natural-head-rank0": [],
+        "gdn-natural-head-rank1": [],
+        "gdn-natural-logits-rank0": []
+      }
+    },
+    "peer": {
+      "usage_exact": true,
+      "wire": {
+        "token_ids": true,
+        "text": true,
+        "logprobs": true,
+        "finish_reason": true
+      },
+      "raw": {
+        "gdn-natural-head-rank0": [],
+        "gdn-natural-head-rank1": [],
+        "gdn-natural-logits-rank0": []
+      }
+    }
+  },
+  "observed_boundaries_per_rank": 160
+}

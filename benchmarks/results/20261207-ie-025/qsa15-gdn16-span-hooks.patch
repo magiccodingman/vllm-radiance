@@ -1,0 +1,129 @@
+--- a/qwen_gdn_linear_attn.py
++++ b/qwen_gdn_linear_attn.py
+@@ -1589,6 +1589,11 @@
+ 
+             if stage in GDN_TAPS:
+                 tap("gdn8-" + stage, value)
++        if ".layers.16." in self.prefix and value is not None and indices is None:
++            from qsa_long_boundary_trace import tap, tap_gdn_span, GDN_TAPS
++
++            if stage in GDN_TAPS:
++                tap("gdn16-" + stage, value)
+             if stage == "recurrent-output":
+                 tap_gdn_span(stage, value)
+         if getattr(self, "radiance_graph_gdn_buffers", None) is not None:
+@@ -2431,7 +2436,7 @@
+             )
+ 
+         # 1.2: Process the remaining part
+-        if (".layers.8." in self.prefix and attn_metadata.num_prefills == 2
++        if (".layers.16." in self.prefix and attn_metadata.num_prefills == 2
+                 and attn_metadata.num_decodes == 0 and spec_sequence_masks is None):
+             from qsa_long_boundary_trace import tap_gdn_span, tap_gdn_state
+ 
+@@ -2736,6 +2741,13 @@
+             assert prefill_has_initial_state is not None
+             if (".layers.8." in self.prefix and attn_metadata.num_prefills == 2
+                     and attn_metadata.num_decodes == 0 and spec_sequence_masks is None):
++                from qsa_long_boundary_trace import tap
++
++                for site, value in (("q", query_non_spec), ("k", key_non_spec), ("v", value_non_spec),
++                                    ("g", g_non_spec), ("beta", beta_non_spec)):
++                    tap("gdn8-prepared-" + site, value.squeeze(0) if value.shape[0] == 1 else value)
++            if (".layers.16." in self.prefix and attn_metadata.num_prefills == 2
++                    and attn_metadata.num_decodes == 0 and spec_sequence_masks is None):
+                 from qsa_long_boundary_trace import tap, tap_gdn_span, tap_gdn_state
+ 
+                 tap_gdn_state("recurrent-entry", num_actual_tokens, ssm_state, prefill_state_indices,
+@@ -2743,7 +2755,7 @@
+                 for site, value in (("q", query_non_spec), ("k", key_non_spec), ("v", value_non_spec),
+                                     ("g", g_non_spec), ("beta", beta_non_spec)):
+                     row_value = value.squeeze(0) if value.shape[0] == 1 else value
+-                    tap("gdn8-prepared-" + site, row_value)
++                    tap("gdn16-prepared-" + site, row_value)
+                     tap_gdn_span("prepared-" + site, row_value)
+             self._radiance_gdn_prefill_state(
+                 ssm_state, prefill_state_indices, attn_metadata.prefill_query_start_loc,
+--- a/qsa_long_boundary_trace.py
++++ b/qsa_long_boundary_trace.py
+@@ -26,7 +26,7 @@
+ GDN_FULL = {}
+ GDN_FOCAL_SLICES = {2846: (1422, 2846), 2853: (0, 1424)}
+ GDN_FULL_TAPS = ("conv-input", "prepared-q", "prepared-k", "prepared-v", "prepared-g",
+-                 "prepared-beta", "recurrent-output")
++                 "prepared-beta", "recurrent-output", "qsa15-sparse-output", "qsa15-output")
+ SPAN_TAPS = ("qsa-sparse-output", "qsa-output")
+ PROPAGATION = os.getenv("RADIANCE_QSA_SPAN_PROPAGATION") == "1"
+ RESIDUAL_POSITIONS = (11479, 11756)
+@@ -83,7 +83,7 @@
+         span_tap(site, value)
+         if site == "qsa-output":
+             return
+-    if (site not in (*BOUNDARIES, *QSA_BOUNDARIES, *QSA7_BOUNDARIES, *PROPAGATION_TAPS, *("gdn8-" + s for s in GDN_TAPS)) or value.ndim < 1
++    if (site not in (*BOUNDARIES, *QSA_BOUNDARIES, *QSA7_BOUNDARIES, *PROPAGATION_TAPS, *(f"gdn{layer}-{s}" for layer in (8, 16) for s in GDN_TAPS)) or value.ndim < 1
+             or value.numel() // size > 32768):
+         raise ValueError("unexpected long-prefill boundary descriptor")
+     stages = _BUFFERS.setdefault(size, {})
+@@ -107,7 +107,7 @@
+     evidence = {}
+     producer = {}
+     residual = {position: {} for position in RESIDUAL_POSITIONS}
+-    for site in (*expected, *QSA_BOUNDARIES, *QSA7_BOUNDARIES, *("gdn8-" + s for s in GDN_TAPS)):
++    for site in (*expected, *QSA_BOUNDARIES, *QSA7_BOUNDARIES, *(f"gdn{layer}-{s}" for layer in (8, 16) for s in GDN_TAPS)):
+         if site not in stages:
+             continue
+         values, hits = stages[site]
+@@ -227,7 +227,7 @@
+             case: sha256(row.numpy().tobytes()).hexdigest()
+             for case, row in zip(scope["logical"], state, strict=True)
+         })
+-    with (ROOT / f"qsa-gdn8-state-rank{rank}.jsonl").open("a") as out:
++    with (ROOT / f"qsa-gdn16-state-rank{rank}.jsonl").open("a") as out:
+         print(json.dumps(dict(scope, state=evidence)), file=out)
+ 
+ def tap_gdn_span(stage, value):
+@@ -273,5 +273,5 @@
+         raw = buffer.detach().contiguous().view(torch.uint8).cpu().numpy()
+         result[site] = dict(dtype=str(buffer.dtype), shape=list(buffer.shape),
+                             rows=[sha256(row.tobytes()).hexdigest() for row in raw])
+-    with (ROOT / f"qsa-gdn8-span-rank{rank}.jsonl").open("a") as out:
++    with (ROOT / f"qsa-gdn16-span-rank{rank}.jsonl").open("a") as out:
+         print(json.dumps(dict(scope, spans=result)), file=out)
+--- a/qsa.py
++++ b/qsa.py
+@@ -836,9 +836,17 @@
+             if self.indexer.layer_id in (7, 11):
+                 long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-sparse-output", attn_output)
+                 long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-projection-input", flat_output)
++            if self.indexer.layer_id == 15:
++                from qsa_long_boundary_trace import tap_gdn_span
++
++                tap_gdn_span("qsa15-sparse-output", attn_output)
+             output, _ = self.o_proj(flat_output)
+             if self.indexer.layer_id in (7, 11):
+                 long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-output", output)
++            if self.indexer.layer_id == 15:
++                from qsa_long_boundary_trace import tap_gdn_span
++
++                tap_gdn_span("qsa15-output", output)
+             return output
+ 
+         q, k, v, gate = self._project_qkv_gate(qkv, positions)
+@@ -874,9 +882,17 @@
+         if self.indexer.layer_id in (7, 11):
+             long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-sparse-output", attn_output)
+             long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-projection-input", flat_output)
++        if self.indexer.layer_id == 15:
++            from qsa_long_boundary_trace import tap_gdn_span
++
++            tap_gdn_span("qsa15-sparse-output", attn_output)
+         output, _ = self.o_proj(flat_output)
+         if self.indexer.layer_id in (7, 11):
+             long_tap(f"{self.indexer.layer_id == 7 and 'qsa7' or 'qsa'}-output", output)
++        if self.indexer.layer_id == 15:
++            from qsa_long_boundary_trace import tap_gdn_span
++
++            tap_gdn_span("qsa15-output", output)
+         return output
+ 
+ 
