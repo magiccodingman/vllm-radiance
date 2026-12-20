@@ -13,3 +13,84 @@ with additional GPU headroom. Screen smaller draft depths and target
 alone before selecting the longer context trials. Use independent
 token histories for capacity and a separate primed history for reuse.
 Record concurrent peak, stream overlap and completion rate separately.
+
+## Integration boundary
+
+The ai-deploy vLLM 0.35 image at 22e85a20864a registers MuseGlimmerForCausalLM,
+MuseGlimmerForConditionalGeneration and the MuseGlimmerAssistantModel alias
+for DFlash in model_executor/models/registry.py. This does not establish
+Glimmer 1.5 checkpoint compatibility. Its model loader has no RAD2/IQR
+reader. Our [IQ5R loader](../../../upstream/iqr-preview/iqr_loader.py)
+replaces Qwen4 AMD routed MLPs. Muse uses dense projections including
+mixed-bit output weights, its own sliding attention, rotated tensors,
+vision and a separate draft head. A direct port would require lossless
+plane loading and sharding, dense projection kernels, heads, tokenizer
+and assistant integration. No model conversion or registration in vLLM
+is implied by these standalone runs.
+
+Run from the repository root with Python and httpx. Use the image digest
+in profile.py, read-only bindings for the verified file as /models/muse.rad
+and the generated YAML as /settings/config.yaml. Use --config
+/settings/config.yaml --check without devices, then serve with the same
+config in a fresh container. The server binds container port 8000.
+Publish it to host loopback only at 18746, plus 18747 for a paired run.
+Select renderD129 for TP1 (06:00.0, 300 W) and both renderD128 (03:00.0,
+210 W) and renderD129 for TP2. No integrated GPU. Do not change card caps.
+Use the experimental lease, idle checks, original service restoration and
+watchdog on this host. Four CPUs and 36 GiB cgroup memory with no swap.
+No public listener or production image changes.
+
+Example after the endpoint is ready, from the repository root
+
+```bash
+B=benchmarks/results/20261220-helper-muse
+python3 "$B/profile.py" '{"width":3,"tp":2}' > /path/to/research/config.yaml
+# Mount the generated file before starting the engine.
+python3 "$B/panel.py" single solo c4 c8 fresh-8192-1-128 smoke
+```
+
+Each arm starts with a 48-token warmup. Solo asks for up to 512 tokens
+on the same short C# task. Agent bursts use distinct prompts and up to
+192 tokens per job. All TPS in the tables include first-token latency.
+The decode estimate excludes time to the first visible stream event.
+One event can contain several tokens. The gap metric is between events.
+Metrics are sampled every 200 ms, board counters every second. Busy and
+peak memory refer to the entire arm. A zero sampled peak for a very short
+request does not mean it was queued. Raw records contain exact usage,
+finish status, hashes, draft deltas and overlap. The published developer
+sessions were much longer and used different sampling and GPU links.
+Do not compare them directly to these short prompt rates.
+
+## Draft depth
+
+| Format and GPUs | Depth | Solo coding | Four agents | Eight agents | Accepted at eight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [IQ4R TP1](iq4-tp1-width.json) | 0 | 25 | 122 | 238 | – |
+| IQ4R TP1 | 3 | 84 | 238 | 380 | 59% |
+| IQ4R TP1 | 7 | 112 | 207 | 337 | 35% |
+| IQ4R TP1 | 15 | 132 | 195 | 166 | 18% |
+| [IQ4R TP2](iq4-tp2-width.json) | 0 | 54 | 194 | 358 | – |
+| IQ4R TP2 | 3 | 137 | 320 | 502 | 57% |
+| IQ4R TP2 | 7 | 193 | 311 | 442 | 32% |
+| IQ4R TP2 | 15 | 218 | 244 | 272 | 17% |
+| [IQ8R TP2](iq8-tp2-width.json) | 0 | 37 | 142 | 267 | – |
+| IQ8R TP2 | 3 | 107 | 272 | 450 | 55% |
+| IQ8R TP2 | 7 | 160 | 276 | 394 | 34% |
+| IQ8R TP2 | 15 | 205 | 223 | 373 | 18% |
+| IQ8R TP2 | adaptive 15 | 194 | 249 | 388 | 37% |
+
+Wall output tokens per second. One wave each. Generated lengths can
+differ. The C8 IQ4R TP2 width-three panel is 85% above width 15.
+The block includes one target token. Width eleven was rejected at
+startup because the convolution masks a power-of-two block. The first
+TP2 receipt retains this failure, after four completed arms. Adaptive
+verification changes execution shapes and can change greedy results.
+
+The C# coding prompt is a speed fixture. The short arithmetic answer,
+JSON city, image colors and keyed retrieval were correct on the three
+width-15 profiles. TP1 IQ4R returned spurious and repeated tool calls
+including example text on that profile. Neither TP2 arm did so on the
+same request. This is a functional failure even though HTTP succeeded.
+The initial Docker network allocation failed before serving. Reusing
+the isolated experiment network solved that issue. No unrelated networks
+were deleted.

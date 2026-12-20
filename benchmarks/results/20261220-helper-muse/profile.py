@@ -13,7 +13,7 @@ PINS = {
 
 def render(tp=2, width=15, slots=8, budget=2048, context=262144,
            kv="i8", wire="exact", headroom=768, window="default"):
-    if tp not in (1, 2) or not 0 <= width <= 15 or slots < 1:
+    if tp not in (1, 2) or width not in (0, 1, 3, 7, 15) or slots < 1:
         raise ValueError("invalid geometry")
     model = {
         "model": "/models/muse.rad", "tp": tp, "tp-wire": wire,

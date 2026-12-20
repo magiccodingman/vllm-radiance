@@ -170,6 +170,38 @@ async def capacity(clients, spec):
         raise ValueError("unexpected prefix reuse")
 
 
+def valid_tool(msg, city):
+    calls=msg.get("tool_calls") or []
+    if len(calls)!=1:
+        return False
+    try:
+        fn=calls[0]["function"]
+        return (fn["name"]=="get_weather" and json.loads(fn["arguments"])=={"city":city}
+                and "<|" not in (msg.get("content") or ""))
+    except (KeyError, ValueError, TypeError):
+        return False
+
+
+async def agent(c):
+    schema = dict(type="object",properties=dict(city=dict(type="string")),
+                  required=["city"],additionalProperties=False)
+    tools=[dict(type="function",function=dict(name="get_weather",description="Weather by city",parameters=schema))]
+    for mode,choice,city in [
+        ("none","required","Paris"),("none","auto","Dublin"),("medium","required","Madrid"),
+        ("none",dict(type="function",function=dict(name="get_weather")),"Tokyo")]:
+        r=await c.post("/v1/chat/completions",json=dict(model=MODEL,
+           messages=[dict(role="user",content=f"Call get_weather for {city}.")],
+           tools=tools,tool_choice=choice,max_tokens=512,temperature=0,reasoning_effort=mode))
+        msg=r.json()["choices"][0]["message"] if r.status_code==200 else {}
+        emit(name="call",mode=mode,choice=choice,city=city,status=r.status_code,passed=valid_tool(msg,city),
+             calls=[x["function"] for x in msg.get("tool_calls") or []],leak="<|" in (msg.get("content") or ""))
+    r=await c.post("/v1/chat/completions",json=dict(model=MODEL,messages=[dict(role="user",
+        content="In C#, what does Console.WriteLine((-7 / 3, -7 % 3)); print? Reply with the exact output only.")],
+        max_tokens=256,temperature=0,reasoning_effort="none"))
+    answer=r.raise_for_status().json()["choices"][0]["message"]["content"]
+    emit(name="csharp",answer=answer[:150],passed=answer.strip()=="(-2, -1)")
+
+
 async def main(tasks, pair):
     async with AsyncExitStack() as stack:
         ports = [18746,18747] if pair else [18746]
@@ -183,6 +215,8 @@ async def main(tasks, pair):
         for task in tasks:
             if task=="smoke":
                 await functional(clients[0])
+            elif task=="agent":
+                await agent(clients[0])
             elif task=="solo":
                 await wave(clients,task,[CODE],512)
             elif task.startswith("c"):
