@@ -1,9 +1,11 @@
 """Experimental TP1 IQ5R packed expert pair. Caller provides top-k IDs and weights."""
 
 import ctypes as ct
+import os
 
 import torch
 from iq5r_experts import pack_bank
+from iqr_transport import Transport, torch_gather, torch_order
 from protected import replace
 
 
@@ -25,6 +27,10 @@ class Routed:
         self.count = len(ids)
         if not 2 <= self.count <= 256 or self.count % 2 or len(set(ids)) != self.count:
             raise ValueError("expected unique, even-sized expert set")
+        self.route_mode = os.getenv("IQR_TRANSPORT", "torch")
+        if self.route_mode not in ("torch", "scatter", "both"):
+            raise ValueError("unknown IQ5R transport")
+        self.transport = Transport(self.plugin) if self.route_mode != "torch" else None
         self.device = torch.device("cuda", torch.cuda.current_device())
         self.storage = []
         self.protected = {}
@@ -136,16 +142,21 @@ class Routed:
             or torch.cuda.current_device() != self.device.index
         ):
             raise ValueError("route device mismatch")
-        flat = ids.flatten().long()
-        counts = flat.new_zeros(self.count).scatter_add_(0, flat, torch.ones_like(flat))
-        offsets = torch.nn.functional.pad(counts.cumsum(0, dtype=torch.int32), (1, 0))
-        order = flat.argsort(stable=True).int()
+        native = self.transport is not None and self.count == 256 and ids.size(1) == 8
+        if native:
+            order, offsets, inv = self.transport.order(ids)
+        else:
+            order, offsets = torch_order(ids, self.count)
         gate, up = self._project(x, order, offsets, ids.size(1)).chunk(2, -1)
         hidden = torch.nn.functional.silu(gate) * up
         down = self._project(hidden, order, offsets, 1)
+        if self.sparse:
+            if native and self.route_mode == "both":
+                return self.transport.gather(down, inv, probs)
+            return torch_gather(down, order, probs)
         result = torch.empty_like(down).index_copy_(0, order.long(), down)
         result = result.view(*ids.shape, -1)
-        for i, (w13, w2) in () if self.sparse else self.protected.items():
+        for i, (w13, w2) in self.protected.items():
             g, u = torch.nn.functional.linear(x, w13).chunk(2, -1)
             y = torch.nn.functional.linear(torch.nn.functional.silu(g) * u, w2)
             result = torch.where((ids == i).unsqueeze(-1), y.unsqueeze(1), result)
