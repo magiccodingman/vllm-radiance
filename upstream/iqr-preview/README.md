@@ -502,3 +502,15 @@ pages, a rejected non-unit scale, full sparse comparison and three
 FP32 focal rows. Require relative L2 below 0.015 in this screening
 fixture. This does not establish bitwise or model-level fidelity.
 Only after the screen passes, use IQR_QSA=fp8 for paired prefill runs.
+
+The shared gate microbenchmark reuses StillDeadcode 127f1647 INT8
+gated GEMM with its Hadamard quantized epilogue. Only the 40 shared
+expert pairs use the tested descriptor. No routed IQ5R or protected
+BF16 expert is converted. Compare layers 0 and 22 on synthetic BF16
+activations, including changed and restored graph inputs. The measured
+path excludes the scalar shared gate and final residual sum.
+
+```bash
+TMPDIR="$W/tp1" c++ -std=c++20 -O2 -fPIC -shared -I"$W/sd211/abi" shared_gate.cpp -o "$W/tp1/stage2c/shared_gate.so"
+bash run-tp1.sh shared-check
+```

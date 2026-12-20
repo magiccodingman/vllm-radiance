@@ -38,3 +38,32 @@ The four widths produced different continuations. Prefer width three
 as the single candidate for further testing because it led all four
 counter bursts and admitted all eight requests together. This does
 not establish peak speeds, a quality ranking or sustained performance.
+
+## Slot and verification screen
+
+At e2cd026a set IQR_HC=1 and IQR_MORE_KV=1 for
+`bash upstream/iqr-preview/run-tp1.sh density 3 2048`.
+[Receipts](density.rows). Automatic block size, 262,144 model length,
+4.5 GiB FP8 KV, 16 sequence slots, 0.42 GiB graph capture.
+Increasing slots alone did not create 16 simultaneous decoders.
+
+| Submitted | Peak decode | All overlapping (s) | Peak cache | Wall TPS | TTFT p95 (s) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | 8 | 4.95 | 75% | 316.2 | 0.23 |
+| 12 | 10 | 0 | 94% | 299.2 | 6.71 |
+| 16 | 10 | 0 | 94% | 354.9 | 7.18 |
+
+No preemptions. Prefer eight as a starting admission cap for short
+tasks. The 16-request wave traded a modest throughput increase for
+substantial queueing. Compare only within this panel for scheduling.
+Do not infer a 262K request ran from the configured limit.
+
+[Isolated fifth target replay](target.json), one request and four
+query tokens. Torch profiler captured 2,340 device events, 54 names
+and 13.40 ms summed time. Top two routed IQ5R kernel groups accounted
+for 3.54 ms. The top two dense INT8 groups accounted for 2.63 ms and
+HC down/up for 1.79 ms. These are device totals, not additive wall
+time or proof of binding to one layer. The pinned checkpoint contains
+40 rotated INT8 shared gate/up pairs (1024 by 2048) and down matrices
+(2048 by 512). This motivates testing the existing 127f1647 gated
+epilogue under the actual shape contract.
