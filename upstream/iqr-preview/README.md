@@ -464,3 +464,11 @@ and waiting from IQWORK. The profile-coding wave isolates the fifth
 target replay with torch.profiler after the normal performance waves.
 Use IQPROFILE device events for ranking only. Durations can overlap
 and profiling changes timing. An empty device event list is inconclusive.
+
+Use `IQR_HC=1 bash run-tp1.sh api 3 2048` for the matched HTTP
+comparison with sweep 3. The OpenAI server binds 127.0.0.1 inside a
+network-isolated container and exits after local test traffic. No
+published ports. IQHTTP rows report submitted concurrency, wall time
+and first nonempty content for streamed calls. They cannot establish
+active concurrency. Compare the generated digests, actual lengths
+and completion reasons before attributing a difference to HTTP.
