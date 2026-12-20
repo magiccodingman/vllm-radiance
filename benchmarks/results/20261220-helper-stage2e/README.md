@@ -110,3 +110,59 @@ This excludes the small scale and encoding planes and reads selected
 rows in parallel with advance knowledge. No disk-backed model TPS
 claim. Retain disk as possible overflow for a larger model. Avoid it
 for decode here while pinned RAM is available.
+
+## Reinvesting VRAM in active sequences
+
+At 6eb14cd5 use `scale-ceiling 2048`. At 92d8b56e repeat with
+`scale-ceiling 3072`. The [wider gather test](wider.rows) covers
+M=48/64/80/96 in addition to Stage 2D. Four-lane accumulation matched
+the torch reference on every sampled graph output. Only wide mode
+raises the dispatch limit in the engine.
+
+| Hosted | KV MiB | Max active observed | Peak KV at max | Short aggregate TPS at max | 8 × 8K wall s | 4 × 32K wall s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [2,048](scale2048.rows) | 7,680 | 16 | 89.7% | 620 / 626 / 630 | 30.28 | 51.91 |
+| [3,072](scale3072.rows) | 9,472 | 20 | 90.9% | 656 / 643 / 654 | 30.26 | 55.58 |
+
+C16 overlap was at least 5.39 s across all three bursts. Submitting
+20 to the 16-slot engine gave 443 TPS with 8.22 s p95 first delivery.
+The parallel long requests include 256 output tokens each. Both
+engines had all eight or four decoding simultaneously for only part
+of those waves. At 92d8b56e `stage-ceiling 2048` uses the fixed
+tier and eight slots. [Staging](stage2048.rows) yielded 4.61 s for
+one 8K vs 4.13 s fixed mapped. The eight-way wave used 94.6% KV
+and took 37.48 s. 1,443 of 1,480 layer calls used a scheduled
+prefetch. The scheduled copies totalled 149,059,272,704 bytes
+including startup. Keep direct mapped reads. The C8 prefill
+results across different cache budgets do not isolate staging.
+
+## Disjoint coding and operations jobs
+
+Use 3139f4ef and `agents-ceiling N`. [Task list](../../../upstream/iqr-preview/mix.py).
+The set covers distinct jobs spanning development, operations and
+debugging with a 256-token output cap. All short jobs reached that
+cap in the paired sixteen-request waves. One fresh engine per budget.
+Each experiment changes both residency and admission. This measures
+the trade between capacity and speed. The smaller matched controls
+above isolate the migration policy. Peak KV is for the largest
+mixed wave. TPS includes all submitted jobs, prefill and queueing.
+
+| Hosted | KV MiB | Slots | Mixed C8 | Mixed C16 repeated | Mixed at largest submission | Peak KV |
+| --- | ---: | ---: | ---: | ---: | --- | ---: |
+| [0](agent0.rows) | 4,608 | 8 | 438 | 401 / 410 | 16 submitted, 8 active | 74.9% |
+| [1,024](agent1024.rows) | 7,168 | 16 | 425 | 517 / 527 | 16 active | 96.2% |
+| [2,304](agent2304.rows) | 8,960 | 20 | 366 | 392 / 426 | 464 at 20 active | 96.2% |
+| [3,328](agent3328.rows) | 10,752 | 24 | 260 | 314 / 333 | 368 at 24 active | 96.0% |
+
+No preemptions. All 44 common request text hashes agreed between
+the three RAM configurations. Versus resident, all 12 at C4/C8
+agreed. At C16 each of the 32 across two repetitions differed when
+the resident engine queued jobs behind eight active slots. Each
+arm repeated its own C16 text exactly by request ID. This is a
+schedule-dependent comparison. It cannot certify numerical parity
+or attribute a difference to storage alone.
+
+A homogeneous 20-way coding wave peaked at 694 TPS. A 24-way wave
+peaked at 671. Both exceed the diverse rates substantially. More
+offload increases observed concurrency but hurts mixed throughput.
+Do not use that peak to size general agent traffic.
