@@ -31,3 +31,29 @@ with CONTROL_CONTEXT_LEN=131072 and benchmarks/bin/check_gdn_prefix_resume_live.
 with --cache-block-tokens 2176 --prefill-budget 6144. The 64-token
 smoke was during startup. Exclude it from throughput comparisons.
 The full RC1 parity suite has not been repeated on this image.
+
+## IQ5R sharding and isolated replay
+
+Stage the same 47,526,395,904-byte RAD file as Stage 2E on the
+model mount. Verified full SHA-256 d48a182a1ac7d37fa9f31e5588839794c742d21daead681effb4d3267cc5e094.
+Use StillDeadcode ABI 127f164786e107d2c93c7021d9711db1c06a4a43.
+Build the rank-aware adapter with `c++ -std=c++20 -O2 -fPIC -shared
+-I"$w/abi" routed.cpp dense.cpp -o "$w/routed3.so"` from
+upstream/iqr-preview. Keep the original TP1 adapter for rollback.
+
+At 792dc56c split Q, K, V and Z independently for flat GDN and
+gated Q, K, V independently for QSA. Preserve 128-column group
+boundaries in both dense planes. Partition the vocabulary and both
+routed matrices, reduce the routed partials before adding the
+replicated shared expert once. Keep expert placement resident.
+
+The initial single-process test rh3-ggxbMjWG stopped at a device
+guard after a graph capture. No model launch. At c0c9b4d1 run
+[check_tp2.py](../../../upstream/iqr-preview/check_tp2.py)
+in separate rank processes inside the candidate container with
+the same mounts as [stage3_config.py](../../../upstream/iqr-preview/stage3_config.py).
+[Layer 22 results](iq5r-shards.jsonl) at M=1/8/128 matched the
+independent unpacked CPU reference within the existing 3% relative
+L2 screen on each rank and the host sum (worst 1.14%). All 12
+replays matched eager exactly across reordered and restored routes.
+The host sum does not exercise RCCL or qualify full-model parity.
