@@ -143,7 +143,7 @@ def start_mover(layer, cold, device):
     from migration import Migration
 
     if os.getenv("IQR_MIGRATE") == "check":
-        extra = set(range(110, 142))
+        extra = set(range(108, 140))
     else:
         order = json.loads(Path("/tier/plan.json").read_text())["cold_first"]
         extra = set(
