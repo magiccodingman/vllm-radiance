@@ -1,0 +1,28 @@
+# Stage 2C · Choosing one IQ5R default
+
+Same [TP1 identities](../20261220-helper-iq5r/profiles.json) and
+[preview setup](../../../upstream/iqr-preview/README.md). Workstation
+GPU 1 only, PCI 0000:18:00.0. In-process observations, one run each.
+Use `IQR_HC=1 bash upstream/iqr-preview/run-tp1.sh sweep 3 2048`
+from 1a799361 and substitute the requested width. Width-independent
+probe additions in 78a5c1f5 leave this path unchanged. Each rows file
+is the IQWORK JSON payload including warm-ups and timed repeats.
+
+FP8 KV 4 GiB, 16,384 max length, eight slots, BF16 DFlash2, full
+decode graphs, HC #74287, PyTorch routing and direct io_uring.
+Counter waves use a 48-token warm-up at each concurrency then 256
+output tokens per request. Review and coding use 512 and 768 output
+limits. Compare uninstrumented wall TPS. No prefix reuse in measured
+C8 waves. TTFT includes waiting. Peaks count actual decoding. The
+shared workstation and different generated text can affect timings.
+
+| Width | Block | Counter C1 | C2 | C4 | C8 | Peak C8 decode | C8 p95 TTFT s | Review | Coding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [3](w3.rows) | 2304 | 119.5 | 206.1 | 311.0 | 403.7 | 8 | 0.18 | 125.2 | 147.7 |
+| [4](w4.rows) | 2240 | 113.2 | 158.4 | 242.8 | 231.3 | 7 | 6.05 | 84.4 | 122.2 |
+
+Width four requires a multiple of ten for the QSA ring. Width three
+had 3.83 seconds of simultaneous eight-way decode and width four
+never reached eight. No preemptions in either C8 wave. First-use
+compilation may still affect newly encountered paths. Do not interpret
+the difference from Stage 2B as a kernel speedup.
