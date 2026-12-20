@@ -289,7 +289,7 @@ def panel(llm, metrics, delta, reads):
         # Sub-block histories avoid prefix hits when repeating prompts.
         levels = (1, 2, 4, 8, 12, 16) if density else (1, 2, 4, 8)
         slots = os.getenv("IQR_CEILING") == "slots-ceiling"
-        bracket_wait = os.getenv("IQR_CEILING") == "bracket-ceiling"
+        bracket_wait = os.getenv("IQR_CEILING") == "bracket-ceiling" or bool(os.getenv("IQR_HISTORY"))
         if bracket_wait:
             import torch
 
@@ -302,10 +302,10 @@ def panel(llm, metrics, delta, reads):
                 torch.cuda.current_stream().synchronize()
                 return result
 
-            levels = (1, 8, 1)
+            levels = (1, 8, 16, 1) if os.getenv("IQR_HISTORY") else (1, 8, 1)
         scale = os.getenv("IQR_CEILING") == "scale-ceiling"
         agents = os.getenv("IQR_CEILING") == "agents-ceiling"
-        if agents:
+        if agents and not bracket_wait:
             last_wave = {0:8,1024:16,1536:16,2048:16,2304:20,3328:24}[int(os.environ["IQR_HOST_ROWS"])]
             levels = sorted({1,8,last_wave})
         if scale:

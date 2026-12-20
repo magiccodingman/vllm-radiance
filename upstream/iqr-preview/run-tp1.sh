@@ -9,7 +9,7 @@ case "${1:-}" in
         ram_mode=$1
         set -- agents-ceiling 2048
         ;;
-    ram-global|ram-http)
+    ram-history|ram-global|ram-http)
         [[ -z ${!IQR_@} && $# == 1 ]]
         ram_mode=$1
         set -- agents-ceiling 1536
@@ -81,7 +81,7 @@ case "${1:-}" in
     shared) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1) ;;
     agents) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_AGENTS=1) ;;
     long) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1) ;;
-    *) echo 'usage: run-tp1.sh {ram-prefill|ram-prefill-http|ram-global|ram-http|global|global-control|recheck|short-ceiling|long-ceiling|early-ceiling|agents-ceiling|scale-ceiling|stage-ceiling|migrate-ceiling|tier-ceiling|trace-ceiling|bracket-ceiling|slots-ceiling|reader8-ceiling|reader16-ceiling|causal-ceiling|sync-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling|prefill|panel|causal-check|balanced-http|lane4-http|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|shared-check|stage-check|move-check|tier-check|gather|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
+    *) echo 'usage: run-tp1.sh {ram-prefill|ram-prefill-http|ram-history|ram-global|ram-http|global|global-control|recheck|short-ceiling|long-ceiling|early-ceiling|agents-ceiling|scale-ceiling|stage-ceiling|migrate-ceiling|tier-ceiling|trace-ceiling|bracket-ceiling|slots-ceiling|reader8-ceiling|reader16-ceiling|causal-ceiling|sync-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling|prefill|panel|causal-check|balanced-http|lane4-http|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|shared-check|stage-check|move-check|tier-check|gather|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
 esac
 width=${2:-3}
 if [[ $1 == agents-ceiling || $1 == scale-ceiling || $1 == stage-ceiling || $1 == tier-ceiling || $1 == migrate-ceiling ]]; then width=3; fi
@@ -125,6 +125,8 @@ if [[ $1 == agents-ceiling || $1 == scale-ceiling || $1 == stage-ceiling || $1 =
                 script=api_probe.py
                 mode+=(-e IQR_BALANCED_HTTP=1 -e IQR_RAM_HTTP=1)
             fi
+        elif [[ $ram_mode == ram-history ]]; then
+            mode+=(-e IQR_HISTORY=1)
         elif [[ $ram_mode == ram-global ]]; then
             mode+=(-e IQR_LONG_TIER=1)
         elif [[ $ram_mode == ram-http ]]; then

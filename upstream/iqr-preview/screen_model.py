@@ -347,6 +347,12 @@ if global_trial:
             if ceiling == "causal-ceiling":
                 print("IQDENSE", seed, dict(calls), flush=True)
     if ceiling == "agents-ceiling":
+        if os.getenv("IQR_HISTORY"):
+            # Keep total lengths fixed. Give the earliest job enough work to
+            # remain in decode while independent peers are prefilling.
+            for length, n in [(32768, 8), (65536, 6), (128000, 4), (262144, 2)]:
+                run(length, n, 380000 if length == 262144 else 410000, 2048, "long-output")
+            raise SystemExit(0)
         from mix import panel as mixed_panel
 
         mixed_panel(llm,metrics,delta,reads,slots)
