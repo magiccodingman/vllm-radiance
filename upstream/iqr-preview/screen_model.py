@@ -55,6 +55,10 @@ if ceiling == "agents-ceiling":
     rows = int(os.environ["IQR_HOST_ROWS"])
     kv_mib, slots = {0:(4608,8),1024:(7168,16),1536:(7808,16),2048:(8192,16),2304:(8960,20),3328:(10752,24)}[rows]
     sizes = tuple(i for i in (1,2,4,8,12,16,20,24) if i <= slots)
+    if os.getenv("IQR_BULK"):
+        assert rows == 2048
+        kv_mib = 7680
+        budget = 4096
 if global_trial:
     context = 16384 if ceiling in ("short-ceiling", "fast-ceiling") else 262144
 elif os.getenv("IQR_DENSITY") == "1":
@@ -357,7 +361,13 @@ if global_trial:
                 print("IQMEM",label,json.dumps(record),flush=True)
 
             memory("start")
-            for length,n in [(8192, 12), (32768, 8), (65536, 6), (128000, 4)]:
+            if os.getenv("IQR_BULK"):
+                run(8192, 8, 430020, 256, "parallel-8k")
+                run(32768, 4, 430030, 256, "parallel-32k")
+                panel_lengths = [(65536,6),(128000,4)]
+            else:
+                panel_lengths = [(8192,12),(32768,8),(65536,6),(128000,4)]
+            for length,n in panel_lengths:
                 run(length,n,410000,512,"independent")
                 memory(str(length))
             run(128000,1,420000,512,"shared-prime")

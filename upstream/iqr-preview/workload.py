@@ -345,7 +345,7 @@ def panel(llm, metrics, delta, reads):
                           "Plan the steps to diagnose a dropped work item in a distributed queue.",
                           "Review a deployment where replicas share a single log file. Explain risks."], 256)
             return
-        if agents and os.getenv("IQR_HOST_ROWS")=="1536":
+        if agents and os.getenv("IQR_LONG_TIER"):
             return
         if candidate:
             if os.getenv("IQR_CEILING"):

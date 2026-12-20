@@ -21,6 +21,7 @@ def arguments():
     width = int(os.environ["IQR_WIDTH"])
     assert width == 3
     balanced = os.getenv("IQR_BALANCED_HTTP") == "1"
+    bulk = os.getenv("IQR_BULK") == "1"
     ram = os.getenv("IQR_RAM_HTTP") == "1"
     spec = {
         "model": "/draft",
@@ -60,7 +61,7 @@ def arguments():
         "--kv-cache-dtype",
         "fp8",
         "--kv-cache-memory-bytes",
-        str((7808 if ram else 4608 if balanced else 4096) * 1024**2),
+        str((7680 if bulk else 7808 if ram else 4608 if balanced else 4096) * 1024**2),
         "--block-size",
         "2176" if balanced else "2304",
         "--max-model-len",
@@ -69,7 +70,7 @@ def arguments():
         "--max-num-seqs",
         "16" if ram else "8",
         "--max-num-batched-tokens",
-        "2048",
+        "4096" if bulk else "2048",
         "--attention-backend",
         "TRITON_ATTN",
         "--speculative-config",

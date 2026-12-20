@@ -166,3 +166,44 @@ A homogeneous 20-way coding wave peaked at 694 TPS. A 24-way wave
 peaked at 671. Both exceed the diverse rates substantially. More
 offload increases observed concurrency but hurts mixed throughput.
 Do not use that peak to size general agent traffic.
+
+## Balanced 16-slot run
+
+At 24ef9e777a766066722b9b8edc0a00a41141292f run `ram-global`.
+[Raw records](final.rows) · [Placement and process counters](final.txt).
+1,536 hosted experts, 2.81 GiB payload, 5.16 GiB pinned tensors
+including immutable backup rows, 7,808 MiB device KV. Other settings
+match Stage 2D except 16 slots, graph sizes up to 64, mapping and
+migration. The loopback companion is `ram-http`. GPU 1 only.
+
+The varied agent panel before and after long prompts ran 16 jobs
+concurrently in all four C16 waves, 447/493 then 505/514 TPS. Peak
+KV was 88.4%. Repeated short tenant prompts reached 637–645 TPS.
+Solo coding (768 tokens) reached 160.4 TPS. All 30 engine records
+completed without preemption. Deltas in IQMOVES are since the last
+short wave, including long work in the first wave after the stretch.
+IQMEM shows sampled process status in KiB except device_bytes, which
+is device-wide allocated bytes. VmPin does not count all ROCm pins.
+All sampled VmSwap readings were zero. The machine had existing swap
+usage. No synthetic pressure or swap manipulation was performed.
+
+All long workloads below use seeded synthetic tokens and reserve
+512 tokens of each total for output. Submitting four independent 128K requests
+does not mean four were simultaneously generating. Report full overlap
+as time spent in engine steps with every job already generating.
+Latest first output includes the time waiting behind other prompts.
+
+| Total tokens | Submitted | Peak decode | Full overlap s | Peak KV | Latest first output s | Wall s | Wall TPS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 8,192 | 12 | 12 | 5.15 | 82.6% | 34.6 | 45.96 | 133.69 |
+| 32,768 | 8 | 8 | 0.97 | 81.7% | 94.6 | 99.77 | 41.05 |
+| 65,536 | 6 | 5 | 0 | 86.9% | 144.5 | 149.34 | 20.57 |
+| 128,000 | 4 | 3 | 0 | 89.0% | 190.4 | 193.36 | 10.59 |
+| 128,000 prime | 1 | 1 | 2.84 | 24.1% | 50.0 | 52.85 | 9.69 |
+| 128,000 shared | 8 | 8 | 3.26 | 82.0% | 58.0 | 64.29 | 63.72 |
+| 128,000 edited | 8 | 8 | 5.34 | 81.1% | 4.1 | 11.33 | 361.57 |
+| 262,144 | 2 | 2 | 0.26 | 82.8% | 219.7 | 222.57 | 4.60 |
+
+The shared branches have a 112,000-token common prefix. Edited calls
+change the last 512 prompt tokens. The 256K pair fit but did very
+little concurrent decoding. No retrieval or task-quality conclusion.
