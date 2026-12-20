@@ -1,6 +1,7 @@
 """Opt-in single-process TP1 loader for the IQ5R research image."""
 
 import ctypes
+import os
 from pathlib import Path
 from unittest.mock import patch
 
@@ -180,3 +181,8 @@ class Loader(BaseModelLoader):
                 l.mlp = IQ5RBlock(make_experts(packed, i), w, f, i)
                 if i % 5 == 4:
                     print("packed", i + 1, torch.cuda.memory_allocated(), flush=True)
+
+            if os.getenv("IQR_MARKS") == "1":
+                from clock_marks import install
+
+                install(core)

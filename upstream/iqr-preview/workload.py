@@ -8,7 +8,7 @@ import os
 import statistics
 import time
 from collections import defaultdict
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, nullcontext
 from pathlib import Path
 from unittest.mock import patch
 
@@ -241,6 +241,16 @@ def panel(llm, metrics, delta, reads):
     coding = "Write a C# function to validate a balanced sequence of parentheses. Include tests."
     review = "Review this C# method for thread safety. Explain the race and provide a fixed implementation with a short test. static Dictionary<string,int> hits=new(); static void Hit(string key) { hits[key]=hits.GetValueOrDefault(key)+1; }"
     wave("warm", ["Add 19 and 27."] * 2, 32)
+    if os.getenv("IQR_MARKS") == "1":
+        from clock_marks import observe
+
+        core = llm.llm_engine.engine_core.engine_core
+        manager = core.model_executor.driver_worker.worker.model_runner.cudagraph_manager
+        for name, small in [("short", True), ("full", False)]:
+            policy = nullcontext() if small else patch("graph_window.pick", return_value=False)
+            with policy, observe(manager):
+                wave(name, [coding], 192, timed=True)
+        return
     density = os.getenv("IQR_DENSITY") == "1"
     candidate = os.getenv("IQR_GLOBAL") == "1"
     if candidate or density or os.getenv("IQR_SWEEP") == "1":

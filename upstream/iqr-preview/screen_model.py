@@ -38,7 +38,7 @@ sizes = (1, 2, 4, 8) if capacity else (1, 2, 4)
 global_trial = os.getenv("IQR_GLOBAL") == "1"
 ceiling = os.getenv("IQR_CEILING")
 if global_trial:
-    context = 16384 if ceiling == "short-ceiling" else 262144
+    context = 16384 if ceiling in ("short-ceiling", "fast-ceiling") else 262144
 elif os.getenv("IQR_DENSITY") == "1":
     # One fixed scheduler for short bursts and long-context headroom.
     context = 262144
