@@ -333,10 +333,16 @@ if global_trial:
         run(32768, 1, 391000, 128, "between")
         workload_panel(llm, metrics, delta, reads)
         raise SystemExit(0)
+    final_panel = os.getenv("IQR_FINAL_PANEL") == "1"
+    if final_panel:
+        run(128000, 2, 410000, 512, "independent")
     run(128000, 1, 420000, 512, "shared-prime")
     for phase in ("shared-branches", "shared-followup"):
         run(128000, 4, 420000, 512, phase)
     run(262144, 1, 380000, 128, "stretch")
+    if final_panel:
+        print("IQAFTERLONG", flush=True)
+        workload_panel(llm, metrics, delta, reads)
     raise SystemExit(0)
 
 if work:
