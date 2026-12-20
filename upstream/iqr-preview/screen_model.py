@@ -292,6 +292,10 @@ if global_trial:
 
     assert llm.llm_engine.vllm_config.cache_config.block_size == 2176
     workload_panel(llm, metrics, delta, reads)
+    if os.getenv("IQR_RECHECK") == "1":
+        run(32768, 1, 391000, 128, "between")
+        workload_panel(llm, metrics, delta, reads)
+        raise SystemExit(0)
     run(128000, 1, 420000, 512, "shared-prime")
     for phase in ("shared-branches", "shared-followup"):
         run(128000, 4, 420000, 512, phase)
