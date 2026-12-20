@@ -93,6 +93,18 @@ def run(length, c, seed, output_tokens=128, phase="baseline"):
                 ]
             }
         )
+    if phase.startswith("shared"):
+        # Leave 15,488 independent tokens per branch after a common repo.
+        # Keep branch history stable but change the last 512 tokens on follow-up.
+        common = random.Random(420001).choices(range(1000, 30000), k=112000)
+        for i, prompt in enumerate(prompts):
+            ids = prompt["prompt_token_ids"]
+            assert len(ids) >= len(common) + 512
+            ids[: len(common)] = common
+            if phase == "shared-followup":
+                ids[-512:] = random.Random(430000 + i).choices(
+                    range(1000, 30000), k=512
+                )
     engine = llm.llm_engine
     samples = {}
     if capacity:
@@ -241,6 +253,12 @@ if prefill:
         (394000, 8192),
     ]:
         run(length, 1, seed)
+    raise SystemExit(0)
+
+if long_run and os.getenv("IQR_SHARED") == "1":
+    run(128000, 1, 420000, 512, "shared-prime")
+    for phase in ("shared-branches", "shared-followup"):
+        run(128000, 4, 420000, 512, phase)
     raise SystemExit(0)
 
 if long_run and os.getenv("IQR_AGENTS") == "1":

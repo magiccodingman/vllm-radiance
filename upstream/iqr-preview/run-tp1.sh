@@ -12,13 +12,14 @@ case "${1:-}" in
     prefill) mode=(-e IQR_PREFILL=1) ;;
     panel) mode=() ;;
     capacity) mode=(-e IQR_CAPACITY=1) ;;
+    shared) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1) ;;
     agents) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_AGENTS=1) ;;
     long) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1) ;;
-    *) echo 'usage: run-tp1.sh {prefill|panel|capacity|agents|long|scan-control|scan-211|hc} [3|7] [2048|4096]' >&2; exit 2 ;;
+    *) echo 'usage: run-tp1.sh {prefill|panel|capacity|shared|agents|long|scan-control|scan-211|hc} [3|5|7] [2048|4096]' >&2; exit 2 ;;
 esac
 width=${2:-3}
 batch=${3:-2048}
-[[ $width == 3 || $width == 7 ]]
+[[ $width == 3 || $width == 5 || $width == 7 ]]
 [[ $batch == 2048 || $batch == 4096 ]]
 preview=$(cd "$(dirname "$0")" && pwd)
 models=/mnt/world7/AI/Models
@@ -32,6 +33,14 @@ kv=${IQR_KV:-fp8}
 mode+=(-e IQR_KV="$kv")
 scratch=/mnt/world7/Scratch/radiance-helper-v035-01
 run=$scratch/tp1
+if [[ ${IQR_HC:-0} == 1 ]]; then
+    paths=/opt/vllm/lib/python3.12/site-packages/vllm/models/qwen4_exp/amd
+    echo "87403525985e06061268618e46dca38ac21b40bdd8fbb9647ea53165d6ad6ec9  $run/hc74287/hyperconnection.py" | sha256sum -c -
+    echo "c1d34bde2ecc177a1ce17aa04695abfbb0512bdf7d2de8121f45cefc5f4d389d  $run/hc74287/ops/hc_rdna4.py" | sha256sum -c -
+    for file in hyperconnection.py ops/hc_rdna4.py; do
+        mode+=(-v "$run/hc74287/$file:$paths/$file:ro")
+    done
+fi
 if [[ ${IQR_QSA:-0} == 1 ]]; then
     [[ $kv == auto ]]
     base=/opt/vllm/lib/python3.12/site-packages
