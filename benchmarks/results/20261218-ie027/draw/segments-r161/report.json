@@ -1,0 +1,430 @@
+{
+  "first": {
+    "sections": {
+      "0": {
+        "samples": 86,
+        "median_span": 13.231635,
+        "median_ms": [
+          6.733840000000001,
+          0.03454,
+          0.00714,
+          0.087,
+          0.00724,
+          0.02784,
+          0.02418,
+          0.06889999999999999,
+          0.06878000000000001,
+          0.00988,
+          0.024079999999999997,
+          6.177435
+        ]
+      },
+      "1": {
+        "samples": 86,
+        "median_span": 13.23203,
+        "median_ms": [
+          6.73029,
+          0.0346,
+          0.00724,
+          0.08710000000000001,
+          0.00724,
+          0.02772,
+          0.025,
+          0.06902,
+          0.06931999999999999,
+          0.00988,
+          0.024059999999999998,
+          6.17728
+        ]
+      }
+    },
+    "exports": {
+      "ie027-0-4.dot": {
+        "sha256": "adefccf2dd56fb12151f82405b008c6c3fec580099f8e87270040fa107f5e30c",
+        "nodes": 1688,
+        "edges": 1767,
+        "dtod": {
+          "8192": 30,
+          "16384": 41,
+          "32768": 0
+        }
+      },
+      "ie027-0-8.dot": {
+        "sha256": "78dd22e3d57e82ae1e100daa3ee342cc53176a95e17779255ce0e3548d5c1fd2",
+        "nodes": 2660,
+        "edges": 2739,
+        "dtod": {
+          "8192": 0,
+          "16384": 30,
+          "32768": 41
+        }
+      },
+      "ie027-1-4.dot": {
+        "sha256": "adefccf2dd56fb12151f82405b008c6c3fec580099f8e87270040fa107f5e30c",
+        "nodes": 1688,
+        "edges": 1767,
+        "dtod": {
+          "8192": 30,
+          "16384": 41,
+          "32768": 0
+        }
+      },
+      "ie027-1-8.dot": {
+        "sha256": "78dd22e3d57e82ae1e100daa3ee342cc53176a95e17779255ce0e3548d5c1fd2",
+        "nodes": 2660,
+        "edges": 2739,
+        "dtod": {
+          "8192": 0,
+          "16384": 30,
+          "32768": 41
+        }
+      }
+    },
+    "waves": {
+      "c1-warm": {
+        "sha256": "55321b8e4cf48cd57aae2b1f8676b292d8a20937382652881dd2314f4f003383",
+        "decode": 207.1495360127639,
+        "aggregate": 50.2894392963054,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-measured": {
+        "sha256": "01951143ded492fb1046bb5292574fccf615f3a63f96048a021b0f0f5fcd2c50",
+        "decode": 204.98441914358665,
+        "aggregate": 156.96842514895584,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-second": {
+        "sha256": "bbdaf94cd15b1b5c2627259ab37d1a00840f03b461226d1458e536bcf2ca19d3",
+        "decode": 205.60389244233326,
+        "aggregate": 157.40674221839316,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-third": {
+        "sha256": "b5141841cf07c4278cebbded0015cbf7c324ae2b40106261dd5fae798c187ee7",
+        "decode": 201.12250540084062,
+        "aggregate": 154.9659287086303,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-warm": {
+        "sha256": "a5702f2a1534d28227e4c70c2d90daba424bda6fce9ceb9bd533d6d5b3a8da91",
+        "decode": 86.14462194718223,
+        "aggregate": 72.8229700750733,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-measured": {
+        "sha256": "795d37edfce31afed115c9a075d41b553af9987ccc012eb55c659700e3b7b871",
+        "decode": 123.24378206682104,
+        "aggregate": 188.82688820261467,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-second": {
+        "sha256": "8212f47ffc5789947e33ea1c1579f546ea76bb3d0780e42a4bf871fba8f15a93",
+        "decode": 123.11530698572761,
+        "aggregate": 188.66745231679633,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-third": {
+        "sha256": "c068f26cb9857e6ba1c05a716a77b1fab187097f3f9a50b53e0b9e6c8062d006",
+        "decode": 124.08425607953157,
+        "aggregate": 189.63193147939054,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      }
+    },
+    "markers": [
+      "(Worker_TP0 pid=420) INFO 12-20 00:04:05 [cudagraph_utils.py:537] IE027 graph export rank=0 n=8 rc=0",
+      "(Worker_TP1 pid=421) INFO 12-20 00:04:05 [cudagraph_utils.py:537] IE027 graph export rank=1 n=8 rc=0",
+      "(Worker_TP1 pid=421) INFO 12-20 00:04:06 [cudagraph_utils.py:537] IE027 graph export rank=1 n=4 rc=0",
+      "(Worker_TP0 pid=420) INFO 12-20 00:04:06 [cudagraph_utils.py:537] IE027 graph export rank=0 n=4 rc=0"
+    ],
+    "footprint": [
+      "(Worker_TP0 pid=420) INFO 12-20 00:04:06 [model_runner.py:1247] Graph capturing finished in 3 secs, took 0.61 GiB",
+      "(Worker_TP1 pid=421) INFO 12-20 00:04:06 [model_runner.py:1247] Graph capturing finished in 3 secs, took 0.61 GiB"
+    ]
+  },
+  "second": {
+    "sections": {
+      "0": {
+        "samples": 86,
+        "median_span": 13.31283,
+        "median_ms": [
+          6.743130000000001,
+          0.03458,
+          0.0072,
+          0.08704,
+          0.0072,
+          0.02772,
+          0.02508,
+          0.06922,
+          0.06632,
+          0.00988,
+          0.024059999999999998,
+          6.17926
+        ]
+      },
+      "1": {
+        "samples": 86,
+        "median_span": 13.284704999999999,
+        "median_ms": [
+          6.7407699999999995,
+          0.03446,
+          0.00724,
+          0.08728,
+          0.00728,
+          0.02792,
+          0.024280000000000003,
+          0.0691,
+          0.06781999999999999,
+          0.00988,
+          0.02408,
+          6.17957
+        ]
+      }
+    },
+    "exports": {
+      "ie027-0-4.dot": {
+        "sha256": "adefccf2dd56fb12151f82405b008c6c3fec580099f8e87270040fa107f5e30c",
+        "nodes": 1688,
+        "edges": 1767,
+        "dtod": {
+          "8192": 30,
+          "16384": 41,
+          "32768": 0
+        }
+      },
+      "ie027-0-8.dot": {
+        "sha256": "78dd22e3d57e82ae1e100daa3ee342cc53176a95e17779255ce0e3548d5c1fd2",
+        "nodes": 2660,
+        "edges": 2739,
+        "dtod": {
+          "8192": 0,
+          "16384": 30,
+          "32768": 41
+        }
+      },
+      "ie027-1-4.dot": {
+        "sha256": "adefccf2dd56fb12151f82405b008c6c3fec580099f8e87270040fa107f5e30c",
+        "nodes": 1688,
+        "edges": 1767,
+        "dtod": {
+          "8192": 30,
+          "16384": 41,
+          "32768": 0
+        }
+      },
+      "ie027-1-8.dot": {
+        "sha256": "78dd22e3d57e82ae1e100daa3ee342cc53176a95e17779255ce0e3548d5c1fd2",
+        "nodes": 2660,
+        "edges": 2739,
+        "dtod": {
+          "8192": 0,
+          "16384": 30,
+          "32768": 41
+        }
+      }
+    },
+    "waves": {
+      "c1-warm": {
+        "sha256": "5f00e4254043cc089f853fb5155e0a9459851a1738e2325a6342d62168400661",
+        "decode": 205.2644062495835,
+        "aggregate": 47.04704508547478,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-measured": {
+        "sha256": "c7a5c283c824b8f30d7a0ebcfc779254a9fc9b6da68739e5a8e2f929682005d2",
+        "decode": 205.2284079314119,
+        "aggregate": 157.8722114568623,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-second": {
+        "sha256": "92190d262f7346c9b4502383465576c15baa4a5057f0118f4c72816dd2e35d00",
+        "decode": 204.90029929785766,
+        "aggregate": 157.43045862256417,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-third": {
+        "sha256": "6960671dc7bc188ddfd45af7ded0e98662d534c7a5f49e9f70d1c80125b36c71",
+        "decode": 204.23655658411022,
+        "aggregate": 156.66410221757485,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-warm": {
+        "sha256": "3f1900d54c8d75ba28e9e2d2b79fe8d72572946b836ef49174d38f7e263b1526",
+        "decode": 85.21316590339636,
+        "aggregate": 69.17989081371846,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-measured": {
+        "sha256": "c6e94676ac14e3856f354b3caf07f62c5ac802bd2dfe584ed952923dfdc55850",
+        "decode": 121.67396417839754,
+        "aggregate": 188.06116759103392,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-second": {
+        "sha256": "6358efb7138222dabfb17cf9cf900dbb809ea5f3886d6bfe71aaedb68765c7ba",
+        "decode": 121.2695914391089,
+        "aggregate": 185.54053268369083,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-third": {
+        "sha256": "2555e3a66fc4b8af3c1af916ce159684ffa152149f39e65ec933976ad28e51c9",
+        "decode": 120.86859110569918,
+        "aggregate": 185.30033914496923,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      }
+    },
+    "markers": [
+      "(Worker_TP1 pid=419) INFO 12-20 00:07:39 [cudagraph_utils.py:537] IE027 graph export rank=1 n=8 rc=0",
+      "(Worker_TP0 pid=418) INFO 12-20 00:07:39 [cudagraph_utils.py:537] IE027 graph export rank=0 n=8 rc=0",
+      "(Worker_TP1 pid=419) INFO 12-20 00:07:40 [cudagraph_utils.py:537] IE027 graph export rank=1 n=4 rc=0",
+      "(Worker_TP0 pid=418) INFO 12-20 00:07:40 [cudagraph_utils.py:537] IE027 graph export rank=0 n=4 rc=0"
+    ],
+    "footprint": [
+      "(Worker_TP1 pid=419) INFO 12-20 00:07:40 [model_runner.py:1247] Graph capturing finished in 3 secs, took 0.61 GiB",
+      "(Worker_TP0 pid=418) INFO 12-20 00:07:40 [model_runner.py:1247] Graph capturing finished in 3 secs, took 0.61 GiB"
+    ]
+  }
+}

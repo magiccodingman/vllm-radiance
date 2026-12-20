@@ -4,7 +4,18 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Current decision at R136
+## Candidate status through R163
+
+**Research only.** R150–151 restored the standard 207-request comparison.
+R152 passed the historical, order and tool checks but retained the plain
+8K failure. R153–154 preserved 37/42 owner answers graded correct but
+lost the speed advantage on that start. R160 localized asymmetric replay.
+R162–163 reached 152.94 and 153.10 weighted decode TPS across two starts
+with dynamic HIP queues disabled. This setting still needs integrated
+validation, including the owner's workload. See the R163 instructions
+below for the opt-in profile. The R61 instructions refer to older evidence.
+
+## Historical decision at R136
 
 **Hold for review.** R62 restored four concurrent cases and R66 matched
 them again in the full speed workload. R66 weighted decode reached
@@ -4766,3 +4777,70 @@ regions on TP1. This does not distinguish queue dispatch, waits, memory
 placement or device execution. The same slow-start TP1 also recorded
 fast intervals at step 688. No permanent device defect is established.
 Preserve this as a diagnostic only. Do not enable graph markers in serving.
+
+### R161–162 disable dynamic HIP queue assignment in the candidate only
+
+The installed libamdhip64.so.7 resolves to libamdhip64.so.7.16.26402-4baa067054.
+The matching [CLR queue settings](https://github.com/ROCm/rocm-systems/blob/4baa0670543683461635633d59c1f665c82a9fd8/projects/clr/rocclr/device/rocm/rocsettings.cpp#L80)
+read DEBUG_HIP_DYNAMIC_QUEUES. Mode 0 removes the mode 1 depth heuristic
+on [queue reuse](https://github.com/ROCm/rocm-systems/blob/4baa0670543683461635633d59c1f665c82a9fd8/projects/clr/rocclr/device/rocm/rocdevice.cpp#L3371-L3413)
+and inhibits [idle queue release](https://github.com/ROCm/rocm-systems/blob/4baa0670543683461635633d59c1f665c82a9fd8/projects/clr/rocclr/device/rocm/rocvirtual.cpp#L2755-L2780).
+Pinned graph queues already bypass that release. This is a process-wide
+runtime setting. We have not observed queue IDs or proved the cause.
+The [graph kernarg allocator](https://github.com/ROCm/rocm-systems/blob/4baa0670543683461635633d59c1f665c82a9fd8/projects/clr/hipamd/src/hip_graph_internal.cpp#L3422-L3442)
+selects by large BAR. Both cards exposed 34208743424 bytes of visible
+and total VRAM. No BIOS or driver adjustment.
+
+For ie027-staticq-8cPKhEg4 repeat the R160 diagnostic with only
+DEBUG_HIP_DYNAMIC_QUEUES="0" in both experimental containers. Verify
+the rendered environment and both container configurations. R158
+summarizer, R159 markers. [R161 receipts](../../benchmarks/results/20261218-ie027/draw/segments-r161).
+Median short C1 204.98/204.90 decode TPS. N4 measured spans 13.23/13.31 ms
+on rank zero, 13.23/13.28 on rank one. Both ranks reported 0.61 GiB
+capture on each start. History and corresponding R156 wave IDs,
+proposal counts and acceptance matched. No preemptions.
+
+For ie027-queuestandard-DelGPNfi add only that environment setting to
+R150 draft with no observer. [R162 standard](../../benchmarks/results/20261218-ie027/draw/standard-r162.json)
+reached 152.94 weighted decode TPS. All 207 records matched R151 and
+R150 on the six comparison fields. Accepted 50674/89619 proposals.
+Median proposed tokens per second per active sequence 164.32 at C1
+and 104.16 at two active. The same plain failure persisted at 8192.
+Both sessions exited zero, restored d08e2271326f, verified smoke,
+streaming, health and lease release. This is not proof of stability.
+
+### R163 fresh start and paired long prompts
+
+For ie027-queueconfirm-B9N3HqL0 repeat R162 with a fresh Compose project.
+Use the R113 Compose list, append compose.ie027-queue.yml after joint,
+omit HSA and use the R150 measured name qwen4-amd-mxfp4-smoke.
+test_ie027_profile.py checks the actual normalized R162 service
+fingerprint and permits only the image and queue flag differences from
+joint. To return to R150 remove the queue flag but retain the R150
+image ID. Removing the overlay entirely returns to R61.
+
+[Standard run](../../benchmarks/results/20261218-ie027/draw/standard-r163.json)
+and [comparisons](../../benchmarks/results/20261218-ie027/draw/standard-r163-match.json).
+Weighted decode 153.10 TPS. Accepted 50679/89601 draft tokens.
+All 207 records matched R151 direct and R162 on the six fields.
+Both standard starts had zero preemptions, sampled peaks 17.22 GiB
+per GPU and junction maxima 81/82 C. Both had 40/96 concurrency
+requests with visible content and 85/96 length finishes. Both repeated
+the unchanged R118 raw failure. No assurance of full answer completion.
+
+| Submitted | Peak active | R162 / R163 aggregate TPS | R162 / R163 p95 TTFT seconds |
+| ---: | ---: | ---: | ---: |
+| 1 | 1 | 141.55 / 140.87 | 0.19 / 0.19 |
+| 2 | 2 | 153.46 / 154.67 | 4.15 / 4.26 |
+| 4 | 2 | 171.06 / 170.81 | 8.75 / 7.75 |
+| 8 | 2 | 173.21 / 173.23 | 19.03 / 18.80 |
+
+After standard and retrieval, repeat the four R68 capacity pairs
+with fresh salts. [Per-pair receipts](../../benchmarks/results/20261218-ie027/draw/long-r163).
+Both requests in each pair consumed their full context including
+256 output tokens. The 65536 pair reached 14.23 aggregate TPS. Three
+131072 pairs reached 6.65–6.82 aggregate TPS with peak active two,
+zero preemptions and slower TTFT 72.90–74.39 s. Both output streams
+were open together only 1.50–1.58 s per 131072 pair. This tests
+capacity, not long-form quality. Exit zero. Verified original endpoint
+d08e2271326f, smoke, stream, HTTP health and lock release.

@@ -120,6 +120,23 @@ class ProfileTest(unittest.TestCase):
             "5b1bb58fd239aa49883c79a90c3a279840717be1814c24bc90edcaf906e1195b",
         )
 
+        # R162, independent of the R130 HSA experiment. The digest comes
+        # from the measured host service normalized as for R76 above.
+        self.assertNotIn("DEBUG_HIP_DYNAMIC_QUEUES", final["environment"])
+        queue_cmd = cmd + ["-f", str(HERE / "compose.ie027-queue.yml")]
+        out = subprocess.check_output(queue_cmd + ["config", "--format", "json"], env=env)
+        queue = json.loads(out)["services"]["qwen4"]
+        self.assertEqual(
+            fingerprint(queue),
+            "55b3a70c90d569d134d402dac24ed5e3c74fb077efda67637df75ed90a70b52b",
+        )
+        self.assertEqual(queue["environment"].pop("DEBUG_HIP_DYNAMIC_QUEUES"), "0")
+        self.assertEqual(
+            queue.pop("image"),
+            "sha256:261e427d618b8ec7315b0818110f734b84d53b92bc50db37e3430e21863f21a6",
+        )
+        self.assertEqual(queue, {k: v for k, v in final.items() if k != "image"})
+
         self.assertNotIn("HSA_TOOLS_DISABLE_REGISTER", final["environment"])
         cmd.extend(["-f", str(HERE / "compose.ie027-hsa.yml")])
         out = subprocess.check_output(cmd + ["config", "--format", "json"], env=env)
