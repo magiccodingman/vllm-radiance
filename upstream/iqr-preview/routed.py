@@ -55,7 +55,19 @@ class Routed:
         self.protected = {}
         self.tables = {}
         for k, kind in [(2048, "gate_up"), (512 // tp, "down")]:
-            tensors = pack_bank(host, f, weights, layer, ids, kind, workers, tp=tp, rank=rank)
+            def build(kind=kind):
+                return pack_bank(host, f, weights, layer, ids, kind, workers, tp=tp, rank=rank)
+
+            cache = os.getenv("IQR_TP2_PACK_CACHE")
+            if cache and tp == 2 and list(ids) == list(range(256)):
+                from pack_cache import identity, cached_bank
+
+                key = f"{identity(f, host._name)}-{layer}-{rank}-{kind}"
+                tensors = cached_bank(cache, key, build)
+                if layer == 0:
+                    print("verified expert cache", key, flush=True)
+            else:
+                tensors = build()
             # Keep a valid dummy slot so parity tables stay indexed by expert
             # ID during graph replay. Replace its result before weighting.
             protected = {i for i, t in enumerate(tensors) if "bf16" in t}
