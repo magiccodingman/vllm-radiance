@@ -17,6 +17,7 @@ case "${1:-}" in
         if [[ $1 == recheck ]]; then mode+=(-e IQR_RECHECK=1); fi
         ;;
     shared-check) mode=(); script=check_shared.py ;;
+    gather) mode=(); script=check_gather.py ;;
     transport) mode=(); script=check_transport.py ;;
     scan-control) mode=(); script=check_scan.py ;;
     scan-211) mode=(); script=check_scan.py
@@ -39,7 +40,7 @@ case "${1:-}" in
     shared) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1) ;;
     agents) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_AGENTS=1) ;;
     long) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1) ;;
-    *) echo 'usage: run-tp1.sh {global|recheck|short-ceiling|long-ceiling|prefill|panel|causal-check|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|shared-check|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
+    *) echo 'usage: run-tp1.sh {global|recheck|short-ceiling|long-ceiling|prefill|panel|causal-check|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|shared-check|gather|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
 esac
 width=${2:-3}
 batch=${3:-2048}
@@ -75,7 +76,7 @@ if [[ $script == check_shared.py ]]; then
     [[ -f $run/stage2c/shared_gate.so ]]
     mode+=(-v "$run/stage2c/shared_gate.so:/shared_gate.so:ro")
 fi
-if [[ $script == check_transport.py || ${IQR_TRANSPORT:-torch} != torch ]]; then
+if [[ $script == check_gather.py || $script == check_transport.py || ${IQR_TRANSPORT:-torch} != torch ]]; then
     [[ -f $run/transport.so ]]
     mode+=(-v "$run/transport.so:/transport.so:ro" -e IQR_TRANSPORT="${IQR_TRANSPORT:-torch}")
 fi
