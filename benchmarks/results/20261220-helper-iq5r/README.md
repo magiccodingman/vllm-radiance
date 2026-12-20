@@ -75,3 +75,21 @@ the same limits (768 and 512). Fewer proposals did not yield a faster
 end-to-end request. The width-three cache layout differs. Verify the
 effect with device events under the faster HC configuration before
 attributing it to draft math.
+
+### Periodic retention with the same 4 GiB
+
+`bash upstream/iqr-preview/run-tp1.sh periodic 3 2048` at 24e8df75 retains
+an extra state every 34,816 tokens (16 scheduler blocks). [Results](periodic128.rows)
+versus the four-branch run above. The prime took 62.92 s.
+
+| Four requests | Time to complete (s) | Peak decoding | All decoding (s) | Preemptions | KV peak | Wall TPS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First branches | 42.18 | 4 | 4.12 | 0 | 97.8% | 48.55 |
+| Follow-up | 131.81 | 2 | 0 | 2 | 99.4% | 15.54 |
+
+The first wave hit 104,448 tokens three times and 110,976 once.
+Two follow-ups hit 126,208 and two reported zero. Both schedules
+preempted twice in total. Together the two waves took 173.99 s versus
+178.30 s for the default. Reject a blanket retention change. Larger
+KV allocation is a separate trial. Draft counts differ even on the
+prime, so these comparisons do not establish token-level parity.

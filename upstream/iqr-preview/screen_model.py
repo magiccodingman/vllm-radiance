@@ -27,6 +27,13 @@ capacity = os.getenv("IQR_CAPACITY") == "1"
 long_run = capacity and os.getenv("IQR_LONG") == "1"
 if capacity and not (graph and draft and panel):
     raise ValueError("capacity screen requires draft, graph and panel")
+more_kv = os.getenv("IQR_MORE_KV") == "1"
+if more_kv and not (long_run and width == 3 and budget == 2048):
+    raise ValueError("larger cache requires width-three long-context trial")
+context = 16384 if work else 32768 if capacity or prefill else 8192
+if long_run:
+    context = 328576 if more_kv else -1
+kv_mib = 4608 if more_kv else 4096 if capacity else 3072 if prefill else 2560
 sizes = (1, 2, 4, 8) if capacity else (1, 2, 4)
 llm = LLM(
     **(
@@ -63,21 +70,11 @@ llm = LLM(
     }
     if graph
     else {},
-    max_model_len=16384
-    if work
-    else -1
-    if long_run
-    else 32768
-    if capacity or prefill
-    else 8192,
+    max_model_len=context,
     max_num_seqs=max(sizes),
     max_num_batched_tokens=budget,
     kv_cache_dtype=os.getenv("IQR_KV", "fp8"),
-    kv_cache_memory_bytes=4294967296
-    if capacity
-    else 3221225472
-    if prefill
-    else 2684354560,
+    kv_cache_memory_bytes=kv_mib * 1024**2,
     attention_backend="TRITON_ATTN",
     engram_config={
         "cpu_offload": True,
@@ -210,6 +207,7 @@ def run(length, c, seed, output_tokens=128, phase="baseline"):
                 "wall": wall,
                 "phase": phase,
                 "reserved_output": output_tokens,
+                "kv_mib": kv_mib,
                 "tps": output_tokens * c / wall,
                 "rows": results,
                 "peak": torch.cuda.max_memory_allocated(),

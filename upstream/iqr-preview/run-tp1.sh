@@ -26,6 +26,10 @@ batch=${3:-2048}
 if [[ $1 == periodic && $width != 3 ]]; then exit 2; fi
 [[ $width == 3 || $width == 5 || $width == 7 ]]
 [[ $batch == 2048 || $batch == 4096 ]]
+if [[ ${IQR_MORE_KV:-0} == 1 ]]; then
+    [[ ($1 == periodic || $1 == shared || $1 == agents) && $width == 3 && $batch == 2048 ]]
+    mode+=(-e IQR_MORE_KV=1)
+fi
 preview=$(cd "$(dirname "$0")" && pwd)
 models=/mnt/world7/AI/Models
 target=Qwen4-35B-A3B-Qwen
@@ -70,6 +74,10 @@ amd-smi list -g 1 | grep -F 'BDF: 0000:18:00.0'
 amd-smi process -g 1 | grep -F 'No running processes detected'
 node=$(readlink -f /dev/dri/by-path/pci-0000:18:00.0-render)
 [[ $node == /dev/dri/renderD129 ]]
+if [[ ${IQR_MORE_KV:-0} == 1 ]]; then
+    gpu=/sys/bus/pci/devices/0000:18:00.0
+    (( $(cat "$gpu/mem_info_vram_total") - $(cat "$gpu/mem_info_vram_used") >= 31 * 1024**3 ))
+fi
 free -h
 cat /proc/pressure/memory
 exec docker run --rm --pull never --name rh-iqr-native --network none --shm-size 4g \

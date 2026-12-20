@@ -386,3 +386,48 @@ IQR_KV=auto IQR_QSA=1 bash run-tp1.sh prefill 3 2048
 ```
 
 The unchanged FP8 control omits both environment variables.
+
+### Stage 2B screening commands
+
+From this directory, use the same pinned image, draft and GPU 1
+checks as above. The [measurements](../../benchmarks/results/20261220-helper-iq5r/README.md)
+separate cold, cached, and distinct agent histories. For the HC switch
+copy hyperconnection.py and ops/hc_rdna4.py from the preview image's
+vllm/models/qwen4_exp/amd/ tree to the matching paths under
+`$W/tp1/hc74287/`. The launcher verifies hashes before running.
+
+```bash
+bash run-tp1.sh agents 3 2048
+bash run-tp1.sh shared 3 2048
+bash run-tp1.sh periodic 3 2048
+IQR_MORE_KV=1 bash run-tp1.sh periodic 3 2048
+IQR_HC=1 bash run-tp1.sh service 7
+IQR_HC=1 IQR_FP8_DRAFT=1 bash run-tp1.sh work 7
+```
+
+Work uses the v0.35 in-process chat renderer and cumulative engine
+outputs. The timing pass instruments up to 256 calls per boundary
+with paired HIP events. Target replay excludes logit sampling. Draft
+replay is nested inside the proposal interval. Never sum them.
+The counters include stream gaps and the event pass has instrumentation
+overhead. The other prompts run without events. Delivery gaps refer to
+engine chunks (possibly multiple tokens). GPU samples are coarse and
+World7 NVMe counters include other activity on that device.
+Service adds repeated C# context, schema-constrained output and a
+local parsed tool fixture. No external tool is invoked.
+
+For the optional expert transport screen, compile the small host adapter
+against the same pinned 127f1647 source as the original paired tests.
+
+```bash
+test "$(git -C "$W/sd211" rev-parse HEAD)" = 127f164786e107d2c93c7021d9711db1c06a4a43
+TMPDIR="$W/tp1" c++ -std=c++20 -O2 -fPIC -shared -I"$W/sd211/abi" transport.cpp -o "$W/tp1/transport.so"
+bash run-tp1.sh transport
+```
+
+IQR_TRANSPORT defaults to torch. The experimental scatter option uses
+libr4d r4d_rad_moe_scatter_inv for both offsets and inverse permutation.
+The both option also uses r4d_rad_moe_gather_inv in place of the PyTorch
+scatter-back and weighted reduction. Both are limited to TP1 top-eight
+routing over 256 local experts. The native gather can change reduction
+order. Check the isolated paired results before use.
