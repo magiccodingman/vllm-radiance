@@ -129,3 +129,27 @@ class GraphWindowTest(unittest.TestCase):
         ):
             replay(manager, None, batch)
         self.assertIs(manager.graphs, original)
+
+    def test_readonly_limit_and_distinct_graphs(self):
+        from types import SimpleNamespace
+
+        from graph_window import capture
+
+        class State:
+            model_config = SimpleNamespace(max_model_len=262144)
+
+            @property
+            def max_model_len(self):
+                return self.model_config.max_model_len
+
+        state = State()
+        manager = SimpleNamespace(graphs={}, ubatch_runner=None)
+
+        def save(model, context):
+            manager.graphs["d"] = context.max_model_len
+
+        manager.capture = save
+        capture(manager, None, state)
+        self.assertEqual(manager.short_graphs["d"], 16384)
+        self.assertEqual(manager.graphs["d"], 262144)
+        self.assertEqual(state.max_model_len, 262144)

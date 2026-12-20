@@ -21,7 +21,10 @@ def capture(manager, model, state, *args, **kwargs):
     if state.max_model_len != 262144 or manager.ubatch_runner is not None:
         raise ValueError("unsupported secondary capture")
     short = copy(state)
-    short.max_model_len = LIMIT
+    short.model_config = copy(state.model_config)
+    short.model_config.max_model_len = LIMIT
+    if short.max_model_len != LIMIT or state.max_model_len != 262144:
+        raise RuntimeError("secondary capture changed the original ceiling")
     manager.capture(model, state, *args, **kwargs)
     full = manager.graphs
     manager.graphs = {}
