@@ -277,3 +277,66 @@ the single experimental default. Test the GDN flags as a pair,
 VLLM_GDN_DECODE_KERNEL=cuda and VLLM_ENABLE_FLA_PACKED_RECURRENT_DECODE=1.
 The decode symbol was not captured, and changing flags alone does not
 establish dispatch or parity. The capacity result was neutral.
+
+## Independent long prompts and shared agent history
+
+Use the control preset with 10 GiB of FP8 KV per rank, 24 slots and
+a 262,144-token cap. [Long](long.json) and [shared](shared.json) include
+the commands, flags and individual token digests. Replay the independent
+cases via run_serving_capacity.py with input = total minus output,
+a fresh salt and --request-timeout 460. For reuse, start from a fresh
+service and run python3 -B benchmarks/results/20261220-helper-stage3/branches.py
+with a new output directory and a unique parent name. This primes a common
+C# token sequence once per group, then sends distinct suffixes. The runner
+requires the exact expected cached count on every reply. Ordinary runs
+still require zero cache hits.
+
+| Total each | Jobs active at peak | Out each | Cached each | Prime s | p95 TTFT s | Wall output TPS | With prime¹ |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 262144 | 1 | 512 | 0 | – | 87.60 | 5.45 | 5.45 |
+| 262144 | 4 | 1024 | 0 | – | 451.91 | 8.79 | 8.79 |
+| 128000 | 16 | 1024 | 126208 | 33.57 | 4.47 | 794.45 | 302 |
+| 262144 | 8 | 1024 | 258944 | 86.09 | 9.23 | 349.64 | 75 |
+
+¹ Approximate branch output tokens divided by elapsed generation and
+priming time. Excludes client fixture construction. The independent
+262144 solo stream decoded at 80.03 TPS once started. All four fresh
+streams overlapped for only 5.82 seconds. All shared streams overlapped
+for 15.87 and 13.75 seconds respectively. No preemptions observed.
+Read [long resources](long-resources.json) and [shared resources](shared-resources.json)
+for the live memory and disk samples. These are single waves with forced
+lengths. Sharing requires identical token history within a trusted cache
+namespace. Keep unrelated tenants isolated. A shared system prompt alone
+does not establish these hit rates or latency on arbitrary agent traffic.
+
+## Two independent engines
+
+[Pair](pair.json) uses pair_launch.py and paired.py in the same four-core
+allocation. One process per visible card, 3 GiB KV each, 131072 context,
+4608 prefill and eight slots each. Both engines passed service smoke and
+GDN resume separately. Cold parallel packing took about 452 seconds.
+Model load was 24.27 GiB each and board peak reached 30.61 GiB. See
+[smoke_and_chat](pair-resources.json) for concurrent resource samples.
+The capacity phase in this receipt is just teardown.
+
+| Submitted short chats | One engine with other idle | Static striped pair |
+| ---: | ---: | ---: |
+| 8 | 156 | 346 / 381 |
+| 16 | 254 | 334 / 422 |
+| 24 | 261 | 507 / 522 |
+
+Solo rates were 89.8 and 89.5 TPS separately. At 24 submitted, striped
+p95 first token was 6.73 / 6.36 s versus 0.51 / 0.49 s on the TP2 control
+at 658 / 698 aggregate TPS. The pair queues above 16 slots. This compares
+operating options with different budgets and batching, so cannot isolate
+the cost of communication alone. Prefer TP2 for this host. Keep TP1 for
+workload isolation when a card is unavailable.
+
+## Operating decision
+
+Use the control preset for follow-up, with BF16 width three, exact R4D,
+resident experts and direct disk lookup. Budget admission by fresh
+tokens and measured reuse. Favor 128000 as the normal ceiling per request
+and reserve fresh 262144 for latency-tolerant work. Avoid deploying
+the high-water KV experiment as a default. Neither sampled active counts
+nor these screening rates certify sustained capacity or release parity.

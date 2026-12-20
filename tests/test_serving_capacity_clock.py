@@ -43,3 +43,17 @@ class CapacityClockTest(unittest.TestCase):
             'vllm:kv_cache_usage_perc{engine="0"} 0.3\nvllm:kv_cache_usage_perc{engine="1"} 0.9'), 0.9)
         with self.assertRaises(ValueError):
             runner.kv_fraction("vllm:kv_cache_usage_perc NaN")
+
+    def test_prefix_requires_the_declared_hit(self):
+        args = SimpleNamespace(endpoint="http://localhost", model="fixture",
+                               output_tokens=1, salt="test", request_timeout=5)
+        for expected, success in ((0, False), (1, True), (2, False)):
+            args.expected_cached_tokens = expected
+            wire = io.BytesIO(
+                b'data: {"choices":[{"token_ids":[1],"finish_reason":"length"}],'
+                b'"usage":{"prompt_tokens":3,"completion_tokens":1,'
+                b'"prompt_tokens_details":{"cached_tokens":1}}}\n'
+                b'data: [DONE]\n')
+            with patch.object(runner, "post", return_value=wire):
+                row = runner.measure(args, 0, [8, 9, 10], Barrier(1), [0])
+            self.assertEqual("error" not in row, success)
