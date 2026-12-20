@@ -1,6 +1,6 @@
 # Radiance Helper • Dual R9700 performance catalog
 
-December 20, 2026 · ai-deploy only · draft !113 · interim research
+December 20, 2026 · ai-deploy only · draft !113 · research results
 
 ## First decision
 
@@ -101,3 +101,44 @@ throughput fell to 78.9 from 96.5. The 8K concurrent wave improved wall
 time despite slightly slower median decode. Keep resident when it fits.
 Reject grouped prefetch on this combination. The first eight-chat wave
 hit a GPU hang and a recovered driver reset. Cause undetermined.
+
+## TP2-07 • Selected IQ5R research profile
+
+[Ten GiB follow-up](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/a8e85c3fdeb1a972e9ba0ceb168b8c50d657f7b7/benchmarks/results/20261220-helper-stage3/README.md)
+supports 24 slots with 6144 batched prefill tokens and graphs, width three,
+resident IQ5R, exact R4D, direct disk lookup and FP8 KV. Across 192 short
+agent chats in eight waves the service averaged 603 output TPS over 81.55 s.
+The independent cases below exclude shared history.
+
+| Total each | Active peak | Aggregate TPS | p95 first token |
+| ---: | ---: | ---: | ---: |
+| 8192 | 24 | 249.64 | 38.18 s |
+| 32768 | 16 | 61.27 | 124.26 s |
+| 65536 | 8 | 28.74 | 134.30 s |
+| 128000 | 8 | 25.28 | 308.26 s |
+| 262144 | 4 | 8.79 | 451.91 s |
+
+The middle three rows reached 28.50 GiB peak board usage and averaged
+95% busy per GPU. The first three rows generated 512 tokens each, the last
+two generated 1024. Prefer 128000 as a configured per-agent budget,
+reserve the larger window for latency-tolerant work and meter admission
+by uncached input. Peaks reflect brief simultaneous activity. Do not
+promise these rates to sustained workloads. The original experimental
+endpoint was restored and the production container remained stopped.
+
+## TP2-08 • Flash-Next tiered experts
+
+[Reference code identity, configuration, experiments and exact receipts](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/tree/e030a71d0cef6a287c1ba5bae7130ed7c1f27272/benchmarks/results/20261220-helper-stage3)
+use StillDeadcode 2.11.0 at 127f1647, IQR-V4 at 679c9432, lossy WHT6
+communication, I8 KV and MTP3. This is a separate serving engine and model.
+With about 6 GiB of RAM experts per rank, dynamic placement reached 244
+solo and 589–604 short C8 TPS. Pinning a quarter by the same panel's decode
+profile reduced traffic back to the host but barely moved C8. Raising both
+batch and checkpoint interval to 4096 cut forward mover traffic from
+401 to 257 GiB across the panel while long C8 fell from 69 to 66 TPS.
+Prefer dynamic at 2048. At 7168 MiB host pool the optional disk tier
+could not represent the rank-local layout of 1287 required units.
+Keep RAM. No disk expert rate or quality claim.
+
+Observed card caps were 210 W and 300 W. They were left intact.
+No promotion, change to numerical tolerances or host KV enablement.
