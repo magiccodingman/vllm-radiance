@@ -57,3 +57,28 @@ independent unpacked CPU reference within the existing 3% relative
 L2 screen on each rank and the host sum (worst 1.14%). All 12
 replays matched eager exactly across reordered and restored routes.
 The host sum does not exercise RCCL or qualify full-model parity.
+
+## First live TP2 IQ5R
+
+Run rh3-I0Vp2Qee passed the rank probe and failed offline server
+startup. The Python launcher ignored the positional model path and
+tried the CLI default. Commit 624425f9 passes the local path explicitly.
+Keep offline mode. Run rh3-toUW7g6g then passed [smoke](iq5r-control.json)
+and [all three GDN resume checks](iq5r-gdn.json). The logs reported
+13.36 GiB per rank at load, 0.34 GiB for graph capture, and 304,884
+planner tokens with 2.5 GiB FP8 KV per rank. Actual startup to ready
+was 357 seconds after the isolated probe. The prior experimental
+service passed restoration in 74 seconds. The production service
+stayed stopped.
+
+Use the configuration adapter above at 624425f9. Rerun
+`python upstream/iqr-preview/stage3_panel.py 2 8 16` on the loopback
+server after the functional checks. [Stream receipts](iq5r-two.jsonl)
+include output counts, finish, hashes and first-content latency.
+DFlash2 BF16 width 3, direct io_uring, shared-memory RCCL, two
+scheduler slots and 131072 context. The 768-token solo code request
+ran at 73.25 output tokens/s wall. Sixteen submitted jobs yielded
+162.58 aggregate with 21.55 s p95 to first content. At most two ran
+at once. First C2 included a 6.26 s first-content outlier. Keep cold
+and repeat measurements separate. This establishes a baseline for
+sizing and transport experiments only.

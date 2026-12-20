@@ -1,0 +1,193 @@
+{
+  "models": {
+    "object": "list",
+    "data": [
+      {
+        "id": "qwen4-dev",
+        "object": "model",
+        "created": 1797786986,
+        "owned_by": "vllm",
+        "root": "/model",
+        "parent": null,
+        "max_model_len": 131072,
+        "permission": [
+          {
+            "id": "modelperm-a9972807c1b773d3",
+            "object": "model_permission",
+            "created": 1797786986,
+            "allow_create_engine": false,
+            "allow_sampling": true,
+            "allow_logprobs": true,
+            "allow_search_indices": false,
+            "allow_view": true,
+            "allow_fine_tuning": false,
+            "organization": "*",
+            "group": null,
+            "is_blocking": false
+          }
+        ]
+      }
+    ]
+  },
+  "chat": {
+    "id": "chatcmpl-aa3e9b521879803d",
+    "object": "chat.completion",
+    "created": 1797786986,
+    "model": "qwen4-dev",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Tokyo",
+          "refusal": null,
+          "audio": null,
+          "function_call": null,
+          "reasoning": null
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null,
+        "routed_experts": null,
+        "weight_versions": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": "vllm-0.35.0-tp2-801bf341",
+    "usage": {
+      "prompt_tokens": 37,
+      "total_tokens": 40,
+      "completion_tokens": 3,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "created_cache_tokens": 0,
+        "multimodal_tokens": null
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "prompt_text": null,
+    "kv_transfer_params": null,
+    "ec_transfer_params": null,
+    "metrics": null
+  },
+  "reasoning": {
+    "id": "chatcmpl-b7fb457b254dc666",
+    "object": "chat.completion",
+    "created": 1797786989,
+    "model": "qwen4-dev",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "## Comparison\n\nCross-multiply (both denominators positive, so the inequality direction is preserved):\n\n- $3 \\times 11 = 33$\n- $5 \\times 7 = 35$",
+          "refusal": null,
+          "audio": null,
+          "function_call": null,
+          "reasoning": "Compare 3/7 and 5/11: cross multiply 3\u00b711 = 33, 5\u00b77 = 35. So 5/11 > 3/7.\n\nBrief derivation."
+        },
+        "logprobs": null,
+        "finish_reason": "length",
+        "stop_reason": null,
+        "token_ids": null,
+        "routed_experts": null,
+        "weight_versions": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": "vllm-0.35.0-tp2-801bf341",
+    "usage": {
+      "prompt_tokens": 44,
+      "total_tokens": 140,
+      "completion_tokens": 96,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "created_cache_tokens": 0,
+        "multimodal_tokens": null
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 49
+      }
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "prompt_text": null,
+    "kv_transfer_params": null,
+    "ec_transfer_params": null,
+    "metrics": null
+  },
+  "tool": {
+    "id": "chatcmpl-99201e9dc7d718a0",
+    "object": "chat.completion",
+    "created": 1797786991,
+    "model": "qwen4-dev",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "refusal": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [
+            {
+              "id": "chatcmpl-tool-8eb3ac1256bb53aa",
+              "type": "function",
+              "function": {
+                "name": "lookup_city",
+                "arguments": "{\"city\": \"Tokyo\"}"
+              }
+            }
+          ],
+          "reasoning": null
+        },
+        "logprobs": null,
+        "finish_reason": "tool_calls",
+        "stop_reason": null,
+        "token_ids": null,
+        "routed_experts": null,
+        "weight_versions": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": "vllm-0.35.0-tp2-801bf341",
+    "usage": {
+      "prompt_tokens": 177,
+      "total_tokens": 205,
+      "completion_tokens": 28,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "created_cache_tokens": 0,
+        "multimodal_tokens": null
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "prompt_text": null,
+    "kv_transfer_params": null,
+    "ec_transfer_params": null,
+    "metrics": null
+  },
+  "timing": {
+    "ttft_s": 0.9654734259820543,
+    "decode_s": 2.0622205380059313,
+    "approx_output_tps": 30.549593915361733,
+    "usage": {
+      "prompt_tokens": 11,
+      "total_tokens": 75,
+      "completion_tokens": 64,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  }
+}
