@@ -212,3 +212,33 @@ capacity promise. The wide run also hit 697 and 650 wall TPS on two
 swap traffic. Whole-device use peaked at 31.72 GiB of 31.86 GiB
 including allocator reserves. Keep more headroom for routine use.
 The isolated lease completed and restored the original endpoint.
+
+## Expert placement and HyperConnection controls
+
+Repeat the 24-slot wave with 10 GiB KV and 2,048 cold experts
+selected from the frozen [TP1 plan](../20261220-helper-stage2e/plan.json)
+for a transfer screen. Both ranks preserve IDs and take disjoint slices.
+The placement uses historical routing frequencies, so future tuning for
+a different mix should regenerate the counts. Use variants.py at 2cca3f45
+with control, ram-static, ram or hc. For hc only, run prepare_hc.py
+on the merged Python tree and a fresh hc3 directory. This applies
+the exact #74287 patch above the merged source with explicit bypasses
+for the invariant and mixed-row guards. The log confirmed eligibility
+for up to 32 rows. Fused launch counts were not profiled.
+
+| Preset | Pinned GiB both ranks | Solo | C24 chat TPS | 24 × 8K wall TPS | p95 first token s | Peak board GiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [control](control.json) | 0 | 87.36 | 658 / 698 | 249.64 | 38.18 | [29.09](control-resources.json) |
+| [ram-static](ram-static.json) | 3.75 | 83.6 | 640 / 605 | 234.26 | 39.32 | [27.80](ram-static-resources.json) |
+| [ram](ram.json) | 6.10 | 84.7 | 662 / 666 | 239.09 | 39.01 | [27.14](ram-resources.json) |
+| [hc](hc.json) | 0 | 93.8 | 697 / 694 | 249.11 | 38.67 | [29.76](hc-resources.json) |
+
+Pinned totals count only expert tensors. Static allocated 2015363072
+bytes per rank. Migration added 32 backup slots per participating
+layer and used 3274964992 bytes per rank. Both reported 11.39 GiB
+model load versus 13.36 resident. Board peaks include allocator reserves.
+All 24 synthetic outputs matched the control for all three variants.
+Solo chat matched with either placement but differed with HC, and
+concurrent chat varied across sessions. The HC trial's first C16
+wave also had 4.33 s p95 to first content. No HC promotion.
+Keep the resident control until a workload actually needs extra cache.
