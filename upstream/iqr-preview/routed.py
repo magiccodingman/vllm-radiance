@@ -4,6 +4,7 @@ import ctypes as ct
 import os
 
 import torch
+
 from iq5r_experts import pack_bank
 from iqr_transport import Transport, torch_gather, torch_order
 from protected import replace
@@ -32,6 +33,10 @@ class Routed:
             raise ValueError("unknown IQ5R transport")
         self.transport = Transport(self.plugin) if self.route_mode != "torch" else None
         self.device = torch.device("cuda", torch.cuda.current_device())
+        self.trace = None
+        if os.getenv("IQR_CEILING") == "trace-ceiling":
+            from tier import Trace
+            self.trace = Trace(layer, self.device)
         self.storage = []
         self.protected = {}
         self.tables = {}
@@ -50,6 +55,9 @@ class Routed:
                     tensors[i]["bf16"].to(self.device)
                 )
                 tensors[i] = dummy
+            if self.trace:
+                from tier import ledger
+                ledger(layer, tensors, protected)
             types = []
             banks = []
             for name in ("weight", "scale"):
@@ -142,6 +150,8 @@ class Routed:
             or torch.cuda.current_device() != self.device.index
         ):
             raise ValueError("route device mismatch")
+        if self.trace:
+            self.trace.record(ids)
         native = self.transport is not None and self.count == 256 and ids.size(1) == 8
         if self.route_mode == "lane4" and x.size(0) > 32:
             native = False

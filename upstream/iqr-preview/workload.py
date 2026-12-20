@@ -125,6 +125,10 @@ def serve(llm, metrics, delta, reads, name, messages, limit, schema=None, timed=
         sched.async_kv_waiting,
         sched.deferred_waiting,
     ]
+    trace = os.getenv("IQR_CEILING") == "trace-ceiling"
+    if trace:
+        import tier
+        tier.reset()
     peaks = {"running": 0, "decode": 0, "waiting": 0, "kv": 0}
     ticks = defaultdict(list)
     counts = {}
@@ -222,6 +226,8 @@ def serve(llm, metrics, delta, reads, name, messages, limit, schema=None, timed=
         "event_ms": event_ms,
     }
     print("IQWORK", json.dumps(result), flush=True)
+    if trace:
+        tier.dump(name)
     return result
 
 
@@ -318,6 +324,12 @@ def panel(llm, metrics, delta, reads):
         wave("warm-review", [review], 48)
         wave("review", [review], 512)
         wave("coding", [coding], 768)
+        if os.getenv("IQR_CEILING") == "trace-ceiling":
+            wave("held", ["Write a PostgreSQL migration for a multitenant billing system with retries.",
+                          "Explain why merge sort is stable and provide Python tests.",
+                          "Plan the steps to diagnose a dropped work item in a distributed queue.",
+                          "Review a deployment where replicas share a single log file. Explain risks."], 256)
+            return
         if candidate:
             if os.getenv("IQR_CEILING"):
                 from verification import capture_target
