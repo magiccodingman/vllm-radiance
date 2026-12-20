@@ -80,3 +80,52 @@ class WorkloadTest(unittest.TestCase):
         self.assertIsNone(summarize([1.2], 2, 2)["decode_tps"])
         with self.assertRaises(ValueError):
             summarize([], 0, 0)
+
+
+class GraphWindowTest(unittest.TestCase):
+    def test_boundary(self):
+        from graph_window import pick
+
+        class Bounds(list):
+            def __getitem__(self, key):
+                return Bounds(super().__getitem__(key))
+
+            def min(self):
+                return min(self)
+
+            def max(self):
+                return max(self)
+
+        self.assertTrue(pick(Bounds([4, 16384, 20000]), 2))
+        for bounds, count in [
+            ([16385, 1], 2),
+            ([1, 16385], 2),
+            ([0], 1),
+            ([-1], 1),
+            ([1], 2),
+            ([], 0),
+        ]:
+            self.assertFalse(pick(Bounds(bounds), count))
+        self.assertFalse(pick(None, 1))
+
+    def test_graph_restore_on_failure(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from graph_window import replay
+
+        manager = SimpleNamespace(graphs={}, short_graphs={}, short_selected=True)
+        original = manager.graphs
+
+        def fail(desc):
+            self.assertIs(manager.graphs, manager.short_graphs)
+            raise RuntimeError("simulated failure")
+
+        manager.run_fullgraph = fail
+        batch = SimpleNamespace(seq_lens_cpu_upper_bound=None, num_reqs=1)
+        with (
+            patch("graph_window.pick", return_value=True),
+            self.assertRaisesRegex(RuntimeError, "simulated failure"),
+        ):
+            replay(manager, None, batch)
+        self.assertIs(manager.graphs, original)

@@ -293,6 +293,9 @@ if global_trial:
 
     assert llm.llm_engine.vllm_config.cache_config.block_size == 2176
     workload_panel(llm, metrics, delta, reads)
+    if ceiling == "window-ceiling":
+        run(16640, 1, 420101, 512, "cross-window")
+        run(8192, 1, 390000, 128, "short-again")
     if ceiling:
         raise SystemExit(0)
     if os.getenv("IQR_RECHECK") == "1":
