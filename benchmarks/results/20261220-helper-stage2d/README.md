@@ -97,3 +97,27 @@ and 15.47 ms, respectively. Waiting after replay occupied the host
 for about 15 ms instead of 0.09 ms. Keep asynchronous submission.
 These observations sample the faster regime and cannot explain every
 slow interval. Do not use a fixed warm-up time to promise a peak.
+
+## Concurrent prefill
+
+Commands at 3ba8f908 use `reader16-ceiling`, `reader8-ceiling` and
+`causal-ceiling`. All use the four-lane route for up to 32 rows and
+otherwise the original torch transport. The reference includes the
+interleaved solo probe before the synthetic waves. Each fresh engine
+runs identical seeds with 128 generated tokens included per request.
+Times include all requests in the wave. Direct io_uring selection
+and worker count were verified in startup logs. Depth stayed at 16.
+
+| Reader and QSA | 4 × 8K wall s | 2 × 32K wall s | C8 burst TPS | Solo C# TPS |
+| --- | ---: | ---: | ---: | ---: |
+| [16 sparse](reader16.rows) | 13.60 / 12.21 | 23.79 / 23.50 | 416 / 477 / 477 | 164.2 |
+| [8 sparse](reader8.rows) | 13.45 / 13.14 | 24.52 / 26.43 | 329 / 423 / 473 | 165.9 |
+| [16 causal](causal.rows) | 12.71 / 11.87 | 23.19 / 23.14 | 508 / 509 / 509 | 169.0 |
+
+No preemptions. Both sparse arms matched 53/53 short-panel hashes,
+including warmups and repeated requests. The causal arm changed
+50/53. This is a behavioral difference without a task-quality judgment.
+The [live counter](dense.txt) found ten dense calls per long wave.
+Retain sparse attention with 16 workers. Device speed changed during
+multiple trials, including fixed-ceiling runs. C8 differences across
+engines are not isolated reader or attention speedups.
