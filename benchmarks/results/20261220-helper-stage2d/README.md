@@ -82,3 +82,18 @@ text. C8 streamed 496.7 and 474.8 TPS, enclosing 493.3 and 504.5 TPS
 non-streamed. Responses varied across concurrent rounds. There is
 no evidence for a large consistent streaming penalty here. HTTP
 submissions do not measure simultaneous engine decode.
+
+## Stream wait investigation
+
+Use `sync-ceiling` at ac0199f8. [Matched wall and event times](sync.rows)
+show the baseline first at 91.2 TPS and then 145.9 TPS without
+a configuration change. Subsequent waits before, after and on both
+sides were inconclusive. At 3ba8f908 the `reader16-ceiling` run also
+[interleaved waits](interleaved.json) during a single coding request.
+Rows contain wait mode, target elapsed ms and host submission ms.
+The repeating sequence 0/1/2/3/3/2/1/0 means none, before, after,
+both, and the reverse. Median target times were 15.25, 15.24, 15.30
+and 15.47 ms, respectively. Waiting after replay occupied the host
+for about 15 ms instead of 0.09 ms. Keep asynchronous submission.
+These observations sample the faster regime and cannot explain every
+slow interval. Do not use a fixed warm-up time to promise a peak.

@@ -278,6 +278,9 @@ def panel(llm, metrics, delta, reads):
     if candidate or density or os.getenv("IQR_SWEEP") == "1":
         # Sub-block histories avoid prefix hits when repeating prompts.
         levels = (1, 2, 4, 8, 12, 16) if density else (1, 2, 4, 8)
+        slots = os.getenv("IQR_CEILING") == "slots-ceiling"
+        if slots:
+            levels = (8, 12, 16)
         for c in levels:
             texts = [
                 f"Implement a thread-safe C# counter for tenant {i} using ConcurrentDictionary. Give xUnit tests including races. Use class Count{c}."
@@ -285,9 +288,11 @@ def panel(llm, metrics, delta, reads):
             ]
             wave(f"warm-c{c}", texts, 48)
             wave(f"coding-c{c}", texts, 256)
-            if candidate and c == 8:
+            if candidate and c == (12 if slots else 8):
                 for repeat in (2, 3):
-                    wave(f"coding-c8-{repeat}", texts, 256)
+                    wave(f"coding-c{c}-{repeat}", texts, 256)
+        if slots:
+            return
         wave("warm-review", [review], 48)
         wave("review", [review], 512)
         wave("coding", [coding], 768)

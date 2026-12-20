@@ -37,6 +37,12 @@ kv_mib = 4608 if more_kv else 4096 if capacity else 3072 if prefill else 2560
 sizes = (1, 2, 4, 8) if capacity else (1, 2, 4)
 global_trial = os.getenv("IQR_GLOBAL") == "1"
 ceiling = os.getenv("IQR_CEILING")
+if ceiling == "slots-ceiling":
+    assert global_trial and more_kv
+    # Short requests only. Reduce prefill workspace to test more KV slots.
+    sizes = (1, 2, 4, 8, 12)
+    kv_mib = 5248
+    budget = 1024
 if global_trial:
     context = 16384 if ceiling in ("short-ceiling", "fast-ceiling") else 262144
 elif os.getenv("IQR_DENSITY") == "1":
