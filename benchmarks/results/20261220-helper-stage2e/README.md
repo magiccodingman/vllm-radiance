@@ -207,3 +207,23 @@ Latest first output includes the time waiting behind other prompts.
 The shared branches have a 112,000-token common prefix. Edited calls
 change the last 512 prompt tokens. The 256K pair fit but did very
 little concurrent decoding. No retrieval or task-quality conclusion.
+
+[Candidate manifest](ram.json) · [Loopback HTTP](http.rows).
+The eight-job mix measured 401 TPS streamed and 413 non-streamed.
+At 16 submitted it measured 489 and 500 respectively. Solo coding
+was 161–166 TPS across four streamed and unstreamed calls. Client
+submissions do not measure active decode. These are short performance
+screens, without a service uptime or output-quality claim.
+
+### Larger prefill batches
+
+At 15e33692 use `ram-prefill` for the [4,096-token experiment](bulk.rows).
+The [control](scale2048.rows) has the same 2,048 hosted experts, 16
+slots and 7,680 MiB device KV with 2,048 batched tokens. Matched
+8 × 8K and 4 × 32K prompts took 30.64 vs 30.28 s and 54.48 vs
+51.91 s. Engines had different warmup histories and replay rates.
+The [larger batch](bulk.txt) left only about 222 MiB of device
+headroom at 64K. Peak concurrent decoding on six independent 64K
+or four 128K jobs remained five or three respectively. The latter
+comparisons against ram-global include a different offload budget.
+Keep the 2,048-token prefill batch.

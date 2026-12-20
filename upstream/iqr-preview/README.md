@@ -563,3 +563,43 @@ docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
   -v "$out:/out" -v "$PWD:/preview:ro" --entrypoint /opt/rocm/bin/hipcc \
   "$image" --offload-arch=gfx1201 -O2 -shared -fPIC /preview/clock_marks.hip -o /out/clock_marks.so
 ```
+
+### Stage 2E · Expert RAM placement on GPU 1
+
+Follow the Stage 2D setup including transport.so. The [placement
+plan](../../benchmarks/results/20261220-helper-stage2e/plan.json)
+is tracked. Mounts remain offline and internal to the launcher.
+Do not combine these commands with preview overrides. Start with
+the fixture for changes to the kernel ABI or packed weight layout.
+
+```bash
+D=upstream/iqr-preview
+python3 -m unittest discover -s "$D" -p test_heat.py
+bash "$D/run-tp1.sh" move-check
+bash "$D/run-tp1.sh" ram-global
+bash "$D/run-tp1.sh" ram-http
+```
+
+Each command is independent. The hardware checks require a free
+workstation GPU 1 and the established dedicated lease. The RAM
+launcher checks available host memory and pressure before startup.
+Keep at least 32 GiB available for these tests. The HTTP check
+runs in the isolated container and shuts down on completion.
+
+Use `ram-global` for the offline 16-slot performance candidate.
+Use `ram-history` only for longer generated outputs and the target
+wait discriminator. Restore the previous resident setup with
+`global` or `lane4-http`. No model file is rewritten, and no change
+persists across containers. `ram-prefill` is the separate 4,096-token
+batch experiment. See [benchmarks](../../benchmarks/results/20261220-helper-stage2e/README.md)
+for exact revisions, controls, limitations and cold-tier sizes.
+
+Cold rows keep their original packed weights on pinned host memory.
+Their scales stay in VRAM. The GPU reads them via vLLM's mapped
+tensor view and follows the same pointer tables during graph replay.
+A decaying activity score may replace one inactive slot per layer
+per small forward. Backup rows in host memory keep evicted experts
+readable. This design assumes one sequential target worker stream,
+the verified 40-layer format and the tested R9700. Do not apply it
+to parallel workers, different shapes or released configurations
+without checking their ownership and layout.
