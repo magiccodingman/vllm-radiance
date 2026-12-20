@@ -4,15 +4,48 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Candidate status through R173
+## R179 · Decision for the owner
 
-**Research only.** The R169 package matched target-only responses
-on 207/207 standard requests and 42/42 owner tasks. Both modes earned
-37/42. R170 reached 152.45 weighted decode TPS on one speculative
-start. R162 and R163 used the earlier queue-only package. Keep those
-results separate. Unconstrained 8192 first-line formatting still
-fails, even on the target alone. See R166 for the raw score evidence.
-Qualification is open. No default or production change.
+**Hold for the raw completion contract.** This is the opt-in R169
+package for ai-deploy. No merge, default change or deployment.
+See the [gate ledger](../../benchmarks/results/20261218-ie027/draw/review-r179.json)
+and the receipts in R169–179 below.
+
+| Requirement | Observation |
+| --- | --- |
+| Weighted decode, including reasoning | 152.45 and 151.86 TPS on two DFlash2 starts, 77.92 direct |
+| Standard response agreement | 207/207 on both starts against direct, 40/96 concurrency records had visible content |
+| December C# quality | 37/42 graded correct per mode, all 42 paired answers and finishes matched, 1.58× request-time speedup |
+| Historical execution | December 9 binding 12/12 in both invariant modes. December 5 cross-check 6/12. Keep the separate binding stock comparison in R125 |
+| Regression | 72/72 matched per lane, plus 24/24 seeded natural requests across 15 cases |
+| Context | Two active at 130,816 input + 256 output per request. First-token delay up to 73.78 s in these pairs |
+| Tools and retrieval | 110 short and 12 long tool checks passed. Explicit raw JSON and regex passed all 12 body and streaming cases |
+| Unconstrained raw 8192 | **Failed.** Correct code embedded in prose and reached length. Native chat and explicit regex returned the bare code and stopped |
+
+Use one active slot for interactive evaluation and two for throughput.
+Submitting more work adds queue delay. The 128K capacity result covers
+short reserved output. Reduce input to reserve a longer response.
+Use the R113 profile sequence with the two overrides below. The tests
+cover TP2 AMD Quark MXFP4 with FP8 device KV, BF16 disk Engram and
+FP8 DFlash2 width three. No host KV or native MTP claim.
+
+**Owner decision required.** I recommend making explicit structured
+output the supported raw exact-format route and retaining the unchanged
+unconstrained case as a reported failure outside that guarantee.
+This would change acceptance. Until approved, the failure remains
+blocking. R166 shows the model preferred the prose token on the
+original input. A hidden grammar, request rewrite or output stripping
+would change raw API semantics. If the existing guarantee must stand,
+keep the release on hold and scope a model-level intervention with
+fresh quality comparison. A new speed run would not resolve this.
+
+The Qwen4 registry has 42 entries with passing evidence out of 45.
+LFM3, host KV retention and native MTP were not run in this profile.
+The wider release registry includes separate legacy-package checks,
+generic launcher commands and unrelated model coverage. The Qwen4
+runs are related evidence for the generic commands, not identical
+invocations. The two registries overlap. Neither total supersedes
+the raw control or authorizes deployment.
 
 ### Verify the R169 package
 
@@ -5243,3 +5276,46 @@ pread and io_uring each selected the requested backend and passed
 26 cases. Draft packing passed 19 tests and three subtests. These
 are CPU checks against the image, separate from hardware dispatch.
 The experimental endpoint remained healthy and the lease was released.
+
+### R178–179 · Native checks and observed GDN scheduling
+
+[Native checks](../../benchmarks/results/20261218-ie027/draw/integrated-r178)
+and [schedule recovery](../../benchmarks/results/20261218-ie027/draw/integrated-r179).
+R178 ie027-tienative-XAHB0IuN repeated R86 on the pinned R169 image
+with the ties and queue flags. Use the same read-only fixtures and
+seccomp profile. Append the R72 Quark and noise tests to native.sh,
+mounting the scripts under /run-fixture. Expose only PCI 0000:03:00.0
+for this isolated portion. All ten commands exited zero.
+
+* FP8 QSA 10 passed, GDN chunk resume two seeds, recurrence ten cases,
+  Triton layout three passed. These isolated tests complement the R169
+  tie fixture and live workload. They do not establish universal parity.
+* Buffered, pread, io_uring and pinned embedding graph checks each passed
+  two cases. The live candidate uses io_uring.
+* Quark 12/12, worst relative error 0.2923%. Independent noise greedy
+  exact, maximum observed native target error 0.001725.
+
+The following TP2 schedule client failed to import run_kv_offload_restore_gate
+before sending a request. R178 exited 1 with the endpoint restored.
+R179 ie027-tieschedule-r23aag0U staged that dependency in benchmarks/bin
+and repeated only the schedule portion, with the R175 service and
+--enable-logging-iteration-details. Before acquiring the lease run
+both GDN clients with --help from the staged tree. For long tools,
+call fixtures() there as well and verify both package cases. Checking
+only command-line syntax missed the R175 fixture dependency.
+
+Repeat R87 with the isolated log window. All three 8,715-token cold
+prefills split into 4,352 and 4,363. Each 4,353-token primer let the
+resume reuse 4,352 tokens and schedule just one 4,363-token suffix.
+All resumed IDs, text and finishes matched. The full log and the
+timing-free extract produced identical schedules. Recheck with
+
+```bash
+d=benchmarks/results/20261218-ie027/draw/integrated-r179/draft
+python3 benchmarks/bin/check_gdn_prefix_resume_live_steps.py "$d/gdn.json" "$d/iterations.txt"
+```
+
+R179 exited zero. Both sessions restored d08e2271326f with smoke,
+streaming DONE, HTTP 200 and independently verified lock release.
+The native and TP2 candidate containers were stopped. Production
+vllm-radiance remained stopped.
