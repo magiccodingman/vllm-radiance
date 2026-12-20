@@ -444,3 +444,13 @@ For the five-branch boundary test set IQR_MORE_KV=1 and use
 priming protocol as aligned, with five new private suffixes.
 See the [profiles](../../benchmarks/results/20261220-helper-iq5r/profiles.json)
 and [measurement notes](../../benchmarks/results/20261220-helper-iq5r/README.md).
+
+### Stage 2C matched width panel
+
+Use `IQR_HC=1 bash run-tp1.sh sweep 3 2048` and substitute 4, 5 or 7.
+Start each in a fresh process with no other IQR overrides. The sweep
+uses 4 GiB FP8 KV and BF16 drafting. Each coding burst has a short
+warm-up at the same concurrency. Check for remaining first-use JIT,
+actual cache hits, output lengths and active overlap in the records.
+Compare wall rates on uninstrumented waves. Only timed-coding has HIP
+event hooks. Width four uses 2240-token blocks for QSA divisibility.

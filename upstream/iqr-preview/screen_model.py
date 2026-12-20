@@ -35,13 +35,18 @@ if long_run:
     context = 328576 if more_kv else -1
 kv_mib = 4608 if more_kv else 4096 if capacity else 3072 if prefill else 2560
 sizes = (1, 2, 4, 8) if capacity else (1, 2, 4)
+block = 2304 if draft and width in (5, 7) else None
+if os.getenv("IQR_SWEEP") == "1":
+    # Keep W3/5/7 on identical blocks. W4 needs a multiple of ten.
+    block = 2240 if width == 4 else 2304
+    assert block % (2 * (width + 1)) == 0
 llm = LLM(
     **(
         {"prefix_cache_retention_interval": 16 * 2176}
         if os.getenv("IQR_PERIODIC") == "1"
         else {}
     ),
-    block_size=2304 if draft and width in (5, 7) else None,
+    block_size=block,
     disable_log_stats=not panel,
     speculative_config={
         "model": "/draft",

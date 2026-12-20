@@ -615,3 +615,27 @@ A fifth shared branch fit with a different prime. Preserve the width
 seven interactive control. These are experimental measurements without
 a change to serving defaults. The next hardware step is the two-card
 handoff in the [evidence notes](../../benchmarks/results/20261220-helper-iq5r/README.md).
+
+## Stage 2C — one global IQ5R configuration
+
+Use only workstation GPU 1 in this helper worktree. Start with BF16
+DFlash2 width three. Keep production settings and other formats intact.
+Prefer one global configuration across interactive and concurrent use.
+
+1. Refresh upstream and capture warmed C1/C2/C4/C8 coding bursts, review
+   and target/draft timings. Compare widths 3/4/5/7 at 4 GiB FP8 KV.
+   Keep HC enabled and original PyTorch expert routing for the comparison.
+   Hold the block at 2304 for 3/5/7 and use 2240 for 4 to respect QSA.
+2. Profile target verification and expert operations before choosing
+   fusion changes. Investigate FP8 causal QSA and direct Engram reads.
+3. Test cache and graph allocation, scheduler admission and prefix
+   retention. Probe 12–16 short agents, three unrelated 128,000-token
+   contexts and six shared branches where feasible. Preserve the 256K
+   stretch path. Report queued and simultaneously decoding separately.
+4. Check local OpenAI-compatible API behavior and streaming overhead.
+   Retain useful experiments, document evidence, one recommendation
+   and a two-GPU handoff on !113. These are performance screens.
+
+Kickoff remote heads on December 20 matched Stage 2B, including
+vLLM main, PRs 74287/74920/75580/75796/66941, StillDeadcode, GGZ14,
+machddev and AITER. Keep the current runtime pins.

@@ -241,6 +241,20 @@ def panel(llm, metrics, delta, reads):
     coding = "Write a C# function to validate a balanced sequence of parentheses. Include tests."
     review = "Review this C# method for thread safety. Explain the race and provide a fixed implementation with a short test. static Dictionary<string,int> hits=new(); static void Hit(string key) { hits[key]=hits.GetValueOrDefault(key)+1; }"
     wave("warm", ["Add 19 and 27."] * 2, 32)
+    if os.getenv("IQR_SWEEP") == "1":
+        # Sub-block histories avoid prefix hits when repeating prompts.
+        for c in (1, 2, 4, 8):
+            texts = [
+                f"Implement a thread-safe C# counter for tenant {i} using ConcurrentDictionary. Give xUnit tests including races. Use class Count{c}."
+                for i in range(c)
+            ]
+            wave(f"warm-c{c}", texts, 48)
+            wave(f"coding-c{c}", texts, 256)
+        wave("warm-review", [review], 48)
+        wave("review", [review], 512)
+        wave("coding", [coding], 768)
+        wave("timed-coding", [coding], 768, timed=True)
+        return
     wave("coding", [coding], 768)
     wave("review", [review], 512)
     wave("timed-coding", [coding], 768, timed=True)
