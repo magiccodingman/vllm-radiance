@@ -1,0 +1,155 @@
+{
+  "scope": "Experimental in-process TP1 screening, not production defaults",
+  "platform": {
+    "pci": "0000:18:00.0",
+    "gpu": "R9700 gfx1201",
+    "tp": 1,
+    "vllm": "0.35.0",
+    "image": "sha256:45227477f526e555e94bffcaef85ed13ef624dd414d0255da29b9cc8aa7e42ef",
+    "target": "StillDeadcode/qwen4-35b-a3b-iqr-v4",
+    "revision": "55a158458c48806f745b01dc5112ec418991bf88",
+    "file": "qwen4-35b-a3b-iq5r-v4-df2-1215.rad",
+    "sha256": "d48a182a1ac7d37fa9f31e5588839794c742d21daead681effb4d3267cc5e094",
+    "draft": "RadixArk/Qwen4-35B-A3B-Dflash2",
+    "draft_revision": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7",
+    "draft_precision": "BF16",
+    "text_only": true,
+    "kv": "fp8",
+    "host_kv": false,
+    "expert_offload": false,
+    "engram": "IQ5R disk O_DIRECT io_uring",
+    "graph": "FULL_DECODE_ONLY",
+    "max_num_seqs": 8,
+    "max_num_batched_tokens": 2048,
+    "launcher": "upstream/iqr-preview/run-tp1.sh"
+  },
+  "profiles": [
+    {
+      "name": "interactive-control",
+      "args": [
+        "service",
+        7,
+        2048
+      ],
+      "env": {
+        "IQR_HC": "1"
+      },
+      "kv_mib": 4096,
+      "max_model_len": 16384,
+      "observed_active": 1,
+      "workload": "timed-coding",
+      "wall_tps": 139.5,
+      "receipt": "service-bf7.rows"
+    },
+    {
+      "name": "concurrent-short",
+      "args": [
+        "service",
+        3,
+        2048
+      ],
+      "env": {
+        "IQR_HC": "1",
+        "IQR_TRANSPORT": "both",
+        "IQR_MORE_KV": "1"
+      },
+      "kv_mib": 4608,
+      "max_model_len": 16384,
+      "observed_active": 8,
+      "workload": "coding-c8",
+      "wall_tps": 216.4,
+      "receipt": "service-native3.rows"
+    },
+    {
+      "name": "review-followup",
+      "args": [
+        "service",
+        7,
+        2048
+      ],
+      "env": {
+        "IQR_HC": "1",
+        "IQR_TRANSPORT": "both"
+      },
+      "kv_mib": 4096,
+      "max_model_len": 16384,
+      "observed_active": 4,
+      "workload": "repo-1",
+      "wall_tps": 206.0,
+      "receipt": "service-native7.rows"
+    },
+    {
+      "name": "independent-long",
+      "args": [
+        "agents",
+        3,
+        2048
+      ],
+      "env": {},
+      "kv_mib": 4096,
+      "max_model_len": -1,
+      "observed_active": 2,
+      "total_tokens_each": 128000,
+      "reserved_output": 512,
+      "workload": "fresh",
+      "wall_tps": 7.6,
+      "receipt": "agents128.rows"
+    },
+    {
+      "name": "shared-long",
+      "args": [
+        "periodic",
+        3,
+        2048
+      ],
+      "env": {
+        "IQR_MORE_KV": "1"
+      },
+      "kv_mib": 4608,
+      "max_model_len": 328576,
+      "retention_interval": 34816,
+      "observed_active": 4,
+      "total_tokens_each": 128000,
+      "reserved_output": 512,
+      "workload": "shared-followup",
+      "wall_tps": 243.08,
+      "receipt": "periodic45.rows"
+    },
+    {
+      "name": "stretch",
+      "args": [
+        "long",
+        3,
+        2048
+      ],
+      "env": {},
+      "kv_mib": 4096,
+      "max_model_len": -1,
+      "observed_active": 1,
+      "total_tokens_each": 262144,
+      "reserved_output": 128,
+      "workload": "synthetic",
+      "wall_tps": 0.9,
+      "receipt": "../20261219-helper-tp1/long3.rows"
+    },
+    {
+      "name": "shared-long-boundary",
+      "args": [
+        "five",
+        3,
+        2048
+      ],
+      "env": {
+        "IQR_MORE_KV": "1"
+      },
+      "kv_mib": 4608,
+      "max_model_len": 328576,
+      "observed_active": 5,
+      "total_tokens_each": 128000,
+      "reserved_output": 512,
+      "workload": "shared-followup",
+      "wall_tps": 117.07,
+      "receipt": "five.rows"
+    }
+  ]
+}

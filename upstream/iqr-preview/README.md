@@ -438,3 +438,9 @@ requires 31 GiB free before launch and is restricted to width three.
 The optional `aligned 3 2048` mode primes only the shared 112,000
 prompt tokens before generating 512, then submits the same 128,000
 token branches as `shared`. It does not change retention policy.
+
+For the five-branch boundary test set IQR_MORE_KV=1 and use
+`bash run-tp1.sh five 3 2048`. This uses the same common-only
+priming protocol as aligned, with five new private suffixes.
+See the [profiles](../../benchmarks/results/20261220-helper-iq5r/profiles.json)
+and [measurement notes](../../benchmarks/results/20261220-helper-iq5r/README.md).

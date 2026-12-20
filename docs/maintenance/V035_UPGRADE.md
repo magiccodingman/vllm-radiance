@@ -603,3 +603,15 @@ Stage 1 pins. StillDeadcode 127f1647, GGZ14 d6162425, machddev 6258fac4
 and AITER a889e066 are unchanged. The mounted RadixArk checkpoint
 contains 81 BF16 tensors. Its block size is eight including the anchor.
 Compare widths 3, 5 and 7 within that geometry.
+
+### Stage 2B checkpoint
+
+The [single-card catalog](../diagnostics/IQ5R_TP1_PERFORMANCE.md)
+and [measured profiles](../../benchmarks/results/20261220-helper-iq5r/profiles.json)
+record the operating points. Width three reached eight concurrent short
+coding requests. At 128,000 total tokens per request, two independent
+histories overlapped. Four shared histories retained useful headroom.
+A fifth shared branch fit with a different prime. Preserve the width
+seven interactive control. These are experimental measurements without
+a change to serving defaults. The next hardware step is the two-card
+handoff in the [evidence notes](../../benchmarks/results/20261220-helper-iq5r/README.md).

@@ -254,3 +254,45 @@ p95 3.30 s including first-shape compilation and peak sampled VRAM
 30.28 GiB. W3 and W7 passed both JSON checks, called the requested
 fixture, named both failures and ran without preemption. No adaptive
 policy, latency SLO or general text equivalence is inferred.
+
+### Five shared agents
+
+At ff2bf026, `IQR_MORE_KV=1 bash upstream/iqr-preview/run-tp1.sh five 3 2048`.
+[Receipts](five.rows) use default retention and prime just the 112,000
+common prompt tokens plus 512 output tokens. This changes the prime,
+retention, number of requests and private suffix seeds versus periodic.
+Treat this as a boundary test. The prime took 61.61 seconds.
+
+| Wave | TTFT range (s) | All five decoding (s) | Peak KV | Preemptions | Wall (s) | Aggregate TPS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Branches | 12.14–32.52 | 4.57 | 94.6% | 0 | 38.31 | 66.82 |
+| Follow-up | 3.61–14.88 | 6.76 | 94.6% | 0 | 21.87 | 117.07 |
+
+All five branches hit 110,976 tokens. Three follow-ups hit 126,208
+tokens, two 110,976. Five is a measured short-run boundary, with little
+cache headroom. Prefer the four-branch periodic profile for follow-up
+latency. Neither result supports five independent 128,000-token prompts.
+
+### Scatter only
+
+At ff2bf026 use `IQR_HC=1 IQR_TRANSPORT=scatter bash upstream/iqr-preview/run-tp1.sh work 7 2048`.
+The [scatter panel](work-scatter7.rows) reproduced 20/20 text digests
+from the corresponding [BF16 reference](service-bf7.rows), including
+warm-up and repeat cases. This is sampled text equality only.
+Mean target replay was 38.22 ms versus 21.68 ms for the reference
+on timed coding. Wall TPS fell to 96.3 from 139.5, with the same
+146 proposals. C8 reached 189.9 versus 196.5. The late run was
+unbracketed on a shared workstation. No specific cause is assigned
+and isolated routing savings do not justify enabling this path.
+
+### Handoff
+
+[Measured profiles](profiles.json) point to their full input receipts.
+Use the [catalog](../../docs/diagnostics/IQ5R_TP1_PERFORMANCE.md)
+for selection. No production switch, checkpoint change or merge.
+If TP2 becomes available, validate both rank slices, packed/protected
+expert ownership, collective output, draft placement and device KV
+accounting first. Compare one coding burst, two unrelated 128k agents
+and the shared follow-up with identical histories. Expand on actual
+headroom. Do not extrapolate the one-card counts or assume linear
+scaling. Reconcile with Builder's numerical work before promotion.
