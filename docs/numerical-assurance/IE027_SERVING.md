@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Candidate status through R166
+## Candidate status through R169
 
 **Research only.** R150–151 restored the standard 207-request comparison.
 R152 passed the historical, order and tool checks but retained the plain
@@ -12,7 +12,7 @@ R152 passed the historical, order and tool checks but retained the plain
 lost the speed advantage on that start. R160 localized asymmetric replay.
 R162–163 reached 152.94 and 153.10 weighted decode TPS across two starts
 with dynamic HIP queues disabled. Owner grades held at 37/42. Integrated
-validation remains open. Both modes varied on the same seeded repeat. See the R163 instructions
+validation remains open. R169 stabilized a sampled repeat in both modes. See the R163 instructions
 below for the opt-in profile. The R61 instructions refer to older evidence.
 
 ## Historical decision at R136
@@ -4981,3 +4981,47 @@ chosen IDs cannot settle cutoff membership. This establishes a real
 source of variation. It does not prove end-to-end causality. Both
 sessions restored d08e2271326f with smoke, HTTP 200, stream DONE
 and free lease. Probe timings do not establish serving performance.
+
+### R169 opt-in QSA decode tie handling
+
+[Two-mode receipt](../../benchmarks/results/20261218-ie027/draw/ties-r169).
+Session ie027-stableties-7fRgVrwx repeated R166 with the new helper
+mounted read-only on both arms, RADIANCE_QSA_STABLE_TIES=1 and no
+observer in the model. Same image as R166 for this screen. The flag
+operates inside the existing QSA ordering path on decode at budget
+2048 and compression four. Given valid native top-k output, retain
+all scores above its minimum. Fill the remaining slots with tied IDs
+from left to right, then use the existing logical traversal order.
+The largest already selected tied ID bounds the scan because there
+must be at least as many ties at or below it as are needed. No
+layer, prompt, position or checkpoint-specific routing. Assumes valid
+native top-k on non-NaN scores. This does not correct arbitrary scorer
+or native ranking errors. Adds a decode kernel and 2048 bytes per row
+of logical temporary storage.
+
+In upstream/vllm-qwen4-engram/ie027/qsa_ties, build with
+`docker build --network none --pull=false --build-arg BASE=radiance-local:ie027-mixed-gate-r149 -t radiance-local:ie027-stable-ties-r169 .`
+after checking the base ID against compose.ie027-queue.yml.
+The pinned installer reproduces the mounted helper byte for byte
+(8fa4818e7f4528033b0496a9a0664cf988104765de9bfe2ac6fc2acea7591525)
+and rejects reapplication. Append compose.ie027-ties.yml after the
+queue overlay to use the experimental image. Remove only the ties
+overlay to restore R163. Never apply the HSA override here.
+
+For check_ties.py put the installed radiance_qsa_order.py alongside
+the fixture. Run python3 -B check_ties.py with TRITON_INTERPRET=1 on
+CPU and unset for guarded GPU execution. R169 ran both, the latter
+at direct startup before vLLM. The fixture compares opposite tie
+choices against stable CPU ranks at 1, 4 and 8 rows, including graph
+replay, visibility changes and restoration. It includes the two IDs
+from R168 on constructed scores. The printed cuda device label is the
+PyTorch API for ROCm.
+
+Within mode both scored runs now agree on 3072 IDs and all reported
+top-five scores. Both full modes agreed on 8192 IDs, diverging from
+the R166 full trace at 6250. This changed sampled history is retained.
+Neither produced a final answer. Between modes 51/3072 top-five sets
+still differ in each pair. Direct 106.97 s, draft 71.42 s on the full
+case. No standard TPS inference. December 9 passed both modes.
+Raw retrieval IDs matched R166 including failed 8192. No preemptions.
+Restored d08e2271326f, smoke, stream, HTTP 200 and lease verified.

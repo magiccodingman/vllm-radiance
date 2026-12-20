@@ -130,6 +130,17 @@ class ProfileTest(unittest.TestCase):
             fingerprint(queue),
             "55b3a70c90d569d134d402dac24ed5e3c74fb077efda67637df75ed90a70b52b",
         )
+        self.assertNotIn("RADIANCE_QSA_STABLE_TIES", queue["environment"])
+        ties_cmd = queue_cmd + ["-f", str(HERE / "compose.ie027-ties.yml")]
+        out = subprocess.check_output(ties_cmd + ["config", "--format", "json"], env=env)
+        ties = json.loads(out)["services"]["qwen4"]
+        self.assertEqual(ties["environment"].pop("RADIANCE_QSA_STABLE_TIES"), "1")
+        self.assertEqual(
+            ties.pop("image"),
+            "sha256:06c64520c3f4ecb6b6729500dc9f28644c714a7ddb518feaf6cf448667cb9f49",
+        )
+        self.assertEqual(ties, {k: v for k, v in queue.items() if k != "image"})
+
         self.assertEqual(queue["environment"].pop("DEBUG_HIP_DYNAMIC_QUEUES"), "0")
         self.assertEqual(
             queue.pop("image"),
