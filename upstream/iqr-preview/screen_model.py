@@ -312,6 +312,12 @@ if global_trial:
     from workload import panel as workload_panel
 
     assert llm.llm_engine.vllm_config.cache_config.block_size == 2176
+    if ceiling == "early-ceiling":
+        from workload import interleave
+
+        for _ in range(3):
+            interleave(llm, metrics, delta, reads)
+        raise SystemExit(0)
     workload_panel(llm, metrics, delta, reads)
     if ceiling in ("reader8-ceiling", "reader16-ceiling", "causal-ceiling"):
         if ceiling == "reader16-ceiling":

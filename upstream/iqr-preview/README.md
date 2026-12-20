@@ -531,3 +531,35 @@ For independent prefill comparisons run `bash run-tp1.sh prefill 3 2048`
 with no overrides, then with only IQR_READER_THREADS=8 or only
 IQR_QSA=fp8. The latter prints post-warmup dense call counts by maximum
 query length. The reader default remains 16 at queue depth 16.
+
+### Stage 2D recovery
+
+[Evidence and recipe identifiers](../../benchmarks/results/20261220-helper-stage2d/README.md).
+Use one command, `bash run-tp1.sh global`, after preparing the same
+mounts as Stage 2C and transport.so as in Stage 2B. The experimental
+default now uses native stable sorting and a four-lane FP32 inverse
+gather for 1–32 rows. All other rows retain torch ordering and gather.
+The global workload includes two independent long histories and
+returns to short coding requests after the 262,144-token turn.
+Use `global-control` to reproduce the original Stage 2C panel and
+implementation. The separate `lane4-http` mode runs a loopback HTTP
+comparison with the candidate settings, without exposing a host port.
+These options do not register a new production default.
+
+Use `gather` for the GPU operation regression after changes to torch,
+Triton or libr4d. Any four-lane disagreement fails the check.
+The other modes in the report are independent research controls.
+The rejected second-graph and marker diagnostics require the exact
+runner source from the pinned image. Stage those optional files once
+on World7 from this directory, without attaching a device.
+
+```bash
+out=/mnt/world7/Scratch/radiance-helper-v035-01/tp1/stage2d
+mkdir -p "$out"
+image=sha256:45227477f526e555e94bffcaef85ed13ef624dd414d0255da29b9cc8aa7e42ef
+docker run --rm --network none --entrypoint cat "$image" \
+  /opt/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu/model_runner.py >"$out/model_runner.py"
+docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -v "$out:/out" -v "$PWD:/preview:ro" --entrypoint /opt/rocm/bin/hipcc \
+  "$image" --offload-arch=gfx1201 -O2 -shared -fPIC /preview/clock_marks.hip -o /out/clock_marks.so
+```

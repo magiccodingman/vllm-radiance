@@ -58,6 +58,8 @@ def check(m, native):
             assert torch.equal(out, forward(v))
             errors[v] += int((out != expected).sum())
     print("IQGATHER", json.dumps({"m": m, "us": times, "diffs": errors}), flush=True)
+    if errors[4]:
+        raise AssertionError(f"four-lane gather changed {errors[4]} outputs at M={m}")
 
 
 torch.manual_seed(352)
