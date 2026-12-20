@@ -330,6 +330,8 @@ if global_trial:
             run(length, n, seed, 128, "parallel-prefill")
             if ceiling == "causal-ceiling":
                 print("IQDENSE", seed, dict(calls), flush=True)
+    if ceiling in ("migrate-ceiling", "tier-ceiling"):
+        run(8192, 1, 430010, 128, "prefill-8k")
     if ceiling == "window-ceiling":
         run(16640, 1, 420101, 512, "cross-window")
         run(8192, 1, 390000, 128, "short-again")
