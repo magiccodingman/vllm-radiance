@@ -181,3 +181,34 @@ eviction and restore for M=4/32/256. All 42 observations matched
 resident and each rank recorded 28 moves in 128 eligible updates.
 This qualifies the isolated discriminator only. The TP1 prefetcher
 remains excluded on two ranks.
+
+## Independent context pressure
+
+[Wide](wide.json) and [one-second resources](wide-resources.json) at
+161ac5f2. Same R4D IQ5R settings except 24 slots, graph sizes also 80/96
+and 11776 MiB KV on each rank. Reconstruct with the wide preset in
+variants.py after stage3_config.configure. At launch the cached
+packing read took about 29 seconds of total model load per rank
+versus 190–191 without caching. Populating and checking it on the
+first R4D run took 206–209 seconds. Startup to ready after the probe
+took 103 s versus 279 s for shared memory. Different compilation cache
+states, capture sizes and transport prevent attributing the full
+startup difference to packing.
+
+| Total per job | Generated | Peak active | p95 first token s | Wall output TPS | All streams open s | Peak KV |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 8192 | 512 | 24 | 38.13 | 248.55 | 7.06 | 57% |
+| 32768 | 512 | 16 | 121.80 | 62.44 | 3.16 | 58% |
+| 65536 | 512 | 8 | 134.88 | 28.67 | 2.93 | 43% |
+| 128000 | 1024 | 8 | 308.74 | 25.27 | 6.07 | 65% |
+
+Each independent prompt had total minus generated input tokens. All
+requests completed with no preemptions. Stream overlap measures first
+to last output on the client, scheduler active is sampled separately.
+This is a lower bound on demonstrated peak concurrency, not a sustained
+capacity promise. The wide run also hit 697 and 650 wall TPS on two
+24-job chat waves. During the capacity waves the two GPUs averaged
+95% busy, host available RAM stayed above 47 GiB, with no observed
+swap traffic. Whole-device use peaked at 31.72 GiB of 31.86 GiB
+including allocator reserves. Keep more headroom for routine use.
+The isolated lease completed and restored the original endpoint.
