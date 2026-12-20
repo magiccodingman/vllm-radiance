@@ -12,6 +12,7 @@ case "${1:-}" in
         image=sha256:1e00c0ee0415078424bb11b0cd8eff69be6910ddd0aae58d14348e3e2497d4f4 ;;
     prefill) mode=(-e IQR_PREFILL=1) ;;
     panel) mode=() ;;
+    causal-check) mode=(); script=check_causal.py; IQR_QSA=fp8 ;;
     api) mode=(); script=api_probe.py ;;
     boundary) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_DENSITY=1 -e IQR_BOUNDARY=1 -e IQR_ALIGNED=1) ;;
     density) mode=(-e IQR_CAPACITY=1 -e IQR_WORK=1 -e IQR_DENSITY=1 -e IQR_INSPECT=1) ;;
@@ -25,7 +26,7 @@ case "${1:-}" in
     shared) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1) ;;
     agents) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_AGENTS=1) ;;
     long) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1) ;;
-    *) echo 'usage: run-tp1.sh {prefill|panel|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
+    *) echo 'usage: run-tp1.sh {prefill|panel|causal-check|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
 esac
 width=${2:-3}
 batch=${3:-2048}
@@ -65,12 +66,17 @@ if [[ ${IQR_HC:-0} == 1 ]]; then
         mode+=(-v "$run/hc74287/$file:$paths/$file:ro")
     done
 fi
-if [[ ${IQR_QSA:-0} == 1 ]]; then
-    [[ $kv == auto ]]
+if [[ ${IQR_QSA:-0} == 1 || ${IQR_QSA:-0} == fp8 ]]; then
+    [[ ($IQR_QSA == 1 && $kv == auto) || ($IQR_QSA == fp8 && $kv == fp8) ]]
     base=/opt/vllm/lib/python3.12/site-packages
     while read -r file; do
-        [[ -f $run/qsa/$file ]]
-        mode+=(-v "$run/qsa/$file:$base/$file:ro")
+        source_file=$run/qsa/$file
+        if [[ $IQR_QSA == fp8 && $file == vllm/models/qwen4_exp/amd/qsa.py ]]; then
+            source_file=$run/stage2c/qsa.py
+            echo "2c2609eba0a3a9219155bc86617f9a70a3bd442caf11c3063eb1530224cc3af6  $source_file" | sha256sum -c -
+        fi
+        [[ -f $source_file ]]
+        mode+=(-v "$source_file:$base/$file:ro")
     done < <(awk '/^\+\+\+ b\// {print substr($2,3)}' "$preview/74920.patch")
 fi
 docker image inspect "$image" >/dev/null

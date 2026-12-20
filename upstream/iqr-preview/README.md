@@ -478,3 +478,27 @@ for independent three-way 128k requests followed by a common-only
 prime and two six-way 128k waves. Use the same engine throughout.
 This tests admission beyond the previous operating points. A completed
 wave with queueing, eviction or preemption is not a new safe limit.
+
+### Experimental FP8 causal prefill
+
+The local 74920-unit-fp8.patch extends only the pinned #74920 AMD
+QSA module. It retains the upstream all-keys test and sparse verification
+path. Use BF16 queries and outputs with explicit per-tensor FP8 cache
+mode. The same unit-scale requirement as AMD sparse QSA applies.
+
+After staging the #74920 files above, from this directory run:
+
+```bash
+set -e
+p="$run/qsa/vllm/models/qwen4_exp/amd/qsa.py"
+echo "07d3e64cdc472c741c0424b4deb0dc4567722042fdee6fa92f14f4434ec744d5  $p" | sha256sum -c -
+mkdir -p "$run/stage2c"
+patch --batch --fuzz=0 -o "$run/stage2c/qsa.py" "$p" <74920-unit-fp8.patch
+bash run-tp1.sh causal-check
+```
+
+The fixture uses reversed physical pages, a prompt straddling two
+pages, a rejected non-unit scale, full sparse comparison and three
+FP32 focal rows. Require relative L2 below 0.015 in this screening
+fixture. This does not establish bitwise or model-level fidelity.
+Only after the screen passes, use IQR_QSA=fp8 for paired prefill runs.
