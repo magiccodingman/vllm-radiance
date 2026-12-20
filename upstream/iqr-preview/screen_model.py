@@ -18,6 +18,7 @@ graph = os.environ.get("IQR_GRAPH") == "1"
 draft = os.environ.get("IQR_DFLASH") == "1"
 width = int(os.getenv("IQR_WIDTH", "3"))
 panel = os.getenv("IQR_PANEL") == "1"
+work = os.getenv("IQR_WORK") == "1"
 prefill = os.getenv("IQR_PREFILL") == "1"
 budget = int(os.getenv("IQR_BATCH", "2048"))
 if budget not in (2048, 4096):
@@ -62,7 +63,13 @@ llm = LLM(
     }
     if graph
     else {},
-    max_model_len=-1 if long_run else 32768 if capacity or prefill else 8192,
+    max_model_len=16384
+    if work
+    else -1
+    if long_run
+    else 32768
+    if capacity or prefill
+    else 8192,
     max_num_seqs=max(sizes),
     max_num_batched_tokens=budget,
     kv_cache_dtype=os.getenv("IQR_KV", "fp8"),
@@ -265,6 +272,12 @@ def chat(name, prompt, limit, tools=None):
         flush=True,
     )
 
+
+if work:
+    from workload import panel as workload_panel
+
+    workload_panel(llm, metrics, delta, reads)
+    raise SystemExit(0)
 
 if prefill:
     for seed, length in [

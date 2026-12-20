@@ -11,12 +11,14 @@ case "${1:-}" in
         image=sha256:1e00c0ee0415078424bb11b0cd8eff69be6910ddd0aae58d14348e3e2497d4f4 ;;
     prefill) mode=(-e IQR_PREFILL=1) ;;
     panel) mode=() ;;
+    work) mode=(-e IQR_CAPACITY=1 -e IQR_WORK=1 -e IQR_INSPECT=1) ;;
+    service) mode=(-e IQR_CAPACITY=1 -e IQR_WORK=1 -e IQR_INSPECT=1 -e IQR_SERVE=1) ;;
     capacity) mode=(-e IQR_CAPACITY=1) ;;
     periodic) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1 -e IQR_PERIODIC=1) ;;
     shared) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1) ;;
     agents) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_AGENTS=1) ;;
     long) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1) ;;
-    *) echo 'usage: run-tp1.sh {prefill|panel|capacity|shared|agents|long|scan-control|scan-211|hc} [3|5|7] [2048|4096]' >&2; exit 2 ;;
+    *) echo 'usage: run-tp1.sh {prefill|panel|work|service|capacity|periodic|shared|agents|long|scan-control|scan-211|hc} [3|5|7] [2048|4096]' >&2; exit 2 ;;
 esac
 width=${2:-3}
 batch=${3:-2048}

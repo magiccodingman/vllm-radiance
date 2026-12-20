@@ -68,3 +68,15 @@ class LayoutTest(unittest.TestCase):
         self.assertEqual(len(row), 516)
         self.assertEqual(struct.unpack("<ee", row[512:]), (1.0, 2.0))
         self.assertEqual(row[:512], bytes([127]) * 256 + bytes([129]) * 256)
+
+
+class WorkloadTest(unittest.TestCase):
+    def test_delivery_chunks(self):
+        from workload import summarize
+
+        r = summarize([0.5, 0.75, 1.0], 4, 12)
+        self.assertEqual(r["decode_tps"], 16)
+        self.assertEqual(r["delivery_gap_ms"]["p95"], 250)
+        self.assertIsNone(summarize([1.2], 2, 2)["decode_tps"])
+        with self.assertRaises(ValueError):
+            summarize([], 0, 0)

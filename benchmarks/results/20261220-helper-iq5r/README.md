@@ -51,3 +51,27 @@ boundary mask in vllm/v1/core/single_type_kv_cache_manager.py.
 
 The [default width-five failure](width5-default.txt) used 2176 with
 a 12-token QSA ring. Retry with the width-seven layout of 2304.
+
+## Speculative width and draft precision
+
+On GPU 1, use `bash upstream/iqr-preview/run-tp1.sh panel WIDTH 2048`
+and prefix the final arm with `IQR_FP8_DRAFT=1` at 24e8df75. The last
+arm uses the stock BF16 checkpoint and online fp8_per_tensor on the
+draft only. The [dispatch log](fp8draft7.txt) identified 31
+ROCmFP8ScaledMMLinearKernel projections. The selector hidden projection
+and embeddings stayed BF16. Model loading used 23.82 vs 24.05 GiB.
+No separate checkpoint was written.
+
+| Draft | Block | C# wall TPS | C# drafts | Review wall TPS | Review drafts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [BF16 three](../20261219-helper-tp1/iqr-panel3.rows) | 2176 | 91.2 | 235 | 91.8 | 174 |
+| [BF16 five](width5.rows) | 2304 | 124.8 | 192 | 102.5 | 135 |
+| [BF16 seven](../20261219-helper-tp1/iqr-panel7.rows) | 2304 | 145.7 | 150 | 108.2 | 132 |
+| [FP8 seven](fp8draft7.rows) | 2304 | 131.1 | 143 | 105.8 | 123 |
+
+One panel each at 8K max, FP8 KV 2.5 GiB and no HC patch. BF16
+seven remains the first coding candidate. Both FP8 outputs reached
+the same limits (768 and 512). Fewer proposals did not yield a faster
+end-to-end request. The width-three cache layout differs. Verify the
+effect with device events under the faster HC configuration before
+attributing it to draft math.
