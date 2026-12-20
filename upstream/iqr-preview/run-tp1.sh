@@ -12,6 +12,7 @@ case "${1:-}" in
     prefill) mode=(-e IQR_PREFILL=1) ;;
     panel) mode=() ;;
     capacity) mode=(-e IQR_CAPACITY=1) ;;
+    periodic) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1 -e IQR_PERIODIC=1) ;;
     shared) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1) ;;
     agents) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_AGENTS=1) ;;
     long) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1) ;;
@@ -19,6 +20,7 @@ case "${1:-}" in
 esac
 width=${2:-3}
 batch=${3:-2048}
+if [[ $1 == periodic && $width != 3 ]]; then exit 2; fi
 [[ $width == 3 || $width == 5 || $width == 7 ]]
 [[ $batch == 2048 || $batch == 4096 ]]
 preview=$(cd "$(dirname "$0")" && pwd)
@@ -27,6 +29,9 @@ target=Qwen4-35B-A3B-Qwen
 if [[ ${IQR_QUARK:-0} == 1 ]]; then
     target=Qwen4-35B-A3B-Quark-MXFP4-amd
     mode+=(-e IQR_QUARK=1 -e RADIANCE_QUARK_MXFP4_MOE=1)
+fi
+if [[ ${IQR_FP8_DRAFT:-0} == 1 ]]; then
+    mode+=(-e IQR_FP8_DRAFT=1 -e IQR_INSPECT=1)
 fi
 kv=${IQR_KV:-fp8}
 [[ $kv == fp8 || $kv == auto ]]

@@ -4,6 +4,7 @@ import json
 import os
 import random
 import time
+from collections import Counter
 
 import iqr_loader  # noqa: F401
 import torch
@@ -11,6 +12,7 @@ from vllm import LLM, SamplingParams
 
 torch.set_num_threads(1)
 assert torch.cuda.device_count() == 1
+fp8_draft = os.getenv("IQR_FP8_DRAFT") == "1"
 quark = os.getenv("IQR_QUARK") == "1"
 graph = os.environ.get("IQR_GRAPH") == "1"
 draft = os.environ.get("IQR_DFLASH") == "1"
@@ -26,11 +28,17 @@ if capacity and not (graph and draft and panel):
     raise ValueError("capacity screen requires draft, graph and panel")
 sizes = (1, 2, 4, 8) if capacity else (1, 2, 4)
 llm = LLM(
-    block_size=2304 if draft and width == 7 else None,
+    **(
+        {"prefix_cache_retention_interval": 16 * 2176}
+        if os.getenv("IQR_PERIODIC") == "1"
+        else {}
+    ),
+    block_size=2304 if draft and width in (5, 7) else None,
     disable_log_stats=not panel,
     speculative_config={
         "model": "/draft",
         "method": "dflash",
+        **({"quantization": "fp8_per_tensor"} if fp8_draft else {}),
         "num_speculative_tokens": width,
         "draft_tensor_parallel_size": 1,
         "attention_backend": "TRITON_ATTN",
@@ -73,6 +81,20 @@ llm = LLM(
     if quark
     else {"text_config": {"ple_embedding_dtype": "float8_e4m3fn"}},
 )
+
+
+if draft and os.getenv("IQR_INSPECT") == "1":
+    driver = llm.llm_engine.engine_core.engine_core.model_executor.driver_worker
+    drafter = driver.worker.model_runner.speculator.model
+    layers = Counter()
+    for name, module in drafter.named_modules():
+        weight = getattr(module, "weight", None)
+        if weight is not None and weight.ndim == 2:
+            method = getattr(module, "quant_method", None)
+            layers[(name.split(".")[-1], str(weight.dtype), type(method).__name__)] += 1
+    print("IQDRAFT", json.dumps([(*key, n) for key, n in layers.items()]), flush=True)
+    if fp8_draft and not any("float8" in key[1] for key in layers):
+        raise RuntimeError("No FP8 draft matrices were observed")
 
 
 def reads():
