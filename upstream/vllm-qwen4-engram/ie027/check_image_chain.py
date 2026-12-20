@@ -1,4 +1,5 @@
 """Read-only IE027 package verification. Input is one Docker ID and layer array per line."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -15,8 +16,9 @@ def verify(root, stages, records):
                 or layers[-1] != stage["last_diff_id"]
                 or (previous and layers[:-1] != previous)):
             raise ValueError(f"Image chain mismatch at {stage['name']}")
+        context = root / stage.get("context", "mixed_qsa")
         for filename, expected in stage["files"].items():
-            if hashlib.sha256((root / filename).read_bytes()).hexdigest() != expected:
+            if hashlib.sha256((context / filename).read_bytes()).hexdigest() != expected:
                 raise ValueError(f"Build input changed: {filename}")
         previous = layers
     return stages[-1]["image"]
@@ -25,4 +27,9 @@ def verify(root, stages, records):
 if __name__ == "__main__":
     folder = Path(__file__).resolve().parent
     stages = json.loads((folder / "image-chain.json").read_text())
-    print(verify(folder / "mixed_qsa", stages, sys.stdin))
+    names = [stage["name"] for stage in stages]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--through", choices=names, default="R61",
+                        help="Last required stage, inclusive. Default preserves R111 verification.")
+    args = parser.parse_args()
+    print(verify(folder, stages[:names.index(args.through) + 1], sys.stdin))

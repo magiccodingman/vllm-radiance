@@ -4,16 +4,43 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Candidate status through R171
+## Candidate status through R173
 
-**Research only.** R150–151 restored the standard 207-request comparison.
-R152 passed the historical, order and tool checks but retained the plain
-8K failure. R153–154 preserved 37/42 owner answers graded correct but
-lost the speed advantage on that start. R160 localized asymmetric replay.
-R162–163 reached 152.94 and 153.10 weighted decode TPS across two starts
-with dynamic HIP queues disabled. Owner grades held at 37/42. Integrated
-validation remains open. R169 stabilized a sampled repeat in both modes. See the R163 instructions
-below for the opt-in profile. The R61 instructions refer to older evidence.
+**Research only.** The R169 package matched target-only responses
+on 207/207 standard requests and 42/42 owner tasks. Both modes earned
+37/42. R170 reached 152.45 weighted decode TPS on one speculative
+start. R162 and R163 used the earlier queue-only package. Keep those
+results separate. Unconstrained 8192 first-line formatting still
+fails, even on the target alone. See R166 for the raw score evidence.
+Qualification is open. No default or production change.
+
+### Verify the R169 package
+
+Use the R113 file order through joint, then append
+`compose.ie027-queue.yml` and `compose.ie027-ties.yml`. Omit the HSA
+override. Confirm the [checkpoint fingerprints](../../upstream/vllm-qwen4-engram/ie027/checkpoints.sha256)
+as in R123. Check the installed images from the repository root.
+
+```bash
+set -o pipefail
+d=upstream/vllm-qwen4-engram/ie027
+ssh ai-deploy "sudo -n docker image inspect --format '{{.Id}} {{json .RootFS.Layers}}' 69627fa234b6 e0545b47edc5 5f703a41e230 5f00c2afaadc 9499a4711677 261e427d618b 06c64520c3f4" |
+  python3 "$d/check_image_chain.py" --through R169
+```
+
+The [manifest](../../upstream/vllm-qwen4-engram/ie027/image-chain.json)
+records the packaged derivatives of R141 and R149 followed by R169.
+These use Dockerfile.gate8 and Dockerfile.mixed_gate in mixed_qsa,
+then Dockerfile in qsa_ties. The earlier mounted trials did not
+exercise the packaged images. All seven retained IDs and their
+ordered layer digests verified on ai-deploy. Each derivative adds
+one layer, ending at 59. All thirteen recorded build inputs match
+their Git revisions. Missing, extra, reordered, wrong-ID and changed
+input controls failed. The default R111 check still ends at R61.
+
+Dropping only the ties overlay selects the earlier queue experiment.
+For actual restoration follow R111 below and verify the original
+d08e2271326f endpoint before releasing the lease.
 
 ## Historical decision at R136
 

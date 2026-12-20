@@ -43,5 +43,45 @@
       "install_joint.py": "97f8570bf35ee72b4c7d9fe291428d9e018f47343f6935c1c2d8f5fe5dad5810"
     },
     "chain_sha256": "b8d39386e08dea385ddf855c726f8b7e94a420fd44410ff4b2c588376aa36160"
+  },
+  {
+    "name": "R141",
+    "image": "sha256:9499a4711677b7c06388440988c911d4bda0511ec5f6881e800b2d3f6294ccd4",
+    "layers": 57,
+    "last_diff_id": "sha256:30c01b52f646ff90b4194a4440e8a5708cce8e0ab3014d14dd24a5dc7d7b7efa",
+    "revision": "02618fe4c7b59a67cf6c7aec4a82fba01cbb36be",
+    "context": "mixed_qsa",
+    "files": {
+      "Dockerfile.gate8": "859a138f4454820a246ac83277aea0eae1ced0c1254692eaeced041fb98a76a9",
+      "install_gate8.py": "68d2a9fbe06fbefa1ca83ecbe35b7bf1880c24b671f1a7e975b1712a636862f7"
+    },
+    "chain_sha256": "9cbcee81c3b82e89c7db63626dbc33253171971a4a2f37b156d7608517929ccf"
+  },
+  {
+    "name": "R149",
+    "image": "sha256:261e427d618b8ec7315b0818110f734b84d53b92bc50db37e3430e21863f21a6",
+    "layers": 58,
+    "last_diff_id": "sha256:b614e12b81e2b6842fcb9fa99ac7fa5c79832e9d5ac5967482408f0f391e719c",
+    "revision": "36b13c38966bd419ab1d77b6b32cb60376ba4369",
+    "context": "mixed_qsa",
+    "files": {
+      "Dockerfile.mixed_gate": "2c986259897e90dd825240fdbfbb21ab18b3894dad7364ecded63c344e86148a",
+      "install_mixed_gate.py": "6afdda811251f86b93fe0eaf6769405510f1ec5841d267a19952e5c69c98dddf"
+    },
+    "chain_sha256": "ec78f196b173768d8fdd0a5af82e18513f3b2e541befd9131ff7af7631f48dc2"
+  },
+  {
+    "name": "R169",
+    "image": "sha256:06c64520c3f4ecb6b6729500dc9f28644c714a7ddb518feaf6cf448667cb9f49",
+    "layers": 59,
+    "last_diff_id": "sha256:8f03178a88a83fe175194dd9b45d62b5d1edabe87e660d7644320ca89968134f",
+    "revision": "86900cf8051ecb91f1d71c5c217ac61e515fa6b5",
+    "context": "qsa_ties",
+    "files": {
+      "Dockerfile": "fa439b95abdc242bb713d6b468af8c2d82c84b0b01797b91fe9e831e58e5826a",
+      "install.py": "5095e8ced39763b83c64de58126076ea32ac5057a9ad62fd0e6177cc89d6e151",
+      "membership.py.inc": "62c0f928ce13bd9e7536c533c3427243b2629d0de0966f07d74e9ead06531ea0"
+    },
+    "chain_sha256": "844ab9395a45ccac3207b9bb785436735cc4b36d927d724398be3dcd394b6a7b"
   }
 ]
