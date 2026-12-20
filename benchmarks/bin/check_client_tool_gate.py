@@ -5,9 +5,11 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import json
 import unittest
+from unittest.mock import patch
 from run_client_tool_gate import PACKAGE, collect_stream, fixtures, validate
 
 
@@ -18,6 +20,40 @@ def call(args=None, name='keypress'):
 
 
 class GateContracts(unittest.TestCase):
+    def test_long_replay_requires_both_package_routes(self):
+        import run_long_context_tool_replay as replay
+
+        cases = replay.package_cases()
+        self.assertCountEqual([name for name, _ in cases], ["package_auto", "package_strict"])
+        for incomplete in ([], cases[:1], cases[1:], cases + cases[:1]):
+            with patch.object(replay, "fixtures", return_value=incomplete):
+                with self.assertRaises(ValueError):
+                    replay.package_cases()
+        for name, body in cases:
+            body["tools"][0]["function"]["strict"] = name != "package_strict"
+            with patch.object(replay, "fixtures", return_value=cases):
+                with self.assertRaises(ValueError):
+                    replay.package_cases()
+            body["tools"][0]["function"]["strict"] = name == "package_strict"
+
+    def test_long_preflight_is_offline(self):
+        import run_long_context_tool_replay as replay
+
+        with patch("sys.argv", ["replay", "--preflight"]), patch.object(replay, "post") as post:
+            self.assertEqual(replay.main(), 0)
+            post.assert_not_called()
+        with tempfile.TemporaryDirectory() as tmp:
+            staged = Path(tmp) / "bin"
+            staged.mkdir()
+            for script in ("run_long_context_tool_replay.py", "run_client_tool_gate.py"):
+                shutil.copy(Path(__file__).with_name(script), staged)
+            result = subprocess.run(
+                [sys.executable, "-B", str(staged / "run_long_context_tool_replay.py"), "--preflight"],
+                capture_output=True, text=True, timeout=10,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("tool-schema-multitool.json", result.stderr)
+
     @unittest.skipUnless(shutil.which('jq'), 'shell gate requires jq')
     def test_single_click_fixture(self):
         script = Path(__file__).with_name('run_tool_schema_gate.sh')

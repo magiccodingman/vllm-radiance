@@ -5319,3 +5319,33 @@ R179 exited zero. Both sessions restored d08e2271326f with smoke,
 streaming DONE, HTTP 200 and independently verified lock release.
 The native and TP2 candidate containers were stopped. Production
 vllm-radiance remained stopped.
+
+### R180 · Offline staged-client check
+
+Run from the staged benchmark tree **before** requesting a hardware
+lease. For a partial staging directory, select the clients in the
+planned panel. Run with the same interpreter as the live clients.
+
+```bash
+set -e
+python3 -B benchmarks/bin/run_long_context_tool_replay.py --preflight
+python3 -B benchmarks/bin/check_gdn_prefix_resume_live.py --help >/dev/null
+python3 -B benchmarks/bin/check_gdn_prefix_resume_live_steps.py --help >/dev/null
+```
+
+The first command loads the actual fixture file, requires one automatic
+and one strict package case, checks their tool names and strict flags,
+and serializes small tokenization payloads offline. It does not call
+the server or produce a qualifying result. Live replay uses the same
+case validation so an empty selection cannot pass through all([]).
+The GDN commands exercise the staged import chain including
+run_kv_offload_restore_gate.py. Keep the R175 and R178 startup failures.
+
+The registered client-tool-gate-cpu suite passed ten tests including
+missing-file, empty, incomplete, duplicate and incorrect strict-flag
+controls. On ai-deploy the three commands passed in isolated scratch
+ie027-preflight-7jWhhqBP. For each R176 request, locate its summary
+by request SHA256, count InvoiceMigration record declarations in the
+user message and rebuild fixture_payload using the recorded target
+and case. With R176's generation settings all twelve JSON request
+bodies were byte-identical. No GPU run or raw acceptance change.
