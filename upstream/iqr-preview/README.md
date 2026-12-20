@@ -514,3 +514,20 @@ path excludes the scalar shared gate and final residual sum.
 TMPDIR="$W/tp1" c++ -std=c++20 -O2 -fPIC -shared -I"$W/sd211/abi" shared_gate.cpp -o "$W/tp1/stage2c/shared_gate.so"
 bash run-tp1.sh shared-check
 ```
+
+### Single Stage 2C candidate
+
+From this directory run `bash run-tp1.sh global` in a shell free of
+IQR overrides. This is an offline workload, without a listening server.
+It selects width three, BF16 DFlash2, fused HC, eight slots, FP8 KV
+(4.5 GiB), 2,048 batched tokens, 262,144 maximum total tokens and
+periodic prefix state every 34,816 tokens. It checks block size before
+submitting requests. Keep the launcher's idle GPU 1 and 31 GiB free
+VRAM checks. One engine handles short coding waves, four branches of
+a common history and a separate 262,144-token request. IQWORK records
+text hashes and IQRESULT records synthetic context measurements.
+
+For independent prefill comparisons run `bash run-tp1.sh prefill 3 2048`
+with no overrides, then with only IQR_READER_THREADS=8 or only
+IQR_QSA=fp8. The latter prints post-warmup dense call counts by maximum
+query length. The reader default remains 16 at queue depth 16.

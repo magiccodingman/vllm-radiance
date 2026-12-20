@@ -242,7 +242,8 @@ def panel(llm, metrics, delta, reads):
     review = "Review this C# method for thread safety. Explain the race and provide a fixed implementation with a short test. static Dictionary<string,int> hits=new(); static void Hit(string key) { hits[key]=hits.GetValueOrDefault(key)+1; }"
     wave("warm", ["Add 19 and 27."] * 2, 32)
     density = os.getenv("IQR_DENSITY") == "1"
-    if density or os.getenv("IQR_SWEEP") == "1":
+    candidate = os.getenv("IQR_GLOBAL") == "1"
+    if candidate or density or os.getenv("IQR_SWEEP") == "1":
         # Sub-block histories avoid prefix hits when repeating prompts.
         levels = (1, 2, 4, 8, 12, 16) if density else (1, 2, 4, 8)
         for c in levels:
@@ -252,9 +253,14 @@ def panel(llm, metrics, delta, reads):
             ]
             wave(f"warm-c{c}", texts, 48)
             wave(f"coding-c{c}", texts, 256)
+            if candidate and c == 8:
+                for repeat in (2, 3):
+                    wave(f"coding-c8-{repeat}", texts, 256)
         wave("warm-review", [review], 48)
         wave("review", [review], 512)
         wave("coding", [coding], 768)
+        if candidate:
+            return
         wave("timed-coding", [coding], 768, timed=True)
         if density:
             from verification import capture_target
