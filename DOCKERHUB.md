@@ -1,32 +1,31 @@
 # vllm-radiance
 
 vLLM inference server for AMD Radeon AI PRO R9700 (gfx1201 / RDNA4).
-This source candidate is **1.2.0-rc1.vllm0.33.0**; it is not a production promotion
+This source candidate is **1.2.0-rc1.vllm0.35.0**; it is not a production promotion
 or a claim that this version has been published to Docker Hub.
 
 The stable vLLM upgrade, overlay decisions and qualification limits are recorded
-in `docs/V033_UPGRADE.md`. Native LFM3 support is a focused upstream backport;
+in `docs/maintenance/V035_UPGRADE.md`. Native LFM3 support is a focused upstream backport;
 see `docs/LFM3.md` for its separate optional text/FP8 profile. The ordinary Qwen
 Compose retains TP2, FP8 KV, 16K context, 85% GPU allocation, eight sequences,
-prefix caching and its explicit V1 override; speculation remains opt-in.
+prefix caching and upstream runner selection; speculation remains opt-in.
 
-The candidate passes installed-image CPU checks, native kernel gates and bounded
-GPU0 Quark V1/V2 serving/tool/cache/vision gates. LFM3 remains experimental with
+Device qualification for this candidate is pending. LFM3 remains experimental with
 a recorded greedy batch-parity failure. TP2, performance, capacity and release
 qualification are deferred.
 Older measurements and deployment reports below describe their recorded stacks;
 they are not new-compiler-stack performance claims.
 
-## Source stack (`1.2.0-rc1.vllm0.33.0`)
+## Source stack (`1.2.0-rc1.vllm0.35.0`)
 
 | Component | Exact version/pin |
 |---|---|
-| vLLM | `0.33.0` / `4ba787ec9959e566d3b587a796dff07673324da5` |
+| vLLM | `0.35.0` / `4cc0dd4cb95e7cbe783e2532778520cfda95b914` |
 | PyTorch | AMD ROCm 2.13 / `0e8e47fd5bb5cd734b6194b92e941075e932c925` |
 | Triton | AMD 3.8 / `669b31acc1dd1b3fd93286afd5db67f65d9f7557` |
 | torchvision | 0.28.0 |
 | AITER | 0.1.26 / `84077b3c0461dac1f0f3f8b9590a9282e2035a2f` |
-| Transformers / XGrammar | 5.16.1 / 0.2.8 |
+| Transformers / XGrammar | 5.18.0 / 0.2.9 |
 | RDNA4 native bridge | legacy ABI `e8de4bc1f3dbd608dcb8d3ffceb6b48acdf83bb7` plus maintained Radiance kernel family `451b136874084650992668bed9e8662deb58de88` |
 | ROCm image | `10.0.0-full` digest pinned in `.radiance/stack.yaml`; HIP 7.15 |
 
@@ -90,7 +89,7 @@ in-checkpoint MTP head, opt in without editing Compose by adding these two lines
 to `.env`:
 
 ```dotenv
-RADIANCE_SPECULATIVE_CONFIG='{"method":"mtp","num_speculative_tokens":8,"attention_backend":"R4D","disable_padded_drafter_batch":true}'
+RADIANCE_SPECULATIVE_CONFIG='{"method":"mtp","num_speculative_tokens":8,"attention_backend":"R4D"}'
 RADIANCE_FAST_DRAFT=1
 ```
 
@@ -105,10 +104,9 @@ below (replace the drafter path if its directory name differs):
 ```dotenv
 MAX_MODEL_LEN=8192
 PREFIX_CACHING_FLAG=--enable-prefix-caching
-VLLM_USE_V2_MODEL_RUNNER=1
 RADIANCE_COMPILATION_CONFIG='{"cudagraph_mode":"PIECEWISE"}'
 RADIANCE_FAST_DRAFT=1
-RADIANCE_SPECULATIVE_CONFIG='{"method":"dflash","model":"/models/Qwen3.8-27B-heretic-ara-DFlash2-fp8-magiccodingman","num_speculative_tokens":7,"draft_tensor_parallel_size":2,"attention_backend":"TRITON_ATTN","max_model_len":8192,"disable_padded_drafter_batch":true}'
+RADIANCE_SPECULATIVE_CONFIG='{"method":"dflash","model":"/models/Qwen3.8-27B-heretic-ara-DFlash2-fp8-magiccodingman","num_speculative_tokens":7,"draft_tensor_parallel_size":2,"attention_backend":"TRITON_ATTN","max_model_len":8192}'
 ```
 
 That is the measured selective-FP8 K7 lane: R4D target attention, Triton draft
@@ -184,7 +182,7 @@ prefix-disabled maximum-capacity sweep completed 32K C11, 64K C7, 128K C4, and
 
 **Gemma-4-31B-it-FP8.** Supported (0.4.0), e.g. `RedHatAI/gemma-4-31B-it-FP8-block`. Quantization is auto-detected from `config.json` (compressed-tensors, 128x128 blocks) and the RDNA4-tuned block-FP8 GEMM configs for its shapes load automatically (measured -5% TTFT at 8K prompt, decode unchanged). Text and vision both work. It is not a GDN hybrid, so no hybrid cache flag is needed; it also uses its own chat template and parsers rather than the Qwen ones. It carries a lot of KV (60 layers: 50 sliding-window + 10 global head-512), so at a given `--gpu-memory-utilization` it wants a smaller `--max-model-len` than the Qwen models. Long-context prefill is tuned for its head-512 global-attention layers (a head-size-keyed 2D attention config, measured up to -38% TTFT at 64K, -46% at 120K vs the untuned kernel; inert on other head sizes).
 
-**Gemma-4-31B MTP speculative decoding.** For a large decode speedup, pair the target with Google's official drafter `google/gemma-4-31B-it-assistant` (vLLM loads its `gemma4_assistant` checkpoint as an MTP model). Lossless (the target verifies every drafted token), and the `RADIANCE_DYNAMIC_DRAFT` controller applies. The drafter has a head-512 layer, so its speculative `attention_backend` must be `ROCM_AITER_UNIFIED_ATTN` (`flash_attn` caps at head 256). Example: `--speculative-config '{"method":"mtp","model":"/models/google/gemma-4-31B-it-assistant","num_speculative_tokens":8,"attention_backend":"ROCM_AITER_UNIFIED_ATTN","disable_padded_drafter_batch":true}' --no-async-scheduling --trust-remote-code`.
+**Gemma-4-31B MTP speculative decoding.** For a large decode speedup, pair the target with Google's official drafter `google/gemma-4-31B-it-assistant` (vLLM loads its `gemma4_assistant` checkpoint as an MTP model). Lossless (the target verifies every drafted token), and the `RADIANCE_DYNAMIC_DRAFT` controller applies. The drafter has a head-512 layer, so its speculative `attention_backend` must be `ROCM_AITER_UNIFIED_ATTN` (`flash_attn` caps at head 256). Example: `--speculative-config '{"method":"mtp","model":"/models/google/gemma-4-31B-it-assistant","num_speculative_tokens":8,"attention_backend":"ROCM_AITER_UNIFIED_ATTN"}' --no-async-scheduling --trust-remote-code`.
 
 **bf16 / `auto` KV cache is supported** (0.1.5). Earlier builds crashed at startup with a Triton shared-memory (`OutOfResources`) error on any 2-byte KV cache (including the `--kv-cache-dtype auto` default), because the attention decode kernel's tile didn't fit the R9700's 64 KiB LDS at head_size 256. As of 0.4.0 that fit is enforced generally, for any head size and KV dtype, so fp8, bf16, and `auto` all work, including models with a head_size of 512, where AITER's own pick overflows LDS the same way. fp8 packs more KV per GB of VRAM; bf16 / `auto` keeps full KV precision.
 
@@ -230,7 +228,6 @@ runs on the AITER unified path, and the vision tower on the image's own Triton f
 - Native sampler fallback (AITER's top-k/top-p kernel doesn't build on RDNA4).
 - Tool-parser streaming vs non-streaming consistency.
 - `from_json` Jinja filter for tool-calling chat templates.
-- MTP drafter unpadding, so `--speculative-config`'s `disable_padded_drafter_batch:true` works (the single-stream MTP speed path).
 - MTP drafter multimodal mask alignment, so speculative decoding works with image inputs (otherwise the vision-placeholder mask outlives the compacted draft batch and the engine crashes).
 - `torch.compile` telemetry JSON encoding, which otherwise raises `TypeError: Object of type function is not JSON serializable` at startup on this torch version (harmless but alarming: the serve came up anyway).
 
@@ -307,7 +304,7 @@ docker run --rm -it \
     --gpu-memory-utilization 0.92 \
     --attention-backend ROCM_AITER_UNIFIED_ATTN \
     --enable-prefix-caching \
-    --speculative-config '{"method":"mtp","num_speculative_tokens":8,"attention_backend":"ROCM_AITER_UNIFIED_ATTN","disable_padded_drafter_batch":true}' \
+    --speculative-config '{"method":"mtp","num_speculative_tokens":8,"attention_backend":"ROCM_AITER_UNIFIED_ATTN"}' \
     --no-async-scheduling \
     --host 0.0.0.0 --port 8000
 ```
@@ -336,7 +333,7 @@ services:
       - --gpu-memory-utilization=0.92
       - --attention-backend=ROCM_AITER_UNIFIED_ATTN
       - --enable-prefix-caching
-      - '--speculative-config={"method":"mtp","num_speculative_tokens":8,"attention_backend":"ROCM_AITER_UNIFIED_ATTN","disable_padded_drafter_batch":true}'
+      - '--speculative-config={"method":"mtp","num_speculative_tokens":8,"attention_backend":"ROCM_AITER_UNIFIED_ATTN"}'
       - --no-async-scheduling
       - --host=0.0.0.0
       - --port=8000
@@ -408,22 +405,22 @@ With an empty cache the first start spends a few extra minutes compiling Triton 
 | `--max-num-seqs` | workload dependent | max concurrent sequences |
 | `--gpu-memory-utilization` | `0.85` starting point | Leaves measured runtime/drafter headroom; raise only after a model-specific capacity qualification |
 | `--enable-prefix-caching` | on for shared prefixes | enables automatic prefix caching; **required**: hybrid (GDN/mamba) models leave it off by default even though the engine default looks on |
-| `--mamba-cache-mode` | retired | ignored by vLLM 0.33; hybrid state caching follows the prefix-caching flag |
+| `--mamba-cache-mode` | retired | removed in vLLM 0.35; hybrid state caching follows the prefix-caching flag |
 | `--numa-bind` | omit (off) | multi-NUMA-node hosts only: pin the fleet to the GPU-local node(s). `auto` / `<nodes>` / `interleave` / `preferred=<n>` / `none`. Same as `RADIANCE_NUMA_BIND`; needs `--cap-add SYS_NICE`. See NUMA pinning above. |
 
 Speculative decoding (MTP). Two forms depending on where the MTP head lives:
 
 ```
 # Qwen3.6-27B / 35B: the MTP head is in the target checkpoint, so no separate drafter model
---speculative-config '{"method":"mtp","num_speculative_tokens":8,"attention_backend":"ROCM_AITER_UNIFIED_ATTN","disable_padded_drafter_batch":true}'
+--speculative-config '{"method":"mtp","num_speculative_tokens":8,"attention_backend":"ROCM_AITER_UNIFIED_ATTN"}'
 
 # Gemma-4-31B: the drafter is a separate model, so add "model" (and --trust-remote-code --no-async-scheduling)
---speculative-config '{"method":"mtp","model":"/models/google/gemma-4-31B-it-assistant","num_speculative_tokens":8,"attention_backend":"ROCM_AITER_UNIFIED_ATTN","disable_padded_drafter_batch":true}'
+--speculative-config '{"method":"mtp","model":"/models/google/gemma-4-31B-it-assistant","num_speculative_tokens":8,"attention_backend":"ROCM_AITER_UNIFIED_ATTN"}'
 ```
 
 **What `num_speculative_tokens` means here.** In stock vLLM it is a *fixed* draft length: every decode step drafts exactly that many tokens and verifies them. With `RADIANCE_DYNAMIC_DRAFT=1` (baked on) it becomes a **ceiling, not a fixed cost**: per request the controller drafts *up to* that many tokens, stops early on low-acceptance content, and may take a verbatim n-gram continuation when it matches the drafter's own guess, but the total draft is always clamped to `num_speculative_tokens`. So a larger value like **8** is the recommended default: it gives the dynamic drafter more room to run deep on high-acceptance content (code, JSON, boilerplate) without adding fixed overhead on prose. There is no separate depth-ceiling knob to keep in sync; the ceiling is `num_speculative_tokens` itself. (Set `RADIANCE_DYNAMIC_DRAFT=0` to get the classic fixed-length behavior, in which case a smaller value such as 3 is more typical.)
 
-`disable_padded_drafter_batch:true` is the key single-stream lever (~+50% on Qwen3.6-27B): it drops the drafter's batch padding, and the image bakes the vLLM unpad patch this relies on. Leave it on. Note it is incompatible with async scheduling: pass `--no-async-scheduling` to disable it explicitly (otherwise vLLM auto-enables async scheduling and then disables it with a runtime warning; `--async-scheduling` would hard-error).
+Remove `disable_padded_drafter_batch` from private speculative JSON. The 0.35 schema dropped this field. Retain the existing explicit scheduling setting for matched comparisons.
 
 Prefix caching (shared system prompts, RAG, agentic context):
 
@@ -431,9 +428,9 @@ Prefix caching (shared system prompts, RAG, agentic context):
 --enable-prefix-caching
 ```
 
-Automatic prefix caching reuses shared prompt prefixes. In vLLM 0.33,
+Automatic prefix caching reuses shared prompt prefixes. In vLLM 0.35,
 hybrid conv/recurrent state caching follows `--enable-prefix-caching`;
-`--mamba-cache-mode` is deprecated and has no effect. Use
+`--mamba-cache-mode` has been removed. Use
 `--no-enable-prefix-caching` for cold controls. Alignment/page size depends on
 the checkpoint and current native cache planner. Earlier 1664-token page sizes
 and latency measurements belong to their historical qualification, not a fixed

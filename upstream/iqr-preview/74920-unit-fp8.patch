@@ -1,0 +1,51 @@
+--- a/qsa.py
++++ b/qsa.py
+@@ -256,13 +256,13 @@
+         self.octave_fmt: rocm_octave.OctaveFormat | None = None
+         self._octave_rdna4: HipOctave | None = None
+         self._octave_wmma = False
+-        # RDNA4 with a BF16 model and K/V cache: prefill steps that select every
++        # RDNA4 with BF16 queries and a BF16 or unit-FP8 K/V cache: prefill steps that select every
+         # key run causal attention (forward_dense). unified_attention stores
+         # each token's heads from one program only for power-of-two head groups.
+         group = num_heads // num_kv_heads
+         self.dense_prefill = (
+             model_dtype == torch.bfloat16
+-            and kv_cache_dtype in ("auto", "bfloat16")
++            and kv_cache_dtype in ("auto", "bfloat16", "fp8", "fp8_e4m3")
+             and group * num_kv_heads == num_heads
+             and group > 0
+             and group & (group - 1) == 0
+@@ -466,6 +466,12 @@
+         """`forward` for a step in which every row selects all keys at or
+         before it: causal attention over each row's whole prefix."""
+         key_cache, value_cache = self.kv_cache_views(kv_cache)
++        if query.dtype != torch.bfloat16 or output.dtype != query.dtype:
++            raise ValueError("dense QSA preview requires BF16 queries and output")
++        if self.kv_cache_dtype in ("fp8", "fp8_e4m3") and (
++            layer._k_scale_float != 1.0 or layer._v_scale_float != 1.0
++        ):
++            raise NotImplementedError("FP8 causal QSA requires unit scales")
+         scales = (seq_lens.shape[0], key_cache.shape[2])
+         unified_attention(
+             q=query,
+@@ -484,6 +490,7 @@
+             q_descale=None,
+             k_descale=layer._k_scale.expand(scales),
+             v_descale=layer._v_scale.expand(scales),
++            kv_quant_mode=get_kv_quant_mode(self.kv_cache_dtype),
+         )
+         return output
+ 
+@@ -495,8 +502,9 @@
+         seq_counts = [n for n in (1, 2, 16) if n <= block_table.shape[0]]
+         for rows in (16, 128):
+             for seqs in seq_counts:
+-                query = layer.kv_cache.new_zeros(
+-                    rows * seqs, self.num_heads, self.head_size
++                query = torch.zeros(
++                    (rows * seqs, self.num_heads, self.head_size),
++                    device=layer.kv_cache.device, dtype=torch.bfloat16,
+                 )
+                 starts = rows * torch.arange(
+                     seqs + 1, dtype=torch.int32, device=query.device

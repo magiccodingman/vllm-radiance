@@ -62,6 +62,11 @@ policy:
     obsolete, deprecated-architecture debt, or Tier-3.
   gate_rule: Required gates may be strengthened but not silently weakened or removed to make a candidate pass.
 patches:
+  patch_qwen4_runtime:
+    tests_add: [qwen4-host-table-image, qwen4-empty-tool-envelope-image]
+    areas: [qwen4, lfm3, upgrade]
+    runner: independent
+    reason: Require the integrated architecture and Engram extension sources and retain native LFM3 precision.
   patch_lfm3_backport:
     activation: indirect
     component: vllm
@@ -84,7 +89,7 @@ patches:
     remove_when: The pinned upstream vLLM honors the request option and passes the installed-image and serving checks.
     v033_disposition: BACKPORT_GUARDED
   patch_chat_stream_tool_finish:
-    activation: indirect
+    activation: dockerfile-direct
     areas: [qwen4, parser, structured-output]
     runner: independent
     reason: Derive streaming tool finish reasons from deltas visible after parallel-call filtering.
@@ -94,7 +99,7 @@ patches:
       evidence: docs/maintenance/QWEN4_QUALIFICATION.md
     remove_when: Upstream counts visible deltas and passes the installed-image and live stream gates.
   patch_completion_structured_reasoning:
-    activation: indirect
+    activation: dockerfile-direct
     areas: [qwen4, parser, structured-output]
     runner: independent
     reason: Engage grammar at token one for raw completions with a structured output request.
@@ -332,7 +337,7 @@ patches:
     areas:
     - kv-offload
     - lifecycle
-    reason: Verify upstream-owned mmap lifetime without rewriting it; chain the separate rank-sharded opt-in.
+    reason: Verify upstream-owned mmap lifetime without rewriting it; verify private rank ownership and guard replicated layouts.
     runner: independent
     provenance:
       kind: upstream-backport-plus-radiance-extension
@@ -346,7 +351,7 @@ patches:
     - kv-offload
     - tp2
     - experimental
-    reason: Add the opt-in rank-major CPU KV layout; invoked transitively by the lifecycle overlay.
+    reason: Verify v0.35 private regions per logical rank and reject conflicting replicated layouts.
     runner: independent
     activation: indirect
     status: radiance-extension
@@ -364,7 +369,7 @@ patches:
     areas:
     - kv-offload
     - restore
-    reason: Repair native CPU KV restore/group handling for qualified hybrid/speculative layouts.
+    reason: Verify projected draft tail selection and skip duplicate in-flight CPU hits on v0.35.
     runner: independent
     v033_disposition: RETAIN_GUARDED
   patch_mtp_loopbreak:
@@ -436,7 +441,7 @@ patches:
   patch_quark_mxfp4_moe:
     areas: [mxfp4, quark, quantization]
     runner: both
-    reason: Route supported Qwen3.5 Quark MXFP4 experts through the installed AITER Triton backend on gfx1201.
+    reason: Route supported Qwen3.5 and Qwen4 Quark MXFP4 experts through the installed AITER Triton backend on gfx1201.
     tests_add: [quark-mxfp4-moe-native]
     provenance:
       kind: selective-adaptation

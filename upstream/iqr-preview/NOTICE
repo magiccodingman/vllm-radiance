@@ -1,0 +1,553 @@
+radiance
+Copyright 2026 Deadcode and the radiance contributors
+
+Written by Deadcode, with contributions from:
+
+- tcclaviger: the N-rank all-reduce kernels
+- ggz14: the MXFP4 GEMM, the A-tiled MXFP4 prefill GEMM and the GDN kernels' overflow guards
+- slydlake: the MXFP4 decode and prefill GEMMs, the MXFP4 linear and the DFlash2 drafter's MXFP4
+  linears, stop strings after the reasoning block, and the draft refill on a prefix hit
+- goodman-b: four-rank tensor parallelism for Qwen3.8-Flash-Next, the four-rank collectives ending
+  the link hold themselves, their selftest cases and the TP4 lever map
+- keptn42: the four-rank all-reduce served in place, the fused four-rank writes, the n-gram table in
+  RAM, the four-class expert split, the Grafana dashboard, the routed GEMM's decode loads and run
+  search, the gated residual's prefill read form and row groups, the fused router launch, the
+  adaptive draft window, the MoE prefill forms, the sorted operand's decode kernel, two K blocks a
+  pass for up to 80 routed rows, --prefill-span, the towers' lookup tables counted once, and for
+  Gemma 4 its assistant head as a drafter that reads the trunk's cache, bf16 checkpoints, the fused
+  w4a8 decode step, the vision tower and window snapshots that let a prefix hit resume, the Gemma 4
+  31B heretic-ara and Ornith-1.5-35B-A3B compose files, Gemma 4's E2B/E4B form (KV-shared layers,
+  per-layer embeddings, clipped vision linears) with NVIDIA-Nemotron-3.5-Bolt-E4B, its audio
+  encoder, its i8a8 linears and its KV heads replicated over ranks, 4-bit weights at decode heights
+  through w4a16_asym, the Ornith-1.5-122B compose files, the Gemma 4 31B's asymmetric int5 linears
+  (w5a8i8 and w5a16), the junctions at quant_act_i8g's grid (rmsnorm_quant_i8g, gelu_mul_quant_i8g
+  and ar_rmsnorm_quant_i8g) with the prefill overlap on the i8a8, a4 and w5 grids, the 31B's i8g,
+  heretic-ara-i8g and w5 compose files, and Ling-3.0-flash (bailing_hybrid: KDA, dense latent
+  attention, group-limited sigmoid routing, the clipped SwiGLU and its MTP layer as a serial
+  drafter) with mla_attn_paged, its w4a8 recipes and compose files, possessive quantifiers in the
+  tokenizer's patterns, the Grafana dashboard's first screen, and Gemma 4 12B (its picture and audio
+  embedders, a picture's placeholders read both ways on the sliding layers, the windowed attention
+  at head_dim 512, suppress_tokens) with its compose files, and NVIDIA-Nemotron-3.5-Bolt-74B-A9B
+  (nemotronh: Mamba-2 with ssd_update and ple_conv_bias, the latent MoE's ungated relu^2 experts,
+  NoPE attention with KV heads replicated over ranks, the paged attention at head_dim 128 and gqa
+  16, attention sinks) with NVIDIA's LiLiCorr drafter (RadBatch::anchor_rows, the candidate
+  correlator), the C-RADIO vision tower and video tubelets, calibration in layer ranges, its recipes
+  and compose files, and the kernel report's fixture, and Ling-3.0-flash on an IQ8R trunk with its
+  clamped gated products writing rotated int8 codes, Nemotron-3.5-Bolt-74B-A9B on an int8 trunk
+  (rotated experts and the LiLiCorr backbone reading rotated int8 codes), and the bidirectional
+  media span counted from the window group's first position, and Gemma 4 dense on EXL3-V3
+  (gemma4_exl3, with a quantised token table and per-layer table), and NVIDIA's 2-bit
+  Nemotron-3.5-Bolt-74B-A9B on one card, and EXL3-V3 routed experts for Qwen3.5 MoE and Gemma 4 MoE
+  (qwen35moe_exl3 with mad codebook, MTP head and vision tower; gemma4_exl3) and libr4d's 16-row
+  paged MLA prefill attention row and bench mode, and DFlash2 fused context/conv ops, bf16
+  hyper-connection chaining with hc_write_read_bf16, fused QSA work/block_key/tail_store, sparse
+  prefill output_hc skipping, chained s_dcache_inv acquire waits, vision probe/optional-op guards,
+  libr4d gfx12 bf16 WMMA mla_expand_paged and mla_expand_rows, plugin-option scratch hooks,
+  qwen4exp last-layer concurrent buffer marking, libgeneric decode chaining (kv_store_i8,
+  ple_conv_bias, mul_weight, gdn_gated_rmsnorm, kda_update, ssd_update), vec8 swiglu_clamped,
+  4-tap dflash_conv, multi-token thinking-token-budget sequences, zero-LDS sparse QSA prefill, and
+  qsa_score_bf16_h16
+- mechkbfan: the token embedding in the pinned host pool
+- Code000: the n-gram gather on the card and the MTP head's history-pass skip, and the MTP draft
+  coupling with its cooperative verify (--draft-coupling), the W4A8 prefill's tail scale read, the
+  ISA instruments' VGPR granule, back-edge count and fail-closed parse, scored steps
+  (rad_declare_scores, RadBatch::score_only), the gated prefill fold, the short-prompt split row and
+  the rows forms of rmsnorm and rope, LFM2's 8-bit trunk with the d1-3B recipe, the file tier's
+  routed reads with their own router's counts and its deposit wait, the stop-string hold-back, and
+  the sampler's planes by the step's token bound, its n-gram ban beside a drafter and no candidate
+  cut over a top-1 row, and --prefill-interleave auto[:SHARE], sized from measured step times and
+  served by default, and the diagnose mode, in which the engine measures itself, with its token
+  parity and reproducibility checks, and the HDP flush before every doorbell and the scalar-cache
+  invalidate behind a chained wait, chained launches without the packet processor's acquire, the
+  prefetch stream's half-lap acquire, the queue scratch charged to the VRAM budget, the pinned
+  staging ring sized for sixteen builds, --expert-pin-top's fractional cut, the vision tower left
+  off a build without a media decoder, QSA's score and select skipped where no attention reads them,
+  the register form of the fused all-reduce writes with its wake store, Flash-Next's verify and
+  decode launch order, the coded lossless wire of the two-rank fused writes and its staged form, one
+  patch dispatch for an op's weight tables, hc_read's 48-row decode tile and its prefill up product,
+  the packed MoE prefill run map, the spanned prefill's routed pass and its tail snapshot inside the
+  last chunk, block and traversal verification of the coupled MTP chain (--draft-verify), adaptive
+  and load-aware draft depth (--draft-depth, --draft-depth-load), SuffixDecoding as a step selector
+  (--draft-suffix), and the tiled QSA prefill form, and the qwen35_exl3 QAD plugin skeleton, and
+  Hy4-Flash (hyv4flash architecture plugin, ops, RDNA4 kernels, vision/video, rotated int8 latent
+  KV, DFly2 q_temp and Jinja format), CAST v3 geometry-preserving steering (geodesic scaling, token
+  gates, PID think-exit bias, effort/tool bypass and zero-KV </think> exit), 30 runtime/kernel/tool
+  audit fixes, and Qwen4/DFlash2 optimizations (per-request q_temp coupling, window prefill skip,
+  greedy wait bypass, rad-convert --replace-draft, Tile-0 injw fold, NT prefill combine,
+  rotated-only hc_read, unrolled sort_place and vectorized moe_gather, exact QSA remainder windows
+  with causal score tile skip, GDN VS=2, and intermediate prefill last-layer skip)
+- baKon: three-rank tensor parallelism, serving any world size from the shipped container, the
+  request log, an uneven world's per-rank KV and weights split, --rope-scaling, the model entry's
+  context length, root and capabilities, /props, the three-rank two-shot all-reduce and tiered-int8
+  wire, the diagnosis of the three-rank lossy-wire crash, cardclock.py, --busy-prefill-chunk, curl,
+  jq and a CA bundle in the image with hfget.sh under its busybox, rad-export, --prefill-interleave,
+  runtime LoRA adapters served beside the base model and picked per request, and the prefix cache's
+  reserved snapshots held until their save lands, --expert-stats, imatrix entries in llama.cpp's
+  spelling, typed tool-call argument tags, a chat template refused at load when it cannot render,
+  rad-chatparse --request, a draft head's routed experts in host memory (--draft-expert-placement
+  host) and decode-hot residency (--expert-profile, --expert-pin-top), prefix hits over KV groups of
+  different block sizes and a hybrid's window in the checkpoint slot, --prefix-resume exact,
+  DeepSeek-V4.1-Flash's conversion from its release (the Engram tables, the fused imatrix, the
+  UD-IQ1_S recipe and rad-convert --chat-template), a preempted prefill admitted only with its whole
+  recompute and the running sequences' next blocks free and the bound on its wait
+  (--preempt-wait-ms), prompt lookup alone (--spec-ngram) with each sequence's n-gram index and the
+  gate that verifies a proposal only when it pays, and DeepSeek-V4.1's reply format with its DSML
+  tool calls, and expert_stats_report.py, and the KL mode's own line in the VRAM shortfall report,
+  and the fresh prefill's room gate (--prefill-room-gate), and DeepSeek-V4.1-Flash on 2.x -- its
+  vision tower, its IQ1_S and IQ2_XXS containers, and linears and experts served in llama.cpp's own
+  blocks with their GEMMs in libref, libavx and libr4d -- and GGML IQ2_XXS and IQ3_XXS packed on the
+  card
+- hazyumps: static YaRN for the Qwen rotary paths
+- malic: ParoQuant, with its MXFP4, int5 and int4 checkpoints imported and served, the Givens
+  rotation as stages and as dense per-group matrices on the matrix cores, and the 5- and 4-bit
+  asymmetric GEMMs, and the int8 tiled GEMMs loading the weight a slab ahead
+- Perire: Gemma 4 26B-A4B with z-lab's DFlash drafter -- its plugin, its kernels in libr4d (the
+  windowed paged attention, pair_argmax, the fused sandwich joins and expert_scale) and the host
+  emulator that tests them, the prefill split into two slices with their all-reduces beside the
+  compute, and the vocabulary-sharded draft head; Gemma 4 31B on four cards (its all-reduces fused
+  with the junctions, overlapped with the compute and sent compressed, chained launches with block
+  drafters), the embedding scale rounded as Hugging Face rounds it, block drafters' drafts accepted
+  on the card, z-lab's DFlash drafter drafting on after a prefix-cache hit and the 31B's GPTQ
+  calibration tap, and for speculation the MTP head's first draft read up to where it sits, no step
+  queued behind one that ends its requests, a step's tokens streamed before the drafter's passes
+  end, a block drafter's proposals verified as a tree, the 31B's block-16 DFlash2 tree with its
+  short block under load, a block drafter's window carried in the window snapshot, window snapshots
+  from short prompts, and calibration Gram tap scratch zeroing before the first sum, and extensive
+  correctness, bounds, coherency, and concurrency fixes across core, libr4d, libavx, libgeneric,
+  libv20, disaggregated snapshots, TierExec, AQL, paging, fleet, and image/video generation, and
+  native MI50/MI60 (gfx906) libv20 kernels (BF16 dense attention and gemm_nt_bias, group=256 IQ8R,
+  MoE router/scatter/gather/grouped GEMM, IQR-V4/i4/t4 prefill GEMMs, FP8 quantisers/GEMMs, and
+  OCP-MXFP4 GEMMs)
+- redxherring: --model taking a Hugging Face repo id
+- Smellyyyy: the idea behind --prefill-interleave
+- gearwave00001: /v1/messages as Claude Code sends it
+- devmilan: the NVFP4 and FP8 compressed-tensors imports
+- sfjes: Gemma 4 31B dense -- its plugin, its two attention classes and their kernels, and prefix
+  reuse that leaves a windowed group alone -- and --host-headroom-mib, and fleet virtual IDs
+  (models entry with pool: routing to a resident member)
+- zivius: LiquidAI's LFM2 and LFM2-VL and d1's /v1/systemone, after the design of their Codeberg PR
+  50, Qwen3-ASR with /v1/audio/transcriptions and /v1/realtime, and Fish Audio drama-3 -- its
+  plugin, its codec encoder and decoder, voice cloning from reference clips, and the torch.save
+  reader
+- mici81: Gemma 3 dense (TranslateGemma 27B) -- its plugin, the windowed h128 attention, the
+  sandwich junction's all-reduce and its DFlash2 drafter -- the fp8_v4 and k6_v4 KV caches, GPTQ's
+  factorisations through LAPACK and a column-split linear's Hessian from per-rank parts,
+  R4D_AR_MAX_BLOCKS for two engines on one set of cards, added tokens decoded as HuggingFace decodes
+  them, the MXFP4 GEMM rows for one to 64 rows and the tiled prefill GEMM's TN=4 form, the fp8 and
+  int8 heads read once up to 128 rows, the pipelined prefill of one sequence on a second lane, Gemma
+  3's junctions under a lossy wire, the block drafter's short block (--draft-short-from), the f16
+  delta-net state cache, the two-rank all-reduce checking a peer's push has landed, the MXFP4 decode
+  gate_up folded with its activation and fp8 quantiser, the head-256 split-KV decode attention,
+  weight reads beside the decode all-reduces (--weight-prefetch), the head-256 prefill attention's
+  KV split for small launches, the GUIDE's two engines on one pair, DFlash2's coupled acceptance at
+  T > 0, the prefix cache's snapshot at a head prompts share, tip-only's snapshot a drafter window
+  below the tip, Gemma 3's fused all-reduce junction on the lossy wire, the three-wave verify's
+  split by depth, the delta net's out-projection read beside its decode recurrent update, the MXFP4
+  feed-forward's gated fold up to 16 rows, the three-wave verify floor bounded by the batch's
+  workgroups, the split-KV row sum read with fetch-inactive, KLATE again for the head-256 gqa6 paged
+  prefill, the preempted-prefill gate past a KV group that holds no blocks, and the norms' lane sum
+  issuing its reads eight at a time, chained forms for every kernel of Qwen3.8-Flash-Next's decode
+  step with hc_read's forms G, S and B3, and a preempted request publishing its prefix with an
+  overdue one keeping its place, hc_read's decode forms G, S and B3 restored for ROCm 7.2, and
+  uneven-world prefill ring retention at the host-pool floor
+- eddie168168: the rotated int8 trunk (i8a8h) and the qwen35_w8a8 plugin serving it, and the
+  out-of-tree test at the tree's VOPD setting, and its norm and SiLU producers writing the int8
+  linears' operands directly, and bf16x12, bf16 weights packed losslessly in 12.25 bits, with its
+  GEMMs, Qwen3.8-27B in bf16 with the DFlash2 drafter rescored against a bf16 head, libhalo
+  gfx1150/gfx115x optimizations (tiled w8a8/w4a8 fix, 64 KiB LDS int8 GEMV, 1024-VGPR prefill
+  attention and bf16 GEMV, n_embd 2816 Gemma 4 head, plane_copy_bf16, 2-wave logits_gemm_i8,
+  Inkling 2 / DFlash2 fusions, zero-spill NT=8 moe_iqr_packmap), and gfx1150 default GPU_TARGETS
+- davetha: JSON Schema patterns read unanchored, with their shorthand classes and escapes, and the
+  README's abliterated Flash-Next container, the vision-encoder and per-card hardware figures on
+  the dashboard's Performance page, and Qwen4-35B-A3B (qwen4_moe) serving support,
+  checkpoint-slots guidance, and LTX-2 pre-2.5 container vocoder compatibility
+- Nunze: the eight-rank all-reduce's bands, weighted shards from the PCIe links and pieces, the
+  sampler's candidate width at eight ranks, the image test stage's parallelism, budgets and
+  exclusions, jinja's dotted integer index, GLM-5.3-Flash's kernels in libr4d and tool calls whose
+  name the opener opens, GLM-5.3-Flash's vision tower and processor, its decode at a few rows and
+  its DSA indexer split over the ranks, a host-tier restore that makes room as pressure does, KV
+  groups every rank holds kept once a host slot, the eight-rank two-shot in ring order, the MLA row
+  form (--tp-attn-split rows), DELETE /sessions, the dispatch stamps of a played pass with
+  stampgaps.py, one n-gram table for engines on separate cards (--ngram-placement ram=DIR), GGUF
+  Q8_0, Q4_K and Q6_K tensors imported as their planes, the dense integer rows at the group they
+  compute, the GDN conv kernels on an f32 weight, and 1-pass WMMA FlashAttention for head_dim=64
+  embed_attn in libr4d
+- John McDonough: GLM-5.3-Flash -- its plugin, its blocks (mHC streams, KDA, the DSA indexer and
+  sparse latent attention, f32-scaled FP8 and MXFP4 experts under sigmoid routing) and their
+  reference and AVX ops -- a Quark export's block-FP8 layers, the signed QSA ranking, the
+  one-sequence KV floor over the live plan, and prefill staging paid by expert residency
+- Memoria: the dashboard's decode floor and recent window, the sparklines' percentile range, and the
+  bringup time in /stats, the acceptance tiles' live figures and statsdump's size-capped rotation,
+  the dashboard's history line, session extremes, card-count changes and Requests-header JSON
+  export, with the page's JavaScript driven by tests/js, and seven dashboard tile and history
+  defects
+- C_Tamas: control vectors, loaded when the deployment asks and applied as a per-layer residual
+  projection, KV streaming for a context bigger than VRAM (--kv-resident), and the dashboard's
+  request history, KV streaming traffic and one-unit KV meter, and the mapped tier kept in the page
+  cache across a load, Inkling 2's hc=1 control vector and shipped vector file, Qwen4-35B-A3B's
+  shipped control vector keyed by fingerprint, mixed-rate MoE conversion (rank rules and
+  --expert-stats) and serving, ernie55 control vectors with F16 direction-row reading, and
+  --kv-streaming (ERNIE 5.5 support, covered mode, ring handoff prefill, and parallel CLOCK eviction)
+- J-Nova: Unlimited-OCR, and Sage-A1.5 with its vision tower and its DFlash2 drafter
+- thekk1: the fp8 QK and PV legs of the h256 prefill attention (--attn-prefill-fp8), and the
+  diagnosis of the expert loan held at zero by leftover cache blocks
+- lortht: Krea 2's rebalance of the text taps and its presets, MiniMax-H3's modulation rows, and
+  keyframes carried through a latent upscale
+- Quackster: cards with a small PCI BAR, their kernel arguments kept in host memory, and Laguna S
+  2.1 (arch/laguna: IQ4R-V4 experts, DFlash drafter and GPTQ calibration)
+- farcryjohn: periodic window snapshots that let an edited prompt reuse its prefix, and
+  Breeze-TTS-2's native voice cloning with its delivery direction (the Qwen3-TTS reference encoder,
+  vq_euclidean and elu), and MiniMax-H3's reference encoder reading host-readable operands (the
+  ref2va and fl2va crash)
+- gostar: snapshot-backed prefix KV kept across recomputes, and Tencent's Hy-Memory (HYV3) -- its
+  BF16, FP8 and GGUF adapters, its KV scales, its native sectioned tool calls, and its W4 decode
+  (the per-128 I4 expert packing, the one-row W4/W5 epilogue and the fused prologue and folds), and
+  the head-256 prefill softmax rescaled by row rather than by wave, Spark 2.5 (spark25: bf16 and
+  rotated-int8 IQ8R checkpoints, tensor parallelism with exact collectives, reasoning and tagged
+  tool calls) with its DSpark drafter (exact attention and Markov walk ops), the prefill split keyed
+  by live KV bounds, and --gpu-memory-mib, and the calibrated U5 gate and W5NL down recipe, U4 gates
+  with W6NL down experts, Muse Glimmer IQ4R-V4 with a quantised DFlash2, and Qwen3.8-27B's native
+  MTP draft head (vhead, the U2 head over a vocabulary-split target, its coupled proposals and
+  calibration), and Inkling 2 Mini -- its text backbone and loop, its NVFP4 and MXFP8 experts
+  imported, the int8 trunk, the vision tower, tensor parallelism, the DSpark drafter, tool calls,
+  the reasoning count and its decode and prefill kernels (gemm_nt_q_multi, attn_paged_rel's decode
+  and its verify rows sharing each K and V tile, the NVFP4 MoE forms) -- rad-convert's GPU
+  trellis jobs kept fed and --reuse-only, Muse Glimmer's
+  vision tower reading the container's int8 codes in place, and the LoRA plain-bf16 view taken only
+  where an adapter targets it, and ERNIE-5.5-Flash-Preview (arch/ernie55: trunk, MXFP4 experts,
+  DSpark, TP3 EP, WMMA prefill and optional block-FP8 trunk), keeping the heat engine swapping
+  behind staged prefill passes, HeatParams decay/hysteresis/min_gain tuning to reduce swap thrash,
+  qwen4exp --calib-dir expert and lm_head Gram recording, Qwen4 IQ5R/IQ6R recipes,
+  overflow-safe rad_weight_alias row-span bounds, Ming-3.0-tts-0.5B text-to-speech (ONNX reader,
+  ABI 50 and RDNA4 kernels), chunked long speech synthesis, --voice-dir speech voice libraries, and
+  Qwen3-ForcedAligner with /v1/audio/align and word timestamps on speech
+- launch80_assets: tuning collectives as the exchange they serve at the served configuration, the
+  per-layer embeddings' read-ahead queue and gather regimes, and the step loop's stall watch, and
+  Meta Muse Glimmer 30B -- the museglimmer plugins, its windowed vision tower, its DFlash drafter,
+  the ATEM tool dialect and its context extension
+- hugypufy: M2XFP4 -- its quantiser, its GEMMs and its linears in the Qwen3.8 trunk and the DFlash2
+  drafter -- and the ParoQuant M2XFP4 import
+- steki: Gemma 4 E2B's per-layer MLP width and the bf16 descriptor for Google's E2B/E4B directories,
+  nomic-embed-text-v2-moe (the nomicbert plugin), its config key aliases and RAD_MAP_TRANSPOSE
+  honouring src_index, an f32 source narrowed to a bf16 declaration at load, the snapshot
+  store's floor ahead of --host-headroom-mib, and vLLM-SR Decision 3.0 (d3) readout support
+- griffin-warrior: the kernel report's consistency checks and coverage header, collective selftest
+  cases skipped without a peer path, the build's media capability in the diagnostics, and the
+  GUIDE's ROCm SDK and ffmpeg notes
+- nickreese: GBNF bounded-repetition chains shared across identical operands
+- Dad_Vibes: hc_read's decode kernels as one grid, its tiled up-mix pipelined and its one-grid wait
+  trapping past its deadline, and gemm_fp8a8's narrow form with its scales staged through LDS and
+  its gated three-tile form at 8 waves, and the DeepSeek-V4.1-Flash fork's v1.1 configurations and
+  measurements, with its ports of mikoskinen's full-vocabulary DSpark walk and adaptive-window
+  drafting, and deepseek41's image-span router bias declared only when images are served
+- RikshaDriver: libr3d, the RDNA3 (gfx11) kernel library, and its wave-matrix rewrite: the GEMMs
+  retiled to 16x128 blocks, the grouped MoE GEMMs, the norms and quantisers, and the QSA and MoE
+  router rows, its MoE GEMMs at w4a8 and w4a4 with dequant_w4, row_topk_merge, ngram_ids and the
+  biased and short GEMMs, and w4a4's reference implementation, and Ling-3.0-tiny on bailing_hybrid
+  from its GGUF releases (the K-quant and IQ4_NL imports, the MLA query LoRA) with libr3d's
+  gemm_nt_f32, ple_conv, grouped router, kda_update, mla_project and mla_attn_paged
+- fl0l0u: every request entry point bounded, gated and sanitised (JSON parses bounded in depth,
+  errors safe on invalid UTF-8, control bytes kept off the log, the dashboard's CSP, cross-origin
+  browsers refused on the loopback-only routes, method-scoped API-key exemptions), prompt ids that
+  name no vocabulary row refused, and the telemetry the HTTP thread reads made atomic, and the
+  security review of 2.0 and 2.1 with its hardening follow-up
+- Brandon Bertelsen: Cloudflare's clef and clef-flash with their joint schema head on the card
+  (seg_softmax_pool, a request's words for the plugin), Convai Innovations' Laya decision models,
+  Mica on /v1/systemone, and Metaspace prepending only to text not already starting with its
+  replacement, and MiniMax-H3's song guide, an audio reference pinned from a frame with both stereo
+  channels kept
+- Gaspa79: NVIDIA's Nemotron 3.5 Embed 1B and 8B -- the nemotron35_embed plugin, its Pixtral tower
+  and their CPU path -- and Nemotron 3.5 Rerank 8B on /rerank, with its BF16 masked mean
+  (seg_mean_bf16_sum), and fleet virtual pool balancing (balance: true)
+- overchop: the file tier for large MoEs -- routing-aware reads of only the routed experts, the hot
+  VRAM cache with its deposits and copyless relabels, and GLM-5.3-Flash's experts read file-direct
+  under expert parallelism -- the stall watch counting drive reads as progress, and the DMA lane's
+  lists fenced so a stalled read pointer no longer fills its ring
+- pokesjw: the n-gram reader refilling its reads as they land, and a decode gather waiting on the
+  other rank's read of a row instead of reading it again
+- AnimusNull: GLM-5.3-Flash on four cards -- its experts split by width, the small-M MXFP4 expert
+  form at the TP4 slices, the indexer's take-all steps -- its E4M3 latent cache (mla_attn's fp8kv
+  rows), and the DMA lane's room check over a reused fence slot, and GLM-5.3-Flash on 2.x: its IQR
+  and IQ8R container, plugin/glm with mla_attn over an int8 latent cache, chained decode launches,
+  tp4.yaml, AQL mover copies on the DMA queue with teardown drop, and GLM-5.3-Flash gemm_nt_multi
+  slice selection
+- neuromanMD: libr3d's MXFP4 GEMM leaving VRAM exponent planes unscanned from the host, and its
+  branch-free e4m3_to_f32
+- everplays: the paged attention at seven queries a KV head, head_dim 128 (Nanbeige4.3-33B),
+  Recursive Flint -- its plugin, the sink-aware WMMA prefill attention and the fused prologue at
+  rotary_dim 0 -- qwen35_bf16 f32 attn_gate preservation, llama_fp8 DFlash2 drafter support with
+  Nanbeige 4.3 33B recipes, and looped Nanbeige4.3-3B + DFlash2 support
+- Kezi: the decode tile arms of the int4 and int5 x int8 GEMM, draft trees for Qwen3.8-27B's
+  DFlash2 drafts (the tree verify rows and the gdn fold), sweeping unreachable KV cache entries
+  (#653), and the libr2d RDNA2 / gfx10 kernel plugin
+- dschmitz: the two-rank fused writes' host-mailbox twins taking their chained forms, the card
+  telemetry's junction temperature, and a replayed tool call's blank arguments read as the empty
+  object with arguments that are not JSON refused naming the call
+- eniga: the diagnosis of GLM-5.3-Flash's template refused for tools (jinja's unique filter),
+  rad-convert reserving radiance.rtn-without-calib before seal(), cputail AVX-VNNI support for
+  non-AVX-512 Intel hosts, ernie55 DSA chunking probe parity, Ideogram 4.6 [dev] text-to-image
+  and reference edits (ideogram46), and zeroing InX tail padding in libgeneric mHC partials
+- tnhnyzc: the mixed-step service-time target (mixed-step-target-ms)
+- aelfwyne: the diagnosis of draft trees refusing the int8 KV cache's rows
+- DokterSmol: LiquidAI's LFM3 (lfm3_bf16: bf16, int8 and IQ8R trunks, the windowed attention at
+  head_dim 128 with four queries a KV head on libr4d and libhalo), and LFM3-1.7B on RDNA3 iGPUs in
+  libr3d (the int8 trunk GEMM, attn_paged decode at depth, had_quant_act_i8g at whole groups)
+- rkcth: Qwen-Image 2.1's, Krea 2's and MiniMax-H3's deployment pixel and reference limits, a video
+  job held through its model's drain, tensor-parallel queues guarded beside single-rank engines,
+  guidance requests refused past the sequence limit, adapter image requests queued in order, model
+  discovery that leaves idle timers alone, host room reserved atomically for loads and fills, idle
+  expert-cache capacity restored, and LoRA rank truncation that drops dependent columns, and Wan 2.2
+  TI2V-5B's text-to-video and first-frame video, Krea 2's instruction edits with one or two
+  references and its registered outfill, LoRA on the image generators (rotated inputs, bias deltas
+  and row-mixer adapters per request, combinations checked without a GPU slot, versioned adapter
+  snapshots), the DSpark drafter's full and local-window KV groups, --draft-max-lanes,
+  --draft-min-accept and --draft-window-ckpt, MiniMax-H3's model-declared sparse attention profiles,
+  the wide scalar head and the opt-in f32 WMMA logits row, and parked weights rebuilt on the CPU,
+  memory ownership kept across a failed handoff, quiescent callbacks serialised, admission errors
+  kept and staging recycled only once its copies land, and live per-request control-vector slots
+  (additive steering, Qwen3.5/Gemma 4 wiring and 2-slot stacking), Qwen3-VL dense W4A8 text and
+  vision with request-owned DeepStack, MiniMax-H3's rotated W4A8 denoiser projections and audio
+  encoder fixes, and full Qwen4-35B-A3B support (AQL pass_key, TP1/2/4 bs4 KV caches,
+  tokenizer-compat, and IQ8R/IQ4R/IQ3R recipes), dead post-checkpoint tail reclaim and O(N)
+  sweep_dead hardening, bounded LRU cache for compiled GBNF grammars and schemas, and security,
+  concurrency, Harmony, cputail, kernel, and GGUF hardening across seven audit rounds
+- dowjames: runtime LoRA on a rotated int8 trunk (plain fp GEMM sites over transform-basis weights,
+  the lora_plain kernel library) and served adapters listed as children in /admin/fleet, and the
+  dashboard's per-LoRA attribution
+- kaczy44: Gemma 4 26B-A4B's vision tower and rad-convert --add-vision
+- Itoash: a tool-call delimiter that does not end the turn, and Ling 3.0's function names ending at
+  whitespace, and LTX-2's chunk ceiling raised to 40
+- jintakhan: gemma4_bf16's sliding-window attention ported to gemma4, Gemma 4 MoE's IQR trunk and
+  full IQR expert arm, the IQ8R-V4 recipe, Google's assistant MTP drafter, CMAKE_ARGS in build.sh,
+  --control-vector-file explicit control vector discovery, and libr3d hc_write_read over bf16
+  mixing matrices
+- forestjohnson: the dashboard behind a reverse proxy at a relative path
+- zihaomu: libr3d's packed dense IQR GEMM and routed IQR expert gate/up rows on gfx1100, libhalo's
+  GEMV decode form for the w4nl64a8i8h MoE down, memory.card-headroom-mib on single-model
+  tensor-parallel budgets, the build with ROCm's clang as the host compiler, Qwen4-35B-A3B's
+  IQR-V4 recipe, BF16-domain Gram calibration script and conversion guide, fused Qwen4 i4r/i6r KV
+  decode checks, calibration GPU availability check, and libr3d windowed H128 GQA8 int8-KV decode
+- Hero422: the EXL3 dense rows on the card (exl3r4d's fast dense row and its prefill form),
+  qwen35_exl3's tensor parallelism and multi-instance serving (rad_arch_multi_instance), the token
+  table as a Lloyd codebook (embed_tq), gfx12-generic support for exl3i/exl3r4d and the Docker
+  image, Docker build job/logging/base-image hardening, Qwen3.5 decision readout models (GLiDE,
+  Meteor, Adjudex, pplx-decider) with attn_dense h256 gqa 6, and plugin-declared options in
+  radiance.yaml
+- kevinjd: memory.queue-reserve, the hardware queues a card keeps ready, closed when a model leaves
+  the card
+- Foundry: memory.pinned-numa-node
+- Warzuponus: Inkling 2's tool calls (message_open and object_args_key) and jinja's tojson with
+  sort_keys
+- morevgalex: int8 experts for drama-3 (fishomni)
+- millaguie: Inkling 2's image processor, transformers' bit for bit, and reasoning_effort "none"
+  and "minimal" passed to a template that takes them as levels
+- lowell80: the tested C++ compiler in the build guide
+- kepler_62f: hfget's file sizes measured with stat
+- squarecylinder: libhalo serving the whole gfx11 family (RDNA 3 / 3.5 including gfx1100), IQR
+  prefill 128-token tile, IQ8R 256-wide GDN decode fold and h256 mixed-step scratch fix; libr3d's
+  mla_attn_paged prefill arm and radix sample_topk; band tables built from winning plugins; and
+  libr3d QFN rows and IQR across all gfx11 targets, RAD_LAYOUT_ANY prefetch, 32-way MLA paged
+  split, per-head qk_norm_rope, opt-in chained MoE decode, kb-major w4nl MoE experts, and CP
+  profiling for event timing
+- HumbleTurtle: rotated 4-bit and 6-bit KV cache (i4r, i6r), --kv-host-tokens, /v1/messages taking
+  the chat path's priority, and Qwen4-35B-A3B gqa 4/8 attention on 4-token pages across all KV
+  caches, compat tokenizer support, and quant_act_i8 reading row width from n
+- iwinux: MOSS-Image (arch/mossimage, FLUX.2 VAE decoder block, flow-matching schedule lower bound,
+  odd-width group_norm, bf16/IQ8R/LoRA recipes, and 2-rank split guidance branches)
+- testeddoughnut: Inkling 2 Mini on Strix Halo in libhalo (attn_paged_rel with WMMA prefill and
+  verify, attn_res_mix, sconv_res, l2_clip, situ_mul, grid_embed_hw, int8 embedding in place,
+  pitched RoPE), Inkling 2's content_close chat format, guarding optional hc_write_read with
+  rad_op_declared and RAD_OP_OPT, non-string JSON values for mixed-union tool parameters, declining
+  host-only optional ops on device backends with mapped-tier misfit plan guards, and libhalo 1D
+  row-major HC prefill fix with native hc_write_read
+- Tangenius: Inkling 2 relative-attention performance work in libr4d (compact long verify,
+  direct-fragment variants, wider splits, mixed-pass WMMA keying, moe_gather_inv sort slot table)
+  and Docker ccache cache mounts
+- Spizzerp: RADIANCE_REL_COMPACT_MIN for single-sequence long verify compact bands
+- AustinM731: GLM-5.3-Flash native serial MTP on IQ8R trunk with IQR experts, scheduler
+  history_end linear-state snapshots for chat prompts, deepseek_v41 model_type alias, vision patch
+  zero-padding, 2D Engram table export, and jinja **kwargs unpacking and dict.update()
+- posta: opt-in scheduler.swap-hold for busy models, and accurate prompt counts and preempted_ms
+  in timings across preemptions
+- AmySkippy: Qwen3 BF16 retrieval support and experimental FFN IQ8R
+- DominBear: build and runtime fixes for AMD CDNA1 (gfx908, Instinct MI100), libcdna rounds 2 and 3
+  (Qwen4-35B-A3B, runtime LoRA, image-model kernels, int8 lora_shrink, w4a8 gemm_nt_q, IQR MoE and
+  Qwen4 DFlash2 kernels, libgeneric/clang fixes), the image filter upscaler API (ESRGAN, RealPLKSR,
+  DAT, and Kandinsky ImageSR 2.0), --lora-merge for generators, rad-convert PEFT target_parameters
+  stacked MoE LoRAs, and counting step-batch pinned staging before sizing pins
+- JanTen: DFlash2 drafter support for Qwen4-35B-A3B (RadixArk/Qwen4-35B-A3B-Dflash2)
+- zjardyn: measured Qwen4-35B-A3B w4nl64/w6nl64 recipes
+- opticblu: linear-time PrefixCache::sweep_dead and the BF16-trunk-to-IQR-experts bridge in
+  qwen4exp_fp8
+- mabe9000: RAD_BUF_PERSIST on deepseek41 expert_counts buffers
+- fpvmorais: placement unfit widest-weight label and host-pool shortfall sizing
+- ewokee: i6r/i4r KV cache support on Qwen3.8-27B (qwen35_fp8)
+- elestril: gfx10/gfx11 chained-kernel scalar GL1 coherence, libr3d R3dTab padding zero-init,
+  libr4d kRowF32 IQR prefill RB=0 scaling and cross-CU GL0 coherence, memory.keep-sweep-buffers, and
+  shared libhalo attn_dense/attn_cross/attn_prefix_self rows in libr3d
+- LazySaintDaniel: libr3d i4r/i6r rotated KV cache across GQA 4/6/8/12 (store, decode, prefill,
+  gated, chained, and streamed forms), h256 GQA 8 bs4 attention for Qwen4-35B-A3B, hc_read,
+  mtp_enter, E4M3 wide decode upmix, hc_write_read with its libref oracle, moe_gemm_iqr priority,
+  best-of-5 measure_mem_bw, libr3d moe_gemm_i8a8 a_group 256 support, libr3d short-K gemm_nt_q
+  w4a8/w8a8 m16, and libhalo long-segment attn_dense
+- maxexcloo: cold model card max_model_len reporting, video and image model card capability limits,
+  RAD_GEN_COND_INPAINT masked edit declaration, validate-only fleet reload check, cold model card
+  capabilities and cold generator adapter listings, operator metadata on model cards and adapters,
+  image card transparency/guidance/steps/adapters/batch limits, image/video request priority, model
+  attribution in image responses, idle-KV image refusal, job-by-id model routing, live-before-freed
+  GPU fault attribution, image reference context bounds, fleet pool routing by fit/priority/free
+  cards, device miss hole accounting, libgeneric image-filter ops across GPUs, versioned
+  capabilities cache, loading progress reporting, upscale target-size scale selection, native
+  restoration engines as image filters, video clip upscaling with AAC soundtrack, waiting-stream
+  error shapes and keepalives, libr3d head_dim 256 dense attention on the halo kernel, SeedVR2 3B,
+  FlashVSR+, Kandinsky 6.0 Video SR with NABLA VSA, Z-Image and Z-Image-Turbo, MiniMax-H3-Image,
+  min_gen_area canvas scaling and short-edge reference sizing, rad-convert .pt support, fleet
+  mid-load unload cancellation, host-wait ordering, OOM wait-out and exclusive passing_on fixes,
+  and pool/card capability reporting
+- naghs: plugin sidecar weight and repeated-layer stager resync hooks, DeepSeek-V4.1 wider E4M3
+  decode attention, chained MoE block, fused window-key norm and per-row compressor ops, libr4d
+  few-row lora_expand_tiled decode path, --documents PDF and text chat ingestion (rad-pdf) and
+  document-text-order docs, GGML token embedding placement, faster libr4d IQ2_XXS/IQ3_XXS
+  routed-expert and LDS/signless kernels, DeepSeek-V4.1 TP3 fused AR, Engram projection split,
+  chained decode defaults, expert-aware rank link assignment, and imatrix/recipe fixes
+- vick2djax: libr4d four-rank chained and register fused sync for TP4, --draft-depth-lawless
+  block-drafter verify cap, qwen4exp_fp8 2-lane pipelined prefill with CAST PID gates,
+  --checkpoint-staging-slots, TP VRAM leak fix (unused hipIpcGetMemHandle exports), gfx12
+  s_wait_dscnt and arg padding fixes, high-priority overlap lane1 stream, faster coded_u4 TP4 AR,
+  zero-spill ROCm 7.2 libr4d kernels, bf16 HC WMMA decode forms, HyV4-Flash TP4 fused AR+iHC and
+  unbroken decode chain, windowed 2-rank AR/all-gather, vec8 libgeneric binary_bf16/casts, and
+  fused 4-rank ar_rmsnorm_had_quant_i8g
+- Aaaandy: unified-memory 128 GiB fleet compose pair for Strix Halo
+- fang64: Qwen4 tool-call argument newline preservation and CDATA handling
+- jbox5: AQL compatibility with rocprofv3 --pmc and --kernel-trace
+- ominiverdi: per-effort reasoning token bounds
+- omnicy: Qwen tool-call </parameter> lookahead suffix handling
+- bakon: unprefixed metadata key reading in deepseek41
+- nuvoid: ModernBERT embeddings and sequence classification (arch/modernbert), /v1/rerank
+  cross-encoder serving, decision.type=hsdecide on /v1/systemone, and ComfyUI-Radiance nodes for
+  image, video, audio, text, and 3D shape
+- impish0: AQL predecessor kernel and chain reporting in dump_queues, RADIANCE_AQL_CHAIN=0 and
+  effective chain state reporting, per-engine stuck-exit and /health stall verdicts, and holding
+  quoted tool calls in reasoning until block close
+- MrPerekrestov: tensor-parallel rank sets across chips of one ISA subfamily
+- radovan: libr3d H128 GQA8 WMMA prefill and context-aware decode split cap, rad-kbench zero-point
+  gemm_nt_q verification, uncompressed rad_core GPU builds, and cross-GPU test portability fixes
+- NeuralNotwerk: roudone Decider-4B (arch/decider) and LiquidAI d1-2B (arch/d1set) on /v1/systemone,
+  Qwen4-Exp generic kernels, 3-8 rank libv20 collectives, DFlash2/vmem fixes, and replicated KV
+  head-span parcel reporting
+- andersen: libr4d long-segment attn_dense, unread generation_config.json field warnings, and
+  FFmpeg-optional test skips
+- solita-net: AVX2/AVX-512 VNNI packed IQ4R host GEMM, skipping device-only fusions on host, and
+  joined int8/FP8 embedding reads
+- streber42: FLUX.2 [klein] image generation and editing (arch/flux2) and qwenimageeditplus
+  decl_all_reduce fix
+- ipilcher: CMake option to disable embedded ROCm RPATH
+- entrope: chunked qwen3_embed FFN and RX 7600 ornith-1.5-9b recipe
+- nbljsph: clamping cached HSA_VMEM ranges to their reservation in AQL locate()
+- agrisci: configurable memory.host-floor-mib and 32-WGP split-law guard in r4d_selftest
+- oguska: per-card asymmetric expert VRAM reservations and mover donor/reclaim fixes
+- soke91: libr2d dot2 bf16 tile behind an impl axis and 32-row short-M tile
+- foolian25: --keep-token for retaining control tokens in chat replies
+- vukicevic: keeping chained M=32 ar_gather_hc_write on the register form
+- sreeo: rad-convert --lora bare .lora_A/.lora_B suffixes, __metadata__.alpha, and
+  model.language_model. prefix support
+- zinserjan: AQL HDP flush register readback before doorbell ring
+- befcake: 6-rank RDNA4 collectives, cyclic sparse6 MoE sharding, and libavx moe_gemm_q_sparse6
+
+This product includes software from the following projects, each under the MIT License. The
+license text is in the file named beside each.
+
+  llama.cpp       Copyright (c) 2023-2026 The ggml authors          vendor/llama/LICENSE
+                  vendor/llama/, and the code lifted or ported from it: core/sample/gbnf.*, the
+                  host samplers in core/sample/host_ref.*, the tokenisers in core/text/, and
+                  libquant/lq_ggml_*
+  yyjson          Copyright (c) 2020 YaoYuan                       vendor/yyjson/LICENSE
+  cpp-httplib     Copyright (c) 2017 yhirose                        vendor/cpp-httplib/LICENSE
+
+The dashboard's page, compiled into the server from core/server/dashboard_page.h, carries
+third-party software built into it: React, Base UI and Floating UI, uPlot, shadcn/ui's components
+and helpers, Tailwind CSS's generated style and tw-animate-css (MIT), class-variance-authority
+(Apache-2.0), the Lucide icons (ISC), and the Geist and Geist Mono typefaces (SIL Open Font License
+1.1, Copyright the Geist Project Authors). dashboard/THIRD-PARTY-LICENSES.txt lists every package
+with its version and license text, as the page's build wrote it.
+
+tests/data/chat/hyv3/chat_template.jinja is Tencent's Hy-Memory-30B-A3B chat template,
+copied unchanged from tencent/Hy-Memory-30B-A3B on Hugging Face.
+Copyright (C) 2026 Tencent. All rights reserved. Licensed under Apache-2.0 (LICENSE).
+Its source and content checksum are recorded in tests/data/chat/hyv3/README.md.
+
+core/server/adapters/systemone.cpp carries text from Liquid AI's d1 (prompt.py and api.py in the
+LiquidAI/d1-3B repository): the prompt it renders, its question blocks, the option codes and their
+fallback codebook and the answer spellings, unchanged, in code rewritten in C++. That text is Liquid
+AI, Inc.'s, under the LFM Open License v1.0, whose terms -- including its limit on commercial use --
+apply to it; the license is in core/server/adapters/LICENSE.lfm.
+
+core/server/adapters/clef.cpp carries clef's system prompt, and it and arch/common/rad_block_clef.h follow
+clef's released joint head (Cloudflare's clef and clef-flash, Hugging Face, Apache-2.0).
+core/server/adapters/laya.cpp is a rewrite of the laya package (github.com/NandhaKishorM/laya, Apache-2.0).
+core/server/adapters/mica.cpp carries Mica's system prompt and option labels and is a rewrite of its
+contract.py and native.py, and tests/data/golden/mica_contract_cases.json is its
+tests/fixtures/contract_cases.json (github.com/akivet/Mica, Apache-2.0).
+
+Nemotron 3.5 input fixtures
+--------------------------
+
+tests/data/chat/nemotron35/template.jinja and tokenizer-subset.json come from NVIDIA's
+Nemotron-3.5-Embed-8B-BF16 checkpoint, revision
+781e779ee4ca9c2d2a4f38321993556baeab49a1:
+https://huggingface.co/nvidia/Nemotron-3.5-Embed-8B-BF16/tree/781e779ee4ca9c2d2a4f38321993556baeab49a1
+The checkpoint's governing license is OpenMDW-1.1, retained in
+tests/data/chat/nemotron35/LICENSE. The tokenizer fixture is a subset preserving source token
+IDs and the BPE entries needed by the test corpus; it is not the complete serving tokenizer.
+
+tests/data/chat/nemotron35/rerank-template.jinja comes from NVIDIA's
+Nemotron-3.5-Rerank-8B-BF16 checkpoint, revision
+f88f8d9104726747791283ab156d2fcdb29e90a7:
+https://huggingface.co/nvidia/Nemotron-3.5-Rerank-8B-BF16/tree/f88f8d9104726747791283ab156d2fcdb29e90a7
+It is covered by the same retained OpenMDW-1.1 license.
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+radiance-exl3
+-------------
+
+The out-of-tree exl3i plugin's routed-expert rows (moe_exl3_gate_up / moe_exl3_down) derive from
+radiance-exl3 (Copyright 2026 Dylan Johnston, Apache-2.0, imported from mikoskinen/r9700-exact-serving;
+its EXL3 decode is a transcription of exllamav3's, Copyright (c) 2025 Turboderp, MIT License): the op
+contract (exl3i_moe_abi.h), the host reference (moe_ref.c), the device rows (exl3i_moe.hip.h and
+moe.c), and the routed block's exl3i wiring (formerly in arch/common/rad_block_moe_q.h).
+
+
+r9700-exact-serving
+-------------------
+
+Parts of the DeepSeek-V4.1-Flash support are ported from mikoskinen/r9700-exact-serving
+(Copyright 2026 Mikael Koskinen, Apache-2.0): libr4d's multi-row decode forms of the ggml GEMMs
+(r4d_ds41_ggml_mr.hip), the full-vocabulary DSpark walk (r4d_ds41_walk.hip) and their r4d_selftest checks, the weight sidecar
+(core/engine_bringup.cpp, tools/rad_sidecar.cpp), and the scheduler's depth-0 and lookup / head
+hybrid drafting (core/sched/draft.cpp, core/sched/scheduler.cpp). The commits each came from are
+named in this repository's history.
+
+Relic-Y2K
+---------
+
+The relicy2k architecture, checkpoint dispatch, IQ8R-V4 recipe and tests are adapted
+from Brilliance (https://github.com/adamczhang/Brilliance), Apache License 2.0.
+The model weights and tokenizer belong to General Reasoning and are distributed separately.
+
+radiance-nemochonk
+------------------
+
+Selected NemoChonk-Nano (mistrallarge5) optimizations are ported or adapted from
+Gostar's radiance-nemochonk fork (https://github.com/constantix/radiance-nemochonk,
+Apache License 2.0): chained layernorm_bf16 and dsa_rebase_cu, MTP BF16 core KV cache
+preservation beside an FP8 trunk, register-resident query tiling in dsa_token_score,
+MXFP4 decode chaining, GDP anchor replay bounds hardening, and wide-residual junction
+fusion designs.
+
+NemoArch
+--------
+
+Selected NemoChonk-Nano (mistrallarge5) optimizations are adapted from Code000-211's
+NemoArch repository (https://github.com/Code000-211/NemoArch, Apache License 2.0):
+SDSA short-context take-all bypass, MTP history-pass KV-only and proposal-only SDSA
+pruning, and adaptive draft depth support for greedy decoding.

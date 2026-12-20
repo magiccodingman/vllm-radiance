@@ -9,8 +9,8 @@
 # build toolchain nor the wheels, which is most of the reason it is far smaller than the base.
 #
 # Candidate stack: AMD torch 2.13, AMD Triton 3.8, torchvision 0.28, AITER 0.1.26,
-# stable vLLM 0.33, compiled for gfx1201 against ROCm 10.0.
-# See docs/V033_UPGRADE.md for actual qualification and the deferred TP2 gate.
+# stable vLLM 0.35, compiled for gfx1201 against ROCm 10.0.
+# See docs/maintenance/V035_UPGRADE.md for migration status and pending gates.
 ARG ROCM_BASE=rocm/dev-ubuntu-24.04:10.0.0-full@sha256:a90cf047f615abe70fbef83c64def0a2d549ef37a39c8ea545430aba4981b374
 ARG GFX_ARCH=gfx1201
 # The release stage starts from a clean distro image rather than the ROCm base, and COPYs in only
@@ -33,19 +33,19 @@ ARG TRITON_VERSION=3.8.0
 ARG TORCHVISION_VERSION=0.28.0
 ARG AITER_COMMIT=84077b3c0461dac1f0f3f8b9590a9282e2035a2f
 ARG AITER_VERSION=0.1.26
-# vLLM 0.33 requires Transformers >=5.16.1; pin its lower stable boundary. Pin the
+# vLLM 0.35 requires Transformers >=5.16.1; pin its lower stable boundary. Pin the
 # exact tested release so rebuilds cannot silently change model-loading or
 # chat-template behavior.
 ARG TRANSFORMERS_VERSION=5.18.0
 # Structured-output qualification is specific to this grammar runtime. vLLM's
 # broad compatible range must not silently change the regression surface.
-ARG XGRAMMAR_VERSION=0.2.8
+ARG XGRAMMAR_VERSION=0.2.9
 ARG FLYDSL_VERSION=0.4.0
-# Stable vLLM 0.33 with native DFlash2; no DFlash source backport is applied.
+# Stable vLLM 0.35 with native DFlash2; no DFlash source backport is applied.
 # Pin the immutable tag target rather than resolving it
 # during each build; VLLM_VERSION is the wheel stamp.
-ARG VLLM_COMMIT=62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
-ARG VLLM_VERSION=0.34.0
+ARG VLLM_COMMIT=4cc0dd4cb95e7cbe783e2532778520cfda95b914
+ARG VLLM_VERSION=0.35.0
 # rocm-bandwidth-test for the startup topology/bandwidth sweep. Pinned to the NEWEST tag that still
 # has a plain CMakeLists: the rocm-7.x tags moved to a cmake framework that demands clang>=19 on PATH
 # plus vendored boost/fmt/curl submodules, none of which this tool needs.
@@ -75,7 +75,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # Build tooling the base dev image lacks (git/venv/pkg-config + the -dev packages torch's cmake
 # probes: libdrm for rocm_smi, libnuma, libelf).
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      git python3.12-venv build-essential ccache pkg-config \
+      git python3.12-venv build-essential patch ccache pkg-config \
       libdrm-dev libnuma-dev libelf-dev \
     && rm -rf /var/lib/apt/lists/*
 RUN python3 -m venv /opt/py
@@ -85,7 +85,7 @@ ENV PATH=/opt/py/bin:$PATH
 # ignores `use_scm_version` and the wheel is stamped 0.0.0.
 RUN pip install -U pip wheel setuptools "setuptools-scm>=8.0" "cmake<4" ninja pybind11 numpy \
       pyyaml typing_extensions cffi requests
-# vLLM 0.33 builds its Python extensions with the pinned upstream Rust toolchain.
+# vLLM 0.35 builds its Python extensions with the pinned upstream Rust toolchain.
 ARG RUST_VERSION=1.95.0
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup.sh \
     && sh /tmp/rustup.sh -y --profile minimal --default-toolchain ${RUST_VERSION} \
@@ -159,10 +159,14 @@ RUN git clone --filter=blob:none --no-checkout https://github.com/ROCm/aiter.git
 #     with a guessed next-release dev version plus the build date. ---
 ARG VLLM_COMMIT
 ARG VLLM_VERSION
+COPY upstream/vllm-qwen4-v035/ /opt/upstream/vllm-qwen4-v035/
+COPY upstream/vllm-qwen4-engram/ /opt/upstream/vllm-qwen4-engram/
 RUN --mount=type=cache,id=radiance-ccache-gfx1201,target=/root/.cache/ccache \
-    git clone --filter=blob:none --no-checkout https://github.com/vllm-project/vllm.git /src/vllm \
+    git init -q /src/vllm \
+    && git -C /src/vllm fetch --depth=1 --no-tags https://github.com/vllm-project/vllm.git "${VLLM_COMMIT}" \
     && cd /src/vllm && git checkout --detach ${VLLM_COMMIT} \
     && test "$(git rev-parse HEAD)" = "${VLLM_COMMIT}" \
+    && bash /opt/upstream/vllm-qwen4-v035/prepare.sh \
     && python tools/use_existing_torch.py --prefix \
     && pip install "setuptools-rust>=1.9.0" \
     && VLLM_TARGET_DEVICE=rocm VLLM_VERSION_OVERRIDE=${VLLM_VERSION} \
@@ -278,7 +282,8 @@ RUN set -eu; cd /opt/patches; \
              patch_kv_group_size patch_gdn_merge_inproj patch_dynwidth patch_verify_head \
              patch_kv_offload_registration patch_kv_offload_lifecycle patch_kv_offload_restore \
              patch_fp8_kv_sidecar \
-             patch_qwen_open_object_schema patch_qwen_tool_grammar patch_xgrammar_request_whitespace; do \
+             patch_qwen_open_object_schema patch_qwen_tool_grammar patch_xgrammar_request_whitespace \
+             patch_chat_stream_tool_finish patch_completion_structured_reasoning patch_qwen4_runtime; do \
       echo "== applying $p =="; python "$p.py"; \
     done; \
     python -c "import ast,glob; [ast.parse(open(f).read()) for f in glob.glob('${SP}/radiance_*.py')]; print('radiance modules parse OK')"
@@ -434,7 +439,7 @@ RUN printf '%s\n' \
  && rm -f /tmp/_jit_probe.hip /tmp/_jit_probe.so \
  && echo "runtime JIT toolchain OK (hipcc + libstdc++ headers + Python.h + pybind11)"
 
-ARG RADIANCE_VERSION=1.2.0-rc1.vllm0.33.0
+ARG RADIANCE_VERSION=1.2.0-rc1.vllm0.35.0
 ENV RADIANCE_VERSION=${RADIANCE_VERSION}
 COPY VERSION /opt/radiance_version
 # Dormant worker-extension RPCs for explicit localhost-only qualification.

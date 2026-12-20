@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enable the AITER Triton W4A16 expert path for Qwen3.5 Quark MXFP4 on gfx1201.
+"""Enable the AITER Triton W4A16 expert path for Qwen3.5 and Qwen4 Quark MXFP4 on gfx1201.
 
 Adapted from jkuepker's GGZ14/vllm-mxfp4 PR #21. vLLM 0.34 already owns
 the backend oracle, gate/up interleave, precision config and unclamped SiLU.
@@ -125,10 +125,7 @@ class RadianceQuarkW4A16Experts(AiterW4A16ExpertsMonolithic):
         "Radiance Quark MXFP4 experts retain packed weights",
         "Quark W4A4 expert dispatch",
     )
-    apply(
-        quark,
-        "class QuarkOCP_MX_MoEMethod(QuarkMoEMethod):",
-        '''def _radiance_quark_mxfp4_moe(moe: FusedMoEConfig) -> bool:
+    dispatch = '''def _radiance_quark_mxfp4_moe(moe: FusedMoEConfig) -> bool:
     import os
 
     if os.environ.get("RADIANCE_QUARK_MXFP4_MOE") != "1" or not current_platform.is_rocm():
@@ -143,7 +140,7 @@ class RadianceQuarkW4A16Experts(AiterW4A16ExpertsMonolithic):
         _radiance_rdna4_w4a16_enabled()
         and RadianceQuarkW4A16Experts._supports_activation(moe.activation)
         and moe.moe_backend == "auto"
-        and getattr(model, "model_type", None) == "qwen3_5_moe"
+        and getattr(model, "model_type", None) in ("qwen3_5_moe", "qwen4_exp")
         and (moe.hidden_dim, moe.intermediate_size, moe.num_experts, moe.experts_per_token)
         == (2048, 512, 256, 8)
         and moe.moe_parallel_config.tp_size in (1, 2)
@@ -151,10 +148,17 @@ class RadianceQuarkW4A16Experts(AiterW4A16ExpertsMonolithic):
     )
 
 
-class QuarkOCP_MX_MoEMethod(QuarkMoEMethod):''',
-        "def _radiance_quark_mxfp4_moe(",
-        "Quark W4A16 dispatch scope",
+class QuarkOCP_MX_MoEMethod(QuarkMoEMethod):'''
+    # Patch-only builds may already contain the Qwen3.5-only function.
+    # Match its full body so unrelated dispatch changes fail closed.
+    previous = dispatch.replace(
+        'in ("qwen3_5_moe", "qwen4_exp")', '== "qwen3_5_moe"'
     )
+    source = quark.read_text()
+    anchor = "class QuarkOCP_MX_MoEMethod(QuarkMoEMethod):"
+    if "def _radiance_quark_mxfp4_moe(" in source:
+        anchor = previous
+    apply(quark, anchor, dispatch, dispatch, "Quark W4A16 dispatch scope")
 
 
 if __name__ == "__main__":

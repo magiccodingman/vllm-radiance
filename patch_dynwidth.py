@@ -37,9 +37,10 @@ SP = Path(sysconfig.get_paths()["purelib"])
 TARGET = SP / "vllm/v1/core/sched/scheduler.py"
 SENTINEL = "_radiance_dynw_observe"
 
-HUNK_A_ANCHOR = """                num_rejected = num_draft_tokens - num_accepted
+HUNK_A_ANCHOR = """                num_rejected = len(scheduled_spec_token_ids) - num_accepted
 """
-HUNK_A_ADD = """                self._radiance_dynw_observe(request, num_accepted, num_draft_tokens)
+HUNK_A_ADD = """                if not output_is_stale:
+                    self._radiance_dynw_observe(request, num_accepted, num_verified)
 """
 
 HUNK_B_ANCHOR = """            request.spec_token_ids = self.structured_output_manager.trim_spec_tokens(

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure one uncached, exact-token serving wave on an isolated endpoint."""
+"""Measure one exact-token serving wave (uncached by default) on an isolated endpoint."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -132,11 +132,12 @@ def measure(args, index, ids, barrier, epoch):
                         if generated:
                             chunks.append((time.monotonic() - started, len(generated)))
                             output.extend(generated)
+        expected_cache = getattr(args, "expected_cached_tokens", 0)
         if (not done or not chunks or not usage or finish != "length"
                 or usage["prompt_tokens"] != len(ids)
                 or usage["completion_tokens"] != len(output)
                 or len(output) != args.output_tokens
-                or (usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0)):
+                or (usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0) != expected_cache):
             raise ValueError(f"Unexpected stream accounting: done={done}, finish={finish}, usage={usage}")
         ttft, first_tokens = chunks[0]
         decode_time = chunks[-1][0] - ttft
@@ -156,6 +157,15 @@ def measure(args, index, ids, barrier, epoch):
         }
 
 
+def kv_fraction(metrics):
+    """Report the busiest engine. Missing KV telemetry is distinct from idle."""
+    pattern = r"^vllm:kv_cache_usage_perc(?:\{[^}]*\})?\s+(\S+)"
+    readings = [float(x) for x in re.findall(pattern, metrics, re.M)]
+    if any(not 0 <= x <= 1 for x in readings):
+        raise ValueError("Invalid KV cache fraction")
+    return max(readings, default=None)
+
+
 def sample_scheduler(endpoint, stop, samples, errors):
     pattern = r"^vllm:num_requests_(running|waiting)(?:\{[^}]*\})?\s+(\S+)"
     while not stop.is_set():
@@ -165,8 +175,10 @@ def sample_scheduler(endpoint, stop, samples, errors):
             pairs = re.findall(pattern, metrics, re.M)
             if {key for key, _ in pairs} != {"running", "waiting"}:
                 raise ValueError("Scheduler metrics are missing")
-            samples.append({key: sum(float(value) for metric, value in pairs if metric == key)
-                            for key in ("running", "waiting")})
+            sample = {key: sum(float(value) for metric, value in pairs if metric == key)
+                      for key in ("running", "waiting")}
+            sample["kv_fraction"] = kv_fraction(metrics)
+            samples.append(sample)
         except (OSError, ValueError) as error:
             errors.append(str(error))
         stop.wait(0.2)
@@ -238,6 +250,8 @@ def main():
     parser.add_argument("--salt", required=True, help="Use a fresh salt for every measured wave")
     parser.add_argument("--request-timeout", type=float, default=180,
                         help="HTTP inactivity timeout in seconds for each completion")
+    parser.add_argument("--expected-cached-tokens", type=int, default=0,
+                        help="Require this exact prefix hit for every replayed prompt")
     prompt_options = parser.add_mutually_exclusive_group()
     prompt_options.add_argument("--save-prompts", type=Path, help="Save exact generated token IDs for replay")
     prompt_options.add_argument("--replay-prompts", type=Path, help="Reuse a token-ID bundle with a compatible tokenizer")
@@ -254,6 +268,10 @@ def main():
         parser.error("Request timeout must be finite and positive")
     if not re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", args.salt):
         parser.error("Use a cache salt of 1-128 letters, digits, periods, underscores or hyphens")
+    if not 0 <= args.expected_cached_tokens < args.input_tokens:
+        parser.error("Expected prefix length must be in [0, input length)")
+    if args.expected_cached_tokens and not args.replay_prompts:
+        parser.error("Prefix measurements require a verified replay bundle")
     if args.output.exists():
         parser.error("Provide a new output path")
 
@@ -302,6 +320,7 @@ def main():
             "schema": 2, "model": args.model, "salt": args.salt, "input_tokens": args.input_tokens,
             "output_tokens": args.output_tokens, "submitted": args.concurrency,
             "completed": len(completed), "elapsed_s": elapsed,
+            "expected_cached_tokens": args.expected_cached_tokens,
             "request_timeout_s": args.request_timeout,
             "prompt_source": "token-id bundle" if args.replay_prompts else "synthetic C# declarations",
             "aggregate_output_tps": sum(row["usage"]["completion_tokens"] for row in completed) / elapsed,
@@ -311,6 +330,8 @@ def main():
             "seconds_by_open_stream_count": stream_overlap(requests),
             "peak_active": max((row["running"] for row in samples), default=None),
             "peak_queued": max((row["waiting"] for row in samples), default=None),
+            "peak_kv_fraction": max((s["kv_fraction"] for s in samples
+                                     if s["kv_fraction"] is not None), default=None),
             "scheduler_samples": len(samples), "sampling_errors": errors, "requests": requests,
             **server_evidence,
         }, stream, indent=2)

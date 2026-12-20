@@ -1,0 +1,3 @@
+(MainProcess pid=1) INFO 12-19 23:24:00 [hyperconnection.py:277] GatedResidual qualifies for the fused RDNA4 HC kernels for <= 32 rows.
+(MainProcess pid=1) INFO 12-19 23:26:47 [model_runner.py:1250] Graph capturing finished in 5 secs, took 0.35 GiB
+(MainProcess pid=1) WARNING 12-19 23:26:57 [jit_monitor.py:143] Triton kernel JIT compilation during inference: _hc_down_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.

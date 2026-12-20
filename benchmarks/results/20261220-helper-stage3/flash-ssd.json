@@ -1,0 +1,15 @@
+{
+  "session": "rh3-xZWEAAFY",
+  "image": "sha256:22e85a20864ae8c1c52fd2a1fc64b82f5e16466ff8330225cbd55997175a4225",
+  "config": "# Reference engine only. Bind the container port to loopback on the host.\nserver:\n  host: 0.0.0.0\n  port: 8000\nmemory:\n  gpu-headroom-mib: 768\nmodels:\n  flashnext:\n    model: /models/qwen3.8-next-flash-iqr-v4.rad\n    tp: 2\n    tp-wire: wht6\n    max-num-seqs: 8\n    max-model-len: 200000\n    placement: expert_tiered\n    host-pool-mib: 7168\n    weights-disk-tier: true\n    ngram-placement: disk\n    kv-cache-dtype: i8\n    prefix-cache-mib: 4096\n    num-speculative-tokens: 3\n    max-num-batched-tokens: 2048\n    expert-stats: /stats/routing.json\n",
+  "status": 1,
+  "restored_stream": true,
+  "timing": "260128.93 old_stop_begin\n260134.12 old_stop_end\n260134.12 draft-start\n260140.56 restore_begin\n260189.08 restore_end\n",
+  "raw_log_sha256": "83a0a485426b5f03851746b924c2b2d3f53ec0e3de02d863c8d37690afc0d5c1",
+  "stop": [
+    "W one --max-model-len sequence's cache (2.27 GiB) leaves the experts 24.93 GiB, short of the 26.39 GiB the pinned host pool cannot hold: raise --host-pool-mib or lower --max-model-len",
+    "DID NOT FIT",
+    "1287 x blk.*.ffn_gate_up_exps.*.weight + 3 more in the unit (1.49 GiB): neither VRAM nor the host pool has room, and its stored form is not the container's in a way a file read cannot make (a widening, a shard, or a relayout whose kernel has no relayout function), so the file tier cannot serve it",
+    "E startup stopped: out of memory (the reason is said above the startup report)"
+  ]
+}

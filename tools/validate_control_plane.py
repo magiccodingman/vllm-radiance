@@ -43,17 +43,39 @@ def docker_args(source: str) -> dict[str, str]:
     return result
 
 
-def docker_patch_loop(source: str) -> set[str]:
+def docker_patch_loop(source: str) -> list[str]:
     match = re.search(r"for\s+p\s+in\s+(.*?)\s*;\s*do", source, re.S)
     if not match:
         raise AssertionError("Dockerfile: could not find guarded patch application loop")
     body = match.group(1).replace("\\\n", " ").replace("\\", " ")
-    return {token for token in body.split() if token}
+    return body.split()
 
 
 def check_stack(repo: Path, stack: dict[str, Any], errors: list[str]) -> None:
     source = (repo / "Dockerfile").read_text()
     args = docker_args(source)
+    candidate = (repo / "VERSION").read_text().strip()
+    if f"IMAGE=vllm-radiance:{candidate}" not in (repo / ".env.example").read_text().split():
+        errors.append(".env.example: candidate image example must match VERSION")
+    for filename in ("Dockerfile", "Dockerfile.dev", "Dockerfile.patch"):
+        recipe = (repo / filename).read_text()
+        defaults = docker_args(recipe)
+        if "COPY radiance_platform_probe.py " not in recipe:
+            errors.append(f"{filename}: missing opt-in platform qualification probe")
+        for key in ("R4D_COMMIT", "R4D_UPSTREAM_COMMIT", "R4D_VERSION"):
+            if defaults.get(key) != args.get(key):
+                errors.append(f"{filename}: {key} differs from source build")
+        if defaults.get("RADIANCE_VERSION") != candidate:
+            errors.append(f"{filename}: default RADIANCE_VERSION must match VERSION")
+        for key in ("VLLM_VERSION", "VLLM_COMMIT", "XGRAMMAR_VERSION", "TRANSFORMERS_VERSION"):
+            if key in defaults and defaults[key] != args.get(key):
+                errors.append(f"{filename}: {key} differs from source build")
+    for filename in ("Dockerfile", "Dockerfile.dev"):
+        recipe = (repo / filename).read_text()
+        prep = "bash /opt/upstream/vllm-qwen4-v035/prepare.sh"
+        build = "pip wheel --no-build-isolation --no-deps . -w /wheels"
+        if recipe.count(prep) != 1 or recipe.find(prep) >= recipe.rfind(build):
+            errors.append(f"{filename}: missing Qwen4 source preparation before vLLM wheel")
     components = stack.get("components")
     if not isinstance(components, list):
         errors.append("stack.yaml: components must be a list")
@@ -209,7 +231,13 @@ def check_patches(
         stem for stem, item in by_stem.items()
         if item.get("active") and item.get("activation") == "dockerfile-direct"
     }
-    direct_docker = docker_patch_loop((repo / "Dockerfile").read_text())
+    ordered = docker_patch_loop((repo / "Dockerfile").read_text())
+    direct_docker = set(ordered)
+    if len(ordered) != len(direct_docker):
+        errors.append("Dockerfile: duplicate overlay in patch loop")
+    for variant in ("Dockerfile.dev", "Dockerfile.patch"):
+        if docker_patch_loop((repo / variant).read_text()) != ordered:
+            errors.append(f"{variant}: guarded overlays must match Dockerfile in order")
     if direct_manifest != direct_docker:
         missing_registry = sorted(direct_docker - direct_manifest)
         not_direct = sorted(direct_manifest - direct_docker)
