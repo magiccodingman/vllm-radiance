@@ -4942,3 +4942,42 @@ or adding a grammar to unconstrained requests would change semantics.
 Keep explicit chat and structured controls separate. Each historical
 check passed. Exit zero, d08e2271326f restored with HTTP 200, smoke,
 stream DONE and lease release verified. Session ie027-queuesample-TcmYPN6K.
+
+### R167–168 native sparse membership on identical scores
+
+[Observer, control and replay](../../benchmarks/results/20261218-ie027/draw/ties-r168).
+Target only. R167 ie027-qmembership-rLREfS5h monitored R166's full
+application capture and two scored probes. R168 ie027-qties-VRfsApGC
+extended this to four probes and repeated native selection offline
+inside each worker on the full run's tied row. No changes to live
+selection. The three original modules are from the stopped R166
+direct container. Name each by replacing / below vllm with _.
+Run prepare.py in a fresh copy of R166's setup with an empty trace
+directory. Adjust session names for isolation, insert enough.py after
+each scored repeat starting with the second to break on a second
+membership, and regenerate input hashes before launch. Bind only
+the derived modules and private trace directory as in prepare.py.
+Use report.py SESSION 3 for R167 or SESSION 5 for the retained R168.
+Synthetic malformed indices, stale positions, wrong owner and incorrect
+visibility were rejected offline.
+
+On both ranks observe positions 2918–2923 for the single live row.
+Across ten QSA layers only layer 15 at 2921 had an exact cutoff tie.
+The 730 visible scores in a 32768-column row tied blocks 486 and 586
+for the last of 512 places. All eight instrumented generations followed
+the first R166 prefix with 486. The alternate live path was not captured.
+On the identical visible scores replay the installed top_k_per_row_decode
+128 times per rank per tail fill. Membership after sorting:
+
+| Rank | Invisible fill | 486 | 586 |
+| --- | ---: | ---: | ---: |
+| 0 | -1e6 | 29 | 99 |
+| 0 | +1e6 | 31 | 97 |
+| 1 | -1e6 | 30 | 98 |
+| 1 | +1e6 | 30 | 98 |
+
+Both sets satisfy top-k. Neither dropped a higher score. Sorting the
+chosen IDs cannot settle cutoff membership. This establishes a real
+source of variation. It does not prove end-to-end causality. Both
+sessions restored d08e2271326f with smoke, HTTP 200, stream DONE
+and free lease. Probe timings do not establish serving performance.
