@@ -340,3 +340,36 @@ tokens and measured reuse. Favor 128000 as the normal ceiling per request
 and reserve fresh 262144 for latency-tolerant work. Avoid deploying
 the high-water KV experiment as a default. Neither sampled active counts
 nor these screening rates certify sustained capacity or release parity.
+
+## Quark expert-only parameter offload
+
+The [resident MXFP4 control](mxfp4-ar.json) and both experiments use
+the same 16-slot TP2 setup with native AITER_TRITON_MXFP4_BF16, BF16
+DFlash2 width three and disk BF16 Engram. Replace --cpu-offload-gb=0
+with the arguments in the referenced JSON. Parameter matching targets
+experts. It does not select experts from live routing heat.
+
+* [UVA](mx-uva.json), rh3-cISWqjmL. With --cpu-offload-gb=1
+  --cpu-offload-params experts both ranks logged 1.12 GiB at selection
+  and model load fell from 12.41 to 11.30 GiB. The limit is checked
+  before the next tensor. No split inside a parameter. Solo fell from
+  96.48 to 78.9 TPS. C16 chat reached 295/352. At 16 × 8192, 512 out,
+  all 16 prompt and output digests matched resident. Wall TPS was
+  221.56 vs 194.30, p95 TTFT 25.19 vs 33.26 s and median decode
+  22.62 vs 23.18 TPS. One wave, with concurrent CPU compilation and
+  checkpoint download during the offload trial. No speed recommendation.
+  The UVA and resident sessions did not collect hardware traffic samples.
+* **Rejected** [grouped prefetch](mx-prefetch.json), rh3-HpO6gzsK.
+  Group eight, one layer per group, one step ahead, experts only.
+  Rank zero logged five modules and 1.0695 decimal GB offloaded with
+  0.2139 GB static pool. The model-load log still read 12.41 GiB.
+  Smoke and prefix resume passed. Solo was 55.5 TPS. During the first
+  eight-chat wave the engine reported GPU Hang and the stream had no
+  choices. At 19:42:52 UTC on December 20 the kernel logged MES queue
+  removal failure on 0000:06:00.0 and a reset. The reset succeeded
+  at 19:42:54 with loss of device memory. No cause attributed. No retry.
+  The failed trial has status 1. The prior experimental endpoint was
+  restored and passed health, chat, reasoning, tool and stream checks.
+  Keep this combination excluded. Do not infer a pass from partial rows.
+
+No general CPU weight offload is recommended in the resident profile.
