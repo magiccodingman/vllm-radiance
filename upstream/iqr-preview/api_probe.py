@@ -84,9 +84,9 @@ def arguments():
     ]
 
 
-async def completion(client, text, limit, stream):
+async def completion(client, text, limit, stream, model="iq5r"):
     body = {
-        "model": "iq5r",
+        "model": model,
         "messages": [{"role": "user", "content": text}],
         "max_tokens": limit,
         "temperature": 0,
