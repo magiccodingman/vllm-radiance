@@ -147,3 +147,37 @@ hashes across repeats were 0/16 for shared memory and 1/16 for R4D.
 Scheduling, warmup and prefix reuse were uncontrolled. Do not attribute
 all short-wave differences to transport or claim universal parity. Keep
 R4D for subsequent experiments. No production change.
+
+## Matched AMD checkpoint
+
+[MXFP4 result](mxfp4-ar.json) with the same image, 16 slots,
+10 GiB KV per GPU, mode 0 full decode graphs, exact R4D and
+TRITON_ATTN. Use vllm serve, the original AMD target, the recorded
+BF16 draft settings and native W4A16 enabled. The log showed 40
+RadianceQuarkW4A16Experts layers and 12.41 GiB per rank at load.
+All prompt ID digests matched the IQ5R control. Each checkpoint
+keeps its own table and execution backend. This measures the deployed
+combinations, not a quantization-only effect.
+
+| Total context | Jobs | IQ5R wall TPS | MXFP4 wall TPS | IQ5R p95 TTFT s | MXFP4 p95 TTFT s |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 8192 | 16 | 235.05 | 194.30 | 26.41 | 33.26 |
+| 32768 | 4 | 55.34 | 54.76 | 29.87 | 31.44 |
+| 128000 | 1 | 12.96 | 13.99 | 33.49 | 31.47 |
+
+MXFP4 solo coding reached 96.48 TPS versus IQ5R 86.69. Its C16
+chat waves ran at 268/309 with p95 first content of 7.92/5.79 s.
+Recheck the warm path before using short-chat differences for sizing.
+Keep both formats. Neither result implies an output-quality ranking.
+
+## Expert placement
+
+At 53b54269 use IQR_CHECK_TP=2 and IQR_MIGRATE=check on
+check_tier.py with the IQ5R TP2 environment above. Both ranks use
+655872 gate/up and 328192 down bytes per expert, including the
+rank-local 512 bytes beyond codes. [Graph pairs](tier-check.rows)
+on layer 22 cover reordered routes, protected experts, entry,
+eviction and restore for M=4/32/256. All 42 observations matched
+resident and each rank recorded 28 moves in 128 eligible updates.
+This qualifies the isolated discriminator only. The TP1 prefetcher
+remains excluded on two ranks.
