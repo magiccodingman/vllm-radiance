@@ -1,0 +1,21 @@
+# Reference engine only. Bind the container port to loopback on the host.
+server:
+  host: 0.0.0.0
+  port: 8000
+memory:
+  gpu-headroom-mib: 768
+models:
+  flashnext:
+    model: /models/qwen3.8-next-flash-iqr-v4.rad
+    tp: 2
+    tp-wire: wht6
+    max-num-seqs: 8
+    max-model-len: 200000
+    placement: expert_tiered
+    host-pool-mib: 12288
+    ngram-placement: disk
+    kv-cache-dtype: i8
+    prefix-cache-mib: 4096
+    num-speculative-tokens: 3
+    max-num-batched-tokens: 2048
+    expert-stats: /stats/routing.json

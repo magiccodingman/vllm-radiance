@@ -396,3 +396,65 @@ busy over the three capacity waves. Whole-host swap recorded 104 pages
 in and zero out. The 10 GiB preset covers these cases with more margin
 than wide. The long prefill delay is material. Apply the latency budget
 before allowing that many fresh prompts to start at once.
+
+## Flash-Next standalone reference
+
+This comparison uses a separate model, engine, KV format, MTP and **lossy**
+WHT6 TP transport above the engine threshold of 128 KiB. Never compare
+these TPS directly against Qwen4 as a kernel or quantization speedup.
+The vLLM defaults were untouched. Both devices are R9700s. The observed
+power caps were 210 W (03:00.0) and 300 W (06:00.0), left unchanged.
+
+* Build [StillDeadcode 2.11.0](https://codeberg.org/StillDeadcode/radiance/src/commit/127f164786e107d2c93c7021d9711db1c06a4a43)
+  using upstream/iqr-preview/build-reference.sh with BASE_IMAGE set to
+  the image in flash.json. Limit the build to three CPUs, -j 3, 9 GiB.
+  The server-side build used CMake 3.31.6 and gfx1201. Engine SHA256
+  1d26f0772df4abb18dc310fb185db8e5f75b6f9f1ee6b5015e764220879e31aa,
+  libr4d.so 5c14e0881b64d4f09ae2b94b0814b9a8a612270fcc9a284d4e7d223833645c7d.
+* [IQR-V4 model](https://huggingface.co/StillDeadcode/qwen3.8-next-flash-iqr-v4/tree/679c943216e5a33da5f458b5da378586219e874b)
+  qwen3.8-next-flash-iqr-v4.rad, 121678372864 bytes, verified SHA256
+  25aff8c950f4b823bc8b77c8184ed48827cb47058ffce08ae2c83b12e021fea0.
+* [Reference configuration](flash.yaml) follows the card with 768 MiB
+  headroom instead of 96, explicit disk n-grams and routing statistics.
+  Use a fresh authorized experimental lease and isolated container for
+  each run. Preserve the two render nodes, four CPUs and 36 GiB cgroup
+  cap with no swap. Read-only mounts for /build, /models and receipt
+  config at /settings/config.yaml. Write statistics to isolated /stats.
+  Set RADIANCE_HOME=/build/radiance_home and ROCR_VISIBLE_DEVICES=0,1
+  after verifying PCI identity. Run /build/bin/radiance --config
+  /settings/config.yaml --check without devices first. Then serve without
+  --check, container 8000 bound only to 127.0.0.1:18746 on the host.
+  From repository root run python3 -B benchmarks/results/20261220-helper-stage3/flash_panel.py
+  with httpx. Save stdout as short.rows. Shut down gracefully to collect
+  final mover counters. flash_receipt.py reduces the guarded session.
+  Use smoke_and_chat in each resources file. Capacity covers teardown.
+* C1 solo requests 512 output tokens, C4/8 short up to 192, long
+  roughly 8800 input and 128 generated. TPS includes prefill. Sampling
+  every 400 ms saw up to eight active on short C8, only five in the
+  first long C8 run. Peaks can miss short jobs.
+
+| Trial | Solo | Short C4 | Short C8 twice | Long C1 / C4 / C8 | H2D GiB | D2H GiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Dynamic](flash.json) | 244 | 440 | 604 / 589 | 60 / 70 / 69 | 401.10 | 11.32 |
+| [Hot quarter](flash-pin.json) | 253 | 459 | 602 / 611 | 61 / 73 / 69 | 409.85 | 1.98 |
+| [4096 budget](flash-batch.json) | 244 | 438 | 592 / 601 | 59 / 66 / 67 | 287.23 | 12.28 |
+| [4096 budget and checkpoint interval](flash-4096.json) | 244 | 438 | 598 / 608 | 60 / 63 / 66 | 256.62 | 12.48 |
+
+Movement sums both engine movers over the whole panel. It excludes
+other PCIe traffic. All four used host-pool-mib 12288, i8 KV, 8 slots,
+200000 configured maximum, MTP3 and a 4096 MiB prefix pool. The baseline
+reported 5.98 GiB of experts in RAM per rank, 8591/8560 promotions,
+6373/6360 demotions and 376 accepted of 414 drafted on solo. Hot quarter
+uses [the same workload's decode profile](flash-profile.json) mounted at
+/settings/profile.json, pinning 6247 units per rank. This favors the
+pinning trial. Keep dynamic until a distinct workload supports a change.
+At 4096 budget alone the checkpoint interval limited chunks to 2048.
+Raising both cut H2D by 36% but did not improve wall throughput.
+Retain 2048. VRAM reached about 31 GiB per GPU. No maximum-context,
+quality, sustained reliability or production claim.
+
+[Disk overflow](flash-ssd.json) at 7168 MiB host pool failed placement
+before serving. Rank zero needed 1287 more units, 1.49 GiB, whose stored
+form could not supply the runtime layout by file read. This is not a
+measured SSD throughput result. No disk expert promotion. N-gram disk
+reads worked independently. No duplicate checkpoint or repacking.
