@@ -82,3 +82,43 @@ ran at 73.25 output tokens/s wall. Sixteen submitted jobs yielded
 at once. First C2 included a 6.26 s first-content outlier. Keep cold
 and repeat measurements separate. This establishes a baseline for
 sizing and transport experiments only.
+
+## 16-slot comparison
+
+[Shared-memory control](iq5r-shm.json) on 624425f9. Keep all entrypoint
+and service settings above, change only the four recorded limits
+(16 sequences, 262144 context, 10 GiB KV/rank and capture sizes
+4/8/16/32/48/64). Use CONTROL_CONTEXT_LEN=262144 for the candidate
+smoke. Run the panel with `2 4 8 16 16`. Follow with
+`python3 benchmarks/bin/run_serving_capacity.py --model qwen4-dev
+--input-tokens 7680 --output-tokens 512 --concurrency 16 --salt UNIQUE
+--server-metrics --output WAVE.json` and repeat with (32256,4)
+and (127488,1). Choose fresh salts and compare the hashes of the token
+IDs across arms. Use report.py on the guarded session directory to
+retain server histograms, prompt and output identities and raw hashes
+without stream chunk logs.
+
+| Total tokens per request | Peak running | Peak waiting | Aggregate wall output TPS | Median request decode TPS | p95 TTFT s |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 8192 | 16 | 15 | 199.01 | 26.69 | 34.36 |
+| 32768 | 4 | 3 | 50.44 | 28.55 | 33.01 |
+| 128000 | 1 | 0 | 12.08 | 70.82 | 35.18 |
+
+Peak waiting and running occur at different times. These fresh C#
+declaration prompts measure full-wave time including prefill and queueing.
+The two short 16-job chat waves ran at 430 and 399 TPS. This is an
+initial screen. It does not establish sustainable maximum concurrency.
+
+## Collective discriminator
+
+At dc0055a6 run [check_tp2_collectives.py](../../bin/check_tp2_collectives.py)
+in the same isolated dual-device image before loading the model.
+Keep NCCL_P2P_DISABLE=1 and RADIANCE_USE_R4D_AR_QUANT=0.
+[Both ranks](collectives.jsonl) use BF16 rows of width 2048, two
+seeded pairs, graph replay with first/second/first inputs, and
+post-loop exact checks. Measure ABBA brackets including a clone
+on the in-place torch RCCL path to produce a separate output.
+At four rows the rank-zero averages were 30.46 µs for clone plus
+RCCL and 8.04 µs for exact R4D. At 6144 rows these were 1816 and
+982 µs. The integrated PyNCCL call need not pay the same clone cost.
+Use the serving comparison for deployment decisions.
