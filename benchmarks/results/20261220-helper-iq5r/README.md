@@ -226,3 +226,31 @@ All four follow-ups hit 126,208 tokens. Duration for the two waves
 after priming fell from 173.99 to 46.14 seconds. The follow-up avoided
 two preemptions. This is a candidate for a shared repository with
 short edits. Four independent 128,000-token contexts are unproven.
+
+### Integrated native expert transport
+
+Use the same image and workload at 428a9392. Set `IQR_HC=1` and
+`IQR_TRANSPORT=both` before `bash upstream/iqr-preview/run-tp1.sh service 7 2048`.
+For width three also set `IQR_MORE_KV=1` and change 7 to 3.
+[Width seven](service-native7.rows) and [width three](service-native3.rows)
+use BF16 drafting, 16,384 max length, eight slots and FP8 KV.
+
+| Workload | PyTorch W7, 4 GiB | Native W7, 4 GiB | Native W3, 4.5 GiB |
+| --- | ---: | ---: | ---: |
+| Timed C# wall TPS | 139.5 | 136.5 | 118.4 |
+| Target replay ms mean | 21.68 | 18.67 | 16.18 |
+| C# review wall TPS | 94.8 | 110.9 | 89.9 |
+| Two counters wall TPS | 133.6 | 151.7 | 176.5 |
+| Eight counters wall TPS | 196.5 | 169.2 | 216.4 |
+| Eight counters peak decoding | 4 | 4 | 8 |
+| Eight counters all decoding (s) | 0 | 0 | 4.91 |
+| Repeated four-request review wall TPS | 137.7 | 206.0 | 171.7 |
+
+Native W7 needed 170 proposals on the timed coding case versus 146
+for PyTorch W7. Text differed. The event improvement alone was
+insufficient to speed up the request. W3 changes width, block size
+and allocation together. At C8 its peak cache usage was 74.9%, TTFT
+p95 3.30 s including first-shape compilation and peak sampled VRAM
+30.28 GiB. W3 and W7 passed both JSON checks, called the requested
+fixture, named both failures and ran without preemption. No adaptive
+policy, latency SLO or general text equivalence is inferred.
