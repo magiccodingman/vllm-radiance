@@ -9,8 +9,11 @@ from .diagnostic_contract import DiagnosticError
 SOURCE = "24ef72d543ba26ed3ff52c9583e1da4cf2905e04542810bcef9be4906022f180"
 
 
-def build(source):
-    if hashlib.sha256(source).hexdigest() != SOURCE:
+STOCK_A12_SOURCE = "e685c67666f2fd5b90f7264173fbabe6be42129730b15e45b8e6a224a5c41401"
+
+
+def build(source, *, trace_first_decode=False, trace_head=False, prepared_head=False):
+    if hashlib.sha256(source).hexdigest() not in (SOURCE, STOCK_A12_SOURCE):
         raise DiagnosticError("worker source differs from the qualified diagnostic anchor")
     text = source.decode()
     sample_anchor = "        sampler_output: SamplerOutput | None\n"
@@ -41,6 +44,40 @@ def build(source):
                     sampler_output.sampled_token_ids, num_sampled, self.vocab_size,
                 )
 ''' + draft_anchor)
+    if trace_first_decode:
+        anchor = "                        with target_forward():\n"
+        if text.count(anchor) != 1:
+            raise DiagnosticError("eager target trace site is ambiguous")
+        text = text.replace(anchor, """                        from qwen_r9700_lab.qwen4_forced_worker import first_decode_trace
+
+                        with (target_forward(), first_decode_trace(
+                            input_batch, batch_desc.cg_mode.name,
+                            "/ie004-history", "/ie004-evidence",
+                        )):
+""")
+    if trace_head:
+        anchor = "            logits = self.model_state.compute_sample_logits(sample_hidden_states)\n"
+        if text.count(anchor) != 1:
+            raise DiagnosticError("target head trace site is ambiguous")
+        text = text.replace(anchor, """            from qwen_r9700_lab.qwen4_forced_worker import first_decode_trace
+
+            with first_decode_trace(
+                input_batch, "NONE", "/ie004-history", "/ie004-evidence", phase="head"
+            ):
+                logits = self.model_state.compute_sample_logits(sample_hidden_states)
+""")
+    if prepared_head:
+        anchor = "            logits = self.model_state.compute_sample_logits(sample_hidden_states)\n"
+        if text.count(anchor) != 1:
+            raise DiagnosticError("prepared target head site is ambiguous")
+        text = text.replace(anchor, """            from qwen_r9700_lab.qwen4_prepared_vocabulary import prepared_head_scope
+
+            with prepared_head_scope(
+                input_batch, "/ie004-tools/prepared-head-reference.json",
+                "/ie004-history", "/ie004-evidence",
+            ):
+                logits = self.model_state.compute_sample_logits(sample_hidden_states)
+""")
     compile(text, "model_runner.py", "exec")
     return text
 

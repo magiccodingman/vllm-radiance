@@ -1,0 +1,65 @@
+{
+  "run": "ie026-a12-shared21-causal.ITPlRGq4",
+  "position": 51,
+  "ranks": {
+    "0": {
+      "weight_sha256": "4981a7d197a9a56e99413f1c550d735a2260e26196e02e3b974aa47998bf97d2",
+      "positions": {
+        "51": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              3494
+            ]
+          },
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "payload": {
+            "name": "gdn-qkvz-layer-25-position-51-rank-0.bf16",
+            "reference_sha256": "2760f6f1048c81d13456e729bc3b91eb68ff8dbdebbc757e26fcb0b76d96cad1",
+            "input_sha256": "7bf638da06668989342f07bb2377b2fec4e7d50275f1c5e3b37d886358a058f3",
+            "stock_sha256": {
+              "solo": "2760f6f1048c81d13456e729bc3b91eb68ff8dbdebbc757e26fcb0b76d96cad1",
+              "grouped": "0826f7a9c7653c370c713a2afceaf274bf2f5ac59ffaa8d3bb8e0d014622d160"
+            }
+          }
+        }
+      },
+      "causal_rows": []
+    },
+    "1": {
+      "weight_sha256": "d02eed9b796febe0cf4413e43aaba5acc53d579dd36b2d492f1c00750105e8d0",
+      "positions": {
+        "51": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [
+              159,
+              5805
+            ],
+            "grouped": [
+              159
+            ]
+          },
+          "stock_different_words": 2,
+          "reference_different_words": 0,
+          "payload": {
+            "name": "gdn-qkvz-layer-25-position-51-rank-1.bf16",
+            "reference_sha256": "8c8a14dea919438f141aec362d128f558620b50bd71e3567f9804f52082a3adf",
+            "input_sha256": "7bf638da06668989342f07bb2377b2fec4e7d50275f1c5e3b37d886358a058f3",
+            "stock_sha256": {
+              "solo": "1582be28a6ebae9f237b581e00e8c6bd26c2cac04524b78b113d8bee6373e239",
+              "grouped": "872c0a6e534f73fdf499fcfb22af28c33ec5093687fda869047b6edec9bd2cda"
+            }
+          }
+        }
+      },
+      "causal_rows": []
+    }
+  }
+}

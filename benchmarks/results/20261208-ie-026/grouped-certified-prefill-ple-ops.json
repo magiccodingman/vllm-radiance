@@ -1,0 +1,181 @@
+{
+  "run": "ie026-grouped-ple-ops128.dHp7eqUO",
+  "control": "ie026-grouped-shared128.SolhKMJ9",
+  "peer_wires_exact": 6,
+  "guarded_substitutions": 18,
+  "serving": [
+    {
+      "mode": "stock",
+      "offset": 0,
+      "token_exact": true,
+      "full_wire_exact": false,
+      "same_token_logprob_delta_before": 0.0049765706062316895,
+      "same_token_logprob_delta_after": 0.005657494068145752,
+      "solo_tokens": [
+        8160
+      ],
+      "grouped_tokens": [
+        8160
+      ]
+    },
+    {
+      "mode": "check",
+      "offset": 0,
+      "token_exact": false,
+      "full_wire_exact": false,
+      "same_token_logprob_delta_before": null,
+      "same_token_logprob_delta_after": null,
+      "solo_tokens": [
+        271
+      ],
+      "grouped_tokens": [
+        8160
+      ]
+    },
+    {
+      "mode": "cert",
+      "offset": 0,
+      "token_exact": false,
+      "full_wire_exact": false,
+      "same_token_logprob_delta_before": null,
+      "same_token_logprob_delta_after": null,
+      "solo_tokens": [
+        271
+      ],
+      "grouped_tokens": [
+        8160
+      ]
+    },
+    {
+      "mode": "stock",
+      "offset": 128,
+      "token_exact": true,
+      "full_wire_exact": false,
+      "same_token_logprob_delta_before": 0.0049765706062316895,
+      "same_token_logprob_delta_after": 0.005657494068145752,
+      "solo_tokens": [
+        8160
+      ],
+      "grouped_tokens": [
+        8160
+      ]
+    },
+    {
+      "mode": "check",
+      "offset": 128,
+      "token_exact": false,
+      "full_wire_exact": false,
+      "same_token_logprob_delta_before": null,
+      "same_token_logprob_delta_after": null,
+      "solo_tokens": [
+        271
+      ],
+      "grouped_tokens": [
+        8160
+      ]
+    },
+    {
+      "mode": "cert",
+      "offset": 128,
+      "token_exact": false,
+      "full_wire_exact": false,
+      "same_token_logprob_delta_before": null,
+      "same_token_logprob_delta_after": null,
+      "solo_tokens": [
+        271
+      ],
+      "grouped_tokens": [
+        8160
+      ]
+    }
+  ],
+  "boundary_pairs": [
+    {
+      "rank": 0,
+      "offset": 0,
+      "first_difference": {
+        "layer": 1,
+        "stage": "ple-kv-projection"
+      }
+    },
+    {
+      "rank": 0,
+      "offset": 128,
+      "first_difference": {
+        "layer": 1,
+        "stage": "ple-kv-projection"
+      }
+    },
+    {
+      "rank": 1,
+      "offset": 0,
+      "first_difference": {
+        "layer": 1,
+        "stage": "ple-kv-projection"
+      }
+    },
+    {
+      "rank": 1,
+      "offset": 128,
+      "first_difference": {
+        "layer": 1,
+        "stage": "ple-kv-projection"
+      }
+    }
+  ],
+  "shared_stages": [
+    {
+      "rank": 0,
+      "offset": 0,
+      "stages_exact": {
+        "input": true,
+        "stock-gate-up-before-substitution": false,
+        "shared-down_proj": true,
+        "shared-gate": true,
+        "shared-output": true,
+        "router": true,
+        "output": true
+      }
+    },
+    {
+      "rank": 0,
+      "offset": 128,
+      "stages_exact": {
+        "input": true,
+        "stock-gate-up-before-substitution": false,
+        "shared-down_proj": true,
+        "shared-gate": true,
+        "shared-output": true,
+        "router": true,
+        "output": true
+      }
+    },
+    {
+      "rank": 1,
+      "offset": 0,
+      "stages_exact": {
+        "input": true,
+        "stock-gate-up-before-substitution": false,
+        "shared-down_proj": true,
+        "shared-gate": true,
+        "shared-output": true,
+        "router": true,
+        "output": true
+      }
+    },
+    {
+      "rank": 1,
+      "offset": 128,
+      "stages_exact": {
+        "input": true,
+        "stock-gate-up-before-substitution": false,
+        "shared-down_proj": true,
+        "shared-gate": true,
+        "shared-output": true,
+        "router": true,
+        "output": true
+      }
+    }
+  ],
+  "shared_substitutions": 18
+}

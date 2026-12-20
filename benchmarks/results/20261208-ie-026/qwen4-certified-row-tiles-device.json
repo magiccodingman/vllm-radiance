@@ -1,0 +1,38 @@
+{
+  "run": "ie026-qwen4-certified-row-tiles-device.nVNnGI1C",
+  "contract": "Both ranks passed exact device BF16 equality with rows split 128+128+1 and matched the independent word reference. Workspace is modeled, not physical peak. Timings are isolated GPU events with evident warmup asymmetry and cannot establish speedup or serving benefit.",
+  "ranks": [
+    {
+      "rank": 0,
+      "layer": 3,
+      "weight_sha256": "567ca3ffd647be8c73ee7f71d6bcfc630547eff56f1e608d1f46523cc3729a3c",
+      "native_stock_replayed": true,
+      "paired_row_tiles": {
+        "rows": 257,
+        "width": 4608,
+        "inner": 2048,
+        "output_sha256": "79ca740a138cfb9fa9c73c3e8237f733fd75d3c8c6507b09afc1971854ee2bc1",
+        "untiled_gpu_ms": 654.0242309570312,
+        "tiled_kernel_gpu_ms": 647.8602623045444,
+        "untiled_workspace_bytes": 42442012,
+        "tiled_workspace_bytes": 37773316
+      }
+    },
+    {
+      "rank": 1,
+      "layer": 3,
+      "weight_sha256": "0c2bb0cbc3f57ce75e357a0e83253d3ed762e837f53a31f2d7b126aa49fbcf80",
+      "native_stock_replayed": true,
+      "paired_row_tiles": {
+        "rows": 257,
+        "width": 4608,
+        "inner": 2048,
+        "output_sha256": "dabc4cf318ecad971fc400346d75f34190fdc6c4c6e075000153c9da7127b8e4",
+        "untiled_gpu_ms": 5.123766899108887,
+        "tiled_kernel_gpu_ms": 3.8815328925848007,
+        "untiled_workspace_bytes": 42442012,
+        "tiled_workspace_bytes": 37773316
+      }
+    }
+  ]
+}

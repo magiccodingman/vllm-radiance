@@ -1,0 +1,110 @@
+{
+  "serving_fidelity": {
+    "route": "ie026-a12-layer2-native-route-pnkikx95",
+    "projection": "ie026-a12-layer2-moe-pair-yu3qzabz",
+    "matched_projection_frames": 48,
+    "control": {
+      "run": "ie026-a12-layer2-native-route-pnkikx95",
+      "control": "ie026-a12-dense-layer2-mlp-apply-tnz73zi5",
+      "streams": 54,
+      "native_frames": 48,
+      "prior_consumer_receipts": 24,
+      "full_wires": 6,
+      "geometry": [
+        2164,
+        2164,
+        2164,
+        2168,
+        2292,
+        2292
+      ],
+      "control_inventory_sha256": "6cb6f5ad0e4fbcded67869fce5629d2603acc3a08566d488a683501509b9bc4e",
+      "restored_stream": {
+        "done": true,
+        "chunks": 4,
+        "content_chunks": 2,
+        "finish_events": 1
+      }
+    }
+  },
+  "native_routes": {
+    "capture": "ie026-a12-layer2-native-route-pnkikx95",
+    "certificate_sha256": "ef47f724f9756253583d112af217e27adcd64fcb77e420c5fdd2954fd9864b37",
+    "stock_solo_vs_mixed": {
+      "rows": 2164,
+      "changed_focal_rows": {
+        "ordered_ids": [],
+        "membership": [],
+        "order_only_ids": [],
+        "slot_weights": [],
+        "shared_expert_weights": [],
+        "expert_weight_map": []
+      },
+      "digests": {
+        "left": {
+          "sorted_membership": "ca79445d23ba751f0b794bd7a44f1c4c2ef39f22f0e13b458ba067c52d876ff4",
+          "weights_in_expert_order": "3e2db05e6956a3169aa00248edfd52c64c1bc7eb4472365cff5f28f8172f2505"
+        },
+        "right": {
+          "sorted_membership": "ca79445d23ba751f0b794bd7a44f1c4c2ef39f22f0e13b458ba067c52d876ff4",
+          "weights_in_expert_order": "3e2db05e6956a3169aa00248edfd52c64c1bc7eb4472365cff5f28f8172f2505"
+        }
+      }
+    },
+    "all_rank_frame_digests": [
+      [
+        [
+          "ca79445d23ba751f0b794bd7a44f1c4c2ef39f22f0e13b458ba067c52d876ff4",
+          "3e2db05e6956a3169aa00248edfd52c64c1bc7eb4472365cff5f28f8172f2505"
+        ],
+        [
+          "ca79445d23ba751f0b794bd7a44f1c4c2ef39f22f0e13b458ba067c52d876ff4",
+          "3e2db05e6956a3169aa00248edfd52c64c1bc7eb4472365cff5f28f8172f2505"
+        ],
+        [
+          "ca79445d23ba751f0b794bd7a44f1c4c2ef39f22f0e13b458ba067c52d876ff4",
+          "3e2db05e6956a3169aa00248edfd52c64c1bc7eb4472365cff5f28f8172f2505"
+        ],
+        [
+          "fc4b0fdaa525a96d80d008068276430016505946da47d25f120ec0e2fab8b202",
+          "da148f69a84bdac6a79ad55e2d9bc5b6bc2ee9783b590276de19209ffc07f491"
+        ],
+        [
+          "485caaac87e08304b9127ed955245cc67aafa8041b26c09d00e0e6cccac62d0a",
+          "76436e57cd3088e310fbc010cb3ea1f3e018195e20ec7d58b1ca26d414f1954f"
+        ],
+        [
+          "485caaac87e08304b9127ed955245cc67aafa8041b26c09d00e0e6cccac62d0a",
+          "76436e57cd3088e310fbc010cb3ea1f3e018195e20ec7d58b1ca26d414f1954f"
+        ]
+      ],
+      [
+        [
+          "ca79445d23ba751f0b794bd7a44f1c4c2ef39f22f0e13b458ba067c52d876ff4",
+          "3e2db05e6956a3169aa00248edfd52c64c1bc7eb4472365cff5f28f8172f2505"
+        ],
+        [
+          "ca79445d23ba751f0b794bd7a44f1c4c2ef39f22f0e13b458ba067c52d876ff4",
+          "3e2db05e6956a3169aa00248edfd52c64c1bc7eb4472365cff5f28f8172f2505"
+        ],
+        [
+          "ca79445d23ba751f0b794bd7a44f1c4c2ef39f22f0e13b458ba067c52d876ff4",
+          "3e2db05e6956a3169aa00248edfd52c64c1bc7eb4472365cff5f28f8172f2505"
+        ],
+        [
+          "fc4b0fdaa525a96d80d008068276430016505946da47d25f120ec0e2fab8b202",
+          "da148f69a84bdac6a79ad55e2d9bc5b6bc2ee9783b590276de19209ffc07f491"
+        ],
+        [
+          "485caaac87e08304b9127ed955245cc67aafa8041b26c09d00e0e6cccac62d0a",
+          "76436e57cd3088e310fbc010cb3ea1f3e018195e20ec7d58b1ca26d414f1954f"
+        ],
+        [
+          "485caaac87e08304b9127ed955245cc67aafa8041b26c09d00e0e6cccac62d0a",
+          "76436e57cd3088e310fbc010cb3ea1f3e018195e20ec7d58b1ca26d414f1954f"
+        ]
+      ]
+    ],
+    "scope": "Native consumed routes at layer 2. Canonical score substitution and serving effects require separate checks."
+  }
+}

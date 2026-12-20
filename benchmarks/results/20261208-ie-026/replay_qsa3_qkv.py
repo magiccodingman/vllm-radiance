@@ -7,22 +7,23 @@ import struct
 
 import torch
 
-from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
 
 
 PACKED = {2718: 1294, 2725: 1301}
-PREFIX = "model.language_model.layers.3.self_attn."
+PREFIX = "model.language_model.layers.{layer}.self_attn."
 
 
 def digest(value):
     return hashlib.sha256(value.detach().contiguous().view(torch.uint8).numpy()).hexdigest()
 
 
-def checkpoint_qkv(checkpoint, rank):
+def checkpoint_qkv(checkpoint, rank, *, layer=3):
+    if layer not in (3, 7, 11, 15, 19, 23, 27, 31, 35, 39):
+        raise ValueError("unsupported QSA replay descriptor layer")
     index = json.loads((checkpoint / "model.safetensors.index.json").read_text())["weight_map"]
     sections = []
     for name, count in (("q_proj", 8192), ("k_proj", 512), ("v_proj", 512)):
-        name = PREFIX + name + ".weight"
+        name = PREFIX.format(layer=layer) + name + ".weight"
         with (checkpoint / index[name]).open("rb") as stream:
             size, = struct.unpack("<Q", stream.read(8))
             if size > 32 * 1024**2:
@@ -65,6 +66,8 @@ def load_frame(captures, rank, packed, digest_rows, weight):
 
 
 def analyze(checkpoint, captures, rank, native):
+    from qwen_r9700_lab.linear_policy_evidence import certify_tiled_fp64_bf16_projection
+
     weight = checkpoint_qkv(checkpoint, rank)
     source = [captures / f"{name}-rank{rank}.jsonl" for name in ("producer-spans", "qsa3-attention")]
     records = [[json.loads(line) for line in path.read_text().splitlines()] for path in source]

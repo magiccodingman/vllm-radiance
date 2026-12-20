@@ -1,0 +1,547 @@
+{
+  "solo": "ie026-a12-next-wire-gdn2-hip-solo.qAhNn5mN",
+  "mixed": "ie026-a12-next-wire-gdn2-hip-mixed.mSLTlg4f",
+  "frozen_wire_and_scores_exact": true,
+  "ranks": {
+    "0": {
+      "first_unequal_exit": 2,
+      "differences": {
+        "0": [],
+        "1": [],
+        "2": [
+          "residual",
+          "block"
+        ],
+        "3": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "4": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "5": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "6": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "7": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "8": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "9": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "10": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "11": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "12": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "13": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "14": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "15": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "16": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "17": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "18": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "19": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "20": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "21": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "22": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "23": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "24": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "25": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "26": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "27": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "28": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "29": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "30": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "31": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "32": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "33": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "34": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "35": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "36": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "37": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "38": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "39": [
+          "residual",
+          "block",
+          "injection"
+        ]
+      },
+      "block2_differences": [
+        "attention_result",
+        "mlp_residual",
+        "mlp_input"
+      ],
+      "gdn2": {
+        "solo": {
+          "rank": 0,
+          "step": 6,
+          "accepted": 3,
+          "conv_index": 9,
+          "recurrent_index": 11,
+          "stages": {
+            "projection": {
+              "qkvz": "c1a728daef9fa2c4ccba384dc9c48adc966bb1d2174bacbead6e2e6fa16d35cf",
+              "ba": "92dd46c0b62f0835caab575f2191bcd5053d0605e838ef81ccbab6ca7ac253ae"
+            },
+            "state": {
+              "conv_history": "7a844adb8785f88f659349aa6783d60904a30dd78c74ed0bf154cfef7f483862",
+              "recurrent": "afe55ac3f32d7533ecf6c3179e36b220b9aabeca5c1369ec4d4ca1aebb8d4f0e"
+            },
+            "core_input": {
+              "qkv": "eeba9436ef65be14013d4697162e29fc8660df2e5d4abe639d815b01ab0fcdf1",
+              "a": "d1d6066539f07ff17e4af9aa7ba99994dd55094a8b507e20deff841ef544748c",
+              "b": "c50336191050e96824e0fc10c9e9d5ac6ee4c0a7225c42d81597b8a17dbb4577"
+            },
+            "post_conv": {
+              "qkv": "52695ba1857891676a3e7eb3f38d06b269d119ad5d12dc298da32bf84f9ff772"
+            },
+            "core_output": {
+              "recurrent": "9a63b541e998d2d21fef0513608f464818f8812edcccc46e318114609bd02209"
+            }
+          }
+        },
+        "mixed": {
+          "rank": 0,
+          "step": 9,
+          "accepted": 3,
+          "conv_index": 28,
+          "recurrent_index": 30,
+          "stages": {
+            "projection": {
+              "qkvz": "65ce9ab53a5ff09ade11e16b5782853e630bc07adce6c769e371fc87692f0d74",
+              "ba": "92dd46c0b62f0835caab575f2191bcd5053d0605e838ef81ccbab6ca7ac253ae"
+            },
+            "state": {
+              "conv_history": "7a844adb8785f88f659349aa6783d60904a30dd78c74ed0bf154cfef7f483862",
+              "recurrent": "afe55ac3f32d7533ecf6c3179e36b220b9aabeca5c1369ec4d4ca1aebb8d4f0e"
+            },
+            "core_input": {
+              "qkv": "caa650e91882a4ca052cde42eee57e41e87393c62849c30215939728846c43dd",
+              "a": "d1d6066539f07ff17e4af9aa7ba99994dd55094a8b507e20deff841ef544748c",
+              "b": "c50336191050e96824e0fc10c9e9d5ac6ee4c0a7225c42d81597b8a17dbb4577"
+            },
+            "post_conv": {
+              "qkv": "768b5d3c6b37d6345f1f9d9840de331a48ddc9d4e97f6adda559a7e741822f1b"
+            },
+            "core_output": {
+              "recurrent": "e1c5f85b5b3bee42686e43d213eff6b069618bab2954dd2841974c1f0c122784"
+            }
+          }
+        }
+      },
+      "gdn2_differences": {
+        "projection": [
+          "qkvz"
+        ],
+        "state": [],
+        "core_input": [
+          "qkv"
+        ],
+        "post_conv": [
+          "qkv"
+        ],
+        "core_output": [
+          "recurrent"
+        ]
+      }
+    },
+    "1": {
+      "first_unequal_exit": 2,
+      "differences": {
+        "0": [],
+        "1": [],
+        "2": [
+          "residual",
+          "block"
+        ],
+        "3": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "4": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "5": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "6": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "7": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "8": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "9": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "10": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "11": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "12": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "13": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "14": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "15": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "16": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "17": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "18": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "19": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "20": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "21": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "22": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "23": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "24": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "25": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "26": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "27": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "28": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "29": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "30": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "31": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "32": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "33": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "34": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "35": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "36": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "37": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "38": [
+          "residual",
+          "block",
+          "injection"
+        ],
+        "39": [
+          "residual",
+          "block",
+          "injection"
+        ]
+      },
+      "block2_differences": [
+        "attention_result",
+        "mlp_residual",
+        "mlp_input"
+      ],
+      "gdn2": {
+        "solo": {
+          "rank": 1,
+          "step": 6,
+          "accepted": 3,
+          "conv_index": 9,
+          "recurrent_index": 11,
+          "stages": {
+            "projection": {
+              "qkvz": "80c60c95a6d4f7a13f65433ccd385e379a14bfd9b2ef10f8c550f9e06b7b83f8",
+              "ba": "03877cf2f4325f763ade92c8cd6a6eee5cf217d353244deb3bc184347e2924d6"
+            },
+            "state": {
+              "conv_history": "b37d61992aaeb1dee0c71582d66296d95a02241418f24ea675ef70231a152ccd",
+              "recurrent": "b41284ad5cf41062dd143865302173b51c440ba2278c4a69b836ad7f86e944ce"
+            },
+            "core_input": {
+              "qkv": "4ac625cae4612f07ac04d406ea6a514ae37891115e5d39c447a99fc5ed430562",
+              "a": "85a4b7d5b970396d0f8d5cc7a98c54ccab47098d4962aaf0ede82a389e4c8382",
+              "b": "5a72bbb4e001677e48efe6193a5c97d781fe95c0a9bc9abb84c97904e0280e61"
+            },
+            "post_conv": {
+              "qkv": "70e193336b837ec4500a09eb6f91406380aed7d8e5e8c1d0be7c8d11b06ad25a"
+            },
+            "core_output": {
+              "recurrent": "05176fe7c177c2a5c177cecd807b620f765a270d2204abf54f323ef646105a65"
+            }
+          }
+        },
+        "mixed": {
+          "rank": 1,
+          "step": 9,
+          "accepted": 3,
+          "conv_index": 28,
+          "recurrent_index": 30,
+          "stages": {
+            "projection": {
+              "qkvz": "80c60c95a6d4f7a13f65433ccd385e379a14bfd9b2ef10f8c550f9e06b7b83f8",
+              "ba": "03877cf2f4325f763ade92c8cd6a6eee5cf217d353244deb3bc184347e2924d6"
+            },
+            "state": {
+              "conv_history": "b37d61992aaeb1dee0c71582d66296d95a02241418f24ea675ef70231a152ccd",
+              "recurrent": "b41284ad5cf41062dd143865302173b51c440ba2278c4a69b836ad7f86e944ce"
+            },
+            "core_input": {
+              "qkv": "4ac625cae4612f07ac04d406ea6a514ae37891115e5d39c447a99fc5ed430562",
+              "a": "85a4b7d5b970396d0f8d5cc7a98c54ccab47098d4962aaf0ede82a389e4c8382",
+              "b": "5a72bbb4e001677e48efe6193a5c97d781fe95c0a9bc9abb84c97904e0280e61"
+            },
+            "post_conv": {
+              "qkv": "70e193336b837ec4500a09eb6f91406380aed7d8e5e8c1d0be7c8d11b06ad25a"
+            },
+            "core_output": {
+              "recurrent": "05176fe7c177c2a5c177cecd807b620f765a270d2204abf54f323ef646105a65"
+            }
+          }
+        }
+      },
+      "gdn2_differences": {
+        "projection": [],
+        "state": [],
+        "core_input": [],
+        "post_conv": [],
+        "core_output": []
+      }
+    }
+  }
+}

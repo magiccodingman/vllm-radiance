@@ -34,10 +34,16 @@ class PreparedProjection:
     rejection is represented by the descriptor's reserved BF16 word.
     Approximate contracts require finite operands and declare no result
     for nonfinite inputs. The plan never falls back to another contract.
+    Per-call weight plans pack explicit weights inside each invocation.
+    Capture callers retain all weight tensors and consume output before reuse.
     """
 
-    def __init__(self, descriptor: Descriptor, weights, rows, *, schedule=Schedule.ESTABLISHED):
+    def __init__(self, descriptor: Descriptor, weights, rows, *, schedule=Schedule.ESTABLISHED,
+                 repack_each_run=False):
         descriptor.validate_schedule(schedule)
+        if repack_each_run and not descriptor.certified:
+            raise ValueError("per-call weights require certified execution")
+        self._repack_each_run = repack_each_run
         size = descriptor.workspace_bytes(rows)
         device = weights.device
         if device.type != "cuda" or torch.cuda.get_device_properties(device).gcnArchName.split(":")[0] != "gfx1201":
@@ -75,7 +81,22 @@ class PreparedProjection:
     def descriptor(self):
         return self._descriptor
 
-    def run(self, inputs):
+    def repack_weights(self, weights):
+        """Reuse certified scratch on the same stream after consuming the old output."""
+        descriptor = self._descriptor
+        if not descriptor.certified or self._repack_each_run or torch.cuda.is_current_stream_capturing():
+            raise ValueError("weight repacking requires eager certified execution")
+        validate_tensor(weights, (descriptor.n, descriptor.k), self._weights.device)
+        if weights.untyped_storage().data_ptr() == self._output.untyped_storage().data_ptr():
+            raise ValueError("weights must not alias plan output")
+        self._pipeline.pack_weights(weights)
+        self._weights = weights
+
+    def run(self, inputs, *, weights=None):
+        """Per-call weight plans retain no packed-weight assumption across launches."""
+        if self._repack_each_run != (weights is not None):
+            raise ValueError("weight argument must match the prepared weight lifetime")
+
         descriptor = self._descriptor
         validate_tensor(inputs, (self._rows, descriptor.k), self._weights.device)
         if inputs.untyped_storage().data_ptr() == self._output.untyped_storage().data_ptr():
@@ -84,6 +105,11 @@ class PreparedProjection:
         if descriptor.certified:
             plan = self._pipeline
             sparse = arithmetic is CertifiedArithmetic.SPARSE
+            if weights is not None:
+                validate_tensor(weights, (descriptor.n, descriptor.k), self._weights.device)
+                if weights.untyped_storage().data_ptr() == self._output.untyped_storage().data_ptr():
+                    raise ValueError("weights must not alias plan output")
+                plan.pack_weights(weights)
             plan.packing(inputs)
             plan.product(block_k=128, omit_low_product=sparse)
             plan.certification(low_a=plan.low_a, low_b=plan.low_b)

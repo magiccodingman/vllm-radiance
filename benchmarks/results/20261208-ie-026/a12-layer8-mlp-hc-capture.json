@@ -1,0 +1,185 @@
+{
+  "run": "ie026-a12-layer8-mlp-hc-p0YWyVtD",
+  "frozen": "ie026-a12-layer8-qkvz-candidate-rp1C8Ikv",
+  "wires_exact": 6,
+  "ranks": [
+    {
+      "rank": 0,
+      "waves": [
+        {
+          "wave": 0,
+          "rows": 2164,
+          "path": "decomposed",
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          },
+          "first_difference": null
+        },
+        {
+          "wave": 1,
+          "rows": 2164,
+          "path": "decomposed",
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          },
+          "first_difference": null
+        },
+        {
+          "wave": 2,
+          "rows": 2164,
+          "path": "decomposed",
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          },
+          "first_difference": null
+        },
+        {
+          "wave": 3,
+          "rows": 2168,
+          "path": "decomposed",
+          "changed_blocks": {
+            "combine-combined": 34,
+            "combine-normalized": 34,
+            "combine-down": 34,
+            "combine-silu": 34,
+            "combine-up": 34,
+            "combine-output": 34
+          },
+          "first_difference": "combine-combined"
+        },
+        {
+          "wave": 4,
+          "rows": 2292,
+          "path": "decomposed",
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 32
+          },
+          "first_difference": "combine-up"
+        },
+        {
+          "wave": 5,
+          "rows": 2292,
+          "path": "decomposed",
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 32
+          },
+          "first_difference": "combine-up"
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "waves": [
+        {
+          "wave": 0,
+          "rows": 2164,
+          "path": "decomposed",
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          },
+          "first_difference": null
+        },
+        {
+          "wave": 1,
+          "rows": 2164,
+          "path": "decomposed",
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          },
+          "first_difference": null
+        },
+        {
+          "wave": 2,
+          "rows": 2164,
+          "path": "decomposed",
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 0,
+            "combine-output": 0
+          },
+          "first_difference": null
+        },
+        {
+          "wave": 3,
+          "rows": 2168,
+          "path": "decomposed",
+          "changed_blocks": {
+            "combine-combined": 34,
+            "combine-normalized": 34,
+            "combine-down": 34,
+            "combine-silu": 34,
+            "combine-up": 34,
+            "combine-output": 34
+          },
+          "first_difference": "combine-combined"
+        },
+        {
+          "wave": 4,
+          "rows": 2292,
+          "path": "decomposed",
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 32
+          },
+          "first_difference": "combine-up"
+        },
+        {
+          "wave": 5,
+          "rows": 2292,
+          "path": "decomposed",
+          "changed_blocks": {
+            "combine-combined": 0,
+            "combine-normalized": 0,
+            "combine-down": 0,
+            "combine-silu": 0,
+            "combine-up": 34,
+            "combine-output": 32
+          },
+          "first_difference": "combine-up"
+        }
+      ]
+    }
+  ]
+}

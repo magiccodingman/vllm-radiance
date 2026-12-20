@@ -1,0 +1,147 @@
+{
+  "run": "ie026-a15-interactive8.tRZgW3P8",
+  "date": "2026-12-14",
+  "physical_host": "ai-deploy",
+  "staged_revision": "ef9014e0",
+  "launch_scope": "eager TP2, AMD Qwen4 MXFP4, FP8 KV, native DFlash2, bounded interactive process",
+  "artifact_scope": "private A14 diagnostic seed; unsuitable as an A15 same-identity performance claim",
+  "ready_monotonic_s": 452350.12,
+  "drained_frozen_wire_receipts": [
+    {
+      "panel": 1,
+      "profile": "passive",
+      "submitted_ns": 452359125155456,
+      "completed_ns": 452384110333592
+    },
+    {
+      "panel": 2,
+      "profile": "replay",
+      "submitted_ns": 452394702159746,
+      "completed_ns": 452419210212580
+    },
+    {
+      "panel": 3,
+      "profile": "passive",
+      "submitted_ns": 452420765513284,
+      "completed_ns": 452445283760481
+    }
+  ],
+  "independent_packet_grading": [
+    {
+      "panel": "panel-1",
+      "frozen_wires_exact": true,
+      "packet": {
+        "files": 36,
+        "variation_counts": {
+          "owners": 36,
+          "cache_slots": 24
+        }
+      },
+      "layers": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8
+        }
+      },
+      "verifier": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8,
+          "sampled_ids": 1
+        }
+      },
+      "projection": {
+        "files": 264,
+        "variation_counts": {
+          "owner": 264
+        }
+      }
+    },
+    {
+      "panel": "panel-2",
+      "frozen_wires_exact": true,
+      "packet": {
+        "files": 36,
+        "variation_counts": {
+          "owners": 36,
+          "cache_slots": 36
+        }
+      },
+      "layers": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8
+        }
+      },
+      "verifier": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8,
+          "sampled_ids": 1
+        }
+      },
+      "projection": {
+        "files": 268,
+        "variation_counts": {
+          "owner": 268
+        }
+      }
+    },
+    {
+      "panel": "panel-3",
+      "frozen_wires_exact": true,
+      "packet": {
+        "files": 36,
+        "variation_counts": {
+          "owners": 36,
+          "cache_slots": 24
+        }
+      },
+      "layers": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8
+        }
+      },
+      "verifier": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8,
+          "sampled_ids": 1
+        }
+      },
+      "projection": {
+        "files": 264,
+        "variation_counts": {
+          "owner": 264
+        }
+      }
+    }
+  ],
+  "failed_panel": 4,
+  "failed_stage": "off-after",
+  "fault_pci": "0000:03:00.0",
+  "kernel_reported": [
+    "MES REMOVE_QUEUE timeout",
+    "GPU reset begin",
+    "failed to restore process queues",
+    "MES INVALIDATE_TLBS timeout"
+  ],
+  "container_reported": [
+    "GPU Hang",
+    "segfault",
+    "worker exited unexpectedly"
+  ],
+  "wrapper_status": 1,
+  "last_verified_endpoint_http_status": 0,
+  "last_verified_research_container_running": true,
+  "last_verified_original_container_running": false,
+  "last_verified_lease_reacquirable": true,
+  "single_bounded_target_only_kill": "Docker did not receive an exit event",
+  "outcome": "hardware recovery is incomplete; no valid eight-panel timing result and no subsequent physical launch",
+  "follow_up": {
+    "host_boot_since": "2026-12-09 14:22:07 host local",
+    "research_target_running": true,
+    "original_endpoint_health_http_status": 0
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "0": {
+    "weight_sha256": "9d924bc1510698f3b4d7c26a61f5059fa2aec21ec7cda8c494171010cdc42f7a",
+    "certified_words": 18432,
+    "placements": [
+      {
+        "rows": 4,
+        "focal_start": 0,
+        "input_words_different_from_solo": 0,
+        "stock_vs_solo": {
+          "q_and_gate": 0,
+          "k": 0,
+          "v": 0
+        },
+        "stock_vs_reference": {
+          "q_and_gate": 0,
+          "k": 0,
+          "v": 0
+        }
+      },
+      {
+        "rows": 8,
+        "focal_start": 0,
+        "input_words_different_from_solo": 0,
+        "stock_vs_solo": {
+          "q_and_gate": 1,
+          "k": 0,
+          "v": 0
+        },
+        "stock_vs_reference": {
+          "q_and_gate": 1,
+          "k": 0,
+          "v": 0
+        }
+      },
+      {
+        "rows": 8,
+        "focal_start": 4,
+        "input_words_different_from_solo": 0,
+        "stock_vs_solo": {
+          "q_and_gate": 1,
+          "k": 0,
+          "v": 0
+        },
+        "stock_vs_reference": {
+          "q_and_gate": 1,
+          "k": 0,
+          "v": 0
+        }
+      }
+    ]
+  },
+  "1": {
+    "weight_sha256": "421e7576cc8e9a9148bbbded1a6c7dadf5b03a4b2f51b2ed07252ad423c01a26",
+    "certified_words": 18432,
+    "placements": [
+      {
+        "rows": 4,
+        "focal_start": 0,
+        "input_words_different_from_solo": 0,
+        "stock_vs_solo": {
+          "q_and_gate": 0,
+          "k": 0,
+          "v": 0
+        },
+        "stock_vs_reference": {
+          "q_and_gate": 3,
+          "k": 0,
+          "v": 1
+        }
+      },
+      {
+        "rows": 8,
+        "focal_start": 0,
+        "input_words_different_from_solo": 0,
+        "stock_vs_solo": {
+          "q_and_gate": 2,
+          "k": 1,
+          "v": 1
+        },
+        "stock_vs_reference": {
+          "q_and_gate": 3,
+          "k": 1,
+          "v": 0
+        }
+      },
+      {
+        "rows": 8,
+        "focal_start": 4,
+        "input_words_different_from_solo": 0,
+        "stock_vs_solo": {
+          "q_and_gate": 2,
+          "k": 1,
+          "v": 1
+        },
+        "stock_vs_reference": {
+          "q_and_gate": 3,
+          "k": 1,
+          "v": 0
+        }
+      }
+    ]
+  }
+}

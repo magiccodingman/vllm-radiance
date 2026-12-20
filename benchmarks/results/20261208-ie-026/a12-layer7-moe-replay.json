@@ -1,0 +1,346 @@
+{
+  "run": "ie026-a12-layer7-moe-replay-tCMM0Fur",
+  "private_results_sha256": "5ca3f29c64435fb9eb36df8ea1a6fe8b00bcaed7ae4c826c938449d1ecc90bf8",
+  "ranks": [
+    {
+      "rank": 0,
+      "sites": [
+        {
+          "site": "router",
+          "weight_sha256": "eb3e1b9167ae859a08fe09462787facc53872ab0d76e99f391206638253b741c",
+          "weight_layout": "unsharded",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ],
+          "matched_focal_input_exact": true,
+          "disputed_coordinates": 30,
+          "plan_status": "within-coordinate-bound"
+        },
+        {
+          "site": "shared-down_proj",
+          "weight_sha256": "ba11ab41bfcfc8303f51bc123506e08a6a83495d05fb782486e4788b7b365993",
+          "weight_layout": "tp2-input-columns",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ],
+          "matched_focal_input_exact": true,
+          "disputed_coordinates": 477,
+          "plan_status": "within-coordinate-bound"
+        },
+        {
+          "site": "shared-gate",
+          "weight_sha256": "7e298075de08f737fbfc273c66a28ba42e0951307292731edab2968a9f89200f",
+          "weight_layout": "unsharded",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ],
+          "matched_focal_input_exact": true,
+          "disputed_coordinates": 1,
+          "plan_status": "within-coordinate-bound"
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "sites": [
+        {
+          "site": "router",
+          "weight_sha256": "eb3e1b9167ae859a08fe09462787facc53872ab0d76e99f391206638253b741c",
+          "weight_layout": "unsharded",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ],
+          "matched_focal_input_exact": true,
+          "disputed_coordinates": 30,
+          "plan_status": "within-coordinate-bound"
+        },
+        {
+          "site": "shared-down_proj",
+          "weight_sha256": "113627bf1a0327a420504c636d3498c91dde9b76bc1c052a0b9a8c2f21155896",
+          "weight_layout": "tp2-input-columns",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ],
+          "matched_focal_input_exact": true,
+          "disputed_coordinates": 525,
+          "plan_status": "within-coordinate-bound"
+        },
+        {
+          "site": "shared-gate",
+          "weight_sha256": "7e298075de08f737fbfc273c66a28ba42e0951307292731edab2968a9f89200f",
+          "weight_layout": "unsharded",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ],
+          "matched_focal_input_exact": true,
+          "disputed_coordinates": 1,
+          "plan_status": "within-coordinate-bound"
+        }
+      ]
+    }
+  ]
+}

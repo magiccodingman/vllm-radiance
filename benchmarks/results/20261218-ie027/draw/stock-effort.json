@@ -1,0 +1,63 @@
+{
+  "high": {
+    "session": "ie027-stockjoint-MEZiZbdN",
+    "request_sha256": "d8b8f6a470479410d9f34b09a64819d9ccf37acfbb10f8e63acb9074edd417a6",
+    "model_py_sha256": "4096644b859de643f75d23846eef095c51762ffe2914d80878dc8830cc0a0f15",
+    "result_sha256": "68726313f56e510735a218f5bd58f3db46ec8bf18b70397b8c13364de2eab358",
+    "archive": {
+      "compared": 12,
+      "matched": 12,
+      "differences": []
+    },
+    "passes": 27,
+    "misses": [
+      {
+        "attempt": 1,
+        "action": "keypress",
+        "ref": null
+      },
+      {
+        "attempt": 11,
+        "action": "keypress",
+        "ref": null
+      },
+      {
+        "attempt": 14,
+        "action": "keypress",
+        "ref": null
+      }
+    ],
+    "mean_completion_tokens": 118.1,
+    "prompt_tokens": [
+      484
+    ]
+  },
+  "low": {
+    "session": "ie027-stocklow-vk1O4lHO",
+    "request_sha256": "d8b8f6a470479410d9f34b09a64819d9ccf37acfbb10f8e63acb9074edd417a6",
+    "model_py_sha256": "4096644b859de643f75d23846eef095c51762ffe2914d80878dc8830cc0a0f15",
+    "result_sha256": "8c38241a6e6e38c36071981806e4145392a42aaaf0556288104996b3c6de6e5f",
+    "archive": {
+      "compared": 12,
+      "matched": 12,
+      "differences": []
+    },
+    "passes": 28,
+    "misses": [
+      {
+        "attempt": 10,
+        "action": "keypress",
+        "ref": null
+      },
+      {
+        "attempt": 25,
+        "action": "keypress",
+        "ref": null
+      }
+    ],
+    "mean_completion_tokens": 99.2,
+    "prompt_tokens": [
+      484
+    ]
+  }
+}

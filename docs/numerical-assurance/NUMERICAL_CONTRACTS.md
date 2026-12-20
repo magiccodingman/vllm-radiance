@@ -22,6 +22,33 @@ provides scoped research admission for distinct canonical and stock histories.
 A packaged experiment must preserve that distinction. Production adoption of
 different arithmetic requires management review.
 
+## Distinguish matched placements from correct rounding
+
+Record which coordinates the independent oracle evaluated. A sparse
+intervention can correct every disagreement between two stock runs and
+leave the remaining stock words untouched. If both placements round
+the same dot product incorrectly, their shared error survives that
+intervention and enters its full-output digest.
+
+Preserve that digest as the historical intervention control. For a
+dense canonical candidate, retain the candidate digest and compare
+independently evaluated coordinates from both the disagreement set
+and the stock-agreement set. Record the sampling method and coverage.
+A dense correctness claim requires whole-output independent
+verification or a validated arithmetic certificate covering the full
+declared domain. Exact repeated hashes establish reproducibility.
+
+In the [Qwen4 HC-up witness](../../benchmarks/results/20261208-ie-026/a12-hcup-stock-consensus-witness.json),
+both ranks reproduced 16 stock-agreement errors using checkpoint
+weights and captured BF16 activations. The exact integer oracle
+adjudicated a shortlist from the first 128 rows. The count is a lower
+bound and the shortlist cannot estimate the population error rate.
+The subsequent [independent full-matrix certificate](IE026_SUCCESSOR.md#independent-dense-hc-up-reference-for-layer-two)
+covers all 17,727,488 focal words for this one authenticated weight and
+operand. Five shadow observations per TP rank share the same operand,
+weight and candidate digests. The dense candidate matches the certificate.
+The sparse repair remains useful as a historical control.
+
 ## Prefix-cache ownership across arithmetic contracts
 
 A cache hit reuses previously computed state. The current request
@@ -49,3 +76,18 @@ Compare the restored FP8 cache, recurrent and convolution state, and
 subsequent logits and wire fields. An explicit mixed contract requires
 its own evidence. Admission markers or equal generated token IDs alone
 cannot establish equivalence.
+
+## Packed frame geometry and arithmetic dispatch geometry
+
+Record both the number of rows supplied by the scheduler and the number
+actually passed to the candidate operator. A fixed focal slice can be an
+appropriate causal intervention. In the layer-2 MLP HC-up replay, stock
+consumed the complete 2,164- and 2,292-row frames. The candidate consumed
+the same 2,164 focal rows extracted from each frame. Comparing both outputs
+to an independent reference tests the focal projection and row selection.
+Qualifying a candidate kernel at 2,292 rows requires actually dispatching
+that geometry. Qualifying a serving splice also requires verifying the peer
+prefix and reading back the focal result at its consumer. Report timing
+against the work each implementation actually performed.
+[Replay implementation](../../benchmarks/results/20261208-ie-026/replay_dense_layer2_mlp.py)
+and [CPU certificate](../../benchmarks/results/20261208-ie-026/a12-dense-layer2-mlp-certificate.json).

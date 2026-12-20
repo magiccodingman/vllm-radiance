@@ -1,0 +1,104 @@
+{
+  "ranks": [
+    {
+      "rank": 0,
+      "layer": 11,
+      "geometries": [
+        2164,
+        2292
+      ],
+      "focal_rows": 64,
+      "weight_sha256": "eb08a165b553f1993e989d92864e1f87594edf672afe58b504560e3c8d8c6af3",
+      "native_stock_replayed": true,
+      "disputed_words": 34,
+      "exact_reference_agreement": {
+        "solo": 16,
+        "mixed": 16,
+        "neither": 2
+      },
+      "certified_screen": {
+        "tile_rows": 128,
+        "independently_checked_rows": 2164,
+        "focal_sha256": "d29a34e315f4e255b9850ed06c33a8ff03d351704285c1cfff92ac7bcc7aeac5",
+        "isolated_gpu_event_ms": [
+          [
+            655.6517333984375,
+            2.7233400344848633,
+            2.4418680667877197
+          ],
+          [
+            4.357178211212158,
+            2.648098945617676,
+            2.5927090644836426
+          ]
+        ],
+        "stock_gpu_event_ms": [
+          [
+            0.5710359811782837,
+            0.38622400164604187,
+            0.3655039966106415
+          ],
+          [
+            0.5805860161781311,
+            0.4075239896774292,
+            0.40017399191856384
+          ]
+        ],
+        "workspace_bytes": 34225156
+      }
+    },
+    {
+      "rank": 1,
+      "layer": 11,
+      "geometries": [
+        2164,
+        2292
+      ],
+      "focal_rows": 64,
+      "weight_sha256": "83feb37f2f252c457e815d2b3139b161802c59d5b83dd26156cbdf87c2aa4cd7",
+      "native_stock_replayed": true,
+      "disputed_words": 31,
+      "exact_reference_agreement": {
+        "solo": 19,
+        "mixed": 12,
+        "neither": 0
+      },
+      "certified_screen": {
+        "tile_rows": 128,
+        "independently_checked_rows": 2164,
+        "focal_sha256": "851d7b5fa2ecf3020abcfc989553775c4f667d48e67ac20c654db7533fab88c5",
+        "isolated_gpu_event_ms": [
+          [
+            16.307836532592773,
+            2.506279945373535,
+            2.464099884033203
+          ],
+          [
+            2.6971020698547363,
+            2.500999927520752,
+            2.5537009239196777
+          ]
+        ],
+        "stock_gpu_event_ms": [
+          [
+            0.5287560224533081,
+            0.38039499521255493,
+            0.3680439889431
+          ],
+          [
+            0.5564360022544861,
+            0.4093250036239624,
+            0.3908050060272217
+          ]
+        ],
+        "workspace_bytes": 34225156
+      }
+    }
+  ],
+  "restoration": {
+    "health": true,
+    "stream_receipt_present": true,
+    "lease_released": true
+  },
+  "scope": "Isolated checkpoint-backed operation replay. Timings exclude the first run from warmed comparisons. No serving qualification."
+}

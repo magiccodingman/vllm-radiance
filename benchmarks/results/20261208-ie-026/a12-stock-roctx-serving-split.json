@@ -1,0 +1,360 @@
+{
+  "run": "ie026-a12-roctx-serving-IBU7O0H1",
+  "arms": {
+    "a1": {
+      "waves": {
+        "1": {
+          "sha256": "11c46b12e1dd16e3314843973f08963be5e4d77b548a3a185a2fc9409633be3e",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 157.85440827921613,
+          "aggregate_tps": 115.3668338822325,
+          "ttft_s": 0.3047684349985502,
+          "wall_s": 1.1095043149980484,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 96.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 96.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "server_phases": {
+            "queue_s": 3.6719000490847975e-05,
+            "prefill_s": 0.30171959699873696,
+            "decode_s": 0.805008846000419,
+            "draft_rounds": 32.0,
+            "observed_intervals": 32.0,
+            "at_most_25ms": 23.0,
+            "at_most_50ms": 32.0,
+            "snapshot_sha256": {
+              "2048-c1-r0.prom": "7b9f57648274024f625da023fa31ebe34e79751f9beea94ebc46530574dcfc7b",
+              "2048-c1-r1.prom": "98705b4196b605ea04aa1aafa9d5cc1085fa0a901e00daeb8313ee2aba1a2522"
+            }
+          },
+          "draft_rounds": 32.0
+        },
+        "2": {
+          "sha256": "3e4cad7ac473dbc24d71e8bb3bf5268b314f53ff51937afca50cbf377162b118",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 157.19487386351187,
+          "aggregate_tps": 115.02095007323592,
+          "ttft_s": 0.30470969599991804,
+          "wall_s": 1.1128407469986996,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 96.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 96.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "server_phases": {
+            "queue_s": 4.0199996874434873e-05,
+            "prefill_s": 0.30222822799987625,
+            "decode_s": 0.8084174570030882,
+            "draft_rounds": 32.0,
+            "observed_intervals": 32.0,
+            "at_most_25ms": 23.0,
+            "at_most_50ms": 32.0,
+            "snapshot_sha256": {
+              "2048-c1-r1.prom": "98705b4196b605ea04aa1aafa9d5cc1085fa0a901e00daeb8313ee2aba1a2522",
+              "2048-c1-r2.prom": "447225f740034640ca49ad074bc07c13e6d4bc5dfb418c8a377f88f7a6465f88"
+            }
+          },
+          "draft_rounds": 32.0
+        },
+        "3": {
+          "sha256": "4745530c19eeab7c424a18f82f3aac723061b3c33f5f0dbb51fafaa0795c1100",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 153.8803928393606,
+          "aggregate_tps": 112.99664752187374,
+          "ttft_s": 0.30723130199839943,
+          "wall_s": 1.1327769700001227,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 99.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "server_phases": {
+            "queue_s": 4.130899833398871e-05,
+            "prefill_s": 0.3046767070009082,
+            "decode_s": 0.8257121550013835,
+            "draft_rounds": 33.0,
+            "observed_intervals": 33.0,
+            "at_most_25ms": 24.0,
+            "at_most_50ms": 33.0,
+            "snapshot_sha256": {
+              "2048-c1-r2.prom": "447225f740034640ca49ad074bc07c13e6d4bc5dfb418c8a377f88f7a6465f88",
+              "2048-c1-r3.prom": "5ac67877bfe56961f4c55a819cde8fda7eeefd51e0a40ff734418d358fdbfcd8"
+            }
+          },
+          "draft_rounds": 33.0
+        }
+      },
+      "graphs": [],
+      "admitted": false,
+      "four_token_graph_timings_ms": {
+        "server_log_sha256": "a630f6282811e45498d9ba74b806745de6de532e99174ac1eb5b823eacda29b1",
+        "trailing_worker_only_records": [],
+        "waves": [
+          {
+            "iterations": 34,
+            "target": 16.631500000000003,
+            "sample_and_draft": 3.3155,
+            "preparation": 0.8585,
+            "replay": 15.776,
+            "target_tail": 0.005,
+            "offloader_sync": 0.001,
+            "graph_enqueue": 0.1555
+          },
+          {
+            "iterations": 33,
+            "target": 16.706,
+            "sample_and_draft": 3.313,
+            "preparation": 0.866,
+            "replay": 15.761,
+            "target_tail": 0.005,
+            "offloader_sync": 0.001,
+            "graph_enqueue": 0.155
+          },
+          {
+            "iterations": 33,
+            "target": 16.725,
+            "sample_and_draft": 3.312,
+            "preparation": 0.859,
+            "replay": 15.798,
+            "target_tail": 0.005,
+            "offloader_sync": 0.001,
+            "graph_enqueue": 0.157
+          },
+          {
+            "iterations": 33,
+            "target": 16.693,
+            "sample_and_draft": 3.316,
+            "preparation": 0.848,
+            "replay": 15.808,
+            "target_tail": 0.005,
+            "offloader_sync": 0.001,
+            "graph_enqueue": 0.151
+          }
+        ]
+      },
+      "exact": {
+        "prompt_ids": true,
+        "output_ids": true,
+        "counters": false,
+        "draft_rounds": false
+      },
+      "relative_decode_shift": 0.008516683408205994,
+      "container_exit_code": 137,
+      "container_oom_killed": false,
+      "profiler_finalizer_lines": [
+        "W1217 10:21:38.482215      10 tool.cpp:4559] [PPID=0][PID=1][TID=10][signal_finalization_worker] rocprofv3 finalizing after signal 15...",
+        "W1217 10:21:38.483253      10 tool.cpp:4484] [PPID=0][PID=1][TID=10][signal_finalization_worker] rocprofv3 waiting for 2 children to exit"
+      ]
+    },
+    "a2": {
+      "waves": {
+        "1": {
+          "sha256": "0cbc795c869a707825759edde66406f99d8eede8a7a09e614d9ded36dcca55a6",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 109.05196415986991,
+          "aggregate_tps": 85.8438154281839,
+          "ttft_s": 0.32626800000070943,
+          "wall_s": 1.491080043000693,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 96.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 96.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "server_phases": {
+            "queue_s": 3.3938998967641965e-05,
+            "prefill_s": 0.32361935600056313,
+            "decode_s": 1.1648331120013609,
+            "draft_rounds": 32.0,
+            "observed_intervals": 32.0,
+            "at_most_25ms": 0.0,
+            "at_most_50ms": 29.0,
+            "snapshot_sha256": {
+              "2048-c1-r0.prom": "0cba5fffa8cde8ee704921fe2adaa6368d9050efd0f6aba0918a036320d32565",
+              "2048-c1-r1.prom": "c93b85ad5d063464ea4e67ccada91cea1d3e1e578c4ab6496d8edc3b9619f4b4"
+            }
+          },
+          "draft_rounds": 32.0
+        },
+        "2": {
+          "sha256": "ce1dd9742693c7d932c4992cabb756c2601072c5dbb86d7247d148b6589aaf7a",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 114.46681907708778,
+          "aggregate_tps": 87.92484504621348,
+          "ttft_s": 0.34607359599976917,
+          "wall_s": 1.4557887470000423,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 96.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 96.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "server_phases": {
+            "queue_s": 4.2029001633636653e-05,
+            "prefill_s": 0.343595300000743,
+            "decode_s": 1.10993219699958,
+            "draft_rounds": 32.0,
+            "observed_intervals": 32.0,
+            "at_most_25ms": 0.0,
+            "at_most_50ms": 31.0,
+            "snapshot_sha256": {
+              "2048-c1-r1.prom": "c93b85ad5d063464ea4e67ccada91cea1d3e1e578c4ab6496d8edc3b9619f4b4",
+              "2048-c1-r2.prom": "8b29de228f757828d976d7b930c3d9f2b79e5c1098b2acd6e8678709ade82b00"
+            }
+          },
+          "draft_rounds": 32.0
+        },
+        "3": {
+          "sha256": "5ed8b29ccb42ddf14a7ddf6a7febd6fafc4d8f7d759fe496b1a6d6a4030c8a65",
+          "prompt_ids": "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+          "output_ids": "98408d1571914c7a7fe068c557861289aa53b4094f3d0339bc6377503bb4aaba",
+          "decode_tps": 108.58505610130645,
+          "aggregate_tps": 85.59799388465713,
+          "ttft_s": 0.32552338300229167,
+          "wall_s": 1.4953621480017318,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "spec_decode_num_verified_tokens_total": 99.0,
+            "num_preemptions_total": 0.0,
+            "prompt_tokens_cached_total": 0.0
+          },
+          "server_phases": {
+            "queue_s": 3.738899977179244e-05,
+            "prefill_s": 0.32299916699776077,
+            "decode_s": 1.1699624030006817,
+            "draft_rounds": 33.0,
+            "observed_intervals": 33.0,
+            "at_most_25ms": 0.0,
+            "at_most_50ms": 31.0,
+            "snapshot_sha256": {
+              "2048-c1-r2.prom": "8b29de228f757828d976d7b930c3d9f2b79e5c1098b2acd6e8678709ade82b00",
+              "2048-c1-r3.prom": "70bf53febee8be2c19c7801bc42518abab2e3889d9a1b207b69746b5dc8a5fba"
+            }
+          },
+          "draft_rounds": 33.0
+        }
+      },
+      "graphs": [],
+      "admitted": false,
+      "four_token_graph_timings_ms": {
+        "server_log_sha256": "8704c56c072e0d2979e36c7948208b1816e6b83034e91b356463f2b744b71c0d",
+        "trailing_worker_only_records": [
+          "Radiance split iteration(135): target=27.502 ms, sample_and_draft=3.661 ms, full=31.163 ms",
+          "Radiance graph iteration(135): preparation=0.852 ms, replay=26.623 ms, target_tail=0.027 ms",
+          "Radiance graph host iteration(135): offloader_sync=0.001 ms, graph_enqueue=0.155 ms"
+        ],
+        "waves": [
+          {
+            "iterations": 33,
+            "target": 27.503,
+            "sample_and_draft": 3.613,
+            "preparation": 0.848,
+            "replay": 26.648,
+            "target_tail": 0.027,
+            "offloader_sync": 0.001,
+            "graph_enqueue": 0.152
+          },
+          {
+            "iterations": 33,
+            "target": 27.691,
+            "sample_and_draft": 3.613,
+            "preparation": 0.848,
+            "replay": 26.717,
+            "target_tail": 0.026,
+            "offloader_sync": 0.001,
+            "graph_enqueue": 0.151
+          },
+          {
+            "iterations": 33,
+            "target": 27.656,
+            "sample_and_draft": 3.613,
+            "preparation": 0.83,
+            "replay": 26.62,
+            "target_tail": 0.026,
+            "offloader_sync": 0.001,
+            "graph_enqueue": 0.161
+          },
+          {
+            "iterations": 32,
+            "target": 27.5595,
+            "sample_and_draft": 3.6174999999999997,
+            "preparation": 0.884,
+            "replay": 26.6435,
+            "target_tail": 0.027,
+            "offloader_sync": 0.001,
+            "graph_enqueue": 0.1525
+          }
+        ]
+      },
+      "exact": {
+        "prompt_ids": true,
+        "output_ids": true,
+        "counters": false,
+        "draft_rounds": false
+      },
+      "relative_decode_shift": 0.051905773564822066,
+      "container_exit_code": 137,
+      "container_oom_killed": false,
+      "profiler_finalizer_lines": [
+        "W1217 10:25:02.255151      10 tool.cpp:4559] [PPID=0][PID=1][TID=10][signal_finalization_worker] rocprofv3 finalizing after signal 15...",
+        "W1217 10:25:02.256118      10 tool.cpp:4484] [PPID=0][PID=1][TID=10][signal_finalization_worker] rocprofv3 waiting for 2 children to exit"
+      ]
+    }
+  },
+  "matched_untraced": {
+    "1": {
+      "exact": [
+        "prompt_ids",
+        "output_ids",
+        "counters",
+        "draft_rounds"
+      ],
+      "a2_minus_a1_ms": {
+        "preparation": -0.018000000000000016,
+        "replay": 10.956,
+        "target_tail": 0.020999999999999998,
+        "offloader_sync": 0.0,
+        "graph_enqueue": -0.0040000000000000036
+      }
+    },
+    "3": {
+      "exact": [
+        "prompt_ids",
+        "output_ids",
+        "counters",
+        "draft_rounds"
+      ],
+      "a2_minus_a1_ms": {
+        "preparation": 0.03600000000000003,
+        "replay": 10.8355,
+        "target_tail": 0.022,
+        "offloader_sync": 0.0,
+        "graph_enqueue": 0.0015000000000000013
+      }
+    }
+  },
+  "max_relative_decode_shift": 0.05,
+  "image": "sha256:cf476bed24357598ee2396811dfe8029053cab49c12b074b07eae082b073f0e8",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "lease_released": true
+}

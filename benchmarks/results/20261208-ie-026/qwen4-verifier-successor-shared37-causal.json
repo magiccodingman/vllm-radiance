@@ -1,0 +1,91 @@
+{
+  "ranks": {
+    "0": {
+      "exit.37.block": [],
+      "exit.37.injection": [],
+      "exit.37.residual": [],
+      "exit.38.block": [],
+      "exit.38.injection": [],
+      "exit.38.residual": [],
+      "exit.39.block": [],
+      "exit.39.injection": [],
+      "exit.39.residual": [],
+      "mlp37.down.input": [],
+      "mlp37.down.output": [],
+      "mlp37.experts_input": [],
+      "mlp37.experts_output": [],
+      "mlp37.gate.input": [],
+      "mlp37.gate.output": [],
+      "mlp37.gate_up.input": [],
+      "mlp37.gate_up.output": [],
+      "mlp37.result": [],
+      "mlp37.routed_before_combine": [],
+      "mlp37.router.input": [],
+      "mlp37.router.output": [],
+      "mlp37.shared_output": []
+    },
+    "1": {
+      "exit.37.block": [],
+      "exit.37.injection": [],
+      "exit.37.residual": [],
+      "exit.38.block": [],
+      "exit.38.injection": [],
+      "exit.38.residual": [],
+      "exit.39.block": [],
+      "exit.39.injection": [],
+      "exit.39.residual": [],
+      "mlp37.down.input": [],
+      "mlp37.down.output": [],
+      "mlp37.experts_input": [],
+      "mlp37.experts_output": [],
+      "mlp37.gate.input": [],
+      "mlp37.gate.output": [],
+      "mlp37.gate_up.input": [],
+      "mlp37.gate_up.output": [
+        56
+      ],
+      "mlp37.result": [],
+      "mlp37.routed_before_combine": [],
+      "mlp37.router.input": [],
+      "mlp37.router.output": [],
+      "mlp37.shared_output": []
+    }
+  },
+  "restored_streams": {
+    "solo": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mixed": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  },
+  "interventions": [
+    {
+      "rank": 0,
+      "step": 5,
+      "placement": "solo",
+      "positions": [],
+      "canonical_sha256": [],
+      "other_rows_exact": true
+    },
+    {
+      "rank": 1,
+      "step": 5,
+      "placement": "solo",
+      "positions": [
+        56
+      ],
+      "canonical_sha256": [
+        "154679a83ad6000bac6a7b8ace134804dcc00b620b05eeff25e044bcfcb86bee"
+      ],
+      "other_rows_exact": true
+    }
+  ],
+  "downstream_exact": true
+}

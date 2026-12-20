@@ -1,0 +1,1460 @@
+{
+  "controls": {
+    "ranks": {
+      "0": {
+        "unobserved_sites": [],
+        "cases": [
+          {
+            "step": 1,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null
+          },
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                49
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv"
+          },
+          {
+            "step": 12,
+            "slot": 1,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                49
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv"
+          },
+          {
+            "step": 17,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null
+          }
+        ]
+      },
+      "1": {
+        "unobserved_sites": [],
+        "cases": [
+          {
+            "step": 1,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null
+          },
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                46,
+                47,
+                48
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48,
+                49
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv"
+          },
+          {
+            "step": 12,
+            "slot": 1,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                46,
+                47,
+                48
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48,
+                49
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv"
+          },
+          {
+            "step": 17,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null
+          }
+        ]
+      }
+    },
+    "frozen_raw_logits_exact": true,
+    "observer_off_exact": true,
+    "restored_stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  },
+  "changed_positions": {
+    "0": {
+      "attn_hc16.block_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc16.down_packed": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "attn_hc16.injection_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc16.norm": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc16.residual_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc16.residual_out": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc16.up": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "attn_hc17.block_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc17.down_packed": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc17.injection_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc17.norm": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc17.residual_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc17.residual_out": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc17.up": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc18.block_in": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "attn_hc18.down_packed": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "attn_hc18.injection_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc18.norm": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "attn_hc18.residual_in": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "attn_hc18.residual_out": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "attn_hc18.up": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "gdn16.a": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn16.b": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn16.conv": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn16.normalized": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn16.out_local": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn16.out_reduced": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn16.qkv": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.conv": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.normalized": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.out_local": [
+        [],
+        [
+          45
+        ],
+        [
+          45
+        ],
+        []
+      ],
+      "gdn17.out_reduced": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "gdn17.qkvz_input": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.qkvz_raw": [
+        [],
+        [
+          45
+        ],
+        [
+          45
+        ],
+        []
+      ],
+      "gdn17.recurrent": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn18.conv": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn18.normalized": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn18.out_local": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn18.out_reduced": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn18.qkvz_input": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "gdn18.qkvz_raw": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn18.recurrent": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "mlp_hc16.block_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.down_packed": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.injection_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.norm": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.residual_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.residual_out": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.up": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc17.block_in": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "mlp_hc17.down_packed": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "mlp_hc17.injection_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc17.norm": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "mlp_hc17.residual_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc17.residual_out": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "mlp_hc17.up": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "mlp_hc18.block_in": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "mlp_hc18.down_packed": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "mlp_hc18.injection_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc18.norm": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "mlp_hc18.residual_in": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "mlp_hc18.residual_out": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "mlp_hc18.up": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "writer.exit.16.block": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.16.injection": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.16.residual": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.17.block": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "writer.exit.17.injection": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.17.residual": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "writer.exit.18.block": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "writer.exit.18.injection": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "writer.exit.18.residual": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ]
+    },
+    "1": {
+      "attn_hc16.block_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc16.down_packed": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "attn_hc16.injection_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc16.norm": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc16.residual_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc16.residual_out": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc16.up": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "attn_hc17.block_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc17.down_packed": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc17.injection_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc17.norm": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc17.residual_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc17.residual_out": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc17.up": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc18.block_in": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "attn_hc18.down_packed": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "attn_hc18.injection_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "attn_hc18.norm": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "attn_hc18.residual_in": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "attn_hc18.residual_out": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "attn_hc18.up": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "gdn16.a": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn16.b": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn16.conv": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn16.normalized": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn16.out_local": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn16.out_reduced": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn16.qkv": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.conv": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.normalized": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.out_local": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn17.out_reduced": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "gdn17.qkvz_input": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.qkvz_raw": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "gdn17.recurrent": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn18.conv": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn18.normalized": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn18.out_local": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn18.out_reduced": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn18.qkvz_input": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "gdn18.qkvz_raw": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn18.recurrent": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "mlp_hc16.block_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.down_packed": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.injection_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.norm": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.residual_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.residual_out": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc16.up": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc17.block_in": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "mlp_hc17.down_packed": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "mlp_hc17.injection_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc17.norm": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "mlp_hc17.residual_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc17.residual_out": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "mlp_hc17.up": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "mlp_hc18.block_in": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "mlp_hc18.down_packed": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "mlp_hc18.injection_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "mlp_hc18.norm": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "mlp_hc18.residual_in": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "mlp_hc18.residual_out": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "mlp_hc18.up": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "writer.exit.16.block": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.16.injection": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.16.residual": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.17.block": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "writer.exit.17.injection": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.17.residual": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "writer.exit.18.block": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "writer.exit.18.injection": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "writer.exit.18.residual": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ]
+    }
+  }
+}

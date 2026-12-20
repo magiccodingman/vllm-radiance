@@ -1,0 +1,34 @@
+{
+  "ranks": [
+    {
+      "rank": 0,
+      "versus_frozen_verifier": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_operands": true,
+        "convolution_split": true,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      }
+    },
+    {
+      "rank": 1,
+      "versus_frozen_verifier": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_operands": true,
+        "convolution_split": true,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      }
+    }
+  ],
+  "candidate_wire": "91a895506c22b783777c16f2a0ebb67cb779c553823928d6f5c0f9fa09c065fc",
+  "candidate_matches_historical_marked_target": false
+}

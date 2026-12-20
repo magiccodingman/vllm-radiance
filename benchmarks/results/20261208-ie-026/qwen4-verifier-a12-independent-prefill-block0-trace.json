@@ -1,0 +1,882 @@
+{
+  "run": "ie026-a12-independent-stock-prefill-block0.DgTdvjqj",
+  "independent_focal_prompt": true,
+  "observer_preserved_wire": true,
+  "original_physical_geometry_preserved": true,
+  "ranks": {
+    "0": {
+      "layouts": [
+        {
+          "step": 3,
+          "slot": 0,
+          "query_starts": [
+            0,
+            32
+          ]
+        },
+        {
+          "step": 6,
+          "slot": 1,
+          "query_starts": [
+            0,
+            31,
+            63
+          ]
+        },
+        {
+          "step": 12,
+          "slot": 1,
+          "query_starts": [
+            0,
+            31,
+            63
+          ]
+        },
+        {
+          "step": 21,
+          "slot": 0,
+          "query_starts": [
+            0,
+            32
+          ]
+        }
+      ],
+      "first_unequal_block": {
+        "3": null,
+        "6": 0,
+        "12": 0,
+        "21": null
+      },
+      "score_changes": {
+        "3": {
+          "hidden": 0,
+          "logits": 0,
+          "argmax_agrees": true
+        },
+        "6": {
+          "hidden": 2030,
+          "logits": 246020,
+          "argmax_agrees": true
+        },
+        "12": {
+          "hidden": 2030,
+          "logits": 246020,
+          "argmax_agrees": true
+        },
+        "21": {
+          "hidden": 0,
+          "logits": 0,
+          "argmax_agrees": true
+        }
+      }
+    },
+    "1": {
+      "layouts": [
+        {
+          "step": 3,
+          "slot": 0,
+          "query_starts": [
+            0,
+            32
+          ]
+        },
+        {
+          "step": 6,
+          "slot": 1,
+          "query_starts": [
+            0,
+            31,
+            63
+          ]
+        },
+        {
+          "step": 12,
+          "slot": 1,
+          "query_starts": [
+            0,
+            31,
+            63
+          ]
+        },
+        {
+          "step": 21,
+          "slot": 0,
+          "query_starts": [
+            0,
+            32
+          ]
+        }
+      ],
+      "first_unequal_block": {
+        "3": null,
+        "6": 0,
+        "12": 0,
+        "21": null
+      },
+      "score_changes": {
+        "3": {
+          "hidden": 0,
+          "logits": 0,
+          "argmax_agrees": true
+        },
+        "6": {
+          "hidden": 2030,
+          "logits": 246020,
+          "argmax_agrees": true
+        },
+        "12": {
+          "hidden": 2030,
+          "logits": 246020,
+          "argmax_agrees": true
+        },
+        "21": {
+          "hidden": 0,
+          "logits": 0,
+          "argmax_agrees": true
+        }
+      }
+    }
+  },
+  "wire_comparisons": {
+    "paired_first": {
+      "csharp-checked": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      },
+      "python-arithmetic": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": false
+      }
+    },
+    "paired_reversed": {
+      "python-arithmetic": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": false
+      },
+      "csharp-checked": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      }
+    }
+  },
+  "endpoint_restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "block0_operand_changes": {
+    "0": {
+      "attention_input": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "projection": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "kernel": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "recurrent": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "out_projection": {
+        "3": [],
+        "6": [
+          "local"
+        ],
+        "12": [
+          "local"
+        ],
+        "21": []
+      },
+      "attention_result": {
+        "3": [],
+        "6": [
+          "hidden"
+        ],
+        "12": [
+          "hidden"
+        ],
+        "21": []
+      }
+    },
+    "1": {
+      "attention_input": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "projection": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "kernel": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "recurrent": {
+        "3": [],
+        "6": [],
+        "12": [],
+        "21": []
+      },
+      "out_projection": {
+        "3": [],
+        "6": [
+          "local"
+        ],
+        "12": [
+          "local"
+        ],
+        "21": []
+      },
+      "attention_result": {
+        "3": [],
+        "6": [
+          "hidden"
+        ],
+        "12": [
+          "hidden"
+        ],
+        "21": []
+      }
+    }
+  },
+  "checkpoint_reference": {
+    "0": {
+      "weight_sha256": "197982e757231449ccabad14e4a1193934ae103747e62564a95424586d52cef4",
+      "input_sha256": "96a02adc7bfe76f73d4c291f7ca5bbb7928057c0172cdceb6700d2829d1082a0",
+      "exact_sha256": "ad5b3e17c115f2bd079f85fd130fdca894c087a1bba9c7865de695ba19d9491e",
+      "certified_words": 65536,
+      "integer_fallbacks": 0,
+      "placements": [
+        {
+          "step": 3,
+          "slot": 1,
+          "rows": 32,
+          "stock_sha256": "50f5b940d1778b03bc8255faf2b2e962448f8cfab338b67b1320f8bb9cf60c0b",
+          "stock_vs_solo": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_vs_exact": [
+            1,
+            5,
+            1,
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            2,
+            1,
+            4,
+            2,
+            2,
+            2,
+            4,
+            2,
+            3,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "step": 6,
+          "slot": 20,
+          "rows": 32,
+          "stock_sha256": "31a8e5b59d220fbafa4dc8b7427a19276479687003226dcd77b06637cbeb2e5c",
+          "stock_vs_solo": [
+            0,
+            2,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            3,
+            0,
+            4,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          "stock_vs_exact": [
+            1,
+            4,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            0,
+            2,
+            0,
+            0,
+            2,
+            1,
+            1,
+            4,
+            2,
+            1,
+            2,
+            2,
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "step": 12,
+          "slot": 38,
+          "rows": 32,
+          "stock_sha256": "31a8e5b59d220fbafa4dc8b7427a19276479687003226dcd77b06637cbeb2e5c",
+          "stock_vs_solo": [
+            0,
+            2,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            3,
+            0,
+            4,
+            0,
+            1,
+            1,
+            2,
+            2,
+            3,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          "stock_vs_exact": [
+            1,
+            4,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            2,
+            0,
+            2,
+            0,
+            0,
+            2,
+            1,
+            1,
+            4,
+            2,
+            1,
+            2,
+            2,
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "step": 21,
+          "slot": 1,
+          "rows": 32,
+          "stock_sha256": "50f5b940d1778b03bc8255faf2b2e962448f8cfab338b67b1320f8bb9cf60c0b",
+          "stock_vs_solo": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_vs_exact": [
+            1,
+            5,
+            1,
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            2,
+            1,
+            4,
+            2,
+            2,
+            2,
+            4,
+            2,
+            3,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "1": {
+      "weight_sha256": "48694869d666f779474887191e09868e6b5c9923faaae81708c956f240f9e5b1",
+      "input_sha256": "e928bd3f77e8c4d60399b7cd14d93cc6d618d75dead9620485019d248346d0d3",
+      "exact_sha256": "893f346c4c4d8cdbc8644c30026b163a53b296966c71d52d9b846c6082137786",
+      "certified_words": 65536,
+      "integer_fallbacks": 1,
+      "placements": [
+        {
+          "step": 3,
+          "slot": 1,
+          "rows": 32,
+          "stock_sha256": "7bba262d9fb9c3c7672e64316dd178272edefa5ba914a6594a6f7f3a73f64d7e",
+          "stock_vs_solo": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_vs_exact": [
+            1,
+            2,
+            0,
+            2,
+            1,
+            1,
+            0,
+            2,
+            0,
+            0,
+            2,
+            1,
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0,
+            2,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "step": 6,
+          "slot": 20,
+          "rows": 32,
+          "stock_sha256": "18c5199d413d515133f130b6f1b2e5483effec6a0bf4d39dabcd3ea6f0a7dea0",
+          "stock_vs_solo": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            2,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            3,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            2,
+            1,
+            0,
+            2,
+            1
+          ],
+          "stock_vs_exact": [
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            2,
+            0,
+            0,
+            2,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            0,
+            3,
+            0,
+            0,
+            3,
+            2
+          ]
+        },
+        {
+          "step": 12,
+          "slot": 38,
+          "rows": 32,
+          "stock_sha256": "18c5199d413d515133f130b6f1b2e5483effec6a0bf4d39dabcd3ea6f0a7dea0",
+          "stock_vs_solo": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            2,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            3,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            2,
+            1,
+            0,
+            2,
+            1
+          ],
+          "stock_vs_exact": [
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            2,
+            0,
+            0,
+            2,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            2,
+            0,
+            3,
+            0,
+            0,
+            3,
+            2
+          ]
+        },
+        {
+          "step": 21,
+          "slot": 1,
+          "rows": 32,
+          "stock_sha256": "7bba262d9fb9c3c7672e64316dd178272edefa5ba914a6594a6f7f3a73f64d7e",
+          "stock_vs_solo": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stock_vs_exact": [
+            1,
+            2,
+            0,
+            2,
+            1,
+            1,
+            0,
+            2,
+            0,
+            0,
+            2,
+            1,
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0,
+            2,
+            1,
+            0,
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  }
+}

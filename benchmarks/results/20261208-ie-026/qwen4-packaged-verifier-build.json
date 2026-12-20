@@ -1,0 +1,12 @@
+{
+  "run": "ie026-certified-verifier-build.zMT5bJhA",
+  "source": "162796a393810bad7de969a281c05b0c455502d8",
+  "base_image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "image": "sha256:2fd0341485992afb4c6adfdde3f99f842da669a4490882863d73cc3d5564df0b",
+  "dockerfile": "upstream/vllm-qwen4-engram/Dockerfile.certified-prefill",
+  "dockerfile_sha256": "10322d73b6f4f7d78c222f5ad5a96f5f41a0f4ade00237cc956eb6427c889f30",
+  "build_network": "none",
+  "installed_module_sha256": "773eccfc1fbfc5861c67fe12abdb8f1d6151e35425343c823a4aa793865c00da",
+  "cpu_import_and_default_disabled": true,
+  "live_run": "ie026-qwen4-packaged-verifier.QqjinPuU"
+}

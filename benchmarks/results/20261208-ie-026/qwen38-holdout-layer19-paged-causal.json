@@ -1,0 +1,36 @@
+{
+  "run": "ie026-q38-layer19-causal.Ylg1437N",
+  "serial": "ie026-q38-layer19-observer.NIKhnMCz",
+  "shadow": "ie026-q38-layer19-paged-retry.7AabsSTC",
+  "verifier": "ie026-q38-layer19-paged-retry.7AabsSTC",
+  "position": 12,
+  "layer": 19,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "core_replacement_exact": true,
+      "output_projection_exact": true,
+      "unchanged_peer_attention_rows": true,
+      "first_unequal_layer": 20,
+      "unequal_layer_count": 44,
+      "hidden_exact": false,
+      "logits_exact": false
+    },
+    {
+      "rank": 1,
+      "core_replacement_exact": true,
+      "output_projection_exact": true,
+      "unchanged_peer_attention_rows": true,
+      "first_unequal_layer": 20,
+      "unequal_layer_count": 44,
+      "hidden_exact": false,
+      "logits_exact": false
+    }
+  ]
+}

@@ -1,0 +1,817 @@
+{
+  "ranks": {
+    "0": [
+      {
+        "slot": 0,
+        "rows": 4,
+        "writer_boundary_mismatch": {
+          "native": {
+            "writer_input": [],
+            "writer_qkv": [],
+            "writer_convolution": [],
+            "writer_recurrence": [],
+            "writer_block5_exit": [],
+            "writer_qsa7_input": [],
+            "writer_block7_exit": []
+          },
+          "corrected": {
+            "writer_input": [],
+            "writer_qkv": [],
+            "writer_convolution": [],
+            "writer_recurrence": [],
+            "writer_block5_exit": [],
+            "writer_qsa7_input": [],
+            "writer_block7_exit": []
+          }
+        },
+        "consumer_state_exact": {
+          "5": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "6": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "8": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "9": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "10": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "12": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          }
+        },
+        "first_consumer_exit": {
+          "native": null,
+          "corrected": null
+        },
+        "raw_logits_exact_to_solo": {
+          "native": true,
+          "corrected": true
+        }
+      },
+      {
+        "slot": 0,
+        "rows": 8,
+        "writer_boundary_mismatch": {
+          "native": {
+            "writer_input": [],
+            "writer_qkv": [
+              44,
+              45
+            ],
+            "writer_convolution": [
+              44,
+              45
+            ],
+            "writer_recurrence": [
+              45
+            ],
+            "writer_block5_exit": [
+              45
+            ],
+            "writer_qsa7_input": [
+              45
+            ],
+            "writer_block7_exit": [
+              44,
+              45
+            ]
+          },
+          "corrected": {
+            "writer_input": [],
+            "writer_qkv": [],
+            "writer_convolution": [],
+            "writer_recurrence": [],
+            "writer_block5_exit": [],
+            "writer_qsa7_input": [],
+            "writer_block7_exit": [
+              44
+            ]
+          }
+        },
+        "consumer_state_exact": {
+          "5": {
+            "history_sha256": {
+              "native": false,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": true
+            }
+          },
+          "6": {
+            "history_sha256": {
+              "native": false,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": true
+            }
+          },
+          "8": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          },
+          "9": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          },
+          "10": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          },
+          "12": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          }
+        },
+        "first_consumer_exit": {
+          "native": 5,
+          "corrected": 5
+        },
+        "raw_logits_exact_to_solo": {
+          "native": false,
+          "corrected": false
+        }
+      },
+      {
+        "slot": 1,
+        "rows": 8,
+        "writer_boundary_mismatch": {
+          "native": {
+            "writer_input": [],
+            "writer_qkv": [
+              44,
+              45
+            ],
+            "writer_convolution": [
+              44,
+              45
+            ],
+            "writer_recurrence": [
+              45
+            ],
+            "writer_block5_exit": [
+              45
+            ],
+            "writer_qsa7_input": [
+              45
+            ],
+            "writer_block7_exit": [
+              44,
+              45
+            ]
+          },
+          "corrected": {
+            "writer_input": [],
+            "writer_qkv": [],
+            "writer_convolution": [],
+            "writer_recurrence": [],
+            "writer_block5_exit": [],
+            "writer_qsa7_input": [],
+            "writer_block7_exit": [
+              44
+            ]
+          }
+        },
+        "consumer_state_exact": {
+          "5": {
+            "history_sha256": {
+              "native": false,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": true
+            }
+          },
+          "6": {
+            "history_sha256": {
+              "native": false,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": true
+            }
+          },
+          "8": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          },
+          "9": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          },
+          "10": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          },
+          "12": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          }
+        },
+        "first_consumer_exit": {
+          "native": 5,
+          "corrected": 5
+        },
+        "raw_logits_exact_to_solo": {
+          "native": false,
+          "corrected": false
+        }
+      },
+      {
+        "slot": 0,
+        "rows": 4,
+        "writer_boundary_mismatch": {
+          "native": {
+            "writer_input": [],
+            "writer_qkv": [],
+            "writer_convolution": [],
+            "writer_recurrence": [],
+            "writer_block5_exit": [],
+            "writer_qsa7_input": [],
+            "writer_block7_exit": []
+          },
+          "corrected": {
+            "writer_input": [],
+            "writer_qkv": [],
+            "writer_convolution": [],
+            "writer_recurrence": [],
+            "writer_block5_exit": [],
+            "writer_qsa7_input": [],
+            "writer_block7_exit": []
+          }
+        },
+        "consumer_state_exact": {
+          "5": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "6": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "8": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "9": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "10": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "12": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          }
+        },
+        "first_consumer_exit": {
+          "native": null,
+          "corrected": null
+        },
+        "raw_logits_exact_to_solo": {
+          "native": true,
+          "corrected": true
+        }
+      }
+    ],
+    "1": [
+      {
+        "slot": 0,
+        "rows": 4,
+        "writer_boundary_mismatch": {
+          "native": {
+            "writer_input": [],
+            "writer_qkv": [],
+            "writer_convolution": [],
+            "writer_recurrence": [],
+            "writer_block5_exit": [],
+            "writer_qsa7_input": [],
+            "writer_block7_exit": []
+          },
+          "corrected": {
+            "writer_input": [],
+            "writer_qkv": [],
+            "writer_convolution": [],
+            "writer_recurrence": [],
+            "writer_block5_exit": [],
+            "writer_qsa7_input": [],
+            "writer_block7_exit": []
+          }
+        },
+        "consumer_state_exact": {
+          "5": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "6": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "8": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "9": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "10": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "12": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          }
+        },
+        "first_consumer_exit": {
+          "native": null,
+          "corrected": null
+        },
+        "raw_logits_exact_to_solo": {
+          "native": true,
+          "corrected": true
+        }
+      },
+      {
+        "slot": 0,
+        "rows": 8,
+        "writer_boundary_mismatch": {
+          "native": {
+            "writer_input": [],
+            "writer_qkv": [
+              44
+            ],
+            "writer_convolution": [],
+            "writer_recurrence": [],
+            "writer_block5_exit": [
+              45
+            ],
+            "writer_qsa7_input": [
+              45
+            ],
+            "writer_block7_exit": [
+              44,
+              45
+            ]
+          },
+          "corrected": {
+            "writer_input": [],
+            "writer_qkv": [],
+            "writer_convolution": [],
+            "writer_recurrence": [],
+            "writer_block5_exit": [],
+            "writer_qsa7_input": [],
+            "writer_block7_exit": [
+              44
+            ]
+          }
+        },
+        "consumer_state_exact": {
+          "5": {
+            "history_sha256": {
+              "native": false,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "6": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          },
+          "8": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          },
+          "9": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          },
+          "10": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          },
+          "12": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          }
+        },
+        "first_consumer_exit": {
+          "native": 5,
+          "corrected": 5
+        },
+        "raw_logits_exact_to_solo": {
+          "native": false,
+          "corrected": false
+        }
+      },
+      {
+        "slot": 1,
+        "rows": 8,
+        "writer_boundary_mismatch": {
+          "native": {
+            "writer_input": [],
+            "writer_qkv": [
+              44
+            ],
+            "writer_convolution": [],
+            "writer_recurrence": [],
+            "writer_block5_exit": [
+              45
+            ],
+            "writer_qsa7_input": [
+              45
+            ],
+            "writer_block7_exit": [
+              44,
+              45
+            ]
+          },
+          "corrected": {
+            "writer_input": [],
+            "writer_qkv": [],
+            "writer_convolution": [],
+            "writer_recurrence": [],
+            "writer_block5_exit": [],
+            "writer_qsa7_input": [],
+            "writer_block7_exit": [
+              44
+            ]
+          }
+        },
+        "consumer_state_exact": {
+          "5": {
+            "history_sha256": {
+              "native": false,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "6": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          },
+          "8": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          },
+          "9": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          },
+          "10": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          },
+          "12": {
+            "history_sha256": {
+              "native": false,
+              "corrected": false
+            },
+            "recurrent_sha256": {
+              "native": false,
+              "corrected": false
+            }
+          }
+        },
+        "first_consumer_exit": {
+          "native": 5,
+          "corrected": 5
+        },
+        "raw_logits_exact_to_solo": {
+          "native": false,
+          "corrected": false
+        }
+      },
+      {
+        "slot": 0,
+        "rows": 4,
+        "writer_boundary_mismatch": {
+          "native": {
+            "writer_input": [],
+            "writer_qkv": [],
+            "writer_convolution": [],
+            "writer_recurrence": [],
+            "writer_block5_exit": [],
+            "writer_qsa7_input": [],
+            "writer_block7_exit": []
+          },
+          "corrected": {
+            "writer_input": [],
+            "writer_qkv": [],
+            "writer_convolution": [],
+            "writer_recurrence": [],
+            "writer_block5_exit": [],
+            "writer_qsa7_input": [],
+            "writer_block7_exit": []
+          }
+        },
+        "consumer_state_exact": {
+          "5": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "6": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "8": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "9": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "10": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          },
+          "12": {
+            "history_sha256": {
+              "native": true,
+              "corrected": true
+            },
+            "recurrent_sha256": {
+              "native": true,
+              "corrected": true
+            }
+          }
+        },
+        "first_consumer_exit": {
+          "native": null,
+          "corrected": null
+        },
+        "raw_logits_exact_to_solo": {
+          "native": true,
+          "corrected": true
+        }
+      }
+    ]
+  },
+  "matched_native_consumers": true
+}

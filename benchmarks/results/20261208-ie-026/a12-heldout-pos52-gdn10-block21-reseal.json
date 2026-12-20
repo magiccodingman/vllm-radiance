@@ -1,0 +1,70 @@
+{
+  "run": "ie026-a12-pos52-gdn10-combined.ifPZZFMZ",
+  "full_logits_available": false,
+  "solo_recurrence": {
+    "coordinates": [
+      1288,
+      1311,
+      1315,
+      1325,
+      1340,
+      1357,
+      1371,
+      1380,
+      1387,
+      1390,
+      1406,
+      1424,
+      1486,
+      1510,
+      1525,
+      1535
+    ],
+    "index": 3,
+    "output_sha256": "5769b754f851de11d1bc2cd9596fc66b9bfa5f068989589aa02f98e01f36a3ad",
+    "position": 52,
+    "rank": 0,
+    "rows": 4,
+    "state_writes_sha256": "767c6ddc566f2038782ecd0e57c50fabdabd54163b69369a0e0432006c8bd806"
+  },
+  "solo_projection": {
+    "coordinates": [],
+    "effective_sha256": "f4ecc5035c4f46383f630e4eb5d196473e278e760c806edbc0dbb0dc15cc8405",
+    "index": 3,
+    "position": 52,
+    "rank": 1,
+    "rows": 4,
+    "unchanged_rows": true
+  },
+  "block21_seal": {
+    "position": 52,
+    "rank": 1,
+    "predecessor_reference_sha256": "d210db02f7c442eef7471dc27db91c800477c6b951f4ce8a8bf429f6b049ecd5",
+    "packet_sha256": {
+      "operands": {
+        "q": "72a128f688d541aa782a448000f70dadc574145acb3915ae870841b51d81edd1",
+        "k": "dd79cb5daa57c907362bf36f2d47ec5f325f75a2266c035d1adad7593bdc5bd4",
+        "v": "828ef488008c4a6a887cf4e28a6581294fad32f12030c5c050c548e47df9b13f",
+        "a": "12763364e4bf03aa6d91116e2287e8893e06a5b8534640c883fd5d475f708a5f",
+        "b": "c8291eab3597d5bfd3832646b36c5f615f441da297242e68fa469b7c238baa3c",
+        "A_log": "c7065bb80463baae3af031a3ddb051845de4d960a9210ec21e22c217463d9571",
+        "dt_bias": "3c32b59b80e860fee430c86abb13c11c132c401bce1319af7f67f22632a1d7ad"
+      },
+      "initial": "f918c247ec4383fa23f3d7e4c05044ed68256bfa18ca0d5652e2bd37e9a3bb88",
+      "written": "a1805659b07e2bbad1a8564d4def312caeb516abdb2b821c19cdf4e7261a8a84",
+      "output": "39d5f9d89be4f9be583b25e9f425cf997e96375485c9ad07f1a9e78acaf00799"
+    },
+    "grouped_initial": {
+      "stock_sha256": "c598e6205cde2539879047e9f30341b5ba116867a4603a8939a7c96fb1e162c9",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "selected_sha256": "712e400678204f9f21c2c3fd188f5ab8485479d467dd5b1a18bd8c4e57739a2e"
+    }
+  }
+}

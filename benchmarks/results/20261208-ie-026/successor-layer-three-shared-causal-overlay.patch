@@ -1,0 +1,11 @@
+--- a/qwen4-model.py
++++ b/qwen4-model.py
+@@ -211,2 +211,8 @@
+                     capture_successor_shared3(inputs[0], module.weight, result, kind=kind)
++                    if kind == "gate-up":
++                        from vllm.v1.worker.gpu.radiance_grouped_observer import substitute_successor_shared3_gate_up
++
++                        candidate = substitute_successor_shared3_gate_up(inputs[0], module.weight, result)
++                        if candidate is not result:
++                            return (candidate, *output[1:]) if isinstance(output, tuple) else candidate
+                 return observe

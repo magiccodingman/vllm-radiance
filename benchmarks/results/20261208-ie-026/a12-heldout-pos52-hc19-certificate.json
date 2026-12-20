@@ -1,0 +1,84 @@
+{
+  "run": "ie026-a12-pos52-hc19-retry.Zw9mcJzN",
+  "position": 52,
+  "ranks": {
+    "0": {
+      "input_exact": true,
+      "weight_sha256": "354ce47d794740b5ac1ac0b1d08a5e6d5d03475e7f654b4105f5de44e90f02c9",
+      "certified_words_per_arm": 272,
+      "stock_placement_indices": [
+        180
+      ],
+      "stock_vs_reference_indices": {
+        "solo": [],
+        "grouped": [
+          180
+        ]
+      },
+      "reference_placement_indices": [],
+      "payload": {
+        "name": "hc19-packed-position-52-rank-0.bf16",
+        "input_sha256": "165f4cd4800fea28eae8a9745f43bfebe69c99fa8f010c2fa306ffc10ebcf820",
+        "reference_sha256": "13551209db7484cc8c2e22e55f1a20a44c3309010afb14effe785e3b207b81c0",
+        "stock_sha256": {
+          "solo": "13551209db7484cc8c2e22e55f1a20a44c3309010afb14effe785e3b207b81c0",
+          "grouped": "9aad2ec196aee3969d33c3405aff2e54f0d6a507830abe5d403e7829cb7b26dc"
+        }
+      }
+    },
+    "1": {
+      "input_exact": true,
+      "weight_sha256": "354ce47d794740b5ac1ac0b1d08a5e6d5d03475e7f654b4105f5de44e90f02c9",
+      "certified_words_per_arm": 272,
+      "stock_placement_indices": [
+        180
+      ],
+      "stock_vs_reference_indices": {
+        "solo": [],
+        "grouped": [
+          180
+        ]
+      },
+      "reference_placement_indices": [],
+      "payload": {
+        "name": "hc19-packed-position-52-rank-1.bf16",
+        "input_sha256": "165f4cd4800fea28eae8a9745f43bfebe69c99fa8f010c2fa306ffc10ebcf820",
+        "reference_sha256": "13551209db7484cc8c2e22e55f1a20a44c3309010afb14effe785e3b207b81c0",
+        "stock_sha256": {
+          "solo": "13551209db7484cc8c2e22e55f1a20a44c3309010afb14effe785e3b207b81c0",
+          "grouped": "9aad2ec196aee3969d33c3405aff2e54f0d6a507830abe5d403e7829cb7b26dc"
+        }
+      }
+    }
+  },
+  "differences": {
+    "0": [
+      "layer19.carried_block",
+      "attn_hc19.down_packed",
+      "attn_hc19.down",
+      "attn_hc19.down_replayed",
+      "attn_hc19.silu",
+      "attn_hc19.up",
+      "attn_hc19.effective_up",
+      "attn_hc19.mixed"
+    ],
+    "1": [
+      "layer19.carried_block",
+      "attn_hc19.down_packed",
+      "attn_hc19.down",
+      "attn_hc19.down_replayed",
+      "attn_hc19.silu",
+      "attn_hc19.up",
+      "attn_hc19.effective_up",
+      "attn_hc19.mixed"
+    ]
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "peer_full_logit_rows_exact": 16,
+  "stock_bracket_exact": true
+}

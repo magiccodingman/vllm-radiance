@@ -1,0 +1,506 @@
+{
+  "causal": {
+    "run": "ie026-a12-block27-writer-causal.m5OPd425",
+    "accepted_wire_exact": true,
+    "observer_off_exact": true,
+    "ranks": {
+      "0": [
+        {
+          "step": 1,
+          "raw_logits_exact_to_solo": true,
+          "raw_logits_exact_to_prior": true,
+          "first_unequal_exit": null,
+          "history_exact": true,
+          "recurrent_exact": true,
+          "writer_differences": {},
+          "writer27_application": {
+            "rank": 0,
+            "step": 0,
+            "reference_step": 0,
+            "slot": 0,
+            "positions": [
+              45
+            ],
+            "canonical_sha256": "5d77a660ef9b7023aecc7e501057030f5689835a2d8745c98f12eb2a24106733",
+            "peers_exact": true
+          },
+          "writer28_application": null
+        },
+        {
+          "step": 7,
+          "raw_logits_exact_to_solo": false,
+          "raw_logits_exact_to_prior": false,
+          "first_unequal_exit": 28,
+          "history_exact": true,
+          "recurrent_exact": true,
+          "writer_differences": {
+            "qsa27.raw-qkv": [
+              45
+            ]
+          },
+          "writer27_application": {
+            "rank": 0,
+            "step": 6,
+            "reference_step": 6,
+            "slot": 0,
+            "positions": [
+              45
+            ],
+            "canonical_sha256": "5d77a660ef9b7023aecc7e501057030f5689835a2d8745c98f12eb2a24106733",
+            "peers_exact": true
+          },
+          "writer28_application": null
+        },
+        {
+          "step": 12,
+          "raw_logits_exact_to_solo": false,
+          "raw_logits_exact_to_prior": false,
+          "first_unequal_exit": 28,
+          "history_exact": true,
+          "recurrent_exact": true,
+          "writer_differences": {
+            "qsa27.raw-qkv": [
+              45
+            ]
+          },
+          "writer27_application": {
+            "rank": 0,
+            "step": 11,
+            "reference_step": 11,
+            "slot": 1,
+            "positions": [
+              45
+            ],
+            "canonical_sha256": "5d77a660ef9b7023aecc7e501057030f5689835a2d8745c98f12eb2a24106733",
+            "peers_exact": true
+          },
+          "writer28_application": null
+        },
+        {
+          "step": 17,
+          "raw_logits_exact_to_solo": true,
+          "raw_logits_exact_to_prior": true,
+          "first_unequal_exit": null,
+          "history_exact": true,
+          "recurrent_exact": true,
+          "writer_differences": {},
+          "writer27_application": {
+            "rank": 0,
+            "step": 16,
+            "reference_step": 16,
+            "slot": 0,
+            "positions": [
+              45
+            ],
+            "canonical_sha256": "5d77a660ef9b7023aecc7e501057030f5689835a2d8745c98f12eb2a24106733",
+            "peers_exact": true
+          },
+          "writer28_application": null
+        }
+      ],
+      "1": [
+        {
+          "step": 1,
+          "raw_logits_exact_to_solo": true,
+          "raw_logits_exact_to_prior": true,
+          "first_unequal_exit": null,
+          "history_exact": true,
+          "recurrent_exact": true,
+          "writer_differences": {},
+          "writer27_application": {
+            "rank": 1,
+            "step": 0,
+            "reference_step": 0,
+            "slot": 0,
+            "positions": [
+              44
+            ],
+            "canonical_sha256": "b985199f8d188b988c7d32350ed9e358dd1e6a3df5a3afcb7200c43659841b45",
+            "peers_exact": true
+          },
+          "writer28_application": {
+            "rank": 1,
+            "step": 0,
+            "reference_step": 0,
+            "slot": 0,
+            "positions": [
+              45
+            ],
+            "canonical_sha256": "ebba08b091fd971bf19218bd1688e058aa2fbb3da581103fe53b40a6edcff44d",
+            "peers_exact": true
+          }
+        },
+        {
+          "step": 7,
+          "raw_logits_exact_to_solo": false,
+          "raw_logits_exact_to_prior": false,
+          "first_unequal_exit": 28,
+          "history_exact": false,
+          "recurrent_exact": false,
+          "writer_differences": {
+            "qsa27.out_local": [
+              45
+            ],
+            "qsa27.raw-qkv": [
+              44
+            ]
+          },
+          "writer27_application": {
+            "rank": 1,
+            "step": 6,
+            "reference_step": 6,
+            "slot": 0,
+            "positions": [
+              44
+            ],
+            "canonical_sha256": "b985199f8d188b988c7d32350ed9e358dd1e6a3df5a3afcb7200c43659841b45",
+            "peers_exact": true
+          },
+          "writer28_application": {
+            "rank": 1,
+            "step": 6,
+            "reference_step": 6,
+            "slot": 0,
+            "positions": [
+              45
+            ],
+            "canonical_sha256": "ebba08b091fd971bf19218bd1688e058aa2fbb3da581103fe53b40a6edcff44d",
+            "peers_exact": true
+          }
+        },
+        {
+          "step": 12,
+          "raw_logits_exact_to_solo": false,
+          "raw_logits_exact_to_prior": false,
+          "first_unequal_exit": 28,
+          "history_exact": false,
+          "recurrent_exact": false,
+          "writer_differences": {
+            "qsa27.out_local": [
+              45
+            ],
+            "qsa27.raw-qkv": [
+              44
+            ]
+          },
+          "writer27_application": {
+            "rank": 1,
+            "step": 11,
+            "reference_step": 11,
+            "slot": 1,
+            "positions": [
+              44
+            ],
+            "canonical_sha256": "b985199f8d188b988c7d32350ed9e358dd1e6a3df5a3afcb7200c43659841b45",
+            "peers_exact": true
+          },
+          "writer28_application": {
+            "rank": 1,
+            "step": 11,
+            "reference_step": 11,
+            "slot": 1,
+            "positions": [
+              45
+            ],
+            "canonical_sha256": "ebba08b091fd971bf19218bd1688e058aa2fbb3da581103fe53b40a6edcff44d",
+            "peers_exact": true
+          }
+        },
+        {
+          "step": 17,
+          "raw_logits_exact_to_solo": true,
+          "raw_logits_exact_to_prior": true,
+          "first_unequal_exit": null,
+          "history_exact": true,
+          "recurrent_exact": true,
+          "writer_differences": {},
+          "writer27_application": {
+            "rank": 1,
+            "step": 16,
+            "reference_step": 16,
+            "slot": 0,
+            "positions": [
+              44
+            ],
+            "canonical_sha256": "b985199f8d188b988c7d32350ed9e358dd1e6a3df5a3afcb7200c43659841b45",
+            "peers_exact": true
+          },
+          "writer28_application": {
+            "rank": 1,
+            "step": 16,
+            "reference_step": 16,
+            "slot": 0,
+            "positions": [
+              45
+            ],
+            "canonical_sha256": "ebba08b091fd971bf19218bd1688e058aa2fbb3da581103fe53b40a6edcff44d",
+            "peers_exact": true
+          }
+        }
+      ]
+    }
+  },
+  "rebased_writer": {
+    "0": {
+      "writer-gdn28": {
+        "weight_sha256": "c02a11813358dcc4f590895cbe4b9184e6cc3b9659ea53d7376818726cf49950",
+        "distinct_certified_words": 12288,
+        "positions_eligible_for_causal_replay": [],
+        "arms": [
+          {
+            "step": 0,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              1
+            ],
+            "input_sha256": [
+              "09ceb8808369321682daac003799967193e0f7b7a5431c456ff8b80bd4b55ff6",
+              "d185d817545b91d8f449c0da133f22b84df91ce1a745e5773727edab010e6354"
+            ],
+            "stock_sha256": [
+              "63a21378e935ed173825d9d81304fec964baa0f1a2108632caf50ffc4ce761cb",
+              "a53aca752556f409400e74b3b32d2284a39685681eb9fcbf34940cc009670f58"
+            ],
+            "canonical_sha256": [
+              "63a21378e935ed173825d9d81304fec964baa0f1a2108632caf50ffc4ce761cb",
+              "26e118f49c9105b6d4a13d11eb6eeb97dbcc416a49e417224954397f9fe68ce0"
+            ]
+          },
+          {
+            "step": 6,
+            "slot": 0,
+            "rows": 8,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              1
+            ],
+            "input_sha256": [
+              "09ceb8808369321682daac003799967193e0f7b7a5431c456ff8b80bd4b55ff6",
+              "d185d817545b91d8f449c0da133f22b84df91ce1a745e5773727edab010e6354"
+            ],
+            "stock_sha256": [
+              "63a21378e935ed173825d9d81304fec964baa0f1a2108632caf50ffc4ce761cb",
+              "a53aca752556f409400e74b3b32d2284a39685681eb9fcbf34940cc009670f58"
+            ],
+            "canonical_sha256": [
+              "63a21378e935ed173825d9d81304fec964baa0f1a2108632caf50ffc4ce761cb",
+              "26e118f49c9105b6d4a13d11eb6eeb97dbcc416a49e417224954397f9fe68ce0"
+            ]
+          },
+          {
+            "step": 11,
+            "slot": 1,
+            "rows": 8,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              1
+            ],
+            "input_sha256": [
+              "09ceb8808369321682daac003799967193e0f7b7a5431c456ff8b80bd4b55ff6",
+              "d185d817545b91d8f449c0da133f22b84df91ce1a745e5773727edab010e6354"
+            ],
+            "stock_sha256": [
+              "63a21378e935ed173825d9d81304fec964baa0f1a2108632caf50ffc4ce761cb",
+              "a53aca752556f409400e74b3b32d2284a39685681eb9fcbf34940cc009670f58"
+            ],
+            "canonical_sha256": [
+              "63a21378e935ed173825d9d81304fec964baa0f1a2108632caf50ffc4ce761cb",
+              "26e118f49c9105b6d4a13d11eb6eeb97dbcc416a49e417224954397f9fe68ce0"
+            ]
+          },
+          {
+            "step": 16,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              1
+            ],
+            "input_sha256": [
+              "09ceb8808369321682daac003799967193e0f7b7a5431c456ff8b80bd4b55ff6",
+              "d185d817545b91d8f449c0da133f22b84df91ce1a745e5773727edab010e6354"
+            ],
+            "stock_sha256": [
+              "63a21378e935ed173825d9d81304fec964baa0f1a2108632caf50ffc4ce761cb",
+              "a53aca752556f409400e74b3b32d2284a39685681eb9fcbf34940cc009670f58"
+            ],
+            "canonical_sha256": [
+              "63a21378e935ed173825d9d81304fec964baa0f1a2108632caf50ffc4ce761cb",
+              "26e118f49c9105b6d4a13d11eb6eeb97dbcc416a49e417224954397f9fe68ce0"
+            ]
+          }
+        ]
+      }
+    },
+    "1": {
+      "writer-gdn28": {
+        "weight_sha256": "d2b7c4f4e203cb50598a8bc55dd4e3109ad4210bbc6a25ad7801b4a1285a9b54",
+        "distinct_certified_words": 12288,
+        "positions_eligible_for_causal_replay": [
+          44,
+          45
+        ],
+        "arms": [
+          {
+            "step": 0,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              2
+            ],
+            "input_sha256": [
+              "09ceb8808369321682daac003799967193e0f7b7a5431c456ff8b80bd4b55ff6",
+              "d185d817545b91d8f449c0da133f22b84df91ce1a745e5773727edab010e6354"
+            ],
+            "stock_sha256": [
+              "98b2807ba3f36a9909b5a4e43440e5081d8fe3801db64960f1bdd631ea84ac62",
+              "5b7b7b0c8a6e834509d83406c8ac142771669b7e41b0db55cb49d21c74f75525"
+            ],
+            "canonical_sha256": [
+              "98b2807ba3f36a9909b5a4e43440e5081d8fe3801db64960f1bdd631ea84ac62",
+              "ebba08b091fd971bf19218bd1688e058aa2fbb3da581103fe53b40a6edcff44d"
+            ]
+          },
+          {
+            "step": 6,
+            "slot": 0,
+            "rows": 8,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              3,
+              2
+            ],
+            "stock_words_from_canonical": [
+              3,
+              3
+            ],
+            "input_sha256": [
+              "09ceb8808369321682daac003799967193e0f7b7a5431c456ff8b80bd4b55ff6",
+              "d185d817545b91d8f449c0da133f22b84df91ce1a745e5773727edab010e6354"
+            ],
+            "stock_sha256": [
+              "1088c8ef1b3f07c92594c8efce291980ab95c3de5c0369b7e1bb05ba05e74b8a",
+              "69b5bf6066290a77519956f96b40a5f724c39573c84a21cfe2c30467a381016c"
+            ],
+            "canonical_sha256": [
+              "98b2807ba3f36a9909b5a4e43440e5081d8fe3801db64960f1bdd631ea84ac62",
+              "ebba08b091fd971bf19218bd1688e058aa2fbb3da581103fe53b40a6edcff44d"
+            ]
+          },
+          {
+            "step": 11,
+            "slot": 1,
+            "rows": 8,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              3,
+              2
+            ],
+            "stock_words_from_canonical": [
+              3,
+              3
+            ],
+            "input_sha256": [
+              "09ceb8808369321682daac003799967193e0f7b7a5431c456ff8b80bd4b55ff6",
+              "d185d817545b91d8f449c0da133f22b84df91ce1a745e5773727edab010e6354"
+            ],
+            "stock_sha256": [
+              "1088c8ef1b3f07c92594c8efce291980ab95c3de5c0369b7e1bb05ba05e74b8a",
+              "69b5bf6066290a77519956f96b40a5f724c39573c84a21cfe2c30467a381016c"
+            ],
+            "canonical_sha256": [
+              "98b2807ba3f36a9909b5a4e43440e5081d8fe3801db64960f1bdd631ea84ac62",
+              "ebba08b091fd971bf19218bd1688e058aa2fbb3da581103fe53b40a6edcff44d"
+            ]
+          },
+          {
+            "step": 16,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              2
+            ],
+            "input_sha256": [
+              "09ceb8808369321682daac003799967193e0f7b7a5431c456ff8b80bd4b55ff6",
+              "d185d817545b91d8f449c0da133f22b84df91ce1a745e5773727edab010e6354"
+            ],
+            "stock_sha256": [
+              "98b2807ba3f36a9909b5a4e43440e5081d8fe3801db64960f1bdd631ea84ac62",
+              "5b7b7b0c8a6e834509d83406c8ac142771669b7e41b0db55cb49d21c74f75525"
+            ],
+            "canonical_sha256": [
+              "98b2807ba3f36a9909b5a4e43440e5081d8fe3801db64960f1bdd631ea84ac62",
+              "ebba08b091fd971bf19218bd1688e058aa2fbb3da581103fe53b40a6edcff44d"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

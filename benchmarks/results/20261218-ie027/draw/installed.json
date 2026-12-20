@@ -1,0 +1,58 @@
+{
+  "session": "ie027-finalcpu-8oGeo1VJ",
+  "image": "sha256:69627fa234b68370ecbcd345c2c13cf822a12191bdeb134f94561e8cc423d1fe",
+  "source": "bbdb6749084adeb899bfbc4c726bc26a2e1bea3a",
+  "vllm_tests": "937ab3837e9b19af5e79681c800e3c2edd3920e5",
+  "gpu": false,
+  "network": false,
+  "exit": 0,
+  "exits": {
+    "qwen-history-replay-image": 0,
+    "parser-shared-engine-image": 0,
+    "xgrammar-request-whitespace-image": 0,
+    "quark-mxfp4-moe-dispatch-image": 0,
+    "qwen-open-object-image": 0,
+    "qwen-tool-grammar-image": 0,
+    "fp8-kv-calibration-image": 0,
+    "tunableop-preflight-image": 0,
+    "int64": 0,
+    "termination": 0,
+    "finish": 0,
+    "reasoning": 0,
+    "envelope": 0,
+    "kv": 0
+  },
+  "kv_passed": 10,
+  "readers": {
+    "pread": 26,
+    "io_uring": 26
+  },
+  "commands": [
+    "gate qwen-history-replay-image env RADIANCE_QWEN_TEMPLATE_COMPILER=transformers python -m unittest discover -s tests -p test_qwen_history_replay.py -v",
+    "gate parser-shared-engine-image python benchmarks/bin/check_parser_shared_engine.py --tokenizer /model",
+    "gate xgrammar-request-whitespace-image python benchmarks/bin/check_xgrammar_request_whitespace.py",
+    "gate quark-mxfp4-moe-dispatch-image python benchmarks/bin/check_quark_mxfp4_moe_native.py --dispatch-only",
+    "gate qwen-open-object-image python benchmarks/bin/check_qwen_open_object_schema.py --native-registry",
+    "gate qwen-tool-grammar-image python benchmarks/bin/check_qwen_tool_grammar_image.py --native-registry",
+    "gate fp8-kv-calibration-image python benchmarks/bin/check_fp8_kv_calibration.py",
+    "gate tunableop-preflight-image python benchmarks/bin/check_tunableop.py",
+    "gate int64 python benchmarks/bin/check_qwen_tool_grammar_image.py --native-int64",
+    "gate termination python benchmarks/bin/check_xgrammar_spec_termination.py",
+    "gate finish python benchmarks/bin/check_chat_stream_tool_finish.py",
+    "gate reasoning python benchmarks/bin/check_completion_structured_reasoning.py",
+    "gate envelope python benchmarks/bin/check_qwen4_empty_tool_envelope.py --model-dir /model",
+    "gate kv env PYTHONPATH=/upstream python -m pytest --noconftest -q -rs -p no:cacheprovider /upstream/tests/v1/core/test_single_type_kv_cache_manager.py -k \"external_computed_blocks_do_not_corrupt_free_pool or dflash_window_load_holds_only_the_window or dflash_window_chunk_after_load_backs_only_its_tail or dflash_window_tail_covers_reads_after_rejected_drafts\""
+  ],
+  "sha256": {
+    "io_uring.log": "d47643ec68657a1caeb1a820ef33ba4a3984976b045f2297914c608a736e8aa6",
+    "pread.log": "02b90b6ab80b5f42061dd12df26b6807068358a2caff52ccc635345830208096",
+    "run.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gates.log": "c52879339be7961bdcc27afff979070d80cde480370958f659ba242a6472c023",
+    "inputs.sha256": "f783f36841afcf59c7fd73a7beb6c89ba7b17b0d29d8123f92154c1f37fc3cc7",
+    "test_ple_disk_reader.py": "700ca71f3189f36dbca2b164d24438e374b2fd498015072758c1ec60b392f62c",
+    "../vllm-upstream/tests/v1/core/test_single_type_kv_cache_manager.py": "306223ceb7ef3b02aa3e3441f1a295d04ad51a4468e014b5f60edfbebda35f0c",
+    "readers.sh": "ba5c99e0ee342e56ca2c0a25b183270373e847a063ec5763764531bba7ce63ea",
+    "run.sh": "a072c7d4f27ffa7407b59092fcfed1ebc3bb731e5a3c6ea97a61cc70011dbe6a",
+    "checks.sh": "dd48900079f52a57f1a088b0cfb4c543f130a091822c02e3971f6b79feaeaa68"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "applied_prefill_rows": [
+    {
+      "rank": 0,
+      "step": 3,
+      "slot": 34,
+      "rows": 32,
+      "peers_exact": true,
+      "effective_sha256": "9abe28425603f5d2c2591a8e144d7f51cd15e8b33e5365234c45a9ea5d3a4551"
+    },
+    {
+      "rank": 1,
+      "step": 3,
+      "slot": 34,
+      "rows": 32,
+      "peers_exact": true,
+      "effective_sha256": "f15641876a9269045ded3f034e64aa0b1c741a8e2dbc7b14ab173210185e945d"
+    }
+  ],
+  "rejected_verifier_rows": [
+    {
+      "rank": 0,
+      "step": 3,
+      "slot": 0,
+      "rows": 4,
+      "failures": [
+        "input_hmac",
+        "seed_hmac",
+        "projection_input",
+        "stock_output"
+      ]
+    },
+    {
+      "rank": 1,
+      "step": 3,
+      "slot": 0,
+      "rows": 4,
+      "failures": [
+        "input_hmac",
+        "seed_hmac",
+        "projection_input",
+        "stock_output"
+      ]
+    }
+  ],
+  "observer_off_before_exact": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "numerical_disposition": "historical verifier history changed"
+}

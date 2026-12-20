@@ -1,0 +1,220 @@
+{
+  "ranks": {
+    "0": {
+      "baseline": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [],
+        "exit.05.block": [],
+        "exit.06.block": [],
+        "exit.07.block": [],
+        "exit.08.block": [],
+        "exit.09.block": [],
+        "exit.10.block": [],
+        "exit.11.block": [],
+        "exit.12.block": [],
+        "exit.13.block": [],
+        "exit.14.block": [],
+        "exit.15.block": [
+          56
+        ],
+        "layer15.attention_input": [],
+        "layer15.attention_result": [
+          56
+        ],
+        "layer15.input": [],
+        "layer15.mlp_input": [
+          56
+        ],
+        "layer15.mlp_result": [
+          56
+        ],
+        "qsa15.attention-result": [],
+        "qsa15.effective-qkv": [
+          55
+        ],
+        "qsa15.input": [],
+        "qsa15.main-query": [
+          55
+        ],
+        "qsa15.out_local": [
+          54,
+          56
+        ],
+        "qsa15.out_reduced": [
+          56
+        ],
+        "qsa15.projection-input": [],
+        "qsa15.projection-output": [
+          56
+        ],
+        "qsa15.raw-qkv": [
+          55
+        ],
+        "qsa15.selected": []
+      },
+      "canonical_qkv": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [],
+        "exit.05.block": [],
+        "exit.06.block": [],
+        "exit.07.block": [],
+        "exit.08.block": [],
+        "exit.09.block": [],
+        "exit.10.block": [],
+        "exit.11.block": [],
+        "exit.12.block": [],
+        "exit.13.block": [],
+        "exit.14.block": [],
+        "exit.15.block": [],
+        "layer15.attention_input": [],
+        "layer15.attention_result": [],
+        "layer15.input": [],
+        "layer15.mlp_input": [],
+        "layer15.mlp_result": [],
+        "qsa15.attention-result": [],
+        "qsa15.effective-qkv": [],
+        "qsa15.input": [],
+        "qsa15.main-query": [],
+        "qsa15.out_local": [
+          54,
+          56
+        ],
+        "qsa15.out_reduced": [],
+        "qsa15.projection-input": [],
+        "qsa15.projection-output": [],
+        "qsa15.raw-qkv": [
+          55
+        ],
+        "qsa15.selected": []
+      },
+      "emitted_tokens_equal": true,
+      "first_differing_decoder_exit": null,
+      "raw_target_logits_equal": false
+    },
+    "1": {
+      "baseline": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [],
+        "exit.05.block": [],
+        "exit.06.block": [],
+        "exit.07.block": [],
+        "exit.08.block": [],
+        "exit.09.block": [],
+        "exit.10.block": [],
+        "exit.11.block": [],
+        "exit.12.block": [],
+        "exit.13.block": [],
+        "exit.14.block": [],
+        "exit.15.block": [
+          56
+        ],
+        "layer15.attention_input": [],
+        "layer15.attention_result": [
+          56
+        ],
+        "layer15.input": [],
+        "layer15.mlp_input": [
+          56
+        ],
+        "layer15.mlp_result": [
+          56
+        ],
+        "qsa15.attention-result": [],
+        "qsa15.effective-qkv": [
+          55,
+          56
+        ],
+        "qsa15.input": [],
+        "qsa15.main-query": [
+          55,
+          56
+        ],
+        "qsa15.out_local": [
+          54,
+          55,
+          56
+        ],
+        "qsa15.out_reduced": [
+          56
+        ],
+        "qsa15.projection-input": [
+          56
+        ],
+        "qsa15.projection-output": [
+          56
+        ],
+        "qsa15.raw-qkv": [
+          55,
+          56
+        ],
+        "qsa15.selected": []
+      },
+      "canonical_qkv": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [],
+        "exit.05.block": [],
+        "exit.06.block": [],
+        "exit.07.block": [],
+        "exit.08.block": [],
+        "exit.09.block": [],
+        "exit.10.block": [],
+        "exit.11.block": [],
+        "exit.12.block": [],
+        "exit.13.block": [],
+        "exit.14.block": [],
+        "exit.15.block": [],
+        "layer15.attention_input": [],
+        "layer15.attention_result": [],
+        "layer15.input": [],
+        "layer15.mlp_input": [],
+        "layer15.mlp_result": [],
+        "qsa15.attention-result": [],
+        "qsa15.effective-qkv": [],
+        "qsa15.input": [],
+        "qsa15.main-query": [],
+        "qsa15.out_local": [
+          54,
+          55,
+          56
+        ],
+        "qsa15.out_reduced": [],
+        "qsa15.projection-input": [],
+        "qsa15.projection-output": [],
+        "qsa15.raw-qkv": [
+          55,
+          56
+        ],
+        "qsa15.selected": []
+      },
+      "emitted_tokens_equal": true,
+      "first_differing_decoder_exit": null,
+      "raw_target_logits_equal": false
+    }
+  },
+  "restored_streams": {
+    "solo": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mixed": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

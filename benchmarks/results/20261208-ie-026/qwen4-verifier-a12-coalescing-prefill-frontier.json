@@ -1,0 +1,404 @@
+{
+  "prior_causal_receipt_exact": true,
+  "prior_projections_exact": true,
+  "prefill_frontier": {
+    "layer0.input": {
+      "0": [
+        {
+          "next_step": 3,
+          "slot": 38,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "faa230c834a5e79fc598e39676226ee26f12bbc54103240ae62e06fca44e713c"
+          },
+          "phase": "layer0.input",
+          "changed_operands": []
+        },
+        {
+          "next_step": 6,
+          "slot": 19,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "faa230c834a5e79fc598e39676226ee26f12bbc54103240ae62e06fca44e713c"
+          },
+          "phase": "layer0.input",
+          "changed_operands": []
+        },
+        {
+          "next_step": 12,
+          "slot": 38,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "faa230c834a5e79fc598e39676226ee26f12bbc54103240ae62e06fca44e713c"
+          },
+          "phase": "layer0.input",
+          "changed_operands": []
+        },
+        {
+          "next_step": 21,
+          "slot": 1,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "faa230c834a5e79fc598e39676226ee26f12bbc54103240ae62e06fca44e713c"
+          },
+          "phase": "layer0.input",
+          "changed_operands": []
+        }
+      ],
+      "1": [
+        {
+          "next_step": 3,
+          "slot": 38,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "faa230c834a5e79fc598e39676226ee26f12bbc54103240ae62e06fca44e713c"
+          },
+          "phase": "layer0.input",
+          "changed_operands": []
+        },
+        {
+          "next_step": 6,
+          "slot": 19,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "faa230c834a5e79fc598e39676226ee26f12bbc54103240ae62e06fca44e713c"
+          },
+          "phase": "layer0.input",
+          "changed_operands": []
+        },
+        {
+          "next_step": 12,
+          "slot": 38,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "faa230c834a5e79fc598e39676226ee26f12bbc54103240ae62e06fca44e713c"
+          },
+          "phase": "layer0.input",
+          "changed_operands": []
+        },
+        {
+          "next_step": 21,
+          "slot": 1,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "faa230c834a5e79fc598e39676226ee26f12bbc54103240ae62e06fca44e713c"
+          },
+          "phase": "layer0.input",
+          "changed_operands": []
+        }
+      ]
+    },
+    "layer0.attention_input": {
+      "0": [
+        {
+          "next_step": 3,
+          "slot": 38,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "a945cd597d1b03b4f24eb915b09d3c49d21ddbf58d6ef0aa447672f8a4bd1976"
+          },
+          "phase": "layer0.attention_input",
+          "changed_operands": []
+        },
+        {
+          "next_step": 6,
+          "slot": 19,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "a945cd597d1b03b4f24eb915b09d3c49d21ddbf58d6ef0aa447672f8a4bd1976"
+          },
+          "phase": "layer0.attention_input",
+          "changed_operands": []
+        },
+        {
+          "next_step": 12,
+          "slot": 38,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "a945cd597d1b03b4f24eb915b09d3c49d21ddbf58d6ef0aa447672f8a4bd1976"
+          },
+          "phase": "layer0.attention_input",
+          "changed_operands": []
+        },
+        {
+          "next_step": 21,
+          "slot": 1,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "a945cd597d1b03b4f24eb915b09d3c49d21ddbf58d6ef0aa447672f8a4bd1976"
+          },
+          "phase": "layer0.attention_input",
+          "changed_operands": []
+        }
+      ],
+      "1": [
+        {
+          "next_step": 3,
+          "slot": 38,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "a945cd597d1b03b4f24eb915b09d3c49d21ddbf58d6ef0aa447672f8a4bd1976"
+          },
+          "phase": "layer0.attention_input",
+          "changed_operands": []
+        },
+        {
+          "next_step": 6,
+          "slot": 19,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "a945cd597d1b03b4f24eb915b09d3c49d21ddbf58d6ef0aa447672f8a4bd1976"
+          },
+          "phase": "layer0.attention_input",
+          "changed_operands": []
+        },
+        {
+          "next_step": 12,
+          "slot": 38,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "a945cd597d1b03b4f24eb915b09d3c49d21ddbf58d6ef0aa447672f8a4bd1976"
+          },
+          "phase": "layer0.attention_input",
+          "changed_operands": []
+        },
+        {
+          "next_step": 21,
+          "slot": 1,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "a945cd597d1b03b4f24eb915b09d3c49d21ddbf58d6ef0aa447672f8a4bd1976"
+          },
+          "phase": "layer0.attention_input",
+          "changed_operands": []
+        }
+      ]
+    },
+    "layer0.attention_result": {
+      "0": [
+        {
+          "next_step": 3,
+          "slot": 38,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "a116115d204130a7afef67d7a393b7b4eb795a62f1ee885f8d65b406fa504fe6"
+          },
+          "phase": "layer0.attention_result",
+          "changed_operands": []
+        },
+        {
+          "next_step": 6,
+          "slot": 19,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "77e8e649b060152201087908a7ba59739d3b673ba91ae56399901fbe533d237e"
+          },
+          "phase": "layer0.attention_result",
+          "changed_operands": [
+            "hidden"
+          ]
+        },
+        {
+          "next_step": 12,
+          "slot": 38,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "77e8e649b060152201087908a7ba59739d3b673ba91ae56399901fbe533d237e"
+          },
+          "phase": "layer0.attention_result",
+          "changed_operands": [
+            "hidden"
+          ]
+        },
+        {
+          "next_step": 21,
+          "slot": 1,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "a116115d204130a7afef67d7a393b7b4eb795a62f1ee885f8d65b406fa504fe6"
+          },
+          "phase": "layer0.attention_result",
+          "changed_operands": []
+        }
+      ],
+      "1": [
+        {
+          "next_step": 3,
+          "slot": 38,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "a116115d204130a7afef67d7a393b7b4eb795a62f1ee885f8d65b406fa504fe6"
+          },
+          "phase": "layer0.attention_result",
+          "changed_operands": []
+        },
+        {
+          "next_step": 6,
+          "slot": 19,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "77e8e649b060152201087908a7ba59739d3b673ba91ae56399901fbe533d237e"
+          },
+          "phase": "layer0.attention_result",
+          "changed_operands": [
+            "hidden"
+          ]
+        },
+        {
+          "next_step": 12,
+          "slot": 38,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "77e8e649b060152201087908a7ba59739d3b673ba91ae56399901fbe533d237e"
+          },
+          "phase": "layer0.attention_result",
+          "changed_operands": [
+            "hidden"
+          ]
+        },
+        {
+          "next_step": 21,
+          "slot": 1,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "a116115d204130a7afef67d7a393b7b4eb795a62f1ee885f8d65b406fa504fe6"
+          },
+          "phase": "layer0.attention_result",
+          "changed_operands": []
+        }
+      ]
+    },
+    "layer0.mlp_input": {
+      "0": [
+        {
+          "next_step": 3,
+          "slot": 38,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "8dab4596d5658f1eb022c5c611177c168bee4d243287704b46173b354a35b85b"
+          },
+          "phase": "layer0.mlp_input",
+          "changed_operands": []
+        },
+        {
+          "next_step": 6,
+          "slot": 19,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "fc65f617c21da8251413a37e9d4b2d9f108910b2e75583c40f5915add90e0221"
+          },
+          "phase": "layer0.mlp_input",
+          "changed_operands": [
+            "hidden"
+          ]
+        },
+        {
+          "next_step": 12,
+          "slot": 38,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "fc65f617c21da8251413a37e9d4b2d9f108910b2e75583c40f5915add90e0221"
+          },
+          "phase": "layer0.mlp_input",
+          "changed_operands": [
+            "hidden"
+          ]
+        },
+        {
+          "next_step": 21,
+          "slot": 1,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "8dab4596d5658f1eb022c5c611177c168bee4d243287704b46173b354a35b85b"
+          },
+          "phase": "layer0.mlp_input",
+          "changed_operands": []
+        }
+      ],
+      "1": [
+        {
+          "next_step": 3,
+          "slot": 38,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "8dab4596d5658f1eb022c5c611177c168bee4d243287704b46173b354a35b85b"
+          },
+          "phase": "layer0.mlp_input",
+          "changed_operands": []
+        },
+        {
+          "next_step": 6,
+          "slot": 19,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "fc65f617c21da8251413a37e9d4b2d9f108910b2e75583c40f5915add90e0221"
+          },
+          "phase": "layer0.mlp_input",
+          "changed_operands": [
+            "hidden"
+          ]
+        },
+        {
+          "next_step": 12,
+          "slot": 38,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "fc65f617c21da8251413a37e9d4b2d9f108910b2e75583c40f5915add90e0221"
+          },
+          "phase": "layer0.mlp_input",
+          "changed_operands": [
+            "hidden"
+          ]
+        },
+        {
+          "next_step": 21,
+          "slot": 1,
+          "query_rows": 32,
+          "backend": "triton",
+          "fingerprints": {
+            "hidden": "8dab4596d5658f1eb022c5c611177c168bee4d243287704b46173b354a35b85b"
+          },
+          "phase": "layer0.mlp_input",
+          "changed_operands": []
+        }
+      ]
+    }
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

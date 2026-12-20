@@ -1,0 +1,78 @@
+--- a/gate/radiance_grouped_observer.py
++++ b/gate/radiance_grouped_observer.py
+@@ -338,7 +338,7 @@
+     followup_layer28 = (root / "target-gdn28-operands").is_file()
+     followup_layer29 = (root / "target-gdn30-checkpoint53-entry").is_file()
+     if (root / "target-checkpoint53-gdn36-38").is_file():
+-        layer_index = 36
++        layer_index = 38
+     elif (root / "target-gdn34-qkvz-prepared").is_file():
+         layer_index = 34
+     elif (root / "target-gdn33-qkvz-prepared").is_file():
+@@ -1130,7 +1130,7 @@
+         if (Path(directory) / "target-gdn30-checkpoint53-entry").is_file():
+             matched = [(index, entry) for index, entry in enumerate(_STATE_ENTRIES)
+                        if entry[0]["step"] == step and entry[0]["layer"] ==
+-                       (36 if (Path(directory) / "target-checkpoint53-gdn36-38").is_file()
++                       (38 if (Path(directory) / "target-checkpoint53-gdn36-38").is_file()
+                         else 34 if (Path(directory) / "target-gdn34-qkvz-prepared").is_file()
+                         else 33 if (Path(directory) / "target-gdn33-qkvz-prepared").is_file()
+                         else 32 if (Path(directory) / "target-checkpoint53-gdn-tail").is_file() else 30)]
+@@ -1148,7 +1148,7 @@
+                 raise ValueError("layer-29 GDN entry identity or bounds failed")
+             history = history_tensor[..., start:end]
+             recurrent = _STATE_ARENA[1][ordinal, 0]
+-            entry_name = ("gdn36_entry" if (Path(directory) / "target-checkpoint53-gdn36-38").is_file()
++            entry_name = ("gdn38_entry" if (Path(directory) / "target-checkpoint53-gdn36-38").is_file()
+                           else "gdn34_entry" if (Path(directory) / "target-gdn34-qkvz-prepared").is_file()
+                           else "gdn33_entry" if (Path(directory) / "target-gdn33-qkvz-prepared").is_file()
+                           else "gdn32_entry" if (Path(directory) / "target-checkpoint53-gdn-tail").is_file()
+@@ -1288,6 +1288,14 @@
+             payload["gdn37_prepared"] = {
+                 "receipt": prepared[0][0], "input_stock_reference_and_peer_exact": True,
+             }
++        if (Path(directory) / "target-gdn38-qkvz-prepared").is_file():
++            prepared = [(record, values) for record, values in _CHECKPOINT53_PROJECTION_ROWS
++                        if record["step"] == step and record["site"] == "gdn38.prepared.53"]
++            if len(prepared) != 1 or not prepared[0][1].cpu().all():
++                raise ValueError("missing authenticated layer-38 prepared projection")
++            payload["gdn38_prepared"] = {
++                "receipt": prepared[0][0], "input_stock_reference_and_peer_exact": True,
++            }
+         marker = Path(directory) / f"qsa27-immediate-rank-{packet['rank']}.json"
+         with marker.open("x") as stream:
+             print(json.dumps(payload, sort_keys=True), file=stream)
+@@ -2082,6 +2090,18 @@
+     )
+ 
+ 
++def replay_prepared_gdn38(inputs, weight, stock):
++    packet = _ACTIVE_PACKET
++    if packet is None or packet["step"] != 7:
++        return stock
++    return _replay_checkpoint53_projection(
++        inputs, stock, marker_name="target-gdn38-qkvz-prepared",
++        fixture_name="gdn38-qkvz-prepared-oracle.pt", site="gdn38.prepared.53",
++        output_width=6144, prepared_weight=weight,
++        prepared_weight_manifest="gdn38-qkvz-prepared-weights.sha256",
++    )
++
++
+ def replay_prepared_gdn37(inputs, weight, stock):
+     packet = _ACTIVE_PACKET
+     if packet is None or packet["step"] != 7:
+--- a/target/qwen_gdn_linear_attn.py
++++ b/target/qwen_gdn_linear_attn.py
+@@ -1639,6 +1639,12 @@
+                         projected_states_qkvz = replay_prepared_gdn37(
+                             hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz,
+                         )
++                    if tail_layer == 38:
++                        from vllm.v1.worker.gpu.radiance_grouped_observer import replay_prepared_gdn38
++
++                        projected_states_qkvz = replay_prepared_gdn38(
++                            hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz,
++                        )
+                     if tail_layer == 34:
+                         from vllm.v1.worker.gpu.radiance_grouped_observer import replay_prepared_gdn34
+ 

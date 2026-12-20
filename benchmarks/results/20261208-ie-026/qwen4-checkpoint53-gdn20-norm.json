@@ -1,0 +1,350 @@
+{
+  "run": "ie026-a12-gdn20-norm.fccqys57",
+  "frozen_control": "ie026-a12-gdn20-history.koso_8kb",
+  "records": [
+    {
+      "activation": "sigmoid",
+      "epsilon": 1e-06,
+      "forward_method": "forward_hip",
+      "gate_dtype": "torch.bfloat16",
+      "gate_strides": [
+        6144,
+        128,
+        1
+      ],
+      "input_dtype": "torch.bfloat16",
+      "input_strides": [
+        2048,
+        128,
+        1
+      ],
+      "layer": 20,
+      "output_dtype": "torch.bfloat16",
+      "owner": "f2e2f713c28df90326344f50889336f5f79337facc244ef020d78f94e0842ee1",
+      "rank": 0,
+      "shadow_backend": null,
+      "shape": [
+        4,
+        16,
+        128
+      ],
+      "slot": 0,
+      "step": 4,
+      "stock_vs_fp64_max_abs": [
+        0.0017599430948822548,
+        0.0009393855903011006,
+        0.0016427215053311794,
+        0.0016126732378841657
+      ],
+      "stock_vs_fp64_rounded_differences": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "weight_dtype": "torch.bfloat16",
+      "weight_sha256": "725f2a82a23df7f51038484062c202e6c0a99d60d59bc4a5b1ff9f44aae2b8ba"
+    },
+    {
+      "activation": "sigmoid",
+      "epsilon": 1e-06,
+      "forward_method": "forward_hip",
+      "gate_dtype": "torch.bfloat16",
+      "gate_strides": [
+        6144,
+        128,
+        1
+      ],
+      "input_dtype": "torch.bfloat16",
+      "input_strides": [
+        2048,
+        128,
+        1
+      ],
+      "layer": 20,
+      "output_dtype": "torch.bfloat16",
+      "owner": "84ac471f62d29e8495b8b141fada80db891208091926781e1c1aec7e62dd87c1",
+      "rank": 0,
+      "shadow_backend": null,
+      "shape": [
+        8,
+        16,
+        128
+      ],
+      "slot": 1,
+      "step": 7,
+      "stock_vs_fp64_max_abs": [
+        0.0017599430948822548,
+        0.0009393855903011006,
+        0.0016427215053311794,
+        0.0016126732378841657
+      ],
+      "stock_vs_fp64_rounded_differences": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "weight_dtype": "torch.bfloat16",
+      "weight_sha256": "725f2a82a23df7f51038484062c202e6c0a99d60d59bc4a5b1ff9f44aae2b8ba"
+    },
+    {
+      "activation": "sigmoid",
+      "epsilon": 1e-06,
+      "forward_method": "forward_hip",
+      "gate_dtype": "torch.bfloat16",
+      "gate_strides": [
+        6144,
+        128,
+        1
+      ],
+      "input_dtype": "torch.bfloat16",
+      "input_strides": [
+        2048,
+        128,
+        1
+      ],
+      "layer": 20,
+      "output_dtype": "torch.bfloat16",
+      "owner": "25b94fc0d6141c49242d00971eaa037b3821cb86cbef3f66313fbdfad3892a9a",
+      "rank": 0,
+      "shadow_backend": null,
+      "shape": [
+        8,
+        16,
+        128
+      ],
+      "slot": 0,
+      "step": 13,
+      "stock_vs_fp64_max_abs": [
+        0.0017599430948822548,
+        0.0009393855903011006,
+        0.0016427215053311794,
+        0.0016126732378841657
+      ],
+      "stock_vs_fp64_rounded_differences": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "weight_dtype": "torch.bfloat16",
+      "weight_sha256": "725f2a82a23df7f51038484062c202e6c0a99d60d59bc4a5b1ff9f44aae2b8ba"
+    },
+    {
+      "activation": "sigmoid",
+      "epsilon": 1e-06,
+      "forward_method": "forward_hip",
+      "gate_dtype": "torch.bfloat16",
+      "gate_strides": [
+        6144,
+        128,
+        1
+      ],
+      "input_dtype": "torch.bfloat16",
+      "input_strides": [
+        2048,
+        128,
+        1
+      ],
+      "layer": 20,
+      "output_dtype": "torch.bfloat16",
+      "owner": "792f5562a31b5be4849cb27a8fea29836afd7b5a64bd11521fd7d38b15271239",
+      "rank": 0,
+      "shadow_backend": null,
+      "shape": [
+        4,
+        16,
+        128
+      ],
+      "slot": 0,
+      "step": 22,
+      "stock_vs_fp64_max_abs": [
+        0.0017599430948822548,
+        0.0009393855903011006,
+        0.0016427215053311794,
+        0.0016126732378841657
+      ],
+      "stock_vs_fp64_rounded_differences": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "weight_dtype": "torch.bfloat16",
+      "weight_sha256": "725f2a82a23df7f51038484062c202e6c0a99d60d59bc4a5b1ff9f44aae2b8ba"
+    },
+    {
+      "activation": "sigmoid",
+      "epsilon": 1e-06,
+      "forward_method": "forward_hip",
+      "gate_dtype": "torch.bfloat16",
+      "gate_strides": [
+        6144,
+        128,
+        1
+      ],
+      "input_dtype": "torch.bfloat16",
+      "input_strides": [
+        2048,
+        128,
+        1
+      ],
+      "layer": 20,
+      "output_dtype": "torch.bfloat16",
+      "owner": "f2e2f713c28df90326344f50889336f5f79337facc244ef020d78f94e0842ee1",
+      "rank": 1,
+      "shadow_backend": null,
+      "shape": [
+        4,
+        16,
+        128
+      ],
+      "slot": 0,
+      "step": 4,
+      "stock_vs_fp64_max_abs": [
+        0.003273012676787479,
+        0.0009646284036702868,
+        0.0018686152589866278,
+        0.0008623401154519983
+      ],
+      "stock_vs_fp64_rounded_differences": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "weight_dtype": "torch.bfloat16",
+      "weight_sha256": "725f2a82a23df7f51038484062c202e6c0a99d60d59bc4a5b1ff9f44aae2b8ba"
+    },
+    {
+      "activation": "sigmoid",
+      "epsilon": 1e-06,
+      "forward_method": "forward_hip",
+      "gate_dtype": "torch.bfloat16",
+      "gate_strides": [
+        6144,
+        128,
+        1
+      ],
+      "input_dtype": "torch.bfloat16",
+      "input_strides": [
+        2048,
+        128,
+        1
+      ],
+      "layer": 20,
+      "output_dtype": "torch.bfloat16",
+      "owner": "84ac471f62d29e8495b8b141fada80db891208091926781e1c1aec7e62dd87c1",
+      "rank": 1,
+      "shadow_backend": null,
+      "shape": [
+        8,
+        16,
+        128
+      ],
+      "slot": 1,
+      "step": 7,
+      "stock_vs_fp64_max_abs": [
+        0.003273012676787479,
+        0.0009646284036702868,
+        0.0018686152589866278,
+        0.0008623401154519983
+      ],
+      "stock_vs_fp64_rounded_differences": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "weight_dtype": "torch.bfloat16",
+      "weight_sha256": "725f2a82a23df7f51038484062c202e6c0a99d60d59bc4a5b1ff9f44aae2b8ba"
+    },
+    {
+      "activation": "sigmoid",
+      "epsilon": 1e-06,
+      "forward_method": "forward_hip",
+      "gate_dtype": "torch.bfloat16",
+      "gate_strides": [
+        6144,
+        128,
+        1
+      ],
+      "input_dtype": "torch.bfloat16",
+      "input_strides": [
+        2048,
+        128,
+        1
+      ],
+      "layer": 20,
+      "output_dtype": "torch.bfloat16",
+      "owner": "25b94fc0d6141c49242d00971eaa037b3821cb86cbef3f66313fbdfad3892a9a",
+      "rank": 1,
+      "shadow_backend": null,
+      "shape": [
+        8,
+        16,
+        128
+      ],
+      "slot": 0,
+      "step": 13,
+      "stock_vs_fp64_max_abs": [
+        0.003273012676787479,
+        0.0009646284036702868,
+        0.0018686152589866278,
+        0.0008623401154519983
+      ],
+      "stock_vs_fp64_rounded_differences": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "weight_dtype": "torch.bfloat16",
+      "weight_sha256": "725f2a82a23df7f51038484062c202e6c0a99d60d59bc4a5b1ff9f44aae2b8ba"
+    },
+    {
+      "activation": "sigmoid",
+      "epsilon": 1e-06,
+      "forward_method": "forward_hip",
+      "gate_dtype": "torch.bfloat16",
+      "gate_strides": [
+        6144,
+        128,
+        1
+      ],
+      "input_dtype": "torch.bfloat16",
+      "input_strides": [
+        2048,
+        128,
+        1
+      ],
+      "layer": 20,
+      "output_dtype": "torch.bfloat16",
+      "owner": "792f5562a31b5be4849cb27a8fea29836afd7b5a64bd11521fd7d38b15271239",
+      "rank": 1,
+      "shadow_backend": null,
+      "shape": [
+        4,
+        16,
+        128
+      ],
+      "slot": 0,
+      "step": 22,
+      "stock_vs_fp64_max_abs": [
+        0.003273012676787479,
+        0.0009646284036702868,
+        0.0018686152589866278,
+        0.0008623401154519983
+      ],
+      "stock_vs_fp64_rounded_differences": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "weight_dtype": "torch.bfloat16",
+      "weight_sha256": "725f2a82a23df7f51038484062c202e6c0a99d60d59bc4a5b1ff9f44aae2b8ba"
+    }
+  ]
+}

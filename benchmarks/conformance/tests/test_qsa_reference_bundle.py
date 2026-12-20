@@ -75,6 +75,31 @@ class ReferenceBundleTests(unittest.TestCase):
             graph_mode="FULL", padded_rows=2846,
         ))
 
+    def test_fresh_prefill_ownership_survives_grouped_relocation(self):
+        from qwen_r9700_lab.projection_ownership import DISABLED, sealed_prefill_bounds
+
+        focal = "cmpl-scope-a-001122aa"
+        peer = "cmpl-scope-b-8800eeff"
+        prompt = list(range(2164))
+        peer_rows = list(range(128))
+        plan = {"scope-a": (0, 2163)}
+        kwargs = dict(first=0, span=2164, packed_sizes=(2164, 2292))
+
+        self.assertEqual(sealed_prefill_bounds([focal], prompt, [0, 2164], plan, **kwargs),
+                         (((0, 2163),), 0))
+        for requests, positions, starts, bounds, offset in (
+            ([peer, focal], peer_rows + prompt, [0, 128, 2292], (DISABLED, (0, 2163)), 128),
+            ([focal, peer], prompt + peer_rows, [0, 2164, 2292], ((0, 2163), DISABLED), 0),
+        ):
+            self.assertEqual(sealed_prefill_bounds(requests, positions, starts, plan, **kwargs),
+                             (bounds, offset))
+        self.assertIsNone(sealed_prefill_bounds([peer], prompt, [0, 2164], plan, **kwargs))
+        with self.assertRaisesRegex(ValueError, "complete sealed owner span"):
+            sealed_prefill_bounds([peer, focal], peer_rows + list(range(1, 2165)),
+                                  [0, 128, 2292], plan, **kwargs)
+        with self.assertRaisesRegex(ValueError, "padding cannot own"):
+            sealed_prefill_bounds([focal], prompt + peer_rows, [0, 2164, 2292], plan, **kwargs)
+
     def test_tampered_bundle_and_inconsistent_reference_fail(self):
         raw = encode(self.bundle)
         with TemporaryDirectory() as directory:

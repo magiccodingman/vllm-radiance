@@ -1,0 +1,112 @@
+{
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "observer_wire_parity": true,
+  "packets_per_rank": 24,
+  "paired_packets": [
+    3,
+    3
+  ],
+  "first_verifier_rows": {
+    "csharp-checked": [
+      {
+        "slot": 0,
+        "positions": [
+          31,
+          32,
+          33,
+          34
+        ],
+        "input_exact": false,
+        "solo_step": 0,
+        "mixed_step": 6,
+        "mismatched_inputs": [
+          "seed_hmac",
+          "input_hmac"
+        ],
+        "admitted": false
+      },
+      {
+        "slot": 1,
+        "positions": [
+          31,
+          32,
+          33,
+          34
+        ],
+        "input_exact": false,
+        "solo_step": 0,
+        "mixed_step": 12,
+        "mismatched_inputs": [
+          "seed_hmac",
+          "input_hmac"
+        ],
+        "admitted": false
+      }
+    ],
+    "csharp-coalesce": [
+      {
+        "slot": 1,
+        "positions": [
+          32,
+          33,
+          34,
+          35
+        ],
+        "input_exact": true,
+        "solo_step": 3,
+        "mixed_step": 6,
+        "mismatched_inputs": [],
+        "admitted": true
+      },
+      {
+        "slot": 0,
+        "positions": [
+          32,
+          33,
+          34,
+          35
+        ],
+        "input_exact": true,
+        "solo_step": 3,
+        "mixed_step": 12,
+        "mismatched_inputs": [],
+        "admitted": true
+      }
+    ]
+  },
+  "stock_comparisons": {
+    "paired_first": {
+      "csharp-checked": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      },
+      "csharp-coalesce": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": false
+      }
+    },
+    "paired_reversed": {
+      "csharp-coalesce": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": false
+      },
+      "csharp-checked": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      }
+    }
+  }
+}

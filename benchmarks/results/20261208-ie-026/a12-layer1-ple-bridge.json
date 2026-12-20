@@ -1,0 +1,188 @@
+{
+  "run": "ie026-a12-layer1-ple-matched-wCakJW0M",
+  "failed_attempt": "ie026-a12-layer1-ple-live-e09vr4fZ",
+  "failed_attempt_reason": "M2168 lacked a sealed substitution plan; original fail-closed guard stopped before the matched grouped controls.",
+  "retry_revision": "198d8a9a",
+  "fidelity_sha256": "c079fe3fcf004b15896a755b91500520cd63ceb28f06b0416ceac781b404cf34",
+  "span": [
+    0,
+    2164
+  ],
+  "result": {
+    "scope": "M2164 and M2292 after frozen complete-prompt layer-zero substitution",
+    "frozen_matched_wire_preserved": true,
+    "excluded_grouped_sample": 0,
+    "ranks": [
+      {
+        "rank": 0,
+        "observations": [
+          {
+            "rows": 2164,
+            "first_changed_stage": null,
+            "changed_block_counts": {
+              "entry": 0,
+              "pending-output": 0,
+              "pending-injection": 0,
+              "post-combine": 0,
+              "post-ple": 0,
+              "attention-input": 0,
+              "attention-output": 0
+            },
+            "first_changed_block": null
+          },
+          {
+            "rows": 2164,
+            "first_changed_stage": null,
+            "changed_block_counts": {
+              "entry": 0,
+              "pending-output": 0,
+              "pending-injection": 0,
+              "post-combine": 0,
+              "post-ple": 0,
+              "attention-input": 0,
+              "attention-output": 0
+            },
+            "first_changed_block": null
+          },
+          {
+            "rows": 2164,
+            "first_changed_stage": null,
+            "changed_block_counts": {
+              "entry": 0,
+              "pending-output": 0,
+              "pending-injection": 0,
+              "post-combine": 0,
+              "post-ple": 0,
+              "attention-input": 0,
+              "attention-output": 0
+            },
+            "first_changed_block": null
+          },
+          {
+            "rows": 2292,
+            "first_changed_stage": "pending-output",
+            "changed_block_counts": {
+              "entry": 0,
+              "pending-output": 34,
+              "pending-injection": 0,
+              "post-combine": 34,
+              "post-ple": 34,
+              "attention-input": 34,
+              "attention-output": 34
+            },
+            "first_changed_block": [
+              0,
+              64
+            ]
+          },
+          {
+            "rows": 2292,
+            "first_changed_stage": "pending-output",
+            "changed_block_counts": {
+              "entry": 0,
+              "pending-output": 34,
+              "pending-injection": 0,
+              "post-combine": 34,
+              "post-ple": 34,
+              "attention-input": 34,
+              "attention-output": 34
+            },
+            "first_changed_block": [
+              0,
+              64
+            ]
+          }
+        ]
+      },
+      {
+        "rank": 1,
+        "observations": [
+          {
+            "rows": 2164,
+            "first_changed_stage": null,
+            "changed_block_counts": {
+              "entry": 0,
+              "pending-output": 0,
+              "pending-injection": 0,
+              "post-combine": 0,
+              "post-ple": 0,
+              "attention-input": 0,
+              "attention-output": 0
+            },
+            "first_changed_block": null
+          },
+          {
+            "rows": 2164,
+            "first_changed_stage": null,
+            "changed_block_counts": {
+              "entry": 0,
+              "pending-output": 0,
+              "pending-injection": 0,
+              "post-combine": 0,
+              "post-ple": 0,
+              "attention-input": 0,
+              "attention-output": 0
+            },
+            "first_changed_block": null
+          },
+          {
+            "rows": 2164,
+            "first_changed_stage": null,
+            "changed_block_counts": {
+              "entry": 0,
+              "pending-output": 0,
+              "pending-injection": 0,
+              "post-combine": 0,
+              "post-ple": 0,
+              "attention-input": 0,
+              "attention-output": 0
+            },
+            "first_changed_block": null
+          },
+          {
+            "rows": 2292,
+            "first_changed_stage": "pending-output",
+            "changed_block_counts": {
+              "entry": 0,
+              "pending-output": 34,
+              "pending-injection": 0,
+              "post-combine": 34,
+              "post-ple": 34,
+              "attention-input": 34,
+              "attention-output": 34
+            },
+            "first_changed_block": [
+              0,
+              64
+            ]
+          },
+          {
+            "rows": 2292,
+            "first_changed_stage": "pending-output",
+            "changed_block_counts": {
+              "entry": 0,
+              "pending-output": 34,
+              "pending-injection": 0,
+              "post-combine": 34,
+              "post-ple": 34,
+              "attention-input": 34,
+              "attention-output": 34
+            },
+            "first_changed_block": [
+              0,
+              64
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "interpretation": "The earliest observed difference at the layer-one bridge is the pending layer-zero MLP output. The separate layer-one entry tuple component and pending injection are exact. Post-combine and post-PLE divergence cannot be assigned independently to those operations while an incoming value differs.",
+  "restoration": {
+    "outer_exit_status": 1,
+    "reason": "strict outer assessor still requires the full geometry panel",
+    "http_health": 200,
+    "stream_done": true,
+    "lease_free": true
+  }
+}

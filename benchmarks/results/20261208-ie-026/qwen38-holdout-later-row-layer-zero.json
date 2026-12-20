@@ -1,0 +1,116 @@
+{
+  "run": "ie026-q38-sampler.sIYoig57",
+  "reference": "ie026-q38-tail40-63.OyBDmtju",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "later_rows": [
+    {
+      "output_offset": 2,
+      "context_position": 13,
+      "same_exposed_embedding": true,
+      "first_unequal_layer": 0,
+      "unequal_layer_count": 64,
+      "hidden_exact": false,
+      "logits_exact": false,
+      "rank": 0,
+      "stages_exact": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": false,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "convolution_operands_exact": {
+        "history": true,
+        "weights": true,
+        "bias": true
+      },
+      "first_unequal_observed_stage": "convolution_split"
+    },
+    {
+      "output_offset": 3,
+      "context_position": 14,
+      "same_exposed_embedding": true,
+      "first_unequal_layer": 0,
+      "unequal_layer_count": 64,
+      "hidden_exact": false,
+      "logits_exact": false,
+      "rank": 0,
+      "stages_exact": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": false,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "convolution_operands_exact": {
+        "history": true,
+        "weights": true,
+        "bias": true
+      },
+      "first_unequal_observed_stage": "convolution_split"
+    },
+    {
+      "output_offset": 2,
+      "context_position": 13,
+      "same_exposed_embedding": true,
+      "first_unequal_layer": 0,
+      "unequal_layer_count": 64,
+      "hidden_exact": false,
+      "logits_exact": false,
+      "rank": 1,
+      "stages_exact": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": false,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "convolution_operands_exact": {
+        "history": true,
+        "weights": true,
+        "bias": true
+      },
+      "first_unequal_observed_stage": "convolution_split"
+    },
+    {
+      "output_offset": 3,
+      "context_position": 14,
+      "same_exposed_embedding": true,
+      "first_unequal_layer": 0,
+      "unequal_layer_count": 64,
+      "hidden_exact": false,
+      "logits_exact": false,
+      "rank": 1,
+      "stages_exact": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": false,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "convolution_operands_exact": {
+        "history": true,
+        "weights": true,
+        "bias": true
+      },
+      "first_unequal_observed_stage": "convolution_split"
+    }
+  ]
+}

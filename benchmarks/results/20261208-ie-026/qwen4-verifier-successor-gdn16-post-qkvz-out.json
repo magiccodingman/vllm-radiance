@@ -1,0 +1,85 @@
+{
+  "layer": 16,
+  "cells": [
+    {
+      "kind": "out",
+      "rank": 0,
+      "weight_sha256": "1936af743640ffb0d75b257a1da3b37e923957d0c358686ec8d19d431e9cf99c",
+      "certified_words": 8192,
+      "integer_fallback_words": 0,
+      "unequal_input_positions": [],
+      "matched_input_evidence": [
+        {
+          "position": 53,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 54,
+          "stock_solo_vs_mixed": 1,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 1,
+          "canonical_sha256": "681391d4be135af9f06d81ac882eb7e8a73906865bafe7a94387e9894e17eb50",
+          "input_sha256": "864ed41274761490ea67c4d54ba5df31523645f978575f48fb47516473431fcf",
+          "mixed_stock_sha256": "315b21d5759eab2eba656bda549eba78b61ad44e7412528f64993f316e43bf46",
+          "solo_stock_sha256": "681391d4be135af9f06d81ac882eb7e8a73906865bafe7a94387e9894e17eb50"
+        },
+        {
+          "position": 55,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 1,
+          "exact_vs_mixed": 1
+        },
+        {
+          "position": 56,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        }
+      ]
+    },
+    {
+      "kind": "out",
+      "rank": 1,
+      "weight_sha256": "19581c6c8c2b2e23ac69bda61b81283af632ad04d11284e95dfc85f0aee97a46",
+      "certified_words": 8192,
+      "integer_fallback_words": 0,
+      "unequal_input_positions": [],
+      "matched_input_evidence": [
+        {
+          "position": 53,
+          "stock_solo_vs_mixed": 1,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 1,
+          "canonical_sha256": "17ae888ec434ad89970ec15375641ace5708228659046c052898c9b31917d7b3",
+          "input_sha256": "05110ddefa99c50e2422d0b08fa93972c5d33aae9bf95dee100c577a6e0a6cf8",
+          "mixed_stock_sha256": "13de73dc7b138aad9dde25e1b6c0c9bf204094a0bf3983a01a4abd236a71b530",
+          "solo_stock_sha256": "17ae888ec434ad89970ec15375641ace5708228659046c052898c9b31917d7b3"
+        },
+        {
+          "position": 54,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 55,
+          "stock_solo_vs_mixed": 2,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 2,
+          "canonical_sha256": "839cb12a0af5cf4e1e0be2d9e9af5e5066ca9c4101d970318ae94d823bf2b3e1",
+          "input_sha256": "6da5b143b49b94919f1fd810bcc5b93022cd261b2fbd3b48ede8036936c06a02",
+          "mixed_stock_sha256": "bb3366cd2fe63c8a4360f0e30e170a1765bb2b56e07aba89f913111520fb4bc7",
+          "solo_stock_sha256": "839cb12a0af5cf4e1e0be2d9e9af5e5066ca9c4101d970318ae94d823bf2b3e1"
+        },
+        {
+          "position": 56,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        }
+      ]
+    }
+  ]
+}

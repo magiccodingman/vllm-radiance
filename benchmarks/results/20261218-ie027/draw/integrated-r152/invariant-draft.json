@@ -1,0 +1,78 @@
+{
+  "profile": "invariant",
+  "mode": "draft",
+  "binding": "dec09_draft",
+  "passed": true,
+  "sha256": {
+    "dec05": "124884bd039e758cc27094619e83c0fbfb464e11d67a7c0f8bf6dc4fe60176c7",
+    "dec09_direct": "8eb230b9339218713bc12a18ec5ae7b4f24c02fbebcff9507abba0e5387e97b1",
+    "dec09_draft": "75323e1458bee484a264a122fb7b132bf355a24462d3fbaefba22e52ca8958d5",
+    "candidate": "d1f4dc2398d3d914e296613057cb5872476be8f0a9bc1a1221850c7ae0220bdf"
+  },
+  "comparisons": {
+    "dec05": {
+      "compared": 12,
+      "matched": 6,
+      "differences": [
+        {
+          "case": "short_csharp",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "short_csharp",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 0,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 1,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        },
+        {
+          "case": "compact_json",
+          "trial": 2,
+          "fields": [
+            "token_ids",
+            "text"
+          ]
+        }
+      ]
+    },
+    "dec09_direct": {
+      "compared": 12,
+      "matched": 12,
+      "differences": []
+    },
+    "dec09_draft": {
+      "compared": 12,
+      "matched": 12,
+      "differences": []
+    }
+  }
+}

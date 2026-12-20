@@ -1,0 +1,232 @@
+{
+  "base_revision": "53a2dfc5bf84478c30379f59d024d1f63107a3cf",
+  "image": "sha256:5f00c2afaadcc445990fa47dc6e6452c9f40029b0c060adb5425eec14b4498ec",
+  "registry_sha256": "b42d88cf7c3824ec601a68901e6df6b925373db1ffa1321898adfdb5e3c23bf0",
+  "command": "python3 tools/radiance.py qualify qwen4 --run-auto",
+  "auto_exit": 0,
+  "auto_log_sha256": "9ed9637bd260a1cdc1b1b432fbc545421e677b429717fcd7a5cc951a2877c61f",
+  "counts": {
+    "pass": 39,
+    "not-run": 3
+  },
+  "decision": "hold",
+  "limitations": [
+    "December greedy comparison 6/12",
+    "Plain raw first-line failure at 8192",
+    "Original owner harness unconfirmed",
+    "Application grading incomplete",
+    "Release profile separate, see review-gates.json"
+  ],
+  "gates": {
+    "control-plane-validate": {
+      "status": "pass",
+      "source": "R109",
+      "evidence": "CPU auto subset"
+    },
+    "lfm3-native": {
+      "status": "not-run",
+      "evidence": "Separate model family",
+      "source": "R92"
+    },
+    "mtp-draft-policy-cpu": {
+      "status": "pass",
+      "source": "R109",
+      "evidence": "CPU auto subset"
+    },
+    "python-compile": {
+      "status": "pass",
+      "source": "R109",
+      "evidence": "CPU auto subset"
+    },
+    "gdn-prefix-resume-gate-cpu": {
+      "status": "pass",
+      "source": "R109",
+      "evidence": "CPU auto subset"
+    },
+    "client-tool-gate-cpu": {
+      "status": "pass",
+      "source": "R109",
+      "evidence": "CPU auto subset"
+    },
+    "client-tool-values-cpu": {
+      "status": "pass",
+      "source": "R109",
+      "evidence": "CPU auto subset"
+    },
+    "qwen-history-replay-cpu": {
+      "status": "pass",
+      "source": "R109",
+      "evidence": "CPU auto subset"
+    },
+    "qwen-schema-literals-cpu": {
+      "status": "pass",
+      "source": "R109",
+      "evidence": "CPU auto subset"
+    },
+    "qwen-history-replay-image": {
+      "status": "pass",
+      "evidence": "R71 joint-installed.json / qwen-history-replay-image",
+      "source": "R92"
+    },
+    "parser-shared-engine-image": {
+      "status": "pass",
+      "evidence": "R71 joint-installed.json / parser-shared-engine-image",
+      "source": "R92"
+    },
+    "xgrammar-spec-image": {
+      "status": "pass",
+      "evidence": "R71 joint-installed.json / termination",
+      "source": "R92"
+    },
+    "xgrammar-request-whitespace-image": {
+      "status": "pass",
+      "evidence": "R71 joint-installed.json / xgrammar-request-whitespace-image",
+      "source": "R92"
+    },
+    "qwen4-native-int64-image": {
+      "status": "pass",
+      "evidence": "R71 joint-installed.json / int64",
+      "source": "R92"
+    },
+    "qwen4-native-open-object-image": {
+      "status": "pass",
+      "evidence": "R71 joint-installed.json / qwen-open-object-image",
+      "source": "R92"
+    },
+    "qwen4-native-grammar-image": {
+      "status": "pass",
+      "evidence": "R71 joint-installed.json / qwen-tool-grammar-image",
+      "source": "R92"
+    },
+    "qwen4-engram-reader-image": {
+      "status": "pass",
+      "evidence": "R71 joint-installed.json / readers",
+      "source": "R92"
+    },
+    "qwen4-native-kv-restore-image": {
+      "status": "pass",
+      "evidence": "R71 joint-installed.json / kv",
+      "source": "R92"
+    },
+    "qwen4-host-kv-retention-live": {
+      "status": "not-run",
+      "evidence": "Device KV only. Disk Engram is independent of KV placement.",
+      "source": "R92"
+    },
+    "qwen4-engram-reader-graph": {
+      "status": "pass",
+      "evidence": "R86 native/qwen4-oracles.json",
+      "source": "R92"
+    },
+    "qwen4-qsa-fp8-oracle": {
+      "status": "pass",
+      "evidence": "R86 native/qwen4-oracles.json",
+      "source": "R92"
+    },
+    "qwen4-gdn-triton-oracle": {
+      "status": "pass",
+      "evidence": "R86 native/qwen4-oracles.json",
+      "source": "R92"
+    },
+    "qwen4-gdn-chunk-resume": {
+      "status": "pass",
+      "evidence": "R86 native/qwen4-oracles.json",
+      "source": "R92"
+    },
+    "qwen4-gdn-recurrence-reference": {
+      "status": "pass",
+      "evidence": "R86 native/qwen4-oracles.json",
+      "source": "R92"
+    },
+    "qwen4-xgrammar-live": {
+      "status": "pass",
+      "evidence": "R68 four-long.json and ie027-fourlong-SehFfOTd/draft",
+      "source": "R92"
+    },
+    "gdn-prefix-resume-live": {
+      "status": "pass",
+      "evidence": "R87 native/gdn-steps.json and native/gdn-verified.json",
+      "source": "R92"
+    },
+    "gdn-prefix-resume-scheduled-steps": {
+      "status": "pass",
+      "evidence": "R87 native/gdn-steps.json and native/gdn-verified.json",
+      "source": "R92"
+    },
+    "client-tool-live": {
+      "status": "pass",
+      "evidence": "R76 four-verify.json",
+      "source": "R92"
+    },
+    "tool-schema-live": {
+      "status": "pass",
+      "evidence": "R73 four-seeded.json / lanes / both unseeded panels",
+      "source": "R92"
+    },
+    "open-object-tool-live": {
+      "status": "pass",
+      "evidence": "R76 four-verify.json",
+      "source": "R92"
+    },
+    "qwen4-chat-stream-tool-finish-image": {
+      "status": "pass",
+      "evidence": "R71 joint-installed.json / finish",
+      "source": "R92"
+    },
+    "raw-completion-structured-reasoning-image": {
+      "status": "pass",
+      "evidence": "R71 joint-installed.json / reasoning",
+      "source": "R92"
+    },
+    "qwen4-raw-json-retrieval-live": {
+      "status": "pass",
+      "evidence": "R68 four-long.json and ie027-fourlong-SehFfOTd/draft",
+      "source": "R92"
+    },
+    "qwen4-peer-head-cpu": {
+      "status": "pass",
+      "source": "R109",
+      "evidence": "CPU auto subset"
+    },
+    "serving-capacity-clock-cpu": {
+      "status": "pass",
+      "source": "R109",
+      "evidence": "CPU auto subset"
+    },
+    "qwen4-ie027-profile-render": {
+      "status": "pass",
+      "source": "R109",
+      "evidence": "Manual render, two tests. R107 also passed on ai-deploy."
+    },
+    "qwen4-raw-completion-stream-cpu": {
+      "status": "pass",
+      "source": "R109",
+      "evidence": "CPU auto subset"
+    },
+    "qwen4-raw-json-retrieval-stream-live": {
+      "status": "pass",
+      "source": "R106",
+      "evidence": "retrieval-r106/raw_json.jsonl"
+    },
+    "qwen4-empty-tool-envelope-image": {
+      "status": "pass",
+      "evidence": "R71 joint-installed.json / envelope",
+      "source": "R92"
+    },
+    "qwen4-long-context-tool-live": {
+      "status": "pass",
+      "evidence": "R68 four-long.json and ie027-fourlong-SehFfOTd/draft",
+      "source": "R92"
+    },
+    "qwen4-mtp-parity": {
+      "status": "not-run",
+      "evidence": "External DFlash2 only. Separate December greedy comparison failed 6/12.",
+      "source": "R92"
+    },
+    "correctness-equivalence": {
+      "status": "pass",
+      "evidence": "R76 four-verify.json",
+      "source": "R92"
+    }
+  }
+}

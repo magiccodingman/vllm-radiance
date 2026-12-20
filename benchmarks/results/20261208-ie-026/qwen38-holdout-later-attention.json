@@ -1,0 +1,65 @@
+{
+  "run": "ie026-q38-later-attn.Qb18ehYS",
+  "frozen_cohort": "ie026-q38-later-cohort.b23tE5lN",
+  "stock": "ie026-q38-tail40-63.OyBDmtju",
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "later_attention": [
+    {
+      "rank": 0,
+      "context_position": 13,
+      "qkv_input_exact": true,
+      "qkv_projection_exact": true,
+      "query_exact": true,
+      "logical_fp8_cache_exact": true,
+      "stock_attention_output_exact": false,
+      "verifier_paged_shadow_matches_serial": true,
+      "output_projection_input_exact": false,
+      "output_projection_exact": false,
+      "full_logits_exact": false
+    },
+    {
+      "rank": 0,
+      "context_position": 14,
+      "qkv_input_exact": true,
+      "qkv_projection_exact": true,
+      "query_exact": true,
+      "logical_fp8_cache_exact": true,
+      "stock_attention_output_exact": false,
+      "verifier_paged_shadow_matches_serial": true,
+      "output_projection_input_exact": false,
+      "output_projection_exact": false,
+      "full_logits_exact": false
+    },
+    {
+      "rank": 1,
+      "context_position": 13,
+      "qkv_input_exact": true,
+      "qkv_projection_exact": true,
+      "query_exact": true,
+      "logical_fp8_cache_exact": true,
+      "stock_attention_output_exact": false,
+      "verifier_paged_shadow_matches_serial": true,
+      "output_projection_input_exact": false,
+      "output_projection_exact": false,
+      "full_logits_exact": false
+    },
+    {
+      "rank": 1,
+      "context_position": 14,
+      "qkv_input_exact": true,
+      "qkv_projection_exact": true,
+      "query_exact": true,
+      "logical_fp8_cache_exact": true,
+      "stock_attention_output_exact": false,
+      "verifier_paged_shadow_matches_serial": true,
+      "output_projection_input_exact": false,
+      "output_projection_exact": false,
+      "full_logits_exact": false
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "run": "ie026-a12-head-peer-hc10.kdxZWQpj",
+  "routes": {
+    "solo": {
+      "0": "decomposed",
+      "1": "decomposed"
+    },
+    "grouped": {
+      "0": "decomposed",
+      "1": "decomposed"
+    }
+  },
+  "packed_projections_screened": true,
+  "projections": {
+    "down": {
+      "weight_sha256": "bcc9c59e149200a0841b726ab6e7af885d0aa10a58c39a1858360ed22b6f1a58",
+      "ranks": {
+        "0": {
+          "same_input": true,
+          "stock_different_words": 1,
+          "input_sha256": "8f848a87b4d01ddde6a692573c339bdd4a591593fb2b55b077a9aef8552b8274",
+          "reference_sha256": "53ae6e6a8f19639c72f1a8e924d6fde116dbbc583db00ba0c14675d2855802bc",
+          "certified_words": 272,
+          "stock_vs_reference": {
+            "solo": 0,
+            "grouped": 1
+          },
+          "stock_sha256": {
+            "solo": "53ae6e6a8f19639c72f1a8e924d6fde116dbbc583db00ba0c14675d2855802bc",
+            "grouped": "28dd1d51ebffcd4a7d1f45fcccff883b71ebcd25ba26b584acbe90e1e7e74aab"
+          },
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              255
+            ]
+          }
+        },
+        "1": {
+          "same_input": true,
+          "stock_different_words": 1,
+          "input_sha256": "8f848a87b4d01ddde6a692573c339bdd4a591593fb2b55b077a9aef8552b8274",
+          "reference_sha256": "53ae6e6a8f19639c72f1a8e924d6fde116dbbc583db00ba0c14675d2855802bc",
+          "certified_words": 272,
+          "stock_vs_reference": {
+            "solo": 0,
+            "grouped": 1
+          },
+          "stock_sha256": {
+            "solo": "53ae6e6a8f19639c72f1a8e924d6fde116dbbc583db00ba0c14675d2855802bc",
+            "grouped": "28dd1d51ebffcd4a7d1f45fcccff883b71ebcd25ba26b584acbe90e1e7e74aab"
+          },
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              255
+            ]
+          }
+        }
+      }
+    },
+    "up": {
+      "weight_sha256": "04ac6a9a6b00a1a76c678515fafa493c8dd22fc6813cc9fee0289d8a98d67101",
+      "ranks": {
+        "0": {
+          "same_input": false,
+          "stock_different_words": 678
+        },
+        "1": {
+          "same_input": false,
+          "stock_different_words": 678
+        }
+      }
+    }
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

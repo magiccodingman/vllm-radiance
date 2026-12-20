@@ -33,11 +33,13 @@ def observe(runner, scheduler_output, positions, selected, inputs_embeds):
         raise ValueError("decoder observer requires one marked eager request")
     flat=positions.reshape(-1,positions.shape[-1])
     local=selected.tolist()
-    targets=[(i,int(flat[0,i])) for i in local if int(flat[0,i]) in FOCAL]
+    step=getattr(runner,"_ie026_trace_step",0)
+    bounded_holdout=os.environ.get("RADIANCE_IE026_HOLDOUT_DECODER_TRACE") == "1"
+    targets=[(i,int(flat[0,i])) for i in local
+             if (step < 4 if bounded_holdout else int(flat[0,i]) in FOCAL)]
     if not targets:
         yield
         return
-    step=getattr(runner,"_ie026_trace_step",0)
     indices=[i for i,_ in targets]
     modules={}
     for name, module in runner.model.named_modules():

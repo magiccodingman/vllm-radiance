@@ -1,0 +1,223 @@
+{
+  "capture": {
+    "run": "ie026-a12-layer7-qsa-capture-NNBD6mEe",
+    "frozen": "ie026-a12-layer7-hcup-candidate-KVmYG3Fn",
+    "wires_exact": 6,
+    "ranks": [
+      {
+        "rank": 0,
+        "waves": [
+          {
+            "wave": 0,
+            "rows": 2164,
+            "path": "fused",
+            "changed_blocks": {
+              "input": 0,
+              "raw-qkv": 0,
+              "effective-qkv": 0,
+              "attention-result": 0,
+              "projection-input": 0,
+              "projection-output": 0
+            },
+            "first_difference": null
+          },
+          {
+            "wave": 1,
+            "rows": 2164,
+            "path": "fused",
+            "changed_blocks": {
+              "input": 0,
+              "raw-qkv": 0,
+              "effective-qkv": 0,
+              "attention-result": 0,
+              "projection-input": 0,
+              "projection-output": 0
+            },
+            "first_difference": null
+          },
+          {
+            "wave": 2,
+            "rows": 2164,
+            "path": "fused",
+            "changed_blocks": {
+              "input": 0,
+              "raw-qkv": 0,
+              "effective-qkv": 0,
+              "attention-result": 0,
+              "projection-input": 0,
+              "projection-output": 0
+            },
+            "first_difference": null
+          },
+          {
+            "wave": 3,
+            "rows": 2168,
+            "path": "fused",
+            "changed_blocks": {
+              "input": 34,
+              "raw-qkv": 34,
+              "effective-qkv": 34,
+              "attention-result": 34,
+              "projection-input": 34,
+              "projection-output": 34
+            },
+            "first_difference": "input"
+          },
+          {
+            "wave": 4,
+            "rows": 2292,
+            "path": "fused",
+            "changed_blocks": {
+              "input": 0,
+              "raw-qkv": 34,
+              "effective-qkv": 34,
+              "attention-result": 34,
+              "projection-input": 34,
+              "projection-output": 34
+            },
+            "first_difference": "raw-qkv"
+          },
+          {
+            "wave": 5,
+            "rows": 2292,
+            "path": "fused",
+            "changed_blocks": {
+              "input": 0,
+              "raw-qkv": 34,
+              "effective-qkv": 34,
+              "attention-result": 34,
+              "projection-input": 34,
+              "projection-output": 34
+            },
+            "first_difference": "raw-qkv"
+          }
+        ]
+      },
+      {
+        "rank": 1,
+        "waves": [
+          {
+            "wave": 0,
+            "rows": 2164,
+            "path": "fused",
+            "changed_blocks": {
+              "input": 0,
+              "raw-qkv": 0,
+              "effective-qkv": 0,
+              "attention-result": 0,
+              "projection-input": 0,
+              "projection-output": 0
+            },
+            "first_difference": null
+          },
+          {
+            "wave": 1,
+            "rows": 2164,
+            "path": "fused",
+            "changed_blocks": {
+              "input": 0,
+              "raw-qkv": 0,
+              "effective-qkv": 0,
+              "attention-result": 0,
+              "projection-input": 0,
+              "projection-output": 0
+            },
+            "first_difference": null
+          },
+          {
+            "wave": 2,
+            "rows": 2164,
+            "path": "fused",
+            "changed_blocks": {
+              "input": 0,
+              "raw-qkv": 0,
+              "effective-qkv": 0,
+              "attention-result": 0,
+              "projection-input": 0,
+              "projection-output": 0
+            },
+            "first_difference": null
+          },
+          {
+            "wave": 3,
+            "rows": 2168,
+            "path": "fused",
+            "changed_blocks": {
+              "input": 34,
+              "raw-qkv": 34,
+              "effective-qkv": 34,
+              "attention-result": 34,
+              "projection-input": 34,
+              "projection-output": 34
+            },
+            "first_difference": "input"
+          },
+          {
+            "wave": 4,
+            "rows": 2292,
+            "path": "fused",
+            "changed_blocks": {
+              "input": 0,
+              "raw-qkv": 34,
+              "effective-qkv": 34,
+              "attention-result": 34,
+              "projection-input": 34,
+              "projection-output": 34
+            },
+            "first_difference": "raw-qkv"
+          },
+          {
+            "wave": 5,
+            "rows": 2292,
+            "path": "fused",
+            "changed_blocks": {
+              "input": 0,
+              "raw-qkv": 34,
+              "effective-qkv": 34,
+              "attention-result": 34,
+              "projection-input": 34,
+              "projection-output": 34
+            },
+            "first_difference": "raw-qkv"
+          }
+        ]
+      }
+    ]
+  },
+  "independent_cpu_replay": [
+    {
+      "rank": 0,
+      "layer": 7,
+      "geometries": [
+        2164,
+        2292
+      ],
+      "focal_rows": 64,
+      "weight_sha256": "1ab10f123991415e2741aced0869a50a7890f071e995a19320544e552294a016",
+      "native_stock_replayed": false,
+      "disputed_words": 43,
+      "exact_reference_agreement": {
+        "solo": 20,
+        "mixed": 20,
+        "neither": 3
+      }
+    },
+    {
+      "rank": 1,
+      "layer": 7,
+      "geometries": [
+        2164,
+        2292
+      ],
+      "focal_rows": 64,
+      "weight_sha256": "eb17a461f2f6b3ca18598a444a653ff0874877f345972932a737e72b710a30e0",
+      "native_stock_replayed": false,
+      "disputed_words": 31,
+      "exact_reference_agreement": {
+        "solo": 13,
+        "mixed": 13,
+        "neither": 5
+      }
+    }
+  ]
+}

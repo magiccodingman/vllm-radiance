@@ -1,0 +1,173 @@
+{
+  "comparison": {
+    "0": {
+      "raw_target_logit_exact": false,
+      "stage_exact": {
+        "exit.19.block": true,
+        "exit.20.block": true,
+        "exit.21.block": true,
+        "exit.22.block": true,
+        "exit.23.block": true,
+        "exit.24.block": true,
+        "exit.25.block": true,
+        "exit.26.block": true,
+        "exit.27.block": true,
+        "exit.28.block": true,
+        "exit.29.block": true,
+        "exit.30.block": true,
+        "layer28.upstream.gdn30.a": true,
+        "layer28.upstream.gdn30.b": true,
+        "layer28.upstream.gdn30.conv": true,
+        "layer28.upstream.gdn30.normalized": true,
+        "layer28.upstream.gdn30.out_local": true,
+        "layer28.upstream.gdn30.out_reduced": true,
+        "layer28.upstream.gdn30.qkv": true,
+        "layer28.upstream.gdn30.recurrent": true,
+        "layer28.upstream.gdn30.z": true
+      }
+    },
+    "1": {
+      "raw_target_logit_exact": false,
+      "stage_exact": {
+        "exit.19.block": true,
+        "exit.20.block": true,
+        "exit.21.block": true,
+        "exit.22.block": true,
+        "exit.23.block": true,
+        "exit.24.block": true,
+        "exit.25.block": true,
+        "exit.26.block": true,
+        "exit.27.block": true,
+        "exit.28.block": true,
+        "exit.29.block": true,
+        "exit.30.block": true,
+        "layer28.upstream.gdn30.a": true,
+        "layer28.upstream.gdn30.b": true,
+        "layer28.upstream.gdn30.conv": true,
+        "layer28.upstream.gdn30.normalized": true,
+        "layer28.upstream.gdn30.out_local": false,
+        "layer28.upstream.gdn30.out_reduced": true,
+        "layer28.upstream.gdn30.qkv": true,
+        "layer28.upstream.gdn30.recurrent": true,
+        "layer28.upstream.gdn30.z": true
+      }
+    }
+  },
+  "mixed": {
+    "control": "ie026-a12-layer30-mixed.YAtXtCON",
+    "ranks": {
+      "0": {
+        "prepared": {
+          "input_stock_reference_and_peer_exact": true,
+          "receipt": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "rank": 0,
+            "site": "gdn30.prepared.53",
+            "slot": 1,
+            "step": 7
+          }
+        },
+        "raw_target_logit_exact_vs_same_arm_stock": false,
+        "source_receipt_sha256": "2518d7068ea6deba2faab4e890e8fa09fe894c93c432fe9837b44df51210f8f7",
+        "stock_packet_and_cut_exact": true
+      },
+      "1": {
+        "prepared": {
+          "input_stock_reference_and_peer_exact": true,
+          "receipt": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                8,
+                2048
+              ],
+              [
+                8,
+                6144
+              ]
+            ],
+            "rank": 1,
+            "site": "gdn30.prepared.53",
+            "slot": 1,
+            "step": 7
+          }
+        },
+        "raw_target_logit_exact_vs_same_arm_stock": false,
+        "source_receipt_sha256": "fc596826198d75b6a8c82040f03d5d072ce1f949583f6a905bf9451d9aa5c96e",
+        "stock_packet_and_cut_exact": true
+      }
+    },
+    "run": "ie026-a12-layer30-causal-mixed.8C23aFhm"
+  },
+  "restoration": {
+    "both_streams_passed": true,
+    "lease_reacquired": true,
+    "old_health_passed": true
+  },
+  "solo": {
+    "control": "ie026-a12-layer30-solo.rdTayPCR",
+    "ranks": {
+      "0": {
+        "prepared": {
+          "input_stock_reference_and_peer_exact": true,
+          "receipt": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                4,
+                2048
+              ],
+              [
+                4,
+                6144
+              ]
+            ],
+            "rank": 0,
+            "site": "gdn30.prepared.53",
+            "slot": 0,
+            "step": 4
+          }
+        },
+        "raw_target_logit_exact_vs_same_arm_stock": true,
+        "source_receipt_sha256": "f6347d9ad5c51162ff2213f6b1b6980cc24486ee1a462a7f5470f1d79de403aa",
+        "stock_packet_and_cut_exact": true
+      },
+      "1": {
+        "prepared": {
+          "input_stock_reference_and_peer_exact": true,
+          "receipt": {
+            "descriptor": [
+              "torch.bfloat16",
+              [
+                4,
+                2048
+              ],
+              [
+                4,
+                6144
+              ]
+            ],
+            "rank": 1,
+            "site": "gdn30.prepared.53",
+            "slot": 0,
+            "step": 4
+          }
+        },
+        "raw_target_logit_exact_vs_same_arm_stock": true,
+        "source_receipt_sha256": "eed3412c7773591223dd3f8a1b91785a431e6d4c6c6da4c56c864e1f06d4481c",
+        "stock_packet_and_cut_exact": true
+      }
+    },
+    "run": "ie026-a12-layer30-causal-solo.RJpLBYXD"
+  }
+}

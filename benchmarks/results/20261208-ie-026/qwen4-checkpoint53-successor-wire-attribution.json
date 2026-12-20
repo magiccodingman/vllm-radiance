@@ -1,0 +1,252 @@
+{
+  "ranks": {
+    "0": {
+      "solo": {
+        "rank": 0,
+        "step": 5,
+        "slot": 0,
+        "owners": 1,
+        "computed_tokens_host": 56,
+        "query_positions": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "emission_candidates": {
+          "solo_before": [
+            [
+              53,
+              54,
+              55
+            ]
+          ],
+          "solo_after": [
+            [
+              53,
+              54,
+              55
+            ]
+          ]
+        },
+        "emitted_count": 3,
+        "rejected_count": 1,
+        "score_hashes": {
+          "hidden": "31f35e4585910c0292de7181a6b432621e508e76412b340be65e1ae2f7fb9f43",
+          "target_logits": "283ece41f1e7993ab080a4772906970a5e164b0de8cb2c4756d3f1ec35ea22f3"
+        }
+      },
+      "mixed": {
+        "rank": 0,
+        "step": 8,
+        "slot": 1,
+        "owners": 2,
+        "computed_tokens_host": 56,
+        "query_positions": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "emission_candidates": {
+          "paired_first": [
+            [
+              53,
+              54,
+              55
+            ]
+          ]
+        },
+        "emitted_count": 3,
+        "rejected_count": 1,
+        "score_hashes": {
+          "hidden": "e3fc465a0e881652a073ced25b8b06d3457dcc63c6be6c1f08473770a6cb05bd",
+          "target_logits": "af1843ef0612fe939dc7535a8ac2fba71dfccf64d9e203ef03768624fd02727b"
+        }
+      },
+      "focal_inputs_match": {
+        "input_hmac": true,
+        "seed_hmac": true,
+        "draft_input_hmac": true,
+        "proposal_hmac": true
+      },
+      "hidden_matches": false,
+      "raw_target_logits_match": false
+    },
+    "1": {
+      "solo": {
+        "rank": 1,
+        "step": 5,
+        "slot": 0,
+        "owners": 1,
+        "computed_tokens_host": 56,
+        "query_positions": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "emission_candidates": {
+          "solo_before": [
+            [
+              53,
+              54,
+              55
+            ]
+          ],
+          "solo_after": [
+            [
+              53,
+              54,
+              55
+            ]
+          ]
+        },
+        "emitted_count": 3,
+        "rejected_count": 1,
+        "score_hashes": {
+          "hidden": "31f35e4585910c0292de7181a6b432621e508e76412b340be65e1ae2f7fb9f43",
+          "target_logits": "283ece41f1e7993ab080a4772906970a5e164b0de8cb2c4756d3f1ec35ea22f3"
+        }
+      },
+      "mixed": {
+        "rank": 1,
+        "step": 8,
+        "slot": 1,
+        "owners": 2,
+        "computed_tokens_host": 56,
+        "query_positions": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "emission_candidates": {
+          "paired_first": [
+            [
+              53,
+              54,
+              55
+            ]
+          ]
+        },
+        "emitted_count": 3,
+        "rejected_count": 1,
+        "score_hashes": {
+          "hidden": "e3fc465a0e881652a073ced25b8b06d3457dcc63c6be6c1f08473770a6cb05bd",
+          "target_logits": "af1843ef0612fe939dc7535a8ac2fba71dfccf64d9e203ef03768624fd02727b"
+        }
+      },
+      "focal_inputs_match": {
+        "input_hmac": true,
+        "seed_hmac": true,
+        "draft_input_hmac": true,
+        "proposal_hmac": true
+      },
+      "hidden_matches": false,
+      "raw_target_logits_match": false
+    }
+  },
+  "wire_differences_by_api_position": {
+    "token_id": [
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79
+    ],
+    "token_logprobs": [
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79
+    ],
+    "top_logprobs": [
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79
+    ]
+  },
+  "restored_streams": {
+    "ie026-a12-head54-successor-solo.NsmvPpgc": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "ie026-a12-head54-mixed-retry.zA5L9chJ": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  },
+  "final_experimental_endpoint_healthy": true,
+  "lease_reacquired": true
+}

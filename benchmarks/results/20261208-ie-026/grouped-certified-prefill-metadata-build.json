@@ -1,0 +1,10 @@
+{
+  "source": "146c52f9",
+  "base_image": "sha256:efe4feebc027265d25015f9b12486647c76ef5f305ab9d6d3d88412f2b4e1665",
+  "image": "sha256:ef1065121a7e87eb64402678d536e8fe1bc25136b3cb5a58fd95978d01842f83",
+  "dockerfile": "upstream/vllm-qwen4-engram/Dockerfile.certified-prefill",
+  "build_network": "none",
+  "installed_import_and_default_disabled": "passed without GPU devices or runtime source mounts",
+  "targeted_cpu_tests": 12,
+  "live_control": "ie026-grouped-metadata128.yM4SLqkd"
+}

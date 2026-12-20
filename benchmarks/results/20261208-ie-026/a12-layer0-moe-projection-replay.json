@@ -1,0 +1,338 @@
+{
+  "run": "ie026-a12-layer0-moe-operands-6Olj61Aw/moe-isolated-bdBAs3Ws",
+  "revision": "bd298dbc",
+  "result_sha256": "6a2baa5b404ed83e654884fcd79e7fd5b532be63705dccf4cdb1d34ee73eca8e",
+  "operand_custody_sha256": "a49262812808ae166c91b5b15fd16c9ab64b6880b722c7139d60ade802b59274",
+  "scope": "Full 2164-token focal span, original packed M2164/M2292 inputs, isolated gfx1201 BF16 projections",
+  "data": [
+    {
+      "rank": 0,
+      "sites": [
+        {
+          "site": "router",
+          "weight_sha256": "5f15094df25c2d8d8cef4c7b15fe72ba92daf3b25c01bc1e97fea68f72453a9a",
+          "weight_layout": "unsharded",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ]
+        },
+        {
+          "site": "shared-down_proj",
+          "weight_sha256": "4b8be016d1d629520fe743f067e6d294e37d5e86ae8b18992772dc252303a860",
+          "weight_layout": "tp2-input-columns",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ]
+        },
+        {
+          "site": "shared-gate",
+          "weight_sha256": "6b0ebddc027d5c62b8ca70b4e9bbb96420ed3f929ba4c70c227369d853b47ec4",
+          "weight_layout": "unsharded",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "sites": [
+        {
+          "site": "router",
+          "weight_sha256": "5f15094df25c2d8d8cef4c7b15fe72ba92daf3b25c01bc1e97fea68f72453a9a",
+          "weight_layout": "unsharded",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ]
+        },
+        {
+          "site": "shared-down_proj",
+          "weight_sha256": "926fd997299dbaf7395c62dbc6e5e302541b9ca2c9388ddddf64834b68be8758",
+          "weight_layout": "tp2-input-columns",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ]
+        },
+        {
+          "site": "shared-gate",
+          "weight_sha256": "6b0ebddc027d5c62b8ca70b4e9bbb96420ed3f929ba4c70c227369d853b47ec4",
+          "weight_layout": "unsharded",
+          "cases": [
+            {
+              "sample": 0,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 1,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 2,
+              "rows": 2164,
+              "focal_start": 0,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 4,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            },
+            {
+              "sample": 5,
+              "rows": 2292,
+              "focal_start": 128,
+              "stock_routes_matching": {
+                "rocm-unquantized": true,
+                "aten-linear": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "restoration": {
+    "exit": 0,
+    "status_http": 200,
+    "stream_done": true,
+    "lease_free": true
+  },
+  "interpretation": "Both installed high-level call paths reproduce all frozen output blocks for all three sites and both ranks. The collective and routed expert computations were absent from isolated replay, so they cannot explain these individual projection deltas. Exact stock kernel or accumulation order was not identified."
+}

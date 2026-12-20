@@ -1,0 +1,81 @@
+{
+  "layer": 12,
+  "cells": [
+    {
+      "kind": "out",
+      "rank": 0,
+      "weight_sha256": "52ce3a08b2136bc1ff52fb678b74bf843d16cbc9675da1fe257de3dc1906a76a",
+      "certified_words": 8192,
+      "integer_fallback_words": 0,
+      "unequal_input_positions": [],
+      "matched_input_evidence": [
+        {
+          "position": 53,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 2,
+          "exact_vs_mixed": 2
+        },
+        {
+          "position": 54,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 55,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 56,
+          "stock_solo_vs_mixed": 2,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 2,
+          "canonical_sha256": "f1b7c07cc8c7955694abfe3412b4520d9e13fc982af64e0f1406565f022799f8",
+          "input_sha256": "687885a87fc3391d20a308c7714075fa6412e96466b9ba8abff1a2e71f597ba7",
+          "mixed_stock_sha256": "8a0458b49c61fbbf298973bc6a77866437448c5fc9669f41759bd7369e9e1ce6",
+          "solo_stock_sha256": "f1b7c07cc8c7955694abfe3412b4520d9e13fc982af64e0f1406565f022799f8"
+        }
+      ]
+    },
+    {
+      "kind": "out",
+      "rank": 1,
+      "weight_sha256": "c971f23a4ce0222261de7bfc3988202d2155d7d737226dca65451aaae07b2e22",
+      "certified_words": 8192,
+      "integer_fallback_words": 0,
+      "unequal_input_positions": [],
+      "matched_input_evidence": [
+        {
+          "position": 53,
+          "stock_solo_vs_mixed": 1,
+          "exact_vs_solo": 1,
+          "exact_vs_mixed": 0,
+          "canonical_sha256": "4d94c62c6851a09c65419b9963db21acfe484c150d6872aa19cfa3a4de2bb7be",
+          "input_sha256": "02be843b0489eb1aec125838481286bbe349ddcb068ace6eca978431fd38ed82",
+          "mixed_stock_sha256": "4d94c62c6851a09c65419b9963db21acfe484c150d6872aa19cfa3a4de2bb7be",
+          "solo_stock_sha256": "a1016e1273210a243e06a6c26b9c839cda0ebdba1bb4352a9b4efee5b2c1a694"
+        },
+        {
+          "position": 54,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 55,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 56,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        }
+      ]
+    }
+  ]
+}

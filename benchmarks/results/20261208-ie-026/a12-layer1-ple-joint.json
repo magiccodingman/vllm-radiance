@@ -1,0 +1,506 @@
+{
+  "run": "ie026-a12-layer1-ple-joint-Xi6jlhrx",
+  "substitution_revision": "c9329c34",
+  "assessor_revision": "0f1d2519",
+  "span": [
+    0,
+    2164
+  ],
+  "fidelity_sha256": "81f58137d348d709d8d3c87706c897729600ecaa277f9dd51066642f244d88a5",
+  "scope": "Sealed PLE projection on matched corrected M2164/M2292",
+  "ple_operation_parity": [
+    {
+      "rank": 0,
+      "observations": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "changed_blocks": {
+            "gate": 0,
+            "conv-input": 0,
+            "conv-residual-output": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": null,
+            "2050": null,
+            "2051": null,
+            "2055": null,
+            "2064": null,
+            "2163": null
+          }
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "changed_blocks": {
+            "gate": 0,
+            "conv-input": 0,
+            "conv-residual-output": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": null,
+            "2050": null,
+            "2051": null,
+            "2055": null,
+            "2064": null,
+            "2163": null
+          }
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "changed_blocks": {
+            "gate": 0,
+            "conv-input": 0,
+            "conv-residual-output": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": null,
+            "2050": null,
+            "2051": null,
+            "2055": null,
+            "2064": null,
+            "2163": null
+          }
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "changed_blocks": {
+            "gate": 0,
+            "conv-input": 0,
+            "conv-residual-output": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": [
+              1,
+              "attention-output"
+            ],
+            "2050": [
+              1,
+              "attention-output"
+            ],
+            "2051": [
+              1,
+              "attention-output"
+            ],
+            "2055": [
+              1,
+              "attention-output"
+            ],
+            "2064": [
+              1,
+              "attention-output"
+            ],
+            "2163": [
+              1,
+              "attention-output"
+            ]
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "changed_blocks": {
+            "gate": 0,
+            "conv-input": 0,
+            "conv-residual-output": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": [
+              1,
+              "attention-output"
+            ],
+            "2050": [
+              1,
+              "attention-output"
+            ],
+            "2051": [
+              1,
+              "attention-output"
+            ],
+            "2055": [
+              1,
+              "attention-output"
+            ],
+            "2064": [
+              1,
+              "attention-output"
+            ],
+            "2163": [
+              1,
+              "attention-output"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "observations": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "changed_blocks": {
+            "gate": 0,
+            "conv-input": 0,
+            "conv-residual-output": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": null,
+            "2050": null,
+            "2051": null,
+            "2055": null,
+            "2064": null,
+            "2163": null
+          }
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "changed_blocks": {
+            "gate": 0,
+            "conv-input": 0,
+            "conv-residual-output": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": null,
+            "2050": null,
+            "2051": null,
+            "2055": null,
+            "2064": null,
+            "2163": null
+          }
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "changed_blocks": {
+            "gate": 0,
+            "conv-input": 0,
+            "conv-residual-output": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": null,
+            "2050": null,
+            "2051": null,
+            "2055": null,
+            "2064": null,
+            "2163": null
+          }
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "changed_blocks": {
+            "gate": 0,
+            "conv-input": 0,
+            "conv-residual-output": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": [
+              1,
+              "attention-output"
+            ],
+            "2050": [
+              1,
+              "attention-output"
+            ],
+            "2051": [
+              1,
+              "attention-output"
+            ],
+            "2055": [
+              1,
+              "attention-output"
+            ],
+            "2064": [
+              1,
+              "attention-output"
+            ],
+            "2163": [
+              1,
+              "attention-output"
+            ]
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "changed_blocks": {
+            "gate": 0,
+            "conv-input": 0,
+            "conv-residual-output": 0
+          },
+          "first_sampled_difference_by_position": {
+            "2048": [
+              1,
+              "attention-output"
+            ],
+            "2050": [
+              1,
+              "attention-output"
+            ],
+            "2051": [
+              1,
+              "attention-output"
+            ],
+            "2055": [
+              1,
+              "attention-output"
+            ],
+            "2064": [
+              1,
+              "attention-output"
+            ],
+            "2163": [
+              1,
+              "attention-output"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "layer1_bridge": [
+    {
+      "rank": 0,
+      "comparisons": [
+        {
+          "sample": 4,
+          "changed_blocks": {
+            "entry": {
+              "count": 0,
+              "first": null
+            },
+            "pending-output": {
+              "count": 0,
+              "first": null
+            },
+            "pending-injection": {
+              "count": 0,
+              "first": null
+            },
+            "post-combine": {
+              "count": 0,
+              "first": null
+            },
+            "post-ple": {
+              "count": 0,
+              "first": null
+            },
+            "attention-input": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "attention-output": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            }
+          }
+        },
+        {
+          "sample": 5,
+          "changed_blocks": {
+            "entry": {
+              "count": 0,
+              "first": null
+            },
+            "pending-output": {
+              "count": 0,
+              "first": null
+            },
+            "pending-injection": {
+              "count": 0,
+              "first": null
+            },
+            "post-combine": {
+              "count": 0,
+              "first": null
+            },
+            "post-ple": {
+              "count": 0,
+              "first": null
+            },
+            "attention-input": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "attention-output": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "comparisons": [
+        {
+          "sample": 4,
+          "changed_blocks": {
+            "entry": {
+              "count": 0,
+              "first": null
+            },
+            "pending-output": {
+              "count": 0,
+              "first": null
+            },
+            "pending-injection": {
+              "count": 0,
+              "first": null
+            },
+            "post-combine": {
+              "count": 0,
+              "first": null
+            },
+            "post-ple": {
+              "count": 0,
+              "first": null
+            },
+            "attention-input": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "attention-output": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            }
+          }
+        },
+        {
+          "sample": 5,
+          "changed_blocks": {
+            "entry": {
+              "count": 0,
+              "first": null
+            },
+            "pending-output": {
+              "count": 0,
+              "first": null
+            },
+            "pending-injection": {
+              "count": 0,
+              "first": null
+            },
+            "post-combine": {
+              "count": 0,
+              "first": null
+            },
+            "post-ple": {
+              "count": 0,
+              "first": null
+            },
+            "attention-input": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            },
+            "attention-output": {
+              "count": 34,
+              "first": [
+                0,
+                64
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "wire": [
+    {
+      "sample": 1,
+      "prior_vs_joint": {
+        "focal": {
+          "exact_tokens": true,
+          "exact_text": true,
+          "exact_finish": true,
+          "changed_selected": 32,
+          "first_selected": 0,
+          "max_abs": 0.00043930369429290295,
+          "exact_top": false
+        },
+        "peer": {
+          "exact_tokens": true,
+          "exact_text": true,
+          "exact_finish": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0,
+          "exact_top": true
+        }
+      },
+      "joint_solo_vs_mixed": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 31,
+        "first_selected": 0,
+        "max_abs": 0.0014052866026759148,
+        "exact_top": false
+      }
+    },
+    {
+      "sample": 2,
+      "prior_vs_joint": {
+        "focal": {
+          "exact_tokens": true,
+          "exact_text": true,
+          "exact_finish": true,
+          "changed_selected": 32,
+          "first_selected": 0,
+          "max_abs": 0.00043930369429290295,
+          "exact_top": false
+        },
+        "peer": {
+          "exact_tokens": true,
+          "exact_text": true,
+          "exact_finish": true,
+          "changed_selected": 0,
+          "first_selected": null,
+          "max_abs": 0,
+          "exact_top": true
+        }
+      },
+      "joint_solo_vs_mixed": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 31,
+        "first_selected": 0,
+        "max_abs": 0.0014052866026759148,
+        "exact_top": false
+      }
+    }
+  ],
+  "interpretation": "The jointly corrected K/V, PLE gate, convolution input, and final PLE output agree across the retained full prompt. The first remaining full-span layer-one difference is attention HC mix output, not independently attributable to GDN. Token parity survives, score parity remains open.",
+  "restoration": {
+    "job_exit": 0,
+    "http_health": 200,
+    "stream_done": true,
+    "lease_free": true
+  }
+}

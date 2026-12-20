@@ -1,0 +1,274 @@
+{
+  "same_scheduled_input_by_checkpoint": {
+    "49": true,
+    "53": true,
+    "56": true,
+    "57": true
+  },
+  "frames": [
+    {
+      "rank": 0,
+      "step": 3,
+      "slot": 0,
+      "owners": 1,
+      "computed_tokens_host": 49,
+      "query_positions": [
+        49,
+        50,
+        51,
+        52
+      ],
+      "emission_candidates": {
+        "solo_before": [
+          [
+            49,
+            50,
+            51
+          ]
+        ],
+        "solo_after": [
+          [
+            49,
+            50,
+            51
+          ]
+        ]
+      },
+      "emitted_count": 3,
+      "rejected_count": 1,
+      "score_hashes": {
+        "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+        "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+      }
+    },
+    {
+      "rank": 0,
+      "step": 4,
+      "slot": 0,
+      "owners": 1,
+      "computed_tokens_host": 53,
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ],
+      "emission_candidates": {
+        "solo_before": [
+          [
+            52
+          ]
+        ],
+        "solo_after": [
+          [
+            52
+          ]
+        ]
+      },
+      "emitted_count": 1,
+      "rejected_count": 3,
+      "score_hashes": {
+        "hidden": "71641aa71dea76e542d2446849872fe4710a2f066809d8f7fd4c0b01a833ad64",
+        "target_logits": "d43a553fa9b8eb5723b7fd68227d812cbb6da3e70f1d98b54a650d4e0832b3ca"
+      }
+    },
+    {
+      "rank": 0,
+      "step": 5,
+      "slot": 0,
+      "owners": 1,
+      "computed_tokens_host": 56,
+      "query_positions": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "emission_candidates": {
+        "solo_before": [
+          [
+            53,
+            54,
+            55
+          ]
+        ],
+        "solo_after": [
+          [
+            53,
+            54,
+            55
+          ]
+        ]
+      },
+      "emitted_count": 3,
+      "rejected_count": 1,
+      "score_hashes": {
+        "hidden": "0efe3e64c7752970740a154d26e3cc313455ba1eb2bdd43e93b7159d4bb50bd9",
+        "target_logits": "d985b3f7da7dfb0937c5465201e8f182a82192132636afc23dd9d4c84de006a0"
+      }
+    },
+    {
+      "rank": 0,
+      "step": 6,
+      "slot": 0,
+      "owners": 1,
+      "computed_tokens_host": 57,
+      "query_positions": [
+        56,
+        57,
+        58,
+        59
+      ],
+      "emission_candidates": {
+        "solo_before": [
+          [
+            56
+          ]
+        ],
+        "solo_after": []
+      },
+      "emitted_count": 1,
+      "rejected_count": 3,
+      "score_hashes": {
+        "hidden": "8ac89cf2829f00358ec05232f9d00d8a9e15447f559f5b0c26f1a95597fa5771",
+        "target_logits": "22fb3b3ef778166a598e69a232ae8fbe679fd012b49a6c1171d2a52fb6f8d3c5"
+      },
+      "first_query_hashes": {
+        "hidden": "ff7c2d95f1598d714bba8f3c1907abf31e7607b381a376413ee3c8a035352238",
+        "target_logits": "9cc3e7abd2680eaa7afb2ebabd0e64e73e7f8354ae83324c4048b7a30eff9e79"
+      }
+    },
+    {
+      "rank": 1,
+      "step": 3,
+      "slot": 0,
+      "owners": 1,
+      "computed_tokens_host": 49,
+      "query_positions": [
+        49,
+        50,
+        51,
+        52
+      ],
+      "emission_candidates": {
+        "solo_before": [
+          [
+            49,
+            50,
+            51
+          ]
+        ],
+        "solo_after": [
+          [
+            49,
+            50,
+            51
+          ]
+        ]
+      },
+      "emitted_count": 3,
+      "rejected_count": 1,
+      "score_hashes": {
+        "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+        "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+      }
+    },
+    {
+      "rank": 1,
+      "step": 4,
+      "slot": 0,
+      "owners": 1,
+      "computed_tokens_host": 53,
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ],
+      "emission_candidates": {
+        "solo_before": [
+          [
+            52
+          ]
+        ],
+        "solo_after": [
+          [
+            52
+          ]
+        ]
+      },
+      "emitted_count": 1,
+      "rejected_count": 3,
+      "score_hashes": {
+        "hidden": "71641aa71dea76e542d2446849872fe4710a2f066809d8f7fd4c0b01a833ad64",
+        "target_logits": "d43a553fa9b8eb5723b7fd68227d812cbb6da3e70f1d98b54a650d4e0832b3ca"
+      }
+    },
+    {
+      "rank": 1,
+      "step": 5,
+      "slot": 0,
+      "owners": 1,
+      "computed_tokens_host": 56,
+      "query_positions": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "emission_candidates": {
+        "solo_before": [
+          [
+            53,
+            54,
+            55
+          ]
+        ],
+        "solo_after": [
+          [
+            53,
+            54,
+            55
+          ]
+        ]
+      },
+      "emitted_count": 3,
+      "rejected_count": 1,
+      "score_hashes": {
+        "hidden": "0efe3e64c7752970740a154d26e3cc313455ba1eb2bdd43e93b7159d4bb50bd9",
+        "target_logits": "d985b3f7da7dfb0937c5465201e8f182a82192132636afc23dd9d4c84de006a0"
+      }
+    },
+    {
+      "rank": 1,
+      "step": 6,
+      "slot": 0,
+      "owners": 1,
+      "computed_tokens_host": 57,
+      "query_positions": [
+        56,
+        57,
+        58,
+        59
+      ],
+      "emission_candidates": {
+        "solo_before": [
+          [
+            56
+          ]
+        ],
+        "solo_after": []
+      },
+      "emitted_count": 1,
+      "rejected_count": 3,
+      "score_hashes": {
+        "hidden": "8ac89cf2829f00358ec05232f9d00d8a9e15447f559f5b0c26f1a95597fa5771",
+        "target_logits": "22fb3b3ef778166a598e69a232ae8fbe679fd012b49a6c1171d2a52fb6f8d3c5"
+      },
+      "first_query_hashes": {
+        "hidden": "ff7c2d95f1598d714bba8f3c1907abf31e7607b381a376413ee3c8a035352238",
+        "target_logits": "9cc3e7abd2680eaa7afb2ebabd0e64e73e7f8354ae83324c4048b7a30eff9e79"
+      }
+    }
+  ]
+}

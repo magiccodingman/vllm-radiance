@@ -1,0 +1,17 @@
+{
+  "run": "ie026-a11-qsa-ties-GOa987Mm",
+  "source": "bceb04fb",
+  "fidelity_sha256": "927336e4b3fbdbb0404a73a1696fc6c58096601df542779f1bf6eb705136b944",
+  "scope": "TP2 eager, single fresh prefill, ten QSA layers, three repetitions, sorting-only versus sorting and score-preserving ties",
+  "pairs_per_length_sort_only_ties_cross": [3, 3, 9],
+  "exact_token_pairs": 60,
+  "results": {
+    "64": {"exact_top_pairs": [3, 3, 9], "max_selected_logprob_delta": [0, 0, 0]},
+    "2016": {"exact_top_pairs": [3, 3, 9], "max_selected_logprob_delta": [0, 0, 0]},
+    "2056": {"exact_top_pairs": [0, 0, 0], "max_selected_logprob_delta": [0.007201824337244034, 0.003999844193458557, 0.006994463503360748]},
+    "2164": {"exact_top_pairs": [0, 0, 0], "max_selected_logprob_delta": [0.0008693202398717403, 0.0013182444963604212, 0.0018686826806515455]}
+  },
+  "admissions": {"total": 240, "per_rank_length_mode": 30, "score_preserving_membership_changes_per_rank": {"2056": 0, "2164": 9}},
+  "cleanup": {"runner_exit": 0, "health_http": 200, "lease_released": true, "stream_chunks_content_finish": [4, 2, 1]},
+  "parity": "failed; tie resolution was exercised, but it did not restore long-prefill score parity"
+}

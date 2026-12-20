@@ -1,0 +1,65 @@
+{
+  "run": "ie026-q38-later-split.OpxaarmU",
+  "reference": "ie026-q38-later-second-gdn.8pwHmdfF",
+  "frozen_files_checked": 228,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "layer5_position14": [
+    {
+      "rank": 0,
+      "context_position": 14,
+      "norm_arguments_after_forward_exact": true,
+      "norm_hidden_exact": false,
+      "norm_residual_exact": true,
+      "output_exact_by_stage": {
+        "norm": false,
+        "gate_up": false,
+        "activation": false,
+        "down": false,
+        "mlp": false
+      },
+      "first_unequal_output": "norm"
+    },
+    {
+      "rank": 1,
+      "context_position": 14,
+      "norm_arguments_after_forward_exact": true,
+      "norm_hidden_exact": false,
+      "norm_residual_exact": true,
+      "output_exact_by_stage": {
+        "norm": false,
+        "gate_up": false,
+        "activation": false,
+        "down": false,
+        "mlp": false
+      },
+      "first_unequal_output": "norm"
+    }
+  ],
+  "layer7_position13": [
+    {
+      "rank": 0,
+      "context_position": 13,
+      "qkv_projection_exact": true,
+      "query_exact": true,
+      "logical_fp8_cache_exact": true,
+      "stock_attention_output_exact": false,
+      "verifier_paged_shadow_matches_serial": true,
+      "output_projection_exact": false
+    },
+    {
+      "rank": 1,
+      "context_position": 13,
+      "qkv_projection_exact": true,
+      "query_exact": true,
+      "logical_fp8_cache_exact": true,
+      "stock_attention_output_exact": false,
+      "verifier_paged_shadow_matches_serial": true,
+      "output_projection_exact": false
+    }
+  ]
+}

@@ -1,0 +1,337 @@
+{
+  "run": "ie026-a14-selective-prefetch.3ZlbQsM4",
+  "archived_profile_same_release": "ie026-a14-weight-profile.iWpfih66",
+  "execution_status": 0,
+  "restored_endpoint_streaming_health_and_lease_passed": true,
+  "prefetch": {
+    "wall_s": 12.000357263023034,
+    "requested_read_bytes": 6442450944,
+    "max_requested_bytes": 6442450944,
+    "pace_bytes_per_second": 536870912,
+    "capped_or_guard_stopped": true,
+    "shards": [
+      {
+        "shard": "model-00012-of-00033.safetensors",
+        "requested_bytes": 998735336
+      },
+      {
+        "shard": "model-00013-of-00033.safetensors",
+        "requested_bytes": 856058312
+      },
+      {
+        "shard": "model-00014-of-00033.safetensors",
+        "requested_bytes": 856058312
+      },
+      {
+        "shard": "model-00015-of-00033.safetensors",
+        "requested_bytes": 856058312
+      },
+      {
+        "shard": "model-00016-of-00033.safetensors",
+        "requested_bytes": 856059848
+      },
+      {
+        "shard": "model-00017-of-00033.safetensors",
+        "requested_bytes": 856127048
+      },
+      {
+        "shard": "model-00018-of-00033.safetensors",
+        "requested_bytes": 856061384
+      },
+      {
+        "shard": "model-00019-of-00033.safetensors",
+        "requested_bytes": 307292392
+      }
+    ],
+    "eligible_resident_before_bytes": 5663899648,
+    "eligible_resident_after_bytes": 12104839168,
+    "mount_device": 66309
+  },
+  "startup": {
+    "profile": "selective-prefetch-eager-tp2",
+    "container_started_at": "2026-12-14T18:56:15.999666+00:00",
+    "log_sha256": "73b3f3927f4a8a8242df2c9abf7d8d3003987589cfca14d35cbad90a7585e002",
+    "events": {
+      "api_args_logged": [
+        {
+          "since_container_start_s": 7.712355
+        }
+      ],
+      "architecture_resolved": [
+        {
+          "since_container_start_s": 15.315417
+        },
+        {
+          "since_container_start_s": 17.157773
+        }
+      ],
+      "aiter_import_logged": [
+        {
+          "since_container_start_s": 15.933376
+        },
+        {
+          "since_container_start_s": 27.38062
+        },
+        {
+          "since_container_start_s": 27.380641
+        }
+      ],
+      "worker_group_declared": [
+        {
+          "since_container_start_s": 21.465749
+        }
+      ],
+      "rank_init_logged": [
+        {
+          "since_container_start_s": 25.649951
+        },
+        {
+          "since_container_start_s": 25.649971
+        }
+      ],
+      "model_construction": [
+        {
+          "since_container_start_s": 28.346597,
+          "reported_s": 0.34962
+        },
+        {
+          "since_container_start_s": 40.466374,
+          "reported_s": 0.034842
+        }
+      ],
+      "weights": [
+        {
+          "since_container_start_s": 40.109528,
+          "reported_s": 11.74
+        },
+        {
+          "since_container_start_s": 40.916938,
+          "reported_s": 0.45
+        }
+      ],
+      "rank_loader_phases": [
+        {
+          "since_container_start_s": 40.109647,
+          "rank": 0,
+          "phase": "materialize_and_copy",
+          "wall_s": 11.762977,
+          "cpu_s": 22.811772,
+          "minor_faults": 182572,
+          "major_faults": 10265,
+          "process_read_bytes": 7889739776
+        },
+        {
+          "since_container_start_s": 40.110536,
+          "rank": 1,
+          "phase": "materialize_and_copy",
+          "wall_s": 11.765687,
+          "cpu_s": 22.733584,
+          "minor_faults": 186963,
+          "major_faults": 7863,
+          "process_read_bytes": 7617028096
+        },
+        {
+          "since_container_start_s": 40.186659,
+          "rank": 1,
+          "phase": "discard_loader_temporaries",
+          "wall_s": 0.075983,
+          "cpu_s": 0.151616,
+          "minor_faults": 0,
+          "major_faults": 0,
+          "process_read_bytes": 0
+        },
+        {
+          "since_container_start_s": 40.187378,
+          "rank": 0,
+          "phase": "discard_loader_temporaries",
+          "wall_s": 0.077651,
+          "cpu_s": 0.155428,
+          "minor_faults": 0,
+          "major_faults": 0,
+          "process_read_bytes": 0
+        },
+        {
+          "since_container_start_s": 40.328592,
+          "rank": 0,
+          "phase": "post_load_transform",
+          "wall_s": 0.139991,
+          "cpu_s": 0.269697,
+          "minor_faults": 16522,
+          "major_faults": 1,
+          "process_read_bytes": 106496
+        },
+        {
+          "since_container_start_s": 40.33128,
+          "rank": 1,
+          "phase": "post_load_transform",
+          "wall_s": 0.143383,
+          "cpu_s": 0.277995,
+          "minor_faults": 16524,
+          "major_faults": 0,
+          "process_read_bytes": 0
+        },
+        {
+          "since_container_start_s": 40.917016,
+          "rank": 1,
+          "phase": "materialize_and_copy",
+          "wall_s": 0.450481,
+          "cpu_s": 0.821529,
+          "minor_faults": 126761,
+          "major_faults": 279,
+          "process_read_bytes": 366522368
+        },
+        {
+          "since_container_start_s": 40.917032,
+          "rank": 0,
+          "phase": "materialize_and_copy",
+          "wall_s": 0.450565,
+          "cpu_s": 0.829168,
+          "minor_faults": 111360,
+          "major_faults": 296,
+          "process_read_bytes": 424837120
+        },
+        {
+          "since_container_start_s": 41.000025,
+          "rank": 1,
+          "phase": "discard_loader_temporaries",
+          "wall_s": 0.082854,
+          "cpu_s": 0.166605,
+          "minor_faults": 0,
+          "major_faults": 0,
+          "process_read_bytes": 0
+        },
+        {
+          "since_container_start_s": 41.00016,
+          "rank": 0,
+          "phase": "discard_loader_temporaries",
+          "wall_s": 0.083052,
+          "cpu_s": 0.166988,
+          "minor_faults": 0,
+          "major_faults": 0,
+          "process_read_bytes": 0
+        },
+        {
+          "since_container_start_s": 41.002024,
+          "rank": 1,
+          "phase": "post_load_transform",
+          "wall_s": 0.001696,
+          "cpu_s": 0.003702,
+          "minor_faults": 34,
+          "major_faults": 0,
+          "process_read_bytes": 0
+        },
+        {
+          "since_container_start_s": 41.00206,
+          "rank": 0,
+          "phase": "post_load_transform",
+          "wall_s": 0.001559,
+          "cpu_s": 0.003573,
+          "minor_faults": 34,
+          "major_faults": 0,
+          "process_read_bytes": 0
+        }
+      ],
+      "rank_model_load": [
+        {
+          "since_container_start_s": 41.233728,
+          "reported_s": 13.305242
+        },
+        {
+          "since_container_start_s": 41.233978,
+          "reported_s": 13.305349
+        }
+      ],
+      "engine_profile_cache_warmup": [
+        {
+          "since_container_start_s": 45.911825,
+          "reported_s": 4.65
+        }
+      ],
+      "http_ready_logged": [
+        {
+          "since_container_start_s": 48.157871
+        }
+      ]
+    },
+    "unattributed": [
+      "checkpoint I/O vs deserialization vs upload vs weight transformations",
+      "allocation vs profiling vs warmup inside the bundled engine timer",
+      "GPU active time and cache state"
+    ]
+  },
+  "matched_evidence": [
+    {
+      "panel": "panel-1",
+      "frozen_wires_exact": true,
+      "packet": {
+        "files": 36,
+        "variation_counts": {
+          "owners": 36,
+          "cache_slots": 24
+        }
+      },
+      "layers": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8
+        }
+      },
+      "verifier": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8,
+          "sampled_ids": 1
+        }
+      },
+      "projection": {
+        "files": 264,
+        "variation_counts": {
+          "owner": 264
+        }
+      }
+    },
+    {
+      "panel": "panel-2",
+      "frozen_wires_exact": true,
+      "packet": {
+        "files": 36,
+        "variation_counts": {
+          "owners": 36,
+          "cache_slots": 36
+        }
+      },
+      "layers": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8
+        }
+      },
+      "verifier": {
+        "files": 8,
+        "variation_counts": {
+          "owner": 8,
+          "sampled_ids": 1
+        }
+      },
+      "projection": {
+        "files": 268,
+        "variation_counts": {
+          "owner": 268
+        }
+      }
+    }
+  ],
+  "total_session_s": {
+    "prefetch": 204.31,
+    "archived_lazy": 204.87
+  },
+  "target_launch_to_panel_s": {
+    "prefetch": 61.41,
+    "archived_lazy": 61.33
+  },
+  "limits": [
+    "one exploratory arm, baseline cache residency unavailable",
+    "read cap applies to requested bytes, not kernel readahead",
+    "prefetch ran concurrently from target launch"
+  ]
+}

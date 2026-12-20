@@ -1,0 +1,540 @@
+{
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "observer_off_exact": true,
+  "accepted_wire_exact": true,
+  "ranks": {
+    "0": [
+      {
+        "rows": 4,
+        "receipt": null,
+        "raw_logits": "d49346df36856ba7aff4561cb432fa2ffd0ab446f55640cfaaebbbf7898c0aa0",
+        "frozen_logits_exact": false,
+        "lineage": {
+          "writer_step": 0,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "writer20_out": [
+          "d83c0fbcfdf682b8130de36be13efc044b7814ba4a60c1e0dea391032ff47d65",
+          "5288fe15bfd7514a59cec6afc9d6e6adbfedf8573cd7958e76bb1bc290bf60e2"
+        ],
+        "writer21_input": [
+          "486e2e81dc9ecd13c205ba8379f4289a285da3b6227ca7781bfd5aececb03aaf",
+          "2ac31cd7a48c584937135150286fd8347e1ed59e59870f1b6e92fbcdb5c09458"
+        ],
+        "writer20_out_exact": true,
+        "writer21_input_exact": true,
+        "raw_logits_exact": true,
+        "first_unequal_exit": null,
+        "writer_changed_positions": {
+          "gdn20.qkvz_input": [],
+          "gdn20.conv": [],
+          "gdn20.recurrent": [],
+          "gdn20.normalized": [],
+          "gdn20.out_local": [],
+          "gdn20.out_reduced": [],
+          "writer.exit.20.block": [],
+          "gdn21.qkvz_input": []
+        }
+      },
+      {
+        "rows": 8,
+        "receipt": null,
+        "raw_logits": "439df5aa84732f0c2f803858f1c474b308014d429f36132fd127f8acde7a67d6",
+        "frozen_logits_exact": true,
+        "lineage": {
+          "writer_step": 6,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            44
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [
+              44,
+              45
+            ],
+            "k": [
+              44,
+              45
+            ],
+            "v": [
+              44,
+              45
+            ],
+            "a": [
+              44
+            ],
+            "b": [
+              44
+            ]
+          },
+          "producer_input_changed_positions": [
+            44
+          ],
+          "producer_z_changed_positions": [
+            44
+          ]
+        },
+        "writer20_out": [
+          "24f6562afcbab6c50bad2be2e5d85a4986133df618386a559401bdd37ce40051",
+          "5288fe15bfd7514a59cec6afc9d6e6adbfedf8573cd7958e76bb1bc290bf60e2"
+        ],
+        "writer21_input": [
+          "62c115e497a2a5a770646a17b37de1228399d9b95a3215da4bdf32923266f1b6",
+          "2ac31cd7a48c584937135150286fd8347e1ed59e59870f1b6e92fbcdb5c09458"
+        ],
+        "writer20_out_exact": false,
+        "writer21_input_exact": false,
+        "raw_logits_exact": false,
+        "first_unequal_exit": 21,
+        "writer_changed_positions": {
+          "gdn20.qkvz_input": [],
+          "gdn20.conv": [],
+          "gdn20.recurrent": [],
+          "gdn20.normalized": [],
+          "gdn20.out_local": [
+            44,
+            45
+          ],
+          "gdn20.out_reduced": [
+            44
+          ],
+          "writer.exit.20.block": [
+            44
+          ],
+          "gdn21.qkvz_input": [
+            44
+          ]
+        }
+      },
+      {
+        "rows": 8,
+        "receipt": null,
+        "raw_logits": "439df5aa84732f0c2f803858f1c474b308014d429f36132fd127f8acde7a67d6",
+        "frozen_logits_exact": true,
+        "lineage": {
+          "writer_step": 12,
+          "owner_slot": 1,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            44
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [
+              44,
+              45
+            ],
+            "k": [
+              44,
+              45
+            ],
+            "v": [
+              44,
+              45
+            ],
+            "a": [
+              44
+            ],
+            "b": [
+              44
+            ]
+          },
+          "producer_input_changed_positions": [
+            44
+          ],
+          "producer_z_changed_positions": [
+            44
+          ]
+        },
+        "writer20_out": [
+          "24f6562afcbab6c50bad2be2e5d85a4986133df618386a559401bdd37ce40051",
+          "5288fe15bfd7514a59cec6afc9d6e6adbfedf8573cd7958e76bb1bc290bf60e2"
+        ],
+        "writer21_input": [
+          "62c115e497a2a5a770646a17b37de1228399d9b95a3215da4bdf32923266f1b6",
+          "2ac31cd7a48c584937135150286fd8347e1ed59e59870f1b6e92fbcdb5c09458"
+        ],
+        "writer20_out_exact": false,
+        "writer21_input_exact": false,
+        "raw_logits_exact": false,
+        "first_unequal_exit": 21,
+        "writer_changed_positions": {
+          "gdn20.qkvz_input": [],
+          "gdn20.conv": [],
+          "gdn20.recurrent": [],
+          "gdn20.normalized": [],
+          "gdn20.out_local": [
+            44,
+            45
+          ],
+          "gdn20.out_reduced": [
+            44
+          ],
+          "writer.exit.20.block": [
+            44
+          ],
+          "gdn21.qkvz_input": [
+            44
+          ]
+        }
+      },
+      {
+        "rows": 4,
+        "receipt": null,
+        "raw_logits": "d49346df36856ba7aff4561cb432fa2ffd0ab446f55640cfaaebbbf7898c0aa0",
+        "frozen_logits_exact": false,
+        "lineage": {
+          "writer_step": 18,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "writer20_out": [
+          "d83c0fbcfdf682b8130de36be13efc044b7814ba4a60c1e0dea391032ff47d65",
+          "5288fe15bfd7514a59cec6afc9d6e6adbfedf8573cd7958e76bb1bc290bf60e2"
+        ],
+        "writer21_input": [
+          "486e2e81dc9ecd13c205ba8379f4289a285da3b6227ca7781bfd5aececb03aaf",
+          "2ac31cd7a48c584937135150286fd8347e1ed59e59870f1b6e92fbcdb5c09458"
+        ],
+        "writer20_out_exact": true,
+        "writer21_input_exact": true,
+        "raw_logits_exact": true,
+        "first_unequal_exit": null,
+        "writer_changed_positions": {
+          "gdn20.qkvz_input": [],
+          "gdn20.conv": [],
+          "gdn20.recurrent": [],
+          "gdn20.normalized": [],
+          "gdn20.out_local": [],
+          "gdn20.out_reduced": [],
+          "writer.exit.20.block": [],
+          "gdn21.qkvz_input": []
+        }
+      }
+    ],
+    "1": [
+      {
+        "rows": 4,
+        "receipt": {
+          "rank": 1,
+          "step": 0,
+          "reference_step": 0,
+          "slot": 0,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "9de18c05e04aeb2060efa082e0c41dbf7d111c7abd39d0811dc0bf76f58ebec0",
+          "peers_exact": true
+        },
+        "raw_logits": "d49346df36856ba7aff4561cb432fa2ffd0ab446f55640cfaaebbbf7898c0aa0",
+        "frozen_logits_exact": false,
+        "lineage": {
+          "writer_step": 0,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "writer20_out": [
+          "d83c0fbcfdf682b8130de36be13efc044b7814ba4a60c1e0dea391032ff47d65",
+          "5288fe15bfd7514a59cec6afc9d6e6adbfedf8573cd7958e76bb1bc290bf60e2"
+        ],
+        "writer21_input": [
+          "486e2e81dc9ecd13c205ba8379f4289a285da3b6227ca7781bfd5aececb03aaf",
+          "2ac31cd7a48c584937135150286fd8347e1ed59e59870f1b6e92fbcdb5c09458"
+        ],
+        "writer20_out_exact": true,
+        "writer21_input_exact": true,
+        "raw_logits_exact": true,
+        "first_unequal_exit": null,
+        "writer_changed_positions": {
+          "gdn20.qkvz_input": [],
+          "gdn20.conv": [],
+          "gdn20.recurrent": [],
+          "gdn20.normalized": [],
+          "gdn20.out_local": [],
+          "gdn20.out_reduced": [],
+          "writer.exit.20.block": [],
+          "gdn21.qkvz_input": []
+        }
+      },
+      {
+        "rows": 8,
+        "receipt": {
+          "rank": 1,
+          "step": 6,
+          "reference_step": 6,
+          "slot": 0,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "9de18c05e04aeb2060efa082e0c41dbf7d111c7abd39d0811dc0bf76f58ebec0",
+          "peers_exact": true
+        },
+        "raw_logits": "439df5aa84732f0c2f803858f1c474b308014d429f36132fd127f8acde7a67d6",
+        "frozen_logits_exact": true,
+        "lineage": {
+          "writer_step": 6,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            44,
+            45
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [
+              44,
+              45
+            ],
+            "k": [
+              44,
+              45
+            ],
+            "v": [
+              44,
+              45
+            ],
+            "a": [
+              44
+            ],
+            "b": [
+              44
+            ]
+          },
+          "producer_input_changed_positions": [
+            44
+          ],
+          "producer_z_changed_positions": [
+            44
+          ]
+        },
+        "writer20_out": [
+          "24f6562afcbab6c50bad2be2e5d85a4986133df618386a559401bdd37ce40051",
+          "5288fe15bfd7514a59cec6afc9d6e6adbfedf8573cd7958e76bb1bc290bf60e2"
+        ],
+        "writer21_input": [
+          "62c115e497a2a5a770646a17b37de1228399d9b95a3215da4bdf32923266f1b6",
+          "2ac31cd7a48c584937135150286fd8347e1ed59e59870f1b6e92fbcdb5c09458"
+        ],
+        "writer20_out_exact": false,
+        "writer21_input_exact": false,
+        "raw_logits_exact": false,
+        "first_unequal_exit": 21,
+        "writer_changed_positions": {
+          "gdn20.qkvz_input": [],
+          "gdn20.conv": [],
+          "gdn20.recurrent": [],
+          "gdn20.normalized": [],
+          "gdn20.out_local": [
+            45
+          ],
+          "gdn20.out_reduced": [
+            44
+          ],
+          "writer.exit.20.block": [
+            44
+          ],
+          "gdn21.qkvz_input": [
+            44
+          ]
+        }
+      },
+      {
+        "rows": 8,
+        "receipt": {
+          "rank": 1,
+          "step": 12,
+          "reference_step": 12,
+          "slot": 1,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "9de18c05e04aeb2060efa082e0c41dbf7d111c7abd39d0811dc0bf76f58ebec0",
+          "peers_exact": true
+        },
+        "raw_logits": "439df5aa84732f0c2f803858f1c474b308014d429f36132fd127f8acde7a67d6",
+        "frozen_logits_exact": true,
+        "lineage": {
+          "writer_step": 12,
+          "owner_slot": 1,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            44,
+            45
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [
+              44,
+              45
+            ],
+            "k": [
+              44,
+              45
+            ],
+            "v": [
+              44,
+              45
+            ],
+            "a": [
+              44
+            ],
+            "b": [
+              44
+            ]
+          },
+          "producer_input_changed_positions": [
+            44
+          ],
+          "producer_z_changed_positions": [
+            44
+          ]
+        },
+        "writer20_out": [
+          "24f6562afcbab6c50bad2be2e5d85a4986133df618386a559401bdd37ce40051",
+          "5288fe15bfd7514a59cec6afc9d6e6adbfedf8573cd7958e76bb1bc290bf60e2"
+        ],
+        "writer21_input": [
+          "62c115e497a2a5a770646a17b37de1228399d9b95a3215da4bdf32923266f1b6",
+          "2ac31cd7a48c584937135150286fd8347e1ed59e59870f1b6e92fbcdb5c09458"
+        ],
+        "writer20_out_exact": false,
+        "writer21_input_exact": false,
+        "raw_logits_exact": false,
+        "first_unequal_exit": 21,
+        "writer_changed_positions": {
+          "gdn20.qkvz_input": [],
+          "gdn20.conv": [],
+          "gdn20.recurrent": [],
+          "gdn20.normalized": [],
+          "gdn20.out_local": [
+            45
+          ],
+          "gdn20.out_reduced": [
+            44
+          ],
+          "writer.exit.20.block": [
+            44
+          ],
+          "gdn21.qkvz_input": [
+            44
+          ]
+        }
+      },
+      {
+        "rows": 4,
+        "receipt": {
+          "rank": 1,
+          "step": 18,
+          "reference_step": 18,
+          "slot": 0,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "9de18c05e04aeb2060efa082e0c41dbf7d111c7abd39d0811dc0bf76f58ebec0",
+          "peers_exact": true
+        },
+        "raw_logits": "d49346df36856ba7aff4561cb432fa2ffd0ab446f55640cfaaebbbf7898c0aa0",
+        "frozen_logits_exact": false,
+        "lineage": {
+          "writer_step": 18,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "writer20_out": [
+          "d83c0fbcfdf682b8130de36be13efc044b7814ba4a60c1e0dea391032ff47d65",
+          "5288fe15bfd7514a59cec6afc9d6e6adbfedf8573cd7958e76bb1bc290bf60e2"
+        ],
+        "writer21_input": [
+          "486e2e81dc9ecd13c205ba8379f4289a285da3b6227ca7781bfd5aececb03aaf",
+          "2ac31cd7a48c584937135150286fd8347e1ed59e59870f1b6e92fbcdb5c09458"
+        ],
+        "writer20_out_exact": true,
+        "writer21_input_exact": true,
+        "raw_logits_exact": true,
+        "first_unequal_exit": null,
+        "writer_changed_positions": {
+          "gdn20.qkvz_input": [],
+          "gdn20.conv": [],
+          "gdn20.recurrent": [],
+          "gdn20.normalized": [],
+          "gdn20.out_local": [],
+          "gdn20.out_reduced": [],
+          "writer.exit.20.block": [],
+          "gdn21.qkvz_input": []
+        }
+      }
+    ]
+  }
+}

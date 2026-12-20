@@ -30,16 +30,34 @@ def fixture_payload(fixture, rows, context):
     ]
     return body
 
+def tokenization_payload(body):
+    return {key: body[key] for key in ("messages", "tools", "reasoning_effort")}
+
+
 def tokenize(endpoint, model, body):
-    data = {key: body[key] for key in ("messages", "tools", "reasoning_effort")}
+    data = tokenization_payload(body)
     with post(endpoint + "/tokenize", {"model": model, **data}) as response:
         return json.load(response)["count"]
+
+def package_cases():
+    cases = [(name, body) for name, body in fixtures() if name.startswith("package")]
+    if sorted(name for name, _ in cases) != ["package_auto", "package_strict"]:
+        raise ValueError("expected one package_auto and one package_strict fixture")
+    for name, body in cases:
+        tool, = body["tools"]
+        function = tool["function"]
+        if (function["name"] != "package_probe"
+                or function.get("strict", False) is not (name == "package_strict")):
+            raise ValueError(f"unexpected tool or strict setting for {name}")
+    return cases
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:8000/v1")
-    parser.add_argument("--model", required=True)
-    parser.add_argument("--capture-root", required=True, type=Path)
+    parser.add_argument("--preflight", action="store_true", help="Verify staged package fixtures offline and exit")
+    parser.add_argument("--model")
+    parser.add_argument("--capture-root", type=Path)
     parser.add_argument("--context-tokens", type=int, nargs="+", default=[64512, 122880])
     parser.add_argument("--capture-token-ids", action="store_true",
                         help="Capture native generated token IDs in response receipts")
@@ -50,6 +68,15 @@ def main():
         parser.error("--strict-stream-repeats must be positive")
     if any(target <= 512 for target in args.context_tokens):
         parser.error("--context-tokens must exceed 512")
+    if not args.preflight and (not args.model or args.capture_root is None):
+        parser.error("--model and --capture-root are required for live replay")
+    cases = package_cases()
+    if args.preflight:
+        for name, fixture in cases:
+            body = fixture_payload(fixture, 2, args.context_tokens[0])
+            json.dumps(tokenization_payload(body))
+            print(f"{name} ready")
+        return 0
     base = args.base_url.rstrip("/")
     endpoint = base.removesuffix("/v1")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ_long-context-tool")
@@ -57,7 +84,7 @@ def main():
     root.mkdir(parents=True, exist_ok=False)
     reports = []
     for target in args.context_tokens:
-        for case, fixture in (pair for pair in fixtures() if pair[0].startswith("package")):
+        for case, fixture in cases:
             rows = target // 18
             for _ in range(5):
                 body = fixture_payload(fixture, rows, target)

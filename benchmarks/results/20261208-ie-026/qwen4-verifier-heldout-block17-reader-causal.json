@@ -1,0 +1,494 @@
+{
+  "controls": {
+    "ranks": {
+      "0": {
+        "unobserved_sites": [],
+        "cases": [
+          {
+            "step": 1,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null,
+            "first_different_block_exit": null,
+            "raw_logits_exact_to_solo": true
+          },
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                49
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv",
+            "first_different_block_exit": 17,
+            "raw_logits_exact_to_solo": false
+          },
+          {
+            "step": 11,
+            "slot": 1,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                49
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv",
+            "first_different_block_exit": 17,
+            "raw_logits_exact_to_solo": false
+          },
+          {
+            "step": 15,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null,
+            "first_different_block_exit": null,
+            "raw_logits_exact_to_solo": true
+          }
+        ]
+      },
+      "1": {
+        "unobserved_sites": [],
+        "cases": [
+          {
+            "step": 1,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null,
+            "first_different_block_exit": null,
+            "raw_logits_exact_to_solo": true
+          },
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                46,
+                47,
+                48
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48,
+                49
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv",
+            "first_different_block_exit": 17,
+            "raw_logits_exact_to_solo": false
+          },
+          {
+            "step": 11,
+            "slot": 1,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                46,
+                47,
+                48
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48,
+                49
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv",
+            "first_different_block_exit": 17,
+            "raw_logits_exact_to_solo": false
+          },
+          {
+            "step": 15,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null,
+            "first_different_block_exit": null,
+            "raw_logits_exact_to_solo": true
+          }
+        ]
+      }
+    },
+    "frozen_raw_logits_exact": null,
+    "observer_off_exact": true,
+    "restored_stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  },
+  "applications": [
+    {
+      "rank": 0,
+      "step": 1,
+      "slot": 0,
+      "rows": 4,
+      "peers_exact": true,
+      "canonical_sha256": "df1524387256a5efdcc05c80ae06c85ff03726cfaeb41c303ef6ad409c4ce320",
+      "stock_sha256": "7ecff5b95a1f1869996c1132e1480190ede09123269cb585916500d53fac0dd0"
+    },
+    {
+      "rank": 0,
+      "step": 7,
+      "slot": 0,
+      "rows": 8,
+      "peers_exact": true,
+      "canonical_sha256": "df1524387256a5efdcc05c80ae06c85ff03726cfaeb41c303ef6ad409c4ce320",
+      "stock_sha256": "10c0b9386dc0ab6389807281d4ae39d3eff274538c8fa860f0c108f07998a1f9"
+    },
+    {
+      "rank": 0,
+      "step": 11,
+      "slot": 1,
+      "rows": 8,
+      "peers_exact": true,
+      "canonical_sha256": "df1524387256a5efdcc05c80ae06c85ff03726cfaeb41c303ef6ad409c4ce320",
+      "stock_sha256": "10c0b9386dc0ab6389807281d4ae39d3eff274538c8fa860f0c108f07998a1f9"
+    },
+    {
+      "rank": 0,
+      "step": 15,
+      "slot": 0,
+      "rows": 4,
+      "peers_exact": true,
+      "canonical_sha256": "df1524387256a5efdcc05c80ae06c85ff03726cfaeb41c303ef6ad409c4ce320",
+      "stock_sha256": "7ecff5b95a1f1869996c1132e1480190ede09123269cb585916500d53fac0dd0"
+    },
+    {
+      "rank": 1,
+      "step": 1,
+      "slot": 0,
+      "rows": 4,
+      "peers_exact": true,
+      "canonical_sha256": "2b896dbc17ac1339be393b76844e9dad3d5cb717d291f7fc470cce394b904bc2",
+      "stock_sha256": "57b749786e2d6bf1ebf9e39529467cf67e34e5eaa6b0777e3e7393439492fc67"
+    },
+    {
+      "rank": 1,
+      "step": 7,
+      "slot": 0,
+      "rows": 8,
+      "peers_exact": true,
+      "canonical_sha256": "2b896dbc17ac1339be393b76844e9dad3d5cb717d291f7fc470cce394b904bc2",
+      "stock_sha256": "877517bf5dab1ff6cd0e077995d4f3c86458b5e8254c76499742ca7ed5f8e66f"
+    },
+    {
+      "rank": 1,
+      "step": 11,
+      "slot": 1,
+      "rows": 8,
+      "peers_exact": true,
+      "canonical_sha256": "2b896dbc17ac1339be393b76844e9dad3d5cb717d291f7fc470cce394b904bc2",
+      "stock_sha256": "877517bf5dab1ff6cd0e077995d4f3c86458b5e8254c76499742ca7ed5f8e66f"
+    },
+    {
+      "rank": 1,
+      "step": 15,
+      "slot": 0,
+      "rows": 4,
+      "peers_exact": true,
+      "canonical_sha256": "2b896dbc17ac1339be393b76844e9dad3d5cb717d291f7fc470cce394b904bc2",
+      "stock_sha256": "57b749786e2d6bf1ebf9e39529467cf67e34e5eaa6b0777e3e7393439492fc67"
+    }
+  ],
+  "changed_positions": {
+    "0": {
+      "gdn17.qkvz_input": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.qkvz_effective": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.conv": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.recurrent": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.normalized": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.out_local": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.out_reduced": [
+        [],
+        [
+          46,
+          47,
+          48
+        ],
+        [
+          46,
+          47,
+          48
+        ],
+        []
+      ],
+      "exit.17.block": [
+        [],
+        [
+          46,
+          47,
+          48
+        ],
+        [
+          46,
+          47,
+          48
+        ],
+        []
+      ]
+    },
+    "1": {
+      "gdn17.qkvz_input": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.qkvz_effective": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.conv": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn17.recurrent": [
+        [],
+        [
+          46,
+          47,
+          48
+        ],
+        [
+          46,
+          47,
+          48
+        ],
+        []
+      ],
+      "gdn17.normalized": [
+        [],
+        [
+          46,
+          47,
+          48
+        ],
+        [
+          46,
+          47,
+          48
+        ],
+        []
+      ],
+      "gdn17.out_local": [
+        [],
+        [
+          46,
+          47,
+          48
+        ],
+        [
+          46,
+          47,
+          48
+        ],
+        []
+      ],
+      "gdn17.out_reduced": [
+        [],
+        [
+          46,
+          47,
+          48
+        ],
+        [
+          46,
+          47,
+          48
+        ],
+        []
+      ],
+      "exit.17.block": [
+        [],
+        [
+          46,
+          47,
+          48
+        ],
+        [
+          46,
+          47,
+          48
+        ],
+        []
+      ]
+    }
+  }
+}

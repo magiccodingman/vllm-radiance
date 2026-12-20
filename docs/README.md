@@ -8,5 +8,6 @@ Start with the [numerical assurance guide](numerical-assurance/README.md) for re
 | [Maintenance architecture](maintenance/ARCHITECTURE.md) | Package boundaries and downstream ownership |
 | [Testing policy](maintenance/TESTING_POLICY.md) | CPU, hardware and release gates |
 | [Numerical diagnostics](diagnostics/README.md) | Existing replay tools, known failure mechanisms and evidence |
+| [Qwen4 MXFP4 RC1](numerical-assurance/IE027_RC1.md) | AI Deploy candidate, caller constraints and supervised rollback plan |
 | [Qwen4 qualification](maintenance/QWEN4_QUALIFICATION.md) | Qwen4 qualification evidence and limits |
 | [Historical research](research/README.md) | Prior campaigns and experimental results |

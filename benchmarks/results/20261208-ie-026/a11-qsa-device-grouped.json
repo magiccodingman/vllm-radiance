@@ -1,0 +1,76 @@
+{
+  "run": "ie026-a11-qsa-device-grouped-CJDJTSez",
+  "source": "27b05872",
+  "assessor": "76f77f63",
+  "cleanup": {"runner_exit": 0, "health_http": 200, "lease_released": true, "stream_chunks_content_finish": [4, 2, 1]},
+  "graph_steps": {
+    "solo_full4": 27,
+    "grouped_full8": 24,
+    "grouped_full4": 3
+  },
+  "eager_prefill_steps": {
+    "solo_2164": 3,
+    "grouped_128": 3,
+    "grouped_2168": 3
+  },
+  "fingerprints": {
+    "solo/0": "4b37d958a69c7aeb2c2766b2a878bfc72d2136c254540dc2a5a687fc6393bf81",
+    "solo/1": "4b37d958a69c7aeb2c2766b2a878bfc72d2136c254540dc2a5a687fc6393bf81",
+    "solo/2": "4b37d958a69c7aeb2c2766b2a878bfc72d2136c254540dc2a5a687fc6393bf81",
+    "grouped/0": "19fa0acb4b8bd75067ed16e4b9e9ef93fc3e67d9970e54725615048d97960af1",
+    "grouped/1": "19fa0acb4b8bd75067ed16e4b9e9ef93fc3e67d9970e54725615048d97960af1",
+    "grouped/2": "19fa0acb4b8bd75067ed16e4b9e9ef93fc3e67d9970e54725615048d97960af1"
+  },
+  "wire": {
+    "within_solo_focal": {
+      "pairs": 3,
+      "tokens": 3,
+      "top": 3,
+      "first": [
+        null,
+        null,
+        null
+      ],
+      "max": 0.0
+    },
+    "within_grouped_focal": {
+      "pairs": 3,
+      "tokens": 3,
+      "top": 3,
+      "first": [
+        null,
+        null,
+        null
+      ],
+      "max": 0.0
+    },
+    "within_grouped_peer": {
+      "pairs": 3,
+      "tokens": 3,
+      "top": 3,
+      "first": [
+        null,
+        null,
+        null
+      ],
+      "max": 0.0
+    },
+    "solo_vs_grouped_focal": {
+      "pairs": 9,
+      "tokens": 9,
+      "top": 0,
+      "first": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "max": 0.0005512593779712915
+    }
+  }
+}

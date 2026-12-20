@@ -1,0 +1,35 @@
+{
+  "prompt_sha256": "38e1475e395f4b58a6e4b346342d1c7974350e30bdcdb168a97661d90895d47a",
+  "arms": {
+    "certified": {
+      "cached_tokens": 2176,
+      "wire_sha256": "07c2a1f9be69dd83e491a39d40bcb7139c739582fdb04991d65e4498dd9da849",
+      "equals_own_unmarked": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": true
+      }
+    },
+    "stock": {
+      "cached_tokens": 2176,
+      "wire_sha256": "7ca9be0cf76994760d9d61c1bd9ef685967ff1586aadeb26569d824dc818f658",
+      "equals_own_unmarked": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": true
+      }
+    }
+  },
+  "no_marked_projection_dispatch": true,
+  "producer_consumer_wire_exact": false,
+  "run": "ie026-qwen4-marked-producer-reuse.HP1wb948",
+  "prior_unmarked_wires_exact": true,
+  "restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "run": "ie026-a12-qsa27-gdn21.N2Jij32H",
+  "ranks": {
+    "0": {
+      "weight_sha256": "444bbd0d465b9b84550a791c2243f3ad90766d87dadcce5109605e48beabc9f1",
+      "positions": {
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              3015
+            ]
+          },
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "payload": {
+            "name": "gdn-qkvz-layer-21-position-50-rank-0.bf16",
+            "reference_sha256": "bcf3c711ef079b75936124a3b3c59d67e224a765727c6487f13e94ce3c54ec14",
+            "input_sha256": "1c2122c86c50d4689de8528940b1340022307729a10a3160a43df198d7a0035c",
+            "stock_sha256": {
+              "solo": "bcf3c711ef079b75936124a3b3c59d67e224a765727c6487f13e94ce3c54ec14",
+              "grouped": "24aad760acef026e2c25c215413a555337db99cef560af6615dd494edef9d1c7"
+            }
+          }
+        },
+        "51": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              7
+            ]
+          },
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "payload": {
+            "name": "gdn-qkvz-layer-21-position-51-rank-0.bf16",
+            "reference_sha256": "532936ddc3082da266e798d08b8547037da47e0adb1f3df6d435e36668aac546",
+            "input_sha256": "076419a907307c9d4e1b9536632a875231ee5b02dd01446388473a9241e74dcd",
+            "stock_sha256": {
+              "solo": "532936ddc3082da266e798d08b8547037da47e0adb1f3df6d435e36668aac546",
+              "grouped": "6351c07ccf7215769117cd3bbff179bb9066cae6faa6150023b45bf829dfe349"
+            }
+          }
+        },
+        "52": {
+          "input_exact": false,
+          "stock_qkv_different_words": 3967,
+          "reference_qkv_different_words": 3967,
+          "stock_vs_reference_indices": {
+            "solo": [
+              3433,
+              3998
+            ],
+            "grouped": []
+          },
+          "stock_different_words": 5906,
+          "reference_different_words": 5906
+        }
+      },
+      "causal_rows": []
+    },
+    "1": {
+      "weight_sha256": "364e84f180e11d63e39665436ff0e0c454fbb084c3db898bb55e106a8cf9137b",
+      "positions": {
+        "50": {
+          "input_exact": true,
+          "stock_qkv_different_words": 1,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              1910
+            ]
+          },
+          "stock_different_words": 1,
+          "reference_different_words": 0,
+          "payload": {
+            "name": "gdn-qkvz-layer-21-position-50-rank-1.bf16",
+            "reference_sha256": "786a5bdcad85fed1a475ee8020a66fad33241b9296623de6719b92e8a03db51b",
+            "input_sha256": "1c2122c86c50d4689de8528940b1340022307729a10a3160a43df198d7a0035c",
+            "stock_sha256": {
+              "solo": "786a5bdcad85fed1a475ee8020a66fad33241b9296623de6719b92e8a03db51b",
+              "grouped": "86d82eed168a072cd589a8f0ce08f1ff4478fddcdffbe94879216df43d628172"
+            }
+          }
+        },
+        "51": {
+          "input_exact": true,
+          "stock_qkv_different_words": 0,
+          "reference_qkv_different_words": 0,
+          "stock_vs_reference_indices": {
+            "solo": [
+              3269
+            ],
+            "grouped": [
+              3269
+            ]
+          },
+          "stock_different_words": 0,
+          "reference_different_words": 0
+        },
+        "52": {
+          "input_exact": false,
+          "stock_qkv_different_words": 3965,
+          "reference_qkv_different_words": 3965,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": [
+              3467
+            ]
+          },
+          "stock_different_words": 5870,
+          "reference_different_words": 5870
+        }
+      },
+      "causal_rows": []
+    }
+  }
+}

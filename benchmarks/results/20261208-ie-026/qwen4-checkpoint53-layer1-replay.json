@@ -1,0 +1,469 @@
+{
+  "checkpoint": 53,
+  "comparisons": [
+    {
+      "rank": 0,
+      "paired_step": 7,
+      "solo_step": 4,
+      "different_exits": [
+        "exit.01.block",
+        "exit.01.residual",
+        "gdn1.out_local",
+        "layer1.mlp_input"
+      ],
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "output_replay": {
+        "descriptor": [
+          "torch.bfloat16",
+          [
+            8,
+            2048
+          ],
+          [
+            8,
+            2048
+          ]
+        ],
+        "input_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "owner": "0f54e8b9a7381e22ad052488283720c1ea3ba4371087391e3de0baa1f3244342",
+        "peer_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "rank": 0,
+        "replay_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "site": "gdn1.out.53",
+        "slot": 1,
+        "step": 7,
+        "stock_exact": [
+          true,
+          true,
+          false,
+          true
+        ]
+      }
+    },
+    {
+      "rank": 0,
+      "paired_step": 7,
+      "solo_step": 18,
+      "different_exits": [
+        "exit.01.block",
+        "exit.01.residual",
+        "gdn1.out_local",
+        "layer1.mlp_input"
+      ],
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "output_replay": {
+        "descriptor": [
+          "torch.bfloat16",
+          [
+            8,
+            2048
+          ],
+          [
+            8,
+            2048
+          ]
+        ],
+        "input_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "owner": "0f54e8b9a7381e22ad052488283720c1ea3ba4371087391e3de0baa1f3244342",
+        "peer_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "rank": 0,
+        "replay_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "site": "gdn1.out.53",
+        "slot": 1,
+        "step": 7,
+        "stock_exact": [
+          true,
+          true,
+          false,
+          true
+        ]
+      }
+    },
+    {
+      "rank": 0,
+      "paired_step": 11,
+      "solo_step": 4,
+      "different_exits": [
+        "exit.01.block",
+        "exit.01.residual",
+        "gdn1.out_local",
+        "layer1.mlp_input"
+      ],
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "output_replay": {
+        "descriptor": [
+          "torch.bfloat16",
+          [
+            8,
+            2048
+          ],
+          [
+            8,
+            2048
+          ]
+        ],
+        "input_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "owner": "b4fd2dbba64dfc6af982b433d0544604aa36899fd4368784da09b66590174365",
+        "peer_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "rank": 0,
+        "replay_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "site": "gdn1.out.53",
+        "slot": 0,
+        "step": 11,
+        "stock_exact": [
+          true,
+          true,
+          false,
+          true
+        ]
+      }
+    },
+    {
+      "rank": 0,
+      "paired_step": 11,
+      "solo_step": 18,
+      "different_exits": [
+        "exit.01.block",
+        "exit.01.residual",
+        "gdn1.out_local",
+        "layer1.mlp_input"
+      ],
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "output_replay": {
+        "descriptor": [
+          "torch.bfloat16",
+          [
+            8,
+            2048
+          ],
+          [
+            8,
+            2048
+          ]
+        ],
+        "input_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "owner": "b4fd2dbba64dfc6af982b433d0544604aa36899fd4368784da09b66590174365",
+        "peer_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "rank": 0,
+        "replay_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "site": "gdn1.out.53",
+        "slot": 0,
+        "step": 11,
+        "stock_exact": [
+          true,
+          true,
+          false,
+          true
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 7,
+      "solo_step": 4,
+      "different_exits": [
+        "exit.01.block",
+        "exit.01.residual",
+        "gdn1.out_local",
+        "layer1.mlp_input"
+      ],
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "output_replay": {
+        "descriptor": [
+          "torch.bfloat16",
+          [
+            8,
+            2048
+          ],
+          [
+            8,
+            2048
+          ]
+        ],
+        "input_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "owner": "0f54e8b9a7381e22ad052488283720c1ea3ba4371087391e3de0baa1f3244342",
+        "peer_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "rank": 1,
+        "replay_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "site": "gdn1.out.53",
+        "slot": 1,
+        "step": 7,
+        "stock_exact": [
+          true,
+          false,
+          false,
+          true
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 7,
+      "solo_step": 18,
+      "different_exits": [
+        "exit.01.block",
+        "exit.01.residual",
+        "gdn1.out_local",
+        "layer1.mlp_input"
+      ],
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "output_replay": {
+        "descriptor": [
+          "torch.bfloat16",
+          [
+            8,
+            2048
+          ],
+          [
+            8,
+            2048
+          ]
+        ],
+        "input_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "owner": "0f54e8b9a7381e22ad052488283720c1ea3ba4371087391e3de0baa1f3244342",
+        "peer_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "rank": 1,
+        "replay_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "site": "gdn1.out.53",
+        "slot": 1,
+        "step": 7,
+        "stock_exact": [
+          true,
+          false,
+          false,
+          true
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 11,
+      "solo_step": 4,
+      "different_exits": [
+        "exit.01.block",
+        "exit.01.residual",
+        "gdn1.out_local",
+        "layer1.mlp_input"
+      ],
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "output_replay": {
+        "descriptor": [
+          "torch.bfloat16",
+          [
+            8,
+            2048
+          ],
+          [
+            8,
+            2048
+          ]
+        ],
+        "input_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "owner": "b4fd2dbba64dfc6af982b433d0544604aa36899fd4368784da09b66590174365",
+        "peer_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "rank": 1,
+        "replay_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "site": "gdn1.out.53",
+        "slot": 0,
+        "step": 11,
+        "stock_exact": [
+          true,
+          false,
+          false,
+          true
+        ]
+      }
+    },
+    {
+      "rank": 1,
+      "paired_step": 11,
+      "solo_step": 18,
+      "different_exits": [
+        "exit.01.block",
+        "exit.01.residual",
+        "gdn1.out_local",
+        "layer1.mlp_input"
+      ],
+      "entry_state_exact": {
+        "convolution_sha256": true,
+        "recurrent_sha256": true,
+        "accepted_tokens": true
+      },
+      "output_replay": {
+        "descriptor": [
+          "torch.bfloat16",
+          [
+            8,
+            2048
+          ],
+          [
+            8,
+            2048
+          ]
+        ],
+        "input_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "owner": "b4fd2dbba64dfc6af982b433d0544604aa36899fd4368784da09b66590174365",
+        "peer_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "rank": 1,
+        "replay_exact": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "site": "gdn1.out.53",
+        "slot": 0,
+        "step": 11,
+        "stock_exact": [
+          true,
+          false,
+          false,
+          true
+        ]
+      }
+    }
+  ]
+}

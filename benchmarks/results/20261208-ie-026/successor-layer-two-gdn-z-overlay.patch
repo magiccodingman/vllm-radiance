@@ -1,0 +1,14 @@
+--- a/qwen_gdn_linear_attn.py
++++ b/qwen_gdn_linear_attn.py
+@@ -1690,6 +1690,11 @@
+                 capture_gdn_operands(
+                     2, hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz,
+                 )
++                from vllm.v1.worker.gpu.radiance_grouped_observer import substitute_successor_layer2_z
++
++                projected_states_qkvz = substitute_successor_layer2_z(
++                    hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz,
++                )
+             if self.prefix.endswith(".layers.5.linear_attn"):
+                 from vllm.v1.worker.gpu.radiance_grouped_observer import capture_gdn_operands
+ 

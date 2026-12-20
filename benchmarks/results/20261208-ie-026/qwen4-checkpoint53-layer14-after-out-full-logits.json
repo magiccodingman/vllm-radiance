@@ -1,0 +1,670 @@
+{
+  "run": "ie026-a12-layer14-out-logits.bxkmlns7",
+  "scoped_predecessor": "ie026-a12-layer14-out-retry.il447226",
+  "verifier_matrix": {
+    "same_scheduled_input_by_checkpoint": {
+      "49": true,
+      "53": true
+    },
+    "frames": [
+      {
+        "rank": 0,
+        "step": 3,
+        "slot": 0,
+        "owners": 1,
+        "computed_tokens_host": 49,
+        "query_positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "emission_candidates": {
+          "solo_before": [
+            [
+              49,
+              50,
+              51
+            ]
+          ],
+          "solo_after": [
+            [
+              49,
+              50,
+              51
+            ]
+          ]
+        },
+        "emitted_count": 3,
+        "rejected_count": 1,
+        "score_hashes": {
+          "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+          "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+        }
+      },
+      {
+        "rank": 0,
+        "step": 4,
+        "slot": 0,
+        "owners": 1,
+        "computed_tokens_host": 53,
+        "query_positions": [
+          52,
+          53,
+          54,
+          55
+        ],
+        "emission_candidates": {
+          "solo_before": [
+            [
+              52
+            ]
+          ],
+          "solo_after": [
+            [
+              52
+            ]
+          ]
+        },
+        "emitted_count": 1,
+        "rejected_count": 3,
+        "score_hashes": {
+          "hidden": "f2de61a7721a55a6ce6a7f721fa245e9c9a0672039631f58ff6a219bf65f52e6",
+          "target_logits": "fef3fa7ede1f9f011ccbdf93fa2efcc85ddb28d4ff3cebc1ab715cbd085718fb"
+        }
+      },
+      {
+        "rank": 0,
+        "step": 6,
+        "slot": 1,
+        "owners": 2,
+        "computed_tokens_host": 49,
+        "query_positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "emission_candidates": {
+          "paired_first": [
+            [
+              49,
+              50,
+              51
+            ]
+          ]
+        },
+        "emitted_count": 3,
+        "rejected_count": 1,
+        "score_hashes": {
+          "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+          "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+        }
+      },
+      {
+        "rank": 0,
+        "step": 7,
+        "slot": 1,
+        "owners": 2,
+        "computed_tokens_host": 53,
+        "query_positions": [
+          52,
+          53,
+          54,
+          55
+        ],
+        "emission_candidates": {
+          "paired_first": [
+            [
+              52
+            ]
+          ]
+        },
+        "emitted_count": 1,
+        "rejected_count": 3,
+        "score_hashes": {
+          "hidden": "918e5b7beeadf2f277c6ae193b14716aa9cc499f1e448ab4d3410d6d5d06ad3f",
+          "target_logits": "5b464246f2462dbf8a67ec8eef7821be3f0a0f11d8fef676b1dac30db6e36193"
+        }
+      },
+      {
+        "rank": 0,
+        "step": 12,
+        "slot": 0,
+        "owners": 2,
+        "computed_tokens_host": 49,
+        "query_positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "emission_candidates": {
+          "paired_reversed": [
+            [
+              49,
+              50,
+              51
+            ]
+          ]
+        },
+        "emitted_count": 3,
+        "rejected_count": 1,
+        "score_hashes": {
+          "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+          "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+        }
+      },
+      {
+        "rank": 0,
+        "step": 13,
+        "slot": 0,
+        "owners": 2,
+        "computed_tokens_host": 53,
+        "query_positions": [
+          52,
+          53,
+          54,
+          55
+        ],
+        "emission_candidates": {
+          "paired_reversed": [
+            [
+              52
+            ]
+          ]
+        },
+        "emitted_count": 1,
+        "rejected_count": 3,
+        "score_hashes": {
+          "hidden": "918e5b7beeadf2f277c6ae193b14716aa9cc499f1e448ab4d3410d6d5d06ad3f",
+          "target_logits": "5b464246f2462dbf8a67ec8eef7821be3f0a0f11d8fef676b1dac30db6e36193"
+        }
+      },
+      {
+        "rank": 0,
+        "step": 21,
+        "slot": 0,
+        "owners": 1,
+        "computed_tokens_host": 49,
+        "query_positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "emission_candidates": {
+          "solo_before": [
+            [
+              49,
+              50,
+              51
+            ]
+          ],
+          "solo_after": [
+            [
+              49,
+              50,
+              51
+            ]
+          ]
+        },
+        "emitted_count": 3,
+        "rejected_count": 1,
+        "score_hashes": {
+          "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+          "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+        }
+      },
+      {
+        "rank": 0,
+        "step": 22,
+        "slot": 0,
+        "owners": 1,
+        "computed_tokens_host": 53,
+        "query_positions": [
+          52,
+          53,
+          54,
+          55
+        ],
+        "emission_candidates": {
+          "solo_before": [
+            [
+              52
+            ]
+          ],
+          "solo_after": [
+            [
+              52
+            ]
+          ]
+        },
+        "emitted_count": 1,
+        "rejected_count": 3,
+        "score_hashes": {
+          "hidden": "f2de61a7721a55a6ce6a7f721fa245e9c9a0672039631f58ff6a219bf65f52e6",
+          "target_logits": "fef3fa7ede1f9f011ccbdf93fa2efcc85ddb28d4ff3cebc1ab715cbd085718fb"
+        }
+      },
+      {
+        "rank": 1,
+        "step": 3,
+        "slot": 0,
+        "owners": 1,
+        "computed_tokens_host": 49,
+        "query_positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "emission_candidates": {
+          "solo_before": [
+            [
+              49,
+              50,
+              51
+            ]
+          ],
+          "solo_after": [
+            [
+              49,
+              50,
+              51
+            ]
+          ]
+        },
+        "emitted_count": 3,
+        "rejected_count": 1,
+        "score_hashes": {
+          "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+          "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+        }
+      },
+      {
+        "rank": 1,
+        "step": 4,
+        "slot": 0,
+        "owners": 1,
+        "computed_tokens_host": 53,
+        "query_positions": [
+          52,
+          53,
+          54,
+          55
+        ],
+        "emission_candidates": {
+          "solo_before": [
+            [
+              52
+            ]
+          ],
+          "solo_after": [
+            [
+              52
+            ]
+          ]
+        },
+        "emitted_count": 1,
+        "rejected_count": 3,
+        "score_hashes": {
+          "hidden": "f2de61a7721a55a6ce6a7f721fa245e9c9a0672039631f58ff6a219bf65f52e6",
+          "target_logits": "fef3fa7ede1f9f011ccbdf93fa2efcc85ddb28d4ff3cebc1ab715cbd085718fb"
+        }
+      },
+      {
+        "rank": 1,
+        "step": 6,
+        "slot": 1,
+        "owners": 2,
+        "computed_tokens_host": 49,
+        "query_positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "emission_candidates": {
+          "paired_first": [
+            [
+              49,
+              50,
+              51
+            ]
+          ]
+        },
+        "emitted_count": 3,
+        "rejected_count": 1,
+        "score_hashes": {
+          "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+          "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+        }
+      },
+      {
+        "rank": 1,
+        "step": 7,
+        "slot": 1,
+        "owners": 2,
+        "computed_tokens_host": 53,
+        "query_positions": [
+          52,
+          53,
+          54,
+          55
+        ],
+        "emission_candidates": {
+          "paired_first": [
+            [
+              52
+            ]
+          ]
+        },
+        "emitted_count": 1,
+        "rejected_count": 3,
+        "score_hashes": {
+          "hidden": "918e5b7beeadf2f277c6ae193b14716aa9cc499f1e448ab4d3410d6d5d06ad3f",
+          "target_logits": "5b464246f2462dbf8a67ec8eef7821be3f0a0f11d8fef676b1dac30db6e36193"
+        }
+      },
+      {
+        "rank": 1,
+        "step": 12,
+        "slot": 0,
+        "owners": 2,
+        "computed_tokens_host": 49,
+        "query_positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "emission_candidates": {
+          "paired_reversed": [
+            [
+              49,
+              50,
+              51
+            ]
+          ]
+        },
+        "emitted_count": 3,
+        "rejected_count": 1,
+        "score_hashes": {
+          "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+          "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+        }
+      },
+      {
+        "rank": 1,
+        "step": 13,
+        "slot": 0,
+        "owners": 2,
+        "computed_tokens_host": 53,
+        "query_positions": [
+          52,
+          53,
+          54,
+          55
+        ],
+        "emission_candidates": {
+          "paired_reversed": [
+            [
+              52
+            ]
+          ]
+        },
+        "emitted_count": 1,
+        "rejected_count": 3,
+        "score_hashes": {
+          "hidden": "918e5b7beeadf2f277c6ae193b14716aa9cc499f1e448ab4d3410d6d5d06ad3f",
+          "target_logits": "5b464246f2462dbf8a67ec8eef7821be3f0a0f11d8fef676b1dac30db6e36193"
+        }
+      },
+      {
+        "rank": 1,
+        "step": 21,
+        "slot": 0,
+        "owners": 1,
+        "computed_tokens_host": 49,
+        "query_positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "emission_candidates": {
+          "solo_before": [
+            [
+              49,
+              50,
+              51
+            ]
+          ],
+          "solo_after": [
+            [
+              49,
+              50,
+              51
+            ]
+          ]
+        },
+        "emitted_count": 3,
+        "rejected_count": 1,
+        "score_hashes": {
+          "hidden": "8e4bd48d30d79253421d30fc6356716485c6b69abc931f8186663993a0f51e70",
+          "target_logits": "c466e8c83985d81eef5eab7718313d6fc80b06b675ffde074d4562e83b1ee254"
+        }
+      },
+      {
+        "rank": 1,
+        "step": 22,
+        "slot": 0,
+        "owners": 1,
+        "computed_tokens_host": 53,
+        "query_positions": [
+          52,
+          53,
+          54,
+          55
+        ],
+        "emission_candidates": {
+          "solo_before": [
+            [
+              52
+            ]
+          ],
+          "solo_after": [
+            [
+              52
+            ]
+          ]
+        },
+        "emitted_count": 1,
+        "rejected_count": 3,
+        "score_hashes": {
+          "hidden": "f2de61a7721a55a6ce6a7f721fa245e9c9a0672039631f58ff6a219bf65f52e6",
+          "target_logits": "fef3fa7ede1f9f011ccbdf93fa2efcc85ddb28d4ff3cebc1ab715cbd085718fb"
+        }
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "rank": 0,
+      "paired_step": 7,
+      "solo_step": 4,
+      "different_sites": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      },
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ]
+    },
+    {
+      "rank": 0,
+      "paired_step": 7,
+      "solo_step": 22,
+      "different_sites": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      },
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ]
+    },
+    {
+      "rank": 0,
+      "paired_step": 13,
+      "solo_step": 4,
+      "different_sites": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      },
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ]
+    },
+    {
+      "rank": 0,
+      "paired_step": 13,
+      "solo_step": 22,
+      "different_sites": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      },
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ]
+    },
+    {
+      "rank": 1,
+      "paired_step": 7,
+      "solo_step": 4,
+      "different_sites": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      },
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ]
+    },
+    {
+      "rank": 1,
+      "paired_step": 7,
+      "solo_step": 22,
+      "different_sites": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      },
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ]
+    },
+    {
+      "rank": 1,
+      "paired_step": 13,
+      "solo_step": 4,
+      "different_sites": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      },
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ]
+    },
+    {
+      "rank": 1,
+      "paired_step": 13,
+      "solo_step": 22,
+      "different_sites": [
+        "attn_hc8.down",
+        "gdn.out_local",
+        "gdn.qkv",
+        "gdn1.out_local",
+        "gdn14.out_local"
+      ],
+      "verifier_exact": {
+        "hidden": false,
+        "target_logits": false
+      },
+      "query_positions": [
+        52,
+        53,
+        54,
+        55
+      ]
+    }
+  ]
+}

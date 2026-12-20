@@ -14,6 +14,36 @@ from assess_qwen38_attention_substitution import (
 )
 from assess_qwen38_attention_trace import compare
 from check_qwen38_control_fidelity import assess_toggle, qualify_layer7_control
+from stage_qwen38_attention_trace import stage_batched_verifier
+
+
+class PagedFamilyStageTests(unittest.TestCase):
+    SOURCE = (
+        "def observer():\n"
+        "    try:\n"
+        "        with stack:\n"
+        "            yield\n"
+        "    finally:\n"
+        "        ACTIVE.reset(handle)\n"
+    )
+
+    def test_heldout_binding_is_focal_and_preserves_archived_route(self):
+        archived = stage_batched_verifier(self.SOURCE)
+        heldout = stage_batched_verifier(self.SOURCE, heldout_layers=(35, 39))
+        compile(heldout, "<held-out verifier>", "exec")
+        self.assertIn('14 in frame["positions"]', archived)
+        self.assertIn("return result.reshape_as(output)", archived)
+        self.assertIn("intervene = step == 1", heldout)
+        self.assertIn("indices != [0, 1, 2, 3]", heldout)
+        self.assertIn("full_layers = (35, 39)", heldout)
+        self.assertIn("replacement[0].copy_", heldout)
+        self.assertIn("torch.equal(replacement[1:], output[1:])", heldout)
+        self.assertNotIn('frame["states"]', heldout)
+
+    def test_heldout_rejects_invalid_layer_sets(self):
+        for layers in ((31,), (36,), (39, 35), (35, 35), (67,)):
+            with self.subTest(layers=layers), self.assertRaisesRegex(ValueError, "layer inventory"):
+                stage_batched_verifier(self.SOURCE, heldout_layers=layers)
 
 
 class AttentionTraceGateTests(unittest.TestCase):
@@ -340,3 +370,338 @@ class AttentionTraceGateTests(unittest.TestCase):
         (reference / "capture/mtp/rank1.jsonl").write_text("".join(json.dumps(row) + "\n" for row in trace))
         with self.assertRaisesRegex(ValueError, "changed a frozen verifier record"):
             assess_intermediate_state(self.root, reference)
+
+
+class StagedBatchedVerifierTests(unittest.TestCase):
+    """Run the emitted observer with CPU stand-ins for the installed attention API."""
+
+    def exercise(self, *, positions=(14,), indices=(0,), count=64, tp=2,
+                 geometry=None, hits=tuple(range(3, 64, 4))):
+        from contextlib import contextmanager, ExitStack
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        from stage_qwen38_attention_trace import stage_batched_verifier
+
+        class Tensor:
+            dtype = "bf16"
+            shape = (4, 2, 8)
+            def view(self, *shape): return self
+            def reshape_as(self, original): return self
+
+        class Seq(list):
+            def tolist(self): return list(self)
+            def new_tensor(self, values): return values
+
+        class Table:
+            shape = (1, 1)
+            def repeat(self, n, axis): return (n, axis)
+
+        class RocmAttentionImpl:
+            num_kv_heads = 1
+            head_size = 8
+            kv_cache_dtype = "fp8"
+            sinks = alibi_slopes = None
+            sliding_window = (0,)
+            scale = 0.5
+
+        class Qwen3NextAttention:
+            pass
+
+        active = {}
+        modules = {}
+        for i in range(count):
+            def register(hook, key=i):
+                active[key] = hook
+                return SimpleNamespace(remove=lambda: active.pop(key))
+            attention = Qwen3NextAttention()
+            attention.attn = SimpleNamespace(layer_name=i, register_forward_hook=register,
+                                             impl=RocmAttentionImpl(), num_heads=2, head_size=8,
+                                             head_size_v=8, _k_scale=1, _v_scale=1)
+            modules[i] = SimpleNamespace(self_attn=attention)
+        meta = SimpleNamespace(query_start_loc=Seq([0, 4]), seq_lens=Seq([18]),
+                               max_query_len=4, causal=True, block_table=Table())
+        query, output = Tensor(), Tensor()
+        if geometry == "starts": meta.query_start_loc = Seq([0, 3, 4])
+        if geometry == "length": meta.seq_lens = Seq([17])
+        if geometry == "causal": meta.causal = False
+        if geometry == "table": meta.block_table.shape = (2, 1)
+        if geometry == "query_dtype": query.dtype = "fp16"
+        if geometry == "output_rows": output.shape = (3, 2, 8)
+        caches = tuple(SimpleNamespace(shape=shape, element_size=lambda: 1)
+                       for shape in ((1, 2048, 1), (1, 1, 2048)))
+        def context(i):
+            return meta, modules[i].self_attn.attn, object(), None
+        prefix = "vllm.v1.attention.ops."
+        kernel = Mock()
+        imports = {
+            "vllm.model_executor.layers.attention.attention": SimpleNamespace(get_attention_context=context),
+            prefix + "paged_attn": SimpleNamespace(PagedAttention=SimpleNamespace(split_kv_cache=lambda *args: caches)),
+            prefix + "chunked_prefill_paged_decode": SimpleNamespace(chunked_prefill_paged_decode=kernel),
+        }
+        env = dict(contextmanager=contextmanager, ExitStack=ExitStack, ACTIVE=Mock(), fingerprints=lambda *a: [],
+                   torch=SimpleNamespace(distributed=SimpleNamespace(get_world_size=lambda: tp),
+                                         bfloat16="bf16", empty_like=lambda value: Tensor()))
+        source = """@contextmanager
+def hook(frame, indices, modules):
+    handle = None
+    try:
+        with ExitStack() as stack:
+            yield
+    finally:
+        ACTIVE.reset(handle)
+"""
+        exec(compile(stage_batched_verifier(source), "<staged-verifier-fixture>", "exec"), env)
+        frame = dict(positions=list(positions), states={})
+        with patch.dict(sys.modules, imports):
+            try:
+                with env["hook"](frame, list(indices), modules):
+                    for i in hits:
+                        active[i](modules[i].self_attn.attn, (query, None, None), output)
+            finally:
+                self.assertEqual(active, {})
+                env["ACTIVE"].reset.assert_called_once()
+        return frame["states"], kernel
+
+    def test_unmarked_bypass_and_exact_layer_inventory(self):
+        states, kernel = self.exercise(positions=(13,), hits=())
+        self.assertEqual(states, {})
+        kernel.assert_not_called()
+        states, kernel = self.exercise()
+        self.assertEqual(set(states["batched_paged_verifier"]), {str(i) for i in range(3, 64, 4)})
+        self.assertEqual(kernel.call_count, 16)
+        for call in kernel.call_args_list:
+            self.assertEqual(call.kwargs["query_start_loc"], [0, 1, 2, 3, 4])
+            self.assertEqual(call.kwargs["seq_lens"], [15, 16, 17, 18])
+
+    def test_marked_descriptor_and_geometry_fail_closed(self):
+        for kwargs in (dict(positions=(13, 14)), dict(indices=(1,)), dict(count=63), dict(tp=1)):
+            with self.subTest(kwargs=kwargs), self.assertRaisesRegex(ValueError, "marker or model descriptor"):
+                self.exercise(**kwargs)
+        for geometry in ("starts", "length", "causal", "table", "query_dtype", "output_rows"):
+            with self.subTest(geometry=geometry), self.assertRaisesRegex(ValueError, "attention geometry"):
+                self.exercise(geometry=geometry)
+        with self.assertRaisesRegex(ValueError, "missed a full-attention layer"):
+            self.exercise(hits=tuple(range(3, 60, 4)))
+        with self.assertRaisesRegex(ValueError, "attention geometry"):
+            self.exercise(hits=(3, 3, *range(7, 64, 4)))
+
+
+class Position15GateTests(unittest.TestCase):
+    def test_second_verified_row_preserves_existing_position14(self):
+        from stage_qwen38_position15 import select_position15
+        baseline=[(0,14)]
+        self.assertEqual(select_position15("mtp",baseline,[0,1,2,3],[14,15,16,17]),[(0,14),(1,15)])
+        self.assertEqual(baseline,[(0,14)])
+        self.assertEqual(select_position15("control",[],[0],[15]),[(0,15)])
+        for args in (("control",[],[1],[15]),("mtp",[],[0,1,2,3],[14,15,16,17]),
+                     ("mtp",baseline,[0,1,2,3],[14,16,15,17])):
+            with self.subTest(args=args), self.assertRaisesRegex(ValueError,"placement"):
+                select_position15(*args)
+
+    def test_gdn_absent_biases_and_row_selection(self):
+        from assess_qwen38_position15 import posview
+        frame=dict(positions=[14,15], rows={"operands":[["a","b"],["w","w"],[None,None]],
+                                           "gate":[None,["c","d"]]})
+        self.assertEqual(posview(frame,15),{"operands":["b","w",None],"gate":[None,"d"]})
+        self.assertEqual(posview(frame,14),{"operands":["a","w",None],"gate":[None,"c"]})
+
+    def test_first_on_requires_independent_workers_and_full_repeat(self):
+        from unittest.mock import patch
+        import assess_qwen38_first_on as gate
+
+        with TemporaryDirectory() as tmp:
+            target, first, second = (Path(tmp) / n for n in ("target", "first", "second"))
+            values = [{"gdn": {"input": "i"}, "embedding": "e", "decoder": ["d"] * 64}] * 2
+            control = [dict(row, gdn={"input": "i", "convolution": "c"}) for row in values]
+            def role(path, mode, **options):
+                return control if mode == "control" else values
+
+            with patch.object(gate, "verify", side_effect=role):
+                with self.assertRaisesRegex(ValueError, "two fresh"):
+                    gate.assess(target, first, first)
+                with patch.object(gate, "read", side_effect=([1], [2])):
+                    with self.assertRaisesRegex(ValueError, "full worker records"):
+                        gate.assess(target, first, second)
+                with patch.object(gate, "read", return_value=["same"]):
+                    verdict = gate.assess(target, first, second)
+                self.assertTrue(all(row["gdn_equal"]["input"] for row in verdict["ranks"]))
+                self.assertTrue(all(row["target_only_observation"] == "convolution" for row in verdict["ranks"]))
+            marker = first / "capture/mtp/position15-enabled"
+            marker.parent.mkdir(parents=True)
+            marker.touch()
+            with patch.object(gate, "verify", return_value=control):
+                with self.assertRaisesRegex(ValueError, "stale marker"):
+                    gate.assess(target, first)
+
+
+class GdnCohortAdmissionTests(unittest.TestCase):
+    def test_only_bounded_ordered_gdn_sites_in_verified_config(self):
+        from unittest.mock import patch
+        from stage_qwen38_gdn_segment_packet import (
+            FINAL_COHORT, FINAL_SCOPE, MIDDLE_COHORT, MIDDLE_SCOPE, check_extra,
+        )
+
+        kinds = [
+            "full_attention" if i % 4 == 3 else "linear_attention"
+            for i in range(64)
+        ]
+        with TemporaryDirectory() as folder:
+            config = Path(folder) / "config.json"
+            config.write_text(json.dumps({"text_config": {"layer_types": kinds}}))
+            valid = (8, 9, 10, 12, 13, 14)
+            with self.assertRaisesRegex(ValueError, "unverified architecture"):
+                check_extra(valid, config)
+            with patch(
+                "stage_qwen38_gdn_segment_packet.checksum",
+                return_value="74227dd615bf1ea975aa676bdf355a0379858c12f394b5365cd9dfa5fc2c70bc",
+            ):
+                check_extra(valid, config)
+                for invalid in (
+                    (6,), (11,), (64,), (8, 8), (9, 8), (*valid, 16)
+                ):
+                    with self.subTest(invalid=invalid):
+                        with self.assertRaisesRegex(ValueError, "ordered, distinct later GDN"):
+                            check_extra(invalid, config)
+
+                for sites, scope in (
+                    (MIDDLE_COHORT, MIDDLE_SCOPE), (FINAL_COHORT, FINAL_SCOPE)
+                ):
+                    check_extra(sites, config, scope=scope)
+                    with self.assertRaisesRegex(ValueError, "at most six"):
+                        check_extra(sites, config)
+                for sites, scope in (
+                    (valid, MIDDLE_SCOPE),
+                    ((*MIDDLE_COHORT[:-1], 32), MIDDLE_SCOPE),
+                    (MIDDLE_COHORT, "other-scope"),
+                    (MIDDLE_COHORT, FINAL_SCOPE),
+                    (FINAL_COHORT[:-1], FINAL_SCOPE),
+                ):
+                    with self.subTest(sites=sites, scope=scope):
+                        with self.assertRaisesRegex(ValueError, "out of named"):
+                            check_extra(sites, config, scope=scope)
+
+
+
+class GdnCommittedLogitTests(unittest.TestCase):
+    def test_tentative_rows_do_not_replace_committed_logit_evidence(self):
+        from assess_qwen38_all_layer_tail import compare_committed_rows
+
+        def row(pos, logit="same"):
+            return dict(
+                position=pos, token=pos, hidden_sha256="hidden",
+                logits_sha256=logit, top_ids=[1], top_scores=[0.0],
+            )
+
+        control = [
+            {"rows": [row(14)]}, {"rows": [row(15)]}, {"rows": [row(16)]},
+        ]
+        verifier = [
+            {"rows": [row(14), row(15, "different"), row(16, "tentative")]},
+            {"rows": [row(16), row(17)]}, {"rows": [row(18)]},
+        ]
+        result = compare_committed_rows(control, verifier, (14, 15))
+        self.assertTrue(all(result["14"].values()))
+        self.assertTrue(result["15"]["hidden_sha256"])
+        self.assertFalse(result["15"]["logits_sha256"])
+        with self.assertRaisesRegex(ValueError, "missing observed commit boundary"):
+            compare_committed_rows(control, verifier, (16,))
+
+
+class PacketRolloverTests(unittest.TestCase):
+    def test_successor_selects_committed_occurrence_and_actual_slot(self):
+        from assess_qwen38_packet_rollover import bind
+
+        packets = [[14, 15, 16, 17], [17, 18, 19, 20], [21, 22, 23, 24], [25]]
+        events = [{"rows": [{"position": p} for p in packet]} for packet in packets]
+        frames = []
+        for step, (packet, indices, accepted, carry) in enumerate(zip(
+            packets[:3], ([2, 3], [0, 1, 2, 3], [0]), (1, 3, 4),
+            ("prefill", "write-0-2", "write-1-3"), strict=True,
+        )):
+            slots = [11, 7, 18, 5]
+            state = dict(
+                slots=slots, accepted=accepted, cu=[0, 4],
+                read_slot=slots[accepted - 1], read_column=accepted - 1,
+                conv_slot=slots[0],
+            )
+            pre = ["unused"] * 4
+            pre[accepted - 1] = carry
+            labels = ["same"] * len(indices)
+            frames.append(dict(
+                role="mtp", rank=0, packet=packet, indices=indices,
+                state=dict(
+                    pre=dict(state, digests=pre),
+                    post=dict(state, digests=[f"write-{step}-{i}" for i in range(4)]),
+                ),
+                conv=dict(slot=slots[0], accepted=accepted, weight="weight",
+                          current=labels, history=labels),
+                embedding=labels, layers={str(i): labels for i in range(64)}, rows={},
+            ))
+        committed, occurrences, transitions = bind(frames, events, 0, "mtp")
+        self.assertEqual(
+            [(r["offset"], r["committed"]) for r in occurrences if r["pos"] == 17],
+            [(3, False), (0, True)],
+        )
+        self.assertEqual(committed[17]["entry"], "write-0-2")
+        self.assertTrue(all(r["matched_state"] for r in transitions))
+        self.assertEqual(transitions[0]["actual_read_slot"], 18)
+        for phase in ("pre", "post"):
+            frames[1]["state"][phase]["read_slot"] = 11
+        with self.assertRaisesRegex(ValueError, "native slot selection"):
+            bind(frames, events, 0, "mtp")
+
+
+class HoldoutAttentionSuccessorTests(unittest.TestCase):
+    def test_detects_core_difference_and_rejects_changed_reference(self):
+        from assess_qwen38_holdout_attention_successor import assess
+
+        with TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            root, serial, verifier = (base / name for name in ("live", "serial", "verifier"))
+            root.mkdir()
+            (root / "exit-status.txt").write_text("0\n")
+            (root / "restored-stream.json").write_text(json.dumps(
+                dict(done=True, finish_events=1, content_chunks=2)))
+            for mode, frozen, packet in (("control", serial, [12]), ("mtp", verifier, [12, 13, 14, 15])):
+                live = root / "capture" / mode
+                archived = frozen / "capture" / mode
+                live.mkdir(parents=True)
+                archived.mkdir(parents=True)
+                for path in (root, frozen):
+                    (path / f"{mode}.json").write_text(json.dumps(dict(mode=mode)))
+                for rank in (0, 1):
+                    frame = dict(rank=rank, step=1, positions=packet, embedding=["embedding"] * len(packet),
+                                 layers={str(i): ["same" if i < 15 else mode] * len(packet)
+                                         for i in range(64)})
+                    for path in (live, archived):
+                        (path / f"rank{rank}.jsonl").write_text(json.dumps(dict(rank=rank)))
+                        (path / f"layers-rank{rank}.jsonl").write_text(json.dumps(frame))
+                    stages = {site: dict(inputs=["same"], output=["same" if site == "qkv" else mode])
+                              for site in ("qkv", "core", "output")}
+                    stages["core"]["cache"] = dict(length=13, keys="same", values="same", scales=[1, 1])
+                    (live / f"attention12-layer15-rank{rank}.jsonl").write_text(json.dumps(
+                        dict(rank=rank, role=mode, packet=packet, stages=stages)))
+
+            report = assess(root, serial, verifier, 15)
+            for row in report["ranks"]:
+                self.assertEqual(row["attention"]["qkv"], dict(inputs=True, output=True))
+                self.assertEqual(row["attention"]["core"], dict(inputs=True, output=False))
+                self.assertTrue(all(row["cache"].values()))
+
+            for rank in (0, 1):
+                path = root / "capture" / "mtp" / f"attention12-layer15-rank{rank}.jsonl"
+                receipt = json.loads(path.read_text())
+                receipt["stages"]["core"]["paged"] = ["control"]
+                path.write_text(json.dumps(receipt))
+            shadow = assess(root, serial, verifier, 15, paged_shadow=True)
+            self.assertTrue(all(row["paged_shadow"]["matches_serial"] for row in shadow["ranks"]))
+            self.assertFalse(any(row["paged_shadow"]["matches_verifier"] for row in shadow["ranks"]))
+
+            receipt["stages"]["core"]["cache"]["keys"] = "changed"
+            path.write_text(json.dumps(receipt))
+            with self.assertRaisesRegex(ValueError, "paged shadow inputs or logical cache differ"):
+                assess(root, serial, verifier, 15, paged_shadow=True)
+
+            (root / "capture/mtp/layers-rank1.jsonl").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "mtp frozen trace changed"):
+                assess(root, serial, verifier, 15)

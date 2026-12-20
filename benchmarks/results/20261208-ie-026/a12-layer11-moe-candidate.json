@@ -1,0 +1,309 @@
+{
+  "run": "ie026-a12-layer11-moe-intervention-candidate-tYTPxQ0e",
+  "frozen": "ie026-a12-layer11-moe-capture-I2rHb250",
+  "mode": "candidate",
+  "wires": [
+    {
+      "wave": 0,
+      "rows": 2164,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 29,
+        "first_selected": 1,
+        "max_abs": 0.0008760938653722405,
+        "exact_top": false
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    },
+    {
+      "wave": 1,
+      "rows": 2164,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 29,
+        "first_selected": 1,
+        "max_abs": 0.0008760938653722405,
+        "exact_top": false
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    },
+    {
+      "wave": 2,
+      "rows": 2164,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 29,
+        "first_selected": 1,
+        "max_abs": 0.0008760938653722405,
+        "exact_top": false
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    },
+    {
+      "wave": 3,
+      "rows": 2168,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 31,
+        "first_selected": 0,
+        "max_abs": 0.0008685924112796783,
+        "exact_top": false
+      }
+    },
+    {
+      "wave": 4,
+      "rows": 2292,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0003444897010922432,
+        "exact_top": false
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0006208393024280667,
+        "exact_top": false
+      }
+    },
+    {
+      "wave": 5,
+      "rows": 2292,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0003444897010922432,
+        "exact_top": false
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0006208393024280667,
+        "exact_top": false
+      }
+    }
+  ],
+  "ranks": [
+    {
+      "rank": 0,
+      "readbacks": 15,
+      "waves": [
+        {
+          "wave": 0,
+          "rows": 2164,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-gate-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": null
+        },
+        {
+          "wave": 1,
+          "rows": 2164,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-gate-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": null
+        },
+        {
+          "wave": 2,
+          "rows": 2164,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-gate-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": null
+        },
+        {
+          "wave": 3,
+          "rows": 2168,
+          "changed_blocks_vs_solo": {
+            "router-effective": 34,
+            "shared-down_proj-effective": 34,
+            "shared-gate-effective": 34,
+            "shared-output": 34,
+            "experts-output": 34,
+            "final-output": 34
+          },
+          "first_remaining_decoder_sample": "0:attention-input"
+        },
+        {
+          "wave": 4,
+          "rows": 2292,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-gate-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": "12:attention-input"
+        },
+        {
+          "wave": 5,
+          "rows": 2292,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-gate-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": "12:attention-input"
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "readbacks": 15,
+      "waves": [
+        {
+          "wave": 0,
+          "rows": 2164,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-gate-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": null
+        },
+        {
+          "wave": 1,
+          "rows": 2164,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-gate-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": null
+        },
+        {
+          "wave": 2,
+          "rows": 2164,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-gate-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": null
+        },
+        {
+          "wave": 3,
+          "rows": 2168,
+          "changed_blocks_vs_solo": {
+            "router-effective": 34,
+            "shared-down_proj-effective": 34,
+            "shared-gate-effective": 34,
+            "shared-output": 34,
+            "experts-output": 34,
+            "final-output": 34
+          },
+          "first_remaining_decoder_sample": "0:attention-input"
+        },
+        {
+          "wave": 4,
+          "rows": 2292,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-gate-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": "12:attention-input"
+        },
+        {
+          "wave": 5,
+          "rows": 2292,
+          "changed_blocks_vs_solo": {
+            "router-effective": 0,
+            "shared-down_proj-effective": 0,
+            "shared-gate-effective": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "first_remaining_decoder_sample": "12:attention-input"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "run": "ie026-a12-layer1-ple-operands-zRBETbr9/ple-exact-NTpE7hFv",
+  "replay_revision": "12260625",
+  "scope": "Independently rounded disputed coordinates in the frozen BF16 merged PLE projection for M2164 and M2292 on both ranks.",
+  "exact": {
+    "sha256": "75f0ae4f7def14f4021e171b3a1582c98018688f472e0c06649ccab4678492da",
+    "ranks": [
+      {
+        "rank": 0,
+        "weight_sha256": "6c85c7249a85ab5b11377609fb07e9f10b97af12f5a8bd6719630cd2b5c6009b",
+        "plans": [
+          {
+            "rows": 2164,
+            "start": 0,
+            "span": 2164,
+            "input_sha256": "e7385b6b27c437bd4a7190a87aae89a6c49a9c94c4a9e0c9ecbf6773f731587b",
+            "gate_sha256": "54b79a1ddb67647378da3f757c24d938d65ccf18feaa987f7ed5b13663107dc1",
+            "disputed_coordinates": 4099,
+            "expected_gate_sha256": "f692d8ce88da46d7ce3b6022ff717f263d1678d9305403192200e69eb5febdd4",
+            "updated": 2074
+          },
+          {
+            "rows": 2292,
+            "start": 128,
+            "span": 2164,
+            "input_sha256": "1ef1cbee74336f612ab99e02e0975c37f0a2905583b7f81316af185cdbfe0593",
+            "gate_sha256": "fd4dd61c1846d25ea6c0392a433695e434f11f9bf2fb4ee8a2fd593e27daa5ea",
+            "disputed_coordinates": 4099,
+            "expected_gate_sha256": "f692d8ce88da46d7ce3b6022ff717f263d1678d9305403192200e69eb5febdd4",
+            "updated": 2117
+          }
+        ]
+      },
+      {
+        "rank": 1,
+        "weight_sha256": "6c85c7249a85ab5b11377609fb07e9f10b97af12f5a8bd6719630cd2b5c6009b",
+        "plans": [
+          {
+            "rows": 2164,
+            "start": 0,
+            "span": 2164,
+            "input_sha256": "e7385b6b27c437bd4a7190a87aae89a6c49a9c94c4a9e0c9ecbf6773f731587b",
+            "gate_sha256": "54b79a1ddb67647378da3f757c24d938d65ccf18feaa987f7ed5b13663107dc1",
+            "disputed_coordinates": 4099,
+            "expected_gate_sha256": "f692d8ce88da46d7ce3b6022ff717f263d1678d9305403192200e69eb5febdd4",
+            "updated": 2074
+          },
+          {
+            "rows": 2292,
+            "start": 128,
+            "span": 2164,
+            "input_sha256": "1ef1cbee74336f612ab99e02e0975c37f0a2905583b7f81316af185cdbfe0593",
+            "gate_sha256": "fd4dd61c1846d25ea6c0392a433695e434f11f9bf2fb4ee8a2fd593e27daa5ea",
+            "disputed_coordinates": 4099,
+            "expected_gate_sha256": "f692d8ce88da46d7ce3b6022ff717f263d1678d9305403192200e69eb5febdd4",
+            "updated": 2117
+          }
+        ]
+      }
+    ]
+  },
+  "restoration": {
+    "exit_status": 0,
+    "stream_done": true,
+    "health_http": 200,
+    "lease_free": true
+  },
+  "interpretation": "The exact BF16 reference unifies all 4,099 disputed coordinates. It changes 2,074 M2164 stock words and 2,117 M2292 stock words on each rank. This is a diagnostic reference, with live propagation and serving parity evaluated separately."
+}

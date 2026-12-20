@@ -1,0 +1,347 @@
+{
+  "run": "ie026-qwen4-verifier-hc22-down-bounded.wmJbSyqP",
+  "image": "sha256:d56c7e8556848c8e0d04c5150f28a0eeec19b95ff036830aa7e0fbd13d2bb731",
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "c631868f5bca0cd28844c32c8893982a7908c966f3c75310f81da6ce4fb5a84e",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "off_controls_exact": true,
+  "packet_bundle_sha256": "0ea9a4e72cc7a36a0d413ad52fed8ed766db6730d08b680d10377949e999d9ec",
+  "counters": {
+    "off-before": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    },
+    "on": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 25.0,
+        "drafted": 75.0,
+        "accepted": 40.0
+      },
+      "paired_reversed": {
+        "drafts": 25.0,
+        "drafted": 75.0,
+        "accepted": 40.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    },
+    "off-after": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    }
+  },
+  "projection": {
+    "bundle_sha256": "c8b25280d975c089239fc83550f8893bd4e6fa12c842e5852964ad6db2949641",
+    "panels": [
+      {
+        "rank": 0,
+        "step": 6,
+        "down": {
+          "descriptor": [
+            "torch.bfloat16",
+            [
+              8,
+              8192
+            ],
+            [
+              8,
+              256
+            ]
+          ],
+          "input_exact": true,
+          "stock_differing_rows": [
+            2
+          ],
+          "replay_differing_rows": []
+        }
+      },
+      {
+        "rank": 0,
+        "step": 9,
+        "down": {
+          "descriptor": [
+            "torch.bfloat16",
+            [
+              8,
+              8192
+            ],
+            [
+              8,
+              256
+            ]
+          ],
+          "input_exact": true,
+          "stock_differing_rows": [
+            2
+          ],
+          "replay_differing_rows": []
+        }
+      },
+      {
+        "rank": 1,
+        "step": 6,
+        "down": {
+          "descriptor": [
+            "torch.bfloat16",
+            [
+              8,
+              8192
+            ],
+            [
+              8,
+              256
+            ]
+          ],
+          "input_exact": true,
+          "stock_differing_rows": [
+            2
+          ],
+          "replay_differing_rows": []
+        }
+      },
+      {
+        "rank": 1,
+        "step": 9,
+        "down": {
+          "descriptor": [
+            "torch.bfloat16",
+            [
+              8,
+              8192
+            ],
+            [
+              8,
+              256
+            ]
+          ],
+          "input_exact": true,
+          "stock_differing_rows": [
+            2
+          ],
+          "replay_differing_rows": []
+        }
+      }
+    ]
+  },
+  "target_layers": {
+    "exit_layer_indices": [
+      0,
+      1,
+      2,
+      3,
+      13,
+      22
+    ],
+    "bundle_sha256": "c4e7c28c68b4b032009af0d28cb67e8f0fd513b6ddec13ab8da07a561cce59e5",
+    "comparisons": [
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.22.residual",
+        "differing_row_indices": {
+          "exit.22.residual": "2",
+          "exit.22.block": "2",
+          "layer22.attention_result": "2",
+          "layer22.mlp_input": "2",
+          "hc22.down": "2"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 9,
+        "first_differing_exit": "exit.22.residual",
+        "differing_row_indices": {
+          "exit.22.residual": "2",
+          "exit.22.block": "2",
+          "layer22.attention_result": "2",
+          "layer22.mlp_input": "2",
+          "hc22.down": "2"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 15,
+        "peer_step": 6,
+        "first_differing_exit": "exit.22.residual",
+        "differing_row_indices": {
+          "exit.22.residual": "2",
+          "exit.22.block": "2",
+          "layer22.attention_result": "2",
+          "layer22.mlp_input": "2",
+          "hc22.down": "2"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 15,
+        "peer_step": 9,
+        "first_differing_exit": "exit.22.residual",
+        "differing_row_indices": {
+          "exit.22.residual": "2",
+          "exit.22.block": "2",
+          "layer22.attention_result": "2",
+          "layer22.mlp_input": "2",
+          "hc22.down": "2"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.22.residual",
+        "differing_row_indices": {
+          "exit.22.residual": "2",
+          "exit.22.block": "2",
+          "layer22.attention_result": "2",
+          "layer22.mlp_input": "2",
+          "hc22.down": "2"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 9,
+        "first_differing_exit": "exit.22.residual",
+        "differing_row_indices": {
+          "exit.22.residual": "2",
+          "exit.22.block": "2",
+          "layer22.attention_result": "2",
+          "layer22.mlp_input": "2",
+          "hc22.down": "2"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 15,
+        "peer_step": 6,
+        "first_differing_exit": "exit.22.residual",
+        "differing_row_indices": {
+          "exit.22.residual": "2",
+          "exit.22.block": "2",
+          "layer22.attention_result": "2",
+          "layer22.mlp_input": "2",
+          "hc22.down": "2"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 15,
+        "peer_step": 9,
+        "first_differing_exit": "exit.22.residual",
+        "differing_row_indices": {
+          "exit.22.residual": "2",
+          "exit.22.block": "2",
+          "layer22.attention_result": "2",
+          "layer22.mlp_input": "2",
+          "hc22.down": "2"
+        }
+      }
+    ]
+  },
+  "verifier": [
+    {
+      "rank": 0,
+      "solo_step": 3,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 3,
+      "peer_step": 9,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 15,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 0,
+      "solo_step": 15,
+      "peer_step": 9,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 3,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 3,
+      "peer_step": 9,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 15,
+      "peer_step": 6,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    },
+    {
+      "rank": 1,
+      "solo_step": 15,
+      "peer_step": 9,
+      "raw_target_logits_exact": false,
+      "sampled_ids_exact": true
+    }
+  ]
+}

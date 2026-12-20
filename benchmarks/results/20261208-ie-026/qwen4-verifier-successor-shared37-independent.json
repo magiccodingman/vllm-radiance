@@ -1,0 +1,77 @@
+{
+  "layer": 37,
+  "cells": [
+    {
+      "kind": "gate-up",
+      "rank": 0,
+      "weight_sha256": "f8b2c2b2246673f369154c82ca3a0695d66647d930624f384a282dc77d62ad9d",
+      "unequal_input_positions": [],
+      "certified_words": 2048,
+      "integer_fallback_words": 0,
+      "matched_input_evidence": [
+        {
+          "position": 53,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 54,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 55,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 56,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        }
+      ]
+    },
+    {
+      "kind": "gate-up",
+      "rank": 1,
+      "weight_sha256": "50832d4f0e7bca7770626d9bd9ad2e5aa5ad62235e6a9d8df11966e1a5ba615d",
+      "unequal_input_positions": [],
+      "certified_words": 2048,
+      "integer_fallback_words": 0,
+      "matched_input_evidence": [
+        {
+          "position": 53,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 54,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 55,
+          "stock_solo_vs_mixed": 0,
+          "exact_vs_solo": 0,
+          "exact_vs_mixed": 0
+        },
+        {
+          "position": 56,
+          "stock_solo_vs_mixed": 1,
+          "exact_vs_solo": 1,
+          "exact_vs_mixed": 0,
+          "canonical_sha256": "154679a83ad6000bac6a7b8ace134804dcc00b620b05eeff25e044bcfcb86bee",
+          "input_sha256": "01d4483fa44b2cccbace4f14d3c0b063f319ab3beabe571bfe3be427c6488366",
+          "solo_stock_sha256": "017ca4bb12212fc8237e86eb9a59410878992a05b1e89b7ad002f4656123f486",
+          "mixed_stock_sha256": "154679a83ad6000bac6a7b8ace134804dcc00b620b05eeff25e044bcfcb86bee"
+        }
+      ]
+    }
+  ]
+}

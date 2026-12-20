@@ -1,0 +1,530 @@
+{
+  "run": "ie026-a12-layer10-mlp-hcup-candidate-jlRaqNDa",
+  "frozen": "ie026-a12-layer10-mlp-hc-bjro1P0f",
+  "mode": "candidate",
+  "site": "layer10-mlp",
+  "wires": [
+    {
+      "wave": 0,
+      "rows": 2164,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 31,
+        "first_selected": 0,
+        "max_abs": 0.00030483491718769073,
+        "exact_top": false
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    },
+    {
+      "wave": 1,
+      "rows": 2164,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 31,
+        "first_selected": 0,
+        "max_abs": 0.00030483491718769073,
+        "exact_top": false
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    },
+    {
+      "wave": 2,
+      "rows": 2164,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 31,
+        "first_selected": 0,
+        "max_abs": 0.00030483491718769073,
+        "exact_top": false
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    },
+    {
+      "wave": 3,
+      "rows": 2168,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0013690213672816753,
+        "exact_top": false
+      }
+    },
+    {
+      "wave": 4,
+      "rows": 2292,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 31,
+        "first_selected": 0,
+        "max_abs": 0.001846778905019164,
+        "exact_top": false
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 31,
+        "first_selected": 0,
+        "max_abs": 0.0010269766207784414,
+        "exact_top": false
+      }
+    },
+    {
+      "wave": 5,
+      "rows": 2292,
+      "focal_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 31,
+        "first_selected": 0,
+        "max_abs": 0.001846778905019164,
+        "exact_top": false
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 31,
+        "first_selected": 0,
+        "max_abs": 0.0010269766207784414,
+        "exact_top": false
+      }
+    }
+  ],
+  "ranks": [
+    {
+      "rank": 0,
+      "receipts": [
+        {
+          "rank": 0,
+          "event": 0,
+          "rows": 2164,
+          "start": 0,
+          "mode": "candidate",
+          "status": "candidate",
+          "candidate": "dfb921858a504b464947773cf049304c80cae27057b643123dfe685e2784b150",
+          "focal_after": "dfb921858a504b464947773cf049304c80cae27057b643123dfe685e2784b150",
+          "peers": [
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "dbebbb453690cf90a3c781fa2224edb068028d4c627213a0102fde6b15a1bc06",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": [
+            10,
+            "mlp-input"
+          ],
+          "first_decoder_history_difference_vs_solo": null,
+          "first_sampled_decoder_difference_vs_solo": null,
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 0,
+            "10:attention-output": 0,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 0,
+            "10:mlp-output": 0
+          },
+          "combine_output_changed_blocks_vs_stock": 29,
+          "combine_output_changed_blocks_vs_solo": 0
+        },
+        {
+          "rank": 0,
+          "event": 1,
+          "rows": 2164,
+          "start": 0,
+          "mode": "candidate",
+          "status": "candidate",
+          "candidate": "dfb921858a504b464947773cf049304c80cae27057b643123dfe685e2784b150",
+          "focal_after": "dfb921858a504b464947773cf049304c80cae27057b643123dfe685e2784b150",
+          "peers": [
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "dbebbb453690cf90a3c781fa2224edb068028d4c627213a0102fde6b15a1bc06",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": [
+            10,
+            "mlp-input"
+          ],
+          "first_decoder_history_difference_vs_solo": null,
+          "first_sampled_decoder_difference_vs_solo": null,
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 0,
+            "10:attention-output": 0,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 0,
+            "10:mlp-output": 0
+          },
+          "combine_output_changed_blocks_vs_stock": 29,
+          "combine_output_changed_blocks_vs_solo": 0
+        },
+        {
+          "rank": 0,
+          "event": 2,
+          "rows": 2164,
+          "start": 0,
+          "mode": "candidate",
+          "status": "candidate",
+          "candidate": "dfb921858a504b464947773cf049304c80cae27057b643123dfe685e2784b150",
+          "focal_after": "dfb921858a504b464947773cf049304c80cae27057b643123dfe685e2784b150",
+          "peers": [
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "dbebbb453690cf90a3c781fa2224edb068028d4c627213a0102fde6b15a1bc06",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": [
+            10,
+            "mlp-input"
+          ],
+          "first_decoder_history_difference_vs_solo": null,
+          "first_sampled_decoder_difference_vs_solo": null,
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 0,
+            "10:attention-output": 0,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 0,
+            "10:mlp-output": 0
+          },
+          "combine_output_changed_blocks_vs_stock": 29,
+          "combine_output_changed_blocks_vs_solo": 0
+        },
+        {
+          "rank": 0,
+          "event": 3,
+          "rows": 2168,
+          "start": 4,
+          "mode": "candidate",
+          "status": "stock-bypass",
+          "packed_before": "d667fb50c2b13b950860ad9f5c7980115169ec2881ba88ad53a2efc7f965b945",
+          "packed_after": "d667fb50c2b13b950860ad9f5c7980115169ec2881ba88ad53a2efc7f965b945",
+          "first_decoder_change_vs_stock": null,
+          "first_decoder_history_difference_vs_solo": "0:attention-input",
+          "first_sampled_decoder_difference_vs_solo": "0:attention-input",
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 34,
+            "10:attention-input": 34,
+            "10:attention-output": 34,
+            "10:mlp-hc-residual": 34,
+            "10:mlp-hc-injection": 34,
+            "10:mlp-input": 34,
+            "10:mlp-output": 34
+          },
+          "combine_output_changed_blocks_vs_stock": 0,
+          "combine_output_changed_blocks_vs_solo": 34
+        },
+        {
+          "rank": 0,
+          "event": 4,
+          "rows": 2292,
+          "start": 128,
+          "mode": "candidate",
+          "status": "candidate",
+          "candidate": "87f8aef83816fb44f0b2c32b3dfc746e5be0604f31513760bd6f8dbe43dfcb43",
+          "focal_after": "dfb921858a504b464947773cf049304c80cae27057b643123dfe685e2784b150",
+          "peers": [
+            "c3cd15f27fa3f6da9fbb309a6fdf675486f9bd45ed2df8796b0c58a10024bd1a",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "15d467f972beca6a2dcb8bb249a1b11c49dfde934eadadd551758b95c64c2c26",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": [
+            10,
+            "mlp-input"
+          ],
+          "first_decoder_history_difference_vs_solo": "10:mlp-output",
+          "first_sampled_decoder_difference_vs_solo": "11:attention-output",
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 0,
+            "10:attention-output": 0,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 0,
+            "10:mlp-output": 34
+          },
+          "combine_output_changed_blocks_vs_stock": 31,
+          "combine_output_changed_blocks_vs_solo": 0
+        },
+        {
+          "rank": 0,
+          "event": 5,
+          "rows": 2292,
+          "start": 128,
+          "mode": "candidate",
+          "status": "candidate",
+          "candidate": "87f8aef83816fb44f0b2c32b3dfc746e5be0604f31513760bd6f8dbe43dfcb43",
+          "focal_after": "dfb921858a504b464947773cf049304c80cae27057b643123dfe685e2784b150",
+          "peers": [
+            "c3cd15f27fa3f6da9fbb309a6fdf675486f9bd45ed2df8796b0c58a10024bd1a",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "15d467f972beca6a2dcb8bb249a1b11c49dfde934eadadd551758b95c64c2c26",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": [
+            10,
+            "mlp-input"
+          ],
+          "first_decoder_history_difference_vs_solo": "10:mlp-output",
+          "first_sampled_decoder_difference_vs_solo": "11:attention-output",
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 0,
+            "10:attention-output": 0,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 0,
+            "10:mlp-output": 34
+          },
+          "combine_output_changed_blocks_vs_stock": 31,
+          "combine_output_changed_blocks_vs_solo": 0
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "receipts": [
+        {
+          "rank": 1,
+          "event": 0,
+          "rows": 2164,
+          "start": 0,
+          "mode": "candidate",
+          "status": "candidate",
+          "candidate": "dfb921858a504b464947773cf049304c80cae27057b643123dfe685e2784b150",
+          "focal_after": "dfb921858a504b464947773cf049304c80cae27057b643123dfe685e2784b150",
+          "peers": [
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "dbebbb453690cf90a3c781fa2224edb068028d4c627213a0102fde6b15a1bc06",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": [
+            10,
+            "mlp-input"
+          ],
+          "first_decoder_history_difference_vs_solo": null,
+          "first_sampled_decoder_difference_vs_solo": null,
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 0,
+            "10:attention-output": 0,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 0,
+            "10:mlp-output": 0
+          },
+          "combine_output_changed_blocks_vs_stock": 29,
+          "combine_output_changed_blocks_vs_solo": 0
+        },
+        {
+          "rank": 1,
+          "event": 1,
+          "rows": 2164,
+          "start": 0,
+          "mode": "candidate",
+          "status": "candidate",
+          "candidate": "dfb921858a504b464947773cf049304c80cae27057b643123dfe685e2784b150",
+          "focal_after": "dfb921858a504b464947773cf049304c80cae27057b643123dfe685e2784b150",
+          "peers": [
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "dbebbb453690cf90a3c781fa2224edb068028d4c627213a0102fde6b15a1bc06",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": [
+            10,
+            "mlp-input"
+          ],
+          "first_decoder_history_difference_vs_solo": null,
+          "first_sampled_decoder_difference_vs_solo": null,
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 0,
+            "10:attention-output": 0,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 0,
+            "10:mlp-output": 0
+          },
+          "combine_output_changed_blocks_vs_stock": 29,
+          "combine_output_changed_blocks_vs_solo": 0
+        },
+        {
+          "rank": 1,
+          "event": 2,
+          "rows": 2164,
+          "start": 0,
+          "mode": "candidate",
+          "status": "candidate",
+          "candidate": "dfb921858a504b464947773cf049304c80cae27057b643123dfe685e2784b150",
+          "focal_after": "dfb921858a504b464947773cf049304c80cae27057b643123dfe685e2784b150",
+          "peers": [
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "dbebbb453690cf90a3c781fa2224edb068028d4c627213a0102fde6b15a1bc06",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": [
+            10,
+            "mlp-input"
+          ],
+          "first_decoder_history_difference_vs_solo": null,
+          "first_sampled_decoder_difference_vs_solo": null,
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 0,
+            "10:attention-output": 0,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 0,
+            "10:mlp-output": 0
+          },
+          "combine_output_changed_blocks_vs_stock": 29,
+          "combine_output_changed_blocks_vs_solo": 0
+        },
+        {
+          "rank": 1,
+          "event": 3,
+          "rows": 2168,
+          "start": 4,
+          "mode": "candidate",
+          "status": "stock-bypass",
+          "packed_before": "d667fb50c2b13b950860ad9f5c7980115169ec2881ba88ad53a2efc7f965b945",
+          "packed_after": "d667fb50c2b13b950860ad9f5c7980115169ec2881ba88ad53a2efc7f965b945",
+          "first_decoder_change_vs_stock": null,
+          "first_decoder_history_difference_vs_solo": "0:attention-input",
+          "first_sampled_decoder_difference_vs_solo": "0:attention-input",
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 34,
+            "10:attention-input": 34,
+            "10:attention-output": 34,
+            "10:mlp-hc-residual": 34,
+            "10:mlp-hc-injection": 34,
+            "10:mlp-input": 34,
+            "10:mlp-output": 34
+          },
+          "combine_output_changed_blocks_vs_stock": 0,
+          "combine_output_changed_blocks_vs_solo": 34
+        },
+        {
+          "rank": 1,
+          "event": 4,
+          "rows": 2292,
+          "start": 128,
+          "mode": "candidate",
+          "status": "candidate",
+          "candidate": "87f8aef83816fb44f0b2c32b3dfc746e5be0604f31513760bd6f8dbe43dfcb43",
+          "focal_after": "dfb921858a504b464947773cf049304c80cae27057b643123dfe685e2784b150",
+          "peers": [
+            "c3cd15f27fa3f6da9fbb309a6fdf675486f9bd45ed2df8796b0c58a10024bd1a",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "15d467f972beca6a2dcb8bb249a1b11c49dfde934eadadd551758b95c64c2c26",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": [
+            10,
+            "mlp-input"
+          ],
+          "first_decoder_history_difference_vs_solo": "10:mlp-output",
+          "first_sampled_decoder_difference_vs_solo": "11:attention-output",
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 0,
+            "10:attention-output": 0,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 0,
+            "10:mlp-output": 34
+          },
+          "combine_output_changed_blocks_vs_stock": 31,
+          "combine_output_changed_blocks_vs_solo": 0
+        },
+        {
+          "rank": 1,
+          "event": 5,
+          "rows": 2292,
+          "start": 128,
+          "mode": "candidate",
+          "status": "candidate",
+          "candidate": "87f8aef83816fb44f0b2c32b3dfc746e5be0604f31513760bd6f8dbe43dfcb43",
+          "focal_after": "dfb921858a504b464947773cf049304c80cae27057b643123dfe685e2784b150",
+          "peers": [
+            "c3cd15f27fa3f6da9fbb309a6fdf675486f9bd45ed2df8796b0c58a10024bd1a",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          "stock_focal": "15d467f972beca6a2dcb8bb249a1b11c49dfde934eadadd551758b95c64c2c26",
+          "workspace_bytes": 50217052,
+          "first_decoder_change_vs_stock": [
+            10,
+            "mlp-input"
+          ],
+          "first_decoder_history_difference_vs_solo": "10:mlp-output",
+          "first_sampled_decoder_difference_vs_solo": "11:attention-output",
+          "layer10_decoder_history_difference_vs_solo": {
+            "10:entry": 0,
+            "10:attention-input": 0,
+            "10:attention-output": 0,
+            "10:mlp-hc-residual": 0,
+            "10:mlp-hc-injection": 0,
+            "10:mlp-input": 0,
+            "10:mlp-output": 34
+          },
+          "combine_output_changed_blocks_vs_stock": 31,
+          "combine_output_changed_blocks_vs_solo": 0
+        }
+      ]
+    }
+  ]
+}

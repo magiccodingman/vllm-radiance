@@ -1,0 +1,81 @@
+{
+  "run": "ie026-q38-serial-gdn-arm.FQUR0Ux3",
+  "status": 0,
+  "serial_dispatch_ranks": [
+    0,
+    1
+  ],
+  "metrics": {
+    "vllm:spec_decode_num_drafts_total": 0,
+    "vllm:spec_decode_num_draft_tokens_total": 0,
+    "vllm:spec_decode_num_accepted_tokens_total": 0
+  },
+  "compared_to": {
+    "stock_target": {
+      "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41": {
+        "first_token_difference": null,
+        "common_prefix_tokens": 48,
+        "first_top_logprobs_difference_on_common_history": 1,
+        "max_chosen_logprob_delta_on_common_tokens": 0.11030715703964233
+      },
+      "2e5863f9a33908a71dc9ccac51d6be6977cc001c811562556ab38df69c81c70d": {
+        "first_token_difference": null,
+        "common_prefix_tokens": 48,
+        "first_top_logprobs_difference_on_common_history": 1,
+        "max_chosen_logprob_delta_on_common_tokens": 0.033314645290374756
+      },
+      "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee": {
+        "first_token_difference": 39,
+        "common_prefix_tokens": 39,
+        "first_top_logprobs_difference_on_common_history": 1,
+        "max_chosen_logprob_delta_on_common_tokens": 0.17302459478378296
+      }
+    },
+    "stock_mtp": {
+      "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41": {
+        "first_token_difference": 13,
+        "common_prefix_tokens": 13,
+        "first_top_logprobs_difference_on_common_history": 0,
+        "max_chosen_logprob_delta_on_common_tokens": 0.07953685522079468
+      },
+      "2e5863f9a33908a71dc9ccac51d6be6977cc001c811562556ab38df69c81c70d": {
+        "first_token_difference": null,
+        "common_prefix_tokens": 48,
+        "first_top_logprobs_difference_on_common_history": 0,
+        "max_chosen_logprob_delta_on_common_tokens": 0.09131371974945068
+      },
+      "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee": {
+        "first_token_difference": 39,
+        "common_prefix_tokens": 39,
+        "first_top_logprobs_difference_on_common_history": 0,
+        "max_chosen_logprob_delta_on_common_tokens": 0.11308026313781738
+      }
+    },
+    "paged_mtp": {
+      "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41": {
+        "first_token_difference": 13,
+        "common_prefix_tokens": 13,
+        "first_top_logprobs_difference_on_common_history": 4,
+        "max_chosen_logprob_delta_on_common_tokens": 0.02883818745613098
+      },
+      "2e5863f9a33908a71dc9ccac51d6be6977cc001c811562556ab38df69c81c70d": {
+        "first_token_difference": null,
+        "common_prefix_tokens": 48,
+        "first_top_logprobs_difference_on_common_history": 1,
+        "max_chosen_logprob_delta_on_common_tokens": 0.06280571222305298
+      },
+      "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee": {
+        "first_token_difference": null,
+        "common_prefix_tokens": 48,
+        "first_top_logprobs_difference_on_common_history": 2,
+        "max_chosen_logprob_delta_on_common_tokens": 0.13249003887176514
+      }
+    }
+  },
+  "restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

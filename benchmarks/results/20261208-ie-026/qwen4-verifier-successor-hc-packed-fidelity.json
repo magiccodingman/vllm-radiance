@@ -1,0 +1,163 @@
+{
+  "verifier_frames_equal_to_untraced_controls": true,
+  "different_device_positions_by_rank_and_exit": {
+    "0": {
+      "exit.00.block": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "exit.01.block": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "exit.02.block": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "exit.03.block": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "successor.layer0.attention_input": [
+        53
+      ],
+      "successor.layer0.attention_result": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "successor.layer0.hc_down": [
+        53
+      ],
+      "successor.layer0.hc_norm": [],
+      "successor.layer0.hc_silu": [
+        53
+      ],
+      "successor.layer0.hc_up": [
+        53
+      ],
+      "successor.layer0.layer_input": [],
+      "successor.layer0.mix_input": []
+    },
+    "1": {
+      "exit.00.block": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "exit.01.block": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "exit.02.block": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "exit.03.block": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "successor.layer0.attention_input": [
+        53
+      ],
+      "successor.layer0.attention_result": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "successor.layer0.hc_down": [
+        53
+      ],
+      "successor.layer0.hc_norm": [],
+      "successor.layer0.hc_silu": [
+        53
+      ],
+      "successor.layer0.hc_up": [
+        53
+      ],
+      "successor.layer0.layer_input": [],
+      "successor.layer0.mix_input": []
+    }
+  },
+  "native_layer_zero_gdn_entries": {
+    "0": {
+      "convolution_matches": true,
+      "recurrent_matches": true,
+      "solo": {
+        "accepted_tokens": 1,
+        "convolution_sha256": "82924a47782f1ed61ebd8f31b3400990e11ad17df92093326ac4e67de9648a11",
+        "history_window": [
+          0,
+          3
+        ],
+        "recurrent_sha256": "f316b29f51a3157196845cb75ea72dd0f73e7d8da00a94ab1b762bc9f6a1c0dc"
+      },
+      "mixed": {
+        "accepted_tokens": 1,
+        "convolution_sha256": "82924a47782f1ed61ebd8f31b3400990e11ad17df92093326ac4e67de9648a11",
+        "history_window": [
+          0,
+          3
+        ],
+        "recurrent_sha256": "f316b29f51a3157196845cb75ea72dd0f73e7d8da00a94ab1b762bc9f6a1c0dc"
+      }
+    },
+    "1": {
+      "convolution_matches": true,
+      "recurrent_matches": true,
+      "solo": {
+        "accepted_tokens": 1,
+        "convolution_sha256": "d173d837dd7e1c8a1f73f5564485a165694aa82f11c41b18d150979f5e9324e0",
+        "history_window": [
+          0,
+          3
+        ],
+        "recurrent_sha256": "f23b3a6cef11985f56bb84fd5f641cf577abca88a28be812a8ccfa515f1414e0"
+      },
+      "mixed": {
+        "accepted_tokens": 1,
+        "convolution_sha256": "d173d837dd7e1c8a1f73f5564485a165694aa82f11c41b18d150979f5e9324e0",
+        "history_window": [
+          0,
+          3
+        ],
+        "recurrent_sha256": "f23b3a6cef11985f56bb84fd5f641cf577abca88a28be812a8ccfa515f1414e0"
+      }
+    }
+  },
+  "restored_streams": {
+    "solo": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mixed": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  },
+  "trial_directories": [
+    "ie026-a12-head54-hc-packed-solo.XsXszKwh",
+    "ie026-a12-head54-hc-packed-mixed.QIL6hYKP"
+  ]
+}

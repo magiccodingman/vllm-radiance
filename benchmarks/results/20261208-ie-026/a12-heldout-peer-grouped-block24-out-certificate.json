@@ -1,0 +1,57 @@
+{
+  "run": "ie026-a12-head-peer-gdn24-operands.eiT2EzeN",
+  "position": 49,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": {
+    "0": {
+      "same_input": false,
+      "weight_sha256": "58ab35f3e6bc869deca5b167e4900bd5936afddb70b6fdd2c7452c6f5c7d146c",
+      "stock_different_words": 161,
+      "reference_different_words": 160,
+      "matched_input_references": {
+        "solo": {
+          "certified_words": 2048,
+          "input_sha256": "f332f18e0d60360b34f2522218d2f83fd69cd8eb91629f56126e2145c0cf878e",
+          "reference_sha256": "463c376645923b89bfe699187cd8533bd74287dd3e33ea176a56e3965c595a93",
+          "stock_output_sha256": "f5ee1fe647890ba28a3ee9552d40d8194db824d210b80b25b202f2497024c398",
+          "stock_vs_reference_indices": [
+            692
+          ]
+        },
+        "grouped": {
+          "certified_words": 2048,
+          "input_sha256": "6a4c62a83cb6435cbefd6bd3ec615b850490f49f64fc804df03eaa9cf2b9cf98",
+          "reference_sha256": "54a08201cc59e3ec15a3176a459428ac9a6b418f32039045d4b103eadce5236d",
+          "stock_output_sha256": "58240c85ed03dcffa340cbeef9c835f6a2846210d0ed4447fff815cbbfc20720",
+          "stock_vs_reference_indices": [
+            777
+          ]
+        }
+      }
+    },
+    "1": {
+      "same_input": true,
+      "weight_sha256": "7aabe7c2018e70ea3db6e3269039c1aa1ac2dee906556e3fe88cb88777c29b9a",
+      "stock_different_words": 2,
+      "certified_words": 2048,
+      "input_sha256": "aecb81c511729f68c3c41e3ee39eb1cb237b38c676f568de62108e7e35cb3f59",
+      "reference_sha256": "41bc661f5c7e9b65643b0a6240633203678a79774193ca9e4d628607aedff608",
+      "stock_output_sha256": {
+        "solo": "41bc661f5c7e9b65643b0a6240633203678a79774193ca9e4d628607aedff608",
+        "grouped": "a0d706f1cfd6a0ea43d6a6391d890353cd45d0ee6e661e16c772cf5d24860472"
+      },
+      "stock_vs_reference_indices": {
+        "solo": [],
+        "grouped": [
+          236,
+          1234
+        ]
+      }
+    }
+  }
+}

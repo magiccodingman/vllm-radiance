@@ -1,0 +1,141 @@
+{
+  "run": "ie026-a12-coalescing-prefill-early-residual-returns.43mXQ8kw",
+  "baseline": "ie026-a12-coalescing-prefill-gdn4-residual.o3VQL3YU",
+  "frozen_census_exact": true,
+  "prior_projection_receipts_exact": 32,
+  "phases": {
+    "0": {
+      "frontier.early.layer0.return": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.early.layer1.return": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.early.layer2.return": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.early.layer3.return": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "residual"
+          ],
+          [
+            "residual"
+          ],
+          []
+        ]
+      }
+    },
+    "1": {
+      "frontier.early.layer0.return": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.early.layer1.return": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.early.layer2.return": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.early.layer3.return": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "residual"
+          ],
+          [
+            "residual"
+          ],
+          []
+        ]
+      }
+    }
+  },
+  "exit_status": 0,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "original_health_verified": true,
+  "exclusive_lease_reacquired": true
+}

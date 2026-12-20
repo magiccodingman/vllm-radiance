@@ -1,0 +1,513 @@
+{
+  "admission": [
+    {
+      "step": 3,
+      "slot": 0,
+      "query_starts": [
+        0,
+        32
+      ],
+      "graph_mode": "NONE",
+      "input_hmac": "03dab054f95dd047806ad6061dc9f6e9ace062f4b796aa5d507c1d22af7e4343",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "step": 6,
+      "slot": 1,
+      "query_starts": [
+        0,
+        31,
+        63
+      ],
+      "graph_mode": "NONE",
+      "input_hmac": "03dab054f95dd047806ad6061dc9f6e9ace062f4b796aa5d507c1d22af7e4343",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "step": 12,
+      "slot": 1,
+      "query_starts": [
+        0,
+        31,
+        63
+      ],
+      "graph_mode": "NONE",
+      "input_hmac": "03dab054f95dd047806ad6061dc9f6e9ace062f4b796aa5d507c1d22af7e4343",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "step": 21,
+      "slot": 0,
+      "query_starts": [
+        0,
+        32
+      ],
+      "graph_mode": "NONE",
+      "input_hmac": "03dab054f95dd047806ad6061dc9f6e9ace062f4b796aa5d507c1d22af7e4343",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    }
+  ],
+  "ranks": {
+    "0": [
+      {
+        "step": 3,
+        "projections": [
+          {
+            "rank": 0,
+            "step": 3,
+            "slot": 1,
+            "rows": 32,
+            "peers_exact": true,
+            "effective_sha256": "032c54654ac69155d962b4bf3bf6e19a558287b55e704fc259944492fc43b78d"
+          },
+          {
+            "rank": 0,
+            "step": 3,
+            "slot": 5,
+            "rows": 32,
+            "peers_exact": true,
+            "effective_sha256": "9abe28425603f5d2c2591a8e144d7f51cd15e8b33e5365234c45a9ea5d3a4551"
+          }
+        ],
+        "writer": {
+          "next_step": 3,
+          "slot": 9,
+          "history_sha256": "11dc2f36921760b2ec91abc76285deb134a1cd9c9035e7e89b8a7ea8a6b6d0ad",
+          "produced_sha256": "00c793aaa5827157daa4772b30634183e9cfcf238d89d09aed4b4af0674e0588",
+          "stored_sha256": "00c793aaa5827157daa4772b30634183e9cfcf238d89d09aed4b4af0674e0588"
+        },
+        "changed_fields": {
+          "layer0.attention_result": [],
+          "frontier.layer1.attention_result": [],
+          "frontier.layer1.mlp_result": [],
+          "layer2.projection": [],
+          "layer2.kernel": [],
+          "layer2.state_write": []
+        }
+      },
+      {
+        "step": 6,
+        "projections": [
+          {
+            "rank": 0,
+            "step": 6,
+            "slot": 20,
+            "rows": 32,
+            "peers_exact": true,
+            "effective_sha256": "032c54654ac69155d962b4bf3bf6e19a558287b55e704fc259944492fc43b78d"
+          },
+          {
+            "rank": 0,
+            "step": 6,
+            "slot": 24,
+            "rows": 32,
+            "peers_exact": true,
+            "effective_sha256": "9abe28425603f5d2c2591a8e144d7f51cd15e8b33e5365234c45a9ea5d3a4551"
+          }
+        ],
+        "writer": {
+          "next_step": 6,
+          "slot": 28,
+          "history_sha256": "11dc2f36921760b2ec91abc76285deb134a1cd9c9035e7e89b8a7ea8a6b6d0ad",
+          "produced_sha256": "00c793aaa5827157daa4772b30634183e9cfcf238d89d09aed4b4af0674e0588",
+          "stored_sha256": "00c793aaa5827157daa4772b30634183e9cfcf238d89d09aed4b4af0674e0588"
+        },
+        "changed_fields": {
+          "layer0.attention_result": [],
+          "frontier.layer1.attention_result": [],
+          "frontier.layer1.mlp_result": [],
+          "layer2.projection": [],
+          "layer2.kernel": [],
+          "layer2.state_write": []
+        }
+      },
+      {
+        "step": 12,
+        "projections": [
+          {
+            "rank": 0,
+            "step": 12,
+            "slot": 38,
+            "rows": 32,
+            "peers_exact": true,
+            "effective_sha256": "032c54654ac69155d962b4bf3bf6e19a558287b55e704fc259944492fc43b78d"
+          },
+          {
+            "rank": 0,
+            "step": 12,
+            "slot": 34,
+            "rows": 32,
+            "peers_exact": true,
+            "effective_sha256": "9abe28425603f5d2c2591a8e144d7f51cd15e8b33e5365234c45a9ea5d3a4551"
+          }
+        ],
+        "writer": {
+          "next_step": 12,
+          "slot": 30,
+          "history_sha256": "11dc2f36921760b2ec91abc76285deb134a1cd9c9035e7e89b8a7ea8a6b6d0ad",
+          "produced_sha256": "00c793aaa5827157daa4772b30634183e9cfcf238d89d09aed4b4af0674e0588",
+          "stored_sha256": "00c793aaa5827157daa4772b30634183e9cfcf238d89d09aed4b4af0674e0588"
+        },
+        "changed_fields": {
+          "layer0.attention_result": [],
+          "frontier.layer1.attention_result": [],
+          "frontier.layer1.mlp_result": [],
+          "layer2.projection": [],
+          "layer2.kernel": [],
+          "layer2.state_write": []
+        }
+      },
+      {
+        "step": 21,
+        "projections": [
+          {
+            "rank": 0,
+            "step": 21,
+            "slot": 1,
+            "rows": 32,
+            "peers_exact": true,
+            "effective_sha256": "032c54654ac69155d962b4bf3bf6e19a558287b55e704fc259944492fc43b78d"
+          },
+          {
+            "rank": 0,
+            "step": 21,
+            "slot": 5,
+            "rows": 32,
+            "peers_exact": true,
+            "effective_sha256": "9abe28425603f5d2c2591a8e144d7f51cd15e8b33e5365234c45a9ea5d3a4551"
+          }
+        ],
+        "writer": {
+          "next_step": 21,
+          "slot": 9,
+          "history_sha256": "11dc2f36921760b2ec91abc76285deb134a1cd9c9035e7e89b8a7ea8a6b6d0ad",
+          "produced_sha256": "00c793aaa5827157daa4772b30634183e9cfcf238d89d09aed4b4af0674e0588",
+          "stored_sha256": "00c793aaa5827157daa4772b30634183e9cfcf238d89d09aed4b4af0674e0588"
+        },
+        "changed_fields": {
+          "layer0.attention_result": [],
+          "frontier.layer1.attention_result": [],
+          "frontier.layer1.mlp_result": [],
+          "layer2.projection": [],
+          "layer2.kernel": [],
+          "layer2.state_write": []
+        }
+      }
+    ],
+    "1": [
+      {
+        "step": 3,
+        "projections": [
+          {
+            "rank": 1,
+            "step": 3,
+            "slot": 1,
+            "rows": 32,
+            "peers_exact": true,
+            "effective_sha256": "492a5b2425243c82297e25f95fdbf227169a5ae5d1278af85aeac5a16b1cf950"
+          },
+          {
+            "rank": 1,
+            "step": 3,
+            "slot": 5,
+            "rows": 32,
+            "peers_exact": true,
+            "effective_sha256": "f15641876a9269045ded3f034e64aa0b1c741a8e2dbc7b14ab173210185e945d"
+          }
+        ],
+        "writer": {
+          "next_step": 3,
+          "slot": 9,
+          "history_sha256": "22f876e35f8d03cd925d48739238297dd724be5ebb1f87e66fcaaa0a8ffb91cf",
+          "produced_sha256": "c9f000d0533922569361742cee6147bebd76c0afe24726a273b2c2ee869a2767",
+          "stored_sha256": "c9f000d0533922569361742cee6147bebd76c0afe24726a273b2c2ee869a2767"
+        },
+        "changed_fields": {
+          "layer0.attention_result": [],
+          "frontier.layer1.attention_result": [],
+          "frontier.layer1.mlp_result": [],
+          "layer2.projection": [],
+          "layer2.kernel": [],
+          "layer2.state_write": []
+        }
+      },
+      {
+        "step": 6,
+        "projections": [
+          {
+            "rank": 1,
+            "step": 6,
+            "slot": 20,
+            "rows": 32,
+            "peers_exact": true,
+            "effective_sha256": "492a5b2425243c82297e25f95fdbf227169a5ae5d1278af85aeac5a16b1cf950"
+          },
+          {
+            "rank": 1,
+            "step": 6,
+            "slot": 24,
+            "rows": 32,
+            "peers_exact": true,
+            "effective_sha256": "f15641876a9269045ded3f034e64aa0b1c741a8e2dbc7b14ab173210185e945d"
+          }
+        ],
+        "writer": {
+          "next_step": 6,
+          "slot": 28,
+          "history_sha256": "22f876e35f8d03cd925d48739238297dd724be5ebb1f87e66fcaaa0a8ffb91cf",
+          "produced_sha256": "c9f000d0533922569361742cee6147bebd76c0afe24726a273b2c2ee869a2767",
+          "stored_sha256": "c9f000d0533922569361742cee6147bebd76c0afe24726a273b2c2ee869a2767"
+        },
+        "changed_fields": {
+          "layer0.attention_result": [],
+          "frontier.layer1.attention_result": [],
+          "frontier.layer1.mlp_result": [],
+          "layer2.projection": [],
+          "layer2.kernel": [],
+          "layer2.state_write": []
+        }
+      },
+      {
+        "step": 12,
+        "projections": [
+          {
+            "rank": 1,
+            "step": 12,
+            "slot": 38,
+            "rows": 32,
+            "peers_exact": true,
+            "effective_sha256": "492a5b2425243c82297e25f95fdbf227169a5ae5d1278af85aeac5a16b1cf950"
+          },
+          {
+            "rank": 1,
+            "step": 12,
+            "slot": 34,
+            "rows": 32,
+            "peers_exact": true,
+            "effective_sha256": "f15641876a9269045ded3f034e64aa0b1c741a8e2dbc7b14ab173210185e945d"
+          }
+        ],
+        "writer": {
+          "next_step": 12,
+          "slot": 30,
+          "history_sha256": "22f876e35f8d03cd925d48739238297dd724be5ebb1f87e66fcaaa0a8ffb91cf",
+          "produced_sha256": "c9f000d0533922569361742cee6147bebd76c0afe24726a273b2c2ee869a2767",
+          "stored_sha256": "c9f000d0533922569361742cee6147bebd76c0afe24726a273b2c2ee869a2767"
+        },
+        "changed_fields": {
+          "layer0.attention_result": [],
+          "frontier.layer1.attention_result": [],
+          "frontier.layer1.mlp_result": [],
+          "layer2.projection": [],
+          "layer2.kernel": [],
+          "layer2.state_write": []
+        }
+      },
+      {
+        "step": 21,
+        "projections": [
+          {
+            "rank": 1,
+            "step": 21,
+            "slot": 1,
+            "rows": 32,
+            "peers_exact": true,
+            "effective_sha256": "492a5b2425243c82297e25f95fdbf227169a5ae5d1278af85aeac5a16b1cf950"
+          },
+          {
+            "rank": 1,
+            "step": 21,
+            "slot": 5,
+            "rows": 32,
+            "peers_exact": true,
+            "effective_sha256": "f15641876a9269045ded3f034e64aa0b1c741a8e2dbc7b14ab173210185e945d"
+          }
+        ],
+        "writer": {
+          "next_step": 21,
+          "slot": 9,
+          "history_sha256": "22f876e35f8d03cd925d48739238297dd724be5ebb1f87e66fcaaa0a8ffb91cf",
+          "produced_sha256": "c9f000d0533922569361742cee6147bebd76c0afe24726a273b2c2ee869a2767",
+          "stored_sha256": "c9f000d0533922569361742cee6147bebd76c0afe24726a273b2c2ee869a2767"
+        },
+        "changed_fields": {
+          "layer0.attention_result": [],
+          "frontier.layer1.attention_result": [],
+          "frontier.layer1.mlp_result": [],
+          "layer2.projection": [],
+          "layer2.kernel": [],
+          "layer2.state_write": []
+        }
+      }
+    ]
+  },
+  "observer_off_exact": true,
+  "token_wire": {
+    "paired_first": {
+      "csharp-checked": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      },
+      "csharp-coalesce": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      }
+    },
+    "paired_reversed": {
+      "csharp-coalesce": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      },
+      "csharp-checked": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      }
+    }
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

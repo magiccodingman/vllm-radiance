@@ -1,0 +1,5 @@
+# IE027 research only. Append after compose.ie027-target-draw.yml.
+services:
+  qwen4:
+    environment:
+      VLLM_DISABLE_SHARED_EXPERTS_STREAM: "1"

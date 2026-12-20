@@ -12,9 +12,13 @@ dispatch. One architecture can contain several independently qualified paths.
 | [Operation coverage](OPERATION_COVERAGE.md) | Check which descriptors have an independent reference and which serving combinations remain open. |
 | [Qualification matrix](MODEL_QUALIFICATION.md) | Select model, hardware, execution mode, memory policy and evidence gates. |
 | [Qwen4 DFlash2 correction inventory](IE026_A08_INTEGRATION.md) | Check installed, active and grouped-verifier correction coverage. |
+| [IE-026 successor evidence](IE026_SUCCESSOR.md) | Inspect the measured scope and source revisions for the current numerical investigation. |
+| [Dense layer-2 QKVZ replay](../../benchmarks/results/20261208-ie-026/DENSE_LAYER2_QKVZ_REPLAY.md) | Authenticate a captured operand, peer history and native frame before comparing outputs. |
 | [IE-026 review ledger](IE026_REVIEW_LEDGER.md) | Track verified workstream evidence and open review gates. |
 | [New model and hardware onboarding](FUTURE_ARCHITECTURES.md) | Decide which prior contracts can transfer and what fresh regression evidence is required. |
 | [Diagnostic harness](DIAGNOSTIC_HARNESS.md) | Locate shared contracts, native workers and matched serving reproduction commands. |
+| [Resident research operating guide](IE026_A15_RESIDENT.md) | Submit sealed interactive brackets, validate cache identity, and restore the original endpoint. |
+| [Lifecycle qualification and recovery](IE026_A14_LIFECYCLE.md) | Review measured grouping, fault recovery, artifact invalidation, and compatibility boundaries. |
 | [Harness and regression entry points](../diagnostics/README.md) | Reuse historical tools, authenticated frames and existing conformance tests. |
 | [Regression suite](REGRESSION_SUITE.md) | Select CPU, installed-image, native and release gates for the changed stack. |
 | [Failure families](FAILURE_FAMILIES.md) | Check recorded triggers and applicability before instrumenting a new candidate. |

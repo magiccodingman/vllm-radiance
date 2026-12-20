@@ -1,0 +1,42 @@
+{
+  "run": "ie026-a12-qsa31-successor-causal.pTvJZeLG",
+  "results": [
+    {
+      "layer": 31,
+      "position": 51,
+      "ranks": {
+        "0": {
+          "input_exact": true,
+          "weight_sha256": "8132bf19001afbe4ae606c331fd6bfd574ffa4cdd6797f910089d83f798b1f4a",
+          "stock_different_words": 0,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [
+              1439
+            ],
+            "grouped": [
+              1439
+            ]
+          }
+        },
+        "1": {
+          "input_exact": true,
+          "weight_sha256": "1e6dc080591266b2288e0e8022f6ef6c21aef148429414da747b82b520c041e9",
+          "stock_different_words": 0,
+          "reference_different_words": 0,
+          "certified_words_per_arm": 2048,
+          "stock_vs_reference_indices": {
+            "solo": [],
+            "grouped": []
+          }
+        }
+      },
+      "reduced_equals_rounded_stock_sum": {
+        "solo": true,
+        "grouped": true
+      }
+    }
+  ],
+  "after_packed": true
+}

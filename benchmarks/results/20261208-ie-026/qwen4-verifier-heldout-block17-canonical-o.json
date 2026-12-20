@@ -1,0 +1,372 @@
+{
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "observer_off_exact": true,
+  "accepted_wire_exact": true,
+  "ranks": {
+    "0": [
+      {
+        "rows": 4,
+        "stock_logits_match": false,
+        "raw_logit_hash": "5e55c874d4ee54c06928e729af0b933dbaf9b15bc857361953598bc8dd5009d5",
+        "block17_reduced": [
+          "b69f9d03a0f24d5d934c6ea80eb93b04fbf52ee1702bc989ef040ce1e832f35a",
+          "40b027980e2cb3d4f09e86b125a67a9287316a19846bfa713d27dfe4883f6ce6"
+        ],
+        "block18_writer_input": [
+          "b1f8ca375dc6117961a249d685ed699a3968f945f4c1067d719fd6c1b0b16c07",
+          "bcffaa5816bc4b44a80f18e26fd5d3037b2067894a3bdfbf561ad0acab2765d8"
+        ],
+        "block18_exit": [
+          "c72aba5227b6d271512384f66d1138c29d10a97c6e5c0878c99c8729ae7a38a7",
+          "751fcfc57e2821cc7d62457a347beb9290a396f29b2c26aad604e540a1340186",
+          "9fcb547c3bf1fa52150cfd478fbc19ab09eb9c75377e458a7db18b73706408c1",
+          "99421b03f04c5e20612911127bccef57661d6ac4975a5fc313276f269bacf1aa"
+        ],
+        "lineage": {
+          "writer_step": 0,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "receipt": null
+      },
+      {
+        "rows": 8,
+        "stock_logits_match": false,
+        "raw_logit_hash": "c809f9fb671cc523f0d45fedb15d4909bd608f58256d094dad3275655b690074",
+        "block17_reduced": [
+          "b69f9d03a0f24d5d934c6ea80eb93b04fbf52ee1702bc989ef040ce1e832f35a",
+          "40b027980e2cb3d4f09e86b125a67a9287316a19846bfa713d27dfe4883f6ce6"
+        ],
+        "block18_writer_input": [
+          "b1f8ca375dc6117961a249d685ed699a3968f945f4c1067d719fd6c1b0b16c07",
+          "bcffaa5816bc4b44a80f18e26fd5d3037b2067894a3bdfbf561ad0acab2765d8"
+        ],
+        "block18_exit": [
+          "c72aba5227b6d271512384f66d1138c29d10a97c6e5c0878c99c8729ae7a38a7",
+          "751fcfc57e2821cc7d62457a347beb9290a396f29b2c26aad604e540a1340186",
+          "9fcb547c3bf1fa52150cfd478fbc19ab09eb9c75377e458a7db18b73706408c1",
+          "99421b03f04c5e20612911127bccef57661d6ac4975a5fc313276f269bacf1aa"
+        ],
+        "lineage": {
+          "writer_step": 6,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            44,
+            45
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "receipt": null
+      },
+      {
+        "rows": 8,
+        "stock_logits_match": false,
+        "raw_logit_hash": "c809f9fb671cc523f0d45fedb15d4909bd608f58256d094dad3275655b690074",
+        "block17_reduced": [
+          "b69f9d03a0f24d5d934c6ea80eb93b04fbf52ee1702bc989ef040ce1e832f35a",
+          "40b027980e2cb3d4f09e86b125a67a9287316a19846bfa713d27dfe4883f6ce6"
+        ],
+        "block18_writer_input": [
+          "b1f8ca375dc6117961a249d685ed699a3968f945f4c1067d719fd6c1b0b16c07",
+          "bcffaa5816bc4b44a80f18e26fd5d3037b2067894a3bdfbf561ad0acab2765d8"
+        ],
+        "block18_exit": [
+          "c72aba5227b6d271512384f66d1138c29d10a97c6e5c0878c99c8729ae7a38a7",
+          "751fcfc57e2821cc7d62457a347beb9290a396f29b2c26aad604e540a1340186",
+          "9fcb547c3bf1fa52150cfd478fbc19ab09eb9c75377e458a7db18b73706408c1",
+          "99421b03f04c5e20612911127bccef57661d6ac4975a5fc313276f269bacf1aa"
+        ],
+        "lineage": {
+          "writer_step": 11,
+          "owner_slot": 1,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            44,
+            45
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "receipt": null
+      },
+      {
+        "rows": 4,
+        "stock_logits_match": false,
+        "raw_logit_hash": "5e55c874d4ee54c06928e729af0b933dbaf9b15bc857361953598bc8dd5009d5",
+        "block17_reduced": [
+          "b69f9d03a0f24d5d934c6ea80eb93b04fbf52ee1702bc989ef040ce1e832f35a",
+          "40b027980e2cb3d4f09e86b125a67a9287316a19846bfa713d27dfe4883f6ce6"
+        ],
+        "block18_writer_input": [
+          "b1f8ca375dc6117961a249d685ed699a3968f945f4c1067d719fd6c1b0b16c07",
+          "bcffaa5816bc4b44a80f18e26fd5d3037b2067894a3bdfbf561ad0acab2765d8"
+        ],
+        "block18_exit": [
+          "c72aba5227b6d271512384f66d1138c29d10a97c6e5c0878c99c8729ae7a38a7",
+          "751fcfc57e2821cc7d62457a347beb9290a396f29b2c26aad604e540a1340186",
+          "9fcb547c3bf1fa52150cfd478fbc19ab09eb9c75377e458a7db18b73706408c1",
+          "99421b03f04c5e20612911127bccef57661d6ac4975a5fc313276f269bacf1aa"
+        ],
+        "lineage": {
+          "writer_step": 16,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "receipt": null
+      }
+    ],
+    "1": [
+      {
+        "rows": 4,
+        "stock_logits_match": false,
+        "raw_logit_hash": "5e55c874d4ee54c06928e729af0b933dbaf9b15bc857361953598bc8dd5009d5",
+        "block17_reduced": [
+          "b69f9d03a0f24d5d934c6ea80eb93b04fbf52ee1702bc989ef040ce1e832f35a",
+          "40b027980e2cb3d4f09e86b125a67a9287316a19846bfa713d27dfe4883f6ce6"
+        ],
+        "block18_writer_input": [
+          "b1f8ca375dc6117961a249d685ed699a3968f945f4c1067d719fd6c1b0b16c07",
+          "bcffaa5816bc4b44a80f18e26fd5d3037b2067894a3bdfbf561ad0acab2765d8"
+        ],
+        "block18_exit": [
+          "c72aba5227b6d271512384f66d1138c29d10a97c6e5c0878c99c8729ae7a38a7",
+          "751fcfc57e2821cc7d62457a347beb9290a396f29b2c26aad604e540a1340186",
+          "9fcb547c3bf1fa52150cfd478fbc19ab09eb9c75377e458a7db18b73706408c1",
+          "99421b03f04c5e20612911127bccef57661d6ac4975a5fc313276f269bacf1aa"
+        ],
+        "lineage": {
+          "writer_step": 0,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "receipt": {
+          "rank": 1,
+          "step": 0,
+          "reference_step": 0,
+          "slot": 0,
+          "positions": [
+            44
+          ],
+          "canonical_sha256": "8d04582cead9a1d89252d43f06d574834242979b614af39baef2f28ff06487b3",
+          "peers_exact": true
+        }
+      },
+      {
+        "rows": 8,
+        "stock_logits_match": false,
+        "raw_logit_hash": "c809f9fb671cc523f0d45fedb15d4909bd608f58256d094dad3275655b690074",
+        "block17_reduced": [
+          "b69f9d03a0f24d5d934c6ea80eb93b04fbf52ee1702bc989ef040ce1e832f35a",
+          "40b027980e2cb3d4f09e86b125a67a9287316a19846bfa713d27dfe4883f6ce6"
+        ],
+        "block18_writer_input": [
+          "b1f8ca375dc6117961a249d685ed699a3968f945f4c1067d719fd6c1b0b16c07",
+          "bcffaa5816bc4b44a80f18e26fd5d3037b2067894a3bdfbf561ad0acab2765d8"
+        ],
+        "block18_exit": [
+          "c72aba5227b6d271512384f66d1138c29d10a97c6e5c0878c99c8729ae7a38a7",
+          "751fcfc57e2821cc7d62457a347beb9290a396f29b2c26aad604e540a1340186",
+          "9fcb547c3bf1fa52150cfd478fbc19ab09eb9c75377e458a7db18b73706408c1",
+          "99421b03f04c5e20612911127bccef57661d6ac4975a5fc313276f269bacf1aa"
+        ],
+        "lineage": {
+          "writer_step": 6,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            44,
+            45
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "receipt": {
+          "rank": 1,
+          "step": 6,
+          "reference_step": 6,
+          "slot": 0,
+          "positions": [
+            44
+          ],
+          "canonical_sha256": "8d04582cead9a1d89252d43f06d574834242979b614af39baef2f28ff06487b3",
+          "peers_exact": true
+        }
+      },
+      {
+        "rows": 8,
+        "stock_logits_match": false,
+        "raw_logit_hash": "c809f9fb671cc523f0d45fedb15d4909bd608f58256d094dad3275655b690074",
+        "block17_reduced": [
+          "b69f9d03a0f24d5d934c6ea80eb93b04fbf52ee1702bc989ef040ce1e832f35a",
+          "40b027980e2cb3d4f09e86b125a67a9287316a19846bfa713d27dfe4883f6ce6"
+        ],
+        "block18_writer_input": [
+          "b1f8ca375dc6117961a249d685ed699a3968f945f4c1067d719fd6c1b0b16c07",
+          "bcffaa5816bc4b44a80f18e26fd5d3037b2067894a3bdfbf561ad0acab2765d8"
+        ],
+        "block18_exit": [
+          "c72aba5227b6d271512384f66d1138c29d10a97c6e5c0878c99c8729ae7a38a7",
+          "751fcfc57e2821cc7d62457a347beb9290a396f29b2c26aad604e540a1340186",
+          "9fcb547c3bf1fa52150cfd478fbc19ab09eb9c75377e458a7db18b73706408c1",
+          "99421b03f04c5e20612911127bccef57661d6ac4975a5fc313276f269bacf1aa"
+        ],
+        "lineage": {
+          "writer_step": 11,
+          "owner_slot": 1,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [
+            44,
+            45
+          ],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "receipt": {
+          "rank": 1,
+          "step": 11,
+          "reference_step": 11,
+          "slot": 1,
+          "positions": [
+            44
+          ],
+          "canonical_sha256": "8d04582cead9a1d89252d43f06d574834242979b614af39baef2f28ff06487b3",
+          "peers_exact": true
+        }
+      },
+      {
+        "rows": 4,
+        "stock_logits_match": false,
+        "raw_logit_hash": "5e55c874d4ee54c06928e729af0b933dbaf9b15bc857361953598bc8dd5009d5",
+        "block17_reduced": [
+          "b69f9d03a0f24d5d934c6ea80eb93b04fbf52ee1702bc989ef040ce1e832f35a",
+          "40b027980e2cb3d4f09e86b125a67a9287316a19846bfa713d27dfe4883f6ce6"
+        ],
+        "block18_writer_input": [
+          "b1f8ca375dc6117961a249d685ed699a3968f945f4c1067d719fd6c1b0b16c07",
+          "bcffaa5816bc4b44a80f18e26fd5d3037b2067894a3bdfbf561ad0acab2765d8"
+        ],
+        "block18_exit": [
+          "c72aba5227b6d271512384f66d1138c29d10a97c6e5c0878c99c8729ae7a38a7",
+          "751fcfc57e2821cc7d62457a347beb9290a396f29b2c26aad604e540a1340186",
+          "9fcb547c3bf1fa52150cfd478fbc19ab09eb9c75377e458a7db18b73706408c1",
+          "99421b03f04c5e20612911127bccef57661d6ac4975a5fc313276f269bacf1aa"
+        ],
+        "lineage": {
+          "writer_step": 16,
+          "owner_slot": 0,
+          "accepted_position": 45,
+          "read_matches_native_writer": true,
+          "incoming_history_exact": true,
+          "incoming_recurrent_exact": true,
+          "projection_changed_positions": [],
+          "recurrent_operands_changed_positions": {
+            "q": [],
+            "k": [],
+            "v": [],
+            "a": [],
+            "b": []
+          },
+          "producer_input_changed_positions": [],
+          "producer_z_changed_positions": []
+        },
+        "receipt": {
+          "rank": 1,
+          "step": 16,
+          "reference_step": 16,
+          "slot": 0,
+          "positions": [
+            44
+          ],
+          "canonical_sha256": "8d04582cead9a1d89252d43f06d574834242979b614af39baef2f28ff06487b3",
+          "peers_exact": true
+        }
+      }
+    ]
+  }
+}

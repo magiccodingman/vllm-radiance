@@ -1,0 +1,2 @@
+FROM radiance-local:ie027-0d3133c
+RUN --mount=type=bind,source=install_group4.py,target=/tmp/install_group4.py,readonly python3 /tmp/install_group4.py

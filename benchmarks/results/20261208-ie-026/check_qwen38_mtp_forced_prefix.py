@@ -14,10 +14,13 @@ def post(route, data):
         return json.load(response)
 
 
-def completion(prompt, width):
-    obj = post("/v1/completions", dict(model="qwen38-ie026", prompt=prompt, temperature=0,
+def completion(prompt, width, request_id=None):
+    payload = dict(model="qwen38-ie026", prompt=prompt, temperature=0,
                seed=17, max_tokens=width, ignore_eos=True, return_token_ids=True,
-               return_tokens_as_token_ids=True, logprobs=5))
+               return_tokens_as_token_ids=True, logprobs=5)
+    if request_id is not None:
+        payload["request_id"] = request_id
+    obj = post("/v1/completions", payload)
     choice, = obj["choices"]
     score = choice["logprobs"]
     if (len(choice["token_ids"]) != width or choice["finish_reason"] != "length"

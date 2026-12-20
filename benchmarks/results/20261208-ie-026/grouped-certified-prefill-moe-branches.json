@@ -1,0 +1,61 @@
+{
+  "run": "ie026-grouped-moe128.ZnlN6Zvg",
+  "control": "ie026-grouped-hc-causal128.WcbRRSO6",
+  "upper_bound": "native router and shared branches plus combined MLP output",
+  "frozen_wires_exact": true,
+  "peer_wires_exact": 6,
+  "comparisons": [
+    {
+      "rank": 0,
+      "offset": 0,
+      "stages_exact": {
+        "input": true,
+        "shared-gate_up_proj": false,
+        "shared-down_proj": false,
+        "shared-gate": true,
+        "shared-output": false,
+        "router": true,
+        "output": false
+      }
+    },
+    {
+      "rank": 0,
+      "offset": 128,
+      "stages_exact": {
+        "input": true,
+        "shared-gate_up_proj": false,
+        "shared-down_proj": false,
+        "shared-gate": true,
+        "shared-output": false,
+        "router": true,
+        "output": false
+      }
+    },
+    {
+      "rank": 1,
+      "offset": 0,
+      "stages_exact": {
+        "input": true,
+        "shared-gate_up_proj": false,
+        "shared-down_proj": false,
+        "shared-gate": true,
+        "shared-output": false,
+        "router": true,
+        "output": false
+      }
+    },
+    {
+      "rank": 1,
+      "offset": 128,
+      "stages_exact": {
+        "input": true,
+        "shared-gate_up_proj": false,
+        "shared-down_proj": false,
+        "shared-gate": true,
+        "shared-output": false,
+        "router": true,
+        "output": false
+      }
+    }
+  ]
+}

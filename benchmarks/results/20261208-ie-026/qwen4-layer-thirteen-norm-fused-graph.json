@@ -1,0 +1,179 @@
+{
+  "fixture_sha256": "37c18408f2ad53eb25e35f20742f80bdea4bb9f7eb8f6aa5253b40b7dc35ea04",
+  "cases": [
+    {
+      "tokens": 4,
+      "input_strides": [
+        2048,
+        128,
+        1
+      ],
+      "gate_strides": [
+        6144,
+        128,
+        1
+      ],
+      "stock_fp64_differences": 0,
+      "native_fp64_differences": 0,
+      "native_peer_fp64_differences": null,
+      "stock_eager_graph_differences": 0,
+      "native_eager_graph_differences": 0,
+      "native_graph_relocated_differences": 0,
+      "native_graph_restored_differences": 0,
+      "fused_fp64_differences": 1,
+      "fused_peer_fp64_differences": null,
+      "fused_eager_graph_differences": 0,
+      "fused_graph_relocated_differences": 0,
+      "fused_graph_restored_differences": 0,
+      "timings": {
+        "stock_eager": {
+          "median_us": 29.690828174352646,
+          "samples_us": [
+            35.10589152574539,
+            30.177077278494835,
+            29.490359127521515,
+            29.690828174352646,
+            29.375828802585602
+          ]
+        },
+        "native_eager": {
+          "median_us": 39.48421776294708,
+          "samples_us": [
+            41.20282828807831,
+            39.4635945558548,
+            39.41423445940018,
+            39.48421776294708,
+            39.555467665195465
+          ]
+        },
+        "stock_graph": {
+          "median_us": 9.634171612560749,
+          "samples_us": [
+            11.095750145614147,
+            9.707609191536903,
+            9.634171612560749,
+            8.703234605491161,
+            8.717609569430351
+          ]
+        },
+        "native_graph": {
+          "median_us": 34.42854806780815,
+          "samples_us": [
+            34.55667197704315,
+            34.43729504942894,
+            34.42854806780815,
+            34.171029925346375,
+            32.28476643562317
+          ]
+        },
+        "fused_eager": {
+          "median_us": 13.532656244933605,
+          "samples_us": [
+            14.501890167593956,
+            13.729702681303024,
+            13.532656244933605,
+            13.47640622407198,
+            13.302655890583992
+          ]
+        },
+        "fused_graph": {
+          "median_us": 4.950687289237976,
+          "samples_us": [
+            4.908187314867973,
+            4.950687289237976,
+            4.9575623124837875,
+            4.9431719817221165,
+            4.960047081112862
+          ]
+        }
+      }
+    },
+    {
+      "tokens": 8,
+      "input_strides": [
+        2048,
+        128,
+        1
+      ],
+      "gate_strides": [
+        6144,
+        128,
+        1
+      ],
+      "stock_fp64_differences": 1,
+      "native_fp64_differences": 0,
+      "native_peer_fp64_differences": 0,
+      "stock_eager_graph_differences": 0,
+      "native_eager_graph_differences": 0,
+      "native_graph_relocated_differences": 0,
+      "native_graph_restored_differences": 0,
+      "fused_fp64_differences": 1,
+      "fused_peer_fp64_differences": 0,
+      "fused_eager_graph_differences": 0,
+      "fused_graph_relocated_differences": 0,
+      "fused_graph_restored_differences": 0,
+      "timings": {
+        "stock_eager": {
+          "median_us": 30.3728599101305,
+          "samples_us": [
+            32.317109405994415,
+            30.57613968849182,
+            30.3728599101305,
+            30.027562752366066,
+            29.695983976125717
+          ]
+        },
+        "native_eager": {
+          "median_us": 39.522361010313034,
+          "samples_us": [
+            40.43735936284065,
+            39.40923511981964,
+            39.54111039638519,
+            39.48361054062843,
+            39.522361010313034
+          ]
+        },
+        "stock_graph": {
+          "median_us": 8.891983889043331,
+          "samples_us": [
+            8.828233927488327,
+            8.891983889043331,
+            8.908843621611595,
+            8.93635954707861,
+            8.89010913670063
+          ]
+        },
+        "native_graph": {
+          "median_us": 34.51479598879814,
+          "samples_us": [
+            34.666672348976135,
+            34.57854688167572,
+            34.51479598879814,
+            33.95792096853256,
+            31.92289173603058
+          ]
+        },
+        "fused_eager": {
+          "median_us": 13.547828420996666,
+          "samples_us": [
+            14.200640842318535,
+            13.553922064602375,
+            13.547828420996666,
+            13.513281010091305,
+            13.388906605541706
+          ]
+        },
+        "fused_graph": {
+          "median_us": 4.920687526464462,
+          "samples_us": [
+            4.926921799778938,
+            4.933171905577183,
+            4.908187314867973,
+            4.915687255561352,
+            4.920687526464462
+          ]
+        }
+      }
+    }
+  ]
+}

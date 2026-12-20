@@ -1,0 +1,6 @@
+# Build from repository root with the verified group-four candidate as BASE.
+ARG BASE
+FROM ${BASE}
+RUN --mount=type=bind,source=patch_qwen_tool_grammar.py,target=/tmp/patch_qwen_tool_grammar.py,readonly \
+    --mount=type=bind,source=_patchlib.py,target=/tmp/_patchlib.py,readonly \
+    PYTHONDONTWRITEBYTECODE=1 python3 /tmp/patch_qwen_tool_grammar.py --sampling-only

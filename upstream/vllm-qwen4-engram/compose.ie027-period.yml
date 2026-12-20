@@ -1,0 +1,7 @@
+# IE027 experiment. Append after compose.ie027-shared-stream.yml.
+# Keep the four-CPU budget while replenishing it every 25 ms.
+services:
+  qwen4:
+    cpus: !reset null
+    cpu_period: 25000
+    cpu_quota: 100000

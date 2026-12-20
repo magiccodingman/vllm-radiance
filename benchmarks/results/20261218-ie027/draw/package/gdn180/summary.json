@@ -1,0 +1,202 @@
+{
+  "session": "ie027-gdn180-00dDj60K",
+  "manifest": "2b46aba80e1a18a5c686b16bfc801bf9c6adb939071d1d8dbc45de22b26906e4",
+  "solo": [
+    true,
+    true
+  ],
+  "checks": {
+    "late-off": {
+      "r53": false,
+      "solo": true,
+      "r52_late": false,
+      "peer": true,
+      "length": 400,
+      "ranks": []
+    },
+    "late-36": {
+      "r53": true,
+      "solo": false,
+      "r52_late": false,
+      "peer": true,
+      "length": 255,
+      "ranks": [
+        {
+          "rank": 0,
+          "join": 132,
+          "changed": 27,
+          "first": [
+            {
+              "position": 132,
+              "loc": [
+                0,
+                1,
+                58
+              ],
+              "first": [
+                "1.output"
+              ],
+              "hidden": true
+            },
+            {
+              "position": 133,
+              "loc": [
+                0,
+                1,
+                2
+              ],
+              "first": [],
+              "hidden": true
+            },
+            {
+              "position": 134,
+              "loc": [
+                0,
+                1,
+                2
+              ],
+              "first": [],
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "rank": 1,
+          "join": 132,
+          "changed": 27,
+          "first": [
+            {
+              "position": 132,
+              "loc": [
+                0,
+                1,
+                58
+              ],
+              "first": [
+                "1.norm",
+                "1.output"
+              ],
+              "hidden": true
+            },
+            {
+              "position": 133,
+              "loc": [
+                0,
+                1,
+                2
+              ],
+              "first": [],
+              "hidden": true
+            },
+            {
+              "position": 134,
+              "loc": [
+                0,
+                1,
+                2
+              ],
+              "first": [],
+              "hidden": true
+            }
+          ]
+        }
+      ]
+    },
+    "late-36-repeat": {
+      "r53": true,
+      "solo": false,
+      "r52_late": false,
+      "peer": true,
+      "length": 255,
+      "ranks": [
+        {
+          "rank": 0,
+          "join": 132,
+          "changed": 27,
+          "first": [
+            {
+              "position": 132,
+              "loc": [
+                0,
+                1,
+                58
+              ],
+              "first": [
+                "1.output"
+              ],
+              "hidden": true
+            },
+            {
+              "position": 133,
+              "loc": [
+                0,
+                1,
+                2
+              ],
+              "first": [],
+              "hidden": true
+            },
+            {
+              "position": 134,
+              "loc": [
+                0,
+                1,
+                2
+              ],
+              "first": [],
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "rank": 1,
+          "join": 132,
+          "changed": 27,
+          "first": [
+            {
+              "position": 132,
+              "loc": [
+                0,
+                1,
+                58
+              ],
+              "first": [
+                "1.norm",
+                "1.output"
+              ],
+              "hidden": true
+            },
+            {
+              "position": 133,
+              "loc": [
+                0,
+                1,
+                2
+              ],
+              "first": [],
+              "hidden": true
+            },
+            {
+              "position": 134,
+              "loc": [
+                0,
+                1,
+                2
+              ],
+              "first": [],
+              "hidden": true
+            }
+          ]
+        }
+      ]
+    },
+    "late-36-control": {
+      "r53": false,
+      "solo": true,
+      "r52_late": false,
+      "peer": true,
+      "length": 400,
+      "ranks": []
+    }
+  }
+}

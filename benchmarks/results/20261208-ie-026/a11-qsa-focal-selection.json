@@ -1,0 +1,282 @@
+{
+  "run": "ie026-a11-qsa-focal-2ECNFPlK",
+  "descriptor": "AMD Quark MXFP4 TP2 eager prefill, layer 3 final query row, stock top-k",
+  "observer_wire": {
+    "64": {
+      "token_matches": 9,
+      "score_matches": 9
+    },
+    "2016": {
+      "token_matches": 9,
+      "score_matches": 9
+    },
+    "2056": {
+      "token_matches": 9,
+      "score_matches": 0
+    },
+    "2164": {
+      "token_matches": 9,
+      "score_matches": 0
+    }
+  },
+  "observations": [
+    {
+      "rank": 0,
+      "layer": "language_model.model.layers.3.self_attn.indexer",
+      "rows": 2016,
+      "position": 2015,
+      "visible": 504,
+      "selected_width": 504,
+      "captures": [
+        {
+          "sha256": "da1a504ef892fd718c9e202de39840f9a3579bdc37b97eaa91b4ae66ee535d33",
+          "cutoff_margin": null,
+          "topk_valid": true,
+          "order_sha256": "9fbb766fae45290d229463c5308333179fc647c0c0edf0cc845e86784ee7ae8b",
+          "membership_sha256": "9fbb766fae45290d229463c5308333179fc647c0c0edf0cc845e86784ee7ae8b"
+        },
+        {
+          "sha256": "da1a504ef892fd718c9e202de39840f9a3579bdc37b97eaa91b4ae66ee535d33",
+          "cutoff_margin": null,
+          "topk_valid": true,
+          "order_sha256": "9fbb766fae45290d229463c5308333179fc647c0c0edf0cc845e86784ee7ae8b",
+          "membership_sha256": "9fbb766fae45290d229463c5308333179fc647c0c0edf0cc845e86784ee7ae8b"
+        },
+        {
+          "sha256": "da1a504ef892fd718c9e202de39840f9a3579bdc37b97eaa91b4ae66ee535d33",
+          "cutoff_margin": null,
+          "topk_valid": true,
+          "order_sha256": "9fbb766fae45290d229463c5308333179fc647c0c0edf0cc845e86784ee7ae8b",
+          "membership_sha256": "9fbb766fae45290d229463c5308333179fc647c0c0edf0cc845e86784ee7ae8b"
+        }
+      ],
+      "pairs": [
+        {
+          "same_q": true,
+          "same_logical_k": true,
+          "same_scores": true,
+          "different_visible_scores": 0,
+          "max_score_delta": 0.0,
+          "same_selection_order": true,
+          "same_selection_set": true
+        },
+        {
+          "same_q": true,
+          "same_logical_k": true,
+          "same_scores": true,
+          "different_visible_scores": 0,
+          "max_score_delta": 0.0,
+          "same_selection_order": true,
+          "same_selection_set": true
+        },
+        {
+          "same_q": true,
+          "same_logical_k": true,
+          "same_scores": true,
+          "different_visible_scores": 0,
+          "max_score_delta": 0.0,
+          "same_selection_order": true,
+          "same_selection_set": true
+        }
+      ]
+    },
+    {
+      "rank": 0,
+      "layer": "language_model.model.layers.3.self_attn.indexer",
+      "rows": 2056,
+      "position": 2055,
+      "visible": 514,
+      "selected_width": 512,
+      "captures": [
+        {
+          "sha256": "1332c26226412c76a197b9819d94a45304df06aaa1665e817024fb4302a0771d",
+          "cutoff_margin": 0.2687642574310303,
+          "topk_valid": true,
+          "order_sha256": "bb71919796f0075750a53b2f884106af1fad0ba21cc59abdfb68dad919f48562",
+          "membership_sha256": "88cb48e83f75b325d6046b0b7190c8eb095f820668ddb435a55d89b86140ded6"
+        },
+        {
+          "sha256": "1332c26226412c76a197b9819d94a45304df06aaa1665e817024fb4302a0771d",
+          "cutoff_margin": 0.2687642574310303,
+          "topk_valid": true,
+          "order_sha256": "bb71919796f0075750a53b2f884106af1fad0ba21cc59abdfb68dad919f48562",
+          "membership_sha256": "88cb48e83f75b325d6046b0b7190c8eb095f820668ddb435a55d89b86140ded6"
+        },
+        {
+          "sha256": "e78f4d68a7fada72c2947a6556650b03ef7211dac7c00814cb74c5db3690aa85",
+          "cutoff_margin": 0.2687642574310303,
+          "topk_valid": true,
+          "order_sha256": "2b5b4e965f31051adf25475b66acf581019c5f185ca3a32c48c2e03b3fbb7668",
+          "membership_sha256": "88cb48e83f75b325d6046b0b7190c8eb095f820668ddb435a55d89b86140ded6"
+        }
+      ],
+      "pairs": [
+        {
+          "same_q": true,
+          "same_logical_k": true,
+          "same_scores": true,
+          "different_visible_scores": 0,
+          "max_score_delta": 0.0,
+          "same_selection_order": true,
+          "same_selection_set": true
+        },
+        {
+          "same_q": true,
+          "same_logical_k": true,
+          "same_scores": true,
+          "different_visible_scores": 0,
+          "max_score_delta": 0.0,
+          "same_selection_order": false,
+          "same_selection_set": true
+        },
+        {
+          "same_q": true,
+          "same_logical_k": true,
+          "same_scores": true,
+          "different_visible_scores": 0,
+          "max_score_delta": 0.0,
+          "same_selection_order": false,
+          "same_selection_set": true
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "layer": "language_model.model.layers.3.self_attn.indexer",
+      "rows": 2016,
+      "position": 2015,
+      "visible": 504,
+      "selected_width": 504,
+      "captures": [
+        {
+          "sha256": "b1603abbb0803401f1de4c9886a78d4e7030d80d581d6f287e2917854387ec07",
+          "cutoff_margin": null,
+          "topk_valid": true,
+          "order_sha256": "9fbb766fae45290d229463c5308333179fc647c0c0edf0cc845e86784ee7ae8b",
+          "membership_sha256": "9fbb766fae45290d229463c5308333179fc647c0c0edf0cc845e86784ee7ae8b"
+        },
+        {
+          "sha256": "b1603abbb0803401f1de4c9886a78d4e7030d80d581d6f287e2917854387ec07",
+          "cutoff_margin": null,
+          "topk_valid": true,
+          "order_sha256": "9fbb766fae45290d229463c5308333179fc647c0c0edf0cc845e86784ee7ae8b",
+          "membership_sha256": "9fbb766fae45290d229463c5308333179fc647c0c0edf0cc845e86784ee7ae8b"
+        },
+        {
+          "sha256": "b1603abbb0803401f1de4c9886a78d4e7030d80d581d6f287e2917854387ec07",
+          "cutoff_margin": null,
+          "topk_valid": true,
+          "order_sha256": "9fbb766fae45290d229463c5308333179fc647c0c0edf0cc845e86784ee7ae8b",
+          "membership_sha256": "9fbb766fae45290d229463c5308333179fc647c0c0edf0cc845e86784ee7ae8b"
+        }
+      ],
+      "pairs": [
+        {
+          "same_q": true,
+          "same_logical_k": true,
+          "same_scores": true,
+          "different_visible_scores": 0,
+          "max_score_delta": 0.0,
+          "same_selection_order": true,
+          "same_selection_set": true
+        },
+        {
+          "same_q": true,
+          "same_logical_k": true,
+          "same_scores": true,
+          "different_visible_scores": 0,
+          "max_score_delta": 0.0,
+          "same_selection_order": true,
+          "same_selection_set": true
+        },
+        {
+          "same_q": true,
+          "same_logical_k": true,
+          "same_scores": true,
+          "different_visible_scores": 0,
+          "max_score_delta": 0.0,
+          "same_selection_order": true,
+          "same_selection_set": true
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "layer": "language_model.model.layers.3.self_attn.indexer",
+      "rows": 2056,
+      "position": 2055,
+      "visible": 514,
+      "selected_width": 512,
+      "captures": [
+        {
+          "sha256": "9e1007ec5c07179afc7a0c50e81854d0bfb57ca0b178fadaee293b6a739791f9",
+          "cutoff_margin": 0.2687642574310303,
+          "topk_valid": true,
+          "order_sha256": "88c5caab660eca918f6d23392336d254b3a5b3dfd1eb36db8e89dc51aad488f6",
+          "membership_sha256": "88cb48e83f75b325d6046b0b7190c8eb095f820668ddb435a55d89b86140ded6"
+        },
+        {
+          "sha256": "0f279bc5ff6566100bb24a48b7d922d388a3475742b537c27e7ec3e9120f7aed",
+          "cutoff_margin": 0.2687642574310303,
+          "topk_valid": true,
+          "order_sha256": "5cdbfbb70f4df6ce88fe82ac72dcf961b339558ab2550946b24cbc6e1cc21bd1",
+          "membership_sha256": "88cb48e83f75b325d6046b0b7190c8eb095f820668ddb435a55d89b86140ded6"
+        },
+        {
+          "sha256": "9e1007ec5c07179afc7a0c50e81854d0bfb57ca0b178fadaee293b6a739791f9",
+          "cutoff_margin": 0.2687642574310303,
+          "topk_valid": true,
+          "order_sha256": "88c5caab660eca918f6d23392336d254b3a5b3dfd1eb36db8e89dc51aad488f6",
+          "membership_sha256": "88cb48e83f75b325d6046b0b7190c8eb095f820668ddb435a55d89b86140ded6"
+        }
+      ],
+      "pairs": [
+        {
+          "same_q": true,
+          "same_logical_k": true,
+          "same_scores": true,
+          "different_visible_scores": 0,
+          "max_score_delta": 0.0,
+          "same_selection_order": false,
+          "same_selection_set": true
+        },
+        {
+          "same_q": true,
+          "same_logical_k": true,
+          "same_scores": true,
+          "different_visible_scores": 0,
+          "max_score_delta": 0.0,
+          "same_selection_order": true,
+          "same_selection_set": true
+        },
+        {
+          "same_q": true,
+          "same_logical_k": true,
+          "same_scores": true,
+          "different_visible_scores": 0,
+          "max_score_delta": 0.0,
+          "same_selection_order": false,
+          "same_selection_set": true
+        }
+      ]
+    }
+  ],
+  "private_source_sha256": {
+    "hooks/qsa.py": "6385657a8c7210fb070654565388a9af60e6a2069819910eed02a0c9aa7a1648",
+    "hooks/qsa_indexer.py": "99db9c63f9ccbf667347c94477e67d1feb120539e1abe984e091e8f759336b65",
+    "radiance_qsa_focal_observer.py": "d3d5e89c5eaeb6ca7f547e4920d0e9ed341ad069661f8c1e1bf8e9a8883eda03",
+    "fidelity.json": "69ed1349ce5a65eb07d692f1ab36a38ccb59e16fe761833da27dfa80577ed584"
+  },
+  "restoration": {
+    "exit": 0,
+    "health": 200,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "lease_released": true
+  },
+  "interpretation": "Competitive QSA selected membership is valid and exact, but stock order varies for authenticated identical operands. The expand kernel preserves that order. This result does not establish downstream causality."
+}

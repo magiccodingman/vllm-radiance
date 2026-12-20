@@ -1,0 +1,4249 @@
+{
+  "run": "ie026-qwen4-gdn-qsa-substitution.srOTMUFE",
+  "image": "sha256:fb6af2f468d038c2b3548d57e8cd8725e92a935c2dc4d4b2e8ceb95c7245aba9",
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "8ffd3ad804127d1e2dc0f8d053f4b6ff2255e2bc2a95d2633e971d96fc85cb35",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "wire_bracket_exact": false,
+  "off_controls_exact": true,
+  "field_matches": {
+    "on": {
+      "solo_before": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_first": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": false,
+          "text": false,
+          "finish_reason": true,
+          "logprobs": false
+        }
+      },
+      "paired_reversed": {
+        "transaction-retry": {
+          "token_ids": false,
+          "text": false,
+          "finish_reason": true,
+          "logprobs": false
+        },
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "solo_after": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      }
+    },
+    "off-after": {
+      "solo_before": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_first": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_reversed": {
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "solo_after": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      }
+    }
+  },
+  "counters": {
+    "off-before": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    },
+    "on": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 27.0,
+        "drafted": 81.0,
+        "accepted": 37.0
+      },
+      "paired_reversed": {
+        "drafts": 27.0,
+        "drafted": 81.0,
+        "accepted": 37.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    },
+    "off-after": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    }
+  },
+  "rank_records": [
+    20,
+    20
+  ],
+  "rank_semantics_match": true,
+  "rank_slot_vectors_match": true,
+  "cache_group_counts": {
+    "7": 20
+  },
+  "draft_width_shapes": {
+    "(3,)": 14,
+    "(3, 3)": 6
+  },
+  "shared_solo_paired_packet_signatures": 6,
+  "gdn_entry": {
+    "layer": 2,
+    "steps": 4,
+    "matches": [
+      {
+        "rank": 0,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 3,
+        "solo_owner_slot": 0,
+        "mixed_step": 6,
+        "mixed_owner_slot": 1,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 0,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 3,
+        "solo_owner_slot": 0,
+        "mixed_step": 10,
+        "mixed_owner_slot": 0,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 0,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 17,
+        "solo_owner_slot": 0,
+        "mixed_step": 6,
+        "mixed_owner_slot": 1,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 0,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 17,
+        "solo_owner_slot": 0,
+        "mixed_step": 10,
+        "mixed_owner_slot": 0,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 1,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 3,
+        "solo_owner_slot": 0,
+        "mixed_step": 6,
+        "mixed_owner_slot": 1,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 1,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 3,
+        "solo_owner_slot": 0,
+        "mixed_step": 10,
+        "mixed_owner_slot": 0,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 1,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 17,
+        "solo_owner_slot": 0,
+        "mixed_step": 6,
+        "mixed_owner_slot": 1,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 1,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 17,
+        "solo_owner_slot": 0,
+        "mixed_step": 10,
+        "mixed_owner_slot": 0,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      }
+    ],
+    "storage_extent_recorded": true,
+    "bundle_sha256": "8fbb489202185310aa912e8af74de338f0cc4f0fe756ae292c2c960422ae2059"
+  },
+  "first_proposals": {
+    "scheduler_binding": {
+      "scheduler_placeholder": 26
+    },
+    "comparisons": [
+      {
+        "position": 58,
+        "solo_step": 0,
+        "paired_step": 6,
+        "paired_slot": 0,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 58,
+        "solo_step": 0,
+        "paired_step": 10,
+        "paired_slot": 1,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 49,
+        "solo_step": 3,
+        "paired_step": 6,
+        "paired_slot": 1,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 49,
+        "solo_step": 3,
+        "paired_step": 10,
+        "paired_slot": 0,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 58,
+        "solo_step": 14,
+        "paired_step": 6,
+        "paired_slot": 0,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 58,
+        "solo_step": 14,
+        "paired_step": 10,
+        "paired_slot": 1,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 49,
+        "solo_step": 17,
+        "paired_step": 6,
+        "paired_slot": 1,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 49,
+        "solo_step": 17,
+        "paired_step": 10,
+        "paired_slot": 0,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      }
+    ]
+  },
+  "draft_features": {
+    "records_by_rank": [
+      8,
+      8
+    ],
+    "comparisons": [
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "solo_step": 0,
+        "paired_step": 6,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "solo_step": 0,
+        "paired_step": 10,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "solo_step": 3,
+        "paired_step": 6,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "solo_step": 3,
+        "paired_step": 10,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "solo_step": 14,
+        "paired_step": 6,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "solo_step": 14,
+        "paired_step": 10,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "solo_step": 17,
+        "paired_step": 6,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "solo_step": 17,
+        "paired_step": 10,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "solo_step": 0,
+        "paired_step": 6,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "solo_step": 0,
+        "paired_step": 10,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "solo_step": 3,
+        "paired_step": 6,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "solo_step": 3,
+        "paired_step": 10,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "solo_step": 14,
+        "paired_step": 6,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "solo_step": 14,
+        "paired_step": 10,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "solo_step": 17,
+        "paired_step": 6,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "solo_step": 17,
+        "paired_step": 10,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      }
+    ],
+    "bundle_sha256": "11209578b55edf8d7acf60be8a60874bdbb4eeee8ac2418e72f124a68e78dd90"
+  },
+  "draft_query": {
+    "receipts": 16,
+    "comparisons": [
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      }
+    ],
+    "bundle_sha256": "14e7d7e962982e19dd93ef9f9d353789cf34662eb41742817e2ca2fd1d3cb552",
+    "context_bundle_sha256": "ff825ed1b921efe2c18fb1006ec31d7df7d29ac24f890ca505f295d7ca859fea",
+    "cache_bundle_sha256": "a426fc5014bbf274c83c65f2dbfc525b509fdb710da20ddd14741d2ffae30d34",
+    "cache_writer_slots_match_reader": true,
+    "detailed_first_layer": true,
+    "layer_bundle_sha256": "570a2e287bb17c6c6851b13da5ef2da3d2bb27fb8a7d1bb5fe53a4220151708a",
+    "scaled_mm_bundle_sha256": "5b5b5d0fca8b19bb0003f9214e88e04b0d1079abbcd1b3d6938c5bfb453209e5",
+    "substitution_bundle_sha256": "d5ce59ca7645cd64700e96e8a65e55aa6575bd5c0c2671f4ab27c0c287ede587",
+    "substitution_controls_pass": true
+  },
+  "target_verifier": {
+    "records_by_rank": [
+      4,
+      4
+    ],
+    "comparisons": [
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 6,
+        "peer_slot": 1,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          3
+        ],
+        "rejected_counts": [
+          1,
+          1
+        ],
+        "sampled_ids_exact": true,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.125,
+            0.875,
+            7.9375,
+            0.25
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 10,
+        "peer_slot": 0,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          3
+        ],
+        "rejected_counts": [
+          1,
+          1
+        ],
+        "sampled_ids_exact": true,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.125,
+            0.875,
+            7.9375,
+            0.25
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 17,
+        "peer_step": 6,
+        "peer_slot": 1,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          3
+        ],
+        "rejected_counts": [
+          1,
+          1
+        ],
+        "sampled_ids_exact": true,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.125,
+            0.875,
+            7.9375,
+            0.25
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 17,
+        "peer_step": 10,
+        "peer_slot": 0,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          3
+        ],
+        "rejected_counts": [
+          1,
+          1
+        ],
+        "sampled_ids_exact": true,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.125,
+            0.875,
+            7.9375,
+            0.25
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 6,
+        "peer_slot": 1,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          3
+        ],
+        "rejected_counts": [
+          1,
+          1
+        ],
+        "sampled_ids_exact": true,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.125,
+            0.875,
+            7.9375,
+            0.25
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 10,
+        "peer_slot": 0,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          3
+        ],
+        "rejected_counts": [
+          1,
+          1
+        ],
+        "sampled_ids_exact": true,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.125,
+            0.875,
+            7.9375,
+            0.25
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 17,
+        "peer_step": 6,
+        "peer_slot": 1,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          3
+        ],
+        "rejected_counts": [
+          1,
+          1
+        ],
+        "sampled_ids_exact": true,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.125,
+            0.875,
+            7.9375,
+            0.25
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 17,
+        "peer_step": 10,
+        "peer_slot": 0,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          3
+        ],
+        "rejected_counts": [
+          1,
+          1
+        ],
+        "sampled_ids_exact": true,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.125,
+            0.875,
+            7.9375,
+            0.25
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      }
+    ],
+    "bundle_sha256": "a04f120e5ec6d1eda0150e74a1345d86f9a9b9a8773e75cad91e5fde260eaf20"
+  },
+  "target_layers": {
+    "sites_compared": 37,
+    "comparisons": [
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_site": "gdn.qkv",
+        "row_exact": {
+          "input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "prior_block": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "prior_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "after_ple": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "pre_mix_block": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "pre_mix_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_residual": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.qkv": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "gdn.a": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.b": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.conv": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.recurrent": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.z": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.normalized": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_local": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_replayed": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_reduced": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_residual": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "layer3.input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "layer3.attention_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.raw-qkv": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "qsa.effective-qkv": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.selected": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.main-query": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.attention-result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.projection-input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.projection-output": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "layer3.attention_result": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "layer3.mlp_input": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "layer3.mlp_result": [
+            false,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 10,
+        "first_differing_site": "gdn.qkv",
+        "row_exact": {
+          "input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "prior_block": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "prior_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "after_ple": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "pre_mix_block": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "pre_mix_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_residual": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.qkv": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "gdn.a": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.b": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.conv": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.recurrent": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.z": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.normalized": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_local": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_replayed": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_reduced": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_residual": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "layer3.input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "layer3.attention_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.raw-qkv": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "qsa.effective-qkv": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.selected": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.main-query": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.attention-result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.projection-input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.projection-output": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "layer3.attention_result": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "layer3.mlp_input": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "layer3.mlp_result": [
+            false,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 17,
+        "peer_step": 6,
+        "first_differing_site": "gdn.qkv",
+        "row_exact": {
+          "input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "prior_block": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "prior_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "after_ple": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "pre_mix_block": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "pre_mix_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_residual": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.qkv": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "gdn.a": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.b": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.conv": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.recurrent": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.z": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.normalized": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_local": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_replayed": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_reduced": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_residual": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "layer3.input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "layer3.attention_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.raw-qkv": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "qsa.effective-qkv": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.selected": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.main-query": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.attention-result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.projection-input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.projection-output": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "layer3.attention_result": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "layer3.mlp_input": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "layer3.mlp_result": [
+            false,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 17,
+        "peer_step": 10,
+        "first_differing_site": "gdn.qkv",
+        "row_exact": {
+          "input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "prior_block": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "prior_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "after_ple": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "pre_mix_block": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "pre_mix_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_residual": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.qkv": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "gdn.a": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.b": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.conv": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.recurrent": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.z": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.normalized": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_local": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_replayed": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_reduced": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_residual": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "layer3.input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "layer3.attention_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.raw-qkv": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "qsa.effective-qkv": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.selected": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.main-query": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.attention-result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.projection-input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.projection-output": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "layer3.attention_result": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "layer3.mlp_input": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "layer3.mlp_result": [
+            false,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_site": "gdn.qkv",
+        "row_exact": {
+          "input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "prior_block": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "prior_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "after_ple": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "pre_mix_block": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "pre_mix_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_residual": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.qkv": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "gdn.a": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.b": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.conv": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "gdn.recurrent": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "gdn.z": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.normalized": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_local": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "gdn.out_replayed": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_reduced": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_residual": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "layer3.input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "layer3.attention_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.raw-qkv": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.effective-qkv": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.selected": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.main-query": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.attention-result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.projection-input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.projection-output": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "layer3.attention_result": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "layer3.mlp_input": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "layer3.mlp_result": [
+            false,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 10,
+        "first_differing_site": "gdn.qkv",
+        "row_exact": {
+          "input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "prior_block": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "prior_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "after_ple": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "pre_mix_block": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "pre_mix_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_residual": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.qkv": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "gdn.a": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.b": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.conv": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "gdn.recurrent": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "gdn.z": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.normalized": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_local": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "gdn.out_replayed": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_reduced": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_residual": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "layer3.input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "layer3.attention_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.raw-qkv": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.effective-qkv": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.selected": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.main-query": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.attention-result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.projection-input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.projection-output": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "layer3.attention_result": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "layer3.mlp_input": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "layer3.mlp_result": [
+            false,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 17,
+        "peer_step": 6,
+        "first_differing_site": "gdn.qkv",
+        "row_exact": {
+          "input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "prior_block": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "prior_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "after_ple": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "pre_mix_block": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "pre_mix_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_residual": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.qkv": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "gdn.a": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.b": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.conv": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "gdn.recurrent": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "gdn.z": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.normalized": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_local": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "gdn.out_replayed": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_reduced": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_residual": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "layer3.input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "layer3.attention_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.raw-qkv": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.effective-qkv": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.selected": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.main-query": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.attention-result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.projection-input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.projection-output": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "layer3.attention_result": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "layer3.mlp_input": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "layer3.mlp_result": [
+            false,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 17,
+        "peer_step": 10,
+        "first_differing_site": "gdn.qkv",
+        "row_exact": {
+          "input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "prior_block": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "prior_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "after_ple": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "pre_mix_block": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "pre_mix_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_residual": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.qkv": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "gdn.a": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.b": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.conv": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "gdn.recurrent": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "gdn.z": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.normalized": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_local": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "gdn.out_replayed": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "gdn.out_reduced": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "attention_result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_injection": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_residual": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "mlp_result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "layer3.input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "layer3.attention_input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.raw-qkv": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.effective-qkv": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.selected": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.main-query": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.attention-result": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.projection-input": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "qsa.projection-output": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "layer3.attention_result": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "layer3.mlp_input": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "layer3.mlp_result": [
+            false,
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    ],
+    "bundle_sha256": "e3fb7868a0f46a58a61db88efb25eff34e9d9b5eaef75e82d25be6ccee4ae1ba",
+    "stock_baseline_bundle_sha256": "62f3e0dbcbdf282749d0d6fafa3ffb56329e7c6e6304e4ad86aa701e7eb4b35e",
+    "stock_baseline_run": "ie026-qwen4-target-gdn-projection.wpga9nvz",
+    "stock_focal_operands_and_outputs_exact": true,
+    "peer_local_rows_unchanged": true,
+    "verifier_vs_stock": [
+      {
+        "rank": 0,
+        "step": 3,
+        "target_logits_exact": true,
+        "sampled_ids_exact": true
+      },
+      {
+        "rank": 0,
+        "step": 6,
+        "target_logits_exact": false,
+        "sampled_ids_exact": false
+      },
+      {
+        "rank": 0,
+        "step": 10,
+        "target_logits_exact": false,
+        "sampled_ids_exact": false
+      },
+      {
+        "rank": 0,
+        "step": 17,
+        "target_logits_exact": true,
+        "sampled_ids_exact": true
+      },
+      {
+        "rank": 1,
+        "step": 3,
+        "target_logits_exact": true,
+        "sampled_ids_exact": true
+      },
+      {
+        "rank": 1,
+        "step": 6,
+        "target_logits_exact": false,
+        "sampled_ids_exact": false
+      },
+      {
+        "rank": 1,
+        "step": 10,
+        "target_logits_exact": false,
+        "sampled_ids_exact": false
+      },
+      {
+        "rank": 1,
+        "step": 17,
+        "target_logits_exact": true,
+        "sampled_ids_exact": true
+      }
+    ],
+    "qsa_baseline_bundle_sha256": "621c334d40795c0c10032fcc1d85fa8214c2bb8b3580e58fcc5a58bacedeb2e8",
+    "qsa_baseline_run": "ie026-qwen4-gdn-carry-qsa.GsYpEHk3",
+    "qsa_baseline_focal_operands_and_stock_outputs_exact": true,
+    "qsa_peer_local_rows_unchanged": true,
+    "relocated_physical_cache_packets": {
+      "ie026-qwen4-target-gdn-projection.wpga9nvz": [
+        [
+          0,
+          17
+        ],
+        [
+          1,
+          17
+        ]
+      ],
+      "ie026-qwen4-gdn-carry-qsa.GsYpEHk3": [
+        [
+          0,
+          17
+        ],
+        [
+          1,
+          17
+        ]
+      ]
+    }
+  },
+  "packet_bundle_sha256": "32c1a616a88f7668b8dca1dfb5b68324bc2f2d305fb0722ffbdd28fa8f50217c"
+}

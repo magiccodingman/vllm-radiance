@@ -1,0 +1,926 @@
+{
+  "writer_projections": {
+    "0": {
+      "writer-qsa27": {
+        "weight_sha256": "53ec18e968a64dc302365c78802847d30346874538d9b17baa11aa336ac59c73",
+        "distinct_certified_words": 9216,
+        "positions_eligible_for_causal_replay": [
+          45
+        ],
+        "arms": [
+          {
+            "step": 0,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "42e22d0346d47b778a22f14beaed41c9a0721c3620b8440d3c343b772bbff9aa",
+              "d4834e97ef9dc37747194ab915d16f0795d02ccfc8de89f9ad7444c4757a91b1"
+            ],
+            "stock_sha256": [
+              "dca780cd8e3f3aa9e6bf866370aa00848af21fbc2f256818a146c769e2b264f2",
+              "5d77a660ef9b7023aecc7e501057030f5689835a2d8745c98f12eb2a24106733"
+            ],
+            "canonical_sha256": [
+              "dca780cd8e3f3aa9e6bf866370aa00848af21fbc2f256818a146c769e2b264f2",
+              "5d77a660ef9b7023aecc7e501057030f5689835a2d8745c98f12eb2a24106733"
+            ]
+          },
+          {
+            "step": 6,
+            "slot": 0,
+            "rows": 8,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              1
+            ],
+            "stock_words_from_canonical": [
+              0,
+              1
+            ],
+            "input_sha256": [
+              "42e22d0346d47b778a22f14beaed41c9a0721c3620b8440d3c343b772bbff9aa",
+              "d4834e97ef9dc37747194ab915d16f0795d02ccfc8de89f9ad7444c4757a91b1"
+            ],
+            "stock_sha256": [
+              "dca780cd8e3f3aa9e6bf866370aa00848af21fbc2f256818a146c769e2b264f2",
+              "2e0cacaff19535fd27a1cac18f5a06eaaeefe2730852244bf0d6e9a42e260df1"
+            ],
+            "canonical_sha256": [
+              "dca780cd8e3f3aa9e6bf866370aa00848af21fbc2f256818a146c769e2b264f2",
+              "5d77a660ef9b7023aecc7e501057030f5689835a2d8745c98f12eb2a24106733"
+            ]
+          },
+          {
+            "step": 11,
+            "slot": 1,
+            "rows": 8,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              1
+            ],
+            "stock_words_from_canonical": [
+              0,
+              1
+            ],
+            "input_sha256": [
+              "42e22d0346d47b778a22f14beaed41c9a0721c3620b8440d3c343b772bbff9aa",
+              "d4834e97ef9dc37747194ab915d16f0795d02ccfc8de89f9ad7444c4757a91b1"
+            ],
+            "stock_sha256": [
+              "dca780cd8e3f3aa9e6bf866370aa00848af21fbc2f256818a146c769e2b264f2",
+              "2e0cacaff19535fd27a1cac18f5a06eaaeefe2730852244bf0d6e9a42e260df1"
+            ],
+            "canonical_sha256": [
+              "dca780cd8e3f3aa9e6bf866370aa00848af21fbc2f256818a146c769e2b264f2",
+              "5d77a660ef9b7023aecc7e501057030f5689835a2d8745c98f12eb2a24106733"
+            ]
+          },
+          {
+            "step": 16,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "42e22d0346d47b778a22f14beaed41c9a0721c3620b8440d3c343b772bbff9aa",
+              "d4834e97ef9dc37747194ab915d16f0795d02ccfc8de89f9ad7444c4757a91b1"
+            ],
+            "stock_sha256": [
+              "dca780cd8e3f3aa9e6bf866370aa00848af21fbc2f256818a146c769e2b264f2",
+              "5d77a660ef9b7023aecc7e501057030f5689835a2d8745c98f12eb2a24106733"
+            ],
+            "canonical_sha256": [
+              "dca780cd8e3f3aa9e6bf866370aa00848af21fbc2f256818a146c769e2b264f2",
+              "5d77a660ef9b7023aecc7e501057030f5689835a2d8745c98f12eb2a24106733"
+            ]
+          }
+        ]
+      },
+      "writer-qsa27-out": {
+        "weight_sha256": "20ac7825adcd9af876b8ccf49e643d74bfed7a9236adddc2d227a777a870f05d",
+        "distinct_certified_words": 4096,
+        "positions_eligible_for_causal_replay": [],
+        "arms": [
+          {
+            "step": 0,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "96aa5294b394ac9ac3da8183d27198e16a8c34392271fd4bec3d23a2facccd79",
+              "17592ed5eafaeb6899ac3b6b6a4dcd6bd44dded232757d2cd6abe372d6aa66a7"
+            ],
+            "stock_sha256": [
+              "81fefb947c077764bc34c4c067cef64c432d5696aea85d6c863c912e64a5c3ac",
+              "565c760ff39fc1c2c891a7bbf6d8a4e0273e591d61d27a473909f37c7e8be655"
+            ],
+            "canonical_sha256": [
+              "81fefb947c077764bc34c4c067cef64c432d5696aea85d6c863c912e64a5c3ac",
+              "565c760ff39fc1c2c891a7bbf6d8a4e0273e591d61d27a473909f37c7e8be655"
+            ]
+          },
+          {
+            "step": 6,
+            "slot": 0,
+            "rows": 8,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "96aa5294b394ac9ac3da8183d27198e16a8c34392271fd4bec3d23a2facccd79",
+              "17592ed5eafaeb6899ac3b6b6a4dcd6bd44dded232757d2cd6abe372d6aa66a7"
+            ],
+            "stock_sha256": [
+              "81fefb947c077764bc34c4c067cef64c432d5696aea85d6c863c912e64a5c3ac",
+              "565c760ff39fc1c2c891a7bbf6d8a4e0273e591d61d27a473909f37c7e8be655"
+            ],
+            "canonical_sha256": [
+              "81fefb947c077764bc34c4c067cef64c432d5696aea85d6c863c912e64a5c3ac",
+              "565c760ff39fc1c2c891a7bbf6d8a4e0273e591d61d27a473909f37c7e8be655"
+            ]
+          },
+          {
+            "step": 11,
+            "slot": 1,
+            "rows": 8,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "96aa5294b394ac9ac3da8183d27198e16a8c34392271fd4bec3d23a2facccd79",
+              "17592ed5eafaeb6899ac3b6b6a4dcd6bd44dded232757d2cd6abe372d6aa66a7"
+            ],
+            "stock_sha256": [
+              "81fefb947c077764bc34c4c067cef64c432d5696aea85d6c863c912e64a5c3ac",
+              "565c760ff39fc1c2c891a7bbf6d8a4e0273e591d61d27a473909f37c7e8be655"
+            ],
+            "canonical_sha256": [
+              "81fefb947c077764bc34c4c067cef64c432d5696aea85d6c863c912e64a5c3ac",
+              "565c760ff39fc1c2c891a7bbf6d8a4e0273e591d61d27a473909f37c7e8be655"
+            ]
+          },
+          {
+            "step": 16,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "96aa5294b394ac9ac3da8183d27198e16a8c34392271fd4bec3d23a2facccd79",
+              "17592ed5eafaeb6899ac3b6b6a4dcd6bd44dded232757d2cd6abe372d6aa66a7"
+            ],
+            "stock_sha256": [
+              "81fefb947c077764bc34c4c067cef64c432d5696aea85d6c863c912e64a5c3ac",
+              "565c760ff39fc1c2c891a7bbf6d8a4e0273e591d61d27a473909f37c7e8be655"
+            ],
+            "canonical_sha256": [
+              "81fefb947c077764bc34c4c067cef64c432d5696aea85d6c863c912e64a5c3ac",
+              "565c760ff39fc1c2c891a7bbf6d8a4e0273e591d61d27a473909f37c7e8be655"
+            ]
+          }
+        ]
+      }
+    },
+    "1": {
+      "writer-qsa27": {
+        "weight_sha256": "132417c66ead625c9a29fe0c5cf27ed28f914ea130a8402b989117a49c92b418",
+        "distinct_certified_words": 9216,
+        "positions_eligible_for_causal_replay": [
+          44
+        ],
+        "arms": [
+          {
+            "step": 0,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "42e22d0346d47b778a22f14beaed41c9a0721c3620b8440d3c343b772bbff9aa",
+              "d4834e97ef9dc37747194ab915d16f0795d02ccfc8de89f9ad7444c4757a91b1"
+            ],
+            "stock_sha256": [
+              "b985199f8d188b988c7d32350ed9e358dd1e6a3df5a3afcb7200c43659841b45",
+              "e5d27e31a8e98a0cbb43561b74aba490ed263c01aa0da73bf1a0f8fd4b438541"
+            ],
+            "canonical_sha256": [
+              "b985199f8d188b988c7d32350ed9e358dd1e6a3df5a3afcb7200c43659841b45",
+              "e5d27e31a8e98a0cbb43561b74aba490ed263c01aa0da73bf1a0f8fd4b438541"
+            ]
+          },
+          {
+            "step": 6,
+            "slot": 0,
+            "rows": 8,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              1,
+              0
+            ],
+            "stock_words_from_canonical": [
+              1,
+              0
+            ],
+            "input_sha256": [
+              "42e22d0346d47b778a22f14beaed41c9a0721c3620b8440d3c343b772bbff9aa",
+              "d4834e97ef9dc37747194ab915d16f0795d02ccfc8de89f9ad7444c4757a91b1"
+            ],
+            "stock_sha256": [
+              "093f04b5e3677d384cebf1410e5d9da276090574de756bd5b5e5436fe4735137",
+              "e5d27e31a8e98a0cbb43561b74aba490ed263c01aa0da73bf1a0f8fd4b438541"
+            ],
+            "canonical_sha256": [
+              "b985199f8d188b988c7d32350ed9e358dd1e6a3df5a3afcb7200c43659841b45",
+              "e5d27e31a8e98a0cbb43561b74aba490ed263c01aa0da73bf1a0f8fd4b438541"
+            ]
+          },
+          {
+            "step": 11,
+            "slot": 1,
+            "rows": 8,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              1,
+              0
+            ],
+            "stock_words_from_canonical": [
+              1,
+              0
+            ],
+            "input_sha256": [
+              "42e22d0346d47b778a22f14beaed41c9a0721c3620b8440d3c343b772bbff9aa",
+              "d4834e97ef9dc37747194ab915d16f0795d02ccfc8de89f9ad7444c4757a91b1"
+            ],
+            "stock_sha256": [
+              "093f04b5e3677d384cebf1410e5d9da276090574de756bd5b5e5436fe4735137",
+              "e5d27e31a8e98a0cbb43561b74aba490ed263c01aa0da73bf1a0f8fd4b438541"
+            ],
+            "canonical_sha256": [
+              "b985199f8d188b988c7d32350ed9e358dd1e6a3df5a3afcb7200c43659841b45",
+              "e5d27e31a8e98a0cbb43561b74aba490ed263c01aa0da73bf1a0f8fd4b438541"
+            ]
+          },
+          {
+            "step": 16,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "42e22d0346d47b778a22f14beaed41c9a0721c3620b8440d3c343b772bbff9aa",
+              "d4834e97ef9dc37747194ab915d16f0795d02ccfc8de89f9ad7444c4757a91b1"
+            ],
+            "stock_sha256": [
+              "b985199f8d188b988c7d32350ed9e358dd1e6a3df5a3afcb7200c43659841b45",
+              "e5d27e31a8e98a0cbb43561b74aba490ed263c01aa0da73bf1a0f8fd4b438541"
+            ],
+            "canonical_sha256": [
+              "b985199f8d188b988c7d32350ed9e358dd1e6a3df5a3afcb7200c43659841b45",
+              "e5d27e31a8e98a0cbb43561b74aba490ed263c01aa0da73bf1a0f8fd4b438541"
+            ]
+          }
+        ]
+      },
+      "writer-qsa27-out": {
+        "weight_sha256": "55e3be6f39826c85c5f09bec5ac69294bbcbf3d1c50e6a2a69231d263c137bed",
+        "distinct_certified_words": 6144,
+        "positions_eligible_for_causal_replay": [
+          45
+        ],
+        "arms": [
+          {
+            "step": 0,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "a827d1755d256dd96fa14688c6912fe7b93a0896f73a352e42c302041aa4e950",
+              "082370631d1bae362a5793eaf9ff9fa2a280d16a0e3ea76bb16556a3dddae5a6"
+            ],
+            "stock_sha256": [
+              "92cbb2a30fd796e32b1ada451ce7d35fd2f9a044fafc2ec3c6f42cae98c7a553",
+              "c5b8b04738b163476a5b95dc354b689a3698d004bb5673f266794c006f4fb714"
+            ],
+            "canonical_sha256": [
+              "92cbb2a30fd796e32b1ada451ce7d35fd2f9a044fafc2ec3c6f42cae98c7a553",
+              "c5b8b04738b163476a5b95dc354b689a3698d004bb5673f266794c006f4fb714"
+            ]
+          },
+          {
+            "step": 6,
+            "slot": 0,
+            "rows": 8,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              false,
+              true
+            ],
+            "stock_words_from_solo": [
+              28,
+              1
+            ],
+            "stock_words_from_canonical": [
+              0,
+              1
+            ],
+            "input_sha256": [
+              "1c41d8c6c5e2bf80d982133e10c38665867f82668314e16c3604f1a5ba6e4466",
+              "082370631d1bae362a5793eaf9ff9fa2a280d16a0e3ea76bb16556a3dddae5a6"
+            ],
+            "stock_sha256": [
+              "e11859f7bfc1b3e0431d1ae0b4d3c7325832d0ea80f396192c8ee574c2c5224e",
+              "7cca6f5a624170a67b4bb34011c2a4a2e30729c204edffedffc008ccd4edfdd8"
+            ],
+            "canonical_sha256": [
+              "e11859f7bfc1b3e0431d1ae0b4d3c7325832d0ea80f396192c8ee574c2c5224e",
+              "c5b8b04738b163476a5b95dc354b689a3698d004bb5673f266794c006f4fb714"
+            ]
+          },
+          {
+            "step": 11,
+            "slot": 1,
+            "rows": 8,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              false,
+              true
+            ],
+            "stock_words_from_solo": [
+              28,
+              1
+            ],
+            "stock_words_from_canonical": [
+              0,
+              1
+            ],
+            "input_sha256": [
+              "1c41d8c6c5e2bf80d982133e10c38665867f82668314e16c3604f1a5ba6e4466",
+              "082370631d1bae362a5793eaf9ff9fa2a280d16a0e3ea76bb16556a3dddae5a6"
+            ],
+            "stock_sha256": [
+              "e11859f7bfc1b3e0431d1ae0b4d3c7325832d0ea80f396192c8ee574c2c5224e",
+              "7cca6f5a624170a67b4bb34011c2a4a2e30729c204edffedffc008ccd4edfdd8"
+            ],
+            "canonical_sha256": [
+              "e11859f7bfc1b3e0431d1ae0b4d3c7325832d0ea80f396192c8ee574c2c5224e",
+              "c5b8b04738b163476a5b95dc354b689a3698d004bb5673f266794c006f4fb714"
+            ]
+          },
+          {
+            "step": 16,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": null,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "a827d1755d256dd96fa14688c6912fe7b93a0896f73a352e42c302041aa4e950",
+              "082370631d1bae362a5793eaf9ff9fa2a280d16a0e3ea76bb16556a3dddae5a6"
+            ],
+            "stock_sha256": [
+              "92cbb2a30fd796e32b1ada451ce7d35fd2f9a044fafc2ec3c6f42cae98c7a553",
+              "c5b8b04738b163476a5b95dc354b689a3698d004bb5673f266794c006f4fb714"
+            ],
+            "canonical_sha256": [
+              "92cbb2a30fd796e32b1ada451ce7d35fd2f9a044fafc2ec3c6f42cae98c7a553",
+              "c5b8b04738b163476a5b95dc354b689a3698d004bb5673f266794c006f4fb714"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "writer_internal_boundaries": {
+    "0": [
+      {
+        "layer27.attention_input": [],
+        "layer27.attention_result": [],
+        "layer27.attn_hc_block_in": [],
+        "layer27.attn_hc_down": [],
+        "layer27.attn_hc_injection_in": [],
+        "layer27.attn_hc_norm": [],
+        "layer27.attn_hc_residual_in": [],
+        "layer27.attn_hc_residual_out": [],
+        "layer27.attn_hc_up": [],
+        "layer27.input": [],
+        "layer27.mlp_hc_block_in": [],
+        "layer27.mlp_hc_down": [],
+        "layer27.mlp_hc_injection_in": [],
+        "layer27.mlp_hc_norm": [],
+        "layer27.mlp_hc_residual_in": [],
+        "layer27.mlp_hc_residual_out": [],
+        "layer27.mlp_hc_up": [],
+        "layer27.mlp_input": [],
+        "qsa27.attention-result": [],
+        "qsa27.effective-qkv": [],
+        "qsa27.input": [],
+        "qsa27.main-query": [],
+        "qsa27.out_local": [],
+        "qsa27.out_reduced": [],
+        "qsa27.projection-input": [],
+        "qsa27.raw-qkv": []
+      },
+      {
+        "layer27.attention_input": [],
+        "layer27.attention_result": [
+          44
+        ],
+        "layer27.attn_hc_block_in": [],
+        "layer27.attn_hc_down": [],
+        "layer27.attn_hc_injection_in": [],
+        "layer27.attn_hc_norm": [],
+        "layer27.attn_hc_residual_in": [],
+        "layer27.attn_hc_residual_out": [],
+        "layer27.attn_hc_up": [],
+        "layer27.input": [],
+        "layer27.mlp_hc_block_in": [
+          44
+        ],
+        "layer27.mlp_hc_down": [],
+        "layer27.mlp_hc_injection_in": [],
+        "layer27.mlp_hc_norm": [
+          44
+        ],
+        "layer27.mlp_hc_residual_in": [],
+        "layer27.mlp_hc_residual_out": [
+          44
+        ],
+        "layer27.mlp_hc_up": [],
+        "layer27.mlp_input": [
+          44
+        ],
+        "qsa27.attention-result": [],
+        "qsa27.effective-qkv": [
+          45
+        ],
+        "qsa27.input": [],
+        "qsa27.main-query": [
+          45
+        ],
+        "qsa27.out_local": [],
+        "qsa27.out_reduced": [
+          44
+        ],
+        "qsa27.projection-input": [],
+        "qsa27.raw-qkv": [
+          45
+        ]
+      },
+      {
+        "layer27.attention_input": [],
+        "layer27.attention_result": [
+          44
+        ],
+        "layer27.attn_hc_block_in": [],
+        "layer27.attn_hc_down": [],
+        "layer27.attn_hc_injection_in": [],
+        "layer27.attn_hc_norm": [],
+        "layer27.attn_hc_residual_in": [],
+        "layer27.attn_hc_residual_out": [],
+        "layer27.attn_hc_up": [],
+        "layer27.input": [],
+        "layer27.mlp_hc_block_in": [
+          44
+        ],
+        "layer27.mlp_hc_down": [],
+        "layer27.mlp_hc_injection_in": [],
+        "layer27.mlp_hc_norm": [
+          44
+        ],
+        "layer27.mlp_hc_residual_in": [],
+        "layer27.mlp_hc_residual_out": [
+          44
+        ],
+        "layer27.mlp_hc_up": [],
+        "layer27.mlp_input": [
+          44
+        ],
+        "qsa27.attention-result": [],
+        "qsa27.effective-qkv": [
+          45
+        ],
+        "qsa27.input": [],
+        "qsa27.main-query": [
+          45
+        ],
+        "qsa27.out_local": [],
+        "qsa27.out_reduced": [
+          44
+        ],
+        "qsa27.projection-input": [],
+        "qsa27.raw-qkv": [
+          45
+        ]
+      },
+      {
+        "layer27.attention_input": [],
+        "layer27.attention_result": [],
+        "layer27.attn_hc_block_in": [],
+        "layer27.attn_hc_down": [],
+        "layer27.attn_hc_injection_in": [],
+        "layer27.attn_hc_norm": [],
+        "layer27.attn_hc_residual_in": [],
+        "layer27.attn_hc_residual_out": [],
+        "layer27.attn_hc_up": [],
+        "layer27.input": [],
+        "layer27.mlp_hc_block_in": [],
+        "layer27.mlp_hc_down": [],
+        "layer27.mlp_hc_injection_in": [],
+        "layer27.mlp_hc_norm": [],
+        "layer27.mlp_hc_residual_in": [],
+        "layer27.mlp_hc_residual_out": [],
+        "layer27.mlp_hc_up": [],
+        "layer27.mlp_input": [],
+        "qsa27.attention-result": [],
+        "qsa27.effective-qkv": [],
+        "qsa27.input": [],
+        "qsa27.main-query": [],
+        "qsa27.out_local": [],
+        "qsa27.out_reduced": [],
+        "qsa27.projection-input": [],
+        "qsa27.raw-qkv": []
+      }
+    ],
+    "1": [
+      {
+        "layer27.attention_input": [],
+        "layer27.attention_result": [],
+        "layer27.attn_hc_block_in": [],
+        "layer27.attn_hc_down": [],
+        "layer27.attn_hc_injection_in": [],
+        "layer27.attn_hc_norm": [],
+        "layer27.attn_hc_residual_in": [],
+        "layer27.attn_hc_residual_out": [],
+        "layer27.attn_hc_up": [],
+        "layer27.input": [],
+        "layer27.mlp_hc_block_in": [],
+        "layer27.mlp_hc_down": [],
+        "layer27.mlp_hc_injection_in": [],
+        "layer27.mlp_hc_norm": [],
+        "layer27.mlp_hc_residual_in": [],
+        "layer27.mlp_hc_residual_out": [],
+        "layer27.mlp_hc_up": [],
+        "layer27.mlp_input": [],
+        "qsa27.attention-result": [],
+        "qsa27.effective-qkv": [],
+        "qsa27.input": [],
+        "qsa27.main-query": [],
+        "qsa27.out_local": [],
+        "qsa27.out_reduced": [],
+        "qsa27.projection-input": [],
+        "qsa27.raw-qkv": []
+      },
+      {
+        "layer27.attention_input": [],
+        "layer27.attention_result": [
+          44
+        ],
+        "layer27.attn_hc_block_in": [],
+        "layer27.attn_hc_down": [],
+        "layer27.attn_hc_injection_in": [],
+        "layer27.attn_hc_norm": [],
+        "layer27.attn_hc_residual_in": [],
+        "layer27.attn_hc_residual_out": [],
+        "layer27.attn_hc_up": [],
+        "layer27.input": [],
+        "layer27.mlp_hc_block_in": [
+          44
+        ],
+        "layer27.mlp_hc_down": [],
+        "layer27.mlp_hc_injection_in": [],
+        "layer27.mlp_hc_norm": [
+          44
+        ],
+        "layer27.mlp_hc_residual_in": [],
+        "layer27.mlp_hc_residual_out": [
+          44
+        ],
+        "layer27.mlp_hc_up": [],
+        "layer27.mlp_input": [
+          44
+        ],
+        "qsa27.attention-result": [
+          44
+        ],
+        "qsa27.effective-qkv": [
+          44
+        ],
+        "qsa27.input": [],
+        "qsa27.main-query": [
+          44
+        ],
+        "qsa27.out_local": [
+          44,
+          45
+        ],
+        "qsa27.out_reduced": [
+          44
+        ],
+        "qsa27.projection-input": [
+          44
+        ],
+        "qsa27.raw-qkv": [
+          44
+        ]
+      },
+      {
+        "layer27.attention_input": [],
+        "layer27.attention_result": [
+          44
+        ],
+        "layer27.attn_hc_block_in": [],
+        "layer27.attn_hc_down": [],
+        "layer27.attn_hc_injection_in": [],
+        "layer27.attn_hc_norm": [],
+        "layer27.attn_hc_residual_in": [],
+        "layer27.attn_hc_residual_out": [],
+        "layer27.attn_hc_up": [],
+        "layer27.input": [],
+        "layer27.mlp_hc_block_in": [
+          44
+        ],
+        "layer27.mlp_hc_down": [],
+        "layer27.mlp_hc_injection_in": [],
+        "layer27.mlp_hc_norm": [
+          44
+        ],
+        "layer27.mlp_hc_residual_in": [],
+        "layer27.mlp_hc_residual_out": [
+          44
+        ],
+        "layer27.mlp_hc_up": [],
+        "layer27.mlp_input": [
+          44
+        ],
+        "qsa27.attention-result": [
+          44
+        ],
+        "qsa27.effective-qkv": [
+          44
+        ],
+        "qsa27.input": [],
+        "qsa27.main-query": [
+          44
+        ],
+        "qsa27.out_local": [
+          44,
+          45
+        ],
+        "qsa27.out_reduced": [
+          44
+        ],
+        "qsa27.projection-input": [
+          44
+        ],
+        "qsa27.raw-qkv": [
+          44
+        ]
+      },
+      {
+        "layer27.attention_input": [],
+        "layer27.attention_result": [],
+        "layer27.attn_hc_block_in": [],
+        "layer27.attn_hc_down": [],
+        "layer27.attn_hc_injection_in": [],
+        "layer27.attn_hc_norm": [],
+        "layer27.attn_hc_residual_in": [],
+        "layer27.attn_hc_residual_out": [],
+        "layer27.attn_hc_up": [],
+        "layer27.input": [],
+        "layer27.mlp_hc_block_in": [],
+        "layer27.mlp_hc_down": [],
+        "layer27.mlp_hc_injection_in": [],
+        "layer27.mlp_hc_norm": [],
+        "layer27.mlp_hc_residual_in": [],
+        "layer27.mlp_hc_residual_out": [],
+        "layer27.mlp_hc_up": [],
+        "layer27.mlp_input": [],
+        "qsa27.attention-result": [],
+        "qsa27.effective-qkv": [],
+        "qsa27.input": [],
+        "qsa27.main-query": [],
+        "qsa27.out_local": [],
+        "qsa27.out_reduced": [],
+        "qsa27.projection-input": [],
+        "qsa27.raw-qkv": []
+      }
+    ]
+  },
+  "run": "ie026-a12-block27-writer-frontier.UIjwOFHS",
+  "accepted_wire_exact": true,
+  "observer_off_exact": true,
+  "raw_logits_unchanged": true,
+  "all_exit_fingerprints_unchanged": true,
+  "first_observed_writer_exit": 2,
+  "ranks": {
+    "0": [
+      {
+        "writer_step": 0,
+        "slot": 0,
+        "rows": 4,
+        "differences": {}
+      },
+      {
+        "writer_step": 6,
+        "slot": 0,
+        "rows": 8,
+        "differences": {
+          "27.residual": [
+            44
+          ],
+          "27.block": [
+            44
+          ]
+        }
+      },
+      {
+        "writer_step": 11,
+        "slot": 1,
+        "rows": 8,
+        "differences": {
+          "27.residual": [
+            44
+          ],
+          "27.block": [
+            44
+          ]
+        }
+      },
+      {
+        "writer_step": 16,
+        "slot": 0,
+        "rows": 4,
+        "differences": {}
+      }
+    ],
+    "1": [
+      {
+        "writer_step": 0,
+        "slot": 0,
+        "rows": 4,
+        "differences": {}
+      },
+      {
+        "writer_step": 6,
+        "slot": 0,
+        "rows": 8,
+        "differences": {
+          "27.residual": [
+            44
+          ],
+          "27.block": [
+            44
+          ]
+        }
+      },
+      {
+        "writer_step": 11,
+        "slot": 1,
+        "rows": 8,
+        "differences": {
+          "27.residual": [
+            44
+          ],
+          "27.block": [
+            44
+          ]
+        }
+      },
+      {
+        "writer_step": 16,
+        "slot": 0,
+        "rows": 4,
+        "differences": {}
+      }
+    ]
+  }
+}

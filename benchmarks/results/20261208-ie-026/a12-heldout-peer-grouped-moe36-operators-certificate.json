@@ -1,0 +1,73 @@
+{
+  "run": "ie026-a12-moe36-operators.ZpeaHxbB",
+  "position": 51,
+  "after_gate_up": false,
+  "shared": {
+    "gate-up": {
+      "0": {
+        "input_exact": true,
+        "stock_different_words": 1,
+        "reference_different_words": 0,
+        "weight_sha256": "7a3689de497f64a2afb7567011c5a17ed18677ef03332cf1b53618c355989613",
+        "stock_vs_reference_indices": {
+          "solo": [
+            225
+          ],
+          "grouped": []
+        },
+        "payload": {
+          "name": "shared36-gate-up-position-51-rank-0.bf16",
+          "reference_sha256": "a78eb5399b442f17bb425a63eff5bcc76b03b2026c80cc81e063258a08ced495",
+          "input_sha256": "bf7afb62a7acb7a20e2ad94de662315e98b97f5e69e096b340b2950aa2192f39",
+          "stock_sha256": {
+            "solo": "5423b3040bec4e17a42f1319dcfdbfe5090e6489a212c8e123c1ab01f4d9e512",
+            "grouped": "a78eb5399b442f17bb425a63eff5bcc76b03b2026c80cc81e063258a08ced495"
+          }
+        }
+      },
+      "1": {
+        "input_exact": true,
+        "stock_different_words": 1,
+        "reference_different_words": 0,
+        "weight_sha256": "d32b9e5d690bfec3b6a2d83d143ee723be127e6a9bc1e6b82e4c728664ae6a2c",
+        "stock_vs_reference_indices": {
+          "solo": [],
+          "grouped": [
+            507
+          ]
+        },
+        "payload": {
+          "name": "shared36-gate-up-position-51-rank-1.bf16",
+          "reference_sha256": "676740b70c7270e3450387486be99c7ca31273bb1d82a651c2662495138db6b7",
+          "input_sha256": "bf7afb62a7acb7a20e2ad94de662315e98b97f5e69e096b340b2950aa2192f39",
+          "stock_sha256": {
+            "solo": "676740b70c7270e3450387486be99c7ca31273bb1d82a651c2662495138db6b7",
+            "grouped": "16784b67a8cded2047d982492e21d0736226bf6f6ee690d2d309c9fbd92aa461"
+          }
+        }
+      }
+    },
+    "down": {
+      "0": {
+        "input_exact": false,
+        "stock_different_words": 186,
+        "reference_different_words": 186,
+        "weight_sha256": "1a60943cdc01ec9749d6404ff059d0560941c52fc1852824ec3fa8c44b129f28",
+        "stock_vs_reference_indices": {
+          "solo": [],
+          "grouped": []
+        }
+      },
+      "1": {
+        "input_exact": false,
+        "stock_different_words": 1,
+        "reference_different_words": 1,
+        "weight_sha256": "260b2b6ad5d8b3389f19a5851122cbdd4a987f68c3a7c81cf8c564d8adfadc9e",
+        "stock_vs_reference_indices": {
+          "solo": [],
+          "grouped": []
+        }
+      }
+    }
+  }
+}

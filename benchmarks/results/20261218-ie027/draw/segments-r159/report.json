@@ -1,0 +1,430 @@
+{
+  "first": {
+    "sections": {
+      "0": {
+        "samples": 85,
+        "median_span": 13.30353,
+        "median_ms": [
+          6.76233,
+          0.03444,
+          0.00716,
+          0.08716,
+          0.0072,
+          0.02768,
+          0.02536,
+          0.0688,
+          0.06564,
+          0.0098,
+          0.02484,
+          6.17836
+        ]
+      },
+      "1": {
+        "samples": 85,
+        "median_span": 13.3037,
+        "median_ms": [
+          6.76169,
+          0.03452,
+          0.00716,
+          0.0872,
+          0.0072,
+          0.02772,
+          0.02492,
+          0.06936,
+          0.06632,
+          0.00984,
+          0.02388,
+          6.17844
+        ]
+      }
+    },
+    "exports": {
+      "ie027-0-4.dot": {
+        "sha256": "adefccf2dd56fb12151f82405b008c6c3fec580099f8e87270040fa107f5e30c",
+        "nodes": 1688,
+        "edges": 1767,
+        "dtod": {
+          "8192": 30,
+          "16384": 41,
+          "32768": 0
+        }
+      },
+      "ie027-0-8.dot": {
+        "sha256": "78dd22e3d57e82ae1e100daa3ee342cc53176a95e17779255ce0e3548d5c1fd2",
+        "nodes": 2660,
+        "edges": 2739,
+        "dtod": {
+          "8192": 0,
+          "16384": 30,
+          "32768": 41
+        }
+      },
+      "ie027-1-4.dot": {
+        "sha256": "adefccf2dd56fb12151f82405b008c6c3fec580099f8e87270040fa107f5e30c",
+        "nodes": 1688,
+        "edges": 1767,
+        "dtod": {
+          "8192": 30,
+          "16384": 41,
+          "32768": 0
+        }
+      },
+      "ie027-1-8.dot": {
+        "sha256": "78dd22e3d57e82ae1e100daa3ee342cc53176a95e17779255ce0e3548d5c1fd2",
+        "nodes": 2660,
+        "edges": 2739,
+        "dtod": {
+          "8192": 0,
+          "16384": 30,
+          "32768": 41
+        }
+      }
+    },
+    "waves": {
+      "c1-warm": {
+        "sha256": "1d2addb70bce7e6c9800522363fede07284493152fd40bf8ab6115eec2758cdb",
+        "decode": 206.6703879171509,
+        "aggregate": 50.4781067599372,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-measured": {
+        "sha256": "f1d07bd03603ff087a536dd14056d33dfe41f2c55b2aa5b5e177deb6ccbc8690",
+        "decode": 206.79950227128697,
+        "aggregate": 158.0183109308205,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-second": {
+        "sha256": "2a207c6e3f77e1db05ae1dfa86825b14b2871db0975dc75c649fe1f9db96ec8f",
+        "decode": 203.21427120892608,
+        "aggregate": 156.32620998235151,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-third": {
+        "sha256": "6dad2cafe2672dac04091197eb3a3b9cf4c5d31d5589dd0fe7b807a4f8cee731",
+        "decode": 203.0275631050248,
+        "aggregate": 155.4955760645753,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-warm": {
+        "sha256": "6a248afb7cbbd510d76333a28fcc9a29c3c1b92af8646ce3e9b99421dfd536bf",
+        "decode": 86.15768556904362,
+        "aggregate": 71.68109836807044,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-measured": {
+        "sha256": "945ef2b3f485a3ae6deed106a032793104ad48937445e7de0786a1c616b28f62",
+        "decode": 138.1152539525021,
+        "aggregate": 172.58290819732352,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-second": {
+        "sha256": "2a877bc0bccc203980ba21806f89815873ccc454a3941911c8c306ba529c0e82",
+        "decode": 124.07419173817084,
+        "aggregate": 188.87606199084257,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-third": {
+        "sha256": "43f301db24dfcb534a67aed002c2e55063d691ba2774e820e370d4df48730dca",
+        "decode": 121.69682531352875,
+        "aggregate": 186.63195919820046,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      }
+    },
+    "markers": [
+      "(Worker_TP0 pid=420) INFO 12-19 23:44:13 [cudagraph_utils.py:537] IE027 graph export rank=0 n=8 rc=0",
+      "(Worker_TP1 pid=421) INFO 12-19 23:44:13 [cudagraph_utils.py:537] IE027 graph export rank=1 n=8 rc=0",
+      "(Worker_TP1 pid=421) INFO 12-19 23:44:14 [cudagraph_utils.py:537] IE027 graph export rank=1 n=4 rc=0",
+      "(Worker_TP0 pid=420) INFO 12-19 23:44:14 [cudagraph_utils.py:537] IE027 graph export rank=0 n=4 rc=0"
+    ],
+    "footprint": [
+      "(Worker_TP0 pid=420) INFO 12-19 23:44:14 [model_runner.py:1247] Graph capturing finished in 3 secs, took 0.61 GiB",
+      "(Worker_TP1 pid=421) INFO 12-19 23:44:14 [model_runner.py:1247] Graph capturing finished in 3 secs, took 0.67 GiB"
+    ]
+  },
+  "second": {
+    "sections": {
+      "0": {
+        "samples": 85,
+        "median_span": 13.21549,
+        "median_ms": [
+          6.73229,
+          0.03452,
+          0.00716,
+          0.08728,
+          0.0072,
+          0.02776,
+          0.02488,
+          0.06888,
+          0.06664,
+          0.00988,
+          0.02448,
+          6.16432
+        ]
+      },
+      "1": {
+        "samples": 85,
+        "median_span": 13.21523,
+        "median_ms": [
+          6.73242,
+          0.03452,
+          0.00724,
+          0.08736,
+          0.00728,
+          0.02772,
+          0.02484,
+          0.06912,
+          0.06736,
+          0.00984,
+          0.02404,
+          6.16449
+        ]
+      }
+    },
+    "exports": {
+      "ie027-0-4.dot": {
+        "sha256": "adefccf2dd56fb12151f82405b008c6c3fec580099f8e87270040fa107f5e30c",
+        "nodes": 1688,
+        "edges": 1767,
+        "dtod": {
+          "8192": 30,
+          "16384": 41,
+          "32768": 0
+        }
+      },
+      "ie027-0-8.dot": {
+        "sha256": "78dd22e3d57e82ae1e100daa3ee342cc53176a95e17779255ce0e3548d5c1fd2",
+        "nodes": 2660,
+        "edges": 2739,
+        "dtod": {
+          "8192": 0,
+          "16384": 30,
+          "32768": 41
+        }
+      },
+      "ie027-1-4.dot": {
+        "sha256": "adefccf2dd56fb12151f82405b008c6c3fec580099f8e87270040fa107f5e30c",
+        "nodes": 1688,
+        "edges": 1767,
+        "dtod": {
+          "8192": 30,
+          "16384": 41,
+          "32768": 0
+        }
+      },
+      "ie027-1-8.dot": {
+        "sha256": "78dd22e3d57e82ae1e100daa3ee342cc53176a95e17779255ce0e3548d5c1fd2",
+        "nodes": 2660,
+        "edges": 2739,
+        "dtod": {
+          "8192": 0,
+          "16384": 30,
+          "32768": 41
+        }
+      }
+    },
+    "waves": {
+      "c1-warm": {
+        "sha256": "aff66709d698631ef1b595c229a2e6d71f6a48b6c15a2c048d78a2d3b5ec2c20",
+        "decode": 207.13196657307097,
+        "aggregate": 48.022764855320894,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-measured": {
+        "sha256": "6cf8520285d1a863c664c97ea9bf00cd39d1cc3f30ebd1a6a201a5a0c4bd034a",
+        "decode": 205.2874515486655,
+        "aggregate": 157.7315899406432,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-second": {
+        "sha256": "9d40cf3bc91d2975ac2cddaf4e6738e27e9acde82cface74700ebaf6a41378af",
+        "decode": 202.78071476224753,
+        "aggregate": 155.6511376635155,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c1-third": {
+        "sha256": "a945826baecc19597affc8352927a113ae82c2a6c7185310791ba926ce2180e5",
+        "decode": 200.66188440753993,
+        "aggregate": 155.1766394715416,
+        "proposed": 195.0,
+        "accepted": 192.0,
+        "pairs": [
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-warm": {
+        "sha256": "7ac1e7aa265baad65d864d79d8474df7ba06bd476f06490bce3298bb4d9adc1b",
+        "decode": 139.43030673275774,
+        "aggregate": 106.04733676546569,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-measured": {
+        "sha256": "446a8b938bafbe9053da0cd4143548c7e0304b8ab6c8af82a5816b3a09aab6c0",
+        "decode": 136.68102719693945,
+        "aggregate": 193.5785437377018,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-second": {
+        "sha256": "e0c33df1ced47b38fbb5f91836f3c7097b8cde5e22c3c6ed4749fcfc95904ba8",
+        "decode": 91.7140738807123,
+        "aggregate": 94.63654343616383,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      },
+      "c2-third": {
+        "sha256": "368451709ecd33e0d3957010d072fdf644be8b249c9079bb1a1a5750e0b1429c",
+        "decode": 122.13310427152233,
+        "aggregate": 188.65462333940673,
+        "proposed": 390.0,
+        "accepted": 384.0,
+        "pairs": [
+          [
+            "33115b141472b84b82ec8d33e4160fc630fba9f53a7aa23d7905533cde42cf3d",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ],
+          [
+            "b955821e864ad5dc1dc0e835657d2d87ce0961b31afcd0c676b0891dc0d4b86b",
+            "6dd6205f67a78c0d540ace3c97b84bdc41a715ec86b68aa828487934c647dadc"
+          ]
+        ]
+      }
+    },
+    "markers": [
+      "(Worker_TP0 pid=418) INFO 12-19 23:47:44 [cudagraph_utils.py:537] IE027 graph export rank=0 n=8 rc=0",
+      "(Worker_TP1 pid=419) INFO 12-19 23:47:44 [cudagraph_utils.py:537] IE027 graph export rank=1 n=8 rc=0",
+      "(Worker_TP0 pid=418) INFO 12-19 23:47:44 [cudagraph_utils.py:537] IE027 graph export rank=0 n=4 rc=0",
+      "(Worker_TP1 pid=419) INFO 12-19 23:47:44 [cudagraph_utils.py:537] IE027 graph export rank=1 n=4 rc=0"
+    ],
+    "footprint": [
+      "(Worker_TP1 pid=419) INFO 12-19 23:47:45 [model_runner.py:1247] Graph capturing finished in 3 secs, took 0.67 GiB",
+      "(Worker_TP0 pid=418) INFO 12-19 23:47:45 [model_runner.py:1247] Graph capturing finished in 3 secs, took 0.67 GiB"
+    ]
+  }
+}

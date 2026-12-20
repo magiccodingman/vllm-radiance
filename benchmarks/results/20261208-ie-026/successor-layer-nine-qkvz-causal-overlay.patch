@@ -1,0 +1,9 @@
+--- a/qwen_gdn_linear_attn.py
++++ b/qwen_gdn_linear_attn.py
+@@ -1714,0 +1715,6 @@
++                from vllm.v1.worker.gpu.radiance_grouped_observer import substitute_successor_gdn9_qkvz
++
++                projected_states_qkvz = substitute_successor_gdn9_qkvz(
++                    hidden_states, self.in_proj_qkvz.weight, projected_states_qkvz,
++                )
++                observe_target_layer("gdn9.qkvz_effective", projected_states_qkvz)

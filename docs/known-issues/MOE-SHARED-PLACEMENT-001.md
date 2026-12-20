@@ -351,3 +351,61 @@ shared-down sites per rank. Both head streams and the emitted logits
 differed at all 27 comparable positions. Five later rows were excluded
 after their emitted histories diverged. The audit preserved the
 previous operand, reduction and output assessments.
+
+## Concurrent Qwen4 TP2 under exact joint HyperConnection input
+
+The [joint-input branch trace](../../benchmarks/results/20261208-ie-026/a12-layer0-moe-branches.json)
+preserved both matched M2292 responses and all matched decoder boundary
+receipts. Compared with joint M2164 solo, both ranks saw router-logit
+drift in 21 of 34 blocks, shared down-projection drift in 34, and
+shared scalar-gate drift in two. The fused shared gate/up output was
+exact throughout. Both shared and complete expert returns differed.
+This shows a router discrepancy alongside the shared-path changes.
+It does not establish the shared activation bytes, route choices,
+routed-only result, or collective order. Verify those inputs and
+checkpoint shards before interpreting a repair. The full geometry
+gate still stops when M2168 does not schedule.
+
+The [packed operand custody](../../benchmarks/results/20261208-ie-026/a12-layer0-moe-operands.json)
+found exact full-span inputs to the router, shared down projection, and
+shared scalar gate under the joint HC-up control. Router and scalar
+weights are replicated, while the down projection carries distinct
+TP input-column shards. The [isolated checkpoint replay](../../benchmarks/results/20261208-ie-026/a12-layer0-moe-projection-replay.json)
+authenticated the loaded weight bytes and reproduced every frozen
+output block for all three sites, five matched samples, and both ranks.
+Both installed high-level linear calls reproduced those bytes. This
+localizes each observed discrepancy to an isolated BF16 projection.
+It leaves actual device kernel identity, routing decisions, and
+downstream collective parity open.
+
+The [independent exact plans](../../benchmarks/results/20261208-ie-026/a12-layer0-moe-exact-plan.json)
+cover 27 router words, two scalar-gate words, and 759/715 down-projection
+words on ranks 0/1, respectively. Each plan unifies the disputed
+outputs across both retained stock geometries under one exact BF16
+rounding reference per rank and site. This independently demonstrates
+which stock words disagree with the declared arithmetic. A subsequent
+joint correction can test the effect on expert selection, routed
+outputs and collective reduction. These are isolated plans and do
+not authorize a runtime contract change.
+
+The [live three-site intervention](../../benchmarks/results/20261208-ie-026/a12-layer0-moe-joint.json)
+produced exact layer-zero MLP outputs across the complete focal prompt
+on both ranks and M2292 repeats. It retained the prior joint HC-up
+inputs and verified actual checkpoint weights, frozen outputs and
+canonical readbacks at all three MoE sites. Greedy tokens and peer
+responses matched. Focal logprobs still differed from joint solo on
+31 of 32 selected scores, with a maximum absolute delta of 0.0006072.
+M2168 stayed outside the canonical comparison. Layer-one residual
+combination now matches in all blocks, but the first independently
+different boundary is PLE output, in 33 of 34 blocks. The next
+isolated probe distinguishes lookup, projection, gate and convolution
+under the same frozen correction plan.
+
+A separate eager TP2 verifier witness exposed a recurring shared gate/up
+difference at layers 18, 21, and 26. At layer 26, the traced router, routed
+expert branch, scalar shared gate, and shared expert input were exact.
+Descriptor-scoped focal replay of the shared gate/up output cleared the
+layer-26 exit difference and preserved peer rows. Raw verifier logits still
+differed. This gate/up signature is distinct from the full-width TP1 down
+projection witness above.
+[TP2 causal replay](../../benchmarks/results/20261208-ie-026/qwen4-post-layer25-gdn26-shared-gate-up-replay.json)

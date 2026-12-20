@@ -1,0 +1,211 @@
+{
+  "run": "ie026-a11-state-boundary-UzG1Mye3",
+  "status": "wire-fidelity-failed",
+  "summary": {
+    "wire_differences": [
+      "logprobs"
+    ],
+    "records_by_rank": [
+      8,
+      8
+    ],
+    "captured_crossings": [
+      [
+        3
+      ],
+      [
+        3
+      ]
+    ]
+  },
+  "score_difference_positions": {
+    "token_logprobs": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63
+    ],
+    "top_logprobs": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63
+    ]
+  },
+  "observed_crossing": [
+    {
+      "rank": 0,
+      "step": 3,
+      "computed_tokens_host": [
+        2176
+      ],
+      "source_columns": [
+        0
+      ],
+      "destination_columns": [
+        1
+      ],
+      "source_token_offsets": [
+        0
+      ],
+      "accepted_after_precopy": [
+        1
+      ]
+    },
+    {
+      "rank": 1,
+      "step": 3,
+      "computed_tokens_host": [
+        2176
+      ],
+      "source_columns": [
+        0
+      ],
+      "destination_columns": [
+        1
+      ],
+      "source_token_offsets": [
+        0
+      ],
+      "accepted_after_precopy": [
+        1
+      ]
+    }
+  ],
+  "source_sha256": {
+    "off.json": "ccffd53ba39c3c839f397bd013f2e6be85e966daa4665f969db09d29e17fea55",
+    "on.json": "8daaf861209f6f0d3327e8027f5e1802ba1be2890ea26fb6b257d55fa06b0f1c",
+    "model_runner.py": "ea6d49d479974519c0cd447c6152e9288e55ba14f2b5e31a8785fcea66c37e87",
+    "gate/capture_boundary.py": "53c2762bdba74ebf5fec5e5954bffd4e1c53d7e581b7546d760890d8a0423afc"
+  },
+  "restoration": {
+    "exit": 1,
+    "health": 200,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "lease_released": true
+  },
+  "interpretation": "Both ranks recorded a cross-column move. One paired sample cannot distinguish within-stock score variability from observer effects. Capture is diagnostic only."
+}

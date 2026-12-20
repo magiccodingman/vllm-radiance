@@ -57,3 +57,39 @@ def compare_tensor_fingerprints(left, right, *, required):
         results[name] = dict(equal=original == candidate, stock_sha256=original,
                              candidate_sha256=candidate, shape=list(a["shape"]), dtype=a["dtype"])
     return results
+
+
+def compare_cache_hit_state(stock, candidate, *, required):
+    """Compare matched cache hits with independently captured write/read receipts.
+
+    Keys identify (rank, layer, state kind). Each receipt supplies the allocator
+    lifetime, logical prefix, and a fingerprint at the actual write or read.
+    Physical block numbers may differ between arms, but must bind within an arm.
+    """
+    required = frozenset(required)
+    if not required or set(stock) != required or set(candidate) != required:
+        raise DiagnosticError("cache state coverage differs or is incomplete")
+
+    def bound(arm, key):
+        write, read, expected = arm[key]
+        if write.version != expected or read.version != expected:
+            raise DiagnosticError("cache state lifetime or logical prefix mismatch")
+        if (expected.lifetime.rank, write.layer, expected.kind) != key or read.layer != write.layer:
+            raise DiagnosticError("cache state rank, layer or kind mismatch")
+        compared = compare_tensor_fingerprints(
+            write.tensors, read.tensors, required={expected.kind},
+        )
+        if not all(value["equal"] for value in compared.values()):
+            raise DiagnosticError("cache contents differ between write and read")
+        return expected, read.tensors
+
+    output = {}
+    for key in sorted(required):
+        x, a = bound(stock, key)
+        y, b = bound(candidate, key)
+        if (x.lifetime.image, x.lifetime.checkpoint, x.history, x.position, x.accepted_offset) != (
+            y.lifetime.image, y.lifetime.checkpoint, y.history, y.position, y.accepted_offset
+        ):
+            raise DiagnosticError("cache hit comparisons have different model or prefix identities")
+        output[key] = compare_tensor_fingerprints(a, b, required={x.kind})
+    return output

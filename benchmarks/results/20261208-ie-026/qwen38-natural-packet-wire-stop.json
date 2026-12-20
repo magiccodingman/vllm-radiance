@@ -1,0 +1,41 @@
+{
+  "run": "ie026-q38-current-native.c0ij4ruT",
+  "archived": "ie026-qwen38-native-verifier-retry-Us477Nis",
+  "status": 1,
+  "current_wire_exact": false,
+  "archived_internal_trace_exact": true,
+  "ranks": [
+    {
+      "rank": 0,
+      "trace_exact": true,
+      "steps": 18,
+      "sha256": "e3ecf9367cbe9329ffad338b235410e55940b4dc38139651b0f6fa4584a64d40",
+      "packet": [
+        25,
+        26,
+        27,
+        28
+      ],
+      "focal_row": 1
+    },
+    {
+      "rank": 1,
+      "trace_exact": true,
+      "steps": 18,
+      "sha256": "d11cd5a27b23f52645042211d44ff44346fd18f7765acf9ae9f0b7ac7235cbc1",
+      "packet": [
+        25,
+        26,
+        27,
+        28
+      ],
+      "focal_row": 1
+    }
+  ],
+  "restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

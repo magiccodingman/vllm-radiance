@@ -1,0 +1,647 @@
+{
+  "runs": {
+    "solo": "ie026-a12-gdn37-prepared-solo.edh0cgni",
+    "mixed": "ie026-a12-gdn37-prepared-mixed.ko8uht9n"
+  },
+  "ranks": {
+    "0": {
+      "receipt_sha256": {
+        "solo": "f35b10754d94869e845e7dc2019c57f51412f65dc4b4cbcf6c57f823eeb7106f",
+        "mixed": "f5b3711fcaf66fb9114b65ea9aa70443cfad17f6df754bb33c505125a0f13afc"
+      },
+      "boundary_differing_rows": {
+        "36": {
+          "residual": [],
+          "block": [],
+          "injection": [],
+          "attention_input": [],
+          "attention_return": [
+            3
+          ],
+          "mlp_input": []
+        },
+        "37": {
+          "residual": [
+            3
+          ],
+          "block": [],
+          "injection": [],
+          "attention_input": [],
+          "attention_return": [],
+          "mlp_input": []
+        },
+        "38": {
+          "residual": [],
+          "block": [],
+          "injection": [],
+          "attention_input": [],
+          "attention_return": [
+            1,
+            2,
+            3
+          ],
+          "mlp_input": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "layer36_state_equal": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "history_window": true,
+        "recurrent_sha256": true
+      },
+      "within_arm": {
+        "solo": {
+          "changed_block_exits": [
+            37,
+            38,
+            39
+          ],
+          "raw_target_logits_exact": false
+        },
+        "mixed": {
+          "changed_block_exits": [
+            37,
+            38,
+            39
+          ],
+          "raw_target_logits_exact": false
+        }
+      },
+      "unequal_exits": [
+        38,
+        39
+      ],
+      "raw_target_logits_exact": false,
+      "layers": {
+        "36": {
+          "stage_differing_rows": {
+            "qkv": [],
+            "a": [],
+            "b": [],
+            "conv": [],
+            "recurrent": [],
+            "z": [],
+            "normalized": [],
+            "out_local": [
+              0,
+              1,
+              3
+            ],
+            "out_reduced": [
+              3
+            ]
+          },
+          "projections": {
+            "qkvz": {
+              "weight_sha256": "ae96ead6505b6a8d9f3bdc5813ad1e948070a00dfce754bf7140240227011348",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                1,
+                3,
+                1,
+                1
+              ],
+              "solo_vs_cpu": [
+                0,
+                3,
+                0,
+                0
+              ],
+              "mixed_vs_cpu": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "cpu_certified_words": 24576
+            },
+            "out": {
+              "weight_sha256": "06c8ca2d17be475bbb2fc614643bcb5ea29af432f29dbd2460b1044fafb8e434",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                2,
+                1,
+                0,
+                1
+              ],
+              "solo_vs_cpu": [
+                2,
+                0,
+                0,
+                0
+              ],
+              "mixed_vs_cpu": [
+                0,
+                1,
+                0,
+                1
+              ],
+              "cpu_certified_words": 8192
+            }
+          }
+        },
+        "37": {
+          "stage_differing_rows": {
+            "qkv": [],
+            "a": [],
+            "b": [],
+            "conv": [],
+            "recurrent": [],
+            "z": [],
+            "normalized": [],
+            "out_local": [
+              0
+            ],
+            "out_reduced": []
+          },
+          "projections": {
+            "qkvz": {
+              "weight_sha256": "3e38f3d9c605cd213de674b15025a699ad75d2e70d965ef90f4e3a7619b5ef80",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                2,
+                0,
+                0,
+                1
+              ],
+              "solo_vs_cpu": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "mixed_vs_cpu": [
+                2,
+                0,
+                0,
+                1
+              ],
+              "cpu_certified_words": 24576
+            },
+            "out": {
+              "weight_sha256": "47349988df60f535e40e31988713273dd5fc233e9a4a7ba0773a075a6fe1779c",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "solo_vs_cpu": [
+                0,
+                1,
+                0,
+                1
+              ],
+              "mixed_vs_cpu": [
+                1,
+                1,
+                0,
+                1
+              ],
+              "cpu_certified_words": 8192
+            }
+          }
+        },
+        "38": {
+          "stage_differing_rows": {
+            "qkv": [
+              0,
+              2,
+              3
+            ],
+            "a": [],
+            "b": [],
+            "conv": [
+              1,
+              2,
+              3
+            ],
+            "recurrent": [
+              1,
+              3
+            ],
+            "z": [
+              3
+            ],
+            "normalized": [
+              1,
+              3
+            ],
+            "out_local": [
+              1,
+              3
+            ],
+            "out_reduced": [
+              1,
+              2,
+              3
+            ]
+          },
+          "projections": {
+            "qkvz": {
+              "weight_sha256": "94065e952e695a95b15cfcead58b6aa2d4cab4abbd4d1a89feaf2977a1b98626",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                2,
+                0,
+                2,
+                3
+              ],
+              "solo_vs_cpu": [
+                0,
+                1,
+                1,
+                2
+              ],
+              "mixed_vs_cpu": [
+                2,
+                1,
+                2,
+                3
+              ],
+              "cpu_certified_words": 24576
+            },
+            "out": {
+              "weight_sha256": "b0fc8d46d4d8d9a44db041679c53a3c0397ded998c6b21c9d56234b7e4be2945",
+              "input_differing_words": [
+                0,
+                3,
+                0,
+                2
+              ],
+              "stock_differing_words": [
+                0,
+                28,
+                0,
+                11
+              ],
+              "solo_vs_cpu": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "mixed_vs_cpu": [
+                0,
+                3,
+                0,
+                0
+              ],
+              "cpu_certified_words": 16384
+            }
+          }
+        }
+      }
+    },
+    "1": {
+      "receipt_sha256": {
+        "solo": "c7069d9b0432dbc073a1ae5718fae1484ba0dfcba97da3e8d08468c5ede5e70f",
+        "mixed": "54093f998322fc6ca40467c290491b733bcb2ab3dd769afeac53a54fa1da1b18"
+      },
+      "boundary_differing_rows": {
+        "36": {
+          "residual": [],
+          "block": [],
+          "injection": [],
+          "attention_input": [],
+          "attention_return": [
+            3
+          ],
+          "mlp_input": []
+        },
+        "37": {
+          "residual": [
+            3
+          ],
+          "block": [],
+          "injection": [],
+          "attention_input": [],
+          "attention_return": [],
+          "mlp_input": []
+        },
+        "38": {
+          "residual": [],
+          "block": [],
+          "injection": [],
+          "attention_input": [],
+          "attention_return": [
+            1,
+            2,
+            3
+          ],
+          "mlp_input": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "layer36_state_equal": {
+        "accepted_tokens": true,
+        "convolution_sha256": true,
+        "history_window": true,
+        "recurrent_sha256": true
+      },
+      "within_arm": {
+        "solo": {
+          "changed_block_exits": [
+            37,
+            38,
+            39
+          ],
+          "raw_target_logits_exact": false
+        },
+        "mixed": {
+          "changed_block_exits": [
+            37,
+            38,
+            39
+          ],
+          "raw_target_logits_exact": false
+        }
+      },
+      "unequal_exits": [
+        38,
+        39
+      ],
+      "raw_target_logits_exact": false,
+      "layers": {
+        "36": {
+          "stage_differing_rows": {
+            "qkv": [],
+            "a": [],
+            "b": [],
+            "conv": [],
+            "recurrent": [],
+            "z": [],
+            "normalized": [],
+            "out_local": [
+              0,
+              1
+            ],
+            "out_reduced": [
+              3
+            ]
+          },
+          "projections": {
+            "qkvz": {
+              "weight_sha256": "326e1d3f92d98372fdc2a27e724b1a524093c2524835927425e6d9f2b7cd5325",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                1,
+                1,
+                1,
+                2
+              ],
+              "solo_vs_cpu": [
+                0,
+                1,
+                0,
+                1
+              ],
+              "mixed_vs_cpu": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "cpu_certified_words": 24576
+            },
+            "out": {
+              "weight_sha256": "e9183a73a98f83582a5bc8adaceca99ea0c8447fa999a79f9cd8648e12ee1a4d",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                2,
+                1,
+                0,
+                0
+              ],
+              "solo_vs_cpu": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "mixed_vs_cpu": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "cpu_certified_words": 8192
+            }
+          }
+        },
+        "37": {
+          "stage_differing_rows": {
+            "qkv": [],
+            "a": [],
+            "b": [],
+            "conv": [],
+            "recurrent": [],
+            "z": [],
+            "normalized": [],
+            "out_local": [
+              0,
+              1,
+              3
+            ],
+            "out_reduced": []
+          },
+          "projections": {
+            "qkvz": {
+              "weight_sha256": "a6b5e37309b0327abd9e0378638f7d850395f224ea2fe0b8b9cf79f17326596e",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                2,
+                0,
+                0,
+                2
+              ],
+              "solo_vs_cpu": [
+                1,
+                0,
+                0,
+                2
+              ],
+              "mixed_vs_cpu": [
+                1,
+                0,
+                0,
+                3
+              ],
+              "cpu_certified_words": 24576
+            },
+            "out": {
+              "weight_sha256": "91063459efb006e29a1a35414b3e7d04a450a1b3ed654afd4b67cce827aebc4a",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                1,
+                1,
+                0,
+                1
+              ],
+              "solo_vs_cpu": [
+                2,
+                0,
+                0,
+                1
+              ],
+              "mixed_vs_cpu": [
+                1,
+                1,
+                0,
+                2
+              ],
+              "cpu_certified_words": 8192
+            }
+          }
+        },
+        "38": {
+          "stage_differing_rows": {
+            "qkv": [
+              0,
+              1,
+              2
+            ],
+            "a": [],
+            "b": [],
+            "conv": [
+              1,
+              2,
+              3
+            ],
+            "recurrent": [
+              1,
+              2
+            ],
+            "z": [],
+            "normalized": [
+              1,
+              2
+            ],
+            "out_local": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "out_reduced": [
+              1,
+              2,
+              3
+            ]
+          },
+          "projections": {
+            "qkvz": {
+              "weight_sha256": "d4b56422ee436daeb83017b89e3e6a099d7fe61d7616fa202b1400a133ca4c5f",
+              "input_differing_words": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "stock_differing_words": [
+                1,
+                2,
+                3,
+                0
+              ],
+              "solo_vs_cpu": [
+                0,
+                1,
+                3,
+                0
+              ],
+              "mixed_vs_cpu": [
+                1,
+                2,
+                2,
+                0
+              ],
+              "cpu_certified_words": 24576
+            },
+            "out": {
+              "weight_sha256": "a1bb1903c8774bd04f8e3a234a6ee9f081ca7b96653a808225cd1c18f959994b",
+              "input_differing_words": [
+                0,
+                1,
+                2,
+                0
+              ],
+              "stock_differing_words": [
+                1,
+                9,
+                26,
+                1
+              ],
+              "solo_vs_cpu": [
+                0,
+                0,
+                2,
+                0
+              ],
+              "mixed_vs_cpu": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "cpu_certified_words": 16384
+            }
+          }
+        }
+      }
+    }
+  }
+}

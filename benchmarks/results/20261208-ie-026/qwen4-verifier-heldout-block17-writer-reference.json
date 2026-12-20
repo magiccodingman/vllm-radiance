@@ -1,0 +1,676 @@
+{
+  "controls": {
+    "ranks": {
+      "0": {
+        "unobserved_sites": [],
+        "cases": [
+          {
+            "step": 1,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null
+          },
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                49
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv"
+          },
+          {
+            "step": 11,
+            "slot": 1,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                49
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv"
+          },
+          {
+            "step": 15,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null
+          }
+        ]
+      },
+      "1": {
+        "unobserved_sites": [],
+        "cases": [
+          {
+            "step": 1,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null
+          },
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                46,
+                47,
+                48
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48,
+                49
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv"
+          },
+          {
+            "step": 11,
+            "slot": 1,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                46,
+                47,
+                48
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48,
+                49
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv"
+          },
+          {
+            "step": 15,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null
+          }
+        ]
+      }
+    },
+    "frozen_raw_logits_exact": true,
+    "observer_off_exact": true,
+    "restored_stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  },
+  "ranks": {
+    "0": {
+      "writer-gdn17": {
+        "weight_sha256": "6254953c726d7dfde7b64e110233b032489c5346677c568d95aea27c98ad8bbc",
+        "distinct_certified_words": 12288,
+        "positions_eligible_for_causal_replay": [
+          45
+        ],
+        "arms": [
+          {
+            "step": 0,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "907b37c15a701966c831ed90819888ee1e3e7b46ab28f5623f868cc9064ece9e",
+              "10a669b2f38dd66eff3f64cca980c90844c5c763c0e73a08f1cdb3ddbb4a96e2"
+            ],
+            "stock_sha256": [
+              "8baa38c880d2283ee5ad35d283a1295c21a57c483e290698fbef0b4b7ef23e6d",
+              "452baf94e1f1897f50194dfd8864c03a5cc227b0b9d218cf4d0d21d355573ac8"
+            ],
+            "canonical_sha256": [
+              "8baa38c880d2283ee5ad35d283a1295c21a57c483e290698fbef0b4b7ef23e6d",
+              "452baf94e1f1897f50194dfd8864c03a5cc227b0b9d218cf4d0d21d355573ac8"
+            ]
+          },
+          {
+            "step": 6,
+            "slot": 0,
+            "rows": 8,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              1
+            ],
+            "stock_words_from_canonical": [
+              0,
+              1
+            ],
+            "input_sha256": [
+              "907b37c15a701966c831ed90819888ee1e3e7b46ab28f5623f868cc9064ece9e",
+              "10a669b2f38dd66eff3f64cca980c90844c5c763c0e73a08f1cdb3ddbb4a96e2"
+            ],
+            "stock_sha256": [
+              "8baa38c880d2283ee5ad35d283a1295c21a57c483e290698fbef0b4b7ef23e6d",
+              "6108d071827795d7516b2c31e9faf58a0b0f847c78e75aa1361b9daa1cebc40c"
+            ],
+            "canonical_sha256": [
+              "8baa38c880d2283ee5ad35d283a1295c21a57c483e290698fbef0b4b7ef23e6d",
+              "452baf94e1f1897f50194dfd8864c03a5cc227b0b9d218cf4d0d21d355573ac8"
+            ]
+          },
+          {
+            "step": 10,
+            "slot": 1,
+            "rows": 8,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              1
+            ],
+            "stock_words_from_canonical": [
+              0,
+              1
+            ],
+            "input_sha256": [
+              "907b37c15a701966c831ed90819888ee1e3e7b46ab28f5623f868cc9064ece9e",
+              "10a669b2f38dd66eff3f64cca980c90844c5c763c0e73a08f1cdb3ddbb4a96e2"
+            ],
+            "stock_sha256": [
+              "8baa38c880d2283ee5ad35d283a1295c21a57c483e290698fbef0b4b7ef23e6d",
+              "6108d071827795d7516b2c31e9faf58a0b0f847c78e75aa1361b9daa1cebc40c"
+            ],
+            "canonical_sha256": [
+              "8baa38c880d2283ee5ad35d283a1295c21a57c483e290698fbef0b4b7ef23e6d",
+              "452baf94e1f1897f50194dfd8864c03a5cc227b0b9d218cf4d0d21d355573ac8"
+            ]
+          },
+          {
+            "step": 14,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "907b37c15a701966c831ed90819888ee1e3e7b46ab28f5623f868cc9064ece9e",
+              "10a669b2f38dd66eff3f64cca980c90844c5c763c0e73a08f1cdb3ddbb4a96e2"
+            ],
+            "stock_sha256": [
+              "8baa38c880d2283ee5ad35d283a1295c21a57c483e290698fbef0b4b7ef23e6d",
+              "452baf94e1f1897f50194dfd8864c03a5cc227b0b9d218cf4d0d21d355573ac8"
+            ],
+            "canonical_sha256": [
+              "8baa38c880d2283ee5ad35d283a1295c21a57c483e290698fbef0b4b7ef23e6d",
+              "452baf94e1f1897f50194dfd8864c03a5cc227b0b9d218cf4d0d21d355573ac8"
+            ]
+          }
+        ]
+      }
+    },
+    "1": {
+      "writer-gdn17": {
+        "weight_sha256": "c8820d1227f83db08e988ef52a360ad4c770f4f76c08ea134c91cb348ae826a5",
+        "distinct_certified_words": 12288,
+        "positions_eligible_for_causal_replay": [
+          44
+        ],
+        "arms": [
+          {
+            "step": 0,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "907b37c15a701966c831ed90819888ee1e3e7b46ab28f5623f868cc9064ece9e",
+              "10a669b2f38dd66eff3f64cca980c90844c5c763c0e73a08f1cdb3ddbb4a96e2"
+            ],
+            "stock_sha256": [
+              "95062253435097d0ef6bb76194eda553c5f24f1e0e6907718ad704ea292c3a41",
+              "f73a5f1650bdbae6768226dd3646c0c8397fa8256a8114c821288bf2dd6ab8e4"
+            ],
+            "canonical_sha256": [
+              "95062253435097d0ef6bb76194eda553c5f24f1e0e6907718ad704ea292c3a41",
+              "f73a5f1650bdbae6768226dd3646c0c8397fa8256a8114c821288bf2dd6ab8e4"
+            ]
+          },
+          {
+            "step": 6,
+            "slot": 0,
+            "rows": 8,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              1,
+              0
+            ],
+            "stock_words_from_canonical": [
+              1,
+              0
+            ],
+            "input_sha256": [
+              "907b37c15a701966c831ed90819888ee1e3e7b46ab28f5623f868cc9064ece9e",
+              "10a669b2f38dd66eff3f64cca980c90844c5c763c0e73a08f1cdb3ddbb4a96e2"
+            ],
+            "stock_sha256": [
+              "336b749822c839781ac2840e77a210be824adc9cda1c1010a91b348f50e8f14c",
+              "f73a5f1650bdbae6768226dd3646c0c8397fa8256a8114c821288bf2dd6ab8e4"
+            ],
+            "canonical_sha256": [
+              "95062253435097d0ef6bb76194eda553c5f24f1e0e6907718ad704ea292c3a41",
+              "f73a5f1650bdbae6768226dd3646c0c8397fa8256a8114c821288bf2dd6ab8e4"
+            ]
+          },
+          {
+            "step": 10,
+            "slot": 1,
+            "rows": 8,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              1,
+              0
+            ],
+            "stock_words_from_canonical": [
+              1,
+              0
+            ],
+            "input_sha256": [
+              "907b37c15a701966c831ed90819888ee1e3e7b46ab28f5623f868cc9064ece9e",
+              "10a669b2f38dd66eff3f64cca980c90844c5c763c0e73a08f1cdb3ddbb4a96e2"
+            ],
+            "stock_sha256": [
+              "336b749822c839781ac2840e77a210be824adc9cda1c1010a91b348f50e8f14c",
+              "f73a5f1650bdbae6768226dd3646c0c8397fa8256a8114c821288bf2dd6ab8e4"
+            ],
+            "canonical_sha256": [
+              "95062253435097d0ef6bb76194eda553c5f24f1e0e6907718ad704ea292c3a41",
+              "f73a5f1650bdbae6768226dd3646c0c8397fa8256a8114c821288bf2dd6ab8e4"
+            ]
+          },
+          {
+            "step": 14,
+            "slot": 0,
+            "rows": 4,
+            "native_writer_link": true,
+            "input_exact_to_solo": [
+              true,
+              true
+            ],
+            "stock_words_from_solo": [
+              0,
+              0
+            ],
+            "stock_words_from_canonical": [
+              0,
+              0
+            ],
+            "input_sha256": [
+              "907b37c15a701966c831ed90819888ee1e3e7b46ab28f5623f868cc9064ece9e",
+              "10a669b2f38dd66eff3f64cca980c90844c5c763c0e73a08f1cdb3ddbb4a96e2"
+            ],
+            "stock_sha256": [
+              "95062253435097d0ef6bb76194eda553c5f24f1e0e6907718ad704ea292c3a41",
+              "f73a5f1650bdbae6768226dd3646c0c8397fa8256a8114c821288bf2dd6ab8e4"
+            ],
+            "canonical_sha256": [
+              "95062253435097d0ef6bb76194eda553c5f24f1e0e6907718ad704ea292c3a41",
+              "f73a5f1650bdbae6768226dd3646c0c8397fa8256a8114c821288bf2dd6ab8e4"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "lineage": {
+    "0": [
+      {
+        "writer_step": 0,
+        "owner_slot": 0,
+        "accepted_position": 45,
+        "read_matches_native_writer": true,
+        "incoming_history_exact": true,
+        "incoming_recurrent_exact": true,
+        "projection_changed_positions": [],
+        "recurrent_operands_changed_positions": {
+          "q": [],
+          "k": [],
+          "v": [],
+          "a": [],
+          "b": []
+        },
+        "producer_input_changed_positions": [],
+        "producer_z_changed_positions": []
+      },
+      {
+        "writer_step": 6,
+        "owner_slot": 0,
+        "accepted_position": 45,
+        "read_matches_native_writer": true,
+        "incoming_history_exact": true,
+        "incoming_recurrent_exact": true,
+        "projection_changed_positions": [
+          45
+        ],
+        "recurrent_operands_changed_positions": {
+          "q": [
+            45
+          ],
+          "k": [],
+          "v": [],
+          "a": [],
+          "b": []
+        },
+        "producer_input_changed_positions": [],
+        "producer_z_changed_positions": []
+      },
+      {
+        "writer_step": 10,
+        "owner_slot": 1,
+        "accepted_position": 45,
+        "read_matches_native_writer": true,
+        "incoming_history_exact": true,
+        "incoming_recurrent_exact": true,
+        "projection_changed_positions": [
+          45
+        ],
+        "recurrent_operands_changed_positions": {
+          "q": [
+            45
+          ],
+          "k": [],
+          "v": [],
+          "a": [],
+          "b": []
+        },
+        "producer_input_changed_positions": [],
+        "producer_z_changed_positions": []
+      },
+      {
+        "writer_step": 14,
+        "owner_slot": 0,
+        "accepted_position": 45,
+        "read_matches_native_writer": true,
+        "incoming_history_exact": true,
+        "incoming_recurrent_exact": true,
+        "projection_changed_positions": [],
+        "recurrent_operands_changed_positions": {
+          "q": [],
+          "k": [],
+          "v": [],
+          "a": [],
+          "b": []
+        },
+        "producer_input_changed_positions": [],
+        "producer_z_changed_positions": []
+      }
+    ],
+    "1": [
+      {
+        "writer_step": 0,
+        "owner_slot": 0,
+        "accepted_position": 45,
+        "read_matches_native_writer": true,
+        "incoming_history_exact": true,
+        "incoming_recurrent_exact": true,
+        "projection_changed_positions": [],
+        "recurrent_operands_changed_positions": {
+          "q": [],
+          "k": [],
+          "v": [],
+          "a": [],
+          "b": []
+        },
+        "producer_input_changed_positions": [],
+        "producer_z_changed_positions": []
+      },
+      {
+        "writer_step": 6,
+        "owner_slot": 0,
+        "accepted_position": 45,
+        "read_matches_native_writer": true,
+        "incoming_history_exact": true,
+        "incoming_recurrent_exact": true,
+        "projection_changed_positions": [
+          44
+        ],
+        "recurrent_operands_changed_positions": {
+          "q": [],
+          "k": [
+            45
+          ],
+          "v": [],
+          "a": [],
+          "b": []
+        },
+        "producer_input_changed_positions": [],
+        "producer_z_changed_positions": []
+      },
+      {
+        "writer_step": 10,
+        "owner_slot": 1,
+        "accepted_position": 45,
+        "read_matches_native_writer": true,
+        "incoming_history_exact": true,
+        "incoming_recurrent_exact": true,
+        "projection_changed_positions": [
+          44
+        ],
+        "recurrent_operands_changed_positions": {
+          "q": [],
+          "k": [
+            45
+          ],
+          "v": [],
+          "a": [],
+          "b": []
+        },
+        "producer_input_changed_positions": [],
+        "producer_z_changed_positions": []
+      },
+      {
+        "writer_step": 14,
+        "owner_slot": 0,
+        "accepted_position": 45,
+        "read_matches_native_writer": true,
+        "incoming_history_exact": true,
+        "incoming_recurrent_exact": true,
+        "projection_changed_positions": [],
+        "recurrent_operands_changed_positions": {
+          "q": [],
+          "k": [],
+          "v": [],
+          "a": [],
+          "b": []
+        },
+        "producer_input_changed_positions": [],
+        "producer_z_changed_positions": []
+      }
+    ]
+  }
+}

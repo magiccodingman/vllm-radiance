@@ -1,0 +1,215 @@
+{
+  "ranks": {
+    "0": {
+      "baseline": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [],
+        "exit.05.block": [],
+        "exit.06.block": [],
+        "exit.07.block": [],
+        "exit.08.block": [],
+        "exit.09.block": [],
+        "exit.10.block": [],
+        "exit.11.block": [],
+        "exit.12.block": [],
+        "exit.13.block": [],
+        "exit.14.block": [],
+        "exit.15.block": [],
+        "exit.16.block": [
+          54
+        ],
+        "gdn16.normalized": [],
+        "gdn16.out_local": [
+          54
+        ],
+        "gdn16.out_reduced": [
+          54,
+          55
+        ],
+        "layer16.attention_input": [],
+        "layer16.attention_result": [
+          54,
+          55
+        ],
+        "layer16.input": [],
+        "layer16.mlp_input": [
+          54
+        ],
+        "layer16.mlp_result": [
+          54
+        ],
+        "successor.layer16.carried_block": [],
+        "successor.layer16.carried_injection": [],
+        "successor.layer16.qkvz_effective": [],
+        "successor.layer16.qkvz_input": [],
+        "successor.layer16.qkvz_raw": [
+          54,
+          55,
+          56
+        ]
+      },
+      "canonical_out": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [],
+        "exit.05.block": [],
+        "exit.06.block": [],
+        "exit.07.block": [],
+        "exit.08.block": [],
+        "exit.09.block": [],
+        "exit.10.block": [],
+        "exit.11.block": [],
+        "exit.12.block": [],
+        "exit.13.block": [],
+        "exit.14.block": [],
+        "exit.15.block": [],
+        "exit.16.block": [],
+        "exit.17.block": [
+          54,
+          56
+        ],
+        "gdn16.normalized": [],
+        "gdn16.out_local": [
+          54
+        ],
+        "gdn16.out_reduced": [],
+        "layer16.attention_result": [],
+        "layer16.mlp_input": [],
+        "layer16.mlp_result": [],
+        "successor.layer16.carried_block": [],
+        "successor.layer16.carried_injection": [],
+        "successor.layer16.out_effective": [],
+        "successor.layer16.qkvz_effective": [],
+        "successor.layer16.qkvz_input": [],
+        "successor.layer16.qkvz_raw": [
+          54,
+          55,
+          56
+        ]
+      },
+      "emitted_tokens_equal": true,
+      "first_differing_decoder_exit": 17,
+      "raw_target_logits_equal": false
+    },
+    "1": {
+      "baseline": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [],
+        "exit.05.block": [],
+        "exit.06.block": [],
+        "exit.07.block": [],
+        "exit.08.block": [],
+        "exit.09.block": [],
+        "exit.10.block": [],
+        "exit.11.block": [],
+        "exit.12.block": [],
+        "exit.13.block": [],
+        "exit.14.block": [],
+        "exit.15.block": [],
+        "exit.16.block": [
+          54
+        ],
+        "gdn16.normalized": [],
+        "gdn16.out_local": [
+          53,
+          55
+        ],
+        "gdn16.out_reduced": [
+          54,
+          55
+        ],
+        "layer16.attention_input": [],
+        "layer16.attention_result": [
+          54,
+          55
+        ],
+        "layer16.input": [],
+        "layer16.mlp_input": [
+          54
+        ],
+        "layer16.mlp_result": [
+          54
+        ],
+        "successor.layer16.carried_block": [],
+        "successor.layer16.carried_injection": [],
+        "successor.layer16.qkvz_effective": [],
+        "successor.layer16.qkvz_input": [],
+        "successor.layer16.qkvz_raw": [
+          53,
+          54,
+          55,
+          56
+        ]
+      },
+      "canonical_out": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [],
+        "exit.05.block": [],
+        "exit.06.block": [],
+        "exit.07.block": [],
+        "exit.08.block": [],
+        "exit.09.block": [],
+        "exit.10.block": [],
+        "exit.11.block": [],
+        "exit.12.block": [],
+        "exit.13.block": [],
+        "exit.14.block": [],
+        "exit.15.block": [],
+        "exit.16.block": [],
+        "exit.17.block": [
+          54,
+          56
+        ],
+        "gdn16.normalized": [],
+        "gdn16.out_local": [
+          53,
+          55
+        ],
+        "gdn16.out_reduced": [],
+        "layer16.attention_result": [],
+        "layer16.mlp_input": [],
+        "layer16.mlp_result": [],
+        "successor.layer16.carried_block": [],
+        "successor.layer16.carried_injection": [],
+        "successor.layer16.out_effective": [],
+        "successor.layer16.qkvz_effective": [],
+        "successor.layer16.qkvz_input": [],
+        "successor.layer16.qkvz_raw": [
+          53,
+          54,
+          55,
+          56
+        ]
+      },
+      "emitted_tokens_equal": true,
+      "first_differing_decoder_exit": 17,
+      "raw_target_logits_equal": false
+    }
+  },
+  "restored_streams": {
+    "solo": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mixed": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  },
+  "incoming_gdn_state_comparison": "uncaptured in the scoped projection replay"
+}

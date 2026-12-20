@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
 """CPU negative controls for the client-shaped wire gate itself."""
 import io
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
 import json
 import unittest
+from unittest.mock import patch
 from run_client_tool_gate import PACKAGE, collect_stream, fixtures, validate
 
 
@@ -13,6 +20,76 @@ def call(args=None, name='keypress'):
 
 
 class GateContracts(unittest.TestCase):
+    def test_long_replay_requires_both_package_routes(self):
+        import run_long_context_tool_replay as replay
+
+        cases = replay.package_cases()
+        self.assertCountEqual([name for name, _ in cases], ["package_auto", "package_strict"])
+        for incomplete in ([], cases[:1], cases[1:], cases + cases[:1]):
+            with patch.object(replay, "fixtures", return_value=incomplete):
+                with self.assertRaises(ValueError):
+                    replay.package_cases()
+        for name, body in cases:
+            body["tools"][0]["function"]["strict"] = name != "package_strict"
+            with patch.object(replay, "fixtures", return_value=cases):
+                with self.assertRaises(ValueError):
+                    replay.package_cases()
+            body["tools"][0]["function"]["strict"] = name == "package_strict"
+
+    def test_long_preflight_is_offline(self):
+        import run_long_context_tool_replay as replay
+
+        with patch("sys.argv", ["replay", "--preflight"]), patch.object(replay, "post") as post:
+            self.assertEqual(replay.main(), 0)
+            post.assert_not_called()
+        with tempfile.TemporaryDirectory() as tmp:
+            staged = Path(tmp) / "bin"
+            staged.mkdir()
+            for script in ("run_long_context_tool_replay.py", "run_client_tool_gate.py"):
+                shutil.copy(Path(__file__).with_name(script), staged)
+            result = subprocess.run(
+                [sys.executable, "-B", str(staged / "run_long_context_tool_replay.py"), "--preflight"],
+                capture_output=True, text=True, timeout=10,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("tool-schema-multitool.json", result.stderr)
+
+    @unittest.skipUnless(shutil.which('jq'), 'shell gate requires jq')
+    def test_single_click_fixture(self):
+        script = Path(__file__).with_name('run_tool_schema_gate.sh')
+        args = dict(ref='e12', confidence=1, reasoning='OK', stepComplete=True)
+        click = dict(type='function', **call(args, 'click'))
+        cases = [
+            ([click], 'tool_calls', 1, True),
+            ([click, click], 'tool_calls', 1, False),
+            ([click, call()], 'tool_calls', 1, False),
+            ([click], 'length', 1, False),
+            ([click], 'tool_calls', 2, False),
+        ]
+        for change in (dict(stepFailed=True), dict(stepComplete=False),
+                       dict(stepFailed=None), dict(extra=1), dict(ref='e13')):
+            action = dict(type='function', **call(args | change, 'click'))
+            cases.append(([action], 'tool_calls', 1, False))
+        with tempfile.TemporaryDirectory() as root:
+            curl = Path(root) / 'curl'
+            curl.write_text('#!/bin/sh\necho "$REPLY_JSON"\n')
+            curl.chmod(0o700)
+            for i, (calls, finish, count, expected) in enumerate(cases):
+                choice = dict(finish_reason=finish, message=dict(tool_calls=calls))
+                run = Path(root) / str(i)
+                env = dict(os.environ, PATH=root + ':' + os.environ['PATH'],
+                           MODEL_NAME='fixture', RUN_DIR=str(run), ATTEMPTS='1',
+                           REPLY_JSON=json.dumps(dict(choices=[choice] * count)))
+                with self.subTest(case=i):
+                    result = subprocess.run(['bash', script], env=env, capture_output=True)
+                    row = json.loads((run / 'results.jsonl').read_text())
+                    self.assertIs(row['completed_click'], expected)
+                    summary = json.loads((run / 'summary.json').read_text())
+                    self.assertEqual(summary['completed_clicks'], int(expected))
+                    self.assertEqual(result.returncode, int(not row['pass']), result.stderr)
+                    if i == 1:
+                        self.assertTrue(row['pass'])  # Preserve historical schema scoring.
+
     def test_valid_parallel(self):
         self.assertEqual(validate('keypress_parallel', [call(), call()], 'tool_calls'), [])
 

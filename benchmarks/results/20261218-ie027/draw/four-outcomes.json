@@ -1,0 +1,61 @@
+{
+  "single_stream": {
+    "chat": {
+      "reasoning_only_length": 10
+    },
+    "code": {
+      "reasoning_only_length": 6,
+      "content_length": 4
+    },
+    "file_edit": {
+      "reasoning_only_length": 8,
+      "content_stop": 1,
+      "content_length": 1
+    },
+    "json": {
+      "content_stop": 5,
+      "content_length": 3,
+      "reasoning_only_length": 2
+    },
+    "math": {
+      "content_length": 8,
+      "reasoning_only_length": 2
+    },
+    "prose": {
+      "reasoning_only_length": 5,
+      "content_length": 3,
+      "content_stop": 2
+    },
+    "reasoning": {
+      "reasoning_only_length": 6,
+      "content_length": 4
+    },
+    "summarization": {
+      "content_stop": 6,
+      "reasoning_only_length": 2,
+      "content_length": 2
+    }
+  },
+  "concurrency_sweep": {
+    "1": {
+      "reasoning_only_length": 13,
+      "content_length": 9,
+      "content_stop": 2
+    },
+    "2": {
+      "reasoning_only_length": 15,
+      "content_length": 6,
+      "content_stop": 3
+    },
+    "4": {
+      "reasoning_only_length": 13,
+      "content_length": 8,
+      "content_stop": 3
+    },
+    "8": {
+      "reasoning_only_length": 13,
+      "content_length": 8,
+      "content_stop": 3
+    }
+  }
+}

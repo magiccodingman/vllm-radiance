@@ -1,0 +1,177 @@
+{
+  "run": "ie026-a12-coalescing-prefill-qsa3-residual.wgMOFYQS",
+  "baseline": "ie026-a12-coalescing-prefill-early-residual-returns.43mXQ8kw",
+  "frozen_census_exact": true,
+  "prior_projection_receipts_exact": 32,
+  "phases": {
+    "0": {
+      "frontier.early.layer2.return": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.early.layer3.attention_hc_in": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.early.layer3.attention_hc_out": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.early.layer3.mlp_hc_in": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "block"
+          ],
+          [
+            "block"
+          ],
+          []
+        ]
+      },
+      "frontier.early.layer3.return": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "residual"
+          ],
+          [
+            "residual"
+          ],
+          []
+        ]
+      }
+    },
+    "1": {
+      "frontier.early.layer2.return": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.early.layer3.attention_hc_in": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.early.layer3.attention_hc_out": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "frontier.early.layer3.mlp_hc_in": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "block"
+          ],
+          [
+            "block"
+          ],
+          []
+        ]
+      },
+      "frontier.early.layer3.return": {
+        "steps": [
+          3,
+          6,
+          12,
+          21
+        ],
+        "changes": [
+          [],
+          [
+            "residual"
+          ],
+          [
+            "residual"
+          ],
+          []
+        ]
+      }
+    }
+  },
+  "exit_status": 0,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "original_health_verified": true,
+  "exclusive_lease_reacquired": true
+}

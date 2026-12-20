@@ -1,0 +1,476 @@
+{
+  "run": "ie026-a12-hcup-prompt-causal-ZcI5xabi",
+  "fidelity_sha256": "c079fe3fcf004b15896a755b91500520cd63ceb28f06b0416ceac781b404cf34",
+  "plan": "a12-attention-hcup-prompt-plan.json",
+  "scope": "Two matched M2292 repetitions on each rank, complete focal span. M2168 absent in both stock and candidate. The strict outer gate remained failed.",
+  "assessor_revision": "9f44acca",
+  "restoration": {
+    "exit": 1,
+    "http_health": 200,
+    "stream_done": true,
+    "lease_free": true
+  },
+  "result": {
+    "scope": "M2292 only; full geometry gate stopped",
+    "ranks": [
+      {
+        "rank": 0,
+        "observations": [
+          {
+            "stock_vs_canonical_attention": [
+              [
+                128,
+                192
+              ],
+              [
+                192,
+                256
+              ],
+              [
+                384,
+                448
+              ],
+              [
+                448,
+                512
+              ],
+              [
+                640,
+                704
+              ],
+              [
+                704,
+                768
+              ],
+              [
+                896,
+                960
+              ],
+              [
+                960,
+                1024
+              ],
+              [
+                1152,
+                1216
+              ],
+              [
+                1216,
+                1280
+              ],
+              [
+                1408,
+                1472
+              ],
+              [
+                1472,
+                1536
+              ],
+              [
+                1664,
+                1728
+              ],
+              [
+                1728,
+                1792
+              ],
+              [
+                1920,
+                1984
+              ],
+              [
+                1984,
+                2048
+              ]
+            ],
+            "canonical_solo_vs_mixed_attention": [],
+            "first_sampled_difference_by_position": {
+              "2048": [
+                1,
+                "attention-input"
+              ],
+              "2050": [
+                1,
+                "attention-output"
+              ],
+              "2051": [
+                1,
+                "attention-output"
+              ],
+              "2055": [
+                1,
+                "attention-output"
+              ],
+              "2064": [
+                1,
+                "attention-output"
+              ],
+              "2163": [
+                1,
+                "attention-output"
+              ]
+            }
+          },
+          {
+            "stock_vs_canonical_attention": [
+              [
+                128,
+                192
+              ],
+              [
+                192,
+                256
+              ],
+              [
+                384,
+                448
+              ],
+              [
+                448,
+                512
+              ],
+              [
+                640,
+                704
+              ],
+              [
+                704,
+                768
+              ],
+              [
+                896,
+                960
+              ],
+              [
+                960,
+                1024
+              ],
+              [
+                1152,
+                1216
+              ],
+              [
+                1216,
+                1280
+              ],
+              [
+                1408,
+                1472
+              ],
+              [
+                1472,
+                1536
+              ],
+              [
+                1664,
+                1728
+              ],
+              [
+                1728,
+                1792
+              ],
+              [
+                1920,
+                1984
+              ],
+              [
+                1984,
+                2048
+              ]
+            ],
+            "canonical_solo_vs_mixed_attention": [],
+            "first_sampled_difference_by_position": {
+              "2048": [
+                1,
+                "attention-input"
+              ],
+              "2050": [
+                1,
+                "attention-output"
+              ],
+              "2051": [
+                1,
+                "attention-output"
+              ],
+              "2055": [
+                1,
+                "attention-output"
+              ],
+              "2064": [
+                1,
+                "attention-output"
+              ],
+              "2163": [
+                1,
+                "attention-output"
+              ]
+            }
+          }
+        ],
+        "canonical_gate_sha256": "ba879da14a9cd4425a95f54ae77f5565336aff5e4db0ef4747d847376dd7d96c"
+      },
+      {
+        "rank": 1,
+        "observations": [
+          {
+            "stock_vs_canonical_attention": [
+              [
+                128,
+                192
+              ],
+              [
+                192,
+                256
+              ],
+              [
+                384,
+                448
+              ],
+              [
+                448,
+                512
+              ],
+              [
+                640,
+                704
+              ],
+              [
+                704,
+                768
+              ],
+              [
+                896,
+                960
+              ],
+              [
+                960,
+                1024
+              ],
+              [
+                1152,
+                1216
+              ],
+              [
+                1216,
+                1280
+              ],
+              [
+                1408,
+                1472
+              ],
+              [
+                1472,
+                1536
+              ],
+              [
+                1664,
+                1728
+              ],
+              [
+                1728,
+                1792
+              ],
+              [
+                1920,
+                1984
+              ],
+              [
+                1984,
+                2048
+              ]
+            ],
+            "canonical_solo_vs_mixed_attention": [],
+            "first_sampled_difference_by_position": {
+              "2048": [
+                1,
+                "attention-input"
+              ],
+              "2050": [
+                1,
+                "attention-output"
+              ],
+              "2051": [
+                1,
+                "attention-output"
+              ],
+              "2055": [
+                1,
+                "attention-output"
+              ],
+              "2064": [
+                1,
+                "attention-output"
+              ],
+              "2163": [
+                1,
+                "attention-output"
+              ]
+            }
+          },
+          {
+            "stock_vs_canonical_attention": [
+              [
+                128,
+                192
+              ],
+              [
+                192,
+                256
+              ],
+              [
+                384,
+                448
+              ],
+              [
+                448,
+                512
+              ],
+              [
+                640,
+                704
+              ],
+              [
+                704,
+                768
+              ],
+              [
+                896,
+                960
+              ],
+              [
+                960,
+                1024
+              ],
+              [
+                1152,
+                1216
+              ],
+              [
+                1216,
+                1280
+              ],
+              [
+                1408,
+                1472
+              ],
+              [
+                1472,
+                1536
+              ],
+              [
+                1664,
+                1728
+              ],
+              [
+                1728,
+                1792
+              ],
+              [
+                1920,
+                1984
+              ],
+              [
+                1984,
+                2048
+              ]
+            ],
+            "canonical_solo_vs_mixed_attention": [],
+            "first_sampled_difference_by_position": {
+              "2048": [
+                1,
+                "attention-input"
+              ],
+              "2050": [
+                1,
+                "attention-output"
+              ],
+              "2051": [
+                1,
+                "attention-output"
+              ],
+              "2055": [
+                1,
+                "attention-output"
+              ],
+              "2064": [
+                1,
+                "attention-output"
+              ],
+              "2163": [
+                1,
+                "attention-output"
+              ]
+            }
+          }
+        ],
+        "canonical_gate_sha256": "ba879da14a9cd4425a95f54ae77f5565336aff5e4db0ef4747d847376dd7d96c"
+      }
+    ],
+    "wire": [
+      {
+        "sample": 1,
+        "stock_vs_canonical": {
+          "focal": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 32,
+            "first_selected": 0,
+            "max_abs": 0.0017729197861626744,
+            "exact_top": false
+          },
+          "peer": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 0,
+            "first_selected": null,
+            "max_abs": 0,
+            "exact_top": true
+          }
+        },
+        "canonical_solo_vs_mixed": {
+          "exact_tokens": true,
+          "exact_text": true,
+          "exact_finish": true,
+          "changed_selected": 29,
+          "first_selected": 0,
+          "max_abs": 0.0009541795589029789,
+          "exact_top": false
+        }
+      },
+      {
+        "sample": 2,
+        "stock_vs_canonical": {
+          "focal": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 32,
+            "first_selected": 0,
+            "max_abs": 0.0017729197861626744,
+            "exact_top": false
+          },
+          "peer": {
+            "exact_tokens": true,
+            "exact_text": true,
+            "exact_finish": true,
+            "changed_selected": 0,
+            "first_selected": null,
+            "max_abs": 0,
+            "exact_top": true
+          }
+        },
+        "canonical_solo_vs_mixed": {
+          "exact_tokens": true,
+          "exact_text": true,
+          "exact_finish": true,
+          "changed_selected": 29,
+          "first_selected": 0,
+          "max_abs": 0.0009541795589029789,
+          "exact_top": false
+        }
+      }
+    ]
+  }
+}

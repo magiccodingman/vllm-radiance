@@ -1,0 +1,251 @@
+{
+  "run": "ie026-qwen4-cache-pages.nRyc8sGC",
+  "observer_wire_exact": true,
+  "prompt_sha256": "38e1475e395f4b58a6e4b346342d1c7974350e30bdcdb168a97661d90895d47a",
+  "ranks": [
+    {
+      "rank": 0,
+      "observations": {
+        "stock": {
+          "group": 2,
+          "layer": "language_model.model.layers.2.linear_attn",
+          "block": 25,
+          "tensors": {
+            "convolution": {
+              "dtype": "torch.bfloat16",
+              "sha256": "069451b32ec6e0c4f0b646827fa50a7713f8ed4f4d9ae1ce0cfe7d34f667201f",
+              "shape": [
+                3,
+                4096
+              ]
+            },
+            "recurrent": {
+              "dtype": "torch.float32",
+              "sha256": "9ac0ae331baeccd2e5db90932e7d9ed65b3f13c3adf69235efc1f1e2a1b40531",
+              "shape": [
+                16,
+                128,
+                128
+              ]
+            }
+          },
+          "write_read": {
+            "convolution": {
+              "equal": true,
+              "stock_sha256": "069451b32ec6e0c4f0b646827fa50a7713f8ed4f4d9ae1ce0cfe7d34f667201f",
+              "candidate_sha256": "069451b32ec6e0c4f0b646827fa50a7713f8ed4f4d9ae1ce0cfe7d34f667201f",
+              "shape": [
+                3,
+                4096
+              ],
+              "dtype": "torch.bfloat16"
+            },
+            "recurrent": {
+              "equal": true,
+              "stock_sha256": "9ac0ae331baeccd2e5db90932e7d9ed65b3f13c3adf69235efc1f1e2a1b40531",
+              "candidate_sha256": "9ac0ae331baeccd2e5db90932e7d9ed65b3f13c3adf69235efc1f1e2a1b40531",
+              "shape": [
+                16,
+                128,
+                128
+              ],
+              "dtype": "torch.float32"
+            }
+          }
+        },
+        "cert": {
+          "group": 2,
+          "layer": "language_model.model.layers.2.linear_attn",
+          "block": 20,
+          "tensors": {
+            "convolution": {
+              "dtype": "torch.bfloat16",
+              "sha256": "069451b32ec6e0c4f0b646827fa50a7713f8ed4f4d9ae1ce0cfe7d34f667201f",
+              "shape": [
+                3,
+                4096
+              ]
+            },
+            "recurrent": {
+              "dtype": "torch.float32",
+              "sha256": "9ac0ae331baeccd2e5db90932e7d9ed65b3f13c3adf69235efc1f1e2a1b40531",
+              "shape": [
+                16,
+                128,
+                128
+              ]
+            }
+          },
+          "write_read": {
+            "convolution": {
+              "equal": true,
+              "stock_sha256": "069451b32ec6e0c4f0b646827fa50a7713f8ed4f4d9ae1ce0cfe7d34f667201f",
+              "candidate_sha256": "069451b32ec6e0c4f0b646827fa50a7713f8ed4f4d9ae1ce0cfe7d34f667201f",
+              "shape": [
+                3,
+                4096
+              ],
+              "dtype": "torch.bfloat16"
+            },
+            "recurrent": {
+              "equal": true,
+              "stock_sha256": "9ac0ae331baeccd2e5db90932e7d9ed65b3f13c3adf69235efc1f1e2a1b40531",
+              "candidate_sha256": "9ac0ae331baeccd2e5db90932e7d9ed65b3f13c3adf69235efc1f1e2a1b40531",
+              "shape": [
+                16,
+                128,
+                128
+              ],
+              "dtype": "torch.float32"
+            }
+          }
+        }
+      },
+      "producer_comparison": {
+        "convolution": {
+          "equal": true,
+          "stock_sha256": "069451b32ec6e0c4f0b646827fa50a7713f8ed4f4d9ae1ce0cfe7d34f667201f",
+          "candidate_sha256": "069451b32ec6e0c4f0b646827fa50a7713f8ed4f4d9ae1ce0cfe7d34f667201f",
+          "shape": [
+            3,
+            4096
+          ],
+          "dtype": "torch.bfloat16"
+        },
+        "recurrent": {
+          "equal": true,
+          "stock_sha256": "9ac0ae331baeccd2e5db90932e7d9ed65b3f13c3adf69235efc1f1e2a1b40531",
+          "candidate_sha256": "9ac0ae331baeccd2e5db90932e7d9ed65b3f13c3adf69235efc1f1e2a1b40531",
+          "shape": [
+            16,
+            128,
+            128
+          ],
+          "dtype": "torch.float32"
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "observations": {
+        "stock": {
+          "group": 2,
+          "layer": "language_model.model.layers.2.linear_attn",
+          "block": 25,
+          "tensors": {
+            "convolution": {
+              "dtype": "torch.bfloat16",
+              "sha256": "f207a6971a0b1cbcb392875d3719b6b38cb65c0ce78d9632fae996ed2af4483c",
+              "shape": [
+                3,
+                4096
+              ]
+            },
+            "recurrent": {
+              "dtype": "torch.float32",
+              "sha256": "fd034523455efbcf377f49e4d917f35d86198c8dcb920066139494c82ecba0e3",
+              "shape": [
+                16,
+                128,
+                128
+              ]
+            }
+          },
+          "write_read": {
+            "convolution": {
+              "equal": true,
+              "stock_sha256": "f207a6971a0b1cbcb392875d3719b6b38cb65c0ce78d9632fae996ed2af4483c",
+              "candidate_sha256": "f207a6971a0b1cbcb392875d3719b6b38cb65c0ce78d9632fae996ed2af4483c",
+              "shape": [
+                3,
+                4096
+              ],
+              "dtype": "torch.bfloat16"
+            },
+            "recurrent": {
+              "equal": true,
+              "stock_sha256": "fd034523455efbcf377f49e4d917f35d86198c8dcb920066139494c82ecba0e3",
+              "candidate_sha256": "fd034523455efbcf377f49e4d917f35d86198c8dcb920066139494c82ecba0e3",
+              "shape": [
+                16,
+                128,
+                128
+              ],
+              "dtype": "torch.float32"
+            }
+          }
+        },
+        "cert": {
+          "group": 2,
+          "layer": "language_model.model.layers.2.linear_attn",
+          "block": 20,
+          "tensors": {
+            "convolution": {
+              "dtype": "torch.bfloat16",
+              "sha256": "f207a6971a0b1cbcb392875d3719b6b38cb65c0ce78d9632fae996ed2af4483c",
+              "shape": [
+                3,
+                4096
+              ]
+            },
+            "recurrent": {
+              "dtype": "torch.float32",
+              "sha256": "fd034523455efbcf377f49e4d917f35d86198c8dcb920066139494c82ecba0e3",
+              "shape": [
+                16,
+                128,
+                128
+              ]
+            }
+          },
+          "write_read": {
+            "convolution": {
+              "equal": true,
+              "stock_sha256": "f207a6971a0b1cbcb392875d3719b6b38cb65c0ce78d9632fae996ed2af4483c",
+              "candidate_sha256": "f207a6971a0b1cbcb392875d3719b6b38cb65c0ce78d9632fae996ed2af4483c",
+              "shape": [
+                3,
+                4096
+              ],
+              "dtype": "torch.bfloat16"
+            },
+            "recurrent": {
+              "equal": true,
+              "stock_sha256": "fd034523455efbcf377f49e4d917f35d86198c8dcb920066139494c82ecba0e3",
+              "candidate_sha256": "fd034523455efbcf377f49e4d917f35d86198c8dcb920066139494c82ecba0e3",
+              "shape": [
+                16,
+                128,
+                128
+              ],
+              "dtype": "torch.float32"
+            }
+          }
+        }
+      },
+      "producer_comparison": {
+        "convolution": {
+          "equal": true,
+          "stock_sha256": "f207a6971a0b1cbcb392875d3719b6b38cb65c0ce78d9632fae996ed2af4483c",
+          "candidate_sha256": "f207a6971a0b1cbcb392875d3719b6b38cb65c0ce78d9632fae996ed2af4483c",
+          "shape": [
+            3,
+            4096
+          ],
+          "dtype": "torch.bfloat16"
+        },
+        "recurrent": {
+          "equal": true,
+          "stock_sha256": "fd034523455efbcf377f49e4d917f35d86198c8dcb920066139494c82ecba0e3",
+          "candidate_sha256": "fd034523455efbcf377f49e4d917f35d86198c8dcb920066139494c82ecba0e3",
+          "shape": [
+            16,
+            128,
+            128
+          ],
+          "dtype": "torch.float32"
+        }
+      }
+    }
+  ]
+}

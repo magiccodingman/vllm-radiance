@@ -1,0 +1,147 @@
+{
+  "run": "ie026-qwen4-verifier-gdn18.2lrqVf1I",
+  "image": "sha256:d56c7e8556848c8e0d04c5150f28a0eeec19b95ff036830aa7e0fbd13d2bb731",
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "1306361ed725ed875925248a576077339fcc3f01aafa29912353977f0b68bf57",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "off_controls_exact": true,
+  "packet_bundle_sha256": "5fd1f45e76db1f0ac25adc5bb79f5563ad867ddcc21b4521fb6f8d3c21d67775",
+  "target_layers": {
+    "bundle_sha256": "a8d9da043d4b296e16b8a12a4b163eab2054e5326e217a2f285ab0e58c5aa63a",
+    "exit_layer_indices": [
+      0,
+      1,
+      2,
+      3,
+      13,
+      16,
+      17,
+      18,
+      19
+    ],
+    "comparisons": [
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.18.residual",
+        "differing_row_indices": {
+          "exit.18.residual": "23",
+          "exit.18.block": "123",
+          "layer18.attention_result": "23",
+          "layer18.mlp_input": "23",
+          "gdn18.qkv": "0123",
+          "gdn18.conv": "2",
+          "gdn18.recurrent": "23",
+          "gdn18.normalized": "23"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 11,
+        "first_differing_exit": "exit.18.residual",
+        "differing_row_indices": {
+          "exit.18.residual": "23",
+          "exit.18.block": "123",
+          "layer18.attention_result": "23",
+          "layer18.mlp_input": "23",
+          "gdn18.qkv": "0123",
+          "gdn18.conv": "2",
+          "gdn18.recurrent": "23",
+          "gdn18.normalized": "23"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 19,
+        "peer_step": 6,
+        "first_differing_exit": "exit.18.residual",
+        "differing_row_indices": {
+          "exit.18.residual": "23",
+          "exit.18.block": "123",
+          "layer18.attention_result": "23",
+          "layer18.mlp_input": "23",
+          "gdn18.qkv": "0123",
+          "gdn18.conv": "2",
+          "gdn18.recurrent": "23",
+          "gdn18.normalized": "23"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 19,
+        "peer_step": 11,
+        "first_differing_exit": "exit.18.residual",
+        "differing_row_indices": {
+          "exit.18.residual": "23",
+          "exit.18.block": "123",
+          "layer18.attention_result": "23",
+          "layer18.mlp_input": "23",
+          "gdn18.qkv": "0123",
+          "gdn18.conv": "2",
+          "gdn18.recurrent": "23",
+          "gdn18.normalized": "23"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_exit": "exit.18.residual",
+        "differing_row_indices": {
+          "exit.18.residual": "23",
+          "exit.18.block": "123",
+          "layer18.attention_result": "23",
+          "layer18.mlp_input": "23",
+          "gdn18.qkv": "2",
+          "gdn18.z": "2"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 11,
+        "first_differing_exit": "exit.18.residual",
+        "differing_row_indices": {
+          "exit.18.residual": "23",
+          "exit.18.block": "123",
+          "layer18.attention_result": "23",
+          "layer18.mlp_input": "23",
+          "gdn18.qkv": "2",
+          "gdn18.z": "2"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 19,
+        "peer_step": 6,
+        "first_differing_exit": "exit.18.residual",
+        "differing_row_indices": {
+          "exit.18.residual": "23",
+          "exit.18.block": "123",
+          "layer18.attention_result": "23",
+          "layer18.mlp_input": "23",
+          "gdn18.qkv": "2",
+          "gdn18.z": "2"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 19,
+        "peer_step": 11,
+        "first_differing_exit": "exit.18.residual",
+        "differing_row_indices": {
+          "exit.18.residual": "23",
+          "exit.18.block": "123",
+          "layer18.attention_result": "23",
+          "layer18.mlp_input": "23",
+          "gdn18.qkv": "2",
+          "gdn18.z": "2"
+        }
+      }
+    ]
+  }
+}

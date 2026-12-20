@@ -1,0 +1,765 @@
+{
+  "ranks": {
+    "0": {
+      "observed_sites": [
+        "mlp20.down.input",
+        "mlp20.down.output",
+        "mlp20.experts_input",
+        "mlp20.experts_output",
+        "mlp20.gate-up.input",
+        "mlp20.gate-up.output",
+        "mlp20.gate.input",
+        "mlp20.gate.output",
+        "mlp20.routed_before_combine",
+        "mlp20.router.input",
+        "mlp20.router.output",
+        "mlp20.shared_output"
+      ],
+      "differences": [
+        {
+          "step": 6,
+          "rows": 8,
+          "slot": 1,
+          "different_sites": {
+            "mlp20.experts_output": [
+              45
+            ]
+          }
+        },
+        {
+          "step": 9,
+          "rows": 8,
+          "slot": 0,
+          "different_sites": {
+            "mlp20.experts_output": [
+              45
+            ]
+          }
+        },
+        {
+          "step": 15,
+          "rows": 4,
+          "slot": 0,
+          "different_sites": {}
+        }
+      ],
+      "projections": {
+        "gate-up": [
+          {
+            "step": 6,
+            "slot": 1,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              }
+            ]
+          },
+          {
+            "step": 9,
+            "slot": 0,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              }
+            ]
+          },
+          {
+            "step": 15,
+            "slot": 0,
+            "rows": 4,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              }
+            ]
+          }
+        ],
+        "down": [
+          {
+            "step": 6,
+            "slot": 1,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 9,
+            "slot": 0,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 15,
+            "slot": 0,
+            "rows": 4,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          }
+        ],
+        "gate": [
+          {
+            "step": 6,
+            "slot": 1,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 9,
+            "slot": 0,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 15,
+            "slot": 0,
+            "rows": 4,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "1": {
+      "observed_sites": [
+        "mlp20.down.input",
+        "mlp20.down.output",
+        "mlp20.experts_input",
+        "mlp20.experts_output",
+        "mlp20.gate-up.input",
+        "mlp20.gate-up.output",
+        "mlp20.gate.input",
+        "mlp20.gate.output",
+        "mlp20.routed_before_combine",
+        "mlp20.router.input",
+        "mlp20.router.output",
+        "mlp20.shared_output"
+      ],
+      "differences": [
+        {
+          "step": 6,
+          "rows": 8,
+          "slot": 1,
+          "different_sites": {
+            "mlp20.shared_output": [
+              45
+            ],
+            "mlp20.experts_output": [
+              45
+            ],
+            "mlp20.gate-up.output": [
+              45
+            ],
+            "mlp20.down.output": [
+              45
+            ],
+            "mlp20.down.input": [
+              45
+            ]
+          }
+        },
+        {
+          "step": 9,
+          "rows": 8,
+          "slot": 0,
+          "different_sites": {
+            "mlp20.shared_output": [
+              45
+            ],
+            "mlp20.experts_output": [
+              45
+            ],
+            "mlp20.gate-up.output": [
+              45
+            ],
+            "mlp20.down.output": [
+              45
+            ],
+            "mlp20.down.input": [
+              45
+            ]
+          }
+        },
+        {
+          "step": 15,
+          "rows": 4,
+          "slot": 0,
+          "different_sites": {}
+        }
+      ],
+      "projections": {
+        "gate-up": [
+          {
+            "step": 6,
+            "slot": 1,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 9,
+            "slot": 0,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 1,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 15,
+            "slot": 0,
+            "rows": 4,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 1,
+                "exact_vs_mixed": 1
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          }
+        ],
+        "down": [
+          {
+            "step": 6,
+            "slot": 1,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": false,
+                "stock_differences": 139
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 9,
+            "slot": 0,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": false,
+                "stock_differences": 139
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 15,
+            "slot": 0,
+            "rows": 4,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          }
+        ],
+        "gate": [
+          {
+            "step": 6,
+            "slot": 1,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 9,
+            "slot": 0,
+            "rows": 8,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          },
+          {
+            "step": 15,
+            "slot": 0,
+            "rows": 4,
+            "comparison": [
+              {
+                "position": 45,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 46,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 47,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              },
+              {
+                "position": 48,
+                "equal_input": true,
+                "stock_differences": 0,
+                "exact_vs_solo": 0,
+                "exact_vs_mixed": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "exact_family_receipts": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

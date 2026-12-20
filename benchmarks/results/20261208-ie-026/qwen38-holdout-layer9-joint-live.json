@@ -1,0 +1,88 @@
+{
+  "run": "ie026-q38-layer9-joint.pRkteetO",
+  "stock_run": "ie026-q38-layer9-10-operands.1w25CGaA",
+  "wire": {
+    "mode": "control",
+    "fixture": "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee",
+    "prefix_tokens": 12,
+    "prefix_digest": "d7702cab7813fbbcaa04eba71d1ec10dea28ef8224981f5fb16424c63f87994d",
+    "initial_position": 11,
+    "frozen_wire": false,
+    "arms": [
+      {
+        "marked": false,
+        "metrics": {
+          "vllm:spec_decode_num_drafts_total": 0,
+          "vllm:spec_decode_num_draft_tokens_total": 0,
+          "vllm:spec_decode_num_accepted_tokens_total": 0
+        },
+        "matches_stock_wire": true
+      },
+      {
+        "marked": true,
+        "metrics": {
+          "vllm:spec_decode_num_drafts_total": 0,
+          "vllm:spec_decode_num_draft_tokens_total": 0,
+          "vllm:spec_decode_num_accepted_tokens_total": 0
+        },
+        "matches_stock_wire": false
+      },
+      {
+        "marked": false,
+        "metrics": {
+          "vllm:spec_decode_num_drafts_total": 0,
+          "vllm:spec_decode_num_draft_tokens_total": 0,
+          "vllm:spec_decode_num_accepted_tokens_total": 0
+        },
+        "matches_stock_wire": true
+      }
+    ]
+  },
+  "layer": 9,
+  "reused_verifier": "ie026-q38-layer9-10-operands.1w25CGaA",
+  "joint_recurrence_verified": true,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "position": 12,
+      "logical_cache_update_verified": true,
+      "stages_exact_to_mtp": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": true,
+        "core": true,
+        "z": true,
+        "norm": true,
+        "output": true
+      },
+      "first_unequal_decoder_layer": 10,
+      "logits_exact_to_mtp": false,
+      "logits_changed_from_stock": true
+    },
+    {
+      "rank": 1,
+      "position": 12,
+      "logical_cache_update_verified": true,
+      "stages_exact_to_mtp": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": true,
+        "core": true,
+        "z": true,
+        "norm": true,
+        "output": true
+      },
+      "first_unequal_decoder_layer": 10,
+      "logits_exact_to_mtp": false,
+      "logits_changed_from_stock": true
+    }
+  ]
+}

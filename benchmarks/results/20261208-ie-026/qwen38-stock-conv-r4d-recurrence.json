@@ -1,0 +1,65 @@
+{
+  "run": "ie026-q38-stock-conv-recurrence.yRo6Q2io",
+  "references": [
+    "ie026-q38-paged-oracle.kHLufaWD",
+    "ie026-q38-serial-gdn-arm.FQUR0Ux3"
+  ],
+  "gdn_source_sha256": "7ae7964078732a2d44de8412a11bd939a7f72ff2731d7e5852bcc78ae731d3b0",
+  "dispatch_ranks": [
+    0,
+    1
+  ],
+  "metrics": {
+    "vllm:spec_decode_num_drafts_total": 0,
+    "vllm:spec_decode_num_draft_tokens_total": 0,
+    "vllm:spec_decode_num_accepted_tokens_total": 0
+  },
+  "comparisons": {
+    "stock_target": {
+      "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41": {
+        "first_token_difference": 28,
+        "common_prefix_tokens": 28,
+        "first_top_logprobs_difference_on_common_history": 1,
+        "max_chosen_logprob_delta_on_common_tokens": 0.16853117942810059
+      },
+      "2e5863f9a33908a71dc9ccac51d6be6977cc001c811562556ab38df69c81c70d": {
+        "first_token_difference": null,
+        "common_prefix_tokens": 48,
+        "first_top_logprobs_difference_on_common_history": 1,
+        "max_chosen_logprob_delta_on_common_tokens": 0.05467581748962402
+      },
+      "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee": {
+        "first_token_difference": 36,
+        "common_prefix_tokens": 36,
+        "first_top_logprobs_difference_on_common_history": 1,
+        "max_chosen_logprob_delta_on_common_tokens": 0.17308646440505981
+      }
+    },
+    "all_r4d_serial": {
+      "6c2fafeda1863808856c7bcc0f97ff50421ebe8581d822930329a940a7e15e41": {
+        "first_token_difference": 28,
+        "common_prefix_tokens": 28,
+        "first_top_logprobs_difference_on_common_history": 1,
+        "max_chosen_logprob_delta_on_common_tokens": 0.11041748523712158
+      },
+      "2e5863f9a33908a71dc9ccac51d6be6977cc001c811562556ab38df69c81c70d": {
+        "first_token_difference": null,
+        "common_prefix_tokens": 48,
+        "first_top_logprobs_difference_on_common_history": 1,
+        "max_chosen_logprob_delta_on_common_tokens": 0.057709068059921265
+      },
+      "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee": {
+        "first_token_difference": 36,
+        "common_prefix_tokens": 36,
+        "first_top_logprobs_difference_on_common_history": 1,
+        "max_chosen_logprob_delta_on_common_tokens": 0.13077449798583984
+      }
+    }
+  },
+  "restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

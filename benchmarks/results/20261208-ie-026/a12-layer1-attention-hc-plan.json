@@ -1,0 +1,71 @@
+{
+  "run": "ie026-a12-layer1-hc-operands-FcQPxZsJ/replay-MlMmcxyq",
+  "capture_and_replay_same_lease": true,
+  "scope": "layer-one attention BF16 K256/N8192, M2164 and matched M2292, original full focal span and packed peer layout",
+  "replay_revision": "ce4d23b9",
+  "exact": {
+    "sha256": "34a64e118257a38b253298b595bb12a787057b0976231fa630289271b593769c",
+    "ranks": [
+      {
+        "rank": 0,
+        "weight_sha256": "34b6cf35df3b7f2bfaaecdf9addf107a2da2586508618a10c430d677de7db0bd",
+        "plans": [
+          {
+            "rows": 2164,
+            "start": 0,
+            "span": 2164,
+            "input_sha256": "5ee1a4964287a803cf0b1888e7034d878687cd344247ae19594e39996290fee6",
+            "gate_sha256": "7fe32a03745233d667ea07e4e41e1897df1c31b5efb2927f967d37c657a7b2a1",
+            "disputed_coordinates": 1466,
+            "expected_gate_sha256": "a3bc9652e0a25e4395af66c8c1d36bb57310e12f74f01dd4155945a6080d938d",
+            "updated": 766
+          },
+          {
+            "rows": 2292,
+            "start": 128,
+            "span": 2164,
+            "input_sha256": "1396811c64fa4dc655a6f975267ed5c3891757399596adc0e50fda2b37710dee",
+            "gate_sha256": "cd0cf1355de94fbc347d17e1241c4323fe63851e8e027b64ebeed07e5c9c1832",
+            "disputed_coordinates": 1466,
+            "expected_gate_sha256": "a3bc9652e0a25e4395af66c8c1d36bb57310e12f74f01dd4155945a6080d938d",
+            "updated": 751
+          }
+        ]
+      },
+      {
+        "rank": 1,
+        "weight_sha256": "34b6cf35df3b7f2bfaaecdf9addf107a2da2586508618a10c430d677de7db0bd",
+        "plans": [
+          {
+            "rows": 2164,
+            "start": 0,
+            "span": 2164,
+            "input_sha256": "5ee1a4964287a803cf0b1888e7034d878687cd344247ae19594e39996290fee6",
+            "gate_sha256": "7fe32a03745233d667ea07e4e41e1897df1c31b5efb2927f967d37c657a7b2a1",
+            "disputed_coordinates": 1466,
+            "expected_gate_sha256": "a3bc9652e0a25e4395af66c8c1d36bb57310e12f74f01dd4155945a6080d938d",
+            "updated": 766
+          },
+          {
+            "rows": 2292,
+            "start": 128,
+            "span": 2164,
+            "input_sha256": "1396811c64fa4dc655a6f975267ed5c3891757399596adc0e50fda2b37710dee",
+            "gate_sha256": "cd0cf1355de94fbc347d17e1241c4323fe63851e8e027b64ebeed07e5c9c1832",
+            "disputed_coordinates": 1466,
+            "expected_gate_sha256": "a3bc9652e0a25e4395af66c8c1d36bb57310e12f74f01dd4155945a6080d938d",
+            "updated": 751
+          }
+        ]
+      }
+    ]
+  },
+  "strict_outer_gate": "stopped for absent M2168 in capture; replay completed on the matched pair",
+  "interpretation": "Stock output fingerprints reproduced for every captured block. Independent direct BF16 rounding unifies 1466 disputed coordinates at the third authenticated HC-up site. Full-model effect remains a separate guarded test.",
+  "restoration": {
+    "strict_outer_exit": 1,
+    "isolated_replay_exit": 0,
+    "stream_done": true,
+    "health_and_lease_verified_before_joint_run": true
+  }
+}

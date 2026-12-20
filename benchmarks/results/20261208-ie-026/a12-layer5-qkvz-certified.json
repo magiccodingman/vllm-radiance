@@ -1,0 +1,156 @@
+{
+  "run": "ie026-a12-layer5-qkvz-replay-2OBjb13j",
+  "capture": "ie026-a12-layer5-gdn-qkvz-GZiqK65E",
+  "ranks": {
+    "0": {
+      "layer": 5,
+      "rank": 0,
+      "weight_sha256": "efd527cf223b7a9492e0e3b67cfa6729487762871c3e9dabe970fd6ecfad42b8",
+      "observations": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 3,
+          "rows": 2168,
+          "focal_start": 4,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true
+        }
+      ],
+      "disputed_coordinates": 2342,
+      "independent_disputed_panel": {
+        "solo": 69,
+        "mixed": 52,
+        "neither": 7
+      },
+      "disputed_coordinates_by_section": {
+        "q": 445,
+        "k": 469,
+        "v": 1012,
+        "z": 416
+      },
+      "disputed_focal_rows": 1437,
+      "certified_tiled": {
+        "max_rows_per_tile": 512,
+        "planned_workspace_bytes": 164606412,
+        "focal_sha256": {
+          "2164": "929726719f9e0e77899b5fbc0d6dbe78a110e8b28ddf613844c6e76434af084d",
+          "2292": "929726719f9e0e77899b5fbc0d6dbe78a110e8b28ddf613844c6e76434af084d"
+        },
+        "exact_cross_shape": true,
+        "independent_checked_words": 192,
+        "independent_mismatches": {
+          "2164": 0,
+          "2292": 0
+        }
+      }
+    },
+    "1": {
+      "layer": 5,
+      "rank": 1,
+      "weight_sha256": "51951e92c755d21cdc617175f2b29563ccfb31ab70be1b4a89fc325435215957",
+      "observations": [
+        {
+          "sample": 0,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 1,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 2,
+          "rows": 2164,
+          "focal_start": 0,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 3,
+          "rows": 2168,
+          "focal_start": 4,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 4,
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "focal_start": 128,
+          "exact_stock_replay": true
+        }
+      ],
+      "disputed_coordinates": 2126,
+      "independent_disputed_panel": {
+        "solo": 52,
+        "mixed": 66,
+        "neither": 8
+      },
+      "disputed_coordinates_by_section": {
+        "q": 479,
+        "k": 356,
+        "v": 911,
+        "z": 380
+      },
+      "disputed_focal_rows": 1366,
+      "certified_tiled": {
+        "max_rows_per_tile": 512,
+        "planned_workspace_bytes": 164606412,
+        "focal_sha256": {
+          "2164": "abbc418e54d626b1a84c16489a7955c06bce3f051116f82fff0755078de44f27",
+          "2292": "abbc418e54d626b1a84c16489a7955c06bce3f051116f82fff0755078de44f27"
+        },
+        "exact_cross_shape": true,
+        "independent_checked_words": 190,
+        "independent_mismatches": {
+          "2164": 0,
+          "2292": 0
+        }
+      }
+    }
+  },
+  "sealed_plan_sha256_by_rank": [
+    "9c3efb27995ba5e974a893d787af688e4b95f99a8cdff902f28d7124cc151597",
+    "4d2cb4b2d41ef9379632b7472b8e05c2a4e2ce688d062e76343350d55c9c402b"
+  ],
+  "restoration": {
+    "exit_status": 0,
+    "health_http": 200,
+    "stream_receipt_sha256": "94d66eed3c1d4d09be97f1f092f71e8db4df263f77526b277d4e322f2e69a2d2",
+    "lease_reacquired": true
+  }
+}

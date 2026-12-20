@@ -1,0 +1,77 @@
+{
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "observer_off_before_exact": true,
+  "panel_completed": false,
+  "gate": "held-out event packet geometry differs from stock admission",
+  "ranks": {
+    "0": {
+      "steps": [
+        1,
+        7
+      ],
+      "mixed_slot": 0,
+      "verified_reference_sha256": "8858d7d37d082f7dbb2a5a4ae2ece2c76a7cc927a50a388ffd3357eb95256a32",
+      "differing_positions": {
+        "exit.00.block": [],
+        "ple1.before": [],
+        "ple1.effective_kv": [],
+        "ple1.gated": [],
+        "ple1.conv_input": [],
+        "ple1.after": [],
+        "layer1.attention_input": [
+          48
+        ],
+        "layer1.attention_result": [
+          48,
+          49
+        ],
+        "exit.01.block": [
+          48,
+          49
+        ],
+        "exit.02.block": [
+          46,
+          48,
+          49
+        ]
+      }
+    },
+    "1": {
+      "steps": [
+        1,
+        7
+      ],
+      "mixed_slot": 0,
+      "verified_reference_sha256": "8858d7d37d082f7dbb2a5a4ae2ece2c76a7cc927a50a388ffd3357eb95256a32",
+      "differing_positions": {
+        "exit.00.block": [],
+        "ple1.before": [],
+        "ple1.effective_kv": [],
+        "ple1.gated": [],
+        "ple1.conv_input": [],
+        "ple1.after": [],
+        "layer1.attention_input": [
+          48
+        ],
+        "layer1.attention_result": [
+          48,
+          49
+        ],
+        "exit.01.block": [
+          48,
+          49
+        ],
+        "exit.02.block": [
+          46,
+          48,
+          49
+        ]
+      }
+    }
+  }
+}

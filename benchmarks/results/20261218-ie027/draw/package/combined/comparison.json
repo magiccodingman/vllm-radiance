@@ -1,0 +1,42 @@
+{
+  "session": "ie027-comboreplay-Spl18Jnx",
+  "panel_pass": false,
+  "lanes": {
+    "direct": {
+      "peak": 2.0,
+      "preemptions": 0.0,
+      "mismatch": {
+        "156-paired": [
+          "text_sha256",
+          "completion_tokens"
+        ],
+        "172-paired": [
+          "text_sha256",
+          "completion_tokens"
+        ]
+      },
+      "overlap": 8
+    },
+    "draft": {
+      "peak": 2.0,
+      "preemptions": 0.0,
+      "mismatch": {
+        "156-paired": [
+          "text_sha256",
+          "completion_tokens"
+        ],
+        "172-paired": [
+          "text_sha256",
+          "completion_tokens"
+        ],
+        "180-paired": [
+          "text_sha256",
+          "completion_tokens",
+          "finish_reason"
+        ]
+      },
+      "overlap": 8
+    }
+  },
+  "pass": false
+}

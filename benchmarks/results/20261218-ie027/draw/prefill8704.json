@@ -1,0 +1,68 @@
+{
+  "run": "ie027-prefill-8vCTlvI6",
+  "control": "ie027-fourverify-1FlGou2L",
+  "image": "sha256:5f00c2afaadcc445990fa47dc6e6452c9f40029b0c060adb5425eec14b4498ec",
+  "prefill": [
+    6144,
+    8704
+  ],
+  "block": 2176,
+  "rows": [
+    {
+      "length": 8192,
+      "endpoint": "/v1/completions",
+      "input_ids_sha256": "55329b8217649362dbaa1af213116a5a28782d91b3c4d1677cce4ad0406fc4c5",
+      "passed": false,
+      "finish": "stop",
+      "exact_plain_response": false,
+      "elapsed_s": 4.476613141014241,
+      "same_ids": false,
+      "same_text": false,
+      "same_finish": false,
+      "includes_code": true,
+      "text_sha256": "f2473f763ec05ccb79fce117b7bee3ded1badbbc97fd653f5746412e1c778d4b"
+    },
+    {
+      "length": 32512,
+      "endpoint": "/v1/completions",
+      "input_ids_sha256": "0f7ef2a255a7ed5914407cba123b752c2367d196d8b4d87bbc13fd756ab88256",
+      "passed": false,
+      "finish": "length",
+      "exact_plain_response": false,
+      "elapsed_s": 8.64118758001132,
+      "same_ids": false,
+      "same_text": false,
+      "same_finish": true,
+      "includes_code": true,
+      "text_sha256": "30e90a213c1cf90265e94e6d2955972a76477006c29bd30b718fd366d4450a64"
+    },
+    {
+      "length": 8192,
+      "endpoint": "/v1/chat/completions",
+      "input_ids_sha256": "55329b8217649362dbaa1af213116a5a28782d91b3c4d1677cce4ad0406fc4c5",
+      "passed": true,
+      "finish": "stop",
+      "exact_plain_response": true,
+      "elapsed_s": 5.2954949879786,
+      "same_ids": true,
+      "same_text": true,
+      "same_finish": true,
+      "includes_code": true,
+      "text_sha256": "7dfa4f0ce518cf27ffcd7eed4e9c457f6a51960da733c58d84ec7c1279b83088"
+    },
+    {
+      "length": 32512,
+      "endpoint": "/v1/chat/completions",
+      "input_ids_sha256": "0f7ef2a255a7ed5914407cba123b752c2367d196d8b4d87bbc13fd756ab88256",
+      "passed": true,
+      "finish": "stop",
+      "exact_plain_response": true,
+      "elapsed_s": 7.944089042983251,
+      "same_ids": true,
+      "same_text": true,
+      "same_finish": true,
+      "includes_code": true,
+      "text_sha256": "f93979ca4496016d078b18500faf8100b76e05923ca202fdfd97ba9c63caaef9"
+    }
+  ]
+}

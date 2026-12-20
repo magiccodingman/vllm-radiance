@@ -1,0 +1,476 @@
+{
+  "run": "ie027-a02rows-CDFAJz6m",
+  "control": "ie027-accept-3opObXzc",
+  "first_score": 2,
+  "wire_bracket_exact": true,
+  "ranks": [
+    [
+      {
+        "offset": 0,
+        "head_equal": true,
+        "logits_equal": false,
+        "solo": {
+          "mode": "peeronly",
+          "rank": 0,
+          "call": 0,
+          "position": 10,
+          "row": 0,
+          "rows": 1,
+          "owners": [
+            "peer-0"
+          ],
+          "offsets": [
+            0,
+            1
+          ],
+          "consumed": 13,
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "5b0f7e770ef078d10546c61a87eb4b1060c38ca16d41dc3c07234c0268c7f1b6"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "e5f68a44770b3cc1f5ef5a6a6e76fa2fbe2ac2e1da06dfbb1751a18bb46b7c65"
+          }
+        },
+        "paired": {
+          "mode": "second",
+          "rank": 0,
+          "call": 0,
+          "position": 10,
+          "row": 4,
+          "rows": 5,
+          "owners": [
+            "ordered-0",
+            "ordered-1"
+          ],
+          "offsets": [
+            0,
+            4,
+            5
+          ],
+          "consumed": 13,
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "5b0f7e770ef078d10546c61a87eb4b1060c38ca16d41dc3c07234c0268c7f1b6"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "e52247f753426554f94bbe8ac7c6b1fdc26bae42130e53c8f0a6cc6a1ac02a3e"
+          }
+        }
+      },
+      {
+        "offset": 1,
+        "head_equal": true,
+        "logits_equal": false,
+        "solo": {
+          "mode": "peeronly",
+          "rank": 0,
+          "call": 1,
+          "position": 11,
+          "row": 0,
+          "rows": 4,
+          "owners": [
+            "peer-0"
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 198,
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "d2d7be51ec26c7f60c55c0012f6bc2c9ba3cb12ccc49eca9cf35347fe99110d4"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "743642f01aa30ee5dcc687f1b205f241442f9a6f9838698959cc14aa9f583f0b"
+          }
+        },
+        "paired": {
+          "mode": "second",
+          "rank": 0,
+          "call": 1,
+          "position": 11,
+          "row": 4,
+          "rows": 8,
+          "owners": [
+            "ordered-0",
+            "ordered-1"
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 198,
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "d2d7be51ec26c7f60c55c0012f6bc2c9ba3cb12ccc49eca9cf35347fe99110d4"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "c2626c67e63cffc37fa43daf3dfbe203ca59d92789b23626b4eb81ad44969467"
+          }
+        }
+      },
+      {
+        "offset": 2,
+        "head_equal": true,
+        "logits_equal": false,
+        "solo": {
+          "mode": "peeronly",
+          "rank": 0,
+          "call": 2,
+          "position": 12,
+          "row": 0,
+          "rows": 4,
+          "owners": [
+            "peer-0"
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 760,
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "3f8184c853922548c6cfb5791271d848ec0b91bf0336866a1d6a8f843be774b2"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "d67ac3f3aabd0372b0491a305a89b1776b785901215aaa5067d48cd439203afa"
+          }
+        },
+        "paired": {
+          "mode": "second",
+          "rank": 0,
+          "call": 2,
+          "position": 12,
+          "row": 4,
+          "rows": 8,
+          "owners": [
+            "ordered-0",
+            "ordered-1"
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 760,
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "3f8184c853922548c6cfb5791271d848ec0b91bf0336866a1d6a8f843be774b2"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "eddb3e0b3cb013c6bec91a25d6baa418ace2a4f8789ca3753167ca237739f81c"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "offset": 0,
+        "head_equal": true,
+        "logits_equal": false,
+        "solo": {
+          "mode": "peeronly",
+          "rank": 1,
+          "call": 0,
+          "position": 10,
+          "row": 0,
+          "rows": 1,
+          "owners": [
+            "peer-0"
+          ],
+          "offsets": [
+            0,
+            1
+          ],
+          "consumed": 13,
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "5b0f7e770ef078d10546c61a87eb4b1060c38ca16d41dc3c07234c0268c7f1b6"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "e5f68a44770b3cc1f5ef5a6a6e76fa2fbe2ac2e1da06dfbb1751a18bb46b7c65"
+          }
+        },
+        "paired": {
+          "mode": "second",
+          "rank": 1,
+          "call": 0,
+          "position": 10,
+          "row": 4,
+          "rows": 5,
+          "owners": [
+            "ordered-0",
+            "ordered-1"
+          ],
+          "offsets": [
+            0,
+            4,
+            5
+          ],
+          "consumed": 13,
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "5b0f7e770ef078d10546c61a87eb4b1060c38ca16d41dc3c07234c0268c7f1b6"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "e52247f753426554f94bbe8ac7c6b1fdc26bae42130e53c8f0a6cc6a1ac02a3e"
+          }
+        }
+      },
+      {
+        "offset": 1,
+        "head_equal": true,
+        "logits_equal": false,
+        "solo": {
+          "mode": "peeronly",
+          "rank": 1,
+          "call": 1,
+          "position": 11,
+          "row": 0,
+          "rows": 4,
+          "owners": [
+            "peer-0"
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 198,
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "d2d7be51ec26c7f60c55c0012f6bc2c9ba3cb12ccc49eca9cf35347fe99110d4"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "743642f01aa30ee5dcc687f1b205f241442f9a6f9838698959cc14aa9f583f0b"
+          }
+        },
+        "paired": {
+          "mode": "second",
+          "rank": 1,
+          "call": 1,
+          "position": 11,
+          "row": 4,
+          "rows": 8,
+          "owners": [
+            "ordered-0",
+            "ordered-1"
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 198,
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "d2d7be51ec26c7f60c55c0012f6bc2c9ba3cb12ccc49eca9cf35347fe99110d4"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "c2626c67e63cffc37fa43daf3dfbe203ca59d92789b23626b4eb81ad44969467"
+          }
+        }
+      },
+      {
+        "offset": 2,
+        "head_equal": true,
+        "logits_equal": false,
+        "solo": {
+          "mode": "peeronly",
+          "rank": 1,
+          "call": 2,
+          "position": 12,
+          "row": 0,
+          "rows": 4,
+          "owners": [
+            "peer-0"
+          ],
+          "offsets": [
+            0,
+            4
+          ],
+          "consumed": 760,
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "3f8184c853922548c6cfb5791271d848ec0b91bf0336866a1d6a8f843be774b2"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "d67ac3f3aabd0372b0491a305a89b1776b785901215aaa5067d48cd439203afa"
+          }
+        },
+        "paired": {
+          "mode": "second",
+          "rank": 1,
+          "call": 2,
+          "position": 12,
+          "row": 4,
+          "rows": 8,
+          "owners": [
+            "ordered-0",
+            "ordered-1"
+          ],
+          "offsets": [
+            0,
+            4,
+            8
+          ],
+          "consumed": 760,
+          "head": {
+            "dtype": "torch.bfloat16",
+            "words": 2048,
+            "sha256": "3f8184c853922548c6cfb5791271d848ec0b91bf0336866a1d6a8f843be774b2"
+          },
+          "logits": {
+            "dtype": "torch.bfloat16",
+            "words": 248320,
+            "sha256": "eddb3e0b3cb013c6bec91a25d6baa418ace2a4f8789ca3753167ca237739f81c"
+          }
+        }
+      }
+    ]
+  ],
+  "rejected": [
+    {
+      "mode": "peeronly",
+      "rank": 0,
+      "call": 1,
+      "position": 12,
+      "row": 1,
+      "rows": 4,
+      "owners": [
+        "peer-0"
+      ],
+      "offsets": [
+        0,
+        4
+      ],
+      "consumed": 4699,
+      "head": {
+        "dtype": "torch.bfloat16",
+        "words": 2048,
+        "sha256": "2538cc8446603d5f4aaf79ff5398a077be33535fdaf8863a57897203c0af1a07"
+      },
+      "logits": {
+        "dtype": "torch.bfloat16",
+        "words": 248320,
+        "sha256": "296f69dcad8e2d4e85ae412647db76908e1e36be4a25efa7714968033dd82cd2"
+      }
+    },
+    {
+      "mode": "second",
+      "rank": 0,
+      "call": 1,
+      "position": 12,
+      "row": 5,
+      "rows": 8,
+      "owners": [
+        "ordered-0",
+        "ordered-1"
+      ],
+      "offsets": [
+        0,
+        4,
+        8
+      ],
+      "consumed": 4699,
+      "head": {
+        "dtype": "torch.bfloat16",
+        "words": 2048,
+        "sha256": "2538cc8446603d5f4aaf79ff5398a077be33535fdaf8863a57897203c0af1a07"
+      },
+      "logits": {
+        "dtype": "torch.bfloat16",
+        "words": 248320,
+        "sha256": "4d44dd8dfcecf0d4f050daa7b04e074bb371cbadae3be2de033c878edd4a1ce9"
+      }
+    },
+    {
+      "mode": "peeronly",
+      "rank": 1,
+      "call": 1,
+      "position": 12,
+      "row": 1,
+      "rows": 4,
+      "owners": [
+        "peer-0"
+      ],
+      "offsets": [
+        0,
+        4
+      ],
+      "consumed": 4699,
+      "head": {
+        "dtype": "torch.bfloat16",
+        "words": 2048,
+        "sha256": "2538cc8446603d5f4aaf79ff5398a077be33535fdaf8863a57897203c0af1a07"
+      },
+      "logits": {
+        "dtype": "torch.bfloat16",
+        "words": 248320,
+        "sha256": "296f69dcad8e2d4e85ae412647db76908e1e36be4a25efa7714968033dd82cd2"
+      }
+    },
+    {
+      "mode": "second",
+      "rank": 1,
+      "call": 1,
+      "position": 12,
+      "row": 5,
+      "rows": 8,
+      "owners": [
+        "ordered-0",
+        "ordered-1"
+      ],
+      "offsets": [
+        0,
+        4,
+        8
+      ],
+      "consumed": 4699,
+      "head": {
+        "dtype": "torch.bfloat16",
+        "words": 2048,
+        "sha256": "2538cc8446603d5f4aaf79ff5398a077be33535fdaf8863a57897203c0af1a07"
+      },
+      "logits": {
+        "dtype": "torch.bfloat16",
+        "words": 248320,
+        "sha256": "4d44dd8dfcecf0d4f050daa7b04e074bb371cbadae3be2de033c878edd4a1ce9"
+      }
+    }
+  ]
+}

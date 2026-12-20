@@ -1,0 +1,95 @@
+{
+  "run": "ie026-a12-gdn-history-NUUfF3RH",
+  "observer_revision": "492f97a6",
+  "assessor_revision": "62f68ac1",
+  "fidelity_sha256": "afe388d8bf04993c947fdaa928214fdf4847f2bb6a1725477bbd477a24af97a3",
+  "span": [
+    0,
+    2049
+  ],
+  "panels": [
+    {
+      "rank": 0,
+      "rows": 2168,
+      "history": {
+        "input": {
+          "different": 3,
+          "first:64-128": 3
+        },
+        "qkvz": {
+          "different": 3,
+          "first:64-128": 3
+        },
+        "ba": {
+          "exact": 3
+        },
+        "post-conv": {
+          "missing": 3
+        }
+      }
+    },
+    {
+      "rank": 0,
+      "rows": 2292,
+      "history": {
+        "input": {
+          "different": 6,
+          "first:0-64": 6
+        },
+        "qkvz": {
+          "different": 6,
+          "first:0-64": 6
+        },
+        "ba": {
+          "exact": 6
+        },
+        "post-conv": {
+          "different": 6,
+          "first:0-64": 6
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "rows": 2168,
+      "history": {
+        "input": {
+          "different": 3,
+          "first:64-128": 3
+        },
+        "qkvz": {
+          "different": 3,
+          "first:64-128": 3
+        },
+        "ba": {
+          "exact": 3
+        },
+        "post-conv": {
+          "missing": 3
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "rows": 2292,
+      "history": {
+        "input": {
+          "different": 6,
+          "first:0-64": 6
+        },
+        "qkvz": {
+          "different": 6,
+          "first:0-64": 6
+        },
+        "ba": {
+          "exact": 6
+        },
+        "post-conv": {
+          "different": 6,
+          "first:0-64": 6
+        }
+      }
+    }
+  ],
+  "interpretation": "Every mixed comparison differs before GDN recurrence at the captured attention input. Missing post-convolution capture at 2168 is not parity evidence. Localize the earliest input producer before attributing an independent recurrence defect."
+}

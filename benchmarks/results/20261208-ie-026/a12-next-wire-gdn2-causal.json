@@ -1,0 +1,77 @@
+{
+  "solo": "ie026-a12-next-wire-gdn2-causal-solo-retry.uhh6elwu",
+  "mixed": "ie026-a12-next-wire-gdn2-causal-mixed-retry.j6g0o90l",
+  "certified_words": 6144,
+  "reference_sha256": "c1a728daef9fa2c4ccba384dc9c48adc966bb1d2174bacbead6e2e6fa16d35cf",
+  "stock_differences_vs_reference": [
+    {
+      "qkv": 0,
+      "z": 0
+    },
+    {
+      "qkv": 2,
+      "z": 0
+    }
+  ],
+  "rank_differences_after_intervention": [
+    {
+      "projection": [
+        "qkvz"
+      ],
+      "state": [],
+      "core_input": [],
+      "post_conv": [],
+      "core_output": []
+    },
+    {
+      "projection": [],
+      "state": [],
+      "core_input": [],
+      "post_conv": [],
+      "core_output": []
+    }
+  ],
+  "first_unequal_exit": {
+    "0": 14,
+    "1": 14
+  },
+  "diagnostics": {
+    "solo": {
+      "first_query_hashes": {
+        "hidden": "ff7c2d95f1598d714bba8f3c1907abf31e7607b381a376413ee3c8a035352238",
+        "target_logits": "9cc3e7abd2680eaa7afb2ebabd0e64e73e7f8354ae83324c4048b7a30eff9e79"
+      },
+      "score_hashes": {
+        "hidden": "8ac89cf2829f00358ec05232f9d00d8a9e15447f559f5b0c26f1a95597fa5771",
+        "target_logits": "22fb3b3ef778166a598e69a232ae8fbe679fd012b49a6c1171d2a52fb6f8d3c5"
+      },
+      "emission_count": 1,
+      "csharp_peer_wire_exact": true,
+      "focal_wire": {
+        "query_position": 56,
+        "token_id": "4523540f1504cd17100c4835e85b7eefd49911580f8efff0599a8f283be6b9e3",
+        "token_logprobs": "696e865578cbdb4ed73bed30f4c8bb134ec61d6cdc848d87662bd21d5a5cfe54",
+        "top_logprobs": "2732714a815ad0a7250a079eab99568b5cb3c18ba5fb95fb33e46bbdbf14f7ae"
+      }
+    },
+    "mixed": {
+      "first_query_hashes": {
+        "hidden": "ff6a0a5640d9682bfbc30ed3a130306708dcbdbd06c5761f1c97411acaf5267f",
+        "target_logits": "acc62ad9662c1276f994179051f609e597908612448e204b1bd5c5991815be4e"
+      },
+      "score_hashes": {
+        "hidden": "28a2b1c686e9b39c5677cfcec0f55f7d41a3441d50bfe405dc868ea450e91b27",
+        "target_logits": "40d6d5bfbbc52c10c2649d1aa67e98d5b3eff5a8fafe015fe09e8ad1e7f1c99a"
+      },
+      "emission_count": 1,
+      "csharp_peer_wire_exact": true,
+      "focal_wire": {
+        "query_position": 56,
+        "token_id": "fc71f2d6d38dbfc752ecaf2262916dc8ad99a34243d47b34691f9f8a3afaeffd",
+        "token_logprobs": "88918c83ce5aa89f29fbc0823f5d1b85cd49625968391fa2067fde0507be2d0f",
+        "top_logprobs": "412f8819e148f2695991e7c46d184ada110730f429c707d55c03764f66a93ccb"
+      }
+    }
+  },
+  "historical_first_wire_difference": 56
+}

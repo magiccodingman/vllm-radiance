@@ -1,0 +1,74 @@
+--- a/hyperconnection.py
++++ b/hyperconnection.py
+@@ -325,9 +325,13 @@
+         block's mix. Its combine with `block_output` is fused with this
+         module's input RMSNorm.
+         """
+-        trace_successor_mlp = self.input_mix_weight_up.prefix.endswith(
+-            ".layers.0.mlp_hyper_connection.input_mix_weight_up"
+-        )
++        successor_mlp_layer = next((
++            layer for layer in (0, 3)
++            if self.input_mix_weight_up.prefix.endswith(
++                f".layers.{layer}.mlp_hyper_connection.input_mix_weight_up"
++            )
++        ), None)
++        trace_successor_mlp = successor_mlp_layer is not None
+         from vllm.v1.worker.gpu.radiance_grouped_observer import observe_target_layer
+ 
+         trace = self.input_mix_weight_up.prefix.endswith(
+@@ -415,7 +419,7 @@
+             )
+ 
+         if trace_successor_mlp:
+-            observe_target_layer("successor.layer0.mlp.pre_combine", hidden_states)
++            observe_target_layer(f"successor.layer{successor_mlp_layer}.mlp.pre_combine", hidden_states)
+         hidden_states, xn = hc_combine_norm(
+             hidden_states,
+             prev_block_output,
+@@ -426,7 +430,7 @@
+         )
+ 
+         if trace_successor_mlp:
+-            observe_target_layer("successor.layer0.mlp.norm", xn)
++            observe_target_layer(f"successor.layer{successor_mlp_layer}.mlp.norm", xn)
+         if trace:
+             observe_target_layer("hc4.residual_out", hidden_states)
+             observe_target_layer("hc4.norm", xn)
+@@ -458,7 +462,8 @@
+                 from vllm.v1.worker.gpu.radiance_grouped_observer import observe_successor_hc_packed
+ 
+                 observe_successor_hc_packed(xn, down_and_injection,
+-                                            self.input_mix_weight_down_block_inject.weight, branch="mlp")
++                                            self.input_mix_weight_down_block_inject.weight,
++                                            branch="mlp" if successor_mlp_layer == 0 else "mlp3")
+             if trace_hc8:
+                 from vllm.v1.worker.gpu.radiance_grouped_observer import capture_hc8_packed_down
+ 
+@@ -530,7 +535,7 @@
+             lowrank = replay_hc22_down_reference(xn, lowrank)
+             observe_target_layer(hc22_site + "down_replayed", lowrank)
+         if trace_successor_mlp:
+-            observe_target_layer("successor.layer0.mlp.down", lowrank)
++            observe_target_layer(f"successor.layer{successor_mlp_layer}.mlp.down", lowrank)
+         lowrank = hc_silu(lowrank, self.hc_count)
+         if trace_hc8:
+             observe_target_layer("attn_hc8.silu", lowrank)
+@@ -543,7 +548,7 @@
+         if trace:
+             observe_target_layer("hc4.silu", lowrank)
+         if trace_successor_mlp:
+-            observe_target_layer("successor.layer0.mlp.silu", lowrank)
++            observe_target_layer(f"successor.layer{successor_mlp_layer}.mlp.silu", lowrank)
+         if _RADIANCE_QWEN4_INVARIANT_KV:
+             from vllm.model_executor.determinism.batch_invariant import linear_batch_invariant
+ 
+@@ -576,7 +581,7 @@
+         if trace_hc19:
+             observe_target_layer("attn_hc19.effective_up", gate)
+         if trace_successor_mlp:
+-            observe_target_layer("successor.layer0.mlp.up", gate)
++            observe_target_layer(f"successor.layer{successor_mlp_layer}.mlp.up", gate)
+         block_input = hc_gate_mix(xn, gate, self.hc_count)
+         if trace_hc8:
+             observe_target_layer("attn_hc8.mixed", block_input)

@@ -1,0 +1,119 @@
+{
+  "session": "ie027-tiepanel-mYXjIWuL",
+  "lanes": {
+    "direct": {
+      "manifest": "5e7af389bb5b673ab1b3c53b19d8ac346903ba8f1f1e33420ba2a470e759b757",
+      "receipts": {
+        "count": 48,
+        "vs_direct": [],
+        "vs_first": [],
+        "overlaps_ms": [
+          5887.73,
+          5866.24,
+          8795.72,
+          8837.67,
+          4386.0,
+          8872.43
+        ],
+        "content_present": 11,
+        "stopped": 4,
+        "163": {
+          "text": {
+            "reasoning": "1440bec1b58f97cdcc7b6c89844c2f21c2bf7f38c45f8efbe0d9d7630cab7a85"
+          },
+          "finish": "length",
+          "tokens": 600
+        },
+        "166": {
+          "text": {
+            "reasoning": "f0388fa8a9fd3cc7cbe9d52e878a772ee8f01b38e66bda754f5643e3d72243ae"
+          },
+          "finish": "length",
+          "tokens": 800
+        }
+      },
+      "prior": {
+        "count": 24,
+        "vs_direct": [],
+        "vs_first": [],
+        "vs_previous_direct": [],
+        "overlaps_ms": [
+          2701.99,
+          2123.9,
+          2641.27,
+          2691.5,
+          2704.43,
+          1769.42,
+          2617.97,
+          2690.49
+        ],
+        "content_present": 16,
+        "stopped": 12
+      },
+      "smoke_decode_s": 2.639009382983204,
+      "num_requests_running": 2.0,
+      "num_requests_waiting": 2.0,
+      "num_preemptions_total": 0.0,
+      "drafts": 0,
+      "draft_tokens": 0,
+      "accepted_tokens": 0
+    },
+    "draft": {
+      "manifest": "1f520ab345464b831ef4e997e5ea5797dfcd259f8908028e67359df1b128c0aa",
+      "receipts": {
+        "count": 48,
+        "vs_direct": [],
+        "vs_first": [],
+        "overlaps_ms": [
+          4491.03,
+          4402.58,
+          5501.29,
+          5474.65,
+          2757.78,
+          5713.59
+        ],
+        "content_present": 11,
+        "stopped": 4,
+        "163": {
+          "text": {
+            "reasoning": "1440bec1b58f97cdcc7b6c89844c2f21c2bf7f38c45f8efbe0d9d7630cab7a85"
+          },
+          "finish": "length",
+          "tokens": 600
+        },
+        "166": {
+          "text": {
+            "reasoning": "f0388fa8a9fd3cc7cbe9d52e878a772ee8f01b38e66bda754f5643e3d72243ae"
+          },
+          "finish": "length",
+          "tokens": 800
+        }
+      },
+      "prior": {
+        "count": 24,
+        "vs_direct": [],
+        "vs_first": [],
+        "vs_previous_direct": [],
+        "overlaps_ms": [
+          2319.91,
+          1150.11,
+          2300.27,
+          2184.37,
+          2314.8,
+          511.18,
+          2315.68,
+          2164.79
+        ],
+        "content_present": 16,
+        "stopped": 12
+      },
+      "smoke_decode_s": 1.942747592984233,
+      "num_requests_running": 2.0,
+      "num_requests_waiting": 2.0,
+      "num_preemptions_total": 0.0,
+      "drafts": 10885.0,
+      "draft_tokens": 32655.0,
+      "accepted_tokens": 18488.0
+    }
+  }
+}

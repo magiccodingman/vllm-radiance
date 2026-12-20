@@ -1,0 +1,162 @@
+{
+  "run": "ie026-a12-independent-prefill-block0-apply.CtvcIsTv",
+  "frozen": "ie026-a12-independent-stock-prefill-block0.DgTdvjqj",
+  "observer_off_exact": true,
+  "ranks": {
+    "0": {
+      "first_unequal_block": {
+        "3": null,
+        "6": 1,
+        "12": 1,
+        "21": null
+      },
+      "receipts": {
+        "3": {
+          "rank": 0,
+          "step": 3,
+          "slot": 1,
+          "rows": 32,
+          "peers_exact": true,
+          "effective_sha256": "ad5b3e17c115f2bd079f85fd130fdca894c087a1bba9c7865de695ba19d9491e",
+          "computed_from_live_operands": true,
+          "workspace_bytes": 13386500,
+          "created_workspace": true,
+          "full_range_repaired_cells": 0,
+          "gpu_ms": 23.297555923461914
+        },
+        "6": {
+          "rank": 0,
+          "step": 6,
+          "slot": 20,
+          "rows": 32,
+          "peers_exact": true,
+          "effective_sha256": "ad5b3e17c115f2bd079f85fd130fdca894c087a1bba9c7865de695ba19d9491e",
+          "computed_from_live_operands": true,
+          "workspace_bytes": 13386500,
+          "created_workspace": false,
+          "full_range_repaired_cells": 0,
+          "gpu_ms": 0.2867420017719269
+        },
+        "12": {
+          "rank": 0,
+          "step": 12,
+          "slot": 38,
+          "rows": 32,
+          "peers_exact": true,
+          "effective_sha256": "ad5b3e17c115f2bd079f85fd130fdca894c087a1bba9c7865de695ba19d9491e",
+          "computed_from_live_operands": true,
+          "workspace_bytes": 13386500,
+          "created_workspace": false,
+          "full_range_repaired_cells": 0,
+          "gpu_ms": 0.2839429974555969
+        },
+        "21": {
+          "rank": 0,
+          "step": 21,
+          "slot": 1,
+          "rows": 32,
+          "peers_exact": true,
+          "effective_sha256": "ad5b3e17c115f2bd079f85fd130fdca894c087a1bba9c7865de695ba19d9491e",
+          "computed_from_live_operands": true,
+          "workspace_bytes": 13386500,
+          "created_workspace": false,
+          "full_range_repaired_cells": 0,
+          "gpu_ms": 0.2825630009174347
+        }
+      }
+    },
+    "1": {
+      "first_unequal_block": {
+        "3": null,
+        "6": 1,
+        "12": 1,
+        "21": null
+      },
+      "receipts": {
+        "3": {
+          "rank": 1,
+          "step": 3,
+          "slot": 1,
+          "rows": 32,
+          "peers_exact": true,
+          "effective_sha256": "893f346c4c4d8cdbc8644c30026b163a53b296966c71d52d9b846c6082137786",
+          "computed_from_live_operands": true,
+          "workspace_bytes": 13386500,
+          "created_workspace": true,
+          "full_range_repaired_cells": 0,
+          "gpu_ms": 23.531661987304688
+        },
+        "6": {
+          "rank": 1,
+          "step": 6,
+          "slot": 20,
+          "rows": 32,
+          "peers_exact": true,
+          "effective_sha256": "893f346c4c4d8cdbc8644c30026b163a53b296966c71d52d9b846c6082137786",
+          "computed_from_live_operands": true,
+          "workspace_bytes": 13386500,
+          "created_workspace": false,
+          "full_range_repaired_cells": 0,
+          "gpu_ms": 0.27499300241470337
+        },
+        "12": {
+          "rank": 1,
+          "step": 12,
+          "slot": 38,
+          "rows": 32,
+          "peers_exact": true,
+          "effective_sha256": "893f346c4c4d8cdbc8644c30026b163a53b296966c71d52d9b846c6082137786",
+          "computed_from_live_operands": true,
+          "workspace_bytes": 13386500,
+          "created_workspace": false,
+          "full_range_repaired_cells": 0,
+          "gpu_ms": 0.2758939862251282
+        },
+        "21": {
+          "rank": 1,
+          "step": 21,
+          "slot": 1,
+          "rows": 32,
+          "peers_exact": true,
+          "effective_sha256": "893f346c4c4d8cdbc8644c30026b163a53b296966c71d52d9b846c6082137786",
+          "computed_from_live_operands": true,
+          "workspace_bytes": 13386500,
+          "created_workspace": false,
+          "full_range_repaired_cells": 0,
+          "gpu_ms": 0.2631419897079468
+        }
+      }
+    }
+  },
+  "wire_comparisons": {
+    "paired_first": {
+      "csharp-checked": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      },
+      "python-arithmetic": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": false
+      }
+    },
+    "paired_reversed": {
+      "python-arithmetic": {
+        "token_ids": true,
+        "text": true,
+        "finish_reason": true,
+        "logprobs": false
+      },
+      "csharp-checked": {
+        "token_ids": false,
+        "text": false,
+        "finish_reason": true,
+        "logprobs": false
+      }
+    }
+  },
+  "original_endpoint_restored": true
+}

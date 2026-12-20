@@ -1,0 +1,205 @@
+{
+  "prior_causal_receipt_exact": true,
+  "state_reads": {
+    "0": [
+      {
+        "step": 3,
+        "state": {
+          "accepted_tokens": 1,
+          "convolution_sha256": "13823862138768a115457076cf81ceb23139fce4aefae17428ce1e91bccdd381",
+          "history_window": [
+            0,
+            3
+          ],
+          "indices": [
+            34,
+            33,
+            32,
+            31
+          ],
+          "recurrent_sha256": "840e8ead95f1c764c84de3c016628b3d605fcb2aa1cd92b053ce92adaaf7674a"
+        }
+      },
+      {
+        "step": 6,
+        "state": {
+          "accepted_tokens": 1,
+          "convolution_sha256": "13823862138768a115457076cf81ceb23139fce4aefae17428ce1e91bccdd381",
+          "history_window": [
+            0,
+            3
+          ],
+          "indices": [
+            15,
+            14,
+            13,
+            12
+          ],
+          "recurrent_sha256": "8821b0cdf1a8f13d5c4c38bb08f1054fc8f35e8b65660e1a9e62626fba793419"
+        }
+      },
+      {
+        "step": 12,
+        "state": {
+          "accepted_tokens": 1,
+          "convolution_sha256": "13823862138768a115457076cf81ceb23139fce4aefae17428ce1e91bccdd381",
+          "history_window": [
+            0,
+            3
+          ],
+          "indices": [
+            34,
+            33,
+            32,
+            31
+          ],
+          "recurrent_sha256": "8821b0cdf1a8f13d5c4c38bb08f1054fc8f35e8b65660e1a9e62626fba793419"
+        }
+      },
+      {
+        "step": 21,
+        "state": {
+          "accepted_tokens": 1,
+          "convolution_sha256": "13823862138768a115457076cf81ceb23139fce4aefae17428ce1e91bccdd381",
+          "history_window": [
+            0,
+            3
+          ],
+          "indices": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "recurrent_sha256": "840e8ead95f1c764c84de3c016628b3d605fcb2aa1cd92b053ce92adaaf7674a"
+        }
+      }
+    ],
+    "1": [
+      {
+        "step": 3,
+        "state": {
+          "accepted_tokens": 1,
+          "convolution_sha256": "70f05f77bac63bc65afeb7f9d56bae021a37b07c5363bbfcea75cf9e0e05044d",
+          "history_window": [
+            0,
+            3
+          ],
+          "indices": [
+            34,
+            33,
+            32,
+            31
+          ],
+          "recurrent_sha256": "30c31e4e33617b2ee5997994d9e99527416aac550f7c9637e815a8ff7e8736d9"
+        }
+      },
+      {
+        "step": 6,
+        "state": {
+          "accepted_tokens": 1,
+          "convolution_sha256": "70f05f77bac63bc65afeb7f9d56bae021a37b07c5363bbfcea75cf9e0e05044d",
+          "history_window": [
+            0,
+            3
+          ],
+          "indices": [
+            15,
+            14,
+            13,
+            12
+          ],
+          "recurrent_sha256": "6a24d3d84e61e8aa31d87c7a682d247ccc8eaa20a744ab4c1c56970247695866"
+        }
+      },
+      {
+        "step": 12,
+        "state": {
+          "accepted_tokens": 1,
+          "convolution_sha256": "70f05f77bac63bc65afeb7f9d56bae021a37b07c5363bbfcea75cf9e0e05044d",
+          "history_window": [
+            0,
+            3
+          ],
+          "indices": [
+            34,
+            33,
+            32,
+            31
+          ],
+          "recurrent_sha256": "6a24d3d84e61e8aa31d87c7a682d247ccc8eaa20a744ab4c1c56970247695866"
+        }
+      },
+      {
+        "step": 21,
+        "state": {
+          "accepted_tokens": 1,
+          "convolution_sha256": "70f05f77bac63bc65afeb7f9d56bae021a37b07c5363bbfcea75cf9e0e05044d",
+          "history_window": [
+            0,
+            3
+          ],
+          "indices": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "recurrent_sha256": "30c31e4e33617b2ee5997994d9e99527416aac550f7c9637e815a8ff7e8736d9"
+        }
+      }
+    ]
+  },
+  "comparison": {
+    "0": [
+      {
+        "step": 3,
+        "changed_fields": []
+      },
+      {
+        "step": 6,
+        "changed_fields": [
+          "recurrent_sha256"
+        ]
+      },
+      {
+        "step": 12,
+        "changed_fields": [
+          "recurrent_sha256"
+        ]
+      },
+      {
+        "step": 21,
+        "changed_fields": []
+      }
+    ],
+    "1": [
+      {
+        "step": 3,
+        "changed_fields": []
+      },
+      {
+        "step": 6,
+        "changed_fields": [
+          "recurrent_sha256"
+        ]
+      },
+      {
+        "step": 12,
+        "changed_fields": [
+          "recurrent_sha256"
+        ]
+      },
+      {
+        "step": 21,
+        "changed_fields": []
+      }
+    ]
+  },
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

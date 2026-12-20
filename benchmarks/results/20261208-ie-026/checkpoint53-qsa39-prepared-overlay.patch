@@ -1,0 +1,51 @@
+--- a/gate/radiance_grouped_observer.py
++++ b/gate/radiance_grouped_observer.py
+@@ -1264,6 +1264,14 @@
+             payload["qsa35_prepared"] = {
+                 "receipt": prepared[0][0], "input_stock_reference_and_peer_exact": True,
+             }
++        if (Path(directory) / "target-qsa39-qkv-prepared").is_file():
++            prepared = [(record, values) for record, values in _CHECKPOINT53_PROJECTION_ROWS
++                        if record["step"] == step and record["site"] == "qsa39.prepared.53"]
++            if len(prepared) != 1 or not prepared[0][1].cpu().all():
++                raise ValueError("missing authenticated layer-39 packed QKV intervention")
++            payload["qsa39_prepared"] = {
++                "receipt": prepared[0][0], "input_stock_reference_and_peer_exact": True,
++            }
+         if (Path(directory) / "target-qsa35-out-canonical").is_file():
+             output_replay = [(record, values) for record, values in _CHECKPOINT53_PROJECTION_ROWS
+                              if record["step"] == step and record["site"] == "qsa35.out.53"]
+@@ -2166,6 +2174,19 @@
+     )
+ 
+ 
++def replay_prepared_qsa39(inputs, weight, stock):
++    packet = _ACTIVE_PACKET
++    if packet is None or packet["step"] != 7:
++        return stock
++    return _replay_checkpoint53_projection(
++        inputs, stock, marker_name="target-qsa39-qkv-prepared",
++        fixture_name="qsa39-qkv-prepared-oracle.pt", site="qsa39.prepared.53",
++        output_width=4608, prepared_weight=weight,
++        prepared_weight_manifest="qsa39-qkv-prepared-weights.sha256",
++    )
++
++
++
+ def replay_prepared_qsa35(inputs, weight, stock):
+     packet = _ACTIVE_PACKET
+     if packet is None or packet["step"] != 7:
+--- a/target/qsa.py
++++ b/target/qsa.py
+@@ -873,6 +873,11 @@
+                     from vllm.v1.worker.gpu.radiance_grouped_observer import replay_prepared_qsa35
+ 
+                     qkv = replay_prepared_qsa35(hidden_states, self.qkv_proj.weight, qkv)
++                if tail_layer == 39:
++                    from vllm.v1.worker.gpu.radiance_grouped_observer import replay_prepared_qsa39
++
++                    qkv = replay_prepared_qsa39(hidden_states, self.qkv_proj.weight, qkv)
++
+         if ".layers.23." in self.layer_name and self.qkv_proj.bias is None:
+             from vllm.v1.worker.gpu.radiance_grouped_observer import capture_qsa_operands
+ 

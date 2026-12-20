@@ -1,0 +1,355 @@
+{
+  "ranks": [
+    {
+      "rank": 0,
+      "witnesses": [
+        {
+          "sample": 4,
+          "rows": 2292,
+          "first_decoder_difference": "3:mlp-output",
+          "decoder_changed_blocks": {
+            "3:entry": 0,
+            "3:attention-input": 0,
+            "3:attention-output": 0,
+            "3:mlp-hc-residual": 0,
+            "3:mlp-hc-injection": 0,
+            "3:mlp-input": 0,
+            "3:mlp-output": 29,
+            "4:entry": 0,
+            "4:attention-input": 34,
+            "4:attention-output": 34,
+            "4:mlp-hc-residual": 23,
+            "4:mlp-hc-injection": 0,
+            "4:mlp-input": 34,
+            "4:mlp-output": 34
+          },
+          "stage_changed_blocks": {
+            "mlp-family-layer3": {
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 34,
+              "combine-output": 0
+            },
+            "attention-family-layer4": {
+              "combine-combined": 23,
+              "combine-normalized": 23,
+              "combine-down": 19,
+              "combine-silu": 19,
+              "combine-up": 34,
+              "combine-output": 34
+            },
+            "layer3-moe": {
+              "router-input": 0,
+              "router": 20,
+              "shared-gate_up_proj": 0,
+              "shared-down_proj-input": 0,
+              "shared-down_proj": 34,
+              "shared-gate-input": 0,
+              "shared-gate": 0,
+              "shared-output": 34,
+              "experts-output": 29,
+              "final-output": 29
+            }
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "first_decoder_difference": "3:mlp-output",
+          "decoder_changed_blocks": {
+            "3:entry": 0,
+            "3:attention-input": 0,
+            "3:attention-output": 0,
+            "3:mlp-hc-residual": 0,
+            "3:mlp-hc-injection": 0,
+            "3:mlp-input": 0,
+            "3:mlp-output": 29,
+            "4:entry": 0,
+            "4:attention-input": 34,
+            "4:attention-output": 34,
+            "4:mlp-hc-residual": 23,
+            "4:mlp-hc-injection": 0,
+            "4:mlp-input": 34,
+            "4:mlp-output": 34
+          },
+          "stage_changed_blocks": {
+            "mlp-family-layer3": {
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 34,
+              "combine-output": 0
+            },
+            "attention-family-layer4": {
+              "combine-combined": 23,
+              "combine-normalized": 23,
+              "combine-down": 19,
+              "combine-silu": 19,
+              "combine-up": 34,
+              "combine-output": 34
+            },
+            "layer3-moe": {
+              "router-input": 0,
+              "router": 20,
+              "shared-gate_up_proj": 0,
+              "shared-down_proj-input": 0,
+              "shared-down_proj": 34,
+              "shared-gate-input": 0,
+              "shared-gate": 0,
+              "shared-output": 34,
+              "experts-output": 29,
+              "final-output": 29
+            }
+          }
+        }
+      ],
+      "mlp_readback": [
+        {
+          "rank": 0,
+          "rows": 2164,
+          "start": 0,
+          "updated_words": 549,
+          "stock_gate_sha256": "1d27f581e2d43afc4bb2abadf97a0ca08217258bed7123d84be3e48385504b78",
+          "canonical_gate_sha256": "1425e825b1b2811e830a1ff1504b2c03645ad8907dec50f6a7821695c7fb09c6"
+        },
+        {
+          "rank": 0,
+          "rows": 2164,
+          "start": 0,
+          "updated_words": 549,
+          "stock_gate_sha256": "1d27f581e2d43afc4bb2abadf97a0ca08217258bed7123d84be3e48385504b78",
+          "canonical_gate_sha256": "1425e825b1b2811e830a1ff1504b2c03645ad8907dec50f6a7821695c7fb09c6"
+        },
+        {
+          "rank": 0,
+          "rows": 2164,
+          "start": 0,
+          "updated_words": 549,
+          "stock_gate_sha256": "1d27f581e2d43afc4bb2abadf97a0ca08217258bed7123d84be3e48385504b78",
+          "canonical_gate_sha256": "1425e825b1b2811e830a1ff1504b2c03645ad8907dec50f6a7821695c7fb09c6"
+        },
+        {
+          "rank": 0,
+          "rows": 2292,
+          "start": 128,
+          "updated_words": 555,
+          "stock_gate_sha256": "1c1c46080d6ad131f12648ef705bf6bc74c315b8f6390ec1393c4e1ee36cbd1a",
+          "canonical_gate_sha256": "1425e825b1b2811e830a1ff1504b2c03645ad8907dec50f6a7821695c7fb09c6"
+        },
+        {
+          "rank": 0,
+          "rows": 2292,
+          "start": 128,
+          "updated_words": 555,
+          "stock_gate_sha256": "1c1c46080d6ad131f12648ef705bf6bc74c315b8f6390ec1393c4e1ee36cbd1a",
+          "canonical_gate_sha256": "1425e825b1b2811e830a1ff1504b2c03645ad8907dec50f6a7821695c7fb09c6"
+        }
+      ],
+      "moe_readback": []
+    },
+    {
+      "rank": 1,
+      "witnesses": [
+        {
+          "sample": 4,
+          "rows": 2292,
+          "first_decoder_difference": "3:mlp-output",
+          "decoder_changed_blocks": {
+            "3:entry": 0,
+            "3:attention-input": 0,
+            "3:attention-output": 0,
+            "3:mlp-hc-residual": 0,
+            "3:mlp-hc-injection": 0,
+            "3:mlp-input": 0,
+            "3:mlp-output": 29,
+            "4:entry": 0,
+            "4:attention-input": 34,
+            "4:attention-output": 34,
+            "4:mlp-hc-residual": 23,
+            "4:mlp-hc-injection": 0,
+            "4:mlp-input": 34,
+            "4:mlp-output": 34
+          },
+          "stage_changed_blocks": {
+            "mlp-family-layer3": {
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 34,
+              "combine-output": 0
+            },
+            "attention-family-layer4": {
+              "combine-combined": 23,
+              "combine-normalized": 23,
+              "combine-down": 19,
+              "combine-silu": 19,
+              "combine-up": 34,
+              "combine-output": 34
+            },
+            "layer3-moe": {
+              "router-input": 0,
+              "router": 20,
+              "shared-gate_up_proj": 0,
+              "shared-down_proj-input": 0,
+              "shared-down_proj": 34,
+              "shared-gate-input": 0,
+              "shared-gate": 0,
+              "shared-output": 34,
+              "experts-output": 29,
+              "final-output": 29
+            }
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "first_decoder_difference": "3:mlp-output",
+          "decoder_changed_blocks": {
+            "3:entry": 0,
+            "3:attention-input": 0,
+            "3:attention-output": 0,
+            "3:mlp-hc-residual": 0,
+            "3:mlp-hc-injection": 0,
+            "3:mlp-input": 0,
+            "3:mlp-output": 29,
+            "4:entry": 0,
+            "4:attention-input": 34,
+            "4:attention-output": 34,
+            "4:mlp-hc-residual": 23,
+            "4:mlp-hc-injection": 0,
+            "4:mlp-input": 34,
+            "4:mlp-output": 34
+          },
+          "stage_changed_blocks": {
+            "mlp-family-layer3": {
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 34,
+              "combine-output": 0
+            },
+            "attention-family-layer4": {
+              "combine-combined": 23,
+              "combine-normalized": 23,
+              "combine-down": 19,
+              "combine-silu": 19,
+              "combine-up": 34,
+              "combine-output": 34
+            },
+            "layer3-moe": {
+              "router-input": 0,
+              "router": 20,
+              "shared-gate_up_proj": 0,
+              "shared-down_proj-input": 0,
+              "shared-down_proj": 34,
+              "shared-gate-input": 0,
+              "shared-gate": 0,
+              "shared-output": 34,
+              "experts-output": 29,
+              "final-output": 29
+            }
+          }
+        }
+      ],
+      "mlp_readback": [
+        {
+          "rank": 1,
+          "rows": 2164,
+          "start": 0,
+          "updated_words": 549,
+          "stock_gate_sha256": "1d27f581e2d43afc4bb2abadf97a0ca08217258bed7123d84be3e48385504b78",
+          "canonical_gate_sha256": "1425e825b1b2811e830a1ff1504b2c03645ad8907dec50f6a7821695c7fb09c6"
+        },
+        {
+          "rank": 1,
+          "rows": 2164,
+          "start": 0,
+          "updated_words": 549,
+          "stock_gate_sha256": "1d27f581e2d43afc4bb2abadf97a0ca08217258bed7123d84be3e48385504b78",
+          "canonical_gate_sha256": "1425e825b1b2811e830a1ff1504b2c03645ad8907dec50f6a7821695c7fb09c6"
+        },
+        {
+          "rank": 1,
+          "rows": 2164,
+          "start": 0,
+          "updated_words": 549,
+          "stock_gate_sha256": "1d27f581e2d43afc4bb2abadf97a0ca08217258bed7123d84be3e48385504b78",
+          "canonical_gate_sha256": "1425e825b1b2811e830a1ff1504b2c03645ad8907dec50f6a7821695c7fb09c6"
+        },
+        {
+          "rank": 1,
+          "rows": 2292,
+          "start": 128,
+          "updated_words": 555,
+          "stock_gate_sha256": "1c1c46080d6ad131f12648ef705bf6bc74c315b8f6390ec1393c4e1ee36cbd1a",
+          "canonical_gate_sha256": "1425e825b1b2811e830a1ff1504b2c03645ad8907dec50f6a7821695c7fb09c6"
+        },
+        {
+          "rank": 1,
+          "rows": 2292,
+          "start": 128,
+          "updated_words": 555,
+          "stock_gate_sha256": "1c1c46080d6ad131f12648ef705bf6bc74c315b8f6390ec1393c4e1ee36cbd1a",
+          "canonical_gate_sha256": "1425e825b1b2811e830a1ff1504b2c03645ad8907dec50f6a7821695c7fb09c6"
+        }
+      ],
+      "moe_readback": []
+    }
+  ],
+  "wire": [
+    {
+      "sample": 4,
+      "focal": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0008389698341488838,
+        "exact_top": false
+      },
+      "peer": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    },
+    {
+      "sample": 5,
+      "focal": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0008389698341488838,
+        "exact_top": false
+      },
+      "peer": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      }
+    }
+  ],
+  "restoration": {
+    "exit_code": 0,
+    "health_http": 200,
+    "lease_reacquired": true,
+    "stream_done": true,
+    "control_smoke": "control-smoke-3UhxfD5c"
+  }
+}

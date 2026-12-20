@@ -1,0 +1,3347 @@
+{
+  "run": "ie026-qwen4-gdn-carry-sweep.bhwuep65",
+  "image": "sha256:fb6af2f468d038c2b3548d57e8cd8725e92a935c2dc4d4b2e8ceb95c7245aba9",
+  "wire_sha256": {
+    "off-before": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "on": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba",
+    "off-after": "96629ef619773acd273718ceac2e5623826b206251ff75d728d4b0f21bbdc1ba"
+  },
+  "wire_bracket_exact": true,
+  "off_controls_exact": true,
+  "field_matches": {
+    "on": {
+      "solo_before": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_first": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_reversed": {
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "solo_after": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      }
+    },
+    "off-after": {
+      "solo_before": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_first": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "paired_reversed": {
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      },
+      "solo_after": {
+        "csharp-first-duplicate": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        },
+        "transaction-retry": {
+          "token_ids": true,
+          "text": true,
+          "finish_reason": true,
+          "logprobs": true
+        }
+      }
+    }
+  },
+  "counters": {
+    "off-before": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    },
+    "on": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    },
+    "off-after": {
+      "solo_before": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      },
+      "paired_first": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "paired_reversed": {
+        "drafts": 26.0,
+        "drafted": 78.0,
+        "accepted": 38.0
+      },
+      "solo_after": {
+        "drafts": 30.0,
+        "drafted": 90.0,
+        "accepted": 34.0
+      }
+    }
+  },
+  "rank_records": [
+    20,
+    20
+  ],
+  "rank_semantics_match": true,
+  "rank_slot_vectors_match": true,
+  "cache_group_counts": {
+    "7": 20
+  },
+  "draft_width_shapes": {
+    "(3,)": 14,
+    "(3, 3)": 6
+  },
+  "shared_solo_paired_packet_signatures": 4,
+  "gdn_entry": {
+    "layer": 2,
+    "steps": 4,
+    "matches": [
+      {
+        "rank": 0,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 3,
+        "solo_owner_slot": 0,
+        "mixed_step": 6,
+        "mixed_owner_slot": 1,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 0,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 3,
+        "solo_owner_slot": 0,
+        "mixed_step": 10,
+        "mixed_owner_slot": 0,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 0,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 17,
+        "solo_owner_slot": 0,
+        "mixed_step": 6,
+        "mixed_owner_slot": 1,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 0,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 17,
+        "solo_owner_slot": 0,
+        "mixed_step": 10,
+        "mixed_owner_slot": 0,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 1,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 3,
+        "solo_owner_slot": 0,
+        "mixed_step": 6,
+        "mixed_owner_slot": 1,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 1,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 3,
+        "solo_owner_slot": 0,
+        "mixed_step": 10,
+        "mixed_owner_slot": 0,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 1,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 17,
+        "solo_owner_slot": 0,
+        "mixed_step": 6,
+        "mixed_owner_slot": 1,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      },
+      {
+        "rank": 1,
+        "positions": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "computed_tokens": 49,
+        "solo_step": 17,
+        "solo_owner_slot": 0,
+        "mixed_step": 10,
+        "mixed_owner_slot": 0,
+        "accepted_tokens": [
+          1,
+          1
+        ],
+        "convolution_equal": true,
+        "recurrent_equal": true
+      }
+    ],
+    "storage_extent_recorded": true,
+    "bundle_sha256": "e8dde7c9446f6220c62dbb66140ff51417b6ceff3b35c8ee789c2544d6533b7c"
+  },
+  "first_proposals": {
+    "scheduler_binding": {
+      "scheduler_placeholder": 26
+    },
+    "comparisons": [
+      {
+        "position": 58,
+        "solo_step": 0,
+        "paired_step": 6,
+        "paired_slot": 0,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 58,
+        "solo_step": 0,
+        "paired_step": 10,
+        "paired_slot": 1,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 49,
+        "solo_step": 3,
+        "paired_step": 6,
+        "paired_slot": 1,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 49,
+        "solo_step": 3,
+        "paired_step": 10,
+        "paired_slot": 0,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 58,
+        "solo_step": 14,
+        "paired_step": 6,
+        "paired_slot": 0,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 58,
+        "solo_step": 14,
+        "paired_step": 10,
+        "paired_slot": 1,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 49,
+        "solo_step": 17,
+        "paired_step": 6,
+        "paired_slot": 1,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      },
+      {
+        "position": 49,
+        "solo_step": 17,
+        "paired_step": 10,
+        "paired_slot": 0,
+        "seed_exact": true,
+        "draft_proposal_exact": true
+      }
+    ]
+  },
+  "draft_features": {
+    "records_by_rank": [
+      8,
+      8
+    ],
+    "comparisons": [
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "solo_step": 0,
+        "paired_step": 6,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "solo_step": 0,
+        "paired_step": 10,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "solo_step": 3,
+        "paired_step": 6,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "solo_step": 3,
+        "paired_step": 10,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "solo_step": 14,
+        "paired_step": 6,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "solo_step": 14,
+        "paired_step": 10,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "solo_step": 17,
+        "paired_step": 6,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "solo_step": 17,
+        "paired_step": 10,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "solo_step": 0,
+        "paired_step": 6,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "solo_step": 0,
+        "paired_step": 10,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "solo_step": 3,
+        "paired_step": 6,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "solo_step": 3,
+        "paired_step": 10,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "solo_step": 14,
+        "paired_step": 6,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "solo_step": 14,
+        "paired_step": 10,
+        "paired_prefill_slot": 1,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": false,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "solo_step": 17,
+        "paired_step": 6,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "solo_step": 17,
+        "paired_step": 10,
+        "paired_prefill_slot": 0,
+        "auxiliary_taps_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "combined_features_equal": true,
+        "proposal_equal": true
+      }
+    ],
+    "bundle_sha256": "c90ba184f1f4de00aa844246f7f0b3bfa1816264630d06de918281079bd5b346"
+  },
+  "draft_query": {
+    "receipts": 16,
+    "comparisons": [
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 0,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 58,
+        "paired_slot": 1,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "values": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": true,
+          "model.layers.40.self_attn.attn/coefficient_projection": true,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": true,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": true,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/attention_kernel_output",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.01081194169819355,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      },
+      {
+        "rank": 1,
+        "prompt_tokens": 49,
+        "paired_slot": 0,
+        "equal": {
+          "candidate_ids": false,
+          "input_ids": true,
+          "output": false,
+          "positions": true,
+          "scores": false
+        },
+        "proposal_equal": true,
+        "preinsert_kv_equal": {
+          "keys": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "values": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "stored_fp8_kv_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "visible_lengths_equal": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "draft_layer_equal": {
+          "model.layers.40.self_attn.attn/embedding": true,
+          "model.layers.40.self_attn.attn/input_rmsnorm": true,
+          "model.layers.40.self_attn.attn/quantized_coefficient_input": false,
+          "model.layers.40.self_attn.attn/coefficient_projection": false,
+          "model.layers.40.self_attn.attn/attention_conv": true,
+          "model.layers.40.self_attn.attn/qkv_projection": false,
+          "model.layers.40.self_attn.attn/attention_kernel_inputs": false,
+          "model.layers.40.self_attn.attn/attention_kernel_output": false,
+          "model.layers.40.self_attn.attn/attention_projected": false,
+          "model.layers.40.self_attn.attn/attention_finish": false,
+          "model.layers.40.self_attn.attn/mlp_conv": false,
+          "model.layers.40.self_attn.attn/mlp_projected": false,
+          "model.layers.40.self_attn.attn/layer_output": false,
+          "model.layers.41.self_attn.attn/layer_output": false,
+          "model.layers.42.self_attn.attn/layer_output": false,
+          "model.layers.43.self_attn.attn/layer_output": false,
+          "model.layers.44.self_attn.attn/layer_output": false
+        },
+        "first_different_draft_layer_site": "model.layers.40.self_attn.attn/quantized_coefficient_input",
+        "scaled_mm": {
+          "stock_dispatch": [
+            "wvSplitKQ",
+            "torch._scaled_mm"
+          ],
+          "physical_activation_rows": [
+            4,
+            8
+          ],
+          "activation_scales": [
+            0.008440290577709675,
+            0.01081194169819355
+          ],
+          "weight_binding_equal": true,
+          "quantized_input_equal": false
+        }
+      }
+    ],
+    "bundle_sha256": "c6a39dd469dd1637144293287de8270cd9f862033ef9ea5641404b50b6325937",
+    "context_bundle_sha256": "204ec377dc15d1f5fafe708f449ded8b3e2829e4d9902002d76203fc938b821f",
+    "cache_bundle_sha256": "eb7d19ca9ff0afa3af94d0ef295aafebca350d0672446345ad134239334d8432",
+    "cache_writer_slots_match_reader": true,
+    "detailed_first_layer": true,
+    "layer_bundle_sha256": "a0bfcdf87de17165237d532d6585c6d07bf9636449e5377dee068c3efec871ac",
+    "scaled_mm_bundle_sha256": "973da5dbbe5d0b0bb7892e76dc2a360247878a96672474a99aed1b634628a8cb",
+    "substitution_bundle_sha256": "c2bb5598e39222cec1eecf4aae3d7942f8ac9256665d2a5180680d22b2aa5d5b",
+    "substitution_controls_pass": true
+  },
+  "target_verifier": {
+    "records_by_rank": [
+      4,
+      4
+    ],
+    "comparisons": [
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 6,
+        "peer_slot": 1,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          1
+        ],
+        "rejected_counts": [
+          1,
+          3
+        ],
+        "sampled_ids_exact": false,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.0,
+            0.875,
+            7.875,
+            0.25
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 10,
+        "peer_slot": 0,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          1
+        ],
+        "rejected_counts": [
+          1,
+          3
+        ],
+        "sampled_ids_exact": false,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.0,
+            0.875,
+            7.875,
+            0.25
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 17,
+        "peer_step": 6,
+        "peer_slot": 1,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          1
+        ],
+        "rejected_counts": [
+          1,
+          3
+        ],
+        "sampled_ids_exact": false,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.0,
+            0.875,
+            7.875,
+            0.25
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 17,
+        "peer_step": 10,
+        "peer_slot": 0,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          1
+        ],
+        "rejected_counts": [
+          1,
+          3
+        ],
+        "sampled_ids_exact": false,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.0,
+            0.875,
+            7.875,
+            0.25
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 6,
+        "peer_slot": 1,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          1
+        ],
+        "rejected_counts": [
+          1,
+          3
+        ],
+        "sampled_ids_exact": false,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.0,
+            0.875,
+            7.875,
+            0.25
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 10,
+        "peer_slot": 0,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          1
+        ],
+        "rejected_counts": [
+          1,
+          3
+        ],
+        "sampled_ids_exact": false,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.0,
+            0.875,
+            7.875,
+            0.25
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 17,
+        "peer_step": 6,
+        "peer_slot": 1,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          1
+        ],
+        "rejected_counts": [
+          1,
+          3
+        ],
+        "sampled_ids_exact": false,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.0,
+            0.875,
+            7.875,
+            0.25
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 17,
+        "peer_step": 10,
+        "peer_slot": 0,
+        "hidden_exact": false,
+        "raw_target_logits_exact": false,
+        "draft_logits_exact": null,
+        "sampled_counts": [
+          3,
+          1
+        ],
+        "rejected_counts": [
+          1,
+          3
+        ],
+        "sampled_ids_exact": false,
+        "target_top2_margins": [
+          [
+            0.125,
+            1.25,
+            7.9375,
+            0.125
+          ],
+          [
+            0.0,
+            0.875,
+            7.875,
+            0.25
+          ]
+        ],
+        "gdn_entry": {
+          "accepted_tokens": [
+            1,
+            1
+          ],
+          "convolution_equal": true,
+          "recurrent_equal": true
+        }
+      }
+    ],
+    "bundle_sha256": "b3225672084c0fd3984cd5aae03a81ad8a2de22d802012bc2669e766fe280c8e"
+  },
+  "target_layers": {
+    "sites_compared": 144,
+    "comparisons": [
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_site": "gdn.qkv",
+        "first_differing_exit": "exit.03.residual",
+        "differing_row_indices": {
+          "gdn.qkv": "2",
+          "exit.03.residual": "03",
+          "exit.03.block": "03",
+          "exit.04.residual": "0123",
+          "exit.04.block": "0123",
+          "exit.04.injection": "0",
+          "exit.05.residual": "0123",
+          "exit.05.block": "0123",
+          "exit.06.residual": "0123",
+          "exit.06.block": "0123",
+          "exit.06.injection": "23",
+          "exit.07.residual": "0123",
+          "exit.07.block": "0123",
+          "exit.07.injection": "01",
+          "exit.08.residual": "0123",
+          "exit.08.block": "0123",
+          "exit.08.injection": "0",
+          "exit.09.residual": "0123",
+          "exit.09.block": "0123",
+          "exit.09.injection": "0123",
+          "exit.10.residual": "0123",
+          "exit.10.block": "0123",
+          "exit.10.injection": "01",
+          "exit.11.residual": "0123",
+          "exit.11.block": "0123",
+          "exit.11.injection": "013",
+          "exit.12.residual": "0123",
+          "exit.12.block": "0123",
+          "exit.12.injection": "0123",
+          "exit.13.residual": "0123",
+          "exit.13.block": "0123",
+          "exit.13.injection": "0123",
+          "exit.14.residual": "0123",
+          "exit.14.block": "0123",
+          "exit.14.injection": "013",
+          "exit.15.residual": "0123",
+          "exit.15.block": "0123",
+          "exit.15.injection": "0123",
+          "exit.16.residual": "0123",
+          "exit.16.block": "0123",
+          "exit.16.injection": "0123",
+          "exit.17.residual": "0123",
+          "exit.17.block": "0123",
+          "exit.17.injection": "0123",
+          "exit.18.residual": "0123",
+          "exit.18.block": "0123",
+          "exit.18.injection": "0123",
+          "exit.19.residual": "0123",
+          "exit.19.block": "0123",
+          "exit.19.injection": "0123",
+          "exit.20.residual": "0123",
+          "exit.20.block": "0123",
+          "exit.20.injection": "0123",
+          "exit.21.residual": "0123",
+          "exit.21.block": "0123",
+          "exit.21.injection": "0123",
+          "exit.22.residual": "0123",
+          "exit.22.block": "0123",
+          "exit.22.injection": "0123",
+          "exit.23.residual": "0123",
+          "exit.23.block": "0123",
+          "exit.23.injection": "0123",
+          "exit.24.residual": "0123",
+          "exit.24.block": "0123",
+          "exit.24.injection": "0123",
+          "exit.25.residual": "0123",
+          "exit.25.block": "0123",
+          "exit.25.injection": "0123",
+          "exit.26.residual": "0123",
+          "exit.26.block": "0123",
+          "exit.26.injection": "0123",
+          "exit.27.residual": "0123",
+          "exit.27.block": "0123",
+          "exit.27.injection": "0123",
+          "exit.28.residual": "0123",
+          "exit.28.block": "0123",
+          "exit.28.injection": "0123",
+          "exit.29.residual": "0123",
+          "exit.29.block": "0123",
+          "exit.29.injection": "0123",
+          "exit.30.residual": "0123",
+          "exit.30.block": "0123",
+          "exit.30.injection": "0123",
+          "exit.31.residual": "0123",
+          "exit.31.block": "0123",
+          "exit.31.injection": "0123",
+          "exit.32.residual": "0123",
+          "exit.32.block": "0123",
+          "exit.32.injection": "0123",
+          "exit.33.residual": "0123",
+          "exit.33.block": "0123",
+          "exit.33.injection": "0123",
+          "exit.34.residual": "0123",
+          "exit.34.block": "0123",
+          "exit.34.injection": "0123",
+          "exit.35.residual": "0123",
+          "exit.35.block": "0123",
+          "exit.35.injection": "0123",
+          "exit.36.residual": "0123",
+          "exit.36.block": "0123",
+          "exit.36.injection": "0123",
+          "exit.37.residual": "0123",
+          "exit.37.block": "0123",
+          "exit.37.injection": "0123",
+          "exit.38.residual": "0123",
+          "exit.38.block": "0123",
+          "exit.38.injection": "0123",
+          "exit.39.residual": "0123",
+          "exit.39.block": "0123",
+          "exit.39.injection": "0123"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 3,
+        "peer_step": 10,
+        "first_differing_site": "gdn.qkv",
+        "first_differing_exit": "exit.03.residual",
+        "differing_row_indices": {
+          "gdn.qkv": "2",
+          "exit.03.residual": "03",
+          "exit.03.block": "03",
+          "exit.04.residual": "0123",
+          "exit.04.block": "0123",
+          "exit.04.injection": "0",
+          "exit.05.residual": "0123",
+          "exit.05.block": "0123",
+          "exit.06.residual": "0123",
+          "exit.06.block": "0123",
+          "exit.06.injection": "23",
+          "exit.07.residual": "0123",
+          "exit.07.block": "0123",
+          "exit.07.injection": "01",
+          "exit.08.residual": "0123",
+          "exit.08.block": "0123",
+          "exit.08.injection": "0",
+          "exit.09.residual": "0123",
+          "exit.09.block": "0123",
+          "exit.09.injection": "0123",
+          "exit.10.residual": "0123",
+          "exit.10.block": "0123",
+          "exit.10.injection": "01",
+          "exit.11.residual": "0123",
+          "exit.11.block": "0123",
+          "exit.11.injection": "013",
+          "exit.12.residual": "0123",
+          "exit.12.block": "0123",
+          "exit.12.injection": "0123",
+          "exit.13.residual": "0123",
+          "exit.13.block": "0123",
+          "exit.13.injection": "0123",
+          "exit.14.residual": "0123",
+          "exit.14.block": "0123",
+          "exit.14.injection": "013",
+          "exit.15.residual": "0123",
+          "exit.15.block": "0123",
+          "exit.15.injection": "0123",
+          "exit.16.residual": "0123",
+          "exit.16.block": "0123",
+          "exit.16.injection": "0123",
+          "exit.17.residual": "0123",
+          "exit.17.block": "0123",
+          "exit.17.injection": "0123",
+          "exit.18.residual": "0123",
+          "exit.18.block": "0123",
+          "exit.18.injection": "0123",
+          "exit.19.residual": "0123",
+          "exit.19.block": "0123",
+          "exit.19.injection": "0123",
+          "exit.20.residual": "0123",
+          "exit.20.block": "0123",
+          "exit.20.injection": "0123",
+          "exit.21.residual": "0123",
+          "exit.21.block": "0123",
+          "exit.21.injection": "0123",
+          "exit.22.residual": "0123",
+          "exit.22.block": "0123",
+          "exit.22.injection": "0123",
+          "exit.23.residual": "0123",
+          "exit.23.block": "0123",
+          "exit.23.injection": "0123",
+          "exit.24.residual": "0123",
+          "exit.24.block": "0123",
+          "exit.24.injection": "0123",
+          "exit.25.residual": "0123",
+          "exit.25.block": "0123",
+          "exit.25.injection": "0123",
+          "exit.26.residual": "0123",
+          "exit.26.block": "0123",
+          "exit.26.injection": "0123",
+          "exit.27.residual": "0123",
+          "exit.27.block": "0123",
+          "exit.27.injection": "0123",
+          "exit.28.residual": "0123",
+          "exit.28.block": "0123",
+          "exit.28.injection": "0123",
+          "exit.29.residual": "0123",
+          "exit.29.block": "0123",
+          "exit.29.injection": "0123",
+          "exit.30.residual": "0123",
+          "exit.30.block": "0123",
+          "exit.30.injection": "0123",
+          "exit.31.residual": "0123",
+          "exit.31.block": "0123",
+          "exit.31.injection": "0123",
+          "exit.32.residual": "0123",
+          "exit.32.block": "0123",
+          "exit.32.injection": "0123",
+          "exit.33.residual": "0123",
+          "exit.33.block": "0123",
+          "exit.33.injection": "0123",
+          "exit.34.residual": "0123",
+          "exit.34.block": "0123",
+          "exit.34.injection": "0123",
+          "exit.35.residual": "0123",
+          "exit.35.block": "0123",
+          "exit.35.injection": "0123",
+          "exit.36.residual": "0123",
+          "exit.36.block": "0123",
+          "exit.36.injection": "0123",
+          "exit.37.residual": "0123",
+          "exit.37.block": "0123",
+          "exit.37.injection": "0123",
+          "exit.38.residual": "0123",
+          "exit.38.block": "0123",
+          "exit.38.injection": "0123",
+          "exit.39.residual": "0123",
+          "exit.39.block": "0123",
+          "exit.39.injection": "0123"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 17,
+        "peer_step": 6,
+        "first_differing_site": "gdn.qkv",
+        "first_differing_exit": "exit.03.residual",
+        "differing_row_indices": {
+          "gdn.qkv": "2",
+          "exit.03.residual": "03",
+          "exit.03.block": "03",
+          "exit.04.residual": "0123",
+          "exit.04.block": "0123",
+          "exit.04.injection": "0",
+          "exit.05.residual": "0123",
+          "exit.05.block": "0123",
+          "exit.06.residual": "0123",
+          "exit.06.block": "0123",
+          "exit.06.injection": "23",
+          "exit.07.residual": "0123",
+          "exit.07.block": "0123",
+          "exit.07.injection": "01",
+          "exit.08.residual": "0123",
+          "exit.08.block": "0123",
+          "exit.08.injection": "0",
+          "exit.09.residual": "0123",
+          "exit.09.block": "0123",
+          "exit.09.injection": "0123",
+          "exit.10.residual": "0123",
+          "exit.10.block": "0123",
+          "exit.10.injection": "01",
+          "exit.11.residual": "0123",
+          "exit.11.block": "0123",
+          "exit.11.injection": "013",
+          "exit.12.residual": "0123",
+          "exit.12.block": "0123",
+          "exit.12.injection": "0123",
+          "exit.13.residual": "0123",
+          "exit.13.block": "0123",
+          "exit.13.injection": "0123",
+          "exit.14.residual": "0123",
+          "exit.14.block": "0123",
+          "exit.14.injection": "013",
+          "exit.15.residual": "0123",
+          "exit.15.block": "0123",
+          "exit.15.injection": "0123",
+          "exit.16.residual": "0123",
+          "exit.16.block": "0123",
+          "exit.16.injection": "0123",
+          "exit.17.residual": "0123",
+          "exit.17.block": "0123",
+          "exit.17.injection": "0123",
+          "exit.18.residual": "0123",
+          "exit.18.block": "0123",
+          "exit.18.injection": "0123",
+          "exit.19.residual": "0123",
+          "exit.19.block": "0123",
+          "exit.19.injection": "0123",
+          "exit.20.residual": "0123",
+          "exit.20.block": "0123",
+          "exit.20.injection": "0123",
+          "exit.21.residual": "0123",
+          "exit.21.block": "0123",
+          "exit.21.injection": "0123",
+          "exit.22.residual": "0123",
+          "exit.22.block": "0123",
+          "exit.22.injection": "0123",
+          "exit.23.residual": "0123",
+          "exit.23.block": "0123",
+          "exit.23.injection": "0123",
+          "exit.24.residual": "0123",
+          "exit.24.block": "0123",
+          "exit.24.injection": "0123",
+          "exit.25.residual": "0123",
+          "exit.25.block": "0123",
+          "exit.25.injection": "0123",
+          "exit.26.residual": "0123",
+          "exit.26.block": "0123",
+          "exit.26.injection": "0123",
+          "exit.27.residual": "0123",
+          "exit.27.block": "0123",
+          "exit.27.injection": "0123",
+          "exit.28.residual": "0123",
+          "exit.28.block": "0123",
+          "exit.28.injection": "0123",
+          "exit.29.residual": "0123",
+          "exit.29.block": "0123",
+          "exit.29.injection": "0123",
+          "exit.30.residual": "0123",
+          "exit.30.block": "0123",
+          "exit.30.injection": "0123",
+          "exit.31.residual": "0123",
+          "exit.31.block": "0123",
+          "exit.31.injection": "0123",
+          "exit.32.residual": "0123",
+          "exit.32.block": "0123",
+          "exit.32.injection": "0123",
+          "exit.33.residual": "0123",
+          "exit.33.block": "0123",
+          "exit.33.injection": "0123",
+          "exit.34.residual": "0123",
+          "exit.34.block": "0123",
+          "exit.34.injection": "0123",
+          "exit.35.residual": "0123",
+          "exit.35.block": "0123",
+          "exit.35.injection": "0123",
+          "exit.36.residual": "0123",
+          "exit.36.block": "0123",
+          "exit.36.injection": "0123",
+          "exit.37.residual": "0123",
+          "exit.37.block": "0123",
+          "exit.37.injection": "0123",
+          "exit.38.residual": "0123",
+          "exit.38.block": "0123",
+          "exit.38.injection": "0123",
+          "exit.39.residual": "0123",
+          "exit.39.block": "0123",
+          "exit.39.injection": "0123"
+        }
+      },
+      {
+        "rank": 0,
+        "solo_step": 17,
+        "peer_step": 10,
+        "first_differing_site": "gdn.qkv",
+        "first_differing_exit": "exit.03.residual",
+        "differing_row_indices": {
+          "gdn.qkv": "2",
+          "exit.03.residual": "03",
+          "exit.03.block": "03",
+          "exit.04.residual": "0123",
+          "exit.04.block": "0123",
+          "exit.04.injection": "0",
+          "exit.05.residual": "0123",
+          "exit.05.block": "0123",
+          "exit.06.residual": "0123",
+          "exit.06.block": "0123",
+          "exit.06.injection": "23",
+          "exit.07.residual": "0123",
+          "exit.07.block": "0123",
+          "exit.07.injection": "01",
+          "exit.08.residual": "0123",
+          "exit.08.block": "0123",
+          "exit.08.injection": "0",
+          "exit.09.residual": "0123",
+          "exit.09.block": "0123",
+          "exit.09.injection": "0123",
+          "exit.10.residual": "0123",
+          "exit.10.block": "0123",
+          "exit.10.injection": "01",
+          "exit.11.residual": "0123",
+          "exit.11.block": "0123",
+          "exit.11.injection": "013",
+          "exit.12.residual": "0123",
+          "exit.12.block": "0123",
+          "exit.12.injection": "0123",
+          "exit.13.residual": "0123",
+          "exit.13.block": "0123",
+          "exit.13.injection": "0123",
+          "exit.14.residual": "0123",
+          "exit.14.block": "0123",
+          "exit.14.injection": "013",
+          "exit.15.residual": "0123",
+          "exit.15.block": "0123",
+          "exit.15.injection": "0123",
+          "exit.16.residual": "0123",
+          "exit.16.block": "0123",
+          "exit.16.injection": "0123",
+          "exit.17.residual": "0123",
+          "exit.17.block": "0123",
+          "exit.17.injection": "0123",
+          "exit.18.residual": "0123",
+          "exit.18.block": "0123",
+          "exit.18.injection": "0123",
+          "exit.19.residual": "0123",
+          "exit.19.block": "0123",
+          "exit.19.injection": "0123",
+          "exit.20.residual": "0123",
+          "exit.20.block": "0123",
+          "exit.20.injection": "0123",
+          "exit.21.residual": "0123",
+          "exit.21.block": "0123",
+          "exit.21.injection": "0123",
+          "exit.22.residual": "0123",
+          "exit.22.block": "0123",
+          "exit.22.injection": "0123",
+          "exit.23.residual": "0123",
+          "exit.23.block": "0123",
+          "exit.23.injection": "0123",
+          "exit.24.residual": "0123",
+          "exit.24.block": "0123",
+          "exit.24.injection": "0123",
+          "exit.25.residual": "0123",
+          "exit.25.block": "0123",
+          "exit.25.injection": "0123",
+          "exit.26.residual": "0123",
+          "exit.26.block": "0123",
+          "exit.26.injection": "0123",
+          "exit.27.residual": "0123",
+          "exit.27.block": "0123",
+          "exit.27.injection": "0123",
+          "exit.28.residual": "0123",
+          "exit.28.block": "0123",
+          "exit.28.injection": "0123",
+          "exit.29.residual": "0123",
+          "exit.29.block": "0123",
+          "exit.29.injection": "0123",
+          "exit.30.residual": "0123",
+          "exit.30.block": "0123",
+          "exit.30.injection": "0123",
+          "exit.31.residual": "0123",
+          "exit.31.block": "0123",
+          "exit.31.injection": "0123",
+          "exit.32.residual": "0123",
+          "exit.32.block": "0123",
+          "exit.32.injection": "0123",
+          "exit.33.residual": "0123",
+          "exit.33.block": "0123",
+          "exit.33.injection": "0123",
+          "exit.34.residual": "0123",
+          "exit.34.block": "0123",
+          "exit.34.injection": "0123",
+          "exit.35.residual": "0123",
+          "exit.35.block": "0123",
+          "exit.35.injection": "0123",
+          "exit.36.residual": "0123",
+          "exit.36.block": "0123",
+          "exit.36.injection": "0123",
+          "exit.37.residual": "0123",
+          "exit.37.block": "0123",
+          "exit.37.injection": "0123",
+          "exit.38.residual": "0123",
+          "exit.38.block": "0123",
+          "exit.38.injection": "0123",
+          "exit.39.residual": "0123",
+          "exit.39.block": "0123",
+          "exit.39.injection": "0123"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 6,
+        "first_differing_site": "gdn.qkv",
+        "first_differing_exit": "exit.03.residual",
+        "differing_row_indices": {
+          "gdn.qkv": "12",
+          "gdn.conv": "3",
+          "gdn.recurrent": "3",
+          "gdn.out_local": "023",
+          "exit.03.residual": "03",
+          "exit.03.block": "03",
+          "exit.04.residual": "0123",
+          "exit.04.block": "0123",
+          "exit.04.injection": "0",
+          "exit.05.residual": "0123",
+          "exit.05.block": "0123",
+          "exit.06.residual": "0123",
+          "exit.06.block": "0123",
+          "exit.06.injection": "23",
+          "exit.07.residual": "0123",
+          "exit.07.block": "0123",
+          "exit.07.injection": "01",
+          "exit.08.residual": "0123",
+          "exit.08.block": "0123",
+          "exit.08.injection": "0",
+          "exit.09.residual": "0123",
+          "exit.09.block": "0123",
+          "exit.09.injection": "0123",
+          "exit.10.residual": "0123",
+          "exit.10.block": "0123",
+          "exit.10.injection": "01",
+          "exit.11.residual": "0123",
+          "exit.11.block": "0123",
+          "exit.11.injection": "013",
+          "exit.12.residual": "0123",
+          "exit.12.block": "0123",
+          "exit.12.injection": "0123",
+          "exit.13.residual": "0123",
+          "exit.13.block": "0123",
+          "exit.13.injection": "0123",
+          "exit.14.residual": "0123",
+          "exit.14.block": "0123",
+          "exit.14.injection": "013",
+          "exit.15.residual": "0123",
+          "exit.15.block": "0123",
+          "exit.15.injection": "0123",
+          "exit.16.residual": "0123",
+          "exit.16.block": "0123",
+          "exit.16.injection": "0123",
+          "exit.17.residual": "0123",
+          "exit.17.block": "0123",
+          "exit.17.injection": "0123",
+          "exit.18.residual": "0123",
+          "exit.18.block": "0123",
+          "exit.18.injection": "0123",
+          "exit.19.residual": "0123",
+          "exit.19.block": "0123",
+          "exit.19.injection": "0123",
+          "exit.20.residual": "0123",
+          "exit.20.block": "0123",
+          "exit.20.injection": "0123",
+          "exit.21.residual": "0123",
+          "exit.21.block": "0123",
+          "exit.21.injection": "0123",
+          "exit.22.residual": "0123",
+          "exit.22.block": "0123",
+          "exit.22.injection": "0123",
+          "exit.23.residual": "0123",
+          "exit.23.block": "0123",
+          "exit.23.injection": "0123",
+          "exit.24.residual": "0123",
+          "exit.24.block": "0123",
+          "exit.24.injection": "0123",
+          "exit.25.residual": "0123",
+          "exit.25.block": "0123",
+          "exit.25.injection": "0123",
+          "exit.26.residual": "0123",
+          "exit.26.block": "0123",
+          "exit.26.injection": "0123",
+          "exit.27.residual": "0123",
+          "exit.27.block": "0123",
+          "exit.27.injection": "0123",
+          "exit.28.residual": "0123",
+          "exit.28.block": "0123",
+          "exit.28.injection": "0123",
+          "exit.29.residual": "0123",
+          "exit.29.block": "0123",
+          "exit.29.injection": "0123",
+          "exit.30.residual": "0123",
+          "exit.30.block": "0123",
+          "exit.30.injection": "0123",
+          "exit.31.residual": "0123",
+          "exit.31.block": "0123",
+          "exit.31.injection": "0123",
+          "exit.32.residual": "0123",
+          "exit.32.block": "0123",
+          "exit.32.injection": "0123",
+          "exit.33.residual": "0123",
+          "exit.33.block": "0123",
+          "exit.33.injection": "0123",
+          "exit.34.residual": "0123",
+          "exit.34.block": "0123",
+          "exit.34.injection": "0123",
+          "exit.35.residual": "0123",
+          "exit.35.block": "0123",
+          "exit.35.injection": "0123",
+          "exit.36.residual": "0123",
+          "exit.36.block": "0123",
+          "exit.36.injection": "0123",
+          "exit.37.residual": "0123",
+          "exit.37.block": "0123",
+          "exit.37.injection": "0123",
+          "exit.38.residual": "0123",
+          "exit.38.block": "0123",
+          "exit.38.injection": "0123",
+          "exit.39.residual": "0123",
+          "exit.39.block": "0123",
+          "exit.39.injection": "0123"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 3,
+        "peer_step": 10,
+        "first_differing_site": "gdn.qkv",
+        "first_differing_exit": "exit.03.residual",
+        "differing_row_indices": {
+          "gdn.qkv": "12",
+          "gdn.conv": "3",
+          "gdn.recurrent": "3",
+          "gdn.out_local": "023",
+          "exit.03.residual": "03",
+          "exit.03.block": "03",
+          "exit.04.residual": "0123",
+          "exit.04.block": "0123",
+          "exit.04.injection": "0",
+          "exit.05.residual": "0123",
+          "exit.05.block": "0123",
+          "exit.06.residual": "0123",
+          "exit.06.block": "0123",
+          "exit.06.injection": "23",
+          "exit.07.residual": "0123",
+          "exit.07.block": "0123",
+          "exit.07.injection": "01",
+          "exit.08.residual": "0123",
+          "exit.08.block": "0123",
+          "exit.08.injection": "0",
+          "exit.09.residual": "0123",
+          "exit.09.block": "0123",
+          "exit.09.injection": "0123",
+          "exit.10.residual": "0123",
+          "exit.10.block": "0123",
+          "exit.10.injection": "01",
+          "exit.11.residual": "0123",
+          "exit.11.block": "0123",
+          "exit.11.injection": "013",
+          "exit.12.residual": "0123",
+          "exit.12.block": "0123",
+          "exit.12.injection": "0123",
+          "exit.13.residual": "0123",
+          "exit.13.block": "0123",
+          "exit.13.injection": "0123",
+          "exit.14.residual": "0123",
+          "exit.14.block": "0123",
+          "exit.14.injection": "013",
+          "exit.15.residual": "0123",
+          "exit.15.block": "0123",
+          "exit.15.injection": "0123",
+          "exit.16.residual": "0123",
+          "exit.16.block": "0123",
+          "exit.16.injection": "0123",
+          "exit.17.residual": "0123",
+          "exit.17.block": "0123",
+          "exit.17.injection": "0123",
+          "exit.18.residual": "0123",
+          "exit.18.block": "0123",
+          "exit.18.injection": "0123",
+          "exit.19.residual": "0123",
+          "exit.19.block": "0123",
+          "exit.19.injection": "0123",
+          "exit.20.residual": "0123",
+          "exit.20.block": "0123",
+          "exit.20.injection": "0123",
+          "exit.21.residual": "0123",
+          "exit.21.block": "0123",
+          "exit.21.injection": "0123",
+          "exit.22.residual": "0123",
+          "exit.22.block": "0123",
+          "exit.22.injection": "0123",
+          "exit.23.residual": "0123",
+          "exit.23.block": "0123",
+          "exit.23.injection": "0123",
+          "exit.24.residual": "0123",
+          "exit.24.block": "0123",
+          "exit.24.injection": "0123",
+          "exit.25.residual": "0123",
+          "exit.25.block": "0123",
+          "exit.25.injection": "0123",
+          "exit.26.residual": "0123",
+          "exit.26.block": "0123",
+          "exit.26.injection": "0123",
+          "exit.27.residual": "0123",
+          "exit.27.block": "0123",
+          "exit.27.injection": "0123",
+          "exit.28.residual": "0123",
+          "exit.28.block": "0123",
+          "exit.28.injection": "0123",
+          "exit.29.residual": "0123",
+          "exit.29.block": "0123",
+          "exit.29.injection": "0123",
+          "exit.30.residual": "0123",
+          "exit.30.block": "0123",
+          "exit.30.injection": "0123",
+          "exit.31.residual": "0123",
+          "exit.31.block": "0123",
+          "exit.31.injection": "0123",
+          "exit.32.residual": "0123",
+          "exit.32.block": "0123",
+          "exit.32.injection": "0123",
+          "exit.33.residual": "0123",
+          "exit.33.block": "0123",
+          "exit.33.injection": "0123",
+          "exit.34.residual": "0123",
+          "exit.34.block": "0123",
+          "exit.34.injection": "0123",
+          "exit.35.residual": "0123",
+          "exit.35.block": "0123",
+          "exit.35.injection": "0123",
+          "exit.36.residual": "0123",
+          "exit.36.block": "0123",
+          "exit.36.injection": "0123",
+          "exit.37.residual": "0123",
+          "exit.37.block": "0123",
+          "exit.37.injection": "0123",
+          "exit.38.residual": "0123",
+          "exit.38.block": "0123",
+          "exit.38.injection": "0123",
+          "exit.39.residual": "0123",
+          "exit.39.block": "0123",
+          "exit.39.injection": "0123"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 17,
+        "peer_step": 6,
+        "first_differing_site": "gdn.qkv",
+        "first_differing_exit": "exit.03.residual",
+        "differing_row_indices": {
+          "gdn.qkv": "12",
+          "gdn.conv": "3",
+          "gdn.recurrent": "3",
+          "gdn.out_local": "023",
+          "exit.03.residual": "03",
+          "exit.03.block": "03",
+          "exit.04.residual": "0123",
+          "exit.04.block": "0123",
+          "exit.04.injection": "0",
+          "exit.05.residual": "0123",
+          "exit.05.block": "0123",
+          "exit.06.residual": "0123",
+          "exit.06.block": "0123",
+          "exit.06.injection": "23",
+          "exit.07.residual": "0123",
+          "exit.07.block": "0123",
+          "exit.07.injection": "01",
+          "exit.08.residual": "0123",
+          "exit.08.block": "0123",
+          "exit.08.injection": "0",
+          "exit.09.residual": "0123",
+          "exit.09.block": "0123",
+          "exit.09.injection": "0123",
+          "exit.10.residual": "0123",
+          "exit.10.block": "0123",
+          "exit.10.injection": "01",
+          "exit.11.residual": "0123",
+          "exit.11.block": "0123",
+          "exit.11.injection": "013",
+          "exit.12.residual": "0123",
+          "exit.12.block": "0123",
+          "exit.12.injection": "0123",
+          "exit.13.residual": "0123",
+          "exit.13.block": "0123",
+          "exit.13.injection": "0123",
+          "exit.14.residual": "0123",
+          "exit.14.block": "0123",
+          "exit.14.injection": "013",
+          "exit.15.residual": "0123",
+          "exit.15.block": "0123",
+          "exit.15.injection": "0123",
+          "exit.16.residual": "0123",
+          "exit.16.block": "0123",
+          "exit.16.injection": "0123",
+          "exit.17.residual": "0123",
+          "exit.17.block": "0123",
+          "exit.17.injection": "0123",
+          "exit.18.residual": "0123",
+          "exit.18.block": "0123",
+          "exit.18.injection": "0123",
+          "exit.19.residual": "0123",
+          "exit.19.block": "0123",
+          "exit.19.injection": "0123",
+          "exit.20.residual": "0123",
+          "exit.20.block": "0123",
+          "exit.20.injection": "0123",
+          "exit.21.residual": "0123",
+          "exit.21.block": "0123",
+          "exit.21.injection": "0123",
+          "exit.22.residual": "0123",
+          "exit.22.block": "0123",
+          "exit.22.injection": "0123",
+          "exit.23.residual": "0123",
+          "exit.23.block": "0123",
+          "exit.23.injection": "0123",
+          "exit.24.residual": "0123",
+          "exit.24.block": "0123",
+          "exit.24.injection": "0123",
+          "exit.25.residual": "0123",
+          "exit.25.block": "0123",
+          "exit.25.injection": "0123",
+          "exit.26.residual": "0123",
+          "exit.26.block": "0123",
+          "exit.26.injection": "0123",
+          "exit.27.residual": "0123",
+          "exit.27.block": "0123",
+          "exit.27.injection": "0123",
+          "exit.28.residual": "0123",
+          "exit.28.block": "0123",
+          "exit.28.injection": "0123",
+          "exit.29.residual": "0123",
+          "exit.29.block": "0123",
+          "exit.29.injection": "0123",
+          "exit.30.residual": "0123",
+          "exit.30.block": "0123",
+          "exit.30.injection": "0123",
+          "exit.31.residual": "0123",
+          "exit.31.block": "0123",
+          "exit.31.injection": "0123",
+          "exit.32.residual": "0123",
+          "exit.32.block": "0123",
+          "exit.32.injection": "0123",
+          "exit.33.residual": "0123",
+          "exit.33.block": "0123",
+          "exit.33.injection": "0123",
+          "exit.34.residual": "0123",
+          "exit.34.block": "0123",
+          "exit.34.injection": "0123",
+          "exit.35.residual": "0123",
+          "exit.35.block": "0123",
+          "exit.35.injection": "0123",
+          "exit.36.residual": "0123",
+          "exit.36.block": "0123",
+          "exit.36.injection": "0123",
+          "exit.37.residual": "0123",
+          "exit.37.block": "0123",
+          "exit.37.injection": "0123",
+          "exit.38.residual": "0123",
+          "exit.38.block": "0123",
+          "exit.38.injection": "0123",
+          "exit.39.residual": "0123",
+          "exit.39.block": "0123",
+          "exit.39.injection": "0123"
+        }
+      },
+      {
+        "rank": 1,
+        "solo_step": 17,
+        "peer_step": 10,
+        "first_differing_site": "gdn.qkv",
+        "first_differing_exit": "exit.03.residual",
+        "differing_row_indices": {
+          "gdn.qkv": "12",
+          "gdn.conv": "3",
+          "gdn.recurrent": "3",
+          "gdn.out_local": "023",
+          "exit.03.residual": "03",
+          "exit.03.block": "03",
+          "exit.04.residual": "0123",
+          "exit.04.block": "0123",
+          "exit.04.injection": "0",
+          "exit.05.residual": "0123",
+          "exit.05.block": "0123",
+          "exit.06.residual": "0123",
+          "exit.06.block": "0123",
+          "exit.06.injection": "23",
+          "exit.07.residual": "0123",
+          "exit.07.block": "0123",
+          "exit.07.injection": "01",
+          "exit.08.residual": "0123",
+          "exit.08.block": "0123",
+          "exit.08.injection": "0",
+          "exit.09.residual": "0123",
+          "exit.09.block": "0123",
+          "exit.09.injection": "0123",
+          "exit.10.residual": "0123",
+          "exit.10.block": "0123",
+          "exit.10.injection": "01",
+          "exit.11.residual": "0123",
+          "exit.11.block": "0123",
+          "exit.11.injection": "013",
+          "exit.12.residual": "0123",
+          "exit.12.block": "0123",
+          "exit.12.injection": "0123",
+          "exit.13.residual": "0123",
+          "exit.13.block": "0123",
+          "exit.13.injection": "0123",
+          "exit.14.residual": "0123",
+          "exit.14.block": "0123",
+          "exit.14.injection": "013",
+          "exit.15.residual": "0123",
+          "exit.15.block": "0123",
+          "exit.15.injection": "0123",
+          "exit.16.residual": "0123",
+          "exit.16.block": "0123",
+          "exit.16.injection": "0123",
+          "exit.17.residual": "0123",
+          "exit.17.block": "0123",
+          "exit.17.injection": "0123",
+          "exit.18.residual": "0123",
+          "exit.18.block": "0123",
+          "exit.18.injection": "0123",
+          "exit.19.residual": "0123",
+          "exit.19.block": "0123",
+          "exit.19.injection": "0123",
+          "exit.20.residual": "0123",
+          "exit.20.block": "0123",
+          "exit.20.injection": "0123",
+          "exit.21.residual": "0123",
+          "exit.21.block": "0123",
+          "exit.21.injection": "0123",
+          "exit.22.residual": "0123",
+          "exit.22.block": "0123",
+          "exit.22.injection": "0123",
+          "exit.23.residual": "0123",
+          "exit.23.block": "0123",
+          "exit.23.injection": "0123",
+          "exit.24.residual": "0123",
+          "exit.24.block": "0123",
+          "exit.24.injection": "0123",
+          "exit.25.residual": "0123",
+          "exit.25.block": "0123",
+          "exit.25.injection": "0123",
+          "exit.26.residual": "0123",
+          "exit.26.block": "0123",
+          "exit.26.injection": "0123",
+          "exit.27.residual": "0123",
+          "exit.27.block": "0123",
+          "exit.27.injection": "0123",
+          "exit.28.residual": "0123",
+          "exit.28.block": "0123",
+          "exit.28.injection": "0123",
+          "exit.29.residual": "0123",
+          "exit.29.block": "0123",
+          "exit.29.injection": "0123",
+          "exit.30.residual": "0123",
+          "exit.30.block": "0123",
+          "exit.30.injection": "0123",
+          "exit.31.residual": "0123",
+          "exit.31.block": "0123",
+          "exit.31.injection": "0123",
+          "exit.32.residual": "0123",
+          "exit.32.block": "0123",
+          "exit.32.injection": "0123",
+          "exit.33.residual": "0123",
+          "exit.33.block": "0123",
+          "exit.33.injection": "0123",
+          "exit.34.residual": "0123",
+          "exit.34.block": "0123",
+          "exit.34.injection": "0123",
+          "exit.35.residual": "0123",
+          "exit.35.block": "0123",
+          "exit.35.injection": "0123",
+          "exit.36.residual": "0123",
+          "exit.36.block": "0123",
+          "exit.36.injection": "0123",
+          "exit.37.residual": "0123",
+          "exit.37.block": "0123",
+          "exit.37.injection": "0123",
+          "exit.38.residual": "0123",
+          "exit.38.block": "0123",
+          "exit.38.injection": "0123",
+          "exit.39.residual": "0123",
+          "exit.39.block": "0123",
+          "exit.39.injection": "0123"
+        }
+      }
+    ],
+    "bundle_sha256": "0154fc0a9979d8942a272581e8681bc17517c2a5ca22a093b97c68dcf094fa69",
+    "stock_baseline_bundle_sha256": "62f3e0dbcbdf282749d0d6fafa3ffb56329e7c6e6304e4ad86aa701e7eb4b35e",
+    "stock_baseline_run": "ie026-qwen4-target-gdn-projection.wpga9nvz",
+    "stock_focal_operands_and_outputs_exact": true,
+    "peer_local_rows_unchanged": true,
+    "verifier_vs_stock": [
+      {
+        "rank": 0,
+        "step": 3,
+        "target_logits_exact": true,
+        "sampled_ids_exact": true
+      },
+      {
+        "rank": 0,
+        "step": 6,
+        "target_logits_exact": false,
+        "sampled_ids_exact": true
+      },
+      {
+        "rank": 0,
+        "step": 10,
+        "target_logits_exact": false,
+        "sampled_ids_exact": true
+      },
+      {
+        "rank": 0,
+        "step": 17,
+        "target_logits_exact": true,
+        "sampled_ids_exact": true
+      },
+      {
+        "rank": 1,
+        "step": 3,
+        "target_logits_exact": true,
+        "sampled_ids_exact": true
+      },
+      {
+        "rank": 1,
+        "step": 6,
+        "target_logits_exact": false,
+        "sampled_ids_exact": true
+      },
+      {
+        "rank": 1,
+        "step": 10,
+        "target_logits_exact": false,
+        "sampled_ids_exact": true
+      },
+      {
+        "rank": 1,
+        "step": 17,
+        "target_logits_exact": true,
+        "sampled_ids_exact": true
+      }
+    ]
+  },
+  "packet_bundle_sha256": "c3911a1b6250da93e8840fa6cddf394c2b4ce7856966e649cc043b947e3b9502"
+}

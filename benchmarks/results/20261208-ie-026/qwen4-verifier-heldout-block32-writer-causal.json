@@ -1,0 +1,526 @@
+{
+  "run": "ie026-a12-block32-writer-causal.t5BfFyvB",
+  "observer_off_exact": true,
+  "accepted_wire_exact": true,
+  "prior_exits_exact": true,
+  "ranks": {
+    "0": [
+      {
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true,
+        "raw_logits_exact_to_prior": true,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "reader_application": {
+          "rank": 0,
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "0dc640832f6894630f0f3b0c907990745a488768b20a4d43036f1f6fead6228e",
+          "stock_sha256": "98e3b0723f3a26c448ba2251574b25c508e56e7f0af8e9738a14ee9e0cf7c4c5"
+        },
+        "writer_application": {
+          "rank": 0,
+          "step": 0,
+          "reference_step": 0,
+          "slot": 0,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "513aa39613df277fb392c8d55c8ec1da973841288f0ac659be56ac9b7d11d2ed",
+          "peers_exact": true
+        },
+        "boundary_deltas": {
+          "gdn32.qkv": [],
+          "gdn32.conv": [],
+          "gdn32.recurrent": [],
+          "gdn32.normalized": [],
+          "gdn32.out_local": [],
+          "gdn32.out_reduced": [],
+          "exit.32.block": []
+        }
+      },
+      {
+        "first_unequal_exit": 33,
+        "raw_logits_exact_to_solo": false,
+        "raw_logits_exact_to_prior": false,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "reader_application": {
+          "rank": 0,
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "0dc640832f6894630f0f3b0c907990745a488768b20a4d43036f1f6fead6228e",
+          "stock_sha256": "2fc6beac44702e006351fb1959d584154036dbac3466152777f40511ca0309fe"
+        },
+        "writer_application": {
+          "rank": 0,
+          "step": 6,
+          "reference_step": 6,
+          "slot": 0,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "513aa39613df277fb392c8d55c8ec1da973841288f0ac659be56ac9b7d11d2ed",
+          "peers_exact": true
+        },
+        "boundary_deltas": {
+          "gdn32.qkv": [],
+          "gdn32.conv": [],
+          "gdn32.recurrent": [],
+          "gdn32.normalized": [],
+          "gdn32.out_local": [
+            46,
+            48
+          ],
+          "gdn32.out_reduced": [],
+          "exit.32.block": []
+        },
+        "output_projection": {
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "comparison": [
+            {
+              "position": 46,
+              "equal_input": true,
+              "stock_differences": 1,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 1
+            },
+            {
+              "position": 47,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            },
+            {
+              "position": 48,
+              "equal_input": true,
+              "stock_differences": 2,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 2
+            },
+            {
+              "position": 49,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            }
+          ]
+        }
+      },
+      {
+        "first_unequal_exit": 33,
+        "raw_logits_exact_to_solo": false,
+        "raw_logits_exact_to_prior": false,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "reader_application": {
+          "rank": 0,
+          "step": 13,
+          "slot": 1,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "0dc640832f6894630f0f3b0c907990745a488768b20a4d43036f1f6fead6228e",
+          "stock_sha256": "2fc6beac44702e006351fb1959d584154036dbac3466152777f40511ca0309fe"
+        },
+        "writer_application": {
+          "rank": 0,
+          "step": 12,
+          "reference_step": 12,
+          "slot": 1,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "513aa39613df277fb392c8d55c8ec1da973841288f0ac659be56ac9b7d11d2ed",
+          "peers_exact": true
+        },
+        "boundary_deltas": {
+          "gdn32.qkv": [],
+          "gdn32.conv": [],
+          "gdn32.recurrent": [],
+          "gdn32.normalized": [],
+          "gdn32.out_local": [
+            46,
+            48
+          ],
+          "gdn32.out_reduced": [],
+          "exit.32.block": []
+        },
+        "output_projection": {
+          "step": 13,
+          "slot": 1,
+          "rows": 8,
+          "comparison": [
+            {
+              "position": 46,
+              "equal_input": true,
+              "stock_differences": 1,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 1
+            },
+            {
+              "position": 47,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            },
+            {
+              "position": 48,
+              "equal_input": true,
+              "stock_differences": 2,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 2
+            },
+            {
+              "position": 49,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            }
+          ]
+        }
+      },
+      {
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true,
+        "raw_logits_exact_to_prior": true,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "reader_application": {
+          "rank": 0,
+          "step": 19,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "0dc640832f6894630f0f3b0c907990745a488768b20a4d43036f1f6fead6228e",
+          "stock_sha256": "98e3b0723f3a26c448ba2251574b25c508e56e7f0af8e9738a14ee9e0cf7c4c5"
+        },
+        "writer_application": {
+          "rank": 0,
+          "step": 18,
+          "reference_step": 18,
+          "slot": 0,
+          "positions": [
+            44,
+            45
+          ],
+          "canonical_sha256": "513aa39613df277fb392c8d55c8ec1da973841288f0ac659be56ac9b7d11d2ed",
+          "peers_exact": true
+        },
+        "boundary_deltas": {
+          "gdn32.qkv": [],
+          "gdn32.conv": [],
+          "gdn32.recurrent": [],
+          "gdn32.normalized": [],
+          "gdn32.out_local": [],
+          "gdn32.out_reduced": [],
+          "exit.32.block": []
+        },
+        "output_projection": {
+          "step": 19,
+          "slot": 0,
+          "rows": 4,
+          "comparison": [
+            {
+              "position": 46,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            },
+            {
+              "position": 47,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            },
+            {
+              "position": 48,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            },
+            {
+              "position": 49,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            }
+          ]
+        }
+      }
+    ],
+    "1": [
+      {
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true,
+        "raw_logits_exact_to_prior": true,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "reader_application": {
+          "rank": 1,
+          "step": 1,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "dc5bbab9cb8b811cc86d1c4f7f4d96b1f79f5b722fe86bbc45165bc563539c5f",
+          "stock_sha256": "f93ab69d5f100b0a81ebbfdbbe958a35c9f8c781b31f2801765bfe9685654925"
+        },
+        "writer_application": {
+          "rank": 1,
+          "step": 0,
+          "reference_step": 0,
+          "slot": 0,
+          "positions": [
+            44
+          ],
+          "canonical_sha256": "ee6ab734641dc765d17ed3539e48b5c5059712c7ea91f78b96e26c24be357d05",
+          "peers_exact": true
+        },
+        "boundary_deltas": {
+          "gdn32.qkv": [],
+          "gdn32.conv": [],
+          "gdn32.recurrent": [],
+          "gdn32.normalized": [],
+          "gdn32.out_local": [],
+          "gdn32.out_reduced": [],
+          "exit.32.block": []
+        }
+      },
+      {
+        "first_unequal_exit": 33,
+        "raw_logits_exact_to_solo": false,
+        "raw_logits_exact_to_prior": false,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "reader_application": {
+          "rank": 1,
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "dc5bbab9cb8b811cc86d1c4f7f4d96b1f79f5b722fe86bbc45165bc563539c5f",
+          "stock_sha256": "d806920ee077cc6ef159ea6b43f783e0055740f6c0a9a97a258b382f1601dd38"
+        },
+        "writer_application": {
+          "rank": 1,
+          "step": 6,
+          "reference_step": 6,
+          "slot": 0,
+          "positions": [
+            44
+          ],
+          "canonical_sha256": "ee6ab734641dc765d17ed3539e48b5c5059712c7ea91f78b96e26c24be357d05",
+          "peers_exact": true
+        },
+        "boundary_deltas": {
+          "gdn32.qkv": [],
+          "gdn32.conv": [],
+          "gdn32.recurrent": [],
+          "gdn32.normalized": [],
+          "gdn32.out_local": [
+            46,
+            48
+          ],
+          "gdn32.out_reduced": [],
+          "exit.32.block": []
+        },
+        "output_projection": {
+          "step": 7,
+          "slot": 0,
+          "rows": 8,
+          "comparison": [
+            {
+              "position": 46,
+              "equal_input": true,
+              "stock_differences": 2,
+              "exact_vs_solo": 1,
+              "exact_vs_mixed": 3
+            },
+            {
+              "position": 47,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            },
+            {
+              "position": 48,
+              "equal_input": true,
+              "stock_differences": 1,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 1
+            },
+            {
+              "position": 49,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            }
+          ]
+        }
+      },
+      {
+        "first_unequal_exit": 33,
+        "raw_logits_exact_to_solo": false,
+        "raw_logits_exact_to_prior": false,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "reader_application": {
+          "rank": 1,
+          "step": 13,
+          "slot": 1,
+          "rows": 8,
+          "peers_exact": true,
+          "canonical_sha256": "dc5bbab9cb8b811cc86d1c4f7f4d96b1f79f5b722fe86bbc45165bc563539c5f",
+          "stock_sha256": "d806920ee077cc6ef159ea6b43f783e0055740f6c0a9a97a258b382f1601dd38"
+        },
+        "writer_application": {
+          "rank": 1,
+          "step": 12,
+          "reference_step": 12,
+          "slot": 1,
+          "positions": [
+            44
+          ],
+          "canonical_sha256": "ee6ab734641dc765d17ed3539e48b5c5059712c7ea91f78b96e26c24be357d05",
+          "peers_exact": true
+        },
+        "boundary_deltas": {
+          "gdn32.qkv": [],
+          "gdn32.conv": [],
+          "gdn32.recurrent": [],
+          "gdn32.normalized": [],
+          "gdn32.out_local": [
+            46,
+            48
+          ],
+          "gdn32.out_reduced": [],
+          "exit.32.block": []
+        },
+        "output_projection": {
+          "step": 13,
+          "slot": 1,
+          "rows": 8,
+          "comparison": [
+            {
+              "position": 46,
+              "equal_input": true,
+              "stock_differences": 2,
+              "exact_vs_solo": 1,
+              "exact_vs_mixed": 3
+            },
+            {
+              "position": 47,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            },
+            {
+              "position": 48,
+              "equal_input": true,
+              "stock_differences": 1,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 1
+            },
+            {
+              "position": 49,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            }
+          ]
+        }
+      },
+      {
+        "first_unequal_exit": null,
+        "raw_logits_exact_to_solo": true,
+        "raw_logits_exact_to_prior": true,
+        "history_exact": true,
+        "recurrent_exact": true,
+        "reader_application": {
+          "rank": 1,
+          "step": 19,
+          "slot": 0,
+          "rows": 4,
+          "peers_exact": true,
+          "canonical_sha256": "dc5bbab9cb8b811cc86d1c4f7f4d96b1f79f5b722fe86bbc45165bc563539c5f",
+          "stock_sha256": "f93ab69d5f100b0a81ebbfdbbe958a35c9f8c781b31f2801765bfe9685654925"
+        },
+        "writer_application": {
+          "rank": 1,
+          "step": 18,
+          "reference_step": 18,
+          "slot": 0,
+          "positions": [
+            44
+          ],
+          "canonical_sha256": "ee6ab734641dc765d17ed3539e48b5c5059712c7ea91f78b96e26c24be357d05",
+          "peers_exact": true
+        },
+        "boundary_deltas": {
+          "gdn32.qkv": [],
+          "gdn32.conv": [],
+          "gdn32.recurrent": [],
+          "gdn32.normalized": [],
+          "gdn32.out_local": [],
+          "gdn32.out_reduced": [],
+          "exit.32.block": []
+        },
+        "output_projection": {
+          "step": 19,
+          "slot": 0,
+          "rows": 4,
+          "comparison": [
+            {
+              "position": 46,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 1,
+              "exact_vs_mixed": 1
+            },
+            {
+              "position": 47,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            },
+            {
+              "position": 48,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            },
+            {
+              "position": 49,
+              "equal_input": true,
+              "stock_differences": 0,
+              "exact_vs_solo": 0,
+              "exact_vs_mixed": 0
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

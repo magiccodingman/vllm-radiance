@@ -1,0 +1,177 @@
+{
+  "runs": [
+    "ie026-a12-gdn32-qkvz-solo.GJzZmmDE",
+    "ie026-a12-gdn32-qkvz-mixed.1jRtnIlI"
+  ],
+  "ranks": {
+    "0": {
+      "solo_receipt": "5e8b21425564de5f397bf9c16b4b3bb4dd7f5e580fc69ec73a4d12f7ec2a953a",
+      "mixed_receipt": "4d882f0fb35f8e650e6b2e2f2cec2eac0f62b8df5d1c41b32ea44853dff02ad4",
+      "incoming_state_equal": {
+        "accepted_tokens": true,
+        "convolution_sha256": false,
+        "history_window": true,
+        "recurrent_sha256": true
+      },
+      "stage_differing_rows": {
+        "exit.19.block": [],
+        "exit.20.block": [],
+        "exit.21.block": [],
+        "exit.22.block": [],
+        "exit.23.block": [],
+        "exit.24.block": [],
+        "exit.25.block": [],
+        "exit.26.block": [],
+        "exit.27.block": [],
+        "exit.28.block": [],
+        "exit.29.block": [],
+        "exit.30.block": [],
+        "exit.31.block": [],
+        "exit.32.block": [],
+        "exit.33.block": [
+          3
+        ],
+        "exit.34.block": [
+          1,
+          3
+        ],
+        "exit.35.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.36.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.37.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.38.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.39.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.frontier32.attention_input": [],
+        "layer28.upstream.frontier32.attention_return": [
+          3
+        ],
+        "layer28.upstream.frontier32.block": [],
+        "layer28.upstream.frontier32.injection": [],
+        "layer28.upstream.frontier32.mlp_input": [],
+        "layer28.upstream.frontier32.residual": [],
+        "layer28.upstream.gdn32.a": [],
+        "layer28.upstream.gdn32.b": [],
+        "layer28.upstream.gdn32.conv": [],
+        "layer28.upstream.gdn32.normalized": [],
+        "layer28.upstream.gdn32.out_local": [
+          1,
+          2
+        ],
+        "layer28.upstream.gdn32.out_reduced": [
+          3
+        ],
+        "layer28.upstream.gdn32.qkv": [],
+        "layer28.upstream.gdn32.recurrent": [],
+        "layer28.upstream.gdn32.z": []
+      },
+      "raw_target_logits_exact": false
+    },
+    "1": {
+      "solo_receipt": "e9386f63c0d55a8ebb8e64729f1f6ffd3807b7440264828af3a9d21201fff253",
+      "mixed_receipt": "fa76ae0754cce05af199365170ee4cc9f3e0089089dfb5df0b0c0be76254408a",
+      "incoming_state_equal": {
+        "accepted_tokens": true,
+        "convolution_sha256": false,
+        "history_window": true,
+        "recurrent_sha256": false
+      },
+      "stage_differing_rows": {
+        "exit.19.block": [],
+        "exit.20.block": [],
+        "exit.21.block": [],
+        "exit.22.block": [],
+        "exit.23.block": [],
+        "exit.24.block": [],
+        "exit.25.block": [],
+        "exit.26.block": [],
+        "exit.27.block": [],
+        "exit.28.block": [],
+        "exit.29.block": [],
+        "exit.30.block": [],
+        "exit.31.block": [],
+        "exit.32.block": [],
+        "exit.33.block": [
+          3
+        ],
+        "exit.34.block": [
+          1,
+          3
+        ],
+        "exit.35.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.36.block": [
+          1,
+          2,
+          3
+        ],
+        "exit.37.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.38.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "exit.39.block": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "layer28.upstream.frontier32.attention_input": [],
+        "layer28.upstream.frontier32.attention_return": [
+          3
+        ],
+        "layer28.upstream.frontier32.block": [],
+        "layer28.upstream.frontier32.injection": [],
+        "layer28.upstream.frontier32.mlp_input": [],
+        "layer28.upstream.frontier32.residual": [],
+        "layer28.upstream.gdn32.a": [],
+        "layer28.upstream.gdn32.b": [],
+        "layer28.upstream.gdn32.conv": [],
+        "layer28.upstream.gdn32.normalized": [],
+        "layer28.upstream.gdn32.out_local": [
+          0,
+          1,
+          3
+        ],
+        "layer28.upstream.gdn32.out_reduced": [
+          3
+        ],
+        "layer28.upstream.gdn32.qkv": [],
+        "layer28.upstream.gdn32.recurrent": [],
+        "layer28.upstream.gdn32.z": []
+      },
+      "raw_target_logits_exact": false
+    }
+  }
+}

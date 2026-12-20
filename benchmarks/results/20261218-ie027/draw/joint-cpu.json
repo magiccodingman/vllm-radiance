@@ -1,0 +1,606 @@
+{
+  "session": "ie027-jointcpu-6YqPMgxF",
+  "image": "sha256:5f00c2afaadcc445990fa47dc6e6452c9f40029b0c060adb5425eec14b4498ec",
+  "phases": {
+    "wide": {
+      "1": [
+        {
+          "decode": 154.8492413424102,
+          "aggregate": 107.26206165500932,
+          "ttft": 0.37298096099402755,
+          "active": 1.0,
+          "throttle": 51,
+          "periods": 52,
+          "cores": 4.000236864087403,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            72.15384615384616,
+            72.23076923076923
+          ]
+        },
+        {
+          "decode": 151.94906743358774,
+          "aggregate": 105.67916357467864,
+          "ttft": 0.3751801239850465,
+          "active": 1.0,
+          "throttle": 51,
+          "periods": 53,
+          "cores": 3.999562126090932,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            73,
+            73.3076923076923
+          ]
+        },
+        {
+          "decode": 154.05931632435693,
+          "aggregate": 106.74010412392235,
+          "ttft": 0.3746022940031253,
+          "active": 1.0,
+          "throttle": 52,
+          "periods": 52,
+          "cores": 3.99998180783562,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            74.61538461538461,
+            74.15384615384616
+          ]
+        },
+        {
+          "decode": 155.23606593301716,
+          "aggregate": 107.15554087402755,
+          "ttft": 0.37618668598588556,
+          "active": 1.0,
+          "throttle": 52,
+          "periods": 52,
+          "cores": 4.00097972308843,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            74.53846153846153,
+            74.53846153846153
+          ]
+        }
+      ],
+      "2": [
+        {
+          "decode": 109.75012234960334,
+          "aggregate": 143.5479631043761,
+          "ttft": 0.580525300494628,
+          "active": 2.0,
+          "throttle": 76,
+          "periods": 76,
+          "cores": 4.001796685982372,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 198.0,
+            "spec_decode_num_accepted_tokens_total": 192.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            86.10526315789474,
+            86.15789473684211
+          ]
+        },
+        {
+          "decode": 108.92392959113006,
+          "aggregate": 142.3785520525499,
+          "ttft": 0.586213887509075,
+          "active": 2.0,
+          "throttle": 77,
+          "periods": 77,
+          "cores": 3.9977753801352844,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 198.0,
+            "spec_decode_num_accepted_tokens_total": 192.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            86.47368421052632,
+            86.26315789473684
+          ]
+        },
+        {
+          "decode": 109.73398030122922,
+          "aggregate": 142.6151774268202,
+          "ttft": 0.5927542650024407,
+          "active": 2.0,
+          "throttle": 75,
+          "periods": 77,
+          "cores": 3.999159909817615,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 198.0,
+            "spec_decode_num_accepted_tokens_total": 192.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            86.26315789473684,
+            86.3157894736842
+          ]
+        },
+        {
+          "decode": 109.33912695020351,
+          "aggregate": 142.36382994305077,
+          "ttft": 0.5912814059993252,
+          "active": 2.0,
+          "throttle": 77,
+          "periods": 77,
+          "cores": 3.998816214680209,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 198.0,
+            "spec_decode_num_accepted_tokens_total": 192.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            86,
+            86.10526315789474
+          ]
+        }
+      ]
+    },
+    "physical": {
+      "1": [
+        {
+          "decode": 153.918169276162,
+          "aggregate": 106.13072780433203,
+          "ttft": 0.38072305801324546,
+          "active": 1.0,
+          "throttle": 51,
+          "periods": 53,
+          "cores": 3.999606651329379,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            73.46153846153847,
+            73.23076923076923
+          ]
+        },
+        {
+          "decode": 154.63343961017657,
+          "aggregate": 106.97457953457477,
+          "ttft": 0.37500892698881216,
+          "active": 1.0,
+          "throttle": 52,
+          "periods": 52,
+          "cores": 4.000543767649869,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            75.46153846153847,
+            75.53846153846153
+          ]
+        },
+        {
+          "decode": 154.78198522833375,
+          "aggregate": 107.18179649195511,
+          "ttft": 0.37351529198349454,
+          "active": 1.0,
+          "throttle": 52,
+          "periods": 53,
+          "cores": 3.9985770705365566,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            74.76923076923077,
+            74.92307692307692
+          ]
+        },
+        {
+          "decode": 152.00739359905535,
+          "aggregate": 105.83710039279512,
+          "ttft": 0.3737308180134278,
+          "active": 1.0,
+          "throttle": 52,
+          "periods": 53,
+          "cores": 4.002083652800005,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            75.07692307692308,
+            74.6923076923077
+          ]
+        }
+      ],
+      "2": [
+        {
+          "decode": 109.85130879612257,
+          "aggregate": 141.0532315772432,
+          "ttft": 0.5974246245168615,
+          "active": 2.0,
+          "throttle": 76,
+          "periods": 77,
+          "cores": 4.000618543929534,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 198.0,
+            "spec_decode_num_accepted_tokens_total": 192.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            86.10526315789474,
+            86.21052631578948
+          ]
+        },
+        {
+          "decode": 109.18916579933281,
+          "aggregate": 142.41742500252704,
+          "ttft": 0.5895352209918201,
+          "active": 2.0,
+          "throttle": 77,
+          "periods": 77,
+          "cores": 3.9992325222196037,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 198.0,
+            "spec_decode_num_accepted_tokens_total": 192.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            86.10526315789474,
+            85.89473684210526
+          ]
+        },
+        {
+          "decode": 108.89621614544772,
+          "aggregate": 142.01833643684515,
+          "ttft": 0.5896532339975238,
+          "active": 2.0,
+          "throttle": 76,
+          "periods": 76,
+          "cores": 4.000274381011697,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 198.0,
+            "spec_decode_num_accepted_tokens_total": 192.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            85.6842105263158,
+            85.94736842105263
+          ]
+        },
+        {
+          "decode": 108.60262362981118,
+          "aggregate": 141.65136603647832,
+          "ttft": 0.5913394795061322,
+          "active": 2.0,
+          "throttle": 76,
+          "periods": 77,
+          "cores": 3.9994163044735713,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 198.0,
+            "spec_decode_num_accepted_tokens_total": 192.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            86.3157894736842,
+            86.10526315789474
+          ]
+        }
+      ]
+    },
+    "narrow": {
+      "1": [
+        {
+          "decode": 197.5988125308264,
+          "aggregate": 124.55432189205696,
+          "ttft": 0.38467399100773036,
+          "active": 1.0,
+          "throttle": 16,
+          "periods": 45,
+          "cores": 3.9642294418184068,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            79.18181818181819,
+            82.45454545454545
+          ]
+        },
+        {
+          "decode": 203.8566787943221,
+          "aggregate": 126.66855101234255,
+          "ttft": 0.3872105370101053,
+          "active": 1.0,
+          "throttle": 15,
+          "periods": 45,
+          "cores": 3.9645282038250165,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            83.45454545454545,
+            83.9090909090909
+          ]
+        },
+        {
+          "decode": 196.2541790029193,
+          "aggregate": 123.6309183340532,
+          "ttft": 0.38803162300609984,
+          "active": 1.0,
+          "throttle": 14,
+          "periods": 45,
+          "cores": 3.9609267354995557,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            83.45454545454545,
+            82.18181818181819
+          ]
+        },
+        {
+          "decode": 201.01385977545235,
+          "aggregate": 126.52008907827398,
+          "ttft": 0.37964727700455114,
+          "active": 1.0,
+          "throttle": 12,
+          "periods": 44,
+          "cores": 3.9662373462142924,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            83.36363636363636,
+            84.36363636363636
+          ]
+        }
+      ],
+      "2": [
+        {
+          "decode": 110.16179770037013,
+          "aggregate": 142.80871261307223,
+          "ttft": 0.5894138725125231,
+          "active": 2.0,
+          "throttle": 28,
+          "periods": 76,
+          "cores": 3.9550416829465505,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 198.0,
+            "spec_decode_num_accepted_tokens_total": 192.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            89.94736842105263,
+            89.05263157894737
+          ]
+        },
+        {
+          "decode": 112.83349131279746,
+          "aggregate": 142.8038523972476,
+          "ttft": 0.6078315769991605,
+          "active": 2.0,
+          "throttle": 24,
+          "periods": 76,
+          "cores": 3.9691330941808443,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 198.0,
+            "spec_decode_num_accepted_tokens_total": 192.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            88.84210526315789,
+            89.94736842105263
+          ]
+        },
+        {
+          "decode": 132.72959149437742,
+          "aggregate": 111.64308313462914,
+          "ttft": 1.335784748007427,
+          "active": 2.0,
+          "throttle": 23,
+          "periods": 97,
+          "cores": 3.9651732825204706,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 198.0,
+            "spec_decode_num_accepted_tokens_total": 192.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            77.25,
+            72.125
+          ]
+        },
+        {
+          "decode": 111.82772395322803,
+          "aggregate": 141.92823640844819,
+          "ttft": 0.6096316759940237,
+          "active": 2.0,
+          "throttle": 25,
+          "periods": 77,
+          "cores": 3.9662377213649282,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 198.0,
+            "spec_decode_num_accepted_tokens_total": 192.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            88.84210526315789,
+            88.57894736842105
+          ]
+        }
+      ]
+    },
+    "restored": {
+      "1": [
+        {
+          "decode": 154.24543670241871,
+          "aggregate": 106.79278752519447,
+          "ttft": 0.3750161859788932,
+          "active": 1.0,
+          "throttle": 52,
+          "periods": 52,
+          "cores": 3.994390850466263,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            78.23076923076923,
+            79
+          ]
+        },
+        {
+          "decode": 153.98498096024528,
+          "aggregate": 105.0389969858347,
+          "ttft": 0.39360231699538417,
+          "active": 1.0,
+          "throttle": 51,
+          "periods": 52,
+          "cores": 4.004226554141949,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            74.76923076923077,
+            74.6923076923077
+          ]
+        },
+        {
+          "decode": 153.98331931858218,
+          "aggregate": 105.49655218601823,
+          "ttft": 0.388349137007026,
+          "active": 1.0,
+          "throttle": 52,
+          "periods": 53,
+          "cores": 3.999091075649812,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            74.38461538461539,
+            73.92307692307692
+          ]
+        },
+        {
+          "decode": 153.94013359622366,
+          "aggregate": 106.24574925163947,
+          "ttft": 0.3795192489924375,
+          "active": 1.0,
+          "throttle": 53,
+          "periods": 53,
+          "cores": 4.00131228804389,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 99.0,
+            "spec_decode_num_accepted_tokens_total": 96.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            74.84615384615384,
+            74.07692307692308
+          ]
+        }
+      ],
+      "2": [
+        {
+          "decode": 109.2976843613178,
+          "aggregate": 142.15768224050595,
+          "ttft": 0.5934520290029468,
+          "active": 2.0,
+          "throttle": 77,
+          "periods": 77,
+          "cores": 3.9994754283143177,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 198.0,
+            "spec_decode_num_accepted_tokens_total": 192.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            86.36842105263158,
+            86.3157894736842
+          ]
+        },
+        {
+          "decode": 110.11838644727004,
+          "aggregate": 142.89514132207532,
+          "ttft": 0.5908130634925328,
+          "active": 2.0,
+          "throttle": 75,
+          "periods": 77,
+          "cores": 3.997484045524441,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 198.0,
+            "spec_decode_num_accepted_tokens_total": 192.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            87.26315789473684,
+            87.26315789473684
+          ]
+        },
+        {
+          "decode": 109.33583753651803,
+          "aggregate": 142.22096688497788,
+          "ttft": 0.5918346510006813,
+          "active": 2.0,
+          "throttle": 76,
+          "periods": 76,
+          "cores": 4.000120693278514,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 198.0,
+            "spec_decode_num_accepted_tokens_total": 192.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            86.89473684210526,
+            87.52631578947368
+          ]
+        },
+        {
+          "decode": 109.96710348801558,
+          "aggregate": 141.67496653576967,
+          "ttft": 0.6046806665108306,
+          "active": 2.0,
+          "throttle": 76,
+          "periods": 77,
+          "cores": 3.997460305732615,
+          "counters": {
+            "spec_decode_num_draft_tokens_total": 198.0,
+            "spec_decode_num_accepted_tokens_total": 192.0,
+            "num_preemptions_total": 0.0
+          },
+          "gpu_busy": [
+            86.47368421052632,
+            86.36842105263158
+          ]
+        }
+      ]
+    }
+  }
+}

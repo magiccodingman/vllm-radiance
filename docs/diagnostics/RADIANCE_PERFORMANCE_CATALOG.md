@@ -891,3 +891,2350 @@ Use the [matched performance receipt](../../benchmarks/results/20261208-ie-026/q
 for exact inputs, runtime options and per-wave measurements. Use the
 [A08 correction inventory](../numerical-assurance/IE026_A08_INTEGRATION.md)
 for admission and numerical applicability before another serving run.
+
+## R-P60 — Stock AMD Qwen4 2K crossover and session variability
+
+A sequential A/B/B/A crossover held the TP2 AMD MXFP4 configuration
+fixed at 2,048 input tokens, 128 output tokens, concurrency one, FP8
+KV, FP8 DFlash2 width three, and BF16 disk Engram. Each session had
+a fresh compile-cache volume, one warmup and two measured requests.
+
+| Arm | Image | Warm decode TPS |
+| --- | --- | ---: |
+| A1 | Historical | 115.48, 112.70 |
+| B1 | Current | 112.75, 108.56 |
+| B2 | Current | 114.30, 114.68 |
+| A2 | Historical | 154.09, 154.01 |
+
+All prompt and output fingerprints matched their archives. One A2
+request made 99 instead of 96 verifier proposals with 96 accepted in
+both cases. A2's second request matched the archived counters and
+remained fast. Both prior and current images can be slow. The earlier
+high baseline reappeared in one historical session. The crossover
+cannot separate an image interaction from session-dependent behavior.
+
+The [receipt](../../benchmarks/results/20261208-ie-026/a11-stock-abba.json)
+retains exact image and wave identity. Next capture matched slow and
+fast runs on the historical image with correlated target/draft graph
+launches, chosen collective route and clocks aligned to the measured
+decode interval. Counter and snapshot evidence alone do not establish
+a device-kernel cause.
+
+Archived server histograms localize the historical-image gap to repeated
+decode intervals. In A1 and A2 repeat two, each engine reported 33 draft
+rounds, 99 proposed tokens and 96 accepted. Server decode totaled 1.12734 s
+in A1 and 0.82511 s in A2. Of the 33 inter-output intervals, zero in A1
+and 24 in A2 were at most 25 ms. Queue time was 35 and 45 µs respectively.
+Prefill took 302 and 305 ms. The server and client both saw the speed
+difference. The archive has post-wave GPU snapshots, host memory samples
+and startup logs, but lacks decode-aligned clocks, physical I/O counters
+and attributed target, draft or collective timings.
+[Per-wave histogram deltas and source hashes](../../benchmarks/results/20261208-ie-026/a11-stock-abba-server-decode.json)
+
+For the next matched historical-image windows, apply the
+[opt-in clock patch](../../benchmarks/results/20261208-ie-026/serving-capacity-decode-clocks.patch)
+to a private copy of the archived capacity runner with SHA-256
+`8d7e47d0f63448cc0c269fdd1ad1e3487cf78c806a131132936295e6969cc3d9`.
+Make [telemetry.py](../../benchmarks/bin/telemetry.py) available on the
+runner's Python import path. On ai-deploy the two discrete cards in
+these archives use `--clock-pci 0000:03:00.0 --clock-pci 0000:06:00.0`.
+Verify BDF ownership for each run. The existing scheduler sampler reads
+sysfs graphics and memory frequencies in Hz at its nominal 200 ms cadence.
+Each retained read begins and ends between the first and last streamed
+output chunks on the same host monotonic clock. A request without such a
+sample fails the clock check. Use identical sampling in both comparison
+arms. Sparse driver-reported clocks can identify a correlation. Attributing
+the residual to target, draft, collective or Engram execution requires
+separate timing evidence.
+
+## R-P61 · Authenticated merged PLE K/V stock baseline
+
+The [matched isolated replay](../../benchmarks/results/20261208-ie-026/a12-layer1-ple-projection-replay.json)
+at driver revision `c09b1708` measures the unquantized BF16 K2048/N10240
+projection on both gfx1201 devices. It uses the unchanged merged
+checkpoint weights and the exact packed synthetic-request inputs.
+The native projection reproduced all frozen output fingerprints across
+the full 2,164-token focal prompt. At M2164 the per-rank median was
+0.701–0.717 ms. At M2292 it was 0.749–0.753 ms. Each cell used three
+warmup launches and nine measured GPU-event pairs. Input transfer,
+fingerprinting, gate, convolution and model serving are outside the
+timed interval.
+
+These are stock timings for a future candidate comparison. The mixed
+geometry had 3,036 differing K words and 1,063 differing V words
+despite identical focal inputs. Future exact candidates need paired
+timing in these geometries, held-out descriptors, and separate
+end-to-end evidence. Reproduce with
+`replay_layer1_ple_projection.py FROZEN CAPTURE --rank N --device N --model CHECKPOINT --time-stock`
+inside the guarded diagnostic lease using the pinned model and image.
+
+## R-P62 · Certified HC-up transfer to three current checkpoint sites
+
+The [matched operator receipt](../../benchmarks/results/20261208-ie-026/a12-hcup-certified-family-screen.json)
+at driver revision `0730637a` transfers the R-P37 K16/N64 interval
+backend to authentic K256/N8192 layer-one MLP, layer-two attention
+combine, and layer-two MLP operands. Both ranks matched the complete
+focal output across M2164/M2292 and full packed row reversal. All
+independently checked disputed and held-out values matched. Frozen
+stock outputs were reproduced before timing.
+
+Median warm eager GPU-event time was 6.54–7.56 ms for the certified
+operator and 0.149–0.163 ms for stock across the measured cells.
+Each cell used three warmups and eight alternating paired launches.
+This extends applicability of the earlier isolated exact kernel.
+The different input geometries preclude a speedup claim against
+R-P39. The measured overhead is operator-only. Use a guarded paired
+prefill measurement before inferring a TTFT or serving cost. Reproduce
+with `replay_qwen4_attention_hc_up.py CAPTURE --model CHECKPOINT --site SITE
+--rank RANK --device DEVICE --verify-full-history --full-intervention-plan
+--matched-pair --screen-partitioned-exact` in the pinned image.
+
+## R-P63 · Certified main QKV at full packed prefill geometry
+
+The [paired operator screen](../../benchmarks/results/20261208-ie-026/a12-layer3-qkv-full-certified.json)
+at driver revision `d3cbaf4a` uses the installed STAGED backend on the
+authentic rank-local K2048/N4608 projection inputs. The two gfx1201
+ranks independently matched every focal output word against the
+independent exact route over 2,164 rows in both M2164 and M2292.
+Native stock replay reproduced all live stock output hashes.
+
+| Operator | Warm GPU-event range across cells |
+| --- | ---: |
+| Stock packed projection | 0.371–0.405 ms |
+| Certified 128-row tiles | 2.45–2.71 ms |
+
+Each cell recorded three samples per implementation. The ranges use
+the final two samples. The certified path padded the packed input to a
+128-row multiple and allocated 32.64 MiB of prepared workspace per
+rank. Timing included tile launches and copying the result. It excluded
+the initial input padding and plan construction. The receipt retains
+first-use measurements separately. The test used image
+`sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e`;
+the measured cost is for one isolated operation.
+
+Reproduce with `replay_layer3_packed_qkv.py CAPTURE CHECKPOINT --rank RANK
+--native --screen-certified` inside the guarded diagnostic lease. This
+extends the Matrix Hail Mary backend to the live captured packed inputs
+and is separate from its synthetic timing panel. The later
+[live intervention](../../benchmarks/results/20261208-ie-026/a12-layer3-qkv-live.json)
+verified attention parity on the matched witness. Integrated serving
+score parity and timing remain separate gates.
+
+## R-P64 · Whole-projection CPU oracle for BF16 diagnostics
+
+The [complete CPU reference](../../benchmarks/results/20261208-ie-026/a12-layer2-attention-dense-cpu.json)
+at revision `9c402da4` checked the 2,164 × 8,192 focal output of one
+Qwen4 layer-two attention HC-up projection at K256. The single-thread
+pass used 16-row tiles and a 1 GiB address-space limit. It took 2.32 s
+and peaked at 139,108 KiB RSS on ai-deploy. Outward-rounded binary64
+bounds certified 17,727,486 BF16 words. The independent integer dot
+resolved the remaining two. The dense hash matched the prior read-only
+live GPU shadow across both ranks and admitted geometries.
+
+This is a diagnostic efficiency result. It avoided another GPU capture
+for this question using existing authenticated operands and a retained
+candidate digest. No matched elapsed-time comparison was made against
+another CPU oracle, and serving speed was outside the measurement.
+Use the [reference driver](../../benchmarks/results/20261208-ie-026/certify_layer2_hc_dense.py)
+with the pinned model, original private operand and sealed plan. Start
+with 16 focal rows, then use the full 2,164. Record the BLAS build, thread
+count, memory limit, exact fallbacks and candidate operand custody for
+each new descriptor. The [contract](../numerical-assurance/NUMERICAL_CONTRACTS.md)
+explains the difference between full certification and sparse repair.
+
+## R-P65 · Staged integer center for checkpoint-backed HC-up diagnostics
+
+On workstation R9700 GPU 0, the staged nine-product integer center shortened the
+complete certified BF16 projection on deterministic synthetic activations and
+two authentic AMD checkpoint weights. Both experimental routes matched every
+word of the independent dense CPU reference. Six alternating warm GPU-event
+measurements included input packing, certificate evaluation and exact fallback.
+Weight preparation and persistent workspace allocation were outside timing.
+
+| Layer 2 site | Rows | Earlier partitioned K16/N64 | Staged K128 center | Stock linear (speed control) |
+|---|---:|---:|---:|---:|
+| Attention | 2,164 | 15.564 ms | 2.963 ms | ~0.4 ms |
+| Attention | 2,292 | 16.684 ms | 2.946 ms | ~0.4 ms |
+| MLP (held-out weight) | 2,164 | 15.911 ms | 2.966 ms | ~0.4 ms |
+
+The staged path adds 135.25–143.25 MiB of int64 output-shaped workspace at
+these geometries. All use K256/N8192 and synthetic BF16 inputs, seed 265701.
+The speedup is over an earlier experimental exact implementation. Stock was
+faster. Live activations, model throughput and other descriptors require their
+own measurements. See [raw timing samples, hashes, controls and provenance](../../benchmarks/results/20261208-ie-026/a12-workstation-hcup-candidate-screen.json)
+and the [screen driver](../../benchmarks/results/20261208-ie-026/screen_hcup_bounded_center.py)
+at Radiance revision `1f405ff0`. For reproduction, use the pinned checkpoint and
+workstation stack in the receipt, run the screen with `--backend mhm-staged`
+on the specified physical GPU, and preserve the preflight and dense oracle.
+The K256 application reuses [Matrix Hail Mary !108](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/merge_requests/108)
+at `bd12372c60945a5b024e1fe5c3e6370f41e19552`; consult its catalog for the
+underlying algorithms. Evaluate restored graphs, bounded workspace and authentic
+serving operands before proposing integration.
+
+The opt-in [prepared adapter](../../benchmarks/conformance/src/qwen_r9700_lab/hc_up_staged.py)
+accepts an explicit workspace budget (tensor payload bytes, excluding caller
+buffers, allocator and graph overhead). Each plan assumes immutable weights
+and serialized calls on one stream. Research kernels must be separately
+available on the Python path. The adapter reserves room for every repair ID.
+A [restored-graph test](../../benchmarks/results/20261208-ie-026/check_hcup_staged_graph.py)
+captured once and replayed two synthetic inputs in A/B/A order, poisoning
+the destination on every replay. The 64-row attention plan and 129-row MLP
+plan (52-row tiles, including a partial last tile) matched all CPU-certified
+words on every replay. The 12 MiB MLP budget consumed 12,519,652 payload
+bytes. [Hardware receipts](../../benchmarks/results/20261208-ie-026/a12-workstation-staged-restored-graph.jsonl).
+The earlier timing table measures the original screening driver; the reusable
+adapter also moves tile buffers and has a different allocation policy.
+
+Production-scale synthetic shapes subsequently passed the same A/B/A restored
+graph gate on both full and 48 MiB tiled plans. The latter uses 377 rows per tile
+and 50,217,052 payload bytes at all three shapes. Full plans use 257,494,756
+bytes at M2164 and 272,341,732 bytes at M2292. These medians are from six warm
+measurements per arm. The transfer column includes pinned host input upload,
+projection, full output download and synchronization. KFD counters verified
+that the process held VRAM on GPU 0 alone at every reported timing boundary.
+
+| Site / rows | Full graph (ms) | Tiled graph (ms) | Original exact beside tiled (ms) | Tiled graph with transfers (ms) | Original exact with transfers (ms) |
+|---|---:|---:|---:|---:|---:|
+| Attention / 2164 | 2.718 | 2.472 | 15.339 | 4.093 | 17.773 |
+| Attention / 2292 | 2.871 | 2.912 | 16.227 | 4.559 | 18.229 |
+| Held-out MLP / 2164 | 2.774 | 2.484 | 16.492 | 4.042 | 17.523 |
+
+Full and tiled plans were measured sequentially, each alongside the original
+exact route. Small differences between them should be treated cautiously.
+The smaller plan recovered 198–212 MiB of scratch while retaining exact output
+on these inputs. An earlier workstation pressure guard stopped the confirming
+run after both attention cases. The held-out row was measured after pressure
+subsided. [Geometry driver](../../benchmarks/results/20261208-ie-026/qualify_hcup_staged_geometry.py)
+and [complete observations](../../benchmarks/results/20261208-ie-026/a12-workstation-staged-geometry.json).
+
+### Matrix cross-reference — layer-2 GDN sparse K64
+
+On workstation R9700 GPU 1, both the sparse candidate and the existing K64
+comparator matched 54,755,328 independently certified BF16 words per route
+across the two checkpoint rank shards, synthetic activations at M2164 and
+M2292, and graph relocation and restoration. Sparse improved graph timing by
+2–4% against the experimental comparator. Eager results were mixed and the
+control drifted. Full operation ranges were 2.865–3.445 ms for sparse,
+2.918–3.626 ms for the comparator and 0.453–0.515 ms for stock. Sparse added
+about 65–66 KiB of metadata and increased repair work. Keep K64 as the
+comparator for authentic operand replay. End-to-end throughput remains
+unmeasured. [Matrix implementation and receipts](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/tree/141ddc32c1c84902441ca1d4568f93a8b9609c0e/benchmarks/results/20261211-ie026-layer2-gdn-sparse)
+
+## R-P66 · Fused GemmaRMSNorm for the retained Qwen3.8 rows
+
+On ai-deploy's dual R9700s, the 5,120-wide fused FP64 operation matched
+the serial focal row and every independently rounded FP64 panel word
+at M1, M4 and M8, including relocated rows. The returned BF16 residual
+matched throughout. Fixed FP32 was invariant on the focal row and
+disagreed with the serial reference by one word.
+
+| Eager operation | Median range across both ranks and all three shapes |
+|---|---:|
+| Stock native IR | 41.74–43.89 µs |
+| Explicit FP64 reference | 56.08–64.13 µs |
+| Fused fixed-row FP64 | 11.94–12.05 µs |
+
+The comparison uses retained Qwen3.8 operands, nine alternating warm
+samples and 96 operations per sample. It includes dispatch and output
+allocation and excludes fixture row selection. The kernel writes the
+normalized and residual outputs in one launch. Peak allocator savings,
+graph cost and serving throughput remain unmeasured. Use the same
+pinned image and guarded GPU assignment. Run the
+[replay driver](../../benchmarks/results/20261208-ie-026/replay_qwen38_norm17.py)
+with the sealed operand capture and `--timing`. See the
+[matched timings](../../benchmarks/results/20261208-ie-026/qwen38-committed17-layer14-norm-timing.json)
+and [numerical control](../../benchmarks/results/20261208-ie-026/qwen38-committed17-layer14-norm-fixed-row.json)
+at revision `d543d999`. Evaluate graph and full-model parity before
+promoting the operation beyond the experimental descriptor.
+
+## Historical Qwen4 stock image with decode-aligned clocks
+
+Two fresh sessions repeated the historical AMD Quark MXFP4 TP2 image
+with FP8 KV, FP8 DFlash2 width three, BF16 disk Engram, and the same
+2048-input / 128-output single-request corpus. After one warmup per
+session, measured decode rates were **115.75 and 115.46 TPS** in A1
+and **118.51 and 117.67 TPS** in A2. All measured prompt and output
+fingerprints matched the corresponding archived crossover requests.
+All current waves accepted 96 of 96 draft tokens. Three of four waves
+differed from their archive's proposal or verification counters.
+
+Each measured wave had five complete samples during decode. Median
+graphics clocks were 3.102–3.111 GHz at PCI 0000:03:00.0 and
+3.081–3.102 GHz at PCI 0000:06:00.0. Both memory clocks read 1.258 GHz.
+These observations characterize the slower mode with sustained high
+reported clocks. The historical 154 TPS mode did not recur, so the
+comparison cannot rank clocks against device work, collectives, or
+storage as the explanation for the speed difference. Preserve both
+the exact clock observations and the frozen fast archive for a
+future trace with phase attribution.
+
+[Clock results](../../benchmarks/results/20261208-ie-026/a12-stock-decode-clocks.json)
+and [receipt grader](../../benchmarks/results/20261208-ie-026/assess_stock_decode_clocks.py).
+
+The server metrics confirm the new slow samples were slow within
+decode. All four waves completed 32 speculative rounds in
+1.072–1.100 seconds of server decode. Zero of 128 inter-output
+intervals were at most 25 ms. The two archived fast waves completed
+33 rounds per wave in 0.825 seconds, with 24 of 33 intervals at most
+25 ms in each. Queue time stayed below 46 µs and prefill was
+0.305–0.332 seconds across these six waves. Startup logs reported
+PYNCCL for the TP and EP groups, the same io_uring Engram configuration,
+and the same rounded graph capture time and memory. The startup
+messages describe configured routes. Request-level graph and collective
+timings are still needed to explain the recurring per-round difference.
+
+### Phase-attribution preflight
+
+The historical image `sha256:cf476bed24357598ee2396811dfe8029053cab49c12b074b07eae082b073f0e8`
+contains `/usr/local/bin/rocprofv3` and the ROCm SDK profiler
+libraries under Python site-packages. A CPU-only container using
+that image ran `rocprofv3 --help`, which exposes kernel dispatch,
+HIP graph launch, HIP event and ROCTx tracing, including bounded
+collection periods. The root filesystem was read-only, the
+network was disabled, and no GPU device was passed through.
+
+The same image reports PyTorch `2.14.0+rocm10.1.0`, HIP
+`7.16.26385`, and Kineto available. A bounded CPU profiler smoke
+recorded `aten::add`. The device-less container exposed CPU
+activity only. GPU activity and graph-to-kernel attribution
+remain unverified. The packaged vLLM profiler router supports
+`/start_profile` and `/stop_profile` when profiling is configured,
+including per-session iteration limits and delayed collection.
+
+For a guarded trace, first use the existing 2K/C1 request with
+profiling disabled and an unchanged graph, target and drafter
+configuration. With the same image and loopback-only binding,
+use bounded CPU and GPU profiling around the decode rounds.
+Verify the profiled request's exact prompt/output IDs and counters
+against the unprofiled arm. Check per-rank graph correlations and
+whether collective kernels can be identified before assigning
+time to any stage. If Kineto does not retain graph correlation,
+the already packaged ROCm profiler is the fallback. Preserve
+profiling overhead separately from the unprofiled TPS. A slow-only
+trace can characterize the slow path. Attributing the historical
+gap requires a fast trace or a matched intervention that changes
+the observed decode regime.
+
+### Historical fast mode recurred during bounded profiler qualification
+
+The same historical image produced 157.14 TPS on warmup and 158.10
+TPS on the measured unprofiled request. Decode-aligned graphics
+clocks had per-card medians near 2.73 GHz with 1.258 GHz memory
+clocks. Both the previous slow session and this fast session had a
+2K request with the same corpus, 32 speculative rounds and 96/96
+accepted tokens. The faster session ran at lower sampled graphics
+clocks, which rules out a simple low graphics clock explanation
+for the measured slow session.
+
+Bounded Kineto capture covered four decode rounds on both ranks.
+Each trace retained 7,872 GPU kernel events, 380 identified NCCL
+kernels and eight HIP graph launches. Four launches were inside
+the target execution annotations. The other four need independent
+draft attribution. The NCCL kernel duration sum was 9.33 and
+9.61 ms per rank across the four rounds. These durations can
+overlap other GPU work and do not measure exposed collective
+time. The traced request retained exact prompt and output IDs,
+but dropped to 122.07 TPS and recorded 33 rounds, with 99
+verified and 96 accepted. Treat its timings as perturbed. An
+instrumented fast-versus-slow comparison still needs a lighter
+observer and matched counters.
+
+The experimental endpoint was restored, passed health and
+streaming checks, and released the guarded lease. The
+[trace receipt](../../benchmarks/results/20261208-ie-026/a12-stock-kineto.json)
+preserves raw trace fingerprints and clock observations. Raw traces
+remain in the private ai-deploy run directory named in the receipt.
+
+### Native iteration timing reproduced both decode modes
+
+Two fresh sessions on the historical image used the packaged
+`--enable-logging-iteration-details` option. There was no Kineto
+session. Two measured requests per session matched the corresponding
+request in the other session in prompt IDs, output IDs, draft
+counters, and zero preemptions and cached prompt tokens.
+
+| Session | Decode TPS | Median four-token GPU iteration | Server decode |
+| --- | ---: | ---: | ---: |
+| A1 slow | 113.84–117.25 | 31.31–31.33 ms | 1.083–1.116 s |
+| A2 fast | 153.28–157.86 | 19.91–19.96 ms | 0.805–0.829 s |
+
+The worker places nonblocking stream events immediately before
+target execution and after sampling and draft submission. The
+11.35–11.41 ms median difference therefore appears inside that
+span, which can include gaps while the host submits work. It does
+not apportion time among target, draft, and communication. The
+grader groups records by the isolated request's 2048-token
+prefill, since completed GPU timing records may be delivered by
+the following engine step. Logged four-token iteration counts
+and speculative round counters are retained separately.
+
+A first split can reuse this timer with an additional stream
+event between target execution and sampling. That distinguishes
+the target region from the combined sampling/draft region with
+less instrumentation than the perturbed Kineto capture. Compare
+both paired modes with the exact counters and validate the
+extra event against the original two-event span.
+
+[Iteration receipt](../../benchmarks/results/20261208-ie-026/a12-stock-iteration-timing.json)
+and [grader](../../benchmarks/results/20261208-ie-026/assess_stock_iteration_timing.py).
+
+### One additional stream event localized the decode gap to target execution
+
+The historical image reproduced both modes with a source-fingerprinted,
+read-only diagnostic overlay adding one event when target execution
+returns. The grader joins records by worker iteration index and
+checks each split against the original full event interval.
+
+| Session | Decode TPS | Median target span | Median sampling/draft span |
+| --- | ---: | ---: | ---: |
+| A1 slow | 115.47–117.03 | 27.53–27.60 ms | 3.314 ms |
+| A2 fast | 155.14–158.82 | 16.23–16.37 ms | 3.326–3.327 ms |
+
+The target span accounts for the approximately 11.3 ms gap for
+the first matched measured pair. Prompt and output IDs matched
+for both pairs. The second pair differed in speculative counters.
+The target interval includes host submission and can include
+collective time. The observation still needs a target-internal
+split to distinguish graph replay and device work from host
+Engram retrieval and submission delay.
+
+[Phase receipt](../../benchmarks/results/20261208-ie-026/a12-stock-phase-split.json)
+and [diagnostic overlay](../../benchmarks/results/20261208-ie-026/iteration-timing-phase-split.patch).
+
+### Target graph timing characterized the slower mode
+
+With read-only diagnostic overlays on the historical image, two
+fresh sessions yielded 113.06–116.79 TPS. The per-wave median
+target span was 27.32–27.38 ms. Within that span, 0.84–0.90 ms
+preceded the FULL graph replay call, 26.43–26.53 ms was inside
+the graph replay span, and 0.005 ms followed it. The grader
+verified reconciliation with the existing target timing for
+each retained four-token iteration. All four prompt and output
+fingerprints matched the preceding experiment, with speculative
+counters matching in two waves.
+
+This split covers the entire graph call, including its existing
+pre-replay offloader synchronization, graph enqueue, kernels and
+collectives. It measures where the slow request spent its time.
+The fast mode did not recur in this window, so the slow-versus-fast
+difference cannot yet be attributed to that graph span. The prior
+two-phase timer remains the validated source for the paired gap.
+
+[Graph split receipt](../../benchmarks/results/20261208-ie-026/a12-stock-graph-split.json)
+and [source overlay](../../benchmarks/results/20261208-ie-026/iteration-timing-graph-split.patch).
+
+### Cached code audit of matched fast and slow sessions
+
+The two sessions with the matched target-phase split retained 248
+compiled binaries each, including 243 GPU code objects. All GPU code
+objects and four of the five shared objects were byte-identical by
+basename and SHA-256, including occurrence counts. The remaining
+Triton `hip_utils` shared object had identical executable text and
+initialized data. Its read-only data matched after normalizing one
+embedded temporary source directory name.
+
+The startup audit covered 11 historical-image sessions. Every rank
+reported three seconds for graph capture at log precision. The
+same rounded 0.61/0.67 GiB capture footprint, ignoring rank ordering,
+appeared in both fast and slow sessions. Even the rank-specific
+0.67/0.61 GiB footprint included both outcomes. Neither the
+cached device binary inventory for the matched pair nor the
+rounded capture footprint discriminates the speed regimes.
+The actual launch sequence, graph edges, chosen collective
+algorithms and kernel durations remain unobserved in a matched
+fast/slow trace. Prioritize those over another compilation sweep.
+
+[Capture and artifact audit](../../benchmarks/results/20261208-ie-026/a12-stock-capture-artifact-audit.json).
+
+### Host-side graph submission in slow sessions
+
+Two additional historical-image sessions ran at 111.01–118.58 TPS.
+The median FULL graph stream span was 26.48–26.84 ms. Inside the
+host call, the median prior-offloader synchronization took 0.001 ms
+and graph enqueue returned in 0.146–0.150 ms. These measurements
+show that the slow-mode stream span was spent predominantly after
+host submission. They do not distinguish device compute, collective
+wait, graph scheduling, or GPU-side dependencies.
+
+All four prompt and output fingerprints matched the earlier phase
+split. Two waves matched its speculative counters. One terminal
+worker timing was logged after the last iteration reported by the
+frontend. All three raw records for that index are retained in the
+receipt and omitted from the frontend-joined aggregates. There
+was no fast-session comparison in this run. Further repeated host
+splits have low diagnostic value relative to a bounded device trace.
+
+[Host timing receipt](../../benchmarks/results/20261208-ie-026/a12-stock-graph-host.json)
+and [incremental observer patch](../../benchmarks/results/20261208-ie-026/iteration-timing-graph-host.patch).
+
+### Graph-associated kernel and NCCL accounting
+
+The retained Kineto window supports exact per-rank joins from
+`hipGraphLaunch` correlation IDs to GPU kernel dispatches. Each
+of the four target-scope graph launches per rank contributed 1,608
+kernels across two streams, including 81 NCCL kernels. Each of
+the four launches outside the target scope contributed 281
+kernels on one stream, including 13 NCCL kernels. Another 316
+kernel events per rank did not join to a graph launch and are
+kept outside these totals.
+
+Within those target graph launches, first-to-last kernel
+spans were 17.41–18.44 ms, union-of-kernel intervals was
+11.62–12.55 ms, and union of NCCL kernel intervals was
+1.87–2.25 ms. Kernel unions merge overlap across the included
+streams. Neither the difference between the span and union
+nor the NCCL union proves critical-path latency. These are
+four rounds from the previously perturbed trace. The result
+establishes usable graph attribution for a matched comparison
+without attributing the historical fast-versus-slow difference.
+
+[Graph-attributed receipt](../../benchmarks/results/20261208-ie-026/a12-stock-kineto-graph-attribution.json)
+and [grader](../../benchmarks/results/20261208-ie-026/assess_stock_kineto_graphs.py).
+
+### GPU-only capture did not meet matched timing admission
+
+Disabling CPU activity and limiting Kineto to two decode rounds
+retained four HIP graph launches and 3,778 graph-correlated kernel
+events on each rank. Target host scopes were absent, so the
+correlation records alone do not independently label target and
+drafter graphs. The unprofiled and traced waves used identical
+input/output IDs. Throughput shifted from 149.96 to 141.21 TPS
+(5.84%), outside the 5% observer-admission tolerance. The speculative
+round counter also changed from 33 to 32, while 96 tokens were
+accepted in each. Independent unprofiled runs have shown round
+count variability, so the mismatch does not establish that the
+observer caused it. This pair cannot support matched phase timing.
+
+[GPU-only receipt](../../benchmarks/results/20261208-ie-026/a12-stock-device-profile.json)
+and [observer admission grader](../../benchmarks/results/20261208-ie-026/assess_stock_device_profile.py).
+
+### Certified packed QKV on the current dense serving operands
+
+The [current QKV replay](../../benchmarks/results/20261208-ie-026/a12-dense-layer3-qkv-full-certified.json)
+matched independent exact outputs across all 2,164 focal rows,
+both packed geometries and both ranks. Excluding the first timing
+sample per cell, paired runs took 2.44–2.84 ms for certified
+projection and 0.372–0.418 ms for stock. Prepared workspace
+was 34,225,156 bytes per rank. A first-use outlier reached
+651 ms and is retained in the receipt. These are isolated
+device-event timings. The exact route remains useful for
+correctness attribution while serving overhead is unmeasured.
+
+### Held-out layer-five attention HC-up
+
+The authentic [layer-five packed fixture](../../benchmarks/results/20261208-ie-026/a12-dense-layer5-hcup-screen.json)
+extended the K16/N64 exact candidate to a held-out checkpoint
+site. The existing candidate passed 1,993 independently rounded
+word checks in each rank and geometry, and matched full focal
+and reversal outputs. Alternating warm GPU-event medians were
+7.30–7.73 ms for certified projection and 0.140–0.168 ms for
+stock. These measurements exclude model serving and prepared
+weight allocation. Preserve the operator as an exact reference.
+The staged integer center remains the lower-cost lead and
+needs authentic-operand and serving checks for this site.
+
+### Held-out layer-5 attention HC-up, staged exact replay
+
+On ai-deploy, the existing K128 staged certificate and exact repair reproduced
+the sealed K16/N64 full-output hashes on both captured ranks at M2164 and
+M2292. The BF16 K256/N8192 test used the captured operands and verified
+checkpoint tensor. Graph replay checked natural order, full row reversal
+(with output order restored before hashing), then natural order again.
+Destination buffers were poisoned before each replay. See
+[raw timing and hashes](../../benchmarks/results/20261208-ie-026/a12-layer5-hcup-staged-live.json)
+and [replay command](../../benchmarks/results/20261208-ie-026/check_hcup_staged_live.py).
+
+Across the four rank/geometry cells, median isolated GPU event time was
+3.046–3.347 ms staged eager and 2.975–3.320 ms staged graph. Paired stock
+eager was 0.152–0.155 ms. The preceding separate K16/N64 exact screen took
+about 7.30–7.73 ms. Staged eager roughly halved that experimental cost across
+runs, while remaining about 20–22× slower than the paired stock operation.
+The 48 MiB prepared workspace budget admitted 377 rows per tile. Inputs,
+outputs and graph allocations are outside that budget. The timing excludes
+weight preparation and host transfers. Keep staged as an exact offline
+comparator. Serving correctness, integrated cost and throughput remain open.
+
+A [matched follow-up](../../benchmarks/results/20261208-ie-026/a12-layer5-hcup-staged-cross.json)
+ran both exact implementations on the same checkpoint operands and added
+the short-peer M2168 capture. The staged and partitioned outputs agreed
+byte for byte, including staged graph permutation and restoration.
+Median staged eager was 2.81–3.18 ms versus 7.28–7.80 ms partitioned
+eager and 0.158–0.171 ms stock eager. Staged graph was 2.76–3.07 ms.
+Across matched cells, staged eager used 38–41% of partitioned eager time
+and was 17–19× slower than stock. M2168 used a freshly computed partitioned
+reference for its own inputs. The paired M2164/M2292 reference still
+defines the cross-geometry equality check for the shared focal operands.
+
+### Held-out layer-five MLP HyperConnection up projection
+
+On authentic M2164 and M2292 captures, the existing partitioned exact
+operator matched across focal placement and passed the independent
+rounding panel on both ai-deploy R9700s. Median isolated eager GPU
+time was 6.91–7.37 ms for partitioned exact versus 0.155–0.166 ms
+for paired stock. The new MLP descriptor extends the reference
+evidence to a separate checkpoint weight. These timings exclude
+end-to-end serving and do not establish the cost of the lower-cost
+staged MLP route.
+[Receipt](../../benchmarks/results/20261208-ie-026/a12-layer5-mlp-hcup-certified.json)
+
+### Layer-six Qwen4 attention HC-up exact comparator
+
+At M2164 and M2292 on ai-deploy R9700s, isolated eager GPU events measured
+approximately 7.1–7.6 ms for the partitioned exact comparator and
+0.12–0.21 ms for the matched stock operation. The exact route preserved
+the complete focal output across geometries and row permutation and
+passed the independent word checks. Treat it as a correctness comparator
+for this descriptor. The receipt contains the exact checkpoint weight
+fingerprint, geometry, paired repetitions, and reproduction inputs.
+[Native replay receipt](../../benchmarks/results/20261208-ie-026/a12-layer6-hc-up-native.json).
+
+The [layer-six MLP HC-up replay](../../benchmarks/results/20261208-ie-026/a12-layer6-mlp-hc-up-native.json)
+measured isolated exact-comparator medians of 7.31–7.79 ms and stock
+medians of 0.15–0.17 ms across M2164 and M2292 on both ai-deploy R9700s.
+The exact comparator passed the independent word checks and complete
+focal invariance checks for this MLP descriptor. These timings cover
+isolated projections. The live no-op separately checks serving fidelity.
+
+The [layer-seven attention HC-up replay](../../benchmarks/results/20261208-ie-026/a12-layer7-hc-up-native.json)
+measured isolated medians of 7.08–7.57 ms for the partitioned exact
+comparator versus 0.15–0.18 ms for stock, across M2164 and M2292 on both
+ai-deploy R9700s. It reproduced full focal exactness across geometries
+and permutation and passed the independent word panel. Serving cost
+and downstream parity remain separate measurements.
+
+### Layer-seven QSA packed QKV certified comparator
+
+On the two ai-deploy R9700s, the installed staged comparator used
+128-row tiles at M2164 and M2292 with N4608 and K2048. It matched the
+independent exact checker across all 2,164 focal rows per rank and
+placement. The final paired isolated GPU-event samples were
+2.47–2.65 ms for certified execution and 0.37–0.39 ms for stock.
+Reported prepared workspace was 34,225,156 bytes per rank. The first
+sample on one rank included a 654 ms startup outlier. These measurements
+exclude preparation and do not establish integrated serving latency.
+Retain this route as the arithmetic comparator for the descriptor.
+See the [replay source](../../benchmarks/results/20261208-ie-026/replay_layer3_packed_qkv.py)
+at `77bcc4e5` and the [native receipt](../../benchmarks/results/20261208-ie-026/a12-layer7-qsa-qkv-native.json)
+for paired samples and checkpoint fingerprints.
+
+### Layer-seven MLP HC-up held-out descriptor
+
+The partitioned exact comparator took 7.42–7.87 ms median across the
+two ranks and matched M2164 and M2292 shapes, compared with
+0.15–0.16 ms for stock. These are isolated eager GPU-event timings.
+The weight is a separate MLP checkpoint tensor from the attention
+descriptor above. The complete focal output matched across
+placements and permutations, and 1,737 disputed plus 64 held-out
+words passed independent exact rounding checks in every cell.
+Use this result as a numerical comparator. A serving estimate needs
+integrated profiling.
+[Replay source](../../benchmarks/results/20261208-ie-026/replay_qwen4_attention_hc_up.py)
+at `5a5879bb` and
+[native receipt](../../benchmarks/results/20261208-ie-026/a12-layer7-mlp-hcup-native.json).
+
+### Layer-eight attention HC-up before GDN
+
+Paired isolated eager GPU-event medians on dual ai-deploy R9700s
+were 7.147–7.603 ms for the partitioned exact comparator and
+0.155–0.163 ms for stock across M2164 and M2292. The comparator
+matched the full focal output across placements and row permutations
+and passed 1,888 disputed plus 64 held-out exact checks per rank
+and geometry. This extends the same HC-up comparator from the
+layer-seven QSA site to a GDN input. The measurements cover the
+projection alone.
+[Native receipt and reproducibility metadata](../../benchmarks/results/20261208-ie-026/a12-layer8-hcup-native.json)
+at `364a108f`.
+
+### Layer-eight MLP HC-up held-out descriptor
+
+On both ai-deploy R9700s, matched medians at M2164 and M2292 were
+7.537–8.030 ms for the partitioned exact comparator and
+0.156–0.163 ms for stock. The comparator preserved the full focal
+output across placements and row permutation. Each rank and geometry
+passed 1,613 disputed plus 64 held-out exact word checks. The isolated
+timing includes the projection and its certificate path. Serving
+latency requires a separate matched measurement.
+[Native replay and checkpoint fingerprints](../../benchmarks/results/20261208-ie-026/a12-layer8-mlp-hcup-native.json)
+at `b4d8113e`.
+
+### Layer-eleven QSA packed QKV certified comparator
+
+The same installed 128-row staged comparator used for layer seven
+matched the independent exact checker for all 2,164 focal rows on
+each rank and placement at M2164 and M2292, N4608, K2048. The warmed
+isolated GPU-event samples were 2.44–2.72 ms for the certified
+comparator and 0.37–0.41 ms for stock. Prepared workspace was
+34,225,156 bytes per rank. First-use samples are retained in the
+receipt and excluded from these ranges.
+
+The native replay reproduced 34 and 31 stock differences in the
+first 64 focal rows on ranks 0 and 1. Exact rounding agreed with
+different stock placements at different words, and with neither at
+two rank-0 words. Retain the staged route as the independent
+arithmetic comparator and use its cost as a baseline when screening
+faster exact candidates. The timings cover this isolated projection.
+[Replay implementation](../../benchmarks/results/20261208-ie-026/replay_layer3_packed_qkv.py)
+at `20a1024a` and
+[matched rank receipts](../../benchmarks/results/20261208-ie-026/a12-layer11-qkv-native.json)
+at `db303ab3`.
+
+### Layer-eleven MLP HyperConnection up projection
+
+On dual ai-deploy R9700s, paired isolated medians were 7.56–7.97 ms
+for the partitioned exact comparator and 0.15–0.17 ms for stock
+at M2164 and M2292. The comparator matched the focal output across
+placements and row permutations. The independent reference checked
+2,519 disputed words and 64 held-out words per rank and shape, with
+zero mismatches. This is a correctness baseline for this descriptor.
+Integrated latency and faster exact implementations require separate
+measurements.
+[Replay implementation](../../benchmarks/results/20261208-ie-026/replay_qwen4_attention_hc_up.py)
+at `e0c5edbb` and
+[matched replay receipt](../../benchmarks/results/20261208-ie-026/a12-layer11-mlp-hcup-native.json)
+at `a09c8c44`.
+
+### Layer-twelve attention HyperConnection up projection
+
+The partitioned exact comparator on dual ai-deploy R9700s took
+6.893–7.303 ms median across M2164 and M2292. Matched stock
+medians were 0.151–0.162 ms. The exact route reproduced the focal
+output across both layouts and row permutations and passed the
+independent check for 1,580 disputed plus 64 held-out words per
+rank and layout. These are isolated GPU-event timings. Retain the
+route as a numerical comparator for the authenticated descriptor.
+[Checkpoint-backed replay and timing receipt](../../benchmarks/results/20261208-ie-026/a12-layer12-hcup-native.json)
+at `6bf25ec5`.
+
+### Layer-twelve MLP HyperConnection up projection
+
+The checkpoint-backed partitioned exact comparator took 6.929–7.349 ms
+median versus 0.149–0.160 ms for paired stock on the two ai-deploy
+R9700s at M2164 and M2292. It passed 1,456 disputed and 64 held-out
+word checks per rank and layout and matched the focal output across
+both layouts and row permutations. This is an isolated arithmetic
+baseline for evaluating faster exact routes. The repeated cost across
+attention and MLP descriptors makes serving overhead a separate
+qualification gate.
+[Replay and raw timing receipts](../../benchmarks/results/20261208-ie-026/a12-layer12-mlp-hcup-native.json)
+at `85deb48e`.
+
+### Packaged QKV and GDN with a grouped peer
+
+Source `ca41f8f7`, result `c5b86773`. The packaged TP2 callback
+computed only the 15 marked rows in a 30-row eager prefill. The
+certificate-mode GPU-event samples were 0.090–0.109 ms for QKV and
+0.068–0.074 ms for GDN, with reported temporary storage of 29,240,428
+and 38,956,396 bytes per rank respectively. The check arm independently
+verified the exact results on both ranks and at both row offsets. The
+peer response matched across modes. The stock arm has no corresponding
+projection event, so these timings cannot establish a speedup over stock
+or quantify the effect on request latency. Keep this geometry as a
+regression panel for row placement. Reproduce with the exact image and
+paired-admission driver linked from the review ledger.
+[Relocation receipt](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-both-slots.json)
+
+### Exact packed-backend screen on authenticated held-out projection inputs
+
+The screen at `89b8fdf3` used image
+`sha256:33dfb4acd3ce9e12da90042d1a7b91b90b95f79df1807ddd0db70bd96e693f6f`
+and the sealed layer-0 M128 operands on both physical R9700s.
+For K8192/N256 HC-down, exact tiled took 2.037–2.041 ms and
+exact fused 8.637–8.820 ms. Stock took 0.045–0.047 ms with
+N272, including the injection and padding columns. For K2048/N512
+shared gate/up, the staged certificate took 0.087–0.101 ms,
+exact fused 0.810–0.818 ms and stock 0.029–0.041 ms. Each exact
+output matched the independent checkpoint-backed BF16 reference
+on each rank. The receipts retain individual GPU-event samples and
+workspace estimates. The container recorded the ROCm queue fallback
+under profiling. These isolated timings exclude serving,
+communication and one-time plan creation. The screened HC-down
+implementations are too expensive to nominate as default serving
+kernels on this evidence. Retain exact tiled and staged as reference
+backends for their respective descriptors. Reproduce via
+`screen_grouped_exact_backends.py HC_CAPTURE SHARED_CAPTURE CHECKPOINT`
+in the pinned image under the sequential experiment lease.
+[Hardware receipt](../../benchmarks/results/20261208-ie-026/grouped-exact-backend-screen.json)
+
+### Qwen3.8 isolated fused add and RMSNorm reference
+
+On the authenticated Qwen3.8 layer-1 operands, the row-fixed FP64 Triton comparator took 12.0–12.1 µs over the paired M=1/4/8 timings across two R9700s. Explicit FP64 took 56.2–64.5 µs and the isolated installed native IR control took 42.0–43.8 µs. The isolated process used the native fallback IR priority. These timings establish a cheaper experimental comparator in that environment. Serving dispatch, graphs, wider geometry and end-to-end throughput remain unmeasured. The receipt includes the exact image, source, controls, repeats and [replay evidence](../../benchmarks/results/20261208-ie-026/qwen38-holdout-norm12-replay.json).
+
+### Qwen4 certified packed QKV row tiling on device
+
+The opt-in row planner at `3feeff3f` split a 257-row, N4608, K2048 projection
+into 128+128+1. Tiled and untiled outputs were bit-identical on both ranks
+and matched the independent word checks. Planned workspace fell from
+42,442,012 to 37,773,316 bytes, including the assembled output, about 11%.
+The isolated GPU timing had a large first-rank warmup asymmetry. Treat
+this as workspace and numerical evidence. Physical peak and serving
+latency require separate measurements. Reproduce with the paired-row
+check in `replay_layer3_packed_qkv.py` and the sealed layer-3 witness under
+the isolated device lease. [Receipts](../../benchmarks/results/20261208-ie-026/qwen4-certified-row-tiles-device.json)
+
+### Qwen4 layer-13 gated normalization reference cost
+
+The packaged FP32 reference preserved the CPU FP64-rounded result
+on authentic BF16 M4/M8 sigmoid operands and held-out peer rows.
+Its isolated ROCm graph cost was 34.42–34.49 µs versus 8.73–8.89 µs
+for the stock fused operator. Eager cost was 39.56–39.68 µs versus
+30.04–30.25 µs. The stock M8 result differs from the reference by one
+BF16 element. This is a cost regression against stock, measured on one
+R9700 with matched operands, not a throughput comparison. The
+[reproduction script](../../benchmarks/results/20261208-ie-026/check_gdn_norm_graph_live_fixture.py)
+requires the private synthetic fixture, the pinned image, and the
+[candidate module](../../benchmarks/results/20261208-ie-026/radiance_gdn_norm_candidate.py)
+beside the benchmark script. The
+[receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-native-graph.json)
+retains the fixture digest, shape, strides and individual repetitions.
+
+The [fused FP32 follow-up](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-fused-graph.json)
+reused the same fixture and one R9700. It cut isolated graph median
+time to 4.92–4.95 µs from paired stock 8.89–9.63 µs and packaged
+FP32 34.43–34.51 µs. It preserved graph parity and the held-out peer
+rows, but disagreed with the rounded FP64 focal reference at one
+element in each measured geometry. Keep the implementation and
+receipts as a scheduling lead and numerical negative control.
+This is an isolated kernel result with a failed correctness gate.
+
+The [fused precise-sigmoid follow-up](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-precision-graph.json)
+resolved the original focal BF16 midpoint miss on the same M4/M8
+fixture. The graph median was 5.37–5.39 µs against paired stock
+8.71–8.81 µs and packaged FP32 31.66–34.41 µs. It matched the
+rounded FP64 reference including held-out peers, row relocation and
+graph replay. The fused FP64 comparator also matched and took
+7.01–8.56 µs. This is an isolated result. The BF16, width-128,
+sigmoid case is the qualified fixture boundary and live throughput
+remains unmeasured.
+
+The [live precise-sigmoid equivalence receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-fused-apply.json)
+also reproduced the packaged FP32 apply's outputs and wire on the
+admitted eager verifier rows. The isolated graph timings above
+remain the performance evidence. No live timing or serving-graph
+promotion is established.
+
+The [broader rounding panel](../../benchmarks/results/20261208-ie-026/qwen4-layer-thirteen-norm-rounding-panel.json)
+found eight FP32 discrepancies across 1,015,808 comparisons despite
+exact graph parity. The fused FP64 variant matched every comparison.
+The precise-sigmoid FP32 timing lead therefore remains restricted
+to its earlier authentic fixture. Fused FP64 is the passing wider
+reference for this sigmoid layout and still needs live evaluation
+and matched cost at the broader geometries.
+
+The same fused FP64 comparator was installed as an explicit experimental
+callable in `cab70855`. On one ai-deploy R9700 it matched all 1,015,808
+reference words across the isolated M4/8/16/32/64 verification panel,
+including eager versus graph, relocation and restoration. A derivative
+serving image also exercised the installed callable at the admitted
+layer-13 site and reproduced the prior apply bracket there. The verifier
+still diverged downstream. The earlier M4/M8 timing remains the cost
+evidence. The install and live receipts establish implementation identity
+and correctness scope without a new throughput measurement. Reproduce the
+installed panel with the registered `qwen4-gdn-fp64-norm-experimental` gate
+and the authenticated fixture digest in the
+[installed receipt](../../benchmarks/results/20261208-ie-026/qwen4-gdn-norm-fp64-installed.json).
+The [live receipt](../../benchmarks/results/20261208-ie-026/qwen4-gdn-norm-fp64-installed-live.json)
+records the exact integration image and complete verifier scope.
+
+### Qwen4 eager TP2 resident verifier lifecycle
+
+In the first guarded two-panel A14 session the authenticated width-three
+DFlash2 bracket ran twice on one load. Cost was 97.41 seconds per bracket
+including final restoration and 73.1 seconds excluding request and drain
+waves. Each panel reproduced the archived wire and captured arithmetic
+fingerprints. The archived separate run was about 174.57 seconds from
+target launch through restored smoke. Cache temperature was uncontrolled,
+and both resident panels used the same fixture and policy. This result
+measures research lifecycle time. It does not establish serving TPS or
+raw solo/peer verifier parity.
+[Lifecycle report](../numerical-assurance/IE026_A14_LIFECYCLE.md)
+
+### Qwen3.5 small-model startup with retained artifacts
+
+The local Qwen3.5 0.8B eager TP2 surrogate reached HTTP startup in
+84.56 seconds from a fresh session artifact cache and zero observed
+shard residency, then in 29.10 seconds with retained artifacts and 87.1%
+shard residency. The bundled engine timer fell from 41.01 to 2.83
+seconds, and the selected 16-token smoke output and logprobs matched.
+The two caches warmed together. This is an observed startup scenario,
+with no independent attribution to storage, compilation or Qwen4.
+[Surrogate lifecycle receipt](../numerical-assurance/IE026_A14_LIFECYCLE.md#small-model-startup-pair)
+
+A warm-weight follow-up isolated the artifact seed. With about 87%
+weight-file residency in each arm, copying the verified AITER and Triton
+namespaces reduced observed HTTP startup from 83.33 to 36.74 seconds.
+The bundled engine phase fell from 40.93 to 2.84 seconds, the shard
+timer stayed 0.13 seconds, and the smoke wire remained exact. Evidence
+covers the surrogate's same image and host boot, with a single arm
+order. [Artifact A/B receipt](../numerical-assurance/IE026_A14_LIFECYCLE.md#warm-weight-artifact-comparison)
+
+### Qwen4 eager TP2 retained compiler artifacts
+
+The authentic Qwen4 DFlash2 startup pair reached HTTP health in 110.47 s
+with fresh artifacts and 42.73 s with the verified retained cache.
+Weight-file residency was 7.76% and 7.61%, with similar model NVMe
+reads. The bundled engine initialization fell from 51.27 to 4.40 s.
+The archived wire and arithmetic controls matched in both arms.
+This was one order under separate leases after a manifest permissions
+failure. The result applies to the pinned image and artifact set.
+[Lifecycle ledger](../numerical-assurance/IE026_A14_LIFECYCLE.md#qwen4-fresh-and-retained-compiler-artifacts)
+
+### A14 four resident Qwen4 panels
+
+The guarded eager TP2 MXFP4/FP8 KV/DFlash2 session alternated two
+archived policies and matched all four complete evidence brackets.
+Wall time including verified restoration was 250.25 s, or 62.56 s
+per valid bracket and 37.86 s excluding request and drain work.
+The A13 reference was about 181 s wall per separate lifecycle.
+The A14 two-policy run was 102.86 s wall per bracket. These are
+observed research lifecycle measurements, with only one physical
+four-panel session and no production throughput implication.
+Use sealed, drained eager panels and private same-identity compiler
+artifacts. Graph, code, model and topology changes remain restart
+boundaries. No extrapolated resource savings over stock are claimed.
+[Machine-readable result](../../benchmarks/results/20261214-ie026-a14/resident-eager-four-panels.json)
+· [Reproduction and residual costs](../numerical-assurance/IE026_A14_LIFECYCLE.md#integrated-four-panel-result-and-a14-closeout)
+
+### A15 interactive eight-panel Qwen4 session
+
+Eight authentic guarded eager TP2 MXFP4/FP8 KV/DFlash2 brackets
+matched the frozen archived responses, packets, decoder, verifier,
+and projections. Wall time including initialization and verified
+restoration was 437.57 seconds, 54.70 seconds per valid bracket and
+65.82 brackets/hour. The A14 four-panel retained session measured
+62.56 seconds per bracket and the A13 separate-lifecycle reference
+was 181 seconds. The A15 eight used fresh artifacts after reboot,
+so the comparison is between complete workflows, with cache state
+and panel count differing. Device memory was sampled by phase. Peak
+sampled research usage was 18.02 GB per R9700 and original profile
+restoration reached 26.26 GB per R9700. These are research evidence
+production rates and sampled allocations, not serving TPS or
+allocator commitments. The earlier A15 device hang and incomplete
+pilot remain documented.
+[Eight-panel result](../../benchmarks/results/20261214-ie026-a15/a15-eight-fresh.json)
+· [Interactive and recovery ledger](../numerical-assurance/IE026_A15_RESIDENT.md)
+
+### A15 retained sixteen-panel Qwen4 research session
+
+Sixteen validated archived brackets completed in 565.83 seconds
+including restoration. That is 35.36 seconds per valid bracket,
+101.8 per hour and approximately 5.12x the 181-second separate
+workflow reference. The retained compiler artifact seed also
+reduced same-identity HTTP startup from 109.86 to 41.04 seconds.
+Panel count and cache state differ from the fresh eight-panel
+workflow. Results cover guarded research evidence on the pinned
+TP2 eager profile and do not establish single-stream serving TPS.
+[Measured result](../../benchmarks/results/20261214-ie026-a15/a15-sixteen-retained.json)
+
+### A15 compact Qwen4 research profile
+
+Reducing the profile to 16K context and 1 GiB device KV preserved
+all four short archived TP2 MXFP4/FP8 KV/DFlash2 brackets, with
+the same sequence count, block shape and speculative width. The
+fresh comparison reduced sampled steady VRAM by about 1.50 GiB
+per R9700. A single isolated GDN probe overlapped the compact
+Qwen4 run and returned byte-identical output to its warm isolated
+comparison. These measurements cover short research controls and
+limited coexistence. They do not qualify long-context capacity,
+a second model service, or production serving.
+[Compact profile and coexistence receipt](../../benchmarks/results/20261214-ie026-a15/a15-compact-coexistence.json)
+
+### Direct BF16 linear on the layer-29 packed GDN witness
+
+On the pinned gfx1201 image, direct PyTorch linear measured
+18.97–19.01 µs at M4 and 18.82–20.04 µs at M8. The corresponding
+installed stock route measured 44.63–44.73 µs and 53.59–53.79 µs.
+Both routes used the same resident inputs and weights for each
+timing shape. Figures are isolated device-event medians of 11
+batches of 32 operations. The two routes were timed sequentially.
+These numbers measure the packed K2048/N6144 projection only.
+
+Direct linear preserved every focal output word across the archived
+M4/M8 placements, transformed peers in both M8 placements and M6.
+Zeroing a focal input row changed all 6,144 output words for that row
+on both ranks. The direct result differs from historical stock M4
+on both ranks. It differs from the correctly rounded reference by
+four words per rank, each within one BF16 step. No serving throughput,
+graph execution, additional checkpoint, or arbitrary-geometry claim
+follows from this screen. Keep the route opt-in for research until
+those cases and the integrated correctness gates are measured.
+
+[Held-out and timing receipt](../../benchmarks/results/20261208-ie-026/qwen4-layer29-packed-route-heldout.json)
+· [Screen source](../../benchmarks/results/20261208-ie-026/screen_packed_gdn_routes.py)
+· [Matrix Hail Mary catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+## R-P67 · Prepared exact GDN projections at verifier geometry
+
+The [screen implementation](../../benchmarks/results/20261208-ie-026/screen_successor_gdn_family.py)
+at `45eb2238` ran on both gfx1201 devices in image
+`sha256:ca1a3709ce92bdcd96654d70ba7a197d204872b733614dd8f375d0ce9c489c1e`.
+The [device receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn-family-device.json)
+at `1c58ef8d` covers checkpoint-backed blocks 12, 14 and 16. The
+candidate matched 589,824 independently rounded BF16 words at M4 and
+M8, including synthetic peer relocation. Packed QKVZ with K2048/N6144
+took 54.8–61.7 µs versus 18.4–23.7 µs for paired eager Torch dense
+execution. The output projection with K2048/N2048 took 49.1–51.0 µs
+versus 10.7–11.7 µs. Peak declared workspace was 36.6 MiB and 12.2 MiB,
+respectively. The timings exclude plan construction and count isolated
+prepared operations. The candidate costs approximately 3× and 4.5×
+the respective dense control.
+
+Reproduce with `screen_successor_gdn_family.py CHECKPOINT REFERENCE` and
+the [sealed full-word panel](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-gdn-family-reference.json)
+from `bcae92cd`, resolving the recorded capture directories in ai-deploy
+scratch. The [live staged tail](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-staged-projection-tail.json)
+at `5c5f3901` separately certified GDN and main QSA projection words
+through block 39 on the authenticated packet and left full-logit drift.
+Keep the prepared route as an exact comparator and research candidate.
+A serving decision requires warm integrated cost, held-out concurrency
+and full-logit parity. [Original primitive catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+## R-P68 · Tiled exact vocabulary projection at verifier geometry
+
+On the two gfx1201 ranks, the staged K2048/N6144 vocabulary tiles
+computed all 993,280 independently certified BF16 words for four
+focal rows. Summed warm device time was 1.24–1.33 ms per rank with
+36.4 MiB maximum declared workspace per tile. Paired native projection
+took 0.85–0.90 ms per rank and differed by 321 words across M4 and M8
+with identical focal inputs. The batch-invariant comparator took
+1.40–1.63 ms per rank and still differed from the independent
+reference by 235 words across ranks. M8 peers in this isolated screen
+were synthetic. [Device receipt at cf174be8](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-vocabulary-device.json)
+
+The warm tile sums exclude plan construction, copies, and scheduling.
+Under the live verifier, the same staged arithmetic reproduced the
+sealed gathered raw-logit hash on the frozen solo and genuine-peer
+mixed arms. Diagnostic wall time including preparation and copies was
+784–791 ms on the cold solo arm and 10.5–28.8 ms on the subsequent
+mixed arm. Use the [isolated screen](../../benchmarks/results/20261208-ie-026/screen_successor_lm_head.py)
+with the recorded ai-deploy scratch capture and the
+[independent certificate](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-vocabulary-independent.json).
+Reuse the [prepared primitive catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+for implementation provenance. Retain the staged route as an exact
+comparator and measure warm integrated overhead and held-out histories
+before considering serving integration.
+[Live receipt at 19e97ea2](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-vocabulary-live.json)
+
+## R-P69 · Prepared exact shared gate/up projection
+
+The [isolated two-rank receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-successor-shared37-device.json)
+replayed checkpoint-backed K2048/N512 block-37 weights and captured
+focal inputs. All 12,288 output words across M4 and both M8 row
+placements matched the CPU certificate. M8 used synthetic peer
+relocation controls. The prepared operation took 48.5–50.5 µs versus
+9.8–10.6 µs for paired eager Torch linear, with 3.05–3.10 MiB declared
+workspace per rank. The timing excludes plan construction and serving
+overhead. Reproduce with `screen_successor_gdn_family.py CHECKPOINT REFERENCE --shared37`
+using the full-cell reference generated by
+`assess_verifier_successor_shared3_reference.py --layer 37`. Retain it
+as an exact research comparator. Serving integration requires independent
+histories and a warm integrated cost measurement.
+[Prepared primitive provenance](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+## R-P70 · Live prepared QSA7 and GDN8 held-out projections
+
+On ai-deploy TP2 gfx1201, the prepared QSA7 K2048/N4608 route
+computed the four authenticated event-processing rows in two solo M4
+runs and both genuine-peer M8 placements. Warm device execution
+took 0.108–0.116 ms per rank after the first ~16.7 ms call. Peer
+writes remained stock. The live GDN8 K2048/N6144 input and K2048/N2048
+local output projections independently matched 262,144 BF16 words
+across the same placements. Warm device execution ranged from
+0.079–0.120 ms for QKVZ and 0.048–0.085 ms for the local output
+projection. These are diagnostic device-event timings excluding plan
+construction and hashing. No paired stock latency or integrated
+serving throughput was measured in this panel.
+
+The QSA7 candidate made the held-out block-7 exit exact. Applying
+both GDN8 projections matched the convolution, recurrent and
+reduced attention boundaries. The block-8 MLP HyperConnection
+still differed and final mixed raw logits remained unequal.
+Reproduce through the resident held-out peer bracket with the guarded
+candidate overlays and grade using
+[QSA7 candidate assessment](../../benchmarks/results/20261208-ie-026/assess_heldout_qsa7_candidate.py)
+and [GDN8 candidate assessment](../../benchmarks/results/20261208-ie-026/assess_heldout_gdn8.py).
+The [QSA7 receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-qsa7-candidate.json)
+at `81e84331` and [GDN8 receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-gdn8-candidate.json)
+at `2afe582d` retain exact packet placement and per-rank timings.
+Keep the routes as live exact comparators while investigating reduced
+dispatch overhead and broader correctness.
+[Prepared primitive provenance](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+## R-P71 · Live exact-fused HC low-rank down projection
+
+The [held-out block-8 receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-hc8-candidate.json)
+uses the existing K8192/N256 exact-fused kernel for the low-rank
+portion of the K8192/N272 checkpoint descriptor. Native injection
+and padding complete the certified packed result. The guarded
+integration computes four focal rows and replaces only position 45's
+low-rank outputs while preserving peers. Warm device execution was
+0.357–0.367 ms per rank. The first cold invocation took 3.26–3.27 s
+per rank. These device-event observations include first-use overhead
+on the cold path and exclude plan construction. No matched stock
+timing or serving throughput was measured in this bracket.
+
+This candidate clears the block-8 exit on the held-out history.
+It remains a causal reference while the mixed raw-logit gate is open.
+The K2048 staged mode rejected this K8192/N272 descriptor as designed.
+[Original exact kernel provenance](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+## R-P72 · Batched exact projection panel on an independent request
+
+The [16-site panel](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-family-9-16.json)
+qualified 1,998,848 BF16 words across two ranks and four observed
+placements. Summed prepared event times were 1.02–1.15 ms per rank
+on the mixed placements; the first solo rank-0 sum was 24.0 ms.
+The [62-site extension](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-family-tail.json)
+qualified 7,733,248 words. Mixed sums were 4.18–4.61 ms per rank.
+Solo sums ranged from 24.7 to 45.7 ms even on the final solo
+repeat. The mixed measurements therefore cannot establish a reliable
+warm serial cost. Event sums exclude plan construction, receipt
+hashing, and serving overhead. They also do not provide a matched
+stock speedup.
+
+The grouped route cleared decoder exits through block 19 on the
+held-out request with genuine peers. The residual block-20 difference
+persisted with equal GDN20 projection inputs and outputs. Reuse the
+[family candidate](../../benchmarks/results/20261208-ie-026/heldout_projection_family.py)
+and [independent grader](../../benchmarks/results/20261208-ie-026/assess_heldout_projection_family.py)
+to screen the declared checkpoint descriptors. Keep isolated sums
+separate from integrated generation performance.
+
+## R-P73 · Tiled exact vocabulary projection on an independent held-out request
+
+The [held-out operation receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-head-candidate.json)
+uses the previously staged arithmetic for BF16 inputs and weights at
+four focal rows, K2048, N124160 per rank, with N tiles of at most 6144.
+Each tile declared at most 38,129,764 bytes of workspace. This is the
+largest single tile's bound. It excludes the full result tensor and
+the rest of the worker. Warm device-event time across ranks and mixed
+or repeated-solo placements was 3.20–3.25 ms. First-use device-event
+times were 9.33 and 11.15 ms. The targeted bracket includes tiled
+projection and copies. It excludes the stock projection, host
+fingerprints, gather, and serving latency.
+
+The [independent reference](../../benchmarks/results/20261208-ie-026/qwen4-verifier-heldout-head-arithmetic.json)
+certifies every word on both shards and exposes the stock M4/M8
+difference on identical inputs. Retain the bounded tiled implementation
+as an arithmetic and causal comparator. The operation evidence
+establishes no speedup over stock and provides no end-to-end TPS result.
+
+### Diagnostic wall-time cross-check
+
+The ai-deploy resident brackets recorded the following wall times in
+`panel-timing.jsonl`. These are full synthetic probe waves. Each
+observation uses its own resident session and includes request
+orchestration and observer work. The observer-on wave cannot isolate
+kernel cost from observation, host transfers, or intervened histories.
+
+| Scratch run | Observer off before | Observer on | Observer off after |
+| --- | ---: | ---: | ---: |
+| `ie026-a12-heldout-stock.cdOIx4jD` | 9.929 s | 9.928 s | 9.898 s |
+| `ie026-a12-heldout-shared-tail.blzMGeZo` | 10.430 s | 14.035 s | 10.481 s |
+| `ie026-a12-heldout-vocab-passive.0hCJVU3n` | 10.381 s | 14.435 s | 10.331 s |
+| `ie026-a12-heldout-vocab-live.bXFwslSN` | 10.380 s | 14.487 s | 10.286 s |
+
+The passive and live head waves differ by 52 ms. Their observer-off
+controls also move between sessions, and the live intervention can
+change downstream packet timing. This bracket gives no reliable
+estimate of serving overhead. A matched resident comparison needs
+the same prepared paths in both arms, separate stock and candidate
+events, matched generated tokens, and tracing outside timed waves.
+
+## A12 late GDN QKVZ held-out panel
+
+The prepared exact BF16 path matched 294,912 reference words on
+authenticated Block 37 and 38 QKVZ operands, both ranks, at M4 and
+both M8 focal offsets. Warm isolated arithmetic took 55.5–62.3 µs
+versus 18.4–21.4 µs for paired eager Torch dense execution on gfx1201.
+These are synthetic peer relocation controls using authentic focal
+rows and checkpoint shards. Timing excludes plan construction and
+whole-request execution. Keep this path as a numerical comparator
+for a faster candidate.
+
+Reproduce with `screen_successor_gdn_family.py CHECKPOINT REFERENCE
+--late-qkvz` using the guarded ai-deploy family runner and the
+sealed Block 37 and 38 reference manifests. The run and its endpoint
+restoration are recorded in the device receipt.
+
+[Device receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-gdn-family-device.json)
+· [Screen source](../../benchmarks/results/20261208-ie-026/screen_successor_gdn_family.py)
+
+## A12 late GDN dispatch comparison
+
+The same four Block 37/38 QKVZ descriptor-and-rank cells ran at M4
+and both synthetic M8 focal placements. The installed vLLM native
+route was repeatable at each placement, but none of the four cells
+was invariant across all three placements. Two of 12 placement
+outputs matched the canonical reference. Its warm operation time
+was 49.0–67.0 µs. Torch dense was invariant in all four cells both
+at actual M and fixed M8, at 18.2–19.8 µs, but neither route matched
+the canonical reference in any of its 12 placements. Fixed M8
+timing excludes the padding copy, and fixed M8 showed no benefit
+over actual M on this panel. These figures do not identify device
+kernel symbols or include serving overhead. Torch dense is useful
+as an invariant comparison on these geometries, while the exact
+prepared implementation remains the arithmetic reference.
+
+[Dispatch result and restoration receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-gdn-dispatch.json)
+
+## A12 late main QSA dispatch comparison
+
+The same M4/M8 factorial screen extended to Block 35 and 39 packed
+QKV on both ranks, using authenticated focal operands and synthetic
+peers. Native vLLM was repeatable within each placement and changed
+across placement in all four cells. Two of 12 outputs matched the
+independent exact reference. Warm native latency was 34.3–68.5 µs.
+Torch dense was placement invariant in all four cells at actual M
+and fixed M8. Neither dense route matched the canonical reference
+in any of its 12 placements. Warm dense latency was 16.9–17.4 µs
+with fixed-M padding excluded from timing. This corroborates the
+late GDN result across a different output width. It leaves live
+QSA cache, speculative parity, exact arithmetic and serving
+performance as additional gates.
+
+[QSA dispatch and restoration receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-qsa-dispatch.json)
+
+## A12 late main QSA prepared exact panel
+
+Prepared exact BF16 QKV matched 221,184 independently certified
+words on the Block 35 and 39 checkpoint shards across both ranks,
+M4 and both M8 focal offsets. The inputs are authenticated focal
+rows with synthetic peers. Warm isolated operation latency was
+51.3–65.1 µs versus 16.9–19.4 µs for paired dense execution in the
+same run. Plan construction is outside the timed interval.
+The prepared path provides a cross-family exact comparator.
+The preceding dispatch screen found that fast dense execution
+was placement-invariant here but disagreed with the canonical
+reference. Integrated cache and serving remain separate gates.
+
+Reproduce with the guarded family runner and
+`screen_successor_gdn_family.py CHECKPOINT REFERENCE --late-qsa`,
+using the sealed Block 35 and 39 manifests.
+
+[Device and endpoint-restoration receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-qsa-family-device.json)
+
+## A12 exact GDN arithmetic variants at verifier geometry
+
+Staged nine-product, sparse corrected eight-product and compact
+adaptive-int32 paths each matched all 294,912 reference words on
+the same authenticated Block 37/38 QKVZ operands and synthetic
+peer placements. Their respective medians across 12 cells were
+58.88, 59.73 and 57.82 µs. Ranges were 56.06–62.89, 55.79–63.05 and
+56.47–62.33 µs. Paired dense execution took 18.48–20.72 µs.
+Each cell alternated exact-path timing order, and plan construction
+is outside the measured interval. Compact used 38.03–38.17 MB of
+declared workspace versus 38.13–38.36 MB for staged. The small
+median difference does not establish a consistent verifier-speed
+advantage. Keep staged as the exact comparator and preserve both
+variants for separately qualified geometries. See the Matrix Hail
+Mary catalog for their independent wide-geometry results.
+
+Reproduce on the pinned ai-deploy image with the same Block 37/38
+manifest and `screen_successor_gdn_family.py CHECKPOINT REFERENCE
+--late-qkvz --compare-certified`.
+
+[Comparison and restoration receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-late-gdn-certified-comparison.json)
+· [Matrix Hail Mary catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+### A12 projection workspace reuse across checkpoint layers
+
+A shared prepared workspace retained exact certified BF16 output across
+five binds and rebinds of GDN Block 37 and 38 weights on each R9700.
+These are M4/K2048/N6144 focal rows from the existing independent
+checkpoint-backed panel. The same workspace occupied 38,129,764 bytes
+per rank, versus 76,259,528 for two independently prepared plans.
+The paired two-projection GPU median was 172.0–172.2 µs with dedicated
+plans and 283.3–283.5 µs with repacking. This is approximately 56 µs per
+projection of additional cost in this panel. The stale-weight control
+differed from the reference on both ranks.
+
+Timing includes GPU weight repacking and projection execution. It
+excludes plan construction and is relative to the dedicated experimental
+exact implementation. Repacking is useful as an eager, memory-bounded
+qualification path. Its recurring cost makes preserving immutable packed
+weights or using a bounded hot cache more promising for serving.
+Reproduce with the authenticated Block 37/38 reference manifest and
+`screen_successor_gdn_family.py CHECKPOINT REFERENCE --late-qkvz --compare-repacked`,
+using the branch's native backend modules on the pinned image.
+The initial screen's timings were discarded because the dedicated
+control did not rebind its first weight between timed brackets.
+
+[Paired workspace receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-gdn-repacked-workspace.json)
+
+The graph follow-up packs each explicit weight inside capture. Both
+R9700s replayed the two checkpoint layers exactly, including a
+changed-row control and restoration, while retaining one 36.4 MiB
+workspace per rank. Dedicated prepared graph median was 206.8–207.4 µs
+per pair. Shared workspace with per-call repacking measured
+282.6–284.6 µs per pair. These are device-synchronized elapsed times
+for 64 queued replays per bracket, with output buffers reset before
+each bracket and independently checked after it. They are isolated
+graph costs and include replay submission and device execution.
+The first attempt exposed a capture-stream device mismatch in the
+dedicated control, corrected by supplying explicit per-device streams.
+A subsequent rank-1 event timer undercounted replay and was discarded.
+
+Reproduce with the same Block 37/38 manifest and
+`screen_successor_gdn_family.py CHECKPOINT REFERENCE --late-qkvz --compare-repacked-graph`.
+
+[Graph scratch and timing receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-gdn-repacked-graph.json)
+
+### Selected-region ROCm graph tracing on the historical image
+
+The historical serving image's installed `rocprofv3` recorded only
+the regions explicitly enabled by ROCTx in a two-device graph
+preflight. Each R9700 produced three graph launch records and six
+kernel records for its marked region, with no warmup or restoration
+launches in the trace. Traced and untraced arithmetic matched.
+Graph execution identity, device, and kernel accounting closed in
+both regions.
+
+The three launches within each marker share one internal correlation
+ID under this configuration. A serving comparison must therefore use
+one relevant graph launch per uniquely marked region when it requires
+per-launch attribution. Joining kernel records to the internal ID
+alone attributes them to the region. The profiler also logged a switch
+from device-memory queues to system-memory intercept queues. The
+preflight establishes trace mechanics. A serving run still needs
+matched observer-off request, acceptance, and timing controls before
+its profile can explain the stock speed regimes.
+
+Reproduce using the pinned historical image with
+`rocprofv3 --selected-regions --marker-trace --hip-graph-trace --kernel-trace -f json -d TRACE -- python3 -B PREFLIGHT`.
+
+[ROCTx graph preflight evidence](../../benchmarks/results/20261208-ie-026/a12-stock-roctx-graph-preflight.json)
+
+### Matched serving sessions isolate the speed gap inside graph replay
+
+Two fresh TP2 sessions on the same historical image ran the fixed
+2K/C1, 128-output-token DFlash2 request. The first collection-off pair
+matched prompt IDs, output IDs, speculative counters and draft rounds.
+It reproduced 157.85 and 109.05 decode TPS respectively.
+
+| Median four-token iteration phase | Fast | Slow |
+| --- | ---: | ---: |
+| Target | 16.706 ms | 27.691 ms |
+| Target graph replay | 15.761 ms | 26.717 ms |
+| Target preparation | 0.866 ms | 0.848 ms |
+| Host graph enqueue | 0.155 ms | 0.151 ms |
+| Sampling and drafting | 3.313 ms | 3.613 ms |
+
+A second collection-off pair matched its own across-session workload
+and repeated a 10.84 ms graph replay gap. The low-overhead stream
+events establish where the slow session spends additional time.
+They do not apportion it among GPU kernels, collectives, and device
+dependencies. ROCm tool loading and stream intercepts were present
+in both sessions even when collection was off.
+
+The bounded device trace was rejected. Both traced prompts and wire
+outputs matched, but the two surrounding requests within each session
+differed in draft rounds. Relative to those brackets, the traced request
+shifted by +0.85% in the fast session and +5.19% in the slow session.
+Both targets then exited 137 with OOMKilled=false. The ROCm finalizer
+on PID 1 reported waiting for two children and neither rank wrote
+a result file. Endpoint restoration, streaming and lease release passed.
+A follow-up profiler lifecycle test needs to preserve the worker results
+before service teardown and reapply the same matched request gates.
+
+[Matched graph split and rejected trace receipt](../../benchmarks/results/20261208-ie-026/a12-stock-roctx-serving-split.json)
+
+### Worker traces flushed, but the marked slow-session step sped up
+
+With ROCm signal handlers disabled and ordinary application shutdown
+allowed to proceed, both TP ranks wrote their selected-region records
+in both sessions. The prior run's verified compiler volumes were
+reused per lane. Both containers still reached the shutdown timeout
+after trace files had been finalized. Neither exit was an OOM.
+The original endpoint passed streaming and the lease was released.
+
+The original request fidelity checks passed for both traced requests,
+including tokens, speculative counters, and draft-round counts.
+The fast session ran 158.77/158.83/158.76 decode TPS in off/on/off
+order, and the slower session ran 116.58/121.75/120.89. Both
+shifts from the untraced bracket were within 5%. The collection-off
+paired graph replay difference was 5.95–5.98 ms in this run.
+
+| Captured target measure | Fast session | Slower session |
+| --- | ---: | ---: |
+| Kernel launches per rank | 1,608 | 1,608 |
+| RCCL launches per rank | 81 | 81 |
+| Device kernel span across ranks | 15.51 ms | 15.09–15.16 ms |
+| Kernel interval union across ranks | 11.14–11.21 ms | 10.87–10.93 ms |
+| Rank-0 engine replay for first eligible round | 16.48 ms | 16.15 ms |
+
+Both ranks had identical kernel symbol counts across sessions. The
+slower session's untraced first eligible rounds took 21.35 and 22.24 ms
+and subsequent untraced rounds within the traced request returned to
+about 22 ms. The traced step therefore does not represent the slow
+regime despite request-level admission. Queue draining, the active
+intercept path, or timing relative to preceding work remain plausible
+explanations. The next discriminator is a synchronization-only
+control and a trace window over a known slow steady-state round.
+Kernel interval unions are descriptive and do not identify a critical
+path.
+
+[Finalized worker captures and per-wave timing receipt](../../benchmarks/results/20261208-ie-026/a12-stock-roctx-serving-worker-closure.json)
+
+### Steady-state synchronization control
+
+Both speed regimes reproduced with the same historical image and
+verified compiler volumes. The eighth eligible target round was measured
+with ordinary execution, current-stream synchronization immediately before
+and after target replay, and the same synchronization with selected-region
+tracing. Each treatment had an untraced request immediately before and after
+it. Both workers left rank-specific completion receipts for the selected
+round. The graph-launch event span includes the intervention.
+
+| Session | Ordinary selected replay | Synchronization only | Synchronization and tracing |
+| --- | ---: | ---: | ---: |
+| Slow | 26.22–26.38 ms | 37.78 ms | 66.93 ms |
+| Fast | 15.57–15.64 ms | 35.00 ms | 38.27 ms |
+
+The slow synchronization-only request differed in speculative counters
+from its brackets and moved just beyond the predeclared 5% request
+tolerance. The other three treatments met request-level admission. The
+fast synchronization-only result alone demonstrates that the barrier
+can add substantially to the observed target span even when full-request
+TPS and counters match. The slow traced graph had 59.34 and 29.46 ms
+device spans on the two ranks, with 31.35 and 15.51 ms of RCCL kernel
+interval union. The fast traced graph had about 14.93 ms device span
+on both ranks. These are observations of the intervention. They leave
+the cause of the ordinary slow regime open.
+
+A faithful follow-up must avoid synchronous waits around target launch.
+The next method to evaluate is an asynchronous selected-region window
+with worker initialization outside the measured request and graph
+correlation validated against the native per-round timer. Passive
+collection still requires checking both local replay fidelity and
+request-level counters. Reproduction uses the matched serving grader
+with `--factorial-round 8`.
+
+[Selected-round factorial receipt](../../benchmarks/results/20261208-ie-026/a12-stock-roctx-serving-sync-factorial.json)
+
+### Nonblocking target graph profiling and the per-round gate
+
+The observer armed ROCm collection one round ahead, marked only the
+eighth target graph launch, and paused after a nonblocking GPU event
+query reported completion. It made no stream synchronization calls.
+All four workers closed their selected windows before the next
+target launch. Each marked graph joined to all 1,608 expected kernels,
+including 81 RCCL kernels. Roughly 1,500 dispatches per graph finished
+after their CPU launch marker closed. The correlation ID and graph
+execution ID account for these asynchronous completions.
+
+| Session | Untraced eighth-round controls | Traced eighth round | Local shift |
+| --- | ---: | ---: | ---: |
+| A1 | 26.112 / 26.275 ms | 29.263 ms | +11.72% |
+| A2 | 20.773 / 21.242 ms | 23.152 ms | +10.21% |
+
+Prompt and output IDs, speculative counters and draft rounds matched
+throughout each bracket. Whole-request shifts were inside 5%.
+Both target rounds exceeded the independently applied 5% local
+timing gate, so neither device trace qualifies for attributing the
+ordinary slowdown. The trace shows a rank-asymmetric redistribution
+of recorded RCCL time, which may include peer wait and profiling
+effects. It supplies no causal collective-performance claim.
+
+Use the same serving grader with `--asynchronous-round 8`. The
+tested stager uses `--async`. The next performance discriminator
+should avoid assuming representative kernel times from this observer.
+A controlled transport or collective comparison with native graph
+timers can test whether the serving slowdown changes under a single
+dispatch-policy intervention. Any future trace must pass the local
+and request-level gates.
+
+[Asynchronous graph receipt](../../benchmarks/results/20261208-ie-026/a12-stock-roctx-serving-async.json)
+
+### Native-timed RCCL transport crossover
+
+The historical TP2 image ran shared memory, peer IPC, peer IPC, then
+shared memory under one guarded lease. Only the P2P selection changed
+between lanes. RCCL channel initialization confirmed SHM/direct/direct
+and P2P/IPC respectively. The fixed 2K/C1 prompt IDs and output IDs
+agreed across all paired requests. Two of four paired requests also
+matched all speculative counters and draft rounds.
+
+| Lane | RCCL channel route | Median decode TPS | Median target graph replay |
+| --- | --- | ---: | ---: |
+| A1 | Shared memory | 117.16 | 26.47 ms |
+| B1 | Peer IPC | 115.90 | 22.50 ms |
+| B2 | Peer IPC | 113.42 | 22.42 ms |
+| A2 | Shared memory | 118.47 | 21.60 ms |
+
+For the first fully matched pair, peer IPC shortened replay by 3.97 ms
+while total observed preparation rose from 105.36 to 227.84 ms and
+decode fell by 1.21 TPS. In the return pair, peer IPC took 0.79 ms
+longer in replay and delivered 3.99 fewer TPS. Both shared-memory
+sessions selected the same channel route yet had different replay
+timing. Graphics clocks were higher in A1 than in the other sessions,
+while sampled memory clocks were unchanged. The experiment therefore
+does not establish a stable transport advantage or explain the
+historical fast mode. It identifies pre-replay preparation tails as
+a separate limiter in the middle replay regime.
+
+The phase sums cover logged four-token iterations and retain each
+coverage count. They exclude nonmatching or unreported worker
+iterations, so use request and server metrics for end-to-end timing.
+The next targeted discriminator can split preparation at existing
+engine boundaries under the same native timer, with no extra device
+waits. This crossover supplies no deployment setting change.
+
+[Native transport crossover receipt](../../benchmarks/results/20261208-ie-026/a12-stock-transport-crossover.json)
+
+### Pre-replay preparation split in shared-memory and peer-IPC sessions
+
+Three additional nonblocking stream events partition the historical
+preparation timer. They bracket request dispatch, input and state
+preparation, attention metadata and model inputs, and the final
+pre-graph tail. CPU timestamps share the same boundaries. The
+grader verifies that the four measured stream intervals reconcile
+to the preparation timer on each logged four-token round.
+
+The first SHM and peer-IPC waves matched prompt and output IDs,
+speculative counters, and draft rounds. In that pair the median replay
+fell from 26.50 to 22.35 ms. The stream interval from slot/state
+preparation through attention metadata and model inputs increased
+from 125.68 to 243.08 ms in total and from 9.31 to 20.56 ms at p95.
+The other preparation intervals account for about -8.87 ms combined.
+Decode measured 115.47 and 117.00 TPS. Both SHM waves matched the
+prior SHM archive's counters. The peer waves had different speculative
+counters from the prior peer archive, so they do not form exact
+across-run observer A/B comparisons.
+
+Elapsed host time in the larger interval was 1,189.97 and
+1,227.11 ms across logged rounds of the matched pair. The host
+and GPU intervals overlap; these measurements cannot be added.
+The stream timer may include idle time waiting on host submission.
+The interval includes attention metadata construction, input embedding
+preparation where enabled, and model input assembly. It does not
+identify which call or synchronization caused its tail.
+
+Reproduce from a staged historical transport crossover with
+`stage_a12_preparation_split.py`, then grade with
+`assess_a12_preparation_split.py RUN MATCHED_PRIOR_RUN`.
+
+[Preparation split receipt](../../benchmarks/results/20261208-ie-026/a12-stock-preparation-split.json)
+
+### Model-input assembly contains the preparation tail
+
+The follow-up split attention metadata, embedding preparation, and
+model-input assembly with two additional nonblocking stream events.
+Both request pairs matched prompt and output IDs, speculative counters
+and draft rounds. SHM reproduced the fast regime at 157.4–157.7 TPS
+with 15.72–15.74 ms median graph replay. Peer IPC ran at 116.7–120.6
+TPS with 22.73–22.75 ms replay. The crossover already showed that
+different replay regimes can occur within an unchanged transport, so
+this pair does not establish a transport effect.
+
+Attention metadata p95 was about 0.09 ms on the native stream timer,
+and embedding preparation p95 was about 0.005 ms. Model-input
+assembly accounted for essentially all of the observed preparation
+difference. In the two matched pairs its total GPU-stream interval
+was 186.8–187.9 ms in the fast session and 231.6–232.6 ms in the
+slower session. Host elapsed time in the same interval was
+912.5–928.4 ms and 1,197.5–1,219.9 ms respectively. These totals are
+for the logged four-token rounds and overlap GPU execution.
+
+The pinned AMD model state calls the shared `stage_host_rows` helper
+for disk-backed Engram. That helper queues per-module n-gram ID work
+and device-to-host copies, synchronizes the current stream, and then
+stages the rows. This gives a concrete boundary for the next
+discriminator. Time the existing copy, wait and row-staging portions
+separately before attributing the result to NVMe or changing Engram
+placement. The source identity and exact wave comparisons are
+preserved in the receipt.
+
+[Inner preparation split receipt](../../benchmarks/results/20261208-ie-026/a12-stock-preparation-inner-split.json)
+
+### Engram host timing separates stream wait from row staging
+
+The historical disk-backed io_uring profile was measured with CPU
+timestamps only around the existing n-gram hash/copy enqueue, current
+stream synchronization, and row staging. The lookup and synchronization
+were unchanged. Both SHM/peer-IPC request pairs matched prompt IDs,
+output IDs, speculative counters and draft rounds. All four requests
+also matched the corresponding prior preparation-split receipt.
+
+| Median time per logged decode round | SHM | Peer IPC |
+| --- | ---: | ---: |
+| Hash and copy enqueue | 0.044–0.045 ms | 0.044 ms |
+| Stream wait | 27.67–28.22 ms | 25.09–25.17 ms |
+| Stage rows | 0.55–0.59 ms | 0.58–0.59 ms |
+| Target graph replay | 26.26–26.33 ms | 22.68–22.73 ms |
+
+Stream wait accounts for 97.4–97.9% of the measured host helper
+total. The peer-IPC arm's second matched wave spent 151.4 ms more
+in aggregate stream wait than SHM, while aggregate row staging
+was about 1.2 ms lower. Row staging includes the reader and other
+staging work; this probe does not measure isolated NVMe media
+latency. The current-stream wait can include previously submitted
+target, sampling and draft work and overlaps device execution,
+so it is not an additive per-token storage penalty. A subsequent
+boundary check can test how much work is already queued when the
+CPU enters assembly.
+
+Reproduce from the inner preparation split using
+`stage_a12_engram_timing.py`, then grade with
+`assess_a12_preparation_split.py RUN MATCHED_PRIOR_RUN --engram`.
+
+[Engram host timing receipt](../../benchmarks/results/20261208-ie-026/a12-stock-engram-host-timing.json)
+
+### Previous iteration still pending at the Engram wait
+
+Nonblocking queries sampled three existing current-stream events just
+before the Engram synchronization: the previous iteration's end, the
+current iteration's start, and entry to model-input assembly. The
+previous end was pending on all 65 measured SHM rounds and 59 of 65
+peer-IPC rounds. Within this sample the three readiness checks always
+agreed. The six peer rounds with completed preceding work waited about
+0.03 ms. Pending rounds had per-wave median waits of 17.07–17.18 ms
+on SHM and 29.32–30.07 ms on peer IPC. This establishes that the
+ordinary wait includes preceding GPU work in both timing regimes.
+It does not apportion that pending work by kernel or by target/draft.
+
+Both request pairs matched prompt and output IDs, speculative counters
+and draft rounds, including the corresponding previous archive.
+SHM ran 158.76–158.82 TPS and peer IPC ran 93.17–93.18 TPS.
+The speed regimes varied across earlier sessions using the same
+routes, so these paired timings do not establish a causal
+transport regression.
+
+Timed row staging still had a 0.54–0.59 ms median across both routes.
+The slower peer sessions also exposed 32.57–34.21 ms p95 staging,
+with about 71–91 ms extra staging per wave across the logged rounds.
+These longest staging samples occurred after a pending stream wait,
+so they are distinct elapsed segments in the host helper. The timed
+routine includes reader submission and completion, CPU scheduling,
+and staging copies. It does not by itself identify a physical NVMe
+cause. Separate reader timing is warranted for reproducing this tail.
+For this run, the prior GPU queue wait was the larger cross-session
+host-time difference.
+
+Reproduce using the same staged Engram host timing setup with
+`stage_a12_engram_timing.py ... --queue` and assess with
+`assess_a12_preparation_split.py RUN MATCHED_PRIOR_RUN --queue`.
+
+[Engram queue readiness and tail receipt](../../benchmarks/results/20261208-ie-026/a12-stock-engram-queue-readiness.json)
+
+### Direct reader accounts for the reproduced staging outliers
+
+The pinned runtime reported active O_DIRECT io_uring on both
+transports. A CPU timer around `batch_read_spans` isolates the
+extension call inside Engram row staging. Both request pairs matched
+prompt IDs, output IDs and speculative counters, and each wave
+matched the preceding queue-readiness archive's correctness fields.
+
+All measured decode rounds used one batch of 64 distinct rows
+with 16 KiB of logical payload. The batch median was 0.41–0.43 ms.
+The SHM arm's largest staging outlier was 32.63 ms with 32.42 ms
+inside the reader. The peer arm's four largest staging outliers
+were 34.87–36.20 ms, with 34.71–36.04 ms inside the reader.
+The p95 reader times were 0.53 ms for SHM and 34.71–35.37 ms
+for peer IPC in this run. The outliers had the same logical payload
+as the ordinary rounds. Neither transport changes the reader
+configuration, so a transport-to-storage causal claim would
+require independent repetitions.
+
+This localizes the sampled outliers to the direct reader call.
+The wall interval includes submission, completion and host
+scheduling while the call is active. Logical bytes do not measure
+physical read volume, and the interval does not identify media
+service time. CPU throttling and block-layer service evidence are
+the next discriminators. Median storage cost remains distinct from
+the dominant queued-work wait measured in the preceding experiment.
+
+Reproduce the staged timings with `stage_a12_engram_timing.py ... --reader`
+and assess with `assess_a12_preparation_split.py RUN MATCHED_PRIOR_RUN --reader`.
+
+[Direct reader timing receipt](../../benchmarks/results/20261208-ie-026/a12-stock-engram-direct-reader-timing.json)
+
+### Reader tails separate into quota and block-read observations
+
+The same io_uring helper was bracketed with cgroup-v2 CPU statistics,
+checkpoint NVMe block statistics, and caller CPU/scheduling counters.
+The container kept its four-CPU quota and 100 ms period. The mounted
+checkpoint is on the partition of `nvme2n1`; the instrument records
+the whole-device counters, including concurrent reads by both ranks.
+
+Across the two measured SHM waves, all 66 reader windows were
+unthrottled. Their longest batches were 6.33 and 6.34 ms. During
+those windows the cumulative block read time rose by 775 and 784 ms
+across 127 and 128 completed device requests. Cumulative block
+time sums overlapping requests and does not represent application
+wall time. The caller's runnable wait did not increase in either
+of those windows.
+
+The peer arm had seven throttled windows across 65 observed rounds.
+Its longest throttled batches were 36.88 and 34.79 ms, versus a
+maximum of 6.36 ms across the unthrottled peer windows. The largest
+individual throttled bursts completed 64–128 device reads and added
+11–64 ms of cumulative block read time, materially less than the
+block-read accumulation seen in the unthrottled 6.3 ms outliers.
+Scope-wide throttled CPU time is aggregated across tasks and is
+not the latency of any single io_uring operation. The observations
+support targeting the quota/reader interaction for the large tail
+and retaining the smaller block-service tail as a distinct case.
+
+All four waves preserved prompt and output tokens relative to the
+prior reader experiment. One of two transport pairs also preserved
+all speculative counters. The within-batch correlation leaves the relationship between peer IPC
+and throttling unresolved. A matched reader
+thread-count control at the same CPU quota and queue depth can test
+whether the large tail is avoidable without allocating more CPU.
+
+[Direct reader counters and matched receipts](../../benchmarks/results/20261208-ie-026/a12-stock-engram-reader-counters.json)
+
+### Two reader threads under the same four-CPU quota
+
+The historical peer-IPC profile varied only
+`disk_offload_threads`, with the same retained compiler cache,
+O_DIRECT io_uring backend, four-CPU quota, queue depth 16 per ring,
+checkpoint and fixed 2K/C1 prompts. The reader partitions extents
+across at most the configured thread count and limits active
+workers by extent count and ring queue depth. A cap of two was
+chosen to exercise fewer workers on this 64-row workload.
+
+| Measure | 16 threads | Two threads |
+| --- | ---: | ---: |
+| Observed decode rounds | 65 | 66 |
+| Reader calls over 10 ms | 5 | 0 |
+| Calls overlapping CPU quota throttling | 5 | 0 |
+| Median reader call across waves | 0.42–0.45 ms | 0.38–0.39 ms |
+| Reader p95 across waves | 29.28–34.79 ms | 0.47–1.10 ms |
+| Longest reader call | 35.68 ms | 6.29 ms |
+| Median target graph replay | 27.72–27.78 ms | 15.81–15.83 ms |
+| Decode TPS across waves | 97.67–105.66 | 155.27–158.79 |
+
+Both prompt and output ID comparisons passed. One of the two
+pairs also matched all speculative counters and draft rounds.
+The direct reader tail and its CPU-quota correlation improved in
+this sequence, while the two-thread experiment also entered the
+historical fast graph regime. Session variability leaves the
+causal contribution of reader thread count to graph replay and
+whole-request throughput unresolved. Capture memory was 0.39 GiB
+on both 16-thread ranks and 0.32–0.36 GiB on the two-thread ranks
+at reported precision. The next comparison should reverse order
+and retain the same correctness and resource boundaries. Longer
+contexts and concurrency require separate qualification because
+they can use a different number of concurrent read extents.
+
+[Reader thread comparison and exact wave receipts](../../benchmarks/results/20261208-ie-026/a12-stock-engram-reader-thread-pair.json)
+
+The reverse order reproduced stable reader timing at two threads.
+Both settings were free of quota-throttled reader rounds in this
+repeat. Active transport, queue depth and four-CPU quota were
+verified again on the same retained compiler cache.
+
+| Reverse-order lane | Reader rounds over 10 ms | Reader p95 | Median graph replay | Decode TPS |
+| --- | ---: | ---: | ---: | ---: |
+| Two threads, first | 0/66 | 0.490–0.494 ms | 22.53–22.57 ms | 114.32–118.78 |
+| 16 threads, second | 0/65 | 0.580–1.305 ms | 15.79–15.85 ms | 155.41–155.47 |
+
+Across the two execution orders, two threads yielded 0/132
+throttled or over-10-ms calls, and 16 threads yielded 5/130,
+all from the first order. In each order one of the two wave
+pairs matched prompt and output IDs, speculative counters and draft
+rounds. The other pair matched prompt and output IDs. The graph
+speed regimes flipped when the order reversed. Thread count
+therefore does not predict the historical graph speed regime here.
+The two-thread setting is an experimental low-concurrency candidate
+for the same quota. Order-sensitive graph behavior and larger
+concurrent reads need their own controls before choosing any default.
+
+[Reverse-order reader receipt](../../benchmarks/results/20261208-ie-026/a12-stock-engram-reader-thread-reverse.json)
+
+### Bounded exact prefill vocabulary tiling
+
+Radiance !111 at `e0748c59` computed a full BF16 vocabulary row
+from the authenticated live prefill hidden state on dual R9700s.
+The per-rank descriptor was M=1, N=124,160 and K=2,048. Tiles use
+at most 6,144 output columns and declare a maximum workspace of
+37,954,588 bytes per rank. Across the four frozen placements, all
+248,320 gathered words matched the independent checkpoint result,
+the original peer scored byte-identically, and focal wire parity
+held. See the separate Matrix Hail Mary catalog for the staged
+arithmetic research that this integration reuses.
+
+The recorded warm project-and-copy interval was 3.17–3.21 ms per
+rank. First invocation was 1.31–1.32 s. The interval excludes live
+weight authentication, so it cannot establish a stock-relative
+speedup or a serving throughput estimate. A fair integration
+comparison should hold the live descriptor, exact reference,
+peer layout and output contract fixed, separately measuring
+preparation reuse and the steady projection cost. Treat the
+one-row route as a bounded research implementation pending
+independent schedules and matched stock timing.
+
+[Live vocabulary timing, exact receipts and workspace](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-coalescing-prefill-vocabulary-live.json)
+· [Matrix Hail Mary catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+### Fixed geometry for independent prefill projection
+
+In a guarded isolated screen, GDN Block 0 and QSA Block 3 used
+authenticated 32-row focal inputs and the pinned checkpoint weights on
+each R9700. The runtime-native and actual-M dense outputs matched in
+all 32 case/layout combinations. At M32 and M66 the relevant
+synthetic-peer packs reproduced all eight corresponding focal stock
+outputs captured in the live engine. Fixed M72 dense produced the
+same focal words across the tested starts and geometries, equal to
+the mixed stock output in all four rank/layer cases. It missed
+17–36 words of the independently rounded reference per case.
+It is a useful dispatch control and does not pass the exact
+mathematical contract.
+
+Native M32 took about 16.1–16.5 µs. Fixed M72 took roughly 54–70 µs
+across the panel, adding material cost at solo geometry. This is
+isolated operation time with prebuilt packs. It excludes padding,
+request scheduling and all-reduce. The ROCm trace reported a
+profiling queue fallback, so kernel provenance and representative
+untouched serving performance remain unverified. Reproduction uses
+`screen_prefill_projection_geometry.py` with authenticated prefill
+captures, matching per-rank reference manifests and the pinned
+experimental image, on one admitted discrete GPU at a time.
+
+[Geometry screen source](../../benchmarks/results/20261208-ie-026/screen_prefill_projection_geometry.py)
+· [Exact output hashes and matched operation timings](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-prefill-projection-geometry-screen.json)
+
+### Live exact GDN and QSA workspace reuse
+
+The isolated paired-block screen used the live certified projector
+on the independent 32-row focal operands. It held one workspace
+per GPU while alternating the Block 0 GDN and Block 3 QSA weights.
+All 74 projections matched the independent checkpoint references.
+Both operations fit in 13,386,500 declared bytes per GPU. No extra
+full-range repairs were needed in these cases.
+
+Warm median GPU intervals were 169–173 µs for repeated GDN weights,
+177–196 µs for GDN with a weight repack and 159–165 µs for QSA with
+a repack, across the two GPUs. First use took about 1.53–1.61 s and
+includes initialization and compilation. The screen measures the
+focal projection and repack, without the serving observer's
+authentication, peer output copy or tensor-parallel reduction.
+The stock geometry screen used different process launches and
+smaller operation envelopes, so the timings do not establish a
+matched whole-serving slowdown or a fresh-versus-reused allocation
+speedup. The exact path remains a bounded research route.
+
+[Workspace reuse source](../../benchmarks/results/20261208-ie-026/screen_prefill_projection_reuse.py)
+· [Numerical and timing receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-prefill-projection-reuse-screen.json)
+
+### Canonical final-mixer and vocabulary replay for a second prefill witness
+
+On dual gfx1201, the existing exact-tiled arithmetic ran the replicated
+final-mixer down-projection for the focal (M=32, K=8192, N=256)
+rows in native solo and mixed prefill. The 10 MiB declared temporary
+workspace per rank produced the independent BF16 words in all eight
+checks. Warm setup-plus-projection GPU events were 0.53–0.56 ms per rank.
+The first observations were about 232 ms. The projection changed five
+stock mixed words per rank and restored exact head input. The scope and
+provenance are in the recorded live receipts.
+
+The staged vocabulary backend then ran (M=1, K=2048, N=124160)
+per rank, with at most 37,954,588 bytes declared per tile. Five of eight
+project-and-copy GPU observations were 4.37–4.58 ms. The others were
+27.78–49.62 ms in the same session. There is no matched stock speedup
+claim. The operation interval excludes checkpoint-weight authentication,
+the peer substitution copy and TP vocabulary gathering. Its return
+matched the independent BF16 reference at every tested position,
+including the stock solo rounding differences. The next performance
+comparison should reuse prepared exact workspace, measure warmed stock
+and canonical variants under the same launch and capture conditions, and
+attribute the timing outliers before selecting any serving integration.
+The arithmetic lineage is in the Matrix Hail Mary catalog.
+
+- [Down-projection receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-down-apply.json)
+- [Vocabulary replay receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-head-apply.json)
+- [Matrix Hail Mary catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+The follow-up isolated screen reuses the exact live focal operands and
+published CPU hash on each rank. It evaluates six layouts per GPU at
+M32, M64, M66 and M72 with controlled synthetic peers and relocated focal
+rows, including both reproducible live stock shapes. Stock produced
+0, 1 or 5 different BF16 words relative to the mathematical reference,
+depending on geometry. Both the prepared tiled and fused exact paths
+matched across all twelve rank/layout cells. The candidate projects only
+the contiguous 32 focal rows. This tests relocation and arithmetic
+against the live operand, with a fixed-size exact computation.
+
+Paired warmed medians were 18.5–22.0 µs for stock, 444–480 µs for
+tiled and 2,459–2,509 µs for fused. The exact tiled path was 22–25×
+stock in matching cells and was the faster exact comparator. Retain this
+route as a causal diagnostic. The fused path does not offer a speed
+advantage for this descriptor. Interleaved operator-only A/B/B/A blocks
+exclude relocation, checksums, setup, TP communication and scoring.
+Reproduce with the recorded image and `screen_final_mixer_geometry.py`
+using the private final-down capture, pinned AMD checkpoint and committed
+`qwen4-verifier-a12-final-down-reference.json`, once per isolated GPU/rank.
+
+- [Geometry screen source](../../benchmarks/results/20261208-ie-026/screen_final_mixer_geometry.py)
+- [Matched geometry and timing receipt](../../benchmarks/results/20261208-ie-026/qwen4-verifier-a12-final-mixer-geometry-screen.json)
+
+### Position-56 vocabulary projection on dual gfx1201
+
+The operator screen at `e20d45c4` used the authenticated position-56
+hidden row and pinned AMD Qwen4 vocabulary shards. Each rank projected
+124,160 BF16 values from width 2,048. Native ROCm took 0.84–0.94 ms over
+M1, M4 and M8 with synthetic peers and relocated focal rows. Its output
+changed by up to 56 words on rank 0 and 83 on rank 1 relative to M1.
+vLLM's batch-invariant route was stable over all four placements and
+took 1.40–1.80 ms, with 43 and 60 words differing from the exact CPU
+reference on the respective ranks.
+
+The exact staged route processed the same focal row in 1.23–1.28 ms
+across warmed tiles. It matched all reference words and declared
+about 36.2 MiB of tile workspace. The separate live guarded replay
+took 15–18 ms per rank including plan construction and tile copies.
+The warmed tile sum excludes those costs and scheduling. This gap
+makes verified plan reuse a candidate for evaluation, with persistent
+VRAM cost and eviction behavior measured alongside latency. Retain
+the current exact route as the arithmetic control. The batch-invariant
+route has a different numerical contract.
+
+Reproduce with `screen_successor_lm_head.py --next-wire` on the
+recorded ai-deploy image, using the two private live capture directories
+and independently generated vocabulary plan. The same pinned image
+and checkpoint were used for the isolated routes. No inference TPS
+or general serving claim follows from the isolated timings.
+
+- [Geometry screen receipt](../../benchmarks/results/20261208-ie-026/a12-next-wire-vocabulary-geometry-screen.json)
+- [Live causal replay and timings](../../benchmarks/results/20261208-ie-026/a12-next-wire-vocabulary-causal.json)
+- [Independent CPU vocabulary reference](../../benchmarks/results/20261208-ie-026/a12-next-wire-vocabulary-reference.json)
+- [Matrix Hail Mary catalog](MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md)
+
+### Fresh target-only prefill with the full guarded correction
+
+The 32-token Python history and 34-token C# peer ran in four placements
+with zero drafts. The same eight-request observer-on wave took
+0.918 s with stock arithmetic, 2.120 s with the decoder projection
+panel, and 3.573 s with decoder and vocabulary projections. There was
+one session per arm. The corresponding observer-off waves took
+0.871–0.968 s. These measurements include request handling, observer
+work, checksum and capture overhead, and the concurrent admission
+bracket. They measure neither decode TPS nor a production optimization.
+
+The 39 decoder projections total 8.43–29.38 ms of recorded GPU event
+time per rank and focal placement. The vocabulary event measured
+4.33–4.58 ms after its first recorded placement at 22.96–27.37 ms.
+These are rank-local sums, with possible overlap across ranks. The
+large gap between operator events and bracket wall time makes
+instrumentation and projection setup material investigation targets.
+The head code hashes the full loaded BF16 shard before each focal
+application, transferring 508,559,360 bytes per rank per application
+into the digest path. The current evidence establishes the byte count,
+while the elapsed contribution of this operation still needs a
+dedicated span measurement.
+
+Reproduce using the resident zero-draft harness and the sealed
+32/66-token held-out plan from the corresponding receipts. Keep the
+matched observer-off waves and the same peer and admission order.
+
+- [Wall and GPU event timings](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-timing.json)
+- [Decoder certification](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-decoder.json)
+- [Vocabulary and wire parity](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-head-causal.json)
+
+The instrumented replay reproduced exact raw logits and the matched wire.
+Each full shard hash took 320–369 ms per rank per invocation. Projection
+took 4.5–27.7 ms, each remaining guard span was below 0.6 ms, and the
+observer-on bracket took 3.522 s. The two ranks can overlap, so their
+hash times must not be summed to estimate elapsed overhead. These
+measurements establish the per-invocation host/device weight digest as
+the largest measured vocabulary span on this diagnostic. Evaluate a
+bounded bracket-scoped weight identity check while retaining independent
+exact output verification and the authenticated opening and closing
+weight hashes.
+
+- [Timed replay and exactness receipt](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-head-attribution.json)
+
+The bracket-scoped guard hashed each rank's shard at the opening and
+closing placements and checked the same tensor identity at the two
+intervening placements. Every projected row still matched its CPU
+reference, and all 320 preceding projection receipts and peer and
+observer-off outputs reproduced. The observer-on wave took 2.872 s
+versus 3.522 s with a full weight hash per application, a measured
+18.4% reduction in this one paired diagnostic comparison. Full hashes
+took 328–336 ms and intermediate identity checks 14–27 µs per rank.
+Retain this for the sealed immutable-weight diagnostic. It uses closing
+authentication and detects some changes only at bracket completion.
+
+- [Bracket-scoped hash comparison](../../benchmarks/results/20261208-ie-026/a12-independent-prefill-v2-head-bracket.json)
+
+### First verification vocabulary projection with fixed four-row geometry
+
+On the authenticated position-58 BF16 head operand and stock checkpoint
+shards, padding or splitting into groups of four produced one bitwise
+result across six isolated layouts spanning M1, M2, M4, M8 and M16.
+The stock route reproduced both captured live M1 and M4 outputs. The
+fixed-four-row route matched the historical M4 output, including its
+23 and 40 disagreements with the independent canonical reference on
+ranks 0 and 1, respectively. The batch-invariant library route also
+held across the layouts but had 29 and 33 disagreements with the
+canonical reference. Both alternatives need a declared numerical
+contract before applying them to serving.
+
+Isolated warmed GPU event averages for fixed-four-row were
+0.83–0.84 ms through M4, 1.66 ms at M8 and 3.31–3.32 ms at M16.
+Native stock was 0.82–0.91 ms across these layouts. The library
+batch-invariant route took 1.74–1.86 ms. The independent exact GPU
+route matched every word in the focal row and summed to
+1.19–1.27 ms across warmed tiles. These averages use synthetic
+peers, exclude collectives and scheduling, and do not include
+prepare or copy costs for the exact route. The repeated full weight
+projection makes fixed-four-row a poor candidate at higher concurrency.
+
+- [Operator screen and exact implementation revision](../../benchmarks/results/20261208-ie-026/a12-first-decode-head-geometry.json)
+- [Checkpoint arithmetic and distribution measurements](../../benchmarks/results/20261208-ie-026/a12-first-decode-head-reference.json)
+
+Warming all exact vocabulary tiles together reproduced the independent
+position-58 and held-out position-56 vectors in eager execution and
+in graph replay after replacing and restoring the focal inputs. The
+screen held one shape at a time on each rank. For M1, M2 and M4,
+declared scratch and output took approximately 732–737 MiB per GPU.
+Observed warmed eager intervals including all tile output copies were
+2.41–2.72 ms and graph intervals were 2.30–2.36 ms. Setup took
+2.4–6.1 ms. Unlike the previous tile-sum result, the warmed intervals
+cover the full rank-local vocabulary output. They exclude startup
+weight authentication, TP gather and the rest of target inference.
+Retaining all three shape-specific plans would require about 2.15 GiB
+per GPU before graph or model overhead. Test one fixed M4 plan for
+smaller admitted shapes to share that residency. Treat this as an
+isolated exact candidate, with no throughput, capacity or serving
+qualification inferred from the operator measurements.
+
+[Prepared exact head and graph relocation receipt](../../benchmarks/results/20261208-ie-026/a12-first-decode-head-prepared.json)
+
+## R-P74 · CPU placement under a fixed TP2 serving quota
+
+[Resident crossover](../../benchmarks/results/20261218-ie027/placement.json)
+at `d5a899b50adabbc6d86ee0d6211aefe999512417`, image ad72d5ba9606,
+Qwen4 AMD MXFP4, disk BF16 Engram, FP8 KV, FP8 DFlash2 width three.
+At 2048+128 on dual R9700, allowing four distinct physical cores on
+the Ryzen 9600X under the same four-CPU quota improved C1 median decode
+from 110.90 to 117.22 and 119.50 TPS, returning to 105.89 after restoring
+all logical CPUs. C2 aggregate moved from 110.12 to 133.07 and 136.08,
+then 113.15 TPS. C1 throttled periods fell from 16 to 2–3 and acceptance
+held at 96/99. This compares placements within one experimental launch.
+It did not establish correctness under restricted placement or memory
+savings. Reproduce the [four phases](../numerical-assurance/IE027_SERVING.md#cpu-placement-crossover)
+after checking sibling topology. Retain as a scheduling option for
+independent evaluation on an otherwise qualified profile.
+
+## R-P75 · FP8 versus BF16 draft on the experimental four-row profile
+
+[Order and timing comparison](../../benchmarks/results/20261218-ie027/order.json)
+at `45eaf5febfc60cb43d68265ddba405ecef1a6d0a`, [four-row dispatch](../numerical-assurance/IE027_SERVING.md#four-row-rdna4-dispatch-experiment)
+at `25496d07be51ea40dfb09b5bd1a25004439b63ca`, image 16c00b7ded72.
+On dual R9700 at 2048+128, C2 median aggregate was 133.41 TPS with
+FP8 versus 100.83 with the same draft in BF16. Separate launches
+confound timing. Both preserved the focal C# continuation and failed
+scheduler peer parity. No stock speedup or memory reduction established.
+For reproduction remove only the draft quantization key from the
+32K experimental profile and follow the [ordered panel](../numerical-assurance/IE027_SERVING.md#peer-and-draft-isolation).
+Keep FP8 as the research candidate. Neither route is release qualified.
+
+## R-P76 · Smaller prefill budget did not reduce paired stalls
+
+[6144 control](../../benchmarks/results/20261218-ie027/boundary.json)
+at a3ad7f4500039ddd4c42696792e1809cef8ccbad and
+[4608 experiment](../../benchmarks/results/20261218-ie027/budget.json)
+at 1ef9fcdefde6adbe173305abd4d9773ab9a7c078 used experimental
+16c00b7ded72, dual R9700, Quark MXFP4, FP8 KV and FP8 DFlash2 width
+three. Follow the [budget protocol](../numerical-assurance/IE027_SERVING.md#prefill-budget-comparison-and-gdn-evidence-correction)
+at 32512+256, one solo and three pairs per launch. Warm C2 aggregate
+fell from 30.24/29.88 to 28.60/28.61 TPS. First-pair worst gaps were
+5.446 and 5.482 seconds respectively. The faster single 4608 solo run
+cannot establish a gain across launches. No preemptions, resource
+savings or stock advantage established. Retain 6144 for comparison.
+
+## R-P77 · Long cold-prefill interference on the grammar derivative
+
+[Capacity receipts](../../benchmarks/results/20261218-ie027/long-context)
+at a1ce18777e32c11a4aa33cc4dbd1a35474cce0b9 and
+[short waves](../../benchmarks/results/20261218-ie027/acceptance.json)
+at 4a5574a7356f3c877584cf24a80f37ff59d6854f used image ff59bd7576ae,
+same hardware and precisions as R-P76, 131072 context, disk Engram,
+2.5 GiB KV per rank. Follow [R13](../numerical-assurance/IE027_SERVING.md#r13-retrieval-and-concurrent-cold-prompts)
+and [R14](../numerical-assurance/IE027_SERVING.md#r14-combined-128k-image-screen).
+Warmed 2048+128 C2 aggregate reached 132.24 TPS. Fresh pairs at
+65280+256 and 130816+256 reached 13.11 and 6.22 TPS including prefill.
+Zero preemptions. At the latter length first-token times were 34.67
+and 79.43 seconds. Decode overlap was approximately 1.75 seconds.
+Avoid recommending cold long pairs for interactive latency. This is
+a workload boundary, with no matched stock comparison or resource
+savings claim. Peer and sampled action gates remain failed.
+
+## R-P78 · Per-owner head split rejected, fast C1 launch retained
+
+[Implementation and paired receipts](../numerical-assurance/IE027_SERVING.md#a02-owner-split-rejected)
+at 7f653b91297595d5b23c1073e71d978a1cb24446, owner image 6e3eaf04d6e9
+against R14 ff59bd7576ae. Same dual R9700 128K precision profile as R-P77.
+Reproduce the ordered panel followed by one warm and three measured
+2048+128 waves each at C1 and C2. The two-request change preserved native
+owner widths at the cost of another head projection and gather. C2 aggregate
+fell from 132.24 to 103.16 TPS across launches. First reported peer-second
+score change shifted from index 2 to 4, first token change stayed at 16.
+Reject. C1 bypassed the intervention and reached 151.41–155.25 decode TPS,
+median 155.15. Preserve the fast launch as a reference for future matched
+performance work. No causal speedup, stock comparison or memory saving
+established. Timing comparison is confounded by startup and warm history.
+
+## R-P79 · Same-image direct and DFlash2 after mixed-batch repairs
+
+[Matched receipts](../../benchmarks/results/20261218-ie027/matched/) at
+35fe036 (packaging aed7216), image 04d072795901, same R-P77 hardware
+and precision. See [R25](../numerical-assurance/IE027_SERVING.md#r25--matched-serving-gate)
+for the profile. After ordered parity, one warmup and three measured
+2048+128 waves, median C1 request decode rose from 30.1 to 100.6 TPS
+and C2 aggregate from 69.5 to 129.0 TPS. C1 median TTFT increased from
+398 to 439 ms. DFlash2 accepted 288/297 C1 and 576/594 C2 draft tokens.
+These synthetic prompts are exceptionally draft-friendly. The comparison
+is against corrected target-only execution, not old speculative serving.
+Block geometry differs. No resource savings claim. Tool action 29/30.
+Retain scoped normalization and mixed projections for further qualification.
+
+## R-P80 · IE027 R29 reader crossover and fast launch
+
+[Wave receipts](../../benchmarks/results/20261218-ie027/draw/crossover.json)
+from ai-deploy ie027-cross-XhGRSNRP. Use the [R28 profile](../numerical-assurance/IE027_SERVING.md)
+at 02751a41a0c00d3d6f1734350d90809a31e76a6f, image
+69627fa234b68370ecbcd345c2c13cf822a12191bdeb134f94561e8cc423d1fe.
+This compares two experimental settings of the same candidate.
+Keep the four-CPU quota, queue depth 16, PyNCCL and graph settings.
+Change only disk_offload_threads in QWEN4_ENGRAM_CONFIG across fresh
+launches in table order. Confirm io_uring thread count in startup logs.
+After smoke, alternate C1 and C2 using the R13 capacity runner, 2048
+input and 128 generated tokens, fresh salt per wave. Discard one warm
+pair then measure four pairs per launch. Report medians across waves.
+
+| Reader threads | C1 decode TPS | C1 TTFT s | C2 aggregate TPS | C2 TTFT s |
+|---|---|---|---|---|
+| 16 A1 | 92.51 | .396 | 128.67 | .639 |
+| 2 B1 | 111.73 | .396 | 102.07 | .629 |
+| 2 B2 | 107.01 | .395 | 101.32 | .645 |
+| 16 A2 | 151.91 | .400 | 130.25 | .643 |
+
+All 32 measured waves matched output IDs by prompt within concurrency,
+with no preemptions or prefix hits. C1 accepted 96/99 each. C2 accepted
+192/198 except B2 fourth and A2 first, both 192/195. Peak sampled VRAM
+17.01 GiB or less per card (100 ms host sampling during the waves).
+Every observed CPU quota period showed throttling. The two 16-thread
+launches each read 192,380,928 bytes across measured C1 waves according
+to container I/O accounting. Their median sampled GPU clocks were
+2976/3035 and 2760/2748 MHz. Neither higher clocks nor greater acceptance
+explains A2's faster decode. C1 ranged from 150.26 to 155.2 on A2 alone.
+Keep 16 for now. Fewer readers did not reliably recover C1 or improve
+paired throughput here. No sustained speed, resource savings or general
+causal claim. Separate target and draft time before further tuning.
+
+## R-P81 · IE027 R31 shared-expert stream selection
+
+[Raw wave summaries](../../benchmarks/results/20261218-ie027/draw/shared-stream.json)
+from ie027-streams-LNmAfgLN. Repeat R-P80 A1 twice, with only
+VLLM_DISABLE_SHARED_EXPERTS_STREAM=1 added to the service. Apply
+[the opt-in override](../../upstream/vllm-qwen4-engram/compose.ie027-shared-stream.yml)
+after compose.ie027-target-draw.yml. Omit it to roll back. The pinned
+TP2 MoE runner's shared_experts.py (SHA-256
+f217b9bbd99db5f69c8fb460b5656435ceee564830b070dab7f959859fd66bce)
+consults this setting when creating an auxiliary stream. Internal modular
+kernel overlap is independent. No device trace establishes individual
+kernel scheduling here.
+
+| Fresh launch | C1 decode TPS | C1 TTFT s | C2 aggregate TPS | C2 TTFT s |
+|---|---|---|---|---|
+| 1 | 154.81 | .375 | 132.71 | .607 |
+| 2 | 153.99 | .380 | 132.35 | .619 |
+
+Both medians reached the target. The preceding unchanged 16-thread
+controls ranged from 92.51 to 151.91 C1 and 128.67 to 130.25 C2.
+Same R26 experimental image throughout. These are independent launches,
+not a causal speedup estimate over stock. Each warmup and measured wave
+matched the A1 prompt/output hashes and finish reasons. C1 accepted 96/99
+per measured wave. No prefix hits or preemptions. Peak sampled VRAM
+was 17.19 GiB or less per card. No demonstrated memory saving.
+The first measured C2 wave after the restart had 3.11 s TTFT for both
+requests and 60.27 aggregate TPS. Queue time summed to under 0.1 ms,
+prefill to 6.21 s. Keep that outlier. Warmup did not cover every prefill
+shape. Continue functional and long-context checks before selection.
+
+## R-P82 · IE027 R34 task-shaped throughput and queueing
+
+[R34 workload, revision and commands](../numerical-assurance/IE027_SERVING.md#r34--betterbench-standard-workload-on-the-speculative-profile)
+and [receipts](../../benchmarks/results/20261218-ie027/draw/standard.json).
+Same R-P81 experimental dual-R9700 profile, 128K configured, two active
+sequences. The standard category-weighted median decode score was 112.81
+TPS. Two versus one submitted requests increased aggregate throughput
+from 106.33 to 147.99 TPS. Eight submissions reached 156.09 with six
+waiting and median TTFT 12.835 s. Favor two for interactive use. No
+stock speedup, correctness grade or resource saving inferred. Preserve
+the workload separately from synthetic 2K decode and long-context tests.
+
+## R-P83 · IE027 R41 stock early GDN input projection
+
+[R41 controls and replay](../numerical-assurance/IE027_SERVING.md#r41-paired-early-gdn-qkvz-decision)
+and [acceptance deltas](../../benchmarks/results/20261218-ie027/draw/qkvz-acceptance.json).
+Use cfb6b6574d59cb4dc8ca6143fad5f27b04c00ad4 R40 one-line ablation on
+69627fa234b6 with R31 stream override. Integrated TP2 graph serving,
+2048 input plus 128 output. Three measured C1 draft waves were
+157.69–158.81 TPS versus 115.45–115.48 invariant. Median C2 wall
+output 132.19 versus 100.78 TPS. C1 accepted 288/288 versus 288/297
+draft tokens, C2 576/585 versus 576/591. Direct rates were nearly
+unchanged. Single launch per arm, fixed order. Earlier invariant
+launches reached 154 TPS. Launch variability and arithmetic effects
+are confounded. No repeatable speedup or resource saving claimed.
+Reject for serving because both stock arms missed two tool actions.
+Preserve as a diagnostic control for graph timing and historical parity.
+
+## R-P84 · IE027 R42 shorter CPU replenishment period
+
+[R42 commands, profile and evidence](../numerical-assurance/IE027_SERVING.md#r42-cpu-quota-period-crossover).
+On 859a7d6d5892cfcc34852372378ab6df06d80925 R31 invariant configuration,
+switching from 400000/100000 to 100000/25000 microseconds on the same
+experimental container kept four CPUs. C2 wall output at 2048+128 improved
+from 132.81 to 140.83 and 132.92 to 141.56 TPS, returning to 133.46 and
+131.65 after rollback. C1 p95 chunk gaps fell from 47 to 26 ms while
+median gaps increased. C1 decode throughput remained near 155 TPS.
+No CPU budget saving or upstream stock comparison. Preserve for evaluation
+on the task-shaped suite, including slower launches. Synthetic hash maps
+matched and one sampled tool gate passed at 25 ms.
+
+## R-P85 · IE027 R43 25 ms BetterBench follow-up
+
+[R43 measurements and limitations](../numerical-assurance/IE027_SERVING.md#r43-fresh-25-ms-betterbench-launch).
+At 80ac35c11190ec21b2dd1e7eda303811678d693b the R-P84 period override
+started successfully. Aggregate output TPS improved 147.99 → 163.08 at
+two submitted and 156.09 → 177.29 at eight submitted with two active.
+Weighted single-stream remained near 113 TPS. No additional CPU budget.
+Four concurrent lengths differed across launches. Keep experimental and
+investigate request scheduling before selection. No stock comparison.
+
+### R-P86 · IE027 four-core placement with 25 ms quota period
+
+[R64 evidence and reproduction](../numerical-assurance/IE027_SERVING.md#r64-cpu-placement-crossover).
+At e7a3411 on dual R9700, experimental image 5f00c2afaadc, restricting
+the running candidate to CPUs 1–4 raised C1 synthetic decode from
+154.45 to 199.31 TPS and full-request throughput from 106.95 to 125.54.
+Restored decode 153.98. No extra CPU quota, no C2 gain, slight TTFT cost.
+Identical output hashes on these waves. Compare against experimental
+wide placement only. Check cold starts and mixed workloads before adoption.
+
+[R65 cold container follow-up](../numerical-assurance/IE027_SERVING.md#r65-four-core-cold-container)
+on 75594624dfbc7b7c8a3bba6799fa3b64ee925303 reproduced the synthetic
+C1 gain with reversed phase order (199.64 → 161.95 → 200.18 TPS).
+Eight solo replay rates had median 127.04, with exact direct parity on
+the 24-request replay. Use the experimental four-core override only
+after checking topology. No evidence of universal 200 TPS serving.
+
+### R-P87 · IE027 integrated standard workload
+
+[R66 full panel](../numerical-assurance/IE027_SERVING.md#r66-standard-workload-on-four-cores)
+at b869b77241ebcf44381d2e487fbd8ee42c721d2c measured 152.37 weighted
+single-stream decode TPS vs 112.55 on experimental R43. Two submitted
+aggregate fell 163.08 to 157.88. Keep the four-core option experimental.
+Reasoning counts in the benchmark, 41/80 measured solo responses lacked
+answer text at length. Multiple changes and cold-launch variation limit
+attribution. No stock or completed-task speed claim.
+
+### R-P88 · IE027 C# exact task timing
+
+[R70](../numerical-assurance/IE027_SERVING.md#r70-matched-c-depth-tasks)
+on a96f47accecc09bc4d5fdf2f58c34c1f5bc218fe, same four-core R61 image,
+target-only versus FP8 DFlash2 width three. Client time for 16 responses
+fell from 67.30 to 43.26 s with 5004 tokens and identical final answers.
+Both missed the same task. Separate launches, one trial, no stock speed
+claim. Retain the direct control for future task comparisons.
+
+### R-P89 · IE027 framework task timing and reasoning cost
+
+[R79 EF and R80 Razor](../numerical-assurance/IE027_SERVING.md#r79-entity-framework-quality)
+at 0439d684fbf2ce61df0784df37b6add940ae1586 and
+577b17fa1c0aa9fb5fc042f35e961d3651a6988e on the R61 image. DFlash2
+FP8 width three versus experimental target-only reduced summed client
+times from 128.56 to 83.96 s for three EF requests and 15.09 to 9.01 s
+for three Razor requests. Exact final responses, 4/6 grades on both.
+One EF cutoff, separate launches, no grading time or stock comparison.
+Use R70 configuration and original framework fixtures as documented.
+
+[R85](../numerical-assurance/IE027_SERVING.md#r85-thinking-off-quality-cost)
+at 9aac95ef5bfc3599e608da70be8bb73e13127d79 reduced generated tokens
+16006 to 1364 by requesting thinking off. Reject as a coding default.
+Grades fell from 19/22 to 14/22. This changes the model request and
+does not accelerate individual kernels. Preserve high reasoning and
+separate transport success from task correctness.
+
+### R-P90 · IE027 owner benchmark client time
+
+[R121](../numerical-assurance/IE027_SERVING.md#r121--time-to-complete-the-owner-workload)
+uses R61 image 5f00c2afaadc on dual R9700, two-slot four-core configuration,
+serial requests. Application receipts c7987ccd48f1494659ba7285c7efffda461403db,
+combined grades 82871cfa1f7f71a63b3bd8e2fcdfaccbe6187b53. FP8 DFlash2 width
+three reduced summed client time 37.82% against experimental target-only.
+Same final text and grades across 42 tasks. Three failed cutoffs accounted
+for 211.87 of 418.24 speculative seconds. See R121 for reproduction.
+Keep the fast-start limitation and failed tasks in subsequent comparisons.
+No stock, kernel-only or sustained-rate claim.
+
+### R-P91 · Decode-only capture memory lead
+
+[R128 trial](../numerical-assurance/IE027_SERVING.md#r128--decode-only-graph-capture)
+on experimental R61, TP2 MXFP4 with FP8 width-three DFlash2, capture
+sizes 1/2/4/8. Against the experimental R118 profile the two ranks
+reported 0.28/0.28 GiB of capture memory instead of 0.61/0.67 GiB.
+This is a rounded capture measurement, not verified spare KV capacity
+or a stock comparison. Four-request smoke reached the slow timing range
+and the raw formatting failure persisted. Retain only for future
+memory-limited experiments with fresh mixed prefill and concurrency gates.
+
+### R-P92 · HSA registration on R61
+
+[R130 setup, override and receipts](../numerical-assurance/IE027_SERVING.md#r129-and-r130--hsa-registration).
+TP2 2048/128, width three, four physical CPU cores, 25 ms quota period.
+Against experimental R65, C1 median decode rose 199.64 to 211.58 TPS
+and C2 aggregate including prefill rose 142.28 to 147.89. Identical
+acceptance and request hashes. No additional GPU, memory savings unknown.
+This is one integrated synthetic launch per arm with high draft acceptance,
+not a stock comparison or a guarantee across starts. Test on ordinary
+mixed prompts before adoption. Leave profiling sessions unchanged.
+
+[R131 fresh start and mixed replay](../numerical-assurance/IE027_SERVING.md#r131--hsa-repeat-and-mixed-requests)
+at bc64cc043a10e31cef0bf169f4871856770f4df6 reproduced 211.09 C1 decode
+and 147.87 C2 aggregate. The 24-request mixed replay reached 134.20
+aggregate versus R65 122.19 TPS, identical recorded outputs and lengths.
+Session warmup history differed. Retain for integrated standard evaluation.
+
+[R132 standard panel](../numerical-assurance/IE027_SERVING.md#r132--standard-hsa-panel-and-request-166)
+at 6f8c0374a05a5c4194524f9e5f30e7b84e6ba6f1 rules out relying on this
+override for stable speed. Weighted C1 decode 94.85 vs 152.37 TPS.
+Aggregate at eight submitted and two active rose to 187.40 from 167.29,
+with six queued. One capped reasoning hash differed. Do not promote.
+
+### R-P93 · Stable queue choice across standard starts
+
+See [R163 setup](../numerical-assurance/IE027_SERVING.md#r163-fresh-start-and-paired-long-prompts)
+at 8a42102ccab7ec3a541b1aa4c4089256df1d2888. Dual R9700 TP2, AMD
+Quark MXFP4, disk BF16 Engram, FP8 KV and FP8 width-three DFlash2.
+Setting DEBUG_HIP_DYNAMIC_QUEUES=0 in the isolated process maintained
+152.94 and 153.10 weighted decode TPS with 207/207 exact matches to
+R151 on each start. R164 took 424.94 seconds of C# request time vs
+680.98 in R154 with the same image and dynamic queues. One answer
+changed, no grade change. Integrated experimental comparison, no stock
+speedup claim. Prior launches could already be fast. Prefer this option
+over the HSA override for further qualification. Scope the HIP setting
+to the service. No measured memory savings.
+
+### R-P94 · Throughput with deterministic cutoff membership
+
+Helper and fixture at 86900cf8051ecb91f1d71c5c217ac61e515fa6b5.
+[Packaged measurements](../numerical-assurance/IE027_SERVING.md#r170171-packaged-standard-comparison)
+at 42042c825b501e83219ff62e3dddb0e6b3603574. Same R-P93 geometry.
+Tied sparse blocks use the prefill ordering rule on decode. Extra
+temporary output 2 KiB per row. The first packaged start measured
+152.45 weighted decode TPS, within 0.65 TPS of both R-P93 starts.
+The 1.96× ratio is DFlash2 vs matched target-only (77.92 TPS).
+It is not a gain from the tie kernel. At eight submitted, only two
+were active and p95 TTFT reached 18.65 s. Preserve that distinction.
+
+[Owner workload](../../benchmarks/results/20261218-ie027/draw/owner-r173.json)
+at eb057aadb9e06a8023778c191f7cc0513b2ce576. Integrated request time
+668.53 to 422.71 seconds (1.58×). All 42 paired answers and finishes
+agree, 37 graded correct, three historical text differences on failed
+length-capped tasks. Keep opt-in pending qualification. No cross-model
+or isolated kernel speed claim.

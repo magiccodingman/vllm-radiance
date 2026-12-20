@@ -69,6 +69,8 @@ FUSED_UPDATE_ON = os.environ.get("RADIANCE_GDN_FUSED_UPDATE", "0") == "1" and _F
 # (seq, v-head) items above which the decode step takes the conv+recurrent PAIR instead of the
 # fused kernel; 32 = the fused kernel's FU_MAXWG, i.e. one sequence at H=24. Env-tunable for A/B.
 FUSED_MAX_ITEMS = int(os.environ.get("RADIANCE_GDN_FUSED_MAX_ITEMS", "32"))
+# Experimental, eager-only single-sequence serial alignment with the native verifier.
+SERIAL_VERIFY = os.environ.get("RADIANCE_GDN_SERIAL_VERIFY", "0") == "1"
 # patch_gdn_glue.py reads this: skip vLLM's .contiguous() on the (b, a) gate slices; the R4D
 # kernels take the row stride. Default 0 until the serving A/B lands.
 STRIDED_GATES = os.environ.get("RADIANCE_GDN_STRIDED_GATES", "0") == "1"
@@ -456,6 +458,11 @@ def _plan(self, mixed_qkv, b, a, core_attn_out):
     # A step of this serve is one of three shapes. With MTP the spec mask is present on a PREFILL
     # step too -- the drafter's sequences ride along -- so "prefill" here means prefill tokens plus
     # a spec group, and a batch with no spec at all is the rarer case, not the common one.
+    if (SERIAL_VERIFY and PATHS in ("both", "decode") and not have_spec
+            and spec is None and not have_prefill and md.num_decodes == T == 1):
+        slot = _serial_verify_slot(self, mixed_qkv, a, b, core_attn_out, md, conv_state, ssm_state)
+        if slot is not None:
+            return ("serial-verify", T, conv_state, ssm_state, md, (slot, None))
     if have_spec and not have_prefill and md.num_decodes == 0:
         kind = "decode"
     elif have_prefill and md.num_decodes == 0:
@@ -486,6 +493,34 @@ def _plan(self, mixed_qkv, b, a, core_attn_out):
     return (kind, T, conv_state, ssm_state, md, (sidx, cu))
 
 
+def _serial_verify_slot(self, x, a, b, out, md, conv_state, ssm_state):
+    """Admit the measured eager TP2 descriptor before accessing writable cache slots."""
+    if (self.tp_size != 2 or self.num_v_heads != 48 or self.num_k_heads != 16
+            or self.activation not in ("silu", "swish") or not x.is_cuda
+            or torch.cuda.is_current_stream_capturing()
+            or torch.cuda.get_device_properties(x.device).gcnArchName.split(":")[0] != "gfx1201"):
+        return None
+    slots = md.non_spec_state_indices_tensor
+    weight = self.conv1d.weight
+    bias = self.conv1d.bias
+    if (slots is None or slots.dtype != torch.int32 or slots.device != x.device
+            or slots.shape != (1,) or x.shape != (1, 5120) or x.stride(1) != 1
+            or a.shape != (1, 24) or b.shape != a.shape or a.stride(0) != b.stride(0)
+            or out.shape != (1, 24, 128) or out.dtype != torch.bfloat16 or not out.is_contiguous()
+            or weight.shape != (5120, 1, 4) or not weight.is_contiguous()
+            or (bias is not None and (bias.shape != (5120,) or not bias.is_contiguous()))
+            or conv_state.shape[1:] != (5120, 3)
+            or conv_state.stride(1) != 1 or conv_state.stride(2) != 5120
+            or conv_state.stride(0) < 5120 * 3
+            or ssm_state.shape[1:] != (24, 128, 128)
+            or ssm_state.stride(1) != 128 * 128 or ssm_state.stride(0) < 24 * 128 * 128
+            or any(t.device != x.device for t in (a, b, out, weight, conv_state, ssm_state))
+            or (bias is not None and bias.device != x.device)):
+        return None
+    slot = int(slots[0])
+    return slots if 0 < slot < min(conv_state.shape[0], ssm_state.shape[0]) else None
+
+
 def forward_core_fused(self, mixed_qkv, b, a, core_attn_out) -> bool:
     """Handle this step entirely in R4D, or return False and leave it to the original path."""
     if not ALL or _r4d is None:
@@ -508,6 +543,16 @@ def forward_core_fused(self, mixed_qkv, b, a, core_attn_out) -> bool:
     conv_w = self.conv1d.weight.view(self.conv1d.weight.size(0), self.conv1d.weight.size(2))
     A_log, dt_bias = _gate_params(self)
     mixed_qkv, a, b = mixed_qkv[:T], a[:T], b[:T]
+
+    if kind == "serial-verify":
+        starts = torch.tensor([0, 1], device=mixed_qkv.device, dtype=torch.int32)
+        accepted = torch.ones(1, device=mixed_qkv.device, dtype=torch.int32)
+        q, k, v = conv_update(mixed_qkv, conv_w, self.conv1d.bias, conv_state,
+                              CONV_WIDTH - 1, sidx, accepted, starts, 1, 1, H, Hg, 1)
+        recurrent_update(q, k, v, a, b, A_log, dt_bias, ssm_state, core_attn_out,
+                         starts, sidx.view(1, 1), accepted, 1, H, Hg, HEAD_K ** -0.5)
+        _first(kind)
+        return True
 
     # ---- speculative decode: every token is a candidate of a spec sequence -------------------
     if kind == "decode":

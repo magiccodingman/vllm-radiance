@@ -1,0 +1,100 @@
+{
+  "scope": "synthetic operands at checkpoint-derived TP2 descriptor; no live capture",
+  "groups": 8,
+  "heads": 8,
+  "head_dimension": 128,
+  "seeds": [
+    {
+      "seed": 535,
+      "operand_sha256": {
+        "packed": "068bbf6f01706995c5a7ce002ce192e174d291e1e36490ab89a60d5ee9859f41",
+        "a": "27ff34be76a166211ce78de30053b76e88eb978a7d607997eee16ec63246c4a4",
+        "b": "f09deee942d6f0db20f6c77a26f7ec3f27cfd042468f7d05631998cd279810d1",
+        "A_log": "54d54b5e51b52a5ae6c56a961c415e951612975a8e793aed4334caae45ff983c",
+        "dt_bias": "ae201fa244a2f7bca4224922202eff76e6789f20f545a457d55ebefd32e4ac7a",
+        "entry_state": "a02e809ab047c723022a7b331406b3ba59ca7a1f0ad883faa1fe9083a34bab3e"
+      },
+      "rounded_vs_unrounded_output": {
+        "exact": false,
+        "max_abs": 0.00006103515625,
+        "relative_l2": 0.0022893678948723807
+      },
+      "rounded_vs_unrounded_next_state": {
+        "exact": false,
+        "max_abs": 0.0013213157653808594,
+        "relative_l2": 0.0017974992183546303
+      },
+      "native_vs_rounded_output": {
+        "exact": false,
+        "max_abs": 0.00006103515625,
+        "relative_l2": 0.0022898620027840618
+      },
+      "native_vs_rounded_next_state": {
+        "exact": false,
+        "max_abs": 0.0013213157653808594,
+        "relative_l2": 0.0017969452201431037
+      },
+      "native_vs_unrounded_output": {
+        "exact": true,
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "native_vs_unrounded_next_state": {
+        "exact": false,
+        "max_abs": 5.960464477539063E-8,
+        "relative_l2": 7.423254993095151E-8
+      },
+      "discriminates_beta_precision": true,
+      "matches_rounded_beta": false,
+      "matches_unrounded_beta": true
+    },
+    {
+      "seed": 536,
+      "operand_sha256": {
+        "packed": "0a95f7ea2c37e6c68b79ad0034d2a24d73485362f1e5dd0cbdb5bf3d0523c750",
+        "a": "ee45e48a3893b49147d45d35bfb158ac8cb353b2000ad8d577114e24c14bc510",
+        "b": "f09deee942d6f0db20f6c77a26f7ec3f27cfd042468f7d05631998cd279810d1",
+        "A_log": "54d54b5e51b52a5ae6c56a961c415e951612975a8e793aed4334caae45ff983c",
+        "dt_bias": "ae201fa244a2f7bca4224922202eff76e6789f20f545a457d55ebefd32e4ac7a",
+        "entry_state": "246f8e76c5378c4afb8e839cfe876d6655038ae6f89740b0501b1691914d4c9a"
+      },
+      "rounded_vs_unrounded_output": {
+        "exact": false,
+        "max_abs": 0.0001220703125,
+        "relative_l2": 0.0024935793328119005
+      },
+      "rounded_vs_unrounded_next_state": {
+        "exact": false,
+        "max_abs": 0.001312255859375,
+        "relative_l2": 0.001792771343465508
+      },
+      "native_vs_rounded_output": {
+        "exact": false,
+        "max_abs": 0.0001220703125,
+        "relative_l2": 0.00249303310392334
+      },
+      "native_vs_rounded_next_state": {
+        "exact": false,
+        "max_abs": 0.0013121962547302246,
+        "relative_l2": 0.0017921929317886703
+      },
+      "native_vs_unrounded_output": {
+        "exact": true,
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "native_vs_unrounded_next_state": {
+        "exact": false,
+        "max_abs": 5.960464477539063E-8,
+        "relative_l2": 7.410536697546541E-8
+      },
+      "discriminates_beta_precision": true,
+      "matches_rounded_beta": false,
+      "matches_unrounded_beta": true
+    }
+  ],
+  "run": "ie026-a14-gdn-surrogate.giGzDspj",
+  "pci": "0000:03:00.0",
+  "image": "sha256:d56c7e8556848c8e0d04c5150f28a0eeec19b95ff036830aa7e0fbd13d2bb731",
+  "config_sha256": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204"
+}

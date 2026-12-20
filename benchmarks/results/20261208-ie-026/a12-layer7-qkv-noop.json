@@ -1,0 +1,269 @@
+{
+  "run": "ie026-a12-layer7-qkv-noop-bPJuQ5uv",
+  "frozen": "ie026-a12-layer7-qsa-capture-NNBD6mEe",
+  "wires_exact": 6,
+  "ranks": [
+    {
+      "rank": 0,
+      "waves": [
+        {
+          "wave": 0,
+          "rows": 2164,
+          "path": "fused",
+          "changed_blocks": {
+            "input": 0,
+            "raw-qkv": 0,
+            "effective-qkv": 0,
+            "attention-result": 0,
+            "projection-input": 0,
+            "projection-output": 0
+          },
+          "first_difference": null
+        },
+        {
+          "wave": 1,
+          "rows": 2164,
+          "path": "fused",
+          "changed_blocks": {
+            "input": 0,
+            "raw-qkv": 0,
+            "effective-qkv": 0,
+            "attention-result": 0,
+            "projection-input": 0,
+            "projection-output": 0
+          },
+          "first_difference": null
+        },
+        {
+          "wave": 2,
+          "rows": 2164,
+          "path": "fused",
+          "changed_blocks": {
+            "input": 0,
+            "raw-qkv": 0,
+            "effective-qkv": 0,
+            "attention-result": 0,
+            "projection-input": 0,
+            "projection-output": 0
+          },
+          "first_difference": null
+        },
+        {
+          "wave": 3,
+          "rows": 2168,
+          "path": "fused",
+          "changed_blocks": {
+            "input": 34,
+            "raw-qkv": 34,
+            "effective-qkv": 34,
+            "attention-result": 34,
+            "projection-input": 34,
+            "projection-output": 34
+          },
+          "first_difference": "input"
+        },
+        {
+          "wave": 4,
+          "rows": 2292,
+          "path": "fused",
+          "changed_blocks": {
+            "input": 0,
+            "raw-qkv": 34,
+            "effective-qkv": 34,
+            "attention-result": 34,
+            "projection-input": 34,
+            "projection-output": 34
+          },
+          "first_difference": "raw-qkv"
+        },
+        {
+          "wave": 5,
+          "rows": 2292,
+          "path": "fused",
+          "changed_blocks": {
+            "input": 0,
+            "raw-qkv": 34,
+            "effective-qkv": 34,
+            "attention-result": 34,
+            "projection-input": 34,
+            "projection-output": 34
+          },
+          "first_difference": "raw-qkv"
+        }
+      ],
+      "readbacks": [
+        {
+          "rank": 0,
+          "rows": 2164,
+          "start": 0,
+          "before": "370238679eece87341bd85d6145a578b97e6be171f5904704c0c1b9cd643ea9c",
+          "after": "370238679eece87341bd85d6145a578b97e6be171f5904704c0c1b9cd643ea9c",
+          "canonical_sha256": "3c72d7ad963fae20bd78fad155586965111cb572934fae18903cee1df7c777f7"
+        },
+        {
+          "rank": 0,
+          "rows": 2164,
+          "start": 0,
+          "before": "370238679eece87341bd85d6145a578b97e6be171f5904704c0c1b9cd643ea9c",
+          "after": "370238679eece87341bd85d6145a578b97e6be171f5904704c0c1b9cd643ea9c",
+          "canonical_sha256": "3c72d7ad963fae20bd78fad155586965111cb572934fae18903cee1df7c777f7"
+        },
+        {
+          "rank": 0,
+          "rows": 2164,
+          "start": 0,
+          "before": "370238679eece87341bd85d6145a578b97e6be171f5904704c0c1b9cd643ea9c",
+          "after": "370238679eece87341bd85d6145a578b97e6be171f5904704c0c1b9cd643ea9c",
+          "canonical_sha256": "3c72d7ad963fae20bd78fad155586965111cb572934fae18903cee1df7c777f7"
+        },
+        {
+          "rank": 0,
+          "rows": 2292,
+          "start": 128,
+          "before": "99cff4efd465861c99f193f1d961d2903b4af70fa0732e986363131281c0499c",
+          "after": "99cff4efd465861c99f193f1d961d2903b4af70fa0732e986363131281c0499c",
+          "canonical_sha256": "3c72d7ad963fae20bd78fad155586965111cb572934fae18903cee1df7c777f7"
+        },
+        {
+          "rank": 0,
+          "rows": 2292,
+          "start": 128,
+          "before": "99cff4efd465861c99f193f1d961d2903b4af70fa0732e986363131281c0499c",
+          "after": "99cff4efd465861c99f193f1d961d2903b4af70fa0732e986363131281c0499c",
+          "canonical_sha256": "3c72d7ad963fae20bd78fad155586965111cb572934fae18903cee1df7c777f7"
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "waves": [
+        {
+          "wave": 0,
+          "rows": 2164,
+          "path": "fused",
+          "changed_blocks": {
+            "input": 0,
+            "raw-qkv": 0,
+            "effective-qkv": 0,
+            "attention-result": 0,
+            "projection-input": 0,
+            "projection-output": 0
+          },
+          "first_difference": null
+        },
+        {
+          "wave": 1,
+          "rows": 2164,
+          "path": "fused",
+          "changed_blocks": {
+            "input": 0,
+            "raw-qkv": 0,
+            "effective-qkv": 0,
+            "attention-result": 0,
+            "projection-input": 0,
+            "projection-output": 0
+          },
+          "first_difference": null
+        },
+        {
+          "wave": 2,
+          "rows": 2164,
+          "path": "fused",
+          "changed_blocks": {
+            "input": 0,
+            "raw-qkv": 0,
+            "effective-qkv": 0,
+            "attention-result": 0,
+            "projection-input": 0,
+            "projection-output": 0
+          },
+          "first_difference": null
+        },
+        {
+          "wave": 3,
+          "rows": 2168,
+          "path": "fused",
+          "changed_blocks": {
+            "input": 34,
+            "raw-qkv": 34,
+            "effective-qkv": 34,
+            "attention-result": 34,
+            "projection-input": 34,
+            "projection-output": 34
+          },
+          "first_difference": "input"
+        },
+        {
+          "wave": 4,
+          "rows": 2292,
+          "path": "fused",
+          "changed_blocks": {
+            "input": 0,
+            "raw-qkv": 34,
+            "effective-qkv": 34,
+            "attention-result": 34,
+            "projection-input": 34,
+            "projection-output": 34
+          },
+          "first_difference": "raw-qkv"
+        },
+        {
+          "wave": 5,
+          "rows": 2292,
+          "path": "fused",
+          "changed_blocks": {
+            "input": 0,
+            "raw-qkv": 34,
+            "effective-qkv": 34,
+            "attention-result": 34,
+            "projection-input": 34,
+            "projection-output": 34
+          },
+          "first_difference": "raw-qkv"
+        }
+      ],
+      "readbacks": [
+        {
+          "rank": 1,
+          "rows": 2164,
+          "start": 0,
+          "before": "f049e0f95031884dfd32c7b583661f939500170b1c6d7b1ce7a823368584bf58",
+          "after": "f049e0f95031884dfd32c7b583661f939500170b1c6d7b1ce7a823368584bf58",
+          "canonical_sha256": "274153618c4d73d82d56e5da3f0a43e541098c2e7aa520a8fe0abcab4d98c948"
+        },
+        {
+          "rank": 1,
+          "rows": 2164,
+          "start": 0,
+          "before": "f049e0f95031884dfd32c7b583661f939500170b1c6d7b1ce7a823368584bf58",
+          "after": "f049e0f95031884dfd32c7b583661f939500170b1c6d7b1ce7a823368584bf58",
+          "canonical_sha256": "274153618c4d73d82d56e5da3f0a43e541098c2e7aa520a8fe0abcab4d98c948"
+        },
+        {
+          "rank": 1,
+          "rows": 2164,
+          "start": 0,
+          "before": "f049e0f95031884dfd32c7b583661f939500170b1c6d7b1ce7a823368584bf58",
+          "after": "f049e0f95031884dfd32c7b583661f939500170b1c6d7b1ce7a823368584bf58",
+          "canonical_sha256": "274153618c4d73d82d56e5da3f0a43e541098c2e7aa520a8fe0abcab4d98c948"
+        },
+        {
+          "rank": 1,
+          "rows": 2292,
+          "start": 128,
+          "before": "3b940f3260bb9a5b1b616d65c017b7e2824e6022d86629aa35b7f562ff881022",
+          "after": "3b940f3260bb9a5b1b616d65c017b7e2824e6022d86629aa35b7f562ff881022",
+          "canonical_sha256": "274153618c4d73d82d56e5da3f0a43e541098c2e7aa520a8fe0abcab4d98c948"
+        },
+        {
+          "rank": 1,
+          "rows": 2292,
+          "start": 128,
+          "before": "3b940f3260bb9a5b1b616d65c017b7e2824e6022d86629aa35b7f562ff881022",
+          "after": "3b940f3260bb9a5b1b616d65c017b7e2824e6022d86629aa35b7f562ff881022",
+          "canonical_sha256": "274153618c4d73d82d56e5da3f0a43e541098c2e7aa520a8fe0abcab4d98c948"
+        }
+      ]
+    }
+  ]
+}

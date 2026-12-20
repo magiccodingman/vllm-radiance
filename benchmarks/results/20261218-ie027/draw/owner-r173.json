@@ -1,0 +1,128 @@
+{
+  "direct": {
+    "panels": {
+      "depth": {
+        "records_sha256": "7696aeb3d48cd065950556b9de93780d41aa9366013c3d7192476ed1f2ab5c92",
+        "matched": 16,
+        "seconds": 67.51866964505462,
+        "tokens": 5004,
+        "passed": 15,
+        "grade": "fresh",
+        "failed_indices": [
+          12
+        ]
+      },
+      "EF": {
+        "records_sha256": "06bc724c5d902d4193a76e6cecb545fb5710c90f51d2b467b1157ae442e02670",
+        "matched": 2,
+        "seconds": 128.48201055098616,
+        "tokens": 9876,
+        "passed": 1,
+        "grade": "fresh",
+        "changed_indices": [
+          1
+        ],
+        "exact_parity": false,
+        "failed_indices": [
+          1,
+          2
+        ]
+      },
+      "Razor": {
+        "records_sha256": "652508536356dc46ef6c115da08229549b838f006a754d9c3b26039094657e74",
+        "matched": 3,
+        "seconds": 15.029955400998006,
+        "tokens": 1126,
+        "passed": 3,
+        "grade": "R113 identical answer",
+        "failed_indices": []
+      },
+      "application": {
+        "records_sha256": "78f384c4b19e294b2839c4c66639c1156f79fd71584a6d1867807386e9f5496b",
+        "matched": 18,
+        "seconds": 457.50333053698705,
+        "tokens": 34698,
+        "passed": 18,
+        "grade": "fresh changed, retained identical",
+        "changed_indices": [
+          3,
+          14
+        ],
+        "exact_parity": false,
+        "failed_indices": [
+          3,
+          14
+        ]
+      }
+    },
+    "client_seconds": 668.5339661340258,
+    "passed": 37
+  },
+  "draft": {
+    "panels": {
+      "depth": {
+        "records_sha256": "333fe4ac109d8cac6de6fef89fa3895179fba45f1748a56d5a181263ee8d5c1d",
+        "matched": 16,
+        "seconds": 43.81218226898636,
+        "tokens": 5004,
+        "passed": 15,
+        "grade": "fresh",
+        "failed_indices": [
+          12
+        ]
+      },
+      "EF": {
+        "records_sha256": "b572d986d41573fb022ff0ea3c98b753d4c881f82a815027458177f382e14cbf",
+        "matched": 2,
+        "seconds": 84.03307546100405,
+        "tokens": 9876,
+        "passed": 1,
+        "grade": "fresh",
+        "changed_indices": [
+          1
+        ],
+        "exact_parity": false,
+        "failed_indices": [
+          1,
+          2
+        ]
+      },
+      "Razor": {
+        "records_sha256": "dc60ac9564f15c9f55f92e88fa2124acf652b83aa3258bcf183aca0fd90f20e6",
+        "matched": 3,
+        "seconds": 9.172199186985381,
+        "tokens": 1126,
+        "passed": 3,
+        "grade": "R113 identical answer",
+        "failed_indices": []
+      },
+      "application": {
+        "records_sha256": "9ec4cd545e071bc44e43fc137f79161e5dd559aaf433c79c3ace2a1dc3d193b1",
+        "matched": 18,
+        "seconds": 285.6923152250092,
+        "tokens": 34698,
+        "passed": 18,
+        "grade": "fresh changed, retained identical",
+        "changed_indices": [
+          3,
+          14
+        ],
+        "exact_parity": false,
+        "failed_indices": [
+          3,
+          14
+        ]
+      }
+    },
+    "client_seconds": 422.709772141985,
+    "passed": 37
+  },
+  "speedup": 1.581543674153505,
+  "historical_response_and_finish_exact": false,
+  "paired_response_and_finish_differences": {
+    "depth": [],
+    "EF": [],
+    "Razor": [],
+    "application": []
+  }
+}

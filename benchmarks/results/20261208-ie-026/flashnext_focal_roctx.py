@@ -1,4 +1,5 @@
 """Bounded ROCm dispatch witness for one explicit Flash-Next request."""
+from contextlib import contextmanager
 from ctypes import CDLL, c_char_p, c_uint64
 from functools import lru_cache, wraps
 import os
@@ -20,6 +21,20 @@ def load_roctx():
     return library
 
 
+@contextmanager
+def selected_range(label):
+    roctx = load_roctx()
+    if roctx.roctxProfilerResume(0):
+        raise RuntimeError("could not resume the selected ROCm trace")
+    roctx.roctxRangePushA(label.encode("ascii"))
+    try:
+        print(f"Flash-Next trace admission: {label}", flush=True)
+        yield
+    finally:
+        roctx.roctxRangePop()
+        roctx.roctxProfilerPause(0)
+
+
 def trace_focal(function):
     @wraps(function)
     def execute(self, scheduler_output, *args, **kwargs):
@@ -33,15 +48,7 @@ def trace_focal(function):
         if len(ids) != 1 or len(selected) != 1:
             raise ValueError("Flash-Next trace requires the one isolated request")
         self._radiance_flashnext_trace_steps = steps + 1
-        roctx = load_roctx()
         label = f"flashnext-focal-step-{steps + 1}-tokens-{ids[selected[0]]}"
-        if roctx.roctxProfilerResume(0):
-            raise RuntimeError("could not resume the selected ROCm trace")
-        roctx.roctxRangePushA(label.encode("ascii"))
-        try:
-            print(f"Flash-Next trace admission: {label}", flush=True)
+        with selected_range(label):
             return function(self, scheduler_output, *args, **kwargs)
-        finally:
-            roctx.roctxRangePop()
-            roctx.roctxProfilerPause(0)
     return execute

@@ -1,0 +1,147 @@
+{
+  "run": "ie026-a12-layer5-moe-intervention-aOP6yneu",
+  "frozen": "ie026-a12-layer5-native-routes-EHh8nOAk",
+  "site": "router",
+  "ranks": [
+    {
+      "rank": 0,
+      "readbacks": 5,
+      "waves": [
+        {
+          "wave": 4,
+          "changed_blocks_vs_stock": {
+            "router": 0,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 0,
+            "shared-gate": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "changed_blocks_vs_live_solo": {
+            "router": 23,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 34,
+            "shared-gate": 0,
+            "shared-output": 34,
+            "experts-output": 34,
+            "final-output": 34
+          }
+        },
+        {
+          "wave": 5,
+          "changed_blocks_vs_stock": {
+            "router": 0,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 0,
+            "shared-gate": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "changed_blocks_vs_live_solo": {
+            "router": 23,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 34,
+            "shared-gate": 0,
+            "shared-output": 34,
+            "experts-output": 34,
+            "final-output": 34
+          }
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "readbacks": 5,
+      "waves": [
+        {
+          "wave": 4,
+          "changed_blocks_vs_stock": {
+            "router": 0,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 0,
+            "shared-gate": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "changed_blocks_vs_live_solo": {
+            "router": 23,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 34,
+            "shared-gate": 0,
+            "shared-output": 34,
+            "experts-output": 34,
+            "final-output": 34
+          }
+        },
+        {
+          "wave": 5,
+          "changed_blocks_vs_stock": {
+            "router": 0,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 0,
+            "shared-gate": 0,
+            "shared-output": 0,
+            "experts-output": 0,
+            "final-output": 0
+          },
+          "changed_blocks_vs_live_solo": {
+            "router": 23,
+            "shared-gate_up_proj": 0,
+            "shared-down_proj": 34,
+            "shared-gate": 0,
+            "shared-output": 34,
+            "experts-output": 34,
+            "final-output": 34
+          }
+        }
+      ]
+    }
+  ],
+  "wire": [
+    {
+      "repeat": 1,
+      "peer_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0007287978660315275,
+        "exact_top": false
+      }
+    },
+    {
+      "repeat": 2,
+      "peer_vs_stock": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 0,
+        "first_selected": null,
+        "max_abs": 0.0,
+        "exact_top": true
+      },
+      "focal_vs_solo": {
+        "exact_tokens": true,
+        "exact_text": true,
+        "exact_finish": true,
+        "changed_selected": 32,
+        "first_selected": 0,
+        "max_abs": 0.0007287978660315275,
+        "exact_top": false
+      }
+    }
+  ]
+}

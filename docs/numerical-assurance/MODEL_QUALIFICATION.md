@@ -1130,3 +1130,69 @@ the differences between stock and certified prefill. The original
 runner's pinned assessor failed to normalize rank keys after reading
 JSON. The corrected assessor verified the retained capture without
 rerunning inference.
+
+### Grouped Qwen4 prefill qualification boundary
+
+The opt-in TP2 package now has stable scheduler-owned focal placement
+for fresh, complete eager prefills. The 15-token solo and two-request
+controls matched within each mode. At 128 input tokens, the two
+certified projections independently matched their numerical reference
+while the full response scores still varied with batch shape. The
+peer response stayed exact. See the [short witness](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-solo-parity.json)
+and [held-out counterexample](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-heldout128.json).
+
+The held-out diagnostic isolated three distinct projection sites:
+layer-zero HyperConnection down, layer-zero shared-expert gate/up,
+and layer-one PLE KV. Each had identical operands and unequal stock
+results between M128 and M256. Sealed exact substitutions preserved
+unchanged peer responses and restored the corresponding local
+boundaries. Greedy tokens still differed in the final integrated
+diagnostic. These substitutions establish causal evidence at their
+measured sites. Serving promotion still requires matched token and
+score evidence under normal admission, graph replay, cache
+restoration, speculative verification, and sustained workload gates.
+[Joint PLE replay](../../benchmarks/results/20261208-ie-026/grouped-certified-prefill-ple-causal.json)
+
+For the next packaged cache test, distinguish producer and consumer
+identity. The installed grouped guard requires two complete uncomputed
+prefills, and the existing cached-marker receipt starts with a stock
+producer. Neither run establishes what a certified producer wrote or
+which request consumed it. Start with one exact certified producer
+and one consumer, using the maintained
+[verifier state-lineage validator](../../benchmarks/conformance/src/qwen_r9700_lab/verifier_state_lineage.py).
+Require the actual producer identity, focal logical span, state and
+cache fingerprints, and an unchanged peer. Pair the read with a fresh
+recompute and retain stale-producer and foreign-owner negative controls.
+Keep speculation separate until this eager producer/consumer check is
+graded. The 15-token geometry can validate fresh row ownership only.
+The measured native cache profile uses 2,176-token hybrid blocks and
+reuses two blocks (4,352 prefix tokens). The installed certified
+prefill admits at most 512 rows and rejects a
+second multi-row prefill. No certified request has been shown to produce
+a reusable block under that profile. First inspect the live hybrid cache
+geometry for a supported smaller block that fits the certified prefill
+bound. If none exists, qualify explicit chunk continuation or a larger
+bounded producer before attempting a certified cache hit. Preserve the
+128-token counterexample for the broader numerical gate.
+
+The installed platform sizing code for the archived cache test requires
+each attention page to hold the largest recurrent-state page and
+aligns the cache block to the attention kernels and prefill checkpoint
+boundaries. The recorded 3.82% recurrent-page padding at 2,176 tokens
+puts the unaligned capacity floor near 2,096 tokens for those page
+formats. A smaller launch flag alone cannot fit that profile within
+512 certified rows. Treat a different page format as a separate cache
+qualification. The same-profile paths to investigate are certified
+chunk continuation or a bounded producer spanning at least one
+effective hybrid block.
+
+The existing exact cross-check already partitions rows in groups
+of 128. The serving callback currently prepares its staged workspace
+for the entire focal row span. A one-block diagnostic can reuse the
+same BF16 descriptors and cap temporary allocation by tiling focal
+rows, keeping each output's full K reduction and the authenticated
+weight view. Compare tiled and untiled outputs at the already admitted
+geometries before using that route at a block boundary. Then verify
+both projection receipts and the actual cache write for the larger
+request. This isolates cache readiness from the separate problem of
+carrying certified state across scheduler chunks.

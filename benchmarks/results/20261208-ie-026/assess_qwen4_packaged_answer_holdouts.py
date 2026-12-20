@@ -11,7 +11,7 @@ from assess_qwen4_packaged_natural import REQUEST, SITES
 from check_qwen4_packaged_answer_holdouts import TASKS
 
 
-def assess(root, eager_reference=None, *, tp_size=2, require_full=False):
+def assess(root, eager_reference=None, *, tp_size=2, require_full=False, target_only_reference=None):
     rows = json.loads((root / "answer-holdouts.json").read_text())
     expected = [(name, arm) for name in TASKS for arm in ("stock", "cert", "cert", "stock")]
     if [(row["task"], row["arm"]) for row in rows] != expected:
@@ -80,6 +80,30 @@ def assess(root, eager_reference=None, *, tp_size=2, require_full=False):
                  answer_exactness_equal=old["exact_answer"] == candidate["exact_answer"])
             for old, candidate in zip(reference, rows, strict=True)
         ]
+    if target_only_reference is not None:
+        reference = json.loads(target_only_reference.read_text())["requests"]
+        identity = ("task", "arm", "tag", "prompt_tokens")
+        totals = {arm: Counter() for arm in ("stock", "cert")}
+        comparisons = []
+        for baseline, candidate in zip(reference, rows, strict=True):
+            if any(baseline[field] != candidate[field] for field in identity):
+                raise ValueError("Target-only and speculative answer geometry changed")
+            counts = candidate["speculative"]
+            if (set(counts) != {"drafts", "drafted", "accepted"}
+                    or any(not math.isfinite(value) or value < 0 or int(value) != value
+                           for value in counts.values())
+                    or not counts["drafted"] >= max(counts["accepted"], counts["drafts"])
+                    or bool(counts["drafted"]) != bool(counts["drafts"])):
+                raise ValueError("Invalid request-local speculation counters")
+            totals[candidate["arm"]].update(counts)
+            comparisons.append(dict(tag=candidate["tag"],
+                                    wire_exact=baseline["wire_sha256"] == candidate["wire_sha256"],
+                                    target_only_correct=baseline["exact_answer"],
+                                    speculative_correct=candidate["exact_answer"]))
+        if any(not total["accepted"] > 0 for total in totals.values()):
+            raise ValueError("Both arms must exercise successful speculative acceptance")
+        result["speculative_totals"] = totals
+        result["target_only_comparison"] = comparisons
     return result
 
 
@@ -89,6 +113,8 @@ if __name__ == "__main__":
     parser.add_argument("--eager-reference", type=Path)
     parser.add_argument("--tp-size", type=int, choices=(1, 2), default=2)
     parser.add_argument("--require-full", action="store_true")
+    parser.add_argument("--target-only-reference", type=Path)
     args = parser.parse_args()
     print(json.dumps(assess(args.root, args.eager_reference, tp_size=args.tp_size,
-                            require_full=args.require_full), indent=2, allow_nan=False))
+                            require_full=args.require_full,
+                            target_only_reference=args.target_only_reference), indent=2, allow_nan=False))

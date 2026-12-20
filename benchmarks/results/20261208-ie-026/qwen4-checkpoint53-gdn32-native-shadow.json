@@ -1,0 +1,88 @@
+{
+  "solo": {
+    "run": "ie026-a12-gdn32-shadow-solo.XykL9eSK",
+    "ranks": {
+      "0": {
+        "receipt_sha256": "8e62a3e6bd74f536d01cb62fe4687c81d45a44d4f786a89d20277d0a32f9790a",
+        "operators": {
+          "convolution": {
+            "output_and_written_slots_exact": true,
+            "rank": 0,
+            "rows": 4,
+            "scratch_bytes": 98304,
+            "step": 4
+          },
+          "recurrent": {
+            "output_and_written_slots_exact": true,
+            "rank": 0,
+            "rows": 4,
+            "scratch_bytes": 5242880,
+            "step": 4
+          }
+        }
+      },
+      "1": {
+        "receipt_sha256": "ecc7a5b4dc6dc3cb21612aa970f83492c0cbaed6b28d1c04283e13c3a36845de",
+        "operators": {
+          "convolution": {
+            "output_and_written_slots_exact": true,
+            "rank": 1,
+            "rows": 4,
+            "scratch_bytes": 98304,
+            "step": 4
+          },
+          "recurrent": {
+            "output_and_written_slots_exact": true,
+            "rank": 1,
+            "rows": 4,
+            "scratch_bytes": 5242880,
+            "step": 4
+          }
+        }
+      }
+    }
+  },
+  "mixed": {
+    "run": "ie026-a12-gdn32-shadow-mixed.Uwmuhg8t",
+    "ranks": {
+      "0": {
+        "receipt_sha256": "5a6a3bfaa780703987d1495daf522d116c9398630821181b1bcb68ed777139de",
+        "operators": {
+          "convolution": {
+            "output_and_written_slots_exact": true,
+            "rank": 0,
+            "rows": 8,
+            "scratch_bytes": 147456,
+            "step": 7
+          },
+          "recurrent": {
+            "output_and_written_slots_exact": true,
+            "rank": 0,
+            "rows": 8,
+            "scratch_bytes": 9437184,
+            "step": 7
+          }
+        }
+      },
+      "1": {
+        "receipt_sha256": "0240a0d70e746c3e83ceb194aa990e183004184a6d0af98cdef71d2a9cd724b6",
+        "operators": {
+          "convolution": {
+            "output_and_written_slots_exact": true,
+            "rank": 1,
+            "rows": 8,
+            "scratch_bytes": 147456,
+            "step": 7
+          },
+          "recurrent": {
+            "output_and_written_slots_exact": true,
+            "rank": 1,
+            "rows": 8,
+            "scratch_bytes": 9437184,
+            "step": 7
+          }
+        }
+      }
+    }
+  }
+}

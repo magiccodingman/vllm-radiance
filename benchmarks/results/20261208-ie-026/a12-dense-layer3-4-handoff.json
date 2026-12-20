@@ -1,0 +1,250 @@
+{
+  "run": "ie026-a12-dense-layer3-4-handoff-LOV6A3f2",
+  "frozen": "ie026-a12-dense-layer3-qkv-apply-hvQgRPu5",
+  "exact_full_wires": 6,
+  "exact_original_decoder_records_per_rank": 1680,
+  "handoff": [
+    {
+      "rank": 0,
+      "witnesses": [
+        {
+          "sample": 4,
+          "rows": 2292,
+          "first_decoder_difference": "3:mlp-input",
+          "decoder_changed_blocks": {
+            "3:entry": 0,
+            "3:attention-input": 0,
+            "3:attention-output": 0,
+            "3:mlp-hc-residual": 0,
+            "3:mlp-hc-injection": 0,
+            "3:mlp-input": 31,
+            "3:mlp-output": 32,
+            "4:entry": 0,
+            "4:attention-input": 34,
+            "4:attention-output": 34,
+            "4:mlp-hc-residual": 32,
+            "4:mlp-hc-injection": 3,
+            "4:mlp-input": 34,
+            "4:mlp-output": 34
+          },
+          "stage_changed_blocks": {
+            "mlp-family-layer3": {
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 34,
+              "combine-output": 31
+            },
+            "attention-family-layer4": {
+              "combine-combined": 32,
+              "combine-normalized": 32,
+              "combine-down": 31,
+              "combine-silu": 31,
+              "combine-up": 34,
+              "combine-output": 34
+            }
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "first_decoder_difference": "3:mlp-input",
+          "decoder_changed_blocks": {
+            "3:entry": 0,
+            "3:attention-input": 0,
+            "3:attention-output": 0,
+            "3:mlp-hc-residual": 0,
+            "3:mlp-hc-injection": 0,
+            "3:mlp-input": 31,
+            "3:mlp-output": 32,
+            "4:entry": 0,
+            "4:attention-input": 34,
+            "4:attention-output": 34,
+            "4:mlp-hc-residual": 32,
+            "4:mlp-hc-injection": 3,
+            "4:mlp-input": 34,
+            "4:mlp-output": 34
+          },
+          "stage_changed_blocks": {
+            "mlp-family-layer3": {
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 34,
+              "combine-output": 31
+            },
+            "attention-family-layer4": {
+              "combine-combined": 32,
+              "combine-normalized": 32,
+              "combine-down": 31,
+              "combine-silu": 31,
+              "combine-up": 34,
+              "combine-output": 34
+            }
+          }
+        }
+      ],
+      "mlp_readback": [],
+      "moe_readback": []
+    },
+    {
+      "rank": 1,
+      "witnesses": [
+        {
+          "sample": 4,
+          "rows": 2292,
+          "first_decoder_difference": "3:mlp-input",
+          "decoder_changed_blocks": {
+            "3:entry": 0,
+            "3:attention-input": 0,
+            "3:attention-output": 0,
+            "3:mlp-hc-residual": 0,
+            "3:mlp-hc-injection": 0,
+            "3:mlp-input": 31,
+            "3:mlp-output": 32,
+            "4:entry": 0,
+            "4:attention-input": 34,
+            "4:attention-output": 34,
+            "4:mlp-hc-residual": 32,
+            "4:mlp-hc-injection": 3,
+            "4:mlp-input": 34,
+            "4:mlp-output": 34
+          },
+          "stage_changed_blocks": {
+            "mlp-family-layer3": {
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 34,
+              "combine-output": 31
+            },
+            "attention-family-layer4": {
+              "combine-combined": 32,
+              "combine-normalized": 32,
+              "combine-down": 31,
+              "combine-silu": 31,
+              "combine-up": 34,
+              "combine-output": 34
+            }
+          }
+        },
+        {
+          "sample": 5,
+          "rows": 2292,
+          "first_decoder_difference": "3:mlp-input",
+          "decoder_changed_blocks": {
+            "3:entry": 0,
+            "3:attention-input": 0,
+            "3:attention-output": 0,
+            "3:mlp-hc-residual": 0,
+            "3:mlp-hc-injection": 0,
+            "3:mlp-input": 31,
+            "3:mlp-output": 32,
+            "4:entry": 0,
+            "4:attention-input": 34,
+            "4:attention-output": 34,
+            "4:mlp-hc-residual": 32,
+            "4:mlp-hc-injection": 3,
+            "4:mlp-input": 34,
+            "4:mlp-output": 34
+          },
+          "stage_changed_blocks": {
+            "mlp-family-layer3": {
+              "combine-combined": 0,
+              "combine-normalized": 0,
+              "combine-down": 0,
+              "combine-silu": 0,
+              "combine-up": 34,
+              "combine-output": 31
+            },
+            "attention-family-layer4": {
+              "combine-combined": 32,
+              "combine-normalized": 32,
+              "combine-down": 31,
+              "combine-silu": 31,
+              "combine-up": 34,
+              "combine-output": 34
+            }
+          }
+        }
+      ],
+      "mlp_readback": [],
+      "moe_readback": []
+    }
+  ],
+  "exact_cpu_slice": [
+    {
+      "rank": 0,
+      "weight_sha256": "e06766900daa0b6ad0fee742aaa4f491eca521c32edda8e0162c05ed818133e1",
+      "matched_input_rows": 2164,
+      "held_out_geometry": 2168,
+      "exact_reference": [
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "differing_words": 58,
+          "exact_reference_agreement": {
+            "mixed": 20,
+            "solo": 35,
+            "neither": 3
+          }
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "differing_words": 58,
+          "exact_reference_agreement": {
+            "mixed": 20,
+            "solo": 35,
+            "neither": 3
+          }
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "weight_sha256": "e06766900daa0b6ad0fee742aaa4f491eca521c32edda8e0162c05ed818133e1",
+      "matched_input_rows": 2164,
+      "held_out_geometry": 2168,
+      "exact_reference": [
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "differing_words": 58,
+          "exact_reference_agreement": {
+            "mixed": 20,
+            "solo": 35,
+            "neither": 3
+          }
+        },
+        {
+          "rows": 2292,
+          "focal_start": 128,
+          "differing_words": 58,
+          "exact_reference_agreement": {
+            "mixed": 20,
+            "solo": 35,
+            "neither": 3
+          }
+        }
+      ]
+    }
+  ],
+  "historical_operand_reuse": {
+    "matching_focal_blocks": 0,
+    "blocks_per_rank_geometry": 34
+  },
+  "restoration": {
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "lease_reacquired": true,
+    "exit_code": 0
+  }
+}

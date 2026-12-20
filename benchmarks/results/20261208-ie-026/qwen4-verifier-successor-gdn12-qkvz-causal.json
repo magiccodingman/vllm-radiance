@@ -1,0 +1,327 @@
+{
+  "ranks": {
+    "0": {
+      "baseline": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [],
+        "exit.05.block": [],
+        "exit.06.block": [],
+        "exit.07.block": [],
+        "exit.08.block": [],
+        "exit.09.block": [],
+        "exit.10.block": [],
+        "exit.11.block": [],
+        "exit.12.block": [
+          53,
+          54
+        ],
+        "exit.13.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "exit.14.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "exit.15.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "gdn12.a": [],
+        "gdn12.b": [],
+        "gdn12.conv": [],
+        "gdn12.normalized": [
+          54
+        ],
+        "gdn12.out_local": [
+          54,
+          56
+        ],
+        "gdn12.out_reduced": [
+          53,
+          54,
+          56
+        ],
+        "gdn12.qkv": [
+          55
+        ],
+        "gdn12.recurrent": [],
+        "gdn12.z": [
+          54
+        ],
+        "layer12.attention_input": [],
+        "layer12.attention_result": [
+          53,
+          54,
+          56
+        ],
+        "layer12.input": [
+          55
+        ],
+        "layer12.mlp_input": [
+          53,
+          54
+        ],
+        "layer12.mlp_result": [
+          53,
+          54
+        ],
+        "successor.layer12.carried_block": [],
+        "successor.layer12.carried_injection": [],
+        "successor.layer12.qkvz_input": [],
+        "successor.layer12.qkvz_raw": [
+          54,
+          55
+        ]
+      },
+      "canonical_qkv": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [],
+        "exit.05.block": [],
+        "exit.06.block": [],
+        "exit.07.block": [],
+        "exit.08.block": [],
+        "exit.09.block": [],
+        "exit.10.block": [],
+        "exit.11.block": [],
+        "exit.12.block": [
+          53
+        ],
+        "exit.13.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "exit.14.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "exit.15.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "gdn12.a": [],
+        "gdn12.b": [],
+        "gdn12.conv": [],
+        "gdn12.normalized": [],
+        "gdn12.out_local": [
+          56
+        ],
+        "gdn12.out_reduced": [
+          53,
+          56
+        ],
+        "gdn12.qkv": [],
+        "gdn12.recurrent": [],
+        "gdn12.z": [],
+        "layer12.attention_input": [],
+        "layer12.attention_result": [
+          53,
+          56
+        ],
+        "layer12.input": [
+          55
+        ],
+        "layer12.mlp_input": [
+          53
+        ],
+        "layer12.mlp_result": [
+          53
+        ],
+        "successor.layer12.carried_block": [],
+        "successor.layer12.carried_injection": [],
+        "successor.layer12.qkvz_effective": [],
+        "successor.layer12.qkvz_input": [],
+        "successor.layer12.qkvz_raw": [
+          54,
+          55
+        ]
+      },
+      "emitted_tokens_equal": true,
+      "first_differing_decoder_exit": 12,
+      "raw_target_logits_equal": false
+    },
+    "1": {
+      "baseline": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [],
+        "exit.05.block": [],
+        "exit.06.block": [],
+        "exit.07.block": [],
+        "exit.08.block": [],
+        "exit.09.block": [],
+        "exit.10.block": [],
+        "exit.11.block": [],
+        "exit.12.block": [
+          53,
+          54
+        ],
+        "exit.13.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "exit.14.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "exit.15.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "gdn12.a": [],
+        "gdn12.b": [],
+        "gdn12.conv": [],
+        "gdn12.normalized": [],
+        "gdn12.out_local": [
+          53
+        ],
+        "gdn12.out_reduced": [
+          53,
+          54,
+          56
+        ],
+        "gdn12.qkv": [],
+        "gdn12.recurrent": [],
+        "gdn12.z": [
+          53
+        ],
+        "layer12.attention_input": [],
+        "layer12.attention_result": [
+          53,
+          54,
+          56
+        ],
+        "layer12.input": [
+          55
+        ],
+        "layer12.mlp_input": [
+          53,
+          54
+        ],
+        "layer12.mlp_result": [
+          53,
+          54
+        ],
+        "successor.layer12.carried_block": [],
+        "successor.layer12.carried_injection": [],
+        "successor.layer12.qkvz_input": [],
+        "successor.layer12.qkvz_raw": [
+          53
+        ]
+      },
+      "canonical_qkv": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [],
+        "exit.04.block": [],
+        "exit.05.block": [],
+        "exit.06.block": [],
+        "exit.07.block": [],
+        "exit.08.block": [],
+        "exit.09.block": [],
+        "exit.10.block": [],
+        "exit.11.block": [],
+        "exit.12.block": [
+          53
+        ],
+        "exit.13.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "exit.14.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "exit.15.block": [
+          53,
+          54,
+          55,
+          56
+        ],
+        "gdn12.a": [],
+        "gdn12.b": [],
+        "gdn12.conv": [],
+        "gdn12.normalized": [],
+        "gdn12.out_local": [
+          53
+        ],
+        "gdn12.out_reduced": [
+          53,
+          56
+        ],
+        "gdn12.qkv": [],
+        "gdn12.recurrent": [],
+        "gdn12.z": [],
+        "layer12.attention_input": [],
+        "layer12.attention_result": [
+          53,
+          56
+        ],
+        "layer12.input": [
+          55
+        ],
+        "layer12.mlp_input": [
+          53
+        ],
+        "layer12.mlp_result": [
+          53
+        ],
+        "successor.layer12.carried_block": [],
+        "successor.layer12.carried_injection": [],
+        "successor.layer12.qkvz_effective": [],
+        "successor.layer12.qkvz_input": [],
+        "successor.layer12.qkvz_raw": [
+          53
+        ]
+      },
+      "emitted_tokens_equal": true,
+      "first_differing_decoder_exit": 12,
+      "raw_target_logits_equal": false
+    }
+  },
+  "restored_streams": {
+    "solo": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mixed": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

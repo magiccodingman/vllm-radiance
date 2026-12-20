@@ -1,0 +1,110 @@
+{
+  "run": "ie026-a11-prefill-shapes-UaCKdhN1",
+  "prefill_budget": 4096,
+  "rank_pair_matches": 12,
+  "prefills": [
+    {
+      "prompt": 64,
+      "actual_rows": 64,
+      "padded_rows": 64,
+      "prior": 0,
+      "mode": "NONE",
+      "count": 3
+    },
+    {
+      "prompt": 2016,
+      "actual_rows": 2016,
+      "padded_rows": 2016,
+      "prior": 0,
+      "mode": "NONE",
+      "count": 3
+    },
+    {
+      "prompt": 2056,
+      "actual_rows": 2056,
+      "padded_rows": 2056,
+      "prior": 0,
+      "mode": "NONE",
+      "count": 3
+    },
+    {
+      "prompt": 2164,
+      "actual_rows": 2164,
+      "padded_rows": 2164,
+      "prior": 0,
+      "mode": "NONE",
+      "count": 3
+    }
+  ],
+  "fidelity": {
+    "64": {
+      "observer_off_changed_selected": [
+        0,
+        0,
+        0
+      ],
+      "observer_on_changed_selected": [
+        0,
+        0,
+        0
+      ],
+      "cross_mode_token_matches": 9,
+      "cross_mode_score_matches": 9
+    },
+    "2016": {
+      "observer_off_changed_selected": [
+        0,
+        0,
+        0
+      ],
+      "observer_on_changed_selected": [
+        0,
+        0,
+        0
+      ],
+      "cross_mode_token_matches": 9,
+      "cross_mode_score_matches": 9
+    },
+    "2056": {
+      "observer_off_changed_selected": [
+        32,
+        31,
+        32
+      ],
+      "observer_on_changed_selected": [
+        32,
+        32,
+        32
+      ],
+      "cross_mode_token_matches": 9,
+      "cross_mode_score_matches": 0
+    },
+    "2164": {
+      "observer_off_changed_selected": [
+        30,
+        31,
+        32
+      ],
+      "observer_on_changed_selected": [
+        32,
+        30,
+        30
+      ],
+      "cross_mode_token_matches": 9,
+      "cross_mode_score_matches": 0
+    }
+  },
+  "private_fidelity_report_sha256": "4429dda7d9633bc3188bb272ec4f2e9511f0c52d7b073e4bcfecde1fa2f2d7c3",
+  "restoration": {
+    "exit": 0,
+    "health": 200,
+    "stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "lease_released": true
+  },
+  "interpretation": "The 2056 and 2164 prompts reproduced score variability despite each having a single observed unpadded prefill. Chunking is not required for this fixture. Token equality alone does not qualify scores."
+}

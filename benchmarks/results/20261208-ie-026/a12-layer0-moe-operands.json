@@ -1,0 +1,167 @@
+{
+  "capture": "ie026-a12-layer0-moe-operands-6Olj61Aw",
+  "control": "ie026-a12-layer0-moe-live-0t1Pc6ZK",
+  "capture_revision": "b719c00f",
+  "custody_revision": "cc580816",
+  "scope": "Dual R9700 Qwen4 AMD MXFP4 joint HC-up control. M2164 solo and two matched M2292 repetitions.",
+  "custody": {
+    "sha256": "a49262812808ae166c91b5b15fd16c9ab64b6880b722c7139d60ade802b59274",
+    "weights": [
+      {
+        "router": {
+          "dtype": "torch.bfloat16",
+          "rank": 0,
+          "sha256": "5f15094df25c2d8d8cef4c7b15fe72ba92daf3b25c01bc1e97fea68f72453a9a",
+          "shape": [
+            256,
+            2048
+          ],
+          "stage": "router",
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "shared-down_proj": {
+          "dtype": "torch.bfloat16",
+          "rank": 0,
+          "sha256": "4b8be016d1d629520fe743f067e6d294e37d5e86ae8b18992772dc252303a860",
+          "shape": [
+            2048,
+            256
+          ],
+          "stage": "shared-down_proj",
+          "stride": [
+            256,
+            1
+          ]
+        },
+        "shared-gate": {
+          "dtype": "torch.bfloat16",
+          "rank": 0,
+          "sha256": "6b0ebddc027d5c62b8ca70b4e9bbb96420ed3f929ba4c70c227369d853b47ec4",
+          "shape": [
+            1,
+            2048
+          ],
+          "stage": "shared-gate",
+          "stride": [
+            2048,
+            1
+          ]
+        }
+      },
+      {
+        "router": {
+          "dtype": "torch.bfloat16",
+          "rank": 1,
+          "sha256": "5f15094df25c2d8d8cef4c7b15fe72ba92daf3b25c01bc1e97fea68f72453a9a",
+          "shape": [
+            256,
+            2048
+          ],
+          "stage": "router",
+          "stride": [
+            2048,
+            1
+          ]
+        },
+        "shared-down_proj": {
+          "dtype": "torch.bfloat16",
+          "rank": 1,
+          "sha256": "926fd997299dbaf7395c62dbc6e5e302541b9ca2c9388ddddf64834b68be8758",
+          "shape": [
+            2048,
+            256
+          ],
+          "stage": "shared-down_proj",
+          "stride": [
+            256,
+            1
+          ]
+        },
+        "shared-gate": {
+          "dtype": "torch.bfloat16",
+          "rank": 1,
+          "sha256": "6b0ebddc027d5c62b8ca70b4e9bbb96420ed3f929ba4c70c227369d853b47ec4",
+          "shape": [
+            1,
+            2048
+          ],
+          "stage": "shared-gate",
+          "stride": [
+            2048,
+            1
+          ]
+        }
+      }
+    ],
+    "matched": [
+      {
+        "rank": 0,
+        "sample": 4,
+        "changed": {
+          "router-input": 0,
+          "router": 21,
+          "shared-gate_up_proj": 0,
+          "shared-down_proj-input": 0,
+          "shared-down_proj": 34,
+          "shared-gate-input": 0,
+          "shared-gate": 2,
+          "shared-output": 34,
+          "experts-output": 34,
+          "final-output": 34
+        }
+      },
+      {
+        "rank": 0,
+        "sample": 5,
+        "changed": {
+          "router-input": 0,
+          "router": 21,
+          "shared-gate_up_proj": 0,
+          "shared-down_proj-input": 0,
+          "shared-down_proj": 34,
+          "shared-gate-input": 0,
+          "shared-gate": 2,
+          "shared-output": 34,
+          "experts-output": 34,
+          "final-output": 34
+        }
+      },
+      {
+        "rank": 1,
+        "sample": 4,
+        "changed": {
+          "router-input": 0,
+          "router": 21,
+          "shared-gate_up_proj": 0,
+          "shared-down_proj-input": 0,
+          "shared-down_proj": 34,
+          "shared-gate-input": 0,
+          "shared-gate": 2,
+          "shared-output": 34,
+          "experts-output": 34,
+          "final-output": 34
+        }
+      },
+      {
+        "rank": 1,
+        "sample": 5,
+        "changed": {
+          "router-input": 0,
+          "router": 21,
+          "shared-gate_up_proj": 0,
+          "shared-down_proj-input": 0,
+          "shared-down_proj": 34,
+          "shared-gate-input": 0,
+          "shared-gate": 2,
+          "shared-output": 34,
+          "experts-output": 34,
+          "final-output": 34
+        }
+      }
+    ]
+  },
+  "interpretation": "The exact inputs to all three observed BF16 projections agree over the complete 2164-token focal span. Their outputs differ. Router and shared scalar-gate weights are replicated; shared down has distinct loaded rank fingerprints. Projection outputs and matched request wires reproduce the preceding passive controls."
+}

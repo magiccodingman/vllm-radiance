@@ -1,0 +1,169 @@
+{
+  "ranks": {
+    "0": {
+      "baseline": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [
+          53,
+          54
+        ],
+        "qsa.attention-result": [],
+        "qsa.effective-qkv": [
+          54
+        ],
+        "qsa.input": [],
+        "qsa.main-query": [
+          54
+        ],
+        "qsa.out_local": [
+          53,
+          55
+        ],
+        "qsa.out_reduced": [
+          53,
+          54
+        ],
+        "qsa.out_replayed": [
+          53,
+          55
+        ],
+        "qsa.projection-input": [],
+        "qsa.projection-output": [
+          53,
+          54
+        ],
+        "qsa.raw-qkv": [
+          54
+        ],
+        "qsa.selected": []
+      },
+      "canonical_qkv": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [
+          53
+        ],
+        "qsa.attention-result": [],
+        "qsa.effective-qkv": [],
+        "qsa.input": [],
+        "qsa.main-query": [],
+        "qsa.out_local": [
+          53,
+          55
+        ],
+        "qsa.out_reduced": [],
+        "qsa.out_replayed": [
+          53,
+          55
+        ],
+        "qsa.projection-input": [],
+        "qsa.projection-output": [],
+        "qsa.raw-qkv": [
+          54
+        ],
+        "qsa.selected": []
+      },
+      "raw_target_logits_equal": false
+    },
+    "1": {
+      "baseline": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [
+          53,
+          54
+        ],
+        "qsa.attention-result": [
+          53,
+          54
+        ],
+        "qsa.effective-qkv": [
+          53,
+          54,
+          55
+        ],
+        "qsa.input": [],
+        "qsa.main-query": [
+          53,
+          54
+        ],
+        "qsa.out_local": [
+          53,
+          54,
+          56
+        ],
+        "qsa.out_reduced": [
+          53,
+          54
+        ],
+        "qsa.out_replayed": [
+          53,
+          54,
+          56
+        ],
+        "qsa.projection-input": [
+          53,
+          54
+        ],
+        "qsa.projection-output": [
+          53,
+          54
+        ],
+        "qsa.raw-qkv": [
+          53,
+          54,
+          55
+        ],
+        "qsa.selected": []
+      },
+      "canonical_qkv": {
+        "exit.00.block": [],
+        "exit.01.block": [],
+        "exit.02.block": [],
+        "exit.03.block": [
+          53
+        ],
+        "qsa.attention-result": [],
+        "qsa.effective-qkv": [],
+        "qsa.input": [],
+        "qsa.main-query": [],
+        "qsa.out_local": [
+          53,
+          56
+        ],
+        "qsa.out_reduced": [],
+        "qsa.out_replayed": [
+          53,
+          56
+        ],
+        "qsa.projection-input": [],
+        "qsa.projection-output": [],
+        "qsa.raw-qkv": [
+          53,
+          54,
+          55
+        ],
+        "qsa.selected": []
+      },
+      "raw_target_logits_equal": false
+    }
+  },
+  "restored_streams": {
+    "solo": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    },
+    "mixed": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  }
+}

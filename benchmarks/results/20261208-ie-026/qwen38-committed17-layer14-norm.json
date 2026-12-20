@@ -1,0 +1,46 @@
+[
+  {
+    "rank": 0,
+    "differences": {
+      "hidden": [],
+      "residual": [],
+      "weight": [],
+      "added": [],
+      "normalized": [
+        1962
+      ]
+    },
+    "fp64_reference_differing_words": {
+      "unrounded_sum": {
+        "serial": 0,
+        "verifier": 1
+      },
+      "bf16_rounded_sum": {
+        "serial": 1958,
+        "verifier": 1959
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "differences": {
+      "hidden": [],
+      "residual": [],
+      "weight": [],
+      "added": [],
+      "normalized": [
+        1962
+      ]
+    },
+    "fp64_reference_differing_words": {
+      "unrounded_sum": {
+        "serial": 0,
+        "verifier": 1
+      },
+      "bf16_rounded_sum": {
+        "serial": 1958,
+        "verifier": 1959
+      }
+    }
+  }
+]

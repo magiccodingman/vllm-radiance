@@ -1,0 +1,150 @@
+{
+  "run": "ie026-a12-block22-boundary.tJeMbxRp",
+  "predecessor": "ie026-a12-block21-rebased-causal.PRAdB7x9",
+  "observer_off_exact": true,
+  "accepted_wire_exact": true,
+  "raw_logits_unchanged": true,
+  "all_exit_fingerprints_unchanged": true,
+  "ranks": {
+    "0": {
+      "observed_sites": [
+        "layer22.input",
+        "layer22.carried_block",
+        "layer22.carried_injection",
+        "layer22.attention_input",
+        "gdn22.qkv",
+        "gdn22.a",
+        "gdn22.b",
+        "gdn22.conv",
+        "gdn22.recurrent",
+        "gdn22.z",
+        "gdn22.normalized",
+        "gdn22.out_reduced",
+        "layer22.attention_result",
+        "layer22.mlp_input",
+        "layer22.mlp_result",
+        "exit.22.block"
+      ],
+      "differences": [
+        {},
+        {
+          "gdn22.qkv": [
+            49
+          ],
+          "gdn22.out_reduced": [
+            48
+          ],
+          "layer22.attention_result": [
+            48
+          ],
+          "layer22.mlp_input": [
+            48
+          ],
+          "layer22.mlp_result": [
+            48
+          ],
+          "exit.22.block": [
+            48
+          ]
+        },
+        {
+          "gdn22.qkv": [
+            49
+          ],
+          "gdn22.out_reduced": [
+            48
+          ],
+          "layer22.attention_result": [
+            48
+          ],
+          "layer22.mlp_input": [
+            48
+          ],
+          "layer22.mlp_result": [
+            48
+          ],
+          "exit.22.block": [
+            48
+          ]
+        },
+        {}
+      ]
+    },
+    "1": {
+      "observed_sites": [
+        "layer22.input",
+        "layer22.carried_block",
+        "layer22.carried_injection",
+        "layer22.attention_input",
+        "gdn22.qkv",
+        "gdn22.a",
+        "gdn22.b",
+        "gdn22.conv",
+        "gdn22.recurrent",
+        "gdn22.z",
+        "gdn22.normalized",
+        "gdn22.out_reduced",
+        "layer22.attention_result",
+        "layer22.mlp_input",
+        "layer22.mlp_result",
+        "exit.22.block"
+      ],
+      "differences": [
+        {},
+        {
+          "gdn22.qkv": [
+            48
+          ],
+          "gdn22.recurrent": [
+            48
+          ],
+          "gdn22.normalized": [
+            48
+          ],
+          "gdn22.out_reduced": [
+            48
+          ],
+          "layer22.attention_result": [
+            48
+          ],
+          "layer22.mlp_input": [
+            48
+          ],
+          "layer22.mlp_result": [
+            48
+          ],
+          "exit.22.block": [
+            48
+          ]
+        },
+        {
+          "gdn22.qkv": [
+            48
+          ],
+          "gdn22.recurrent": [
+            48
+          ],
+          "gdn22.normalized": [
+            48
+          ],
+          "gdn22.out_reduced": [
+            48
+          ],
+          "layer22.attention_result": [
+            48
+          ],
+          "layer22.mlp_input": [
+            48
+          ],
+          "layer22.mlp_result": [
+            48
+          ],
+          "exit.22.block": [
+            48
+          ]
+        },
+        {}
+      ]
+    }
+  }
+}

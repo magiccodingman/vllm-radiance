@@ -1,0 +1,46 @@
+{
+  "arms": {
+    "solo": {
+      "input_sha256": "28c18687d11753f27730680c5c85ef60a851498f5c2ce8910dd93c851d94e66c",
+      "effective_sha256": "5e9d5f1861994ea0a2ad5117adc4592ff00538180f4be93ee76771baf277f4cb",
+      "stock_differences": 1,
+      "output_sha256": [
+        "32eebb4a3edf2f3026314a1d6111c9440da683d63f5d524fadc84382c841762e",
+        "32eebb4a3edf2f3026314a1d6111c9440da683d63f5d524fadc84382c841762e"
+      ],
+      "first_query_hashes": {
+        "hidden": "4343d13d78fa2dcbd028e9a3822a95e09aee7b4c3026314c36fe8b0f5c33ac67",
+        "target_logits": "07327cae3724c583b8a4f0476de341b9c65284dfe33330260fe2511306a9db52"
+      },
+      "focal_wire": {
+        "query_position": 56,
+        "token_id": "4523540f1504cd17100c4835e85b7eefd49911580f8efff0599a8f283be6b9e3",
+        "token_logprobs": "e0cf9cebf10525d45839853d69bf5f1874622e4c83c53a558d04a7d2a4010d3d",
+        "top_logprobs": "16892e06311e469ff33b97186bdc0fb38c80829704408c64d099c4e933cf7511"
+      }
+    },
+    "mixed": {
+      "input_sha256": "28c18687d11753f27730680c5c85ef60a851498f5c2ce8910dd93c851d94e66c",
+      "effective_sha256": "5e9d5f1861994ea0a2ad5117adc4592ff00538180f4be93ee76771baf277f4cb",
+      "stock_differences": 0,
+      "output_sha256": [
+        "32eebb4a3edf2f3026314a1d6111c9440da683d63f5d524fadc84382c841762e",
+        "32eebb4a3edf2f3026314a1d6111c9440da683d63f5d524fadc84382c841762e"
+      ],
+      "first_query_hashes": {
+        "hidden": "617916230485b764d3a8cc958828bfbcbd9a24d083be0179d084a030d50ffb52",
+        "target_logits": "32ed50b4c24f5794340a4677f5d6c314d43eded942261f3e52dd96b79d364d20"
+      },
+      "focal_wire": {
+        "query_position": 56,
+        "token_id": "4523540f1504cd17100c4835e85b7eefd49911580f8efff0599a8f283be6b9e3",
+        "token_logprobs": "555d203210d0e95374d489b31722c2d0d32eea25a62a72e5e8c943f745e45a76",
+        "top_logprobs": "61d1290390ecbe2cc296e5bcd82e8b2b9f2878625a3aaadb394811402a3a745b"
+      }
+    }
+  },
+  "first_unequal_exit": {
+    "0": 20,
+    "1": 20
+  }
+}

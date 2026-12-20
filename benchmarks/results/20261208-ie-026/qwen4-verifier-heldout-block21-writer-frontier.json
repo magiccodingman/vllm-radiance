@@ -1,0 +1,960 @@
+{
+  "controls": {
+    "ranks": {
+      "0": {
+        "unobserved_sites": [],
+        "cases": [
+          {
+            "step": 1,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null
+          },
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                49
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv"
+          },
+          {
+            "step": 13,
+            "slot": 1,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                49
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv"
+          },
+          {
+            "step": 19,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null
+          }
+        ]
+      },
+      "1": {
+        "unobserved_sites": [],
+        "cases": [
+          {
+            "step": 1,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null
+          },
+          {
+            "step": 7,
+            "slot": 0,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                46,
+                47,
+                48
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48,
+                49
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv"
+          },
+          {
+            "step": 13,
+            "slot": 1,
+            "rows": 8,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [
+                46,
+                47,
+                48
+              ],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [
+                48,
+                49
+              ],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": "gdn8.qkv"
+          },
+          {
+            "step": 19,
+            "slot": 0,
+            "rows": 4,
+            "changed_positions": {
+              "layer8.input": [],
+              "layer8.carried_block": [],
+              "layer8.carried_injection": [],
+              "layer8.attention_input": [],
+              "gdn8.qkv": [],
+              "gdn8.a": [],
+              "gdn8.b": [],
+              "gdn8.conv": [],
+              "gdn8.recurrent": [],
+              "gdn8.z": [],
+              "gdn8.normalized": [],
+              "gdn8.out_local": [],
+              "gdn8.out_reduced": [],
+              "layer8.attention_result": [],
+              "layer8.mlp_input": [],
+              "layer8.mlp_result": [],
+              "exit.08.block": []
+            },
+            "first_observed_difference": null
+          }
+        ]
+      }
+    },
+    "frozen_raw_logits_exact": true,
+    "observer_off_exact": true,
+    "restored_stream": {
+      "done": true,
+      "chunks": 4,
+      "content_chunks": 2,
+      "finish_events": 1
+    }
+  },
+  "changed_positions": {
+    "0": {
+      "gdn20.conv": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn20.normalized": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn20.out_local": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn20.out_reduced": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "gdn20.qkvz_input": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn20.qkvz_raw": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn20.recurrent": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn21.conv": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn21.normalized": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn21.out_local": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn21.out_reduced": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn21.qkvz_input": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "gdn21.qkvz_raw": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "gdn21.recurrent": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "layer20.attention_input": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "layer20.attention_result": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "layer20.input": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "layer20.mlp_input": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "layer20.mlp_result": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "layer21.attention_input": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "layer21.attention_result": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "layer21.hc_block_in": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "layer21.hc_injection_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "layer21.hc_residual_in": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "layer21.hc_residual_out": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "layer21.input": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "layer21.mlp_input": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "layer21.mlp_result": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "writer.exit.19.block": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.19.injection": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.19.residual": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.20.block": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "writer.exit.20.injection": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.20.residual": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "writer.exit.21.block": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "writer.exit.21.injection": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.21.residual": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ]
+    },
+    "1": {
+      "gdn20.conv": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "gdn20.normalized": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "gdn20.out_local": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn20.out_reduced": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "gdn20.qkvz_input": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "gdn20.qkvz_raw": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn20.recurrent": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "gdn21.conv": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn21.normalized": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn21.out_local": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn21.out_reduced": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn21.qkvz_input": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "gdn21.qkvz_raw": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "gdn21.recurrent": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "layer20.attention_input": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "layer20.attention_result": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "layer20.input": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "layer20.mlp_input": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "layer20.mlp_result": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "layer21.attention_input": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "layer21.attention_result": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "layer21.hc_block_in": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "layer21.hc_injection_in": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "layer21.hc_residual_in": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "layer21.hc_residual_out": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "layer21.input": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "layer21.mlp_input": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "layer21.mlp_result": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "writer.exit.19.block": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.19.injection": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.19.residual": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.20.block": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "writer.exit.20.injection": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.20.residual": [
+        [],
+        [
+          44
+        ],
+        [
+          44
+        ],
+        []
+      ],
+      "writer.exit.21.block": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ],
+      "writer.exit.21.injection": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "writer.exit.21.residual": [
+        [],
+        [
+          44,
+          45
+        ],
+        [
+          44,
+          45
+        ],
+        []
+      ]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+--- a/hooks/model.py
++++ b/hooks/model.py
+@@ -357,6 +357,11 @@
+             observe_ple_bridge("pending-output", prev_block_output, positions, self.use_hc_sequence_parallel)
+             observe_ple_bridge("pending-injection", prev_injection, positions, self.use_hc_sequence_parallel)
+         attn_hc = self.attn_hyper_connection
++        if self.layer_idx in (2, 3):
++            from ie026_qwen4_prefill_boundary import observe_attention_family
++            for label, value in (("entry", hidden_states), ("pending-output", prev_block_output),
++                                 ("pending-injection", prev_injection)):
++                observe_attention_family(label, value, positions, layer=self.layer_idx)
+         if self.ple is not None:
+             # PLE adds directly to the multi-stream state, so pending HC state
+             # must be materialized before the addition.
+@@ -369,6 +374,8 @@
+             if self.layer_idx == 1:
+                 from ie026_qwen4_prefill_boundary import observe_ple_bridge
+                 observe_ple_bridge("post-combine", hidden_states, positions, self.use_hc_sequence_parallel)
++            if self.layer_idx in (2, 3):
++                observe_attention_family("pre-ple", hidden_states, positions, layer=self.layer_idx)
+             if input_ids is None or query_start_loc is None or ngram_context is None:
+                 raise RuntimeError("PLE inputs were not prepared")
+             hidden_states = self.ple(
+@@ -382,13 +389,17 @@
+         if self.layer_idx == 1:
+             from ie026_qwen4_prefill_boundary import observe_ple_bridge
+             observe_ple_bridge("post-ple", hidden_states, positions, self.use_hc_sequence_parallel)
++        if self.layer_idx in (2, 3) and self.ple is not None:
++            observe_attention_family("post-ple", hidden_states, positions, layer=self.layer_idx)
+         # Fuse a pending combine with this HC module's mix when possible.
+         if prev_block_output is not None and prev_injection is not None:
+             hidden_states, block_input, injection = attn_hc.combine_and_mix(
+-                hidden_states, prev_block_output, prev_injection
++                hidden_states, prev_block_output, prev_injection,
++                mlp_history_positions=positions if self.layer_idx in (2, 3) else None,
++                mlp_history_layer=self.layer_idx,
+             )
+         else:
+-            if self.layer_idx in (0, 1):
++            if self.layer_idx in (0, 1, 2, 3):
+                 hidden_states, block_input, injection = attn_hc.mix(
+                     hidden_states, history_positions=positions, history_layer=self.layer_idx)
+             else:
+@@ -400,6 +411,8 @@
+         if self.layer_idx == 1:
+             from ie026_qwen4_prefill_boundary import observe_ple_bridge
+             observe_ple_bridge("attention-input", block_input, positions, self.use_hc_sequence_parallel)
++        if self.layer_idx in (2, 3):
++            observe_attention_family("attention-input", block_input, positions, layer=self.layer_idx)
+         observe(self.layer_idx, "attention-input", block_input, positions, self.use_hc_sequence_parallel)
+         if aux_taps is not None:
+             aux_taps.append(block_input.clone())
+@@ -416,6 +429,8 @@
+         if self.layer_idx == 1:
+             from ie026_qwen4_prefill_boundary import observe_ple_bridge
+             observe_ple_bridge("attention-output", attn_out, positions, self.use_hc_sequence_parallel)
++        if self.layer_idx in (2, 3):
++            observe_attention_family("attention-output", attn_out, positions, layer=self.layer_idx)
+         observe(self.layer_idx, "attention-output", attn_out, positions, self.use_hc_sequence_parallel)
+         mlp_hc = self.mlp_hyper_connection
+         if self.use_hc_sequence_parallel:
+--- a/hooks/hyperconnection.py
++++ b/hooks/hyperconnection.py
+@@ -393,7 +393,7 @@
+             if mlp_history_layer == 0:
+                 intervene_hc_up("mlp", lowrank, gate, mlp_history_positions,
+                                 weight=self.input_mix_weight_up.weight)
+-            else:
++            elif mlp_history_layer == 1:
+                 intervene_hc_up("layer1-mlp", lowrank, gate, mlp_history_positions,
+                                 weight=self.input_mix_weight_up.weight)
+         block_input = hc_gate_mix(xn, gate, self.hc_count)

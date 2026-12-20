@@ -1,0 +1,44 @@
+{
+  "run": "ie026-q38-serial-decoder.8GDbrljo",
+  "first_wire_token_difference": 39,
+  "common_history_ranks": [
+    {
+      "rank": 0,
+      "init_position": 10,
+      "rows_for_common_history": 32,
+      "covers_full_common_history": false,
+      "covers_wire_split": false,
+      "first_hidden_difference": 1,
+      "first_logit_difference": 1,
+      "first_top_token_difference": null,
+      "decoder_boundary": {
+        "context_position": 11,
+        "embedding_exact": true,
+        "first_unequal_layer": 0,
+        "unequal_layers": 64
+      }
+    },
+    {
+      "rank": 1,
+      "init_position": 10,
+      "rows_for_common_history": 32,
+      "covers_full_common_history": false,
+      "covers_wire_split": false,
+      "first_hidden_difference": 1,
+      "first_logit_difference": 1,
+      "first_top_token_difference": null,
+      "decoder_boundary": {
+        "context_position": 11,
+        "embedding_exact": true,
+        "first_unequal_layer": 0,
+        "unequal_layers": 64
+      }
+    }
+  ],
+  "restoration": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "run": "ie026-q38-layer16-live.Bc9PzToT",
+  "stock_run": "ie026-q38-layer16-operands.iUXSymhA",
+  "wire": {
+    "mode": "control",
+    "fixture": "c6ce5d4c55f194590aa04b4928ce5f366377e7c7abeda3675a7c73130e30a9ee",
+    "prefix_tokens": 12,
+    "prefix_digest": "d7702cab7813fbbcaa04eba71d1ec10dea28ef8224981f5fb16424c63f87994d",
+    "initial_position": 11,
+    "frozen_wire": false,
+    "arms": [
+      {
+        "marked": false,
+        "metrics": {
+          "vllm:spec_decode_num_drafts_total": 0,
+          "vllm:spec_decode_num_draft_tokens_total": 0,
+          "vllm:spec_decode_num_accepted_tokens_total": 0
+        },
+        "matches_stock_wire": true
+      },
+      {
+        "marked": true,
+        "metrics": {
+          "vllm:spec_decode_num_drafts_total": 0,
+          "vllm:spec_decode_num_draft_tokens_total": 0,
+          "vllm:spec_decode_num_accepted_tokens_total": 0
+        },
+        "matches_stock_wire": false
+      },
+      {
+        "marked": false,
+        "metrics": {
+          "vllm:spec_decode_num_drafts_total": 0,
+          "vllm:spec_decode_num_draft_tokens_total": 0,
+          "vllm:spec_decode_num_accepted_tokens_total": 0
+        },
+        "matches_stock_wire": true
+      }
+    ]
+  },
+  "layer": 16,
+  "restored_stream": {
+    "done": true,
+    "chunks": 4,
+    "content_chunks": 2,
+    "finish_events": 1
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "position": 12,
+      "logical_cache_update_verified": true,
+      "stages_exact_to_mtp": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": true,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "first_unequal_decoder_layer": 16,
+      "logits_exact_to_mtp": false,
+      "logits_changed_from_stock": true,
+      "serial_recurrence_capture_sha256": "7598c7f814f4ca034c6f127a14dc7141619ffd4ccb10fbf59b1949988b03ceea",
+      "verifier_recurrence_capture_sha256": "cfc7dbd20f44a4fb61799bf8966290bc517d2454900359a369256c7f73632c22",
+      "recurrence_comparison": {
+        "operands_exact": {
+          "packed_qkv": true,
+          "a": true,
+          "b": true,
+          "A_log": true,
+          "entry_state": true,
+          "dt_bias": true
+        },
+        "dt_bias_storage": {
+          "serial": "torch.bfloat16",
+          "mtp": "torch.float32"
+        },
+        "native_output": {
+          "words": 3072,
+          "unequal_words": 495,
+          "max_abs": 7.62939453125e-06
+        },
+        "next_state": {
+          "words": 393216,
+          "unequal_words": 391699,
+          "max_abs": 0.00024674832820892334
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "position": 12,
+      "logical_cache_update_verified": true,
+      "stages_exact_to_mtp": {
+        "input": true,
+        "qkvz": true,
+        "ba": true,
+        "convolution_split": true,
+        "core": false,
+        "z": true,
+        "norm": false,
+        "output": false
+      },
+      "first_unequal_decoder_layer": 16,
+      "logits_exact_to_mtp": false,
+      "logits_changed_from_stock": true,
+      "serial_recurrence_capture_sha256": "37a30891979746c5b0c5077d1164681a6e4ad5bdd107e6f5d2fa3f9357ca5918",
+      "verifier_recurrence_capture_sha256": "91c72a1ddb9e941a4c1d5cc9cfd393f72d5a1ef825f2be92418ad23f2ad9e935",
+      "recurrence_comparison": {
+        "operands_exact": {
+          "packed_qkv": true,
+          "a": true,
+          "b": true,
+          "A_log": true,
+          "entry_state": true,
+          "dt_bias": true
+        },
+        "dt_bias_storage": {
+          "serial": "torch.bfloat16",
+          "mtp": "torch.float32"
+        },
+        "native_output": {
+          "words": 3072,
+          "unequal_words": 668,
+          "max_abs": 6.103515625e-05
+        },
+        "next_state": {
+          "words": 393216,
+          "unequal_words": 392918,
+          "max_abs": 0.00020676851272583008
+        }
+      }
+    }
+  ]
+}
