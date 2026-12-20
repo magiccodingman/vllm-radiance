@@ -1,0 +1,871 @@
+{
+  "schema": 2,
+  "model": "qwen4-amd-mxfp4-smoke",
+  "salt": "ie027-tiesoak-tkQ3n27P-130816-c",
+  "input_tokens": 130816,
+  "output_tokens": 256,
+  "submitted": 2,
+  "completed": 2,
+  "elapsed_s": 75.43653538398212,
+  "request_timeout_s": 180,
+  "prompt_source": "synthetic C# declarations",
+  "aggregate_output_tps": 6.787162180684082,
+  "median_ttft_s": 52.96491213950503,
+  "p95_ttft_s": 73.21426205098396,
+  "median_request_decode_tps": 60.50953706837668,
+  "seconds_by_open_stream_count": {
+    "1": 41.12583265895955,
+    "2": 1.5888952250243165
+  },
+  "peak_active": 2.0,
+  "peak_queued": 1.0,
+  "scheduler_samples": 368,
+  "sampling_errors": [],
+  "requests": [
+    {
+      "request": 0,
+      "prompt_ids_sha256": "3c845eed753a4d6eff39ee82ff4776c54a3d9df93361335a0963e4cf20aadb01",
+      "submitted_s": 1.2739998055621982e-05,
+      "output_ids_sha256": "376764ec315907e05c84129913607ae5da1c8f55784558cc14165163cd70848d",
+      "usage": {
+        "prompt_tokens": 130816,
+        "total_tokens": 131072,
+        "completion_tokens": 256,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finish_reason": "length",
+      "ttft_s": 73.21426205098396,
+      "decode_tps": 114.95997435827178,
+      "chunks": [
+        [
+          73.21426205098396,
+          1
+        ],
+        [
+          73.24421916299616,
+          3
+        ],
+        [
+          73.27334211900597,
+          1
+        ],
+        [
+          73.30533371600905,
+          4
+        ],
+        [
+          73.33308668600512,
+          4
+        ],
+        [
+          73.363366621983,
+          4
+        ],
+        [
+          73.3935658900009,
+          2
+        ],
+        [
+          73.42149484698894,
+          4
+        ],
+        [
+          73.45122679299675,
+          1
+        ],
+        [
+          73.48127895398648,
+          4
+        ],
+        [
+          73.51347652700497,
+          4
+        ],
+        [
+          73.54099535098067,
+          4
+        ],
+        [
+          73.57221324098646,
+          2
+        ],
+        [
+          73.60028891600086,
+          4
+        ],
+        [
+          73.63081658800365,
+          1
+        ],
+        [
+          73.66852890598238,
+          4
+        ],
+        [
+          73.6982674819883,
+          4
+        ],
+        [
+          73.7300313419837,
+          4
+        ],
+        [
+          73.76127292198362,
+          2
+        ],
+        [
+          73.78923759798636,
+          4
+        ],
+        [
+          73.82008137498633,
+          1
+        ],
+        [
+          73.85027159299352,
+          4
+        ],
+        [
+          73.8828955689969,
+          4
+        ],
+        [
+          73.91279522198602,
+          4
+        ],
+        [
+          73.94303787898389,
+          2
+        ],
+        [
+          73.96888481199858,
+          4
+        ],
+        [
+          73.99865333698108,
+          1
+        ],
+        [
+          74.03002598500461,
+          4
+        ],
+        [
+          74.05892132499139,
+          4
+        ],
+        [
+          74.09294477698859,
+          4
+        ],
+        [
+          74.12396925999201,
+          2
+        ],
+        [
+          74.15595531699364,
+          4
+        ],
+        [
+          74.18592322900076,
+          1
+        ],
+        [
+          74.21604460800881,
+          4
+        ],
+        [
+          74.24700202298118,
+          4
+        ],
+        [
+          74.27898262999952,
+          4
+        ],
+        [
+          74.30838349100668,
+          2
+        ],
+        [
+          74.34108867598115,
+          4
+        ],
+        [
+          74.37068051399547,
+          1
+        ],
+        [
+          74.40094855098869,
+          4
+        ],
+        [
+          74.43304233599338,
+          4
+        ],
+        [
+          74.46699051899486,
+          4
+        ],
+        [
+          74.49699121998856,
+          2
+        ],
+        [
+          74.52797125399229,
+          4
+        ],
+        [
+          74.55995069100754,
+          1
+        ],
+        [
+          74.58897793898359,
+          4
+        ],
+        [
+          74.62008290100493,
+          4
+        ],
+        [
+          74.64998716398259,
+          4
+        ],
+        [
+          74.67898906298797,
+          4
+        ],
+        [
+          74.71689375798451,
+          3
+        ],
+        [
+          74.75891523098107,
+          4
+        ],
+        [
+          74.80310966700199,
+          4
+        ],
+        [
+          74.82809687498957,
+          4
+        ],
+        [
+          74.84684540098533,
+          2
+        ],
+        [
+          74.87009766799747,
+          4
+        ],
+        [
+          74.8890521209978,
+          1
+        ],
+        [
+          74.91202703298768,
+          4
+        ],
+        [
+          74.93297816099948,
+          4
+        ],
+        [
+          74.95197069298592,
+          4
+        ],
+        [
+          74.97395367198624,
+          4
+        ],
+        [
+          74.99294149398338,
+          3
+        ],
+        [
+          75.01194535600371,
+          4
+        ],
+        [
+          75.03197054899647,
+          4
+        ],
+        [
+          75.05756487700273,
+          3
+        ],
+        [
+          75.07395357298083,
+          3
+        ],
+        [
+          75.09502581899869,
+          4
+        ],
+        [
+          75.11588566799765,
+          1
+        ],
+        [
+          75.13503218698315,
+          4
+        ],
+        [
+          75.153761922993,
+          4
+        ],
+        [
+          75.17348636200768,
+          4
+        ],
+        [
+          75.19541404300253,
+          2
+        ],
+        [
+          75.21589934898657,
+          4
+        ],
+        [
+          75.23500742798205,
+          1
+        ],
+        [
+          75.25696785899345,
+          4
+        ],
+        [
+          75.27630203400622,
+          4
+        ],
+        [
+          75.29493671198725,
+          3
+        ],
+        [
+          75.32046113099204,
+          3
+        ],
+        [
+          75.33925487598754,
+          4
+        ],
+        [
+          75.36298615499982,
+          1
+        ],
+        [
+          75.39872730700881,
+          1
+        ],
+        [
+          75.4324253849918,
+          3
+        ]
+      ]
+    },
+    {
+      "request": 1,
+      "prompt_ids_sha256": "878a79c324ef33ecc206a8fa2a471b18fef5e0708c8d2eb1c2828c553ab9b7ed",
+      "submitted_s": 0.002148012979887426,
+      "output_ids_sha256": "376764ec315907e05c84129913607ae5da1c8f55784558cc14165163cd70848d",
+      "usage": {
+        "prompt_tokens": 130816,
+        "total_tokens": 131072,
+        "completion_tokens": 256,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finish_reason": "length",
+      "ttft_s": 32.7155622280261,
+      "decode_tps": 6.059099778481579,
+      "chunks": [
+        [
+          32.7155622280261,
+          1
+        ],
+        [
+          33.92989074002253,
+          3
+        ],
+        [
+          35.18507005501306,
+          1
+        ],
+        [
+          36.43756240801304,
+          4
+        ],
+        [
+          37.71853565701167,
+          4
+        ],
+        [
+          38.98626617601258,
+          4
+        ],
+        [
+          40.27457109899842,
+          2
+        ],
+        [
+          41.5800477740122,
+          4
+        ],
+        [
+          42.864664011023706,
+          1
+        ],
+        [
+          44.19421907101059,
+          4
+        ],
+        [
+          45.50368205801351,
+          4
+        ],
+        [
+          46.83742070500739,
+          4
+        ],
+        [
+          48.15092284200364,
+          2
+        ],
+        [
+          49.49464672600152,
+          4
+        ],
+        [
+          50.84655340001336,
+          1
+        ],
+        [
+          52.18368592800107,
+          4
+        ],
+        [
+          53.5281709000119,
+          4
+        ],
+        [
+          54.876658381021116,
+          4
+        ],
+        [
+          56.2511771430145,
+          2
+        ],
+        [
+          57.619940545002464,
+          4
+        ],
+        [
+          58.990788041002816,
+          1
+        ],
+        [
+          60.388197167019825,
+          4
+        ],
+        [
+          61.76903826001217,
+          4
+        ],
+        [
+          63.16105752901058,
+          4
+        ],
+        [
+          64.55563632401754,
+          2
+        ],
+        [
+          65.97927543701371,
+          4
+        ],
+        [
+          67.41145441200933,
+          1
+        ],
+        [
+          68.83415279100882,
+          4
+        ],
+        [
+          70.2470739390119,
+          4
+        ],
+        [
+          71.68113659101073,
+          4
+        ],
+        [
+          73.20927514700452,
+          2
+        ],
+        [
+          73.242138799018,
+          4
+        ],
+        [
+          73.27124447500682,
+          1
+        ],
+        [
+          73.30326432202128,
+          4
+        ],
+        [
+          73.33099640201544,
+          4
+        ],
+        [
+          73.36127273901366,
+          4
+        ],
+        [
+          73.39148371602641,
+          2
+        ],
+        [
+          73.41940169400186,
+          4
+        ],
+        [
+          73.44913259000168,
+          1
+        ],
+        [
+          73.47918601002311,
+          4
+        ],
+        [
+          73.51138253300451,
+          4
+        ],
+        [
+          73.53890201702598,
+          4
+        ],
+        [
+          73.57012102700537,
+          2
+        ],
+        [
+          73.59820094201132,
+          4
+        ],
+        [
+          73.6287224740081,
+          1
+        ],
+        [
+          73.66643552202731,
+          4
+        ],
+        [
+          73.6961747680034,
+          4
+        ],
+        [
+          73.72794043901376,
+          4
+        ],
+        [
+          73.75917858802131,
+          4
+        ],
+        [
+          73.7871435850102,
+          3
+        ],
+        [
+          73.81798519100994,
+          4
+        ],
+        [
+          73.848174149025,
+          4
+        ],
+        [
+          73.8808011150104,
+          4
+        ],
+        [
+          73.91069715801859,
+          2
+        ],
+        [
+          73.94093583500944,
+          4
+        ],
+        [
+          73.96678455802612,
+          1
+        ],
+        [
+          73.9965905630088,
+          4
+        ],
+        [
+          74.02795549001894,
+          4
+        ],
+        [
+          74.0568243410089,
+          4
+        ],
+        [
+          74.09084344300209,
+          2
+        ],
+        [
+          74.121866047004,
+          4
+        ],
+        [
+          74.15385198401054,
+          1
+        ],
+        [
+          74.18382368501625,
+          4
+        ],
+        [
+          74.21398248401238,
+          4
+        ],
+        [
+          74.24490668901126,
+          4
+        ],
+        [
+          74.27688362600747,
+          2
+        ],
+        [
+          74.30628384801093,
+          4
+        ],
+        [
+          74.33898962201783,
+          1
+        ],
+        [
+          74.36859387002187,
+          4
+        ],
+        [
+          74.39884917699965,
+          4
+        ],
+        [
+          74.43096040200908,
+          4
+        ],
+        [
+          74.46489182501682,
+          2
+        ],
+        [
+          74.49489235601504,
+          4
+        ],
+        [
+          74.52587132100598,
+          1
+        ],
+        [
+          74.55785224802094,
+          4
+        ],
+        [
+          74.58687858600751,
+          4
+        ],
+        [
+          74.61799077800242,
+          4
+        ],
+        [
+          74.64789227102301,
+          2
+        ],
+        [
+          74.67689192900434,
+          4
+        ],
+        [
+          74.71479992402601,
+          1
+        ],
+        [
+          74.75682270701509,
+          1
+        ],
+        [
+          74.80102200302645,
+          3
+        ]
+      ]
+    }
+  ],
+  "server_metric_deltas": {
+    "spec_decode_num_drafts_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 159.0,
+    "spec_decode_num_draft_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 477.0,
+    "spec_decode_num_accepted_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 349.0,
+    "spec_decode_num_verified_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 475.0,
+    "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 134.0,
+    "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 113.0,
+    "spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 102.0,
+    "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"0\"}": 159.0,
+    "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"1\"}": 159.0,
+    "spec_decode_num_verified_tokens_per_pos_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\",position=\"2\"}": 157.0,
+    "num_preemptions_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "prompt_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 261632.0,
+    "prompt_tokens_cached_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "generation_tokens_total{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 512.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"1.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"2.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"5.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"10.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"20.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"50.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"100.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"200.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"500.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"1000.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"2000.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"5000.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"10000.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"20000.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"50000.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"100000.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prompt_tokens_bucket{engine=\"0\",le=\"+Inf\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_prompt_tokens_count{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_prompt_tokens_sum{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 261632.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"0.001\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"0.005\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"0.01\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"0.02\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"0.04\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"0.06\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"0.08\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"0.1\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"0.25\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"0.5\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"0.75\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"1.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"2.5\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"5.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"7.5\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"10.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"20.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"40.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"80.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"160.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"640.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"2560.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "time_to_first_token_seconds_bucket{engine=\"0\",le=\"+Inf\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "time_to_first_token_seconds_count{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "time_to_first_token_seconds_sum{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 105.87262678146362,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"0.01\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"0.025\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 25.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"0.05\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 131.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"0.075\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 131.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"0.1\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 131.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"0.15\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 131.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"0.2\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 131.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"0.3\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 131.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"0.4\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 131.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"0.5\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 131.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"0.75\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 131.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"1.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 131.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"2.5\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 161.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"5.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 161.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"7.5\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 161.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"10.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 161.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"20.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 161.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"40.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 161.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"80.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 161.0,
+    "inter_token_latency_seconds_bucket{engine=\"0\",le=\"+Inf\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 161.0,
+    "inter_token_latency_seconds_count{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 161.0,
+    "inter_token_latency_seconds_sum{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 44.31880263602943,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"0.3\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"0.5\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"0.8\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"1.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"1.5\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"2.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"2.5\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"5.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"10.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"15.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"20.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"30.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"40.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"50.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"60.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"120.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"240.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"480.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"960.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"1920.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"7680.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_queue_time_seconds_bucket{engine=\"0\",le=\"+Inf\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_queue_time_seconds_count{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_queue_time_seconds_sum{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 31.200150291988393,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"0.3\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"0.5\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"0.8\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"1.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"1.5\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"2.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"2.5\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"5.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"10.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"15.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"20.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"30.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"40.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"50.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"60.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"120.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"240.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"480.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"960.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"1920.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"7680.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_prefill_time_seconds_bucket{engine=\"0\",le=\"+Inf\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_prefill_time_seconds_count{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_prefill_time_seconds_sum{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 74.63552412600257,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"0.3\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"0.5\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"0.8\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"1.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"1.5\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"2.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 0.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"2.5\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"5.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"10.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"15.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"20.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"30.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"40.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 1.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"50.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"60.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"120.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"240.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"480.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"960.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"1920.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"7680.0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_decode_time_seconds_bucket{engine=\"0\",le=\"+Inf\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_decode_time_seconds_count{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 2.0,
+    "request_decode_time_seconds_sum{engine=\"0\",model_name=\"qwen4-amd-mxfp4-smoke\"}": 44.31880263602943
+  },
+  "server_metric_error": null
+}

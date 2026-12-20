@@ -5108,3 +5108,44 @@ previous grade. Each arm generated 50704 tokens. Total request time
 grading, server startup and restoration. DFlash2 accepted 29773/63402
 proposals including smoke. Neither arm preempted. Both restored
 d08e2271326f with smoke, HTTP 200, stream DONE and free lease.
+
+### R174 · Sustained load and functional checks on R169
+
+[Session receipts](../../benchmarks/results/20261218-ie027/draw/integrated-r174)
+for ie027-tiesoak-tkQ3n27P. Repeat R69 on the R170 profile with an
+independent cache salt and prompt nonce for each wave. Run the R152
+draft tool, whitespace and device GDN gates in that same process,
+then the R163 fresh pairs. Use check.py soak --exit-status exit-status.txt
+--require-wave-time against the captured wave and host records.
+
+Eight cycles in 1,265 s completed 192 requests. Each request reserved
+32 generated tokens. The 16 submitted at 8K queued behind two active
+slots. No preemptions, cgroup swap, memory-limit events or OOM events
+observed. Peak cgroup memory 24.39 GiB, minimum sampled host available
+46.37 GiB, maximum sampled junction 82 C on each card.
+
+| Prompt tokens | Submitted per wave | Peak active | Median aggregate output TPS including prefill | p95 TTFT s |
+| ---: | ---: | ---: | ---: | ---: |
+| 8,192 | 16 | 2 | 18.10 | 28.07 |
+| 32,512 | 4 | 2 | 4.44 | 28.67 |
+| 65,024 | 2 | 2 | 2.11 | 31.06 |
+| 130,048 | 2 | 2 | 0.93 | 68.89 |
+
+All 30 tool-schema attempts, 40 client-tool requests, 40 open-object
+requests and four alternating whitespace requests passed. Three GDN
+prefix resumes each recovered 4,352 cached tokens and matched cold
+output. These results use device KV only.
+
+| Total tokens each | TTFT faster / slower s | Aggregate output TPS including prefill | Median request decode TPS |
+| ---: | ---: | ---: | ---: |
+| 65,536 | 14.40 / 30.80 | 15.57 | 68.27 |
+| 131,072 A | 32.72 / 73.78 | 6.70 | 51.32 |
+| 131,072 B | 32.69 / 72.95 | 6.81 | 60.51 |
+| 131,072 C | 32.72 / 73.21 | 6.79 | 60.51 |
+
+All four pairs had two active requests and no sampling errors. Each
+generated 256 tokens to the length cap. This verifies capacity, without
+establishing answer quality or longer output budgets at the same input
+length. The original endpoint d08e2271326f returned HTTP 200 after
+smoke and streaming. The exclusive lock was independently reacquired
+and released. Production remained stopped.
