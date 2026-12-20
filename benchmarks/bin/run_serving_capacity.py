@@ -156,6 +156,15 @@ def measure(args, index, ids, barrier, epoch):
         }
 
 
+def kv_fraction(metrics):
+    """Report the busiest engine. Missing KV telemetry is distinct from idle."""
+    pattern = r"^vllm:kv_cache_usage_perc(?:\{[^}]*\})?\s+(\S+)"
+    readings = [float(x) for x in re.findall(pattern, metrics, re.M)]
+    if any(not 0 <= x <= 1 for x in readings):
+        raise ValueError("Invalid KV cache fraction")
+    return max(readings, default=None)
+
+
 def sample_scheduler(endpoint, stop, samples, errors):
     pattern = r"^vllm:num_requests_(running|waiting)(?:\{[^}]*\})?\s+(\S+)"
     while not stop.is_set():
@@ -165,8 +174,10 @@ def sample_scheduler(endpoint, stop, samples, errors):
             pairs = re.findall(pattern, metrics, re.M)
             if {key for key, _ in pairs} != {"running", "waiting"}:
                 raise ValueError("Scheduler metrics are missing")
-            samples.append({key: sum(float(value) for metric, value in pairs if metric == key)
-                            for key in ("running", "waiting")})
+            sample = {key: sum(float(value) for metric, value in pairs if metric == key)
+                      for key in ("running", "waiting")}
+            sample["kv_fraction"] = kv_fraction(metrics)
+            samples.append(sample)
         except (OSError, ValueError) as error:
             errors.append(str(error))
         stop.wait(0.2)
@@ -311,6 +322,8 @@ def main():
             "seconds_by_open_stream_count": stream_overlap(requests),
             "peak_active": max((row["running"] for row in samples), default=None),
             "peak_queued": max((row["waiting"] for row in samples), default=None),
+            "peak_kv_fraction": max((s["kv_fraction"] for s in samples
+                                     if s["kv_fraction"] is not None), default=None),
             "scheduler_samples": len(samples), "sampling_errors": errors, "requests": requests,
             **server_evidence,
         }, stream, indent=2)

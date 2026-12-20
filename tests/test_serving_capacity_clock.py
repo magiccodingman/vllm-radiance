@@ -35,3 +35,11 @@ class CapacityClockTest(unittest.TestCase):
         self.assertEqual(result["submitted_s"], 3)
         self.assertEqual(result["ttft_s"], 2)
         self.assertEqual(result["chunks"], [(2, 1), (3, 1)])
+
+    def test_optional_kv_gauge(self):
+        self.assertIsNone(runner.kv_fraction("vllm:num_requests_running 1"))
+        self.assertEqual(runner.kv_fraction("vllm:kv_cache_usage_perc 0"), 0)
+        self.assertEqual(runner.kv_fraction(
+            'vllm:kv_cache_usage_perc{engine="0"} 0.3\nvllm:kv_cache_usage_perc{engine="1"} 0.9'), 0.9)
+        with self.assertRaises(ValueError):
+            runner.kv_fraction("vllm:kv_cache_usage_perc NaN")
