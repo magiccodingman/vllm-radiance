@@ -40,7 +40,7 @@ Native LFM3 FP8 text is experimental: exact greedy batch parity fails. See
 
 ## Runtime defaults and optional research
 
-[Qwen4 MXFP4 release candidate](docs/numerical-assurance/IE027_RC1.md)
+[Qwen4 MXFP4 · qwen4-sha-REV](docs/numerical-assurance/IE027_RC1.md)
 
 Qwen4 FP8 has a separate [dual-R9700 qualification profile](docs/maintenance/QWEN4_QUALIFICATION.md)
 with a pinned development image, native MTP, and RAM or disk-backed Engram.
