@@ -218,13 +218,11 @@ docker run --rm --runtime=runc --network none --cpus=2 \
   /work/install.sh
 ```
 
-## Deferred experiment — MoE expert weight offloading
+## Deferred TP2 experiment — Flash-Next and Quark expert offloading
 
-Backlog only. Finish the IQ5R and resident performance comparisons first.
-Wait for explicit access to two workstation R9700s and a later offload
-campaign before preparing profiles, downloading models or running tests.
-A single GPU opening does not trigger this work. Keep the current serving
-defaults and MXFP4 support intact.
+Stage 2E below covers only single-card Qwen4 IQ5R. Keep the following
+two-card work deferred until both workstation cards are available
+and authorized. Keep serving defaults and MXFP4 support intact.
 
 1. Start with [Qwen3.8 Flash-Next IQR-V4](https://huggingface.co/StillDeadcode/qwen3.8-next-flash-iqr-v4)
    on TP2. Recheck the model revision, host headroom and published recipe
@@ -698,3 +696,27 @@ rank-local shapes before extending the TP1 optimization.
 Use `bracket-ceiling` as the small discriminator for slow startup.
 The host wait after target replay helped early solo decode but
 offered no advantage once plain replay reached full rate.
+
+## Stage 2E · TP1 IQ5R expert placement
+
+[Evidence](../../benchmarks/results/20261220-helper-stage2e/README.md) ·
+[Manifest](../../benchmarks/results/20261220-helper-stage2e/ram.json) ·
+[Performance catalog](../diagnostics/IQ5R_TP1_PERFORMANCE.md).
+
+For the next single-card agent performance comparison use
+`bash upstream/iqr-preview/run-tp1.sh ram-global` on the specified
+workstation card. The launcher holds DFlash2 width three, FP8 KV and
+the 2,048-token scheduler batch fixed. It maps 1,536 cold expert pairs
+from host memory and recycles inactive device slots on the target
+stream. The 7,808 MiB KV pool admits 16 short agent jobs together.
+Use `global` to return to the eight-slot resident control. Neither
+command modifies the installed service or checkpoint.
+
+Keep this experimental. At equal scheduling geometry, the short
+matched controls preserved text. Changing admission at 16 submitted
+changed text relative to the queued resident control. Resolve that
+qualification question together with the separate correctness work
+before a release decision. Carry the workload mix to TP2 first with
+resident weights. Only compare offload when additional KV or a larger
+target justifies it. Recreate placement from rank-local routes and
+validate buffer ownership and graph order on both ranks before reuse.

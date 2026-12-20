@@ -204,3 +204,64 @@ were 81.6 / 150.4 / 149.2 / 81.9 TPS with waits only in the middle.
 Later solo controls ran 152–154 TPS without waits. All 40 measured
 texts matched. Preserve as a diagnostic workaround for slow replay.
 Keep asynchronous submission globally for sustained performance.
+
+### TP1-19 · Expert migration on the target stream
+
+[Stage 2E procedure and results](../../benchmarks/results/20261220-helper-stage2e/README.md).
+Run `tier-ceiling 0`, `tier-ceiling 2048` and `migrate-ceiling 2048`
+at e60a9ad80e6026ca06d54facc51f6c849753a877. At unchanged KV,
+the device peak fell from 30.33 to 26.41 GiB with dynamic placement.
+Pinned tensor storage was 6.10 GiB including backup copies. The
+held-out four-agent mix recovered from 206.6 TPS fixed to 258.0
+dynamic, below the resident 285.5 TPS. Each matched 55/55 control
+texts. [Layer controls](../../benchmarks/results/20261220-helper-stage2e/move2.rows)
+also matched through eviction and restoration. Retain bounded swaps
+for capacity. The GPU executes both hot and cold experts.
+
+### TP1-20 · Workload mix determines useful concurrency
+
+Run `agents-ceiling` at 3139f4ef7a06c42aef9c2cdddf3f983b29ff4ade
+with 0, 1024, 2304 and 3328 hosted pairs. At 16 submitted distinct
+short jobs the [eight-slot resident run](../../benchmarks/results/20261220-helper-stage2e/agent0.rows)
+delivered 401–410 TPS. [Sixteen active](../../benchmarks/results/20261220-helper-stage2e/agent1024.rows)
+gave 517–527 TPS with p95 first output near 0.31 s vs 5.50–5.71 s,
+but reached 96.2% KV. [Twenty active](../../benchmarks/results/20261220-helper-stage2e/agent2304.rows)
+gave 464 mixed vs up to 694 homogeneous. [Twenty-four](../../benchmarks/results/20261220-helper-stage2e/agent3328.rows)
+gave 368 mixed vs up to 671 homogeneous. The RAM arms matched on
+44 common short texts. All 32 C16 responses differed from the
+queued control. Keep the schedule difference visible in comparisons.
+
+### TP1-21 · Avoid expensive staging for this placement
+
+At 92d8b56ed1a48824450f10cdff10b3d3a7d6b9e4 use `stage-ceiling 2048`.
+[Prefill staging](../../benchmarks/results/20261220-helper-stage2e/stage2048.rows)
+increased single fresh 8K wall time to 4.61 s from 4.13 s with
+fixed mapped reads. At 6eb14cd51b23716aab31c8a4e8fa0dd8e2323380 the
+[direct disk screen](../../benchmarks/results/20261220-helper-stage2e/disk.rows)
+needed 114–207 ms for selected cold code planes per mixed step before
+inference. Retain disk only as a potential overflow tier. This is
+separate from disk Engram. At 15e33692920fa14d8d588e4a506abbf059968571
+`ram-prefill` doubled the scheduler batch and left only ~222 MiB
+device headroom without improving matched 8K or 32K wall times.
+Keep 2,048 tokens.
+
+### TP1-22 · Balanced 16-slot candidate and long prompts
+
+Run `ram-global` and `ram-http` at 24ef9e777a766066722b9b8edc0a00a41141292f.
+[Manifest](../../benchmarks/results/20261220-helper-stage2e/ram.json).
+At 1,536 hosted pairs, 5.16 GiB pinned including backups and 7,808
+MiB FP8 KV, [16 distinct short jobs](../../benchmarks/results/20261220-helper-stage2e/final.rows)
+reached 447–514 TPS with 88.4% peak KV. P95 first output stayed
+below 0.46 s. [Loopback](../../benchmarks/results/20261220-helper-stage2e/http.rows)
+reached 489 streamed and 500 unstreamed TPS at 16 submitted. For eight
+128,000-token jobs with 112,000 shared tokens and a primed prefix,
+wall TPS increased from 63.72 on initial branches to 361.57 when
+only the final 512 prompt tokens changed. This benefit requires reuse.
+
+Run `ram-history` at a15962f2517402bfc674875675501e82ebac4364.
+[Long-output evidence](../../benchmarks/results/20261220-helper-stage2e/history.rows).
+Reserving 2,048 output tokens allowed four independent 128,000-token
+jobs to decode together for 11.48 s. Peak KV was 95.3% and latest
+first output took 189 s. Use three as a conservative planning
+estimate pending sustained tests. The same run showed a 16-way
+penalty with target replay waits. Preserve asynchronous execution.

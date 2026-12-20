@@ -227,3 +227,58 @@ headroom at 64K. Peak concurrent decoding on six independent 64K
 or four 128K jobs remained five or three respectively. The latter
 comparisons against ram-global include a different offload budget.
 Keep the 2,048-token prefill batch.
+
+### Repeatability and target replay waits
+
+The 1,536-pair setup matched the 1,024-pair setup on all 44 common
+mixed request text hashes both before and after the long panel. Match
+by request ID within wave. Peak observed device usage after the stretch
+was about 31.13 GiB. C16 p95 first output ranged from 0.33 to 0.46 s.
+
+At a15962f2517402bfc674875675501e82ebac4364 use `ram-history`.
+[History records](history.rows) · [Process and migration data](history.txt).
+Four 256-token bursts per row, with a target graph wait in only
+the middle two. Each set reproduced the same per-request text hashes by batch position.
+
+| Coding jobs | Async TPS | Wait TPS | Wait TPS | Async TPS |
+| --- | ---: | ---: | ---: | ---: |
+| 1 early | 83.0 | 151.5 | 151.6 | 153.3 |
+| 8 | 466.6 | 470.3 | 471.7 | 475.6 |
+| 16 | 639.7 | 613.8 | 611.5 | 644.7 |
+| 1 late | 151.9 | 150.5 | 150.3 | 151.9 |
+
+The early slow result did not recur in the closing asynchronous arm.
+This does not isolate its cause. Waiting hurt saturated performance.
+Keep asynchronous execution. The following long runs restore that mode.
+
+### Independent histories with longer outputs
+
+Each total includes 2,048 generated tokens. The engine checks every
+prompt and output length. Generation ignores EOS. The synthetic
+histories are not task completions. Wall TPS includes all prefill,
+waiting and decode. All four waves finished with zero preemptions.
+
+| Total tokens each | Submitted | Peak decode | Full overlap s | Peak KV | Latest first output s | Wall s | Aggregate wall TPS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 32,768 | 8 | 8 | 20.05 | 80.5% | 91.8 | 121.54 | 134.81 |
+| 65,536 | 6 | 6 | 15.57 | 88.4% | 142.4 | 165.92 | 74.06 |
+| 128,000 | 4 | 4 | 11.48 | 95.3% | 189.0 | 209.19 | 39.16 |
+| 262,144 | 2 | 2 | 13.23 | 82.3% | 202.5 | 227.27 | 18.02 |
+
+These establish overlap at the sampled counts. A single wave does
+not establish a sustainable maximum. At 128,000, plan for three
+independent fresh jobs if headroom matters. That is a recommendation
+based on four-job pressure, not a separately qualified service limit.
+Large shared histories favor prefix reuse over increasing admission.
+
+Keep the 16-slot candidate for mixed traffic experiments. Further
+offload lost mixed throughput. The larger prefill batch and explicit
+waits did not remove the fresh prompt cost. Next compare on two cards
+when authorized, beginning with resident weights. Keep the single-card
+resident engine for workloads that already fit and for rollback.
+
+For the engine runs, save stdout and stderr together to a log. To
+recover the JSON Lines records use
+`sed -n 's/^IQWORK //p;s/^IQRESULT //p' run.log > run.rows`.
+The companion text files retain placement, memory and movement counts
+and selected engine startup messages. No user prompts were used.
