@@ -279,19 +279,41 @@ def panel(llm, metrics, delta, reads):
         # Sub-block histories avoid prefix hits when repeating prompts.
         levels = (1, 2, 4, 8, 12, 16) if density else (1, 2, 4, 8)
         slots = os.getenv("IQR_CEILING") == "slots-ceiling"
+        bracket_wait = os.getenv("IQR_CEILING") == "bracket-ceiling"
+        if bracket_wait:
+            import torch
+
+            core = llm.llm_engine.engine_core.engine_core
+            target = core.model_executor.driver_worker.worker.model_runner.cudagraph_manager
+            replay = target.run_fullgraph
+
+            def wait_for_replay(desc):
+                result = replay(desc)
+                torch.cuda.current_stream().synchronize()
+                return result
+
+            levels = (1, 8, 1)
         if slots:
             levels = (8, 12, 16)
-        for c in levels:
+        for panel_idx, c in enumerate(levels):
             texts = [
                 f"Implement a thread-safe C# counter for tenant {i} using ConcurrentDictionary. Give xUnit tests including races. Use class Count{c}."
                 for i in range(c)
             ]
+            if bracket_wait:
+                name = f"p{panel_idx}-c{c}"
+                wave(f"{name}-warm", texts, 48)
+                for n, wait in enumerate((False, True, True, False)):
+                    fn = wait_for_replay if wait else replay
+                    with patch.object(target, "run_fullgraph", fn):
+                        wave(f"{name}-{n}-wait{int(wait)}", texts, 256)
+                continue
             wave(f"warm-c{c}", texts, 48)
             wave(f"coding-c{c}", texts, 256)
             if candidate and c == (12 if slots else 8):
                 for repeat in (2, 3):
                     wave(f"coding-c{c}-{repeat}", texts, 256)
-        if slots:
+        if slots or bracket_wait:
             return
         wave("warm-review", [review], 48)
         wave("review", [review], 512)

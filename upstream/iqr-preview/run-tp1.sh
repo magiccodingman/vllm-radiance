@@ -4,7 +4,7 @@ set -euo pipefail
 script=screen_model.py
 image=sha256:45227477f526e555e94bffcaef85ed13ef624dd414d0255da29b9cc8aa7e42ef
 case "${1:-}" in
-    global|global-control|recheck|short-ceiling|long-ceiling|early-ceiling|slots-ceiling|reader8-ceiling|reader16-ceiling|causal-ceiling|sync-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling)
+    global|global-control|recheck|short-ceiling|long-ceiling|early-ceiling|bracket-ceiling|slots-ceiling|reader8-ceiling|reader16-ceiling|causal-ceiling|sync-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling)
         # Single performance candidate. Keep comparison flags out of this run.
         if [[ -n ${!IQR_@} || $# != 1 ]]; then
             echo 'fixed trials take no overrides or additional arguments' >&2
@@ -17,7 +17,7 @@ case "${1:-}" in
             IQR_TRANSPORT=lane4
             mode+=(-e IQR_FINAL_PANEL=1)
         fi
-        if [[ $1 == early-ceiling || $1 == slots-ceiling || $1 == reader*-ceiling || $1 == causal-ceiling ]]; then
+        if [[ $1 == bracket-ceiling || $1 == early-ceiling || $1 == slots-ceiling || $1 == reader*-ceiling || $1 == causal-ceiling ]]; then
             IQR_TRANSPORT=lane4
             if [[ $1 == reader8-ceiling ]]; then mode+=(-e IQR_READER_THREADS=8); fi
             if [[ $1 == causal-ceiling ]]; then IQR_QSA=fp8; fi
@@ -62,7 +62,7 @@ case "${1:-}" in
     shared) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1) ;;
     agents) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_AGENTS=1) ;;
     long) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1) ;;
-    *) echo 'usage: run-tp1.sh {global|global-control|recheck|short-ceiling|long-ceiling|early-ceiling|slots-ceiling|reader8-ceiling|reader16-ceiling|causal-ceiling|sync-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling|prefill|panel|causal-check|balanced-http|lane4-http|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|shared-check|gather|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
+    *) echo 'usage: run-tp1.sh {global|global-control|recheck|short-ceiling|long-ceiling|early-ceiling|bracket-ceiling|slots-ceiling|reader8-ceiling|reader16-ceiling|causal-ceiling|sync-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling|prefill|panel|causal-check|balanced-http|lane4-http|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|shared-check|gather|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
 esac
 width=${2:-3}
 batch=${3:-2048}
