@@ -107,3 +107,40 @@ panels was 0.00747. Fused activation and quantization change rounding.
 Retain as an isolated candidate. At this scale even 10 µs saved at
 all 40 layers would be about 0.4 ms per step before integration costs.
 No runtime activation or model quality conclusion.
+
+## Causal FP8 and Engram investigation
+
+At a84680d1 use `bash upstream/iqr-preview/run-tp1.sh causal-check`
+with the local extension to #74920 in 20bc695a. Initial fixture errors
+in import order and the synthetic head-size descriptor were corrected
+before measuring. [Six cases](causal.rows) include permuted pages and
+non-unit scale rejection. Maximum dense relative L2 against the
+independent focal FP32 rows was 0.00226. The largest dense versus
+sparse full-tensor relative L2 was 0.00247 or less. For 2,048 queries
+starting at zero, sparse versus dense took 21.33 vs 3.16 ms at page
+2,176 and 27.76 vs 3.16 ms at page 2,304. These are isolated attention
+operations on synthetic values. They cover only steps selecting all
+causally visible keys, with BF16 queries and unit FP8 cache scales.
+
+## Long history limits
+
+At 6f34116a (boundary path unchanged since e2cd026a) run
+`IQR_HC=1 IQR_MORE_KV=1 bash upstream/iqr-preview/run-tp1.sh boundary 3 2048`.
+[Four sequential waves](boundary.rows), 16 slots, 4.5 GiB KV as in
+density. Each full history has 127,488 input and 512 generated tokens.
+TPS includes prefill, queueing and any replay within each wave.
+
+| Wave | Submitted | Peak decoding | Peak KV | Preemptions | Latest TTFT s | Wall s | Aggregate TPS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Independent | 3 | 2 | 100% | 1 | 239.0 | 244.29 | 6.29 |
+| Common prefix prime | 1 | 1 | 37.4% | 0 | 56.8 | 61.61 | 8.31 |
+| Shared branches | 6 | 5 | 94.6% | 0 | 60.9 | 64.42 | 47.69 |
+| Edited tails | 6 | 5 | 94.6% | 0 | 54.2 | 57.76 | 53.18 |
+
+Three unrelated requests briefly ran together including prefill.
+Only two decoded together. Despite 110,976 cached tokens on every
+branch of the 112,000-token prime, neither shared wave reached six
+simultaneous decoders. The sixth request waited even with 16 slots.
+Prefer two independent long requests or four shared requests, with a
+fifth shared request only when the common prefix is already resident
+and queueing is acceptable. Synthetic tokens exercise capacity only.
