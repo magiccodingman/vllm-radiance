@@ -94,3 +94,30 @@ def split_bank(rows, cold, keep, device, storage):
         for i, row in zip(group, bank, strict=True):
             pointers[i] = row.data_ptr()
     return pointers
+
+
+def selection(layer, weights):
+    """One frozen plan for both projections. Verify protected checkpoint rows."""
+    from pathlib import Path
+
+    count = int(os.getenv("IQR_HOST_ROWS", "0"))
+    if not count:
+        return None
+    if count not in (1024, 2048, 3072, 4096, 6144):
+        raise ValueError("unapproved host budget")
+    plan = json.loads(Path("/tier/plan.json").read_text())
+    order = plan["cold_first"]
+    if (
+        len(order) < count
+        or len(set(order)) != len(order)
+        or not all(type(i) is int and 0 <= i < 10240 for i in order)
+    ):
+        raise ValueError("bad tier plan")
+    keep = [
+        i
+        for i in range(256)
+        if weights[f"blk.{layer}.ffn_gate_up_exps.{i}.weight"].encoding == 0
+    ]
+    if plan["protected"][str(layer)] != keep:
+        raise ValueError("protected layout changed")
+    return {i % 256 for i in order[:count] if i // 256 == layer}

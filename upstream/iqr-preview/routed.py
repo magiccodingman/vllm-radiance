@@ -4,7 +4,6 @@ import ctypes as ct
 import os
 
 import torch
-
 from iq5r_experts import pack_bank
 from iqr_transport import Transport, torch_gather, torch_order
 from protected import replace

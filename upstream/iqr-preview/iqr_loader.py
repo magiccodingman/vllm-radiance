@@ -174,13 +174,20 @@ class Loader(BaseModelLoader):
             lm.lm_head.quant_method = Head(
                 Dense(plugin, adapter, f, w["output.weight"])
             )
+            from tier import selection
+
+            host_bytes = 0
             for i, l in enumerate(core.layers):
                 packed = Routed(
-                    PLUGIN, "/routed.so", host, f, w, i, list(range(256)), workers=8
+                    PLUGIN, "/routed.so", host, f, w, i, list(range(256)), workers=8,
+                    cold=selection(i, w),
                 )
+                host_bytes += sum(t.nbytes for t in packed.storage if t.is_cpu)
                 l.mlp = IQ5RBlock(make_experts(packed, i), w, f, i)
                 if i % 5 == 4:
                     print("packed", i + 1, torch.cuda.memory_allocated(), flush=True)
+            if host_bytes:
+                print("IQPLACED", host_bytes, torch.cuda.memory_allocated(), flush=True)
 
             if os.getenv("IQR_MARKS") == "1":
                 from clock_marks import install

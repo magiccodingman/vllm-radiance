@@ -6,7 +6,6 @@ import json
 
 import torch
 import vllm._custom_ops  # noqa: F401
-
 from radiance_iqr import index
 from routed import Routed
 
