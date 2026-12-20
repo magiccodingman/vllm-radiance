@@ -153,7 +153,7 @@ class Loader(BaseModelLoader):
         plugin = ctypes.CDLL(PLUGIN)
         adapter = ctypes.CDLL("/routed.so")
         host = ctypes.CDLL("/oracle.so")
-        (path,) = Path("/models").glob("*.rad")
+        (path,) = Path(os.getenv("IQR_RAD_DIR", "/models")).glob("*.rad")
         with path.open("rb") as f:
             w = index(f)
             for i, l in enumerate(core.layers):
