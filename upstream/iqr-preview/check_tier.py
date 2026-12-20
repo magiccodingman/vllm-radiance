@@ -3,6 +3,7 @@
 import ctypes
 import glob
 import json
+import os
 
 import torch
 import vllm._custom_ops  # noqa: F401
@@ -48,6 +49,8 @@ def main():
                 routes.new_tensor([91, 107, 140, 183, 0, 1, 64, 65]).expand(m, -1),
             ),
             ("cold", routes.clone()),
+            ("evicted", routes + 110),
+            ("reentry", routes.clone()),
             ("restore", routes + 64),
         ]:
             routes.copy_(ids)
@@ -69,6 +72,10 @@ def main():
             )
             if diff:
                 raise RuntimeError("host tier changed expert output")
+
+    if os.getenv("IQR_MIGRATE"):
+        print("IQMIGRATE", mapped.mover.stats.tolist(), flush=True)
+        assert int(mapped.mover.stats[1]) >= 8
 
 
 with torch.cuda.stream(torch.cuda.Stream()):

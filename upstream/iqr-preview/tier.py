@@ -69,7 +69,7 @@ def ledger(layer, tensors, protected):
     print("IQKEEP", layer, sorted(protected), flush=True)
 
 
-def split_bank(rows, cold, keep, device, storage):
+def split_bank(rows, cold, keep, device, storage, migration=None):
     """Preserve the kernel's original ID mapping including odd/even parity."""
     from vllm.utils.torch_utils import get_accelerator_view_from_cpu_tensor
 
@@ -78,16 +78,27 @@ def split_bank(rows, cold, keep, device, storage):
     hot = sorted(set(range(len(rows))) - cold - keep)
     if not hot:
         raise ValueError("at least one packed resident expert required")
+    if migration:
+        if not migration.optional <= set(hot):
+            raise ValueError("invalid backup pool")
+        hot.sort(key=lambda i: i in migration.optional)
     cold = sorted(cold)
+    host_ids = cold + (sorted(migration.optional) if migration else [])
     gpu = torch.stack([rows[i] for i in hot]).to(device)
     host = torch.empty(
-        (len(cold), *rows[0].shape), dtype=rows[0].dtype, device="cpu", pin_memory=True
+        (len(host_ids), *rows[0].shape),
+        dtype=rows[0].dtype,
+        device="cpu",
+        pin_memory=True,
     )
-    torch.stack([rows[i] for i in cold], out=host)
+    torch.stack([rows[i] for i in host_ids], out=host)
     mapped = get_accelerator_view_from_cpu_tensor(host)
     if not host.is_pinned() or mapped.device != device or mapped.shape != host.shape:
         raise RuntimeError("expected mapped pinned storage")
     storage.extend([gpu, host, mapped])
+    if migration:
+        migration.add(host_ids, mapped)
+        mapped = mapped[: len(cold)]
     # Protected experts replace their dummy result after the grouped kernel.
     pointers = [gpu.data_ptr()] * len(rows)
     for group, bank in [(hot, gpu), (cold, mapped)]:
@@ -121,3 +132,31 @@ def selection(layer, weights):
     if plan["protected"][str(layer)] != keep:
         raise ValueError("protected layout changed")
     return {i % 256 for i in order[:count] if i // 256 == layer}
+
+
+_movers = []
+
+
+def start_mover(layer, cold, device):
+    from pathlib import Path
+
+    from migration import Migration
+
+    if os.getenv("IQR_MIGRATE") == "check":
+        extra = set(range(110, 142))
+    else:
+        order = json.loads(Path("/tier/plan.json").read_text())["cold_first"]
+        extra = set(
+            [i % 256 for i in order if i // 256 == layer and i % 256 not in cold][:32]
+        )
+    mover = Migration(cold, extra, device)
+    _movers.append(mover)
+    return mover
+
+
+def stats(name):
+    if _movers:
+        summary = torch.stack([m.stats for m in _movers]).sum(0).tolist()
+        print("IQMOVES", name, *summary, flush=True)
+        for m in _movers:
+            m.stats.zero_()

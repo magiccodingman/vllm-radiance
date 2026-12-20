@@ -39,6 +39,11 @@ class Routed:
             from tier import Trace
 
             self.trace = Trace(layer, self.device)
+        self.mover = None
+        if cold and os.getenv("IQR_MIGRATE") in ("check", "on"):
+            from tier import start_mover
+
+            self.mover = start_mover(layer, cold, self.device)
         self.storage = []
         self.protected = {}
         self.tables = {}
@@ -76,7 +81,9 @@ class Routed:
                     from tier import split_bank
 
                     banks.append(
-                        split_bank(rows, cold, protected, self.device, self.storage)
+                        split_bank(
+                            rows, cold, protected, self.device, self.storage, self.mover
+                        )
                     )
                     continue
                 bank = torch.stack(rows).to(self.device)
@@ -170,6 +177,8 @@ class Routed:
             order, offsets, inv = self.transport.order(ids)
         else:
             order, offsets = torch_order(ids, self.count)
+        if self.mover and x.size(0) <= 32:
+            self.mover.update(offsets, self.tables)
         gate, up = self._project(x, order, offsets, ids.size(1)).chunk(2, -1)
         hidden = torch.nn.functional.silu(gate) * up
         down = self._project(hidden, order, offsets, 1)
