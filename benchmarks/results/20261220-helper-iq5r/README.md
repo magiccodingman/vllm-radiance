@@ -93,3 +93,26 @@ preempted twice in total. Together the two waves took 173.99 s versus
 178.30 s for the default. Reject a blanket retention change. Larger
 KV allocation is a separate trial. Draft counts differ even on the
 prime, so these comparisons do not establish token-level parity.
+
+### Direct Engram reads
+
+Run from the checkout with D pointing at the prepared TP1 scratch
+directory and M at the IQ5R directory. No GPU needed.
+
+```bash
+set -e
+echo "229d60195cccdee8eddfd16d11449e07d409194af33c56111fcf78d83313a6d0  $D/ring.json" | sha256sum -c -
+docker run --rm --network none --security-opt "seccomp=$D/ring.json" --user "$(id -u):$(id -g)" -v "$M:/models:ro" -v "$PWD/upstream/iqr-preview:/preview:ro" --entrypoint python sha256:45227477f526e555e94bffcaef85ed13ef624dd414d0255da29b9cc8aa7e42ef /preview/check_reader.py >$D/reader-2b.log
+grep -c '^IQIO' $D/reader-2b.log
+```
+
+[36 measurements](reader.rows) across 16, 128, 1,024 and 8,192
+sorted random 128-byte rows of the real IQ5R table. Each size had one
+warm-up and five measured batches. All configurations returned the
+same digest for each size and reported their requested backend.
+At 8,192 rows the two pass medians in ms were 90/422 (16 workers,
+depth 16), 237/369 (4/16), 126/132 (8/16), 147/213 (4/32) versus
+1,032 for the single pread pass. At 16 rows, 8/16 gave 2.45/5.17 ms
+versus 37.20 for pread. Keep io_uring. Consider 8/16 for larger
+prefills. Shared workstation storage during model load, large variance
+and synthetic offsets preclude a serving speedup or a default change.
