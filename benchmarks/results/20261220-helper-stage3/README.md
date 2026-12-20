@@ -122,3 +122,28 @@ At four rows the rank-zero averages were 30.46 µs for clone plus
 RCCL and 8.04 µs for exact R4D. At 6144 rows these were 1816 and
 982 µs. The integrated PyNCCL call need not pay the same clone cost.
 Use the serving comparison for deployment decisions.
+
+[Integrated exact R4D](iq5r-ar.json) at dc0055a6 kept the control
+settings and enabled RADIANCE_USE_R4D_AR=1 with compression off. Both
+workers installed the custom all-reduce. RCCL remains the fallback.
+This arm populated a fresh IQR_TP2_PACK_CACHE under isolated NVMe scratch.
+Each packed bank was checked against its safetensors round trip. The
+cache is opt-in and private. Only use with the authenticated model above.
+A file stat change, packing implementation change or ABI change produces
+a different identity. Corrupt receipts fail closed. Run check_pack_cache.py
+in the image to test the cold/write, reuse and corrupt-receipt paths.
+
+| Total tokens | Peak running | Wall output TPS | Median request decode TPS | p95 TTFT s |
+| ---: | ---: | ---: | ---: | ---: |
+| 8192 | 16 | 235.05 | 25.66 | 26.41 |
+| 32768 | 4 | 55.34 | 29.85 | 29.87 |
+| 128000 | 1 | 12.96 | 84.86 | 33.49 |
+
+All 21 prompt and output ID hashes agreed with shared-memory control.
+Zero preemptions. At 8K the faster aggregate wave still had a lower median
+request decode rate. The solo chat reached 86.69 TPS with matching output
+and the two C16 waves reached 534/517. At C16 identical greedy chat
+hashes across repeats were 0/16 for shared memory and 1/16 for R4D.
+Scheduling, warmup and prefix reuse were uncontrolled. Do not attribute
+all short-wave differences to transport or claim universal parity. Keep
+R4D for subsequent experiments. No production change.
