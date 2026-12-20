@@ -20,6 +20,7 @@ shared workstation and different generated text can affect timings.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [3](w3.rows) | 2304 | 119.5 | 206.1 | 311.0 | 403.7 | 8 | 0.18 | 125.2 | 147.7 |
 | [4](w4.rows) | 2240 | 113.2 | 158.4 | 242.8 | 231.3 | 7 | 6.05 | 84.4 | 122.2 |
+| [5](w5.rows) | 2304 | 101.5 | 146.2 | 243.7 | 180.0 | 6 | 8.76 | 113.3 | 105.4 |
 
 Width four requires a multiple of ten for the QSA ring. Width three
 had 3.83 seconds of simultaneous eight-way decode and width four
