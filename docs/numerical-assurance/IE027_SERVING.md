@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Candidate status through R169
+## Candidate status through R171
 
 **Research only.** R150–151 restored the standard 207-request comparison.
 R152 passed the historical, order and tool checks but retained the plain
@@ -5025,3 +5025,33 @@ still differ in each pair. Direct 106.97 s, draft 71.42 s on the full
 case. No standard TPS inference. December 9 passed both modes.
 Raw retrieval IDs matched R166 including failed 8192. No preemptions.
 Restored d08e2271326f, smoke, stream, HTTP 200 and lease verified.
+
+### R170–171 packaged standard comparison
+
+Use the R169 package and flag after the queue profile. Repeat the
+R162 draft and R151 direct procedures with the same measured model
+name and no observer or bootstrap. Compare the three journals listed
+in each match receipt with draw/codegen/compare_standard.py.
+[R170 DFlash2](../../benchmarks/results/20261218-ie027/draw/standard-r170.json)
+and [R171 direct](../../benchmarks/results/20261218-ie027/draw/standard-r171.json)
+matched each other and R151 direct in all six fields for all 207
+requests. See [cross-check](../../benchmarks/results/20261218-ie027/draw/standard-r171-match.json).
+One start per mode. R170 reached 152.45 weighted decode TPS against
+77.92 direct (1.96×). Accepted 50677/89604 proposed tokens.
+Zero preemptions. Peak sampled R170 VRAM 17.22 GiB per GPU, maximum
+junction temperatures 81 and 82 C. R162/163 without tie repair measured
+152.94 and 153.10. The small difference is within a single unreplicated
+candidate comparison. Do not claim a speed gain from the tie change.
+
+| Submitted | Peak active | Aggregate output TPS | p95 TTFT s |
+| ---: | ---: | ---: | ---: |
+| 1 | 1 | 140.45 | 0.193 |
+| 2 | 2 | 153.95 | 4.144 |
+| 4 | 2 | 169.31 | 8.676 |
+| 8 | 2 | 173.49 | 18.646 |
+
+In both modes only 40/96 concurrency requests had visible content,
+85/96 hit length. Raw plain 8192 still failed, chat and regex passed.
+Sessions ie027-tiestandard-pRM2SuA8 and ie027-tietarget-6UiE4Wo6
+both restored d08e2271326f with smoke, streaming, HTTP health and free
+lease. Release review remains open.
