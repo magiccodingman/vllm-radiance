@@ -1,5 +1,7 @@
 # Radiance performance optimization catalog
 
+[Dual-R9700 IQ5R and MXFP4 measurements](IQ5R_TP2_PERFORMANCE.md) cover the ai-deploy integration.
+
 [IQ5R single-R9700 workstation experiments](IQ5R_TP1_PERFORMANCE.md) cover the separate vLLM 0.35 helper branch.
 
 This catalog preserves measured improvements, rejected routes and reusable implementations from Radiance research. The pinned [Matrix Hail Mary catalog](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/50ac64f6bfa3a44cf76b5c15ef418199b7ebf3cd/docs/diagnostics/MATRIX_HAIL_MARY_PERFORMANCE_CATALOG.md) covers MHM primitives. Radiance's independent replays belong here only when they add evidence on different operands, hardware, or execution paths.
