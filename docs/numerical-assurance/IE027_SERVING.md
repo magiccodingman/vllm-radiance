@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Candidate status through R164
+## Candidate status through R165
 
 **Research only.** R150–151 restored the standard 207-request comparison.
 R152 passed the historical, order and tool checks but retained the plain
@@ -4876,3 +4876,33 @@ only on exact answers. The checker rejected missing, duplicate and
 misbound grades, image or contract changes and error status.
 Experimental session exited zero and restored d08e2271326f with smoke,
 streaming, HTTP health and lock release verified.
+
+### R165 integrated queue checks with matched application capture
+
+[Paired results](../../benchmarks/results/20261218-ie027/draw/integrated-r165/paired.json)
+and [gate receipts](../../benchmarks/results/20261218-ie027/draw/integrated-r165).
+Session ie027-queueintegrated-mtwQ2GK0 repeats R152 with the R163
+queue flag on both modes. After each historical capture run replay.py
+with the private R82 prompt-14.json and the lane's app14.json output.
+Use MODEL_NAME=qwen4-amd-mxfp4-smoke. For the recorded app14.py hash
+append one blank line to replay.py. The model alias differs from the
+owner client. Run summarize.py with R82 boundary-14.json, direct/app14.json
+and draft/app14.json. No private bodies or token sequences published.
+
+Direct took 106.42 s. DFlash2 took 70.46 s and exactly reproduced R82,
+including the original answer observed on R153. The direct trace changed
+at zero-based output index 2823. Both reached length without a thinking
+closer. This reproduces a sampled mismatch but does not establish the
+cause of R164's distinct answer. The initial difference from the historical
+text occurred at character 13629 for R165 direct and 13708 for R164
+draft. No score assigned to these diagnostic replays.
+
+Each lane matched both December 9 references 12/12 and December 5
+6/12. Order comparisons passed. Tool schema 30/30 in each. DFlash2
+client and open-object tools each passed 40/40, alternating whitespace
+passed, and 3/3 GDN cases resumed 4352 tokens. Retrieval IDs matched
+R152 across both modes. Chat passed both, plain 32512 passed first
+line only, plain 8192 failed. No preemptions. DFlash2 accepted
+20668/39885 proposals including diagnostic traffic. Session exited
+zero, restored d08e2271326f with smoke, stream DONE, HTTP 200 and
+free lease. No deployment change.
