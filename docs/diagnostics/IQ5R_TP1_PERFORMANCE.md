@@ -142,3 +142,65 @@ At 98bd6f0c a fresh engine repeated 263–266 aggregate TPS across
 six eight-request bursts bracketing a 32K turn. Use roughly 265 TPS
 for this short burst when planning around the global candidate.
 Isolate context ceiling next before attributing the gap to a kernel.
+
+## Stage 2D · Recover short performance at full context
+
+[Matched controls and limitations](../../benchmarks/results/20261220-helper-stage2d/README.md)
+· [Launcher and setup](../../upstream/iqr-preview/README.md). All gains
+in this section compare experiments on the same IQ5R distribution.
+
+### TP1-14 · Four-lane expert combine
+
+At 852df6cd run `gather`. Stable expert order plus a four-lane FP32
+weighted inverse gather took 8.77 vs 65.75 µs at M4. This combination
+matched 1,249,280 BF16 words across the graph trials. At b4f89d38
+run `lane4-ceiling` against `long-ceiling` at ef2b78ad. Eight short
+agents rose from 264–267 to 325–330 aggregate TPS. All 53 short text
+hashes matched. Restrict to the tested top-eight TP1 layout through
+32 rows. Keep torch outside that path and rerun the operation test
+when changing compiler or runtime.
+
+### TP1-15 · Graph timing and prefill
+
+At 02e37861 a second short target graph cost 0.20 GiB extra capture
+and failed to recover speed. At 3ba8f908 use `reader16-ceiling`.
+The same 262,144 ceiling with a single graph family reached 164 TPS
+solo and 477 aggregate across eight. Speed varied even within a run.
+Timing only synchronized steps overstated sustained performance.
+Eight reader threads lost ground in concurrent 32K prefill. The
+causal prefill extension reached 509 TPS but changed 50/53 short
+text hashes. Retain sparse attention and 16 direct reader threads.
+
+### TP1-16 · Short concurrency
+
+At 4ea65c0f use `slots-ceiling`. Three 12-way bursts gave 362–556
+aggregate TPS with 5,248 MiB KV and a 1,024-token prefill budget.
+Peak KV reached 98.7%. Submitting 16 still only observed 12 decoding
+and increased p95 time to first token to 5.37 s. Reserve this option
+for bounded short workloads. Use eight slots globally.
+
+### TP1-17 · Combined engine
+
+At e3d437055fc37d7c7ea28c2487a01590b755987c run `global`.
+[One experimental configuration](../../benchmarks/results/20261220-helper-stage2d/global.json)
+· [Integrated measurements](../../benchmarks/results/20261220-helper-stage2d/global.rows).
+Preserve DFlash2 BF16 width three and Stage 2C memory settings.
+Only the small-row expert transport changes. Eight short coding jobs
+started at 333 TPS, then reached 476–478 TPS. After the long panel
+they repeated 474–475 TPS three times. Solo 768-token coding reached
+165–166 TPS. All 102 short text hashes matched the prior control.
+Two independent 128,000-token requests overlapped decode for only
+1.70 s. Four primed branches reached 58.6 TPS and their follow-ups
+277.8 TPS, down from 302.2 on the earlier follow-up. A single 262,144
+turn took 97.93 s. Zero preemptions. Budget for slower starts.
+
+### TP1-18 · Slow startup mitigation
+
+At 01e3004d run `early-ceiling`. Waiting immediately after the target
+graph reduced median measured target time from 32 to 15 ms across
+three short solo requests. At b668ab34345ac612f3dee510309e5607dc70a83b
+run `bracket-ceiling`. [Wall rates](../../benchmarks/results/20261220-helper-stage2d/bracket.rows)
+were 81.6 / 150.4 / 149.2 / 81.9 TPS with waits only in the middle.
+Later solo controls ran 152–154 TPS without waits. All 40 measured
+texts matched. Preserve as a diagnostic workaround for slow replay.
+Keep asynchronous submission globally for sustained performance.

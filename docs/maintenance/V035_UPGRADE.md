@@ -673,3 +673,28 @@ measurements. Investigate context, memory, graph dispatch and experts
 according to measured cost. Use matched prefill and streaming controls
 for promising changes. Retain one experimental default and the 256K
 path. No other hardware or changes to production defaults.
+
+#### Stage 2D handoff
+
+[Results and rejected alternatives](../../benchmarks/results/20261220-helper-stage2d/README.md)
+· [Catalog](../diagnostics/IQ5R_TP1_PERFORMANCE.md)
+· [Pinned candidate](../../benchmarks/results/20261220-helper-stage2d/global.json).
+
+Keep one offline IQ5R TP1 candidate. Use `global` with stable sort
+and four-lane gather, DFlash2 BF16 width 3, sparse QSA, 16 direct
+readers, 4.5 GiB FP8 KV, eight slots and 262,144 total tokens.
+`global-control` retains Stage 2C. No production configuration changes.
+A 12-way short boundary consumed 98.7% KV. Independent long prompts
+and shared branches have very different costs. Prefer shared history
+for parallel agents where the input really matches.
+
+For future work, isolate the slow-to-fast target replay transition
+with a passive device timeline on the same engine if available.
+Preserve the before and after short panel and instrumented controls.
+Avoid further ceiling sweeps. Retain the existing two-GPU plan for
+a separately authorized window. Recheck transport ownership and
+rank-local shapes before extending the TP1 optimization.
+
+Use `bracket-ceiling` as the small discriminator for slow startup.
+The host wait after target replay helped early solo decode but
+offered no advantage once plain replay reached full rate.

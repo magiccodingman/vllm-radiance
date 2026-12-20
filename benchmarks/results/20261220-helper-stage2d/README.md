@@ -140,3 +140,96 @@ bursts overlap all decoders for 6.91, 6.52 and 4.45 s respectively.
 This is an admission experiment. The short 256-token bursts leave
 little KV headroom for longer histories. Keep eight as the global
 setting and use the 12-agent result only as a short task boundary.
+
+## Integrated candidate
+
+Run `bash upstream/iqr-preview/run-tp1.sh global` at e3d43705.
+[Manifest](global.json) · [Ordered engine records](global.rows).
+The original Stage 2C panel remains available as `global-control`.
+The new run adds a cold independent pair and repeats the short panel
+after the stretch request. It uses one engine throughout. Startup
+reported O_DIRECT io_uring with 16 threads and 0.34 GiB graph capture.
+
+Long requests use seeded synthetic token IDs and ignore EOS. Each
+128,000-token turn includes 512 output tokens. The four branches share
+112,000 input tokens with the prime. Follow-ups change the last 512
+input tokens. The stretch reserves 128 output tokens. Aggregate TPS
+includes prefill and queueing. Overlap sums engine step times with all
+requests already producing output. This does not establish steady
+state capacity. The rows array per long request gives first delivery
+s, finish s, first chunk count, subsequent decode TPS and cached tokens.
+
+| Workload | Peak decoding | Full overlap s | Wall s | Aggregate TPS | Peak KV |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Independent pair | 2 | 1.70 | 94.44 | 10.84 | 79.3% |
+| Prime | 1 | 2.53 | 48.85 | 10.48 | 40.9% |
+| Four branches | 4 | 3.14 | 34.93 | 58.63 | 86.7% |
+| Four follow-ups | 4 | 4.35 | 7.37 | 277.78 | 86.2% |
+| Single 262,144 | 1 | 0.69 | 97.93 | 1.31 | 71.4% |
+
+Both independent requests decoded, but the first tokens arrived at
+67.0 and 91.7 seconds. The second request spent much of the first
+request's decode in prefill. Follow-ups reused 126,208 tokens per
+request. Their 277.78 TPS trailed the prior 302.18 TPS observation.
+Do not project the short result onto long workloads.
+
+| Short workload | Before long TPS | After long TPS |
+| --- | ---: | ---: |
+| 1 × 256 | 81.0 | 151.7 |
+| 2 × 256 | 143.0 | 245.0 |
+| 4 × 256 | 228.7 | 356.0 |
+| 8 × 256, three bursts | 332.9 / 477.6 / 476.3 | 474.5 / 474.1 / 475.0 |
+| Review, 512 | 140.5 | 140.2 |
+| Solo coding, 768 | 164.9 | 165.7 |
+
+No preemptions across all 33 records. Each short panel matched
+51/51 text hashes by request key from long-ceiling.rows including
+warmups. All six C8 bursts reported zero cached tokens, 730 drafts,
+1,318 accepted tokens and at least 3.19 s of eight-way decode.
+After the long prompts, C8 p95 first delivery took 169–170 ms.
+The initial eight-way burst averaged 31.4% device memory busy and
+the next two 47.0% and 46.8% at the same 30.33 GiB observed VRAM.
+The change happened before long prompts and persists after them.
+The gather comparison above isolates the smaller reproducible gain.
+The remaining variation has no established cause. These are short
+performance runs without a quality or sustained serving claim.
+
+## Early target replay
+
+At 01e3004d run `early-ceiling` for three repetitions of the
+768-token coding task immediately after engine initialization.
+[Requests](early.rows) · [Alternating waits](early-waits.rows).
+Same eight-step pattern and units as interleaved.json. Each row
+below summarizes 230 target launches. Medians in ms include the
+effects of event placement and stream waits.
+
+| Repeat | None | Before | After | Both | Wall TPS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 32.30 | 32.35 | 15.20 | 15.31 | 113.5 |
+| 2 | 32.50 | 32.57 | 15.06 | 15.24 | 114.2 |
+| 3 | 32.36 | 32.43 | 15.10 | 15.24 | 114.3 |
+
+All three texts matched each other. Waiting after replay reduced
+the measured target interval in the slow regime. The earlier fast
+run showed almost no effect. Timing events alone cannot prove an
+end-to-end benefit or identify which runtime mechanism changed.
+
+At b668ab34 run `bracket-ceiling` for [wall time controls](bracket.rows).
+Warm each group, then alternate plain target submission and a wait
+on the current stream immediately after target replay. No HIP timing
+events in these requests. Same engine, 256 generated tokens per agent.
+
+| Order | Plain | Wait | Wait | Plain |
+| --- | ---: | ---: | ---: | ---: |
+| Solo early TPS | 81.6 | 150.4 | 149.2 | 81.9 |
+| Eight aggregate TPS | 332.7 | 468.0 | 462.7 | 478.7 |
+| Solo later TPS | 152.0 | 151.4 | 151.0 | 154.2 |
+
+40/40 measured hashes matched the corresponding long-ceiling coding
+rows. Zero preemptions. Both early waits helped and the slowdown
+returned on removal. Eight-way controls straddle a speed transition
+so the gain cannot be isolated there. Later plain runs were already
+fast. A wait ties up the host and did not improve the fast regime.
+Keep plain submission for sustained use. Test a stream wait first
+if investigating slow initial decode on this image. Neither a fixed
+number of warm-up requests nor a permanent barrier is justified.
