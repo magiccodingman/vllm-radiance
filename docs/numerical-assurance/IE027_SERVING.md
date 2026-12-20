@@ -5149,3 +5149,38 @@ establishing answer quality or longer output budgets at the same input
 length. The original endpoint d08e2271326f returned HTTP 200 after
 smoke and streaming. The exclusive lock was independently reacquired
 and released. Production remained stopped.
+
+### R175 · Repeat start and structured retrieval
+
+[Standard](../../benchmarks/results/20261218-ie027/draw/standard-r175.json),
+[comparison](../../benchmarks/results/20261218-ie027/draw/standard-r175-match.json),
+[retrieval and restoration](../../benchmarks/results/20261218-ie027/draw/integrated-r175)
+and [plain control](../../benchmarks/results/20261218-ie027/draw/retrieval-r175.jsonl).
+
+Session ie027-tierepeat-8bga2kfS repeated R170 on a clean start.
+All 207 checksummed requests matched R170 speculative and R171
+direct in all six fields. Weighted decode including reasoning reached
+151.86 TPS versus 152.45 on R170 and 77.92 on R171. This establishes
+two measured starts in range for R169. It cannot estimate the worst
+case or long-term restart reliability. Accepted 50,683/89,589 proposals.
+Zero preemptions. Peak sampled VRAM 17.22 GiB per GPU and maximum
+junction 82 C on each. Of 96 concurrency requests, 40 had visible
+content and 85 hit the length cap as in R170.
+
+| Submitted | Peak active | Aggregate output TPS | p95 TTFT s |
+| ---: | ---: | ---: | ---: |
+| 1 | 1 | 141.03 | 0.185 |
+| 2 | 2 | 154.14 | 3.860 |
+| 4 | 2 | 169.82 | 8.819 |
+| 8 | 2 | 172.53 | 18.809 |
+
+Repeat the registered raw JSON and regex retrieval commands on
+each transport. Body passed 8/8 across all four lengths. Streaming
+passed 4/4 at 8192 and 130048, including output IDs identical to the
+corresponding body. Plain 8192 still failed the first-line requirement
+and reached length. Native chat and explicit regex stopped correctly.
+
+The separate long-tool client exited 1 before inference because
+benchmarks/fixtures/tool-schema-multitool.json was missing from the
+scratch copy. No pass credited. The original endpoint was restored,
+smoke and streaming passed, HTTP 200 and free lease verified.
