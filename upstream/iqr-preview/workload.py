@@ -306,7 +306,7 @@ def panel(llm, metrics, delta, reads):
         scale = os.getenv("IQR_CEILING") == "scale-ceiling"
         agents = os.getenv("IQR_CEILING") == "agents-ceiling"
         if agents:
-            last_wave = {0:8,1024:16,2048:16,2304:20,3328:24}[int(os.environ["IQR_HOST_ROWS"])]
+            last_wave = {0:8,1024:16,1536:16,2048:16,2304:20,3328:24}[int(os.environ["IQR_HOST_ROWS"])]
             levels = sorted({1,8,last_wave})
         if scale:
             hosted = int(os.environ["IQR_HOST_ROWS"])
@@ -344,6 +344,8 @@ def panel(llm, metrics, delta, reads):
                           "Explain why merge sort is stable and provide Python tests.",
                           "Plan the steps to diagnose a dropped work item in a distributed queue.",
                           "Review a deployment where replicas share a single log file. Explain risks."], 256)
+            return
+        if agents and os.getenv("IQR_HOST_ROWS")=="1536":
             return
         if candidate:
             if os.getenv("IQR_CEILING"):

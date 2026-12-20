@@ -2,6 +2,15 @@
 # Workstation-specific, explicit GPU 1 research runs only.
 set -euo pipefail
 script=screen_model.py
+# Named RAM experiments deliberately take no tuning flags.
+case "${1:-}" in
+    ram-global|ram-http)
+        [[ -z ${!IQR_@} && $# == 1 ]]
+        ram_mode=$1
+        set -- agents-ceiling 1536
+        ;;
+    *) ram_mode= ;;
+esac
 image=sha256:45227477f526e555e94bffcaef85ed13ef624dd414d0255da29b9cc8aa7e42ef
 case "${1:-}" in
     global|global-control|recheck|short-ceiling|long-ceiling|early-ceiling|agents-ceiling|scale-ceiling|stage-ceiling|migrate-ceiling|tier-ceiling|trace-ceiling|bracket-ceiling|slots-ceiling|reader8-ceiling|reader16-ceiling|causal-ceiling|sync-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling)
@@ -67,7 +76,7 @@ case "${1:-}" in
     shared) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1) ;;
     agents) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_AGENTS=1) ;;
     long) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1) ;;
-    *) echo 'usage: run-tp1.sh {global|global-control|recheck|short-ceiling|long-ceiling|early-ceiling|agents-ceiling|scale-ceiling|stage-ceiling|migrate-ceiling|tier-ceiling|trace-ceiling|bracket-ceiling|slots-ceiling|reader8-ceiling|reader16-ceiling|causal-ceiling|sync-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling|prefill|panel|causal-check|balanced-http|lane4-http|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|shared-check|stage-check|move-check|tier-check|gather|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
+    *) echo 'usage: run-tp1.sh {ram-global|ram-http|global|global-control|recheck|short-ceiling|long-ceiling|early-ceiling|agents-ceiling|scale-ceiling|stage-ceiling|migrate-ceiling|tier-ceiling|trace-ceiling|bracket-ceiling|slots-ceiling|reader8-ceiling|reader16-ceiling|causal-ceiling|sync-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling|prefill|panel|causal-check|balanced-http|lane4-http|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|shared-check|stage-check|move-check|tier-check|gather|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
 esac
 width=${2:-3}
 if [[ $1 == agents-ceiling || $1 == scale-ceiling || $1 == stage-ceiling || $1 == tier-ceiling || $1 == migrate-ceiling ]]; then width=3; fi
@@ -102,7 +111,13 @@ scratch=/mnt/world7/Scratch/radiance-helper-v035-01
 run=$scratch/tp1
 if [[ $1 == agents-ceiling || $1 == scale-ceiling || $1 == stage-ceiling || $1 == tier-ceiling || $1 == migrate-ceiling ]]; then
     if [[ $1 == agents-ceiling ]]; then
-        [[ $2 =~ ^(0|1024|2048|2304|3328)$ ]]
+        [[ $2 =~ ^(0|1024|1536|2048|2304|3328)$ ]]
+        if [[ $ram_mode == ram-global ]]; then
+            mode+=(-e IQR_LONG_TIER=1)
+        elif [[ $ram_mode == ram-http ]]; then
+            script=api_probe.py
+            mode+=(-e IQR_BALANCED_HTTP=1 -e IQR_RAM_HTTP=1)
+        fi
         if [[ $2 != 0 ]]; then mode+=(-e IQR_MIGRATE=on -e IQR_WIDE=1); fi
     fi
     if [[ $1 == scale-ceiling ]]; then
@@ -118,7 +133,7 @@ if [[ $1 == agents-ceiling || $1 == scale-ceiling || $1 == stage-ceiling || $1 =
         mode+=(-e IQR_MIGRATE=on)
     fi
     plan="$preview/../../benchmarks/results/20261220-helper-stage2e/plan.json"
-    [[ -f $plan && ${2:-} =~ ^(0|1024|2048|2304|3072|3328|4096|6144)$ ]]
+    [[ -f $plan && ${2:-} =~ ^(0|1024|1536|2048|2304|3072|3328|4096|6144)$ ]]
     if [[ $2 != 0 ]]; then
         awk '/MemAvailable:/ {exit !($2>32*1024*1024)}' /proc/meminfo
         awk '/^full/ {split($2,a,"=");exit !(a[2]+0 < 0.1)}' /proc/pressure/memory

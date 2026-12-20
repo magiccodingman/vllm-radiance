@@ -21,6 +21,7 @@ def arguments():
     width = int(os.environ["IQR_WIDTH"])
     assert width == 3
     balanced = os.getenv("IQR_BALANCED_HTTP") == "1"
+    ram = os.getenv("IQR_RAM_HTTP") == "1"
     spec = {
         "model": "/draft",
         "method": "dflash",
@@ -32,7 +33,7 @@ def arguments():
     graph = {
         "mode": 0,
         "cudagraph_mode": "FULL_DECODE_ONLY",
-        "cudagraph_capture_sizes": [4, 8, 16, 32],
+        "cudagraph_capture_sizes": [4, 8, 16, 32, 48, 64] if ram else [4, 8, 16, 32],
     }
     engram = {
         "cpu_offload": True,
@@ -59,14 +60,14 @@ def arguments():
         "--kv-cache-dtype",
         "fp8",
         "--kv-cache-memory-bytes",
-        str((4608 if balanced else 4096) * 1024**2),
+        str((7808 if ram else 4608 if balanced else 4096) * 1024**2),
         "--block-size",
         "2176" if balanced else "2304",
         "--max-model-len",
         "262144" if balanced else "16384",
         *(["--prefix-cache-retention-interval", "34816"] if balanced else []),
         "--max-num-seqs",
-        "8",
+        "16" if ram else "8",
         "--max-num-batched-tokens",
         "2048",
         "--attention-backend",
@@ -182,6 +183,13 @@ async def probe(proc):
         if paired:
             await wave("coding-sse-repeat", [CODE], 768, True)
             await wave("coding-repeat", [CODE], 768, False)
+        if os.getenv("IQR_RAM_HTTP"):
+            from mix import JOBS
+
+            for c in (8,16):
+                await wave(f"agents-c{c}", JOBS[:c],256,True)
+                await wave(f"agents-batch-c{c}", JOBS[:c],256,False)
+            return
         for c in (4, 8):
             texts = [
                 f"Implement a thread-safe C# counter for tenant {i} using ConcurrentDictionary. Give xUnit tests including races. Use class Count{c}."

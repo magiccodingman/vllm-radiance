@@ -53,7 +53,7 @@ if ceiling == "scale-ceiling":
         sizes += (24,)
 if ceiling == "agents-ceiling":
     rows = int(os.environ["IQR_HOST_ROWS"])
-    kv_mib, slots = {0:(4608,8),1024:(7168,16),2048:(8192,16),2304:(8960,20),3328:(10752,24)}[rows]
+    kv_mib, slots = {0:(4608,8),1024:(7168,16),1536:(7808,16),2048:(8192,16),2304:(8960,20),3328:(10752,24)}[rows]
     sizes = tuple(i for i in (1,2,4,8,12,16,20,24) if i <= slots)
 if global_trial:
     context = 16384 if ceiling in ("short-ceiling", "fast-ceiling") else 262144
@@ -346,6 +346,26 @@ if global_trial:
         from mix import panel as mixed_panel
 
         mixed_panel(llm,metrics,delta,reads,slots)
+        if os.getenv("IQR_LONG_TIER"):
+            from pathlib import Path
+
+            def memory(label):
+                status = Path("/proc/self/status").read_text().splitlines()
+                record = {s.split(":")[0]:int(s.split()[1]) for s in status
+                          if s.startswith(("VmRSS:", "RssAnon:", "VmLck:", "VmPin:", "VmSwap:"))}
+                record["device_bytes"]=torch.cuda.mem_get_info()[1]-torch.cuda.mem_get_info()[0]
+                print("IQMEM",label,json.dumps(record),flush=True)
+
+            memory("start")
+            for length,n in [(8192, 12), (32768, 8), (65536, 6), (128000, 4)]:
+                run(length,n,410000,512,"independent")
+                memory(str(length))
+            run(128000,1,420000,512,"shared-prime")
+            for phase in ("shared-branches","shared-followup"):
+                run(128000,8,420000,512,phase)
+            run(262144,2,380000,512,"stretch")
+            memory("stretch")
+            mixed_panel(llm,metrics,delta,reads,slots)
         raise SystemExit(0)
     if ceiling in ("migrate-ceiling", "tier-ceiling", "stage-ceiling"):
         run(8192, 1, 430010, 128, "prefill-8k")
