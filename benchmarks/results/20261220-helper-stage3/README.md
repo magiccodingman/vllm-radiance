@@ -373,3 +373,26 @@ experts. It does not select experts from live routing heat.
   Keep this combination excluded. Do not infer a pass from partial rows.
 
 No general CPU weight offload is recommended in the resident profile.
+
+## 10 GiB resident profile follow-up
+
+[Envelope](envelope.json) and [resource counters](envelope-resources.json)
+used the control preset. Run stage3_panel.py with 2 4 8 16 16 followed
+by eight counts of 24. Reuse the independent capacity commands above
+with a distinct salt per wave. All 192 chats across the eight C24 waves
+returned content and a finish event. Summed output divided by summed
+wave wall time was 602.69 TPS over 81.55 seconds, range 468–674 TPS.
+The separate CPU reference build and staging overlapped early parts
+of this session. No throughput attribution to unrelated host activity.
+
+| Each | Generated | Active peak | Wall TPS | p95 TTFT s | All streams open s | Peak KV |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 32768 | 512 | 16 | 61.27 | 124.26 | 3.07 | 66% |
+| 65536 | 512 | 8 | 28.74 | 134.30 | 2.63 | 49% |
+| 128000 | 1024 | 8 | 25.28 | 308.26 | 6.41 | 75% |
+
+No preemptions recorded. Board peak 28.50 GiB. Both GPUs averaged 95%
+busy over the three capacity waves. Whole-host swap recorded 104 pages
+in and zero out. The 10 GiB preset covers these cases with more margin
+than wide. The long prefill delay is material. Apply the latency budget
+before allowing that many fresh prompts to start at once.
