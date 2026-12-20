@@ -11,12 +11,12 @@ from radiance_iqr import index
 from routed import Routed
 
 
-def main():
-    assert torch.cuda.device_count() == 1
-    assert torch.cuda.get_device_properties(0).gcnArchName.startswith("gfx1201")
+def main(rank, tp):
+    assert torch.cuda.device_count() == tp
+    assert torch.cuda.get_device_properties(rank).gcnArchName.startswith("gfx1201")
     torch.manual_seed(913)
     torch.set_num_threads(1)
-    with open(glob.glob("/models/*.rad")[0], "rb") as f:
+    with open(glob.glob(os.getenv("IQR_RAD_DIR", "/models") + "/*.rad")[0], "rb") as f:
         args = (
             "/build/radiance_home/kernels/libr4d.so",
             "/routed.so",
@@ -26,9 +26,9 @@ def main():
             22,
             list(range(256)),
         )
-        resident = Routed(*args, workers=6)
+        resident = Routed(*args, tp=tp, rank=rank, workers=6)
         cold = set(range(64))
-        mapped = Routed(*args, workers=6, cold=cold)
+        mapped = Routed(*args, tp=tp, rank=rank, workers=6, cold=cold)
     print("IQHOST", sum(t.nbytes for t in mapped.storage if t.is_cpu), flush=True)
     for m in (4, 32, 256):
         x = torch.randn(m, 2048, device="cuda", dtype=torch.bfloat16)
@@ -40,6 +40,7 @@ def main():
             g = torch.cuda.CUDAGraph()
             with torch.cuda.graph(g, stream=torch.cuda.current_stream()):
                 y = op(x, routes, probs)
+            torch.cuda.set_device(rank)
             pair.append((g, y))
         for name, ids in [
             ("hot", routes + 64),
@@ -67,7 +68,7 @@ def main():
             diff = int((pair[0][1] != pair[1][1]).sum())
             print(
                 "IQPAIR",
-                json.dumps({"m": m, "name": name, "diffs": diff, "ms": times}),
+                json.dumps({"rank": rank, "m": m, "name": name, "diffs": diff, "ms": times}),
                 flush=True,
             )
             if diff:
@@ -103,5 +104,14 @@ def main():
         assert int(mapped.mover.stats[1]) >= 8
 
 
-with torch.cuda.stream(torch.cuda.Stream()):
-    main()
+def worker(rank, tp):
+    torch.cuda.set_device(rank)
+    with torch.cuda.stream(torch.cuda.Stream()):
+        main(rank, tp)
+
+
+if __name__ == "__main__":
+    if os.getenv("IQR_CHECK_TP") == "2":
+        torch.multiprocessing.spawn(worker, (2,), nprocs=2)
+    else:
+        worker(0, 1)

@@ -15,8 +15,10 @@ class Routed:
     ):
         self.plugin = ct.CDLL(plugin)
         self.lib = ct.CDLL(adapter)
-        if tp not in (1, 2) or not 0 <= rank < tp or (tp == 2 and cold):
+        if tp not in (1, 2) or not 0 <= rank < tp:
             raise ValueError("unsupported expert partition or cold tier")
+        if tp == 2 and cold and (os.getenv("IQR_STAGE") or list(ids) != list(range(256))):
+            raise ValueError("TP2 host tier requires full ID tables and no TP1 staging")
         self.tp, self.rank = tp, rank
         self.fn = self.lib.routed if tp == 1 else self.lib.routed_tp2
         p = ct.c_void_p
@@ -47,7 +49,7 @@ class Routed:
         if cold and os.getenv("IQR_MIGRATE") in ("check", "on"):
             from tier import start_mover
 
-            self.mover = start_mover(layer, cold, self.device)
+            self.mover = start_mover(layer, cold, self.device, tp)
         self.layer = layer
         self.prefetch = None
         stages = [] if cold and os.getenv("IQR_STAGE") else None

@@ -1,4 +1,4 @@
-"""TP1 only. Serial stream, no CPU decisions or unbounded graph allocations."""
+"""TP1 or rank-local TP2. Serial stream, no CPU decisions or unbounded graph allocations."""
 
 import torch
 import triton
@@ -44,11 +44,11 @@ def _choose(OFF, SCORE, STATE, BACK, PLAN, GE, GO, DE, DO, STATS):
 
 
 @triton.jit
-def _move(PLAN):
+def _move(PLAN, GATE_WORDS: tl.constexpr, DOWN_WORDS: tl.constexpr):
     if tl.load(PLAN) != 0:
         pid = tl.program_id(0)
         for p in tl.static_range(2):
-            n = 163904 if p == 0 else 81984
+            n = GATE_WORDS if p == 0 else DOWN_WORDS
             source = tl.load(PLAN + 1 + 2 * p).to(tl.pointer_type(tl.int64))
             target = tl.load(PLAN + 2 + 2 * p).to(tl.pointer_type(tl.int64))
             for j in range(pid * 256, n, 256 * 256):
@@ -59,7 +59,12 @@ def _move(PLAN):
 
 
 class Migration:
-    def __init__(self, cold, optional, device):
+    def __init__(self, cold, optional, device, tp=1):
+        # Include the 512-byte per-expert packing header on each rank.
+        if tp not in (1, 2):
+            raise ValueError("unsupported migration partition")
+        self.sizes = (1311232, 655872) if tp == 1 else (655872, 328192)
+        self.down_k = 512 // tp
         if not cold or len(optional) != 32 or cold & optional:
             raise ValueError("invalid movable set")
         self.optional = optional
@@ -75,9 +80,9 @@ class Migration:
         self.n = 0
 
     def add(self, ids, mapped):
-        if mapped.dtype != torch.uint8 or mapped.shape != (
+        if self.n >= 2 or not mapped.is_contiguous() or mapped.dtype != torch.uint8 or mapped.shape != (
             len(ids),
-            (1311232, 655872)[self.n],
+            self.sizes[self.n],
         ):
             raise ValueError("unrecognized packed geometry")
         ptrs = [0] * 256
@@ -92,7 +97,7 @@ class Migration:
         if self.n != 2 or offsets.numel() != 257:
             raise ValueError("incomplete migration tables")
         _, gate = tables[2048]
-        _, down = tables[512]
+        _, down = tables[self.down_k]
         _choose[(1,)](
             offsets,
             self.score,
@@ -106,4 +111,4 @@ class Migration:
             self.stats,
             num_warps=4,
         )
-        _move[(256,)](self.plan, num_warps=2)
+        _move[(256,)](self.plan, self.sizes[0] // 8, self.sizes[1] // 8, num_warps=2)

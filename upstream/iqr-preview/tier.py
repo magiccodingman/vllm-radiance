@@ -139,7 +139,7 @@ def selection(layer, weights):
 _movers = []
 
 
-def start_mover(layer, cold, device):
+def start_mover(layer, cold, device, tp=1):
     from pathlib import Path
 
     from migration import Migration
@@ -151,7 +151,7 @@ def start_mover(layer, cold, device):
         extra = set(
             [i % 256 for i in order if i // 256 == layer and i % 256 not in cold][:32]
         )
-    mover = Migration(cold, extra, device)
+    mover = Migration(cold, extra, device, tp)
     _movers.append(mover)
     return mover
 
