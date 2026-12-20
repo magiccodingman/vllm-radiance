@@ -4,7 +4,7 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Candidate status through R165
+## Candidate status through R166
 
 **Research only.** R150–151 restored the standard 207-request comparison.
 R152 passed the historical, order and tool checks but retained the plain
@@ -12,7 +12,7 @@ R152 passed the historical, order and tool checks but retained the plain
 lost the speed advantage on that start. R160 localized asymmetric replay.
 R162–163 reached 152.94 and 153.10 weighted decode TPS across two starts
 with dynamic HIP queues disabled. Owner grades held at 37/42. Integrated
-validation remains open after one changed sampled answer. See the R163 instructions
+validation remains open. Both modes varied on the same seeded repeat. See the R163 instructions
 below for the opt-in profile. The R61 instructions refer to older evidence.
 
 ## Historical decision at R136
@@ -4906,3 +4906,39 @@ line only, plain 8192 failed. No preemptions. DFlash2 accepted
 20668/39885 proposals including diagnostic traffic. Session exited
 zero, restored d08e2271326f with smoke, stream DONE, HTTP 200 and
 free lease. No deployment change.
+
+### R166 within-mode variation on the owner case
+
+[Summary and diagnostic](../../benchmarks/results/20261218-ie027/draw/scores-r166).
+Repeat R165 through the historical and application checks in each
+lane, then run observe.py app LANE/scores-0.json and again for
+scores-1.json. Run observe.py raw LANE into LANE/raw.jsonl, keeping
+the gate's exit 1. Use the R165 app14.py and prompt, the existing
+benchmarks/bin/run_qwen4_retrieval_gate.py and the same served name.
+Run analyze.py with the previous R165 session directory as argument.
+Private score and ID arrays stay on ai-deploy. Analysis compares
+top-five raw log probabilities only up to and including the first
+changed ID, before any history difference can affect a later row.
+
+Both full 8192-token runs matched R82. With a 3072 cap and logprobs=5
+the first repeat matched that prefix, the second matched R165 direct
+instead in each mode. All three corresponding direct/draft ID pairs
+agreed. Within **each** mode the first reported top-five difference
+was index 2741, model input position 2921 (181 + 2741 - 1). All 83
+sets of scores through the first ID change at index 2823 differed.
+Both modes had zero cache hits and zero preemptions. Neither the
+shorter cap nor requesting scores is necessary to see those two
+paths. No evidence of a speculative-only failure. Across modes, scores
+differed at 51 and 47 of 3072 positions respectively even though IDs
+matched. These are observations, not post-filter sampling probabilities
+or proof of the first internal difference. R164 remains a distinct
+text witness without archived IDs.
+
+The separate raw logprobs=10 control reproduced R165 IDs in both
+modes. At 8192 the model ranked " The" (-0.6222) ahead of " AN"
+(-0.9972). At 32512 it ranked " SAP" first (-0.1844). The unchanged
+plain 8192 gate remains failed. Reordering greedy choices, truncating
+or adding a grammar to unconstrained requests would change semantics.
+Keep explicit chat and structured controls separate. Each historical
+check passed. Exit zero, d08e2271326f restored with HTTP 200, smoke,
+stream DONE and lease release verified. Session ie027-queuesample-TcmYPN6K.
