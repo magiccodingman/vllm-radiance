@@ -208,3 +208,21 @@ alone matched PyTorch exactly throughout this test. Combined routing
 saves 30.4% at 2,048 rows and 17.8% at eight, with a maximum expert
 relative L2 of 1.55e-5 (rounded up). A changed reduction is experimental
 and remains opt-in. Do not conflate isolated savings with decode TPS.
+
+### Four shared 128,000-token histories without preemptions
+
+At f525d864 run `IQR_MORE_KV=1 bash upstream/iqr-preview/run-tp1.sh periodic 3 2048`.
+[4.5 GiB](periodic45.rows) changes the allocation from the
+[4 GiB trial](periodic128.rows) with the same periodic retention and
+328,576 context limit. No HC or native transport. Observed approximately
+30.91 GiB total card use during prefill. Prime cost 51.81 s separately.
+
+| Wave | TTFT range (s) | All four decoding (s) | Peak KV | Preemptions | Wall (s) | Aggregate TPS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Branches | 16.09–32.67 | 3.74 | 86.7% | 0 | 37.71 | 54.31 |
+| Follow-up | 1.10–2.10 | 4.68 | 86.2% | 0 | 8.43 | 243.08 |
+
+All four follow-ups hit 126,208 tokens. Duration for the two waves
+after priming fell from 173.99 to 46.14 seconds. The follow-up avoided
+two preemptions. This is a candidate for a shared repository with
+short edits. Four independent 128,000-token contexts are unproven.

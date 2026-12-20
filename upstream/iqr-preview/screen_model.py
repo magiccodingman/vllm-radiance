@@ -295,8 +295,9 @@ if long_run and os.getenv("IQR_SHARED") == "1":
     # Leave no private suffix between the common prefix and its state.
     prime_length = 112512 if os.getenv("IQR_ALIGNED") == "1" else 128000
     run(prime_length, 1, 420000, 512, "shared-prime")
+    branches = 5 if os.getenv("IQR_FIVE") == "1" else 4
     for phase in ("shared-branches", "shared-followup"):
-        run(128000, 4, 420000, 512, phase)
+        run(128000, branches, 420000, 512, phase)
     raise SystemExit(0)
 
 if long_run and os.getenv("IQR_AGENTS") == "1":

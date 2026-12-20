@@ -15,6 +15,7 @@ case "${1:-}" in
     work) mode=(-e IQR_CAPACITY=1 -e IQR_WORK=1 -e IQR_INSPECT=1) ;;
     service) mode=(-e IQR_CAPACITY=1 -e IQR_WORK=1 -e IQR_INSPECT=1 -e IQR_SERVE=1) ;;
     capacity) mode=(-e IQR_CAPACITY=1) ;;
+    five) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1 -e IQR_ALIGNED=1 -e IQR_FIVE=1) ;;
     aligned) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1 -e IQR_ALIGNED=1) ;;
     periodic) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1 -e IQR_PERIODIC=1) ;;
     shared) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1) ;;
@@ -24,11 +25,12 @@ case "${1:-}" in
 esac
 width=${2:-3}
 batch=${3:-2048}
+if [[ $1 == five && ${IQR_MORE_KV:-0} != 1 ]]; then exit 2; fi
 if [[ $1 == periodic && $width != 3 ]]; then exit 2; fi
 [[ $width == 3 || $width == 5 || $width == 7 ]]
 [[ $batch == 2048 || $batch == 4096 ]]
 if [[ ${IQR_MORE_KV:-0} == 1 ]]; then
-    [[ ($1 == work || $1 == service || $1 == aligned || $1 == periodic || $1 == shared || $1 == agents) && $width == 3 && $batch == 2048 ]]
+    [[ ($1 == work || $1 == service || $1 == five || $1 == aligned || $1 == periodic || $1 == shared || $1 == agents) && $width == 3 && $batch == 2048 ]]
     mode+=(-e IQR_MORE_KV=1)
 fi
 preview=$(cd "$(dirname "$0")" && pwd)
