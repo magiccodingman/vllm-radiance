@@ -429,3 +429,36 @@ def tool_turn(llm):
             ]
         )
         print("IQTOOL", json.dumps({"reply": ask()}), flush=True)
+
+
+def interleave(llm, metrics, delta, reads):
+    """Within one live prompt, balance launch waits against time trends."""
+    import torch
+
+    manager = llm.llm_engine.engine_core.engine_core.model_executor.driver_worker.worker.model_runner.cudagraph_manager
+    original = manager.run_fullgraph
+    samples = []
+
+    def launch(desc):
+        i = len(samples) % 8
+        mode = min(i, 7 - i)
+        stream = torch.cuda.current_stream()
+        a = torch.cuda.Event(enable_timing=True)
+        b = torch.cuda.Event(enable_timing=True)
+        a.record()
+        start = time.perf_counter()
+        if mode & 1:
+            stream.synchronize()
+        result = original(desc)
+        if mode & 2:
+            stream.synchronize()
+        b.record()
+        samples.append((mode, a, b, time.perf_counter() - start))
+        return result
+
+    with patch.object(manager, "run_fullgraph", launch):
+        serve(llm, metrics, delta, reads, "alternating",
+              [[{"role": "user", "content": "Write a C# function to validate a balanced sequence of parentheses. Include tests."}]], 768)
+    torch.cuda.synchronize()
+    print("IQWAIT", json.dumps([[mode, a.elapsed_time(b), host * 1000]
+                                for mode, a, b, host in samples]), flush=True)

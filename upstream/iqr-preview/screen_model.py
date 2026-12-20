@@ -288,11 +288,36 @@ def chat(name, prompt, limit, tools=None):
     )
 
 
+if prefill or ceiling == "causal-ceiling":
+    # Count model calls after warm-up, without synchronizing GPU tensors.
+    calls = Counter()
+    if os.getenv("IQR_COUNT_DENSE") == "1":
+        from vllm.models.qwen4_exp.amd.qsa import Qwen4ExpQSAImpl
+
+        original = Qwen4ExpQSAImpl.forward_dense
+
+        def counted(self, *args, **kwargs):
+            calls[kwargs["max_query_len"]] += 1
+            return original(self, *args, **kwargs)
+
+        Qwen4ExpQSAImpl.forward_dense = counted
+
 if global_trial:
     from workload import panel as workload_panel
 
     assert llm.llm_engine.vllm_config.cache_config.block_size == 2176
     workload_panel(llm, metrics, delta, reads)
+    if ceiling in ("reader8-ceiling", "reader16-ceiling", "causal-ceiling"):
+        if ceiling == "reader16-ceiling":
+            from workload import interleave
+
+            interleave(llm, metrics, delta, reads)
+        for seed, length, n in [(380010, 8192, 4), (380020, 32768, 2), (380030, 8192, 4), (380040, 32768, 2)]:
+            if ceiling == "causal-ceiling":
+                calls.clear()
+            run(length, n, seed, 128, "parallel-prefill")
+            if ceiling == "causal-ceiling":
+                print("IQDENSE", seed, dict(calls), flush=True)
     if ceiling == "window-ceiling":
         run(16640, 1, 420101, 512, "cross-window")
         run(8192, 1, 390000, 128, "short-again")
@@ -315,18 +340,6 @@ if work:
     raise SystemExit(0)
 
 if prefill:
-    # Count model calls after warm-up, without synchronizing GPU tensors.
-    calls = Counter()
-    if os.getenv("IQR_COUNT_DENSE") == "1":
-        from vllm.models.qwen4_exp.amd.qsa import Qwen4ExpQSAImpl
-
-        original = Qwen4ExpQSAImpl.forward_dense
-
-        def counted(self, *args, **kwargs):
-            calls[kwargs["max_query_len"]] += 1
-            return original(self, *args, **kwargs)
-
-        Qwen4ExpQSAImpl.forward_dense = counted
     for seed, length in [
         (390000, 8192),
         (391000, 32768),
