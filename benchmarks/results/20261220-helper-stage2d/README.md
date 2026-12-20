@@ -45,3 +45,40 @@ top eight, 1–32 rows and 2,048 output columns. Larger rows use torch.
 C8 reached 325.5 / 328.0 / 329.9 TPS vs 264.1 / 265.3 / 267.4. Solo
 coding rose to 86.9 TPS and mean target replay fell to 32.80 ms.
 [Trace](lane4.json) had 1,620 events vs 2,340. Preserve torch as a fallback.
+
+## Graph ceiling and time variation
+
+At 02e37861 `window-ceiling` captures both full and 16,384 target
+graphs. The initial attempt to assign a read-only limit failed before
+inference. Copying the underlying model config preserves the original.
+[Run](window.rows) · [profile](window.json). Observed 16,384 → 262,144
+during a 16,128-input plus 512-output turn, then 16,384 after return.
+This costs 0.54 vs 0.34 GiB capture and still gave 41.21 ms target
+replay on short requests. Reject the extra graph.
+
+At 164410e3 `fast-ceiling` runs the new gather with a 16K cap.
+[Run](fast.rows) · [profile](fast.json). C1 started at 79.9 TPS and
+C8 progressed from 384.5 to 476.7 and 476.4 TPS. The solo 768-token
+turn reached 163.7 TPS. Same engine, substantial change in speed.
+The initial short/long comparison alone cannot establish causality.
+
+Use `mark-ceiling` at 164410e3 for [markers](marks.rows) and 57a85f98
+for [boundary timings](mark-boundaries.rows). The latter samples
+synchronized host time and device ticks around target replays 5,
+10, 15 and 20. Both use the same short coding prompt with automatic
+short graph and then forced full graph. Five markers per layer denote
+layer start, attention start/end and MLP start/end. Convert adjacent
+deltas via hipDeviceAttributeWallClockRate. The eight synchronized
+replays took 17.76–18.68 ms wall while the respective complete waves
+averaged 40.30 and 40.71 ms of target replay. Clock instrumentation
+can change the schedule. This motivates isolating stream waits.
+
+## HTTP screen
+
+At 57a85f98 run `lane4-http`. [Loopback requests](http.rows), 262K
+ceiling, native scatter plus four-lane gather. Solo coding in order
+was 88.2 unstreamed, 87.9 twice streamed, 151.9 unstreamed on matching
+text. C8 streamed 496.7 and 474.8 TPS, enclosing 493.3 and 504.5 TPS
+non-streamed. Responses varied across concurrent rounds. There is
+no evidence for a large consistent streaming penalty here. HTTP
+submissions do not measure simultaneous engine decode.

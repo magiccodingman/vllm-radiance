@@ -241,6 +241,28 @@ def panel(llm, metrics, delta, reads):
     coding = "Write a C# function to validate a balanced sequence of parentheses. Include tests."
     review = "Review this C# method for thread safety. Explain the race and provide a fixed implementation with a short test. static Dictionary<string,int> hits=new(); static void Hit(string key) { hits[key]=hits.GetValueOrDefault(key)+1; }"
     wave("warm", ["Add 19 and 27."] * 2, 32)
+    if os.getenv("IQR_SYNC_TEST") == "1":
+        import torch
+
+        core = llm.llm_engine.engine_core.engine_core
+        manager = core.model_executor.driver_worker.worker.model_runner.cudagraph_manager
+        original = manager.run_fullgraph
+
+        def bracket(desc):
+            if sync_before:
+                torch.cuda.current_stream().synchronize()
+            result = original(desc)
+            if sync_after:
+                torch.cuda.current_stream().synchronize()
+            return result
+
+        for idx, mode in enumerate(("none", "before", "after", "both", "none", "before")):
+            sync_before = mode in ("before", "both")
+            sync_after = mode in ("after", "both")
+            with patch.object(manager, "run_fullgraph", bracket):
+                wave(f"{idx}-{mode}", [coding], 384, timed=True)
+                wave(f"{idx}-{mode}-plain", [coding], 384)
+        return
     if os.getenv("IQR_MARKS") == "1":
         from clock_marks import observe
 
