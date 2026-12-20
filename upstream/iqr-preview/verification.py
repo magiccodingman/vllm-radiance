@@ -28,11 +28,29 @@ def capture_target(runner):
             result = replay(desc)
             torch.cuda.synchronize()
         times = defaultdict(list)
+        timeline = []
         for event in trace.events():
             if event.device_type == torch.autograd.DeviceType.CUDA:
+                timeline.append((event.time_range.start, event.time_range.end, event.name))
                 times[event.name].append(event.time_range.elapsed_us())
+        timeline.sort()
+        gaps = defaultdict(list)
+        last = None
+        for start, end, name in timeline:
+            if last and start > last[0]:
+                gaps[(last[1], name)].append(start - last[0])
+            if not last or end > last[0]:
+                last = end, name
         ranked = sorted(times, key=lambda k: sum(times[k]), reverse=True)
         report = {
+            "timeline_us": last[0] - timeline[0][0] if last else None,
+            "gap_us": sum(map(sum, gaps.values())),
+            "top_gaps": [
+                [a[:140], b[:140], len(v), sum(v), max(v)]
+                for (a, b), v in sorted(
+                    gaps.items(), key=lambda item: sum(item[1]), reverse=True
+                )[:20]
+            ],
             "descriptor": str(desc),
             "kernels": len(ranked),
             "events": sum(map(len, times.values())),

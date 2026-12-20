@@ -28,7 +28,7 @@ class Routed:
         if not 2 <= self.count <= 256 or self.count % 2 or len(set(ids)) != self.count:
             raise ValueError("expected unique, even-sized expert set")
         self.route_mode = os.getenv("IQR_TRANSPORT", "torch")
-        if self.route_mode not in ("torch", "scatter", "both"):
+        if self.route_mode not in ("torch", "scatter", "both", "lane4"):
             raise ValueError("unknown IQ5R transport")
         self.transport = Transport(self.plugin) if self.route_mode != "torch" else None
         self.device = torch.device("cuda", torch.cuda.current_device())
@@ -143,6 +143,8 @@ class Routed:
         ):
             raise ValueError("route device mismatch")
         native = self.transport is not None and self.count == 256 and ids.size(1) == 8
+        if self.route_mode == "lane4" and x.size(0) > 32:
+            native = False
         if native:
             order, offsets, inv = self.transport.order(ids)
         else:
@@ -151,6 +153,10 @@ class Routed:
         hidden = torch.nn.functional.silu(gate) * up
         down = self._project(hidden, order, offsets, 1)
         if self.sparse:
+            if native and self.route_mode == "lane4":
+                from gather8 import combine8
+
+                return combine8(down, inv, probs)
             if native and self.route_mode == "both":
                 return self.transport.gather(down, inv, probs)
             return torch_gather(down, order, probs)

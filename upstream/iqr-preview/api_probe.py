@@ -20,6 +20,7 @@ CODE = (
 def arguments():
     width = int(os.environ["IQR_WIDTH"])
     assert width == 3
+    balanced = os.getenv("IQR_BALANCED_HTTP") == "1"
     spec = {
         "model": "/draft",
         "method": "dflash",
@@ -58,11 +59,12 @@ def arguments():
         "--kv-cache-dtype",
         "fp8",
         "--kv-cache-memory-bytes",
-        str(4096 * 1024**2),
+        str((4608 if balanced else 4096) * 1024**2),
         "--block-size",
-        "2304",
+        "2176" if balanced else "2304",
         "--max-model-len",
-        "16384",
+        "262144" if balanced else "16384",
+        *(["--prefix-cache-retention-interval", "34816"] if balanced else []),
         "--max-num-seqs",
         "8",
         "--max-num-batched-tokens",
@@ -176,6 +178,10 @@ async def probe(proc):
         await wave("warm", [CODE], 48, True)
         await wave("coding", [CODE], 768, False)
         await wave("coding-sse", [CODE], 768, True)
+        paired = os.getenv("IQR_BALANCED_HTTP") == "1"
+        if paired:
+            await wave("coding-sse-repeat", [CODE], 768, True)
+            await wave("coding-repeat", [CODE], 768, False)
         for c in (4, 8):
             texts = [
                 f"Implement a thread-safe C# counter for tenant {i} using ConcurrentDictionary. Give xUnit tests including races. Use class Count{c}."
@@ -183,6 +189,10 @@ async def probe(proc):
             ]
             await wave(f"warm-c{c}", texts, 48, True)
             await wave(f"coding-c{c}", texts, 256, True)
+            if paired and c == 8:
+                await wave("batch-c8", texts, 256, False)
+                await wave("batch-c8-repeat", texts, 256, False)
+                await wave("coding-c8-repeat", texts, 256, True)
 
 
 if __name__ == "__main__":
