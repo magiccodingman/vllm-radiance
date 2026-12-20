@@ -4,15 +4,15 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
-## Candidate status through R163
+## Candidate status through R164
 
 **Research only.** R150–151 restored the standard 207-request comparison.
 R152 passed the historical, order and tool checks but retained the plain
 8K failure. R153–154 preserved 37/42 owner answers graded correct but
 lost the speed advantage on that start. R160 localized asymmetric replay.
 R162–163 reached 152.94 and 153.10 weighted decode TPS across two starts
-with dynamic HIP queues disabled. This setting still needs integrated
-validation, including the owner's workload. See the R163 instructions
+with dynamic HIP queues disabled. Owner grades held at 37/42. Integrated
+validation remains open after one changed sampled answer. See the R163 instructions
 below for the opt-in profile. The R61 instructions refer to older evidence.
 
 ## Historical decision at R136
@@ -4844,3 +4844,35 @@ zero preemptions and slower TTFT 72.90–74.39 s. Both output streams
 were open together only 1.50–1.58 s per 131072 pair. This tests
 capacity, not long-form quality. Exit zero. Verified original endpoint
 d08e2271326f, smoke, stream, HTTP health and lock release.
+
+### R164 queue profile on the December owner workload
+
+[42 tasks](../../benchmarks/results/20261218-ie027/draw/owner-r164.json)
+and [changed answer grade](../../benchmarks/results/20261218-ie027/draw/changed-r164.json).
+Repeat R154 with the R163 queue flag in ie027-queuesuite-a8Oj7Nnd.
+Same 50,704 completion tokens. Request time fell from R154's 680.98 s
+to 424.94 s. The saved R153 target used the original queue policy and
+took 670.10 s (1.577× ratio). This comparison includes a runtime setting
+difference. The server accepted 29,634 of 63,825 proposals including
+smoke, with zero preemptions.
+
+Both scored 37/42 with the same five failures. Only 41/42 matched
+response and finish exactly. Application index 14 (async-bounded-map)
+changed during unfinished reasoning. Both stopped at the 8,192 token
+limit. The owner runner saved text, so a token divergence location
+requires a separate replay. Preserve the exact mismatch regardless
+of grade. No attribution to speculation or queue policy yet.
+
+Grade only changed application answers in the R113 private grading
+workspace. Stage the new application records and contracts under
+r164. Use the same isolated SDK and prepared restore, private temporary
+directory and PATH as R113. Run `python3 -B grade_changed.py r164`
+once on fresh inputs. Keep exclusive *.private grader output there.
+From draw run `python3 -B compare_owner_replay.py DIRECT DRAFT changed-r164.json`
+with absolute Experiments prefixes ie027-r153-TEcncaZw and
+ie027-r164-SOlDhJAo. No grade reuse for changed text. Depth and EF
+were freshly graded. Reuse Razor and remaining application verdicts
+only on exact answers. The checker rejected missing, duplicate and
+misbound grades, image or contract changes and error status.
+Experimental session exited zero and restored d08e2271326f with smoke,
+streaming, HTTP health and lock release verified.
