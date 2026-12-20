@@ -16,6 +16,10 @@ class SharedGate:
         ):
             raise ValueError("expected Qwen4 35B rotated shared projections")
         self.device = gate.device
+        # The pinned library keys its split counter by (stream, output pointer).
+        # Keep the intermediate stable from eager warm-up through graph replay.
+        self.stream = torch.cuda.current_stream(self.device)
+        self.intermediate = torch.empty((64, 512), dtype=torch.int8, device=self.device)
         self.gate = gate
         self.down = down
         plugin = gate.plugin
@@ -38,6 +42,7 @@ class SharedGate:
             and x.is_contiguous()
             and x.dtype == torch.bfloat16
             and x.device == self.device
+            and torch.cuda.current_stream() == self.stream
             and torch.cuda.current_device() == self.device.index
         ):
             raise ValueError("expected 1–64 contiguous local BF16 rows")
@@ -54,7 +59,8 @@ class SharedGate:
             x,
             *planes(2048),
             *self.gate.planes,
-            *planes(512),
+            self.intermediate[:m],
+            x.new_empty((m, 4), dtype=torch.float32),
             *self.down.planes,
             y,
         )

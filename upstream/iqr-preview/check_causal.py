@@ -4,6 +4,7 @@ import json
 from types import SimpleNamespace
 
 import torch
+from vllm.models.qwen4_exp.amd import model  # noqa: F401 - initialize model before QSA
 from vllm.models.qwen4_exp.amd.ops.qsa import qsa_sparse_paged_attention
 from vllm.models.qwen4_exp.amd.qsa import Qwen4ExpQSAImpl
 from vllm.platforms import current_platform
@@ -12,6 +13,7 @@ from vllm.platforms import current_platform
 def fixture(page, prefix, length):
     impl = object.__new__(Qwen4ExpQSAImpl)
     impl.kv_cache_dtype = "fp8"
+    impl.head_size = 256
     impl.scale = 256**-0.5
     layer = SimpleNamespace(
         _k_scale=torch.ones(1, device="cuda"),

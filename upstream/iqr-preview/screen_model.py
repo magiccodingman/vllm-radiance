@@ -89,6 +89,7 @@ llm = LLM(
         "cpu_offload": True,
         "disk_offload": True,
         "disk_offload_reader": "io_uring",
+        "disk_offload_threads": int(os.getenv("IQR_READER_THREADS", "16")),
     },
     hf_overrides={}
     if quark
@@ -290,6 +291,18 @@ if work:
     raise SystemExit(0)
 
 if prefill:
+    # Count model calls after warm-up, without synchronizing GPU tensors.
+    calls = Counter()
+    if os.getenv("IQR_COUNT_DENSE") == "1":
+        from vllm.models.qwen4_exp.amd.qsa import Qwen4ExpQSAImpl
+
+        original = Qwen4ExpQSAImpl.forward_dense
+
+        def counted(self, *args, **kwargs):
+            calls[kwargs["max_query_len"]] += 1
+            return original(self, *args, **kwargs)
+
+        Qwen4ExpQSAImpl.forward_dense = counted
     for seed, length in [
         (390000, 8192),
         (391000, 32768),
@@ -298,6 +311,8 @@ if prefill:
         (394000, 8192),
     ]:
         run(length, 1, seed)
+        print("IQDENSE", seed, dict(calls), flush=True)
+        calls.clear()
     raise SystemExit(0)
 
 if long_run and os.getenv("IQR_BOUNDARY") == "1":

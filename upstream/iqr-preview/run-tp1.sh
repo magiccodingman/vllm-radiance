@@ -43,6 +43,10 @@ fi
 preview=$(cd "$(dirname "$0")" && pwd)
 models=/mnt/world7/AI/Models
 target=Qwen4-35B-A3B-Qwen
+if [[ -n ${IQR_READER_THREADS:-} ]]; then
+    [[ $1 == prefill && ($IQR_READER_THREADS == 8 || $IQR_READER_THREADS == 16) ]]
+    mode+=(-e IQR_READER_THREADS="$IQR_READER_THREADS")
+fi
 if [[ ${IQR_QUARK:-0} == 1 ]]; then
     target=Qwen4-35B-A3B-Quark-MXFP4-amd
     mode+=(-e IQR_QUARK=1 -e RADIANCE_QUARK_MXFP4_MOE=1)
@@ -73,6 +77,7 @@ if [[ ${IQR_HC:-0} == 1 ]]; then
 fi
 if [[ ${IQR_QSA:-0} == 1 || ${IQR_QSA:-0} == fp8 ]]; then
     [[ ($IQR_QSA == 1 && $kv == auto) || ($IQR_QSA == fp8 && $kv == fp8) ]]
+    if [[ $1 == prefill ]]; then mode+=(-e IQR_COUNT_DENSE=1); fi
     base=/opt/vllm/lib/python3.12/site-packages
     while read -r file; do
         source_file=$run/qsa/$file

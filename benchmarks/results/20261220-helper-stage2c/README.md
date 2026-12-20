@@ -67,3 +67,43 @@ time or proof of binding to one layer. The pinned checkpoint contains
 40 rotated INT8 shared gate/up pairs (1024 by 2048) and down matrices
 (2048 by 512). This motivates testing the existing 127f1647 gated
 epilogue under the actual shape contract.
+
+## Loopback OpenAI API
+
+At e2cd026a run `IQR_HC=1 bash upstream/iqr-preview/run-tp1.sh api 3 2048`.
+[Client receipts](api.rows). Same W3 configuration, local isolated
+HTTP server. A GPU-free parser check first required a CPU device hint
+for default generation. The actual run used the real GPU without a hint.
+
+| Call | Submitted | Output each | Wall TPS | Last first content |
+| --- | ---: | ---: | ---: | ---: |
+| C# non-streamed | 1 | 768 | 139.74 | unavailable |
+| C# streamed | 1 | 768 | 106.13 | 106 ms |
+| Counter streamed | 4 | 256 | 262.30 | 306 ms |
+| Counter streamed | 8 | 256 | 406.78 | 208 ms |
+
+Both solo responses matched the in-process W3 text digest. Solo
+streaming was slower in this pair. Varying storage load, asynchronous
+scheduling and no repeated bracket prevent isolating serialization
+overhead. Concurrent text differed from the in-process panel. Submitted
+counts alone do not prove scheduler overlap. No host port was published.
+
+## Shared INT8 gate experiment
+
+Use the [build/run recipe](../../../upstream/iqr-preview/README.md).
+The initial 6f34116a implementation failed HIP graph capture with
+host bridge code -6. StillDeadcode 127f1647 r4d_gemm_i8a8.hip
+split_ctr keys counters by stream and output. A persistent 64 × 512
+INT8 intermediate (32 KiB per instance) on the same stream fixed the
+capture failure. The diagnostic has one owner and stream per fixture.
+Do not share the buffer concurrently or assume arbitrary graph streams.
+
+[All 14 cells](shared.rows) covered real layers 0 and 22, M=1/4/8/16/32/40/64,
+and replay after changing and restoring synthetic activations. At M4
+layer 0, complete shared projection time fell from 28.86 to 18.46 µs.
+Two 100-replay brackets per implementation. The output differs at
+6,340 of 8,192 elements in that cell. Maximum relative L2 over all
+panels was 0.00747. Fused activation and quantization change rounding.
+Retain as an isolated candidate. At this scale even 10 µs saved at
+all 40 layers would be about 0.4 ms per step before integration costs.
+No runtime activation or model quality conclusion.
