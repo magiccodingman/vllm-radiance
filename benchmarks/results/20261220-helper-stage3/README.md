@@ -1,0 +1,33 @@
+# Stage 3 · ai-deploy dual R9700 performance campaign
+
+Scope is draft !113. Main 3187578c and helper ac6d9489 were merged
+without rebasing either parent in 3386252f. All 48 automatic PR tasks
+and both release packaging tests passed. Check
+[the frozen RC1 scope](../../../docs/numerical-assurance/IE027_RC1.md)
+before comparing. It does not cover the new image, IQ5R or extra slots.
+
+## Correctness integration before tuning
+
+[0.35 build](../../../upstream/vllm-qwen4-engram/v035/README.md) at 2c75d177.
+The first attempt with 4d2b41d0df30 failed during Dynamo compilation
+in an inactive certified-prefill probe. The previous endpoint passed
+its restoration checks. The conditional registration fix produced
+22e85a20864a. Run the rendered RC1 service in a separate project with
+this image, vllm serve entrypoint and RADIANCE_USE_R4D_AR_QUANT,
+RADIANCE_USE_R4D_AR, RADIANCE_DYNAMIC_WIDTH, RADIANCE_DRAFT_RERANK
+and RADIANCE_VERIFY_HEAD set to zero. Keep environment, guard and
+cache isolated. Use the existing 1,500-second supervised lease and
+restore the original d08e2271326f endpoint with the original smoke
+and stream checks on every exit. Only map renders 128 and 129
+(03:00.0 and 06:00.0), never the integrated device.
+
+Run rh3-pR4YYiXy observed 40 RadianceQuarkW4A16Experts, direct
+io_uring Engram with 16 workers, a 2,176-token block, GDN norm4
+and the helper R4D prefill path. [Loopback smoke](mx-control.json)
+passed models, chat, reasoning, tool and stream checks. All three
+[device resume cases](mx-gdn.json) passed at a 6,144-token prefill
+budget. Use benchmarks/results/20261218-ie027/draw/gate/smoke.py
+with CONTROL_CONTEXT_LEN=131072 and benchmarks/bin/check_gdn_prefix_resume_live.py
+with --cache-block-tokens 2176 --prefill-budget 6144. The 64-token
+smoke was during startup. Exclude it from throughput comparisons.
+The full RC1 parity suite has not been repeated on this image.
