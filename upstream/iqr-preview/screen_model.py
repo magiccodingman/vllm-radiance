@@ -82,14 +82,14 @@ def reads():
         )
 
 
-def run(length, c, seed):
+def run(length, c, seed, output_tokens=128, phase="baseline"):
     prompts = []
     for i in range(c):
         r = random.Random(seed + c * 100 + i + length)
         prompts.append(
             {
                 "prompt_token_ids": [
-                    r.randrange(1000, 30000) for _ in range(length - 128)
+                    r.randrange(1000, 30000) for _ in range(length - output_tokens)
                 ]
             }
         )
@@ -104,7 +104,8 @@ def run(length, c, seed):
             sched.deferred_waiting,
         ]
         samples = {"running": 0, "waiting": 0, "decode": 0, "kv": 0, "queue_seconds": 0}
-    params = SamplingParams(temperature=0, ignore_eos=True, max_tokens=128)
+    params = SamplingParams(temperature=0, ignore_eos=True, max_tokens=output_tokens)
+    overlap = 0.0
     first = {}
     results = {}
     before = metrics()
@@ -113,7 +114,11 @@ def run(length, c, seed):
     for i, prompt in enumerate(prompts):
         engine.add_request(f"{seed}-{length}-{c}-{i}", prompt, params)
     while engine.has_unfinished_requests():
+        decoding = capacity and sum(r.num_output_tokens > 0 for r in sched.running) == c
+        step_start = time.perf_counter()
         outputs = engine.step()
+        if decoding:
+            overlap += time.perf_counter() - step_start
         now = time.perf_counter() - start
         if capacity:
             waiting = sum(map(len, queues))
@@ -133,7 +138,10 @@ def run(length, c, seed):
             first.setdefault(key, (now, count))
             if output.finished:
                 t, n = first[key]
-                assert count == 128 and len(output.prompt_token_ids) == length - 128
+                assert (
+                    count == output_tokens
+                    and len(output.prompt_token_ids) == length - output_tokens
+                )
                 results[key] = [
                     t,
                     now,
@@ -151,6 +159,7 @@ def run(length, c, seed):
                 "batch": budget,
                 "read_bytes": reads() - io_start,
                 "sampled": samples,
+                "all_decoding_step_seconds": overlap,
                 "stats": delta(before),
                 "width": width if draft else 0,
                 "graph": graph,
@@ -158,7 +167,9 @@ def run(length, c, seed):
                 "length": length,
                 "c": c,
                 "wall": wall,
-                "tps": 128 * c / wall,
+                "phase": phase,
+                "reserved_output": output_tokens,
+                "tps": output_tokens * c / wall,
                 "rows": results,
                 "peak": torch.cuda.max_memory_allocated(),
             }
@@ -230,6 +241,11 @@ if prefill:
         (394000, 8192),
     ]:
         run(length, 1, seed)
+    raise SystemExit(0)
+
+if long_run and os.getenv("IQR_AGENTS") == "1":
+    for phase in ("fresh", "repeat"):
+        run(128000, 2, 410000, 512, phase)
     raise SystemExit(0)
 
 if long_run:

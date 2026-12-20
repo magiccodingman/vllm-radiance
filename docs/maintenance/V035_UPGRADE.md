@@ -568,3 +568,38 @@ Next hardware stage requires explicit authorization for both cards.
 Check TP rank slicing and per-rank memory before timing. Prioritize
 the two coding prompts and a long concurrent prompt before broadening.
 Keep Next Flash expert offload separate and defer deployment changes.
+
+## Stage 2B — IQ5R single-card optimization
+
+Workstation GPU 1 only, same draft !113. Primary capacity question:
+how many independent agent turns can make progress together at
+**128,000 total tokens each**, including reserved output? Treat 256K as
+a stretch case. Record submitted, waiting, running, simultaneous decode,
+TTFT, output throughput, preemptions, cache reuse and memory separately.
+Do not count a completed queue as simultaneous service.
+
+1. Refresh upstream and reconcile independently with Builder at integration.
+2. Extend the existing TP1 screen. Start with cold independent histories,
+   then immediate repeats and realistic shared-prefix coding/tool turns.
+3. Screen HC fusion, causal QSA and the remaining GDN pipeline. Preserve
+   the prior neutral scan finding.
+4. Screen DFlash2 widths, draft graph sizing, FP8 and mixed precision
+   against original BF16. Consider adaptive width only with a measured case.
+5. Profile expert, dense and integration costs before changing kernels.
+6. Check graph buffers, device KV and INT8 feasibility, disk staging and
+   retrieval. Host KV needs restoration evidence before deployment.
+7. Measure queueing, scheduling, structured output and agent prefix reuse.
+8. Combine useful changes, publish reproducible interactive, agent,
+   throughput and long-context candidates with catalog, evidence, PDF
+   and a two-card handoff. Keep other formats and production untouched.
+
+### Refresh at 9f815816
+
+Upstream vLLM advanced from f943c947 to
+[4ad0b865](https://github.com/vllm-project/vllm/commit/4ad0b8659f1b8583722b5b0ca9e1d2fc05e669af)
+by one Muse recipe (#75897). No runtime update warranted. Remote heads
+for 74287, 74920, 75580, 75796 and 66941 still match the preview and
+Stage 1 pins. StillDeadcode 127f1647, GGZ14 d6162425, machddev 6258fac4
+and AITER a889e066 are unchanged. The mounted RadixArk checkpoint
+contains 81 BF16 tensors. Its block size is eight including the anchor.
+Compare widths 3, 5 and 7 within that geometry.
