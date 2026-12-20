@@ -12,7 +12,7 @@ from pathlib import Path
 
 import httpx
 
-sys.path.insert(0, str(Path("upstream/iqr-preview").resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "upstream/iqr-preview"))
 from api_probe import CODE
 from mix import JOBS
 from workload import describe
@@ -202,6 +202,28 @@ async def agent(c):
     emit(name="csharp",answer=answer[:150],passed=answer.strip()=="(-2, -1)")
 
 
+def make_log(lines):
+    """A single target embedded between numbered CI records."""
+    if lines < 4:
+        raise ValueError(lines)
+    entries = [f"Build {i}: completed tests, all passed.\n" for i in range(lines)]
+    entries[lines // 3] = "Staging rollback ticket is RX-4709.\n"
+    return ("Review this build history for a staging rollback ticket.\n" +
+            "".join(entries) + "Return only the staging rollback ticket ID.")
+
+
+async def needle(client, lines):
+    start = CLOCK()
+    r = await client.post("/v1/chat/completions", json=dict(
+        model=MODEL, temperature=0, max_tokens=64, reasoning_effort="none",
+        messages=[dict(role="user", content=make_log(lines))]))
+    item = r.raise_for_status().json()
+    a = item["choices"][0]
+    answer = a["message"].get("content") or ""
+    emit(name=f"needle-{lines}", wall=CLOCK()-start, usage=item["usage"],
+         answer=answer[:120], passed=answer.strip()=="RX-4709" and a["finish_reason"]=="stop")
+
+
 async def main(tasks, pair):
     async with AsyncExitStack() as stack:
         ports = [18746,18747] if pair else [18746]
@@ -217,12 +239,15 @@ async def main(tasks, pair):
                 await functional(clients[0])
             elif task=="agent":
                 await agent(clients[0])
+            elif task.startswith("needle-"):
+                await needle(clients[0], int(task.split("-")[1]))
             elif task=="solo":
                 await wave(clients,task,[CODE],512)
             elif task.startswith("c"):
-                n=int(task[1:])
+                n, _, limit = task[1:].partition("-")
+                n=int(n)
                 prompts=[JOBS[i%len(JOBS)] + (f" Case {i}." if i>=len(JOBS) else "") for i in range(n)]
-                await wave(clients,task,prompts,192)
+                await wave(clients,task,prompts,int(limit or 192))
             else:
                 await capacity(clients,task)
 

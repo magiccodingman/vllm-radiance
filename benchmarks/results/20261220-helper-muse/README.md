@@ -94,3 +94,36 @@ same request. This is a functional failure even though HTTP succeeded.
 The initial Docker network allocation failed before serving. Reusing
 the isolated experiment network solved that issue. No unrelated networks
 were deleted.
+
+## Concurrency and transport
+
+[Scale](scale.json) uses 32 slots. Mixed prompt wall output TPS at
+depth three with exact communication and a 2,048-token batch are below.
+Each request is capped at 192 generated tokens. C1 here is one agent
+job, so its prompt differs from the coding test above.
+
+| Format | C1 | C2 | C4 | C8 | C16 | C24 | C32 | C32 p95 first token | C32 median decode |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| IQ4R | 91 | 173 | 320 | 476 | 691 | 586 | 688 | 2.90 s | 30.5 |
+| IQ8R | 83 | 143 | 272 | 443 | 636 | 800 | 920 | 2.40 s | 43.5 |
+
+IQ4R with a 4,096-token batch shortened C32 p95 first token to 2.08 s
+but gave 69.2 vs 74.9 TPS for four disjoint 8K requests. Lossy WHT6
+gave 746 vs 691 TPS at C16 and 72 vs 75 at 4 × 8K. Neither change
+justifies replacing the exact 2,048-token control across workloads.
+
+[Higher concurrency](higher.json) uses 64 slots for speculative
+arms. IQ8R at C32/48/64 reached 927/944/985 TPS at depth three, with
+p95 first token growing from 2.2 to 5.8 s. Depth one reached 1,085
+at C64 but lost at C8 and C32. IQ4R depth three reached 852 at C64.
+At C32 with a 512-token limit, the two waves reached 1,068 and 1,072
+on IQ8R vs 795 twice on IQ4R. Each run includes prefill, generation
+and client streaming. The results do not measure sustained service.
+
+With speculation disabled and 32 slots the IQ4R control reached
+890 TPS at C32, above its speculative result of 688. IQ8R went the
+other way, 774 vs 920. The IQ4R Dublin auto tool request returned
+duplicate calls at depths 1, 3 and 7. It passed on the target-only
+TP2 control. This single prompt does not establish the cause. Reject
+unexpected function names, extra calls and template markers before
+executing tools. The test clients never execute generated functions.
