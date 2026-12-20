@@ -3203,3 +3203,36 @@ at 6f8c0374a05a5c4194524f9e5f30e7b84e6ba6f1 rules out relying on this
 override for stable speed. Weighted C1 decode 94.85 vs 152.37 TPS.
 Aggregate at eight submitted and two active rose to 187.40 from 167.29,
 with six queued. One capped reasoning hash differed. Do not promote.
+
+### R-P93 · Stable queue choice across standard starts
+
+See [R163 setup](../numerical-assurance/IE027_SERVING.md#r163-fresh-start-and-paired-long-prompts)
+at 8a42102ccab7ec3a541b1aa4c4089256df1d2888. Dual R9700 TP2, AMD
+Quark MXFP4, disk BF16 Engram, FP8 KV and FP8 width-three DFlash2.
+Setting DEBUG_HIP_DYNAMIC_QUEUES=0 in the isolated process maintained
+152.94 and 153.10 weighted decode TPS with 207/207 exact matches to
+R151 on each start. R164 took 424.94 seconds of C# request time vs
+680.98 in R154 with the same image and dynamic queues. One answer
+changed, no grade change. Integrated experimental comparison, no stock
+speedup claim. Prior launches could already be fast. Prefer this option
+over the HSA override for further qualification. Scope the HIP setting
+to the service. No measured memory savings.
+
+### R-P94 · Throughput with deterministic cutoff membership
+
+Helper and fixture at 86900cf8051ecb91f1d71c5c217ac61e515fa6b5.
+[Packaged measurements](../numerical-assurance/IE027_SERVING.md#r170171-packaged-standard-comparison)
+at 42042c825b501e83219ff62e3dddb0e6b3603574. Same R-P93 geometry.
+Tied sparse blocks use the prefill ordering rule on decode. Extra
+temporary output 2 KiB per row. The first packaged start measured
+152.45 weighted decode TPS, within 0.65 TPS of both R-P93 starts.
+The 1.96× ratio is DFlash2 vs matched target-only (77.92 TPS).
+It is not a gain from the tie kernel. At eight submitted, only two
+were active and p95 TTFT reached 18.65 s. Preserve that distinction.
+
+[Owner workload](../../benchmarks/results/20261218-ie027/draw/owner-r173.json)
+at eb057aadb9e06a8023778c191f7cc0513b2ce576. Integrated request time
+668.53 to 422.71 seconds (1.58×). All 42 paired answers and finishes
+agree, 37 graded correct, three historical text differences on failed
+length-capped tasks. Keep opt-in pending qualification. No cross-model
+or isolated kernel speed claim.
