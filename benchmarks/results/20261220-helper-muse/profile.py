@@ -12,7 +12,8 @@ PINS = {
 
 
 def render(tp=2, width=15, slots=8, budget=2048, context=262144,
-           kv="i8", wire="exact", headroom=768, window="default"):
+           kv="i8", wire="exact", headroom=768, window="default",
+           patches=16384, tower="auto"):
     if tp not in (1, 2) or width not in (0, 1, 3, 7, 15) or slots < 1:
         raise ValueError("invalid geometry")
     model = {
@@ -20,11 +21,15 @@ def render(tp=2, width=15, slots=8, budget=2048, context=262144,
         "max-model-len": context, "max-num-seqs": slots,
         "max-num-batched-tokens": budget, "kv-cache-dtype": kv,
         "num-speculative-tokens": width, "prefix-cache-mib": 4096,
-        "checkpoint-slots": 32, "mm-max-patches": 16384,
+        "checkpoint-slots": 32, "mm-max-patches": patches,
         "temp": 1.0, "top-p": 0.95, "top-k": 64,
         "reasoning-effort-map": {"max": "xhigh"}, "default-max-tokens": 16384,
         "max-tokens-cap": 16384,
     }
+    if tower not in ("auto","ram","vram") or patches < 0 or (not patches and tower!="auto"):
+        raise ValueError("invalid media configuration")
+    if tower != "auto":
+        model["vision-tower-placement"] = tower
     if window != "default":
         model["draft-window"] = window
     lines = ["server:", "  host: 0.0.0.0", "  port: 8000", "memory:",

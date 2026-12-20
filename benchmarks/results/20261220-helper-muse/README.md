@@ -127,3 +127,55 @@ duplicate calls at depths 1, 3 and 7. It passed on the target-only
 TP2 control. This single prompt does not establish the cause. Reject
 unexpected function names, extra calls and template markers before
 executing tools. The test clients never execute generated functions.
+
+## One card versus two instances
+
+[Replica receipt](replicas.json) compares one 300 W card with
+round-robin across independent servers on 210 W and 300 W cards.
+Each replica gets two CPUs, a 19 GiB host memory ceiling and one
+render device. The single server gets four CPUs. All have 32 slots
+per process. The pair has two independent prefix caches. The
+functional probe in paired mode exercises the first process only.
+
+| IQ4R width three | C8 | C16 | C24 | C32 | C32 up to 512 | 8 × 8K fresh |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| One GPU | 385 | 513 | 354 | 420 | 474 | 68 |
+| Two replicas | 426 | 609 | 714 | 834 | 911 / 923 | 88 |
+
+Two replicas delivered 43–44 median decode TPS per request on the
+longer C32 agent waves vs 18.5 for one GPU. Pushing to C48 and C64
+with the shorter jobs reduced throughput to 626 and 751. Both
+one-card paths failed two tool checks. All requests completed,
+with no swap or preemption in these arms.
+
+A fresh TP1 request with 127,488 input tokens and 512 output
+needed 61.3 seconds to start and decoded at 99.7 TPS. With 261,632
+input and 512 output those were 168.6 seconds and 96.2 TPS. Overall
+rates fell to 7.7 and 2.9. Four disjoint 32K requests had no interval
+of simultaneous four-way generation. Two 64K streams overlapped by
+1.1 seconds. These are successful fits, with substantial prefill costs.
+
+## Reading the receipts
+
+Run the following from the repository root after selecting the receipt.
+
+```bash
+B=benchmarks/results/20261220-helper-muse
+python3 "$B/summary.py" "$B/iq8-long.json"
+(cd "$B" && python3 -B -m unittest test_profile)
+```
+
+Use an environment with httpx for the tests and client. For a hardware
+replay use the pinned image and model, the literal config from the arm,
+then panel.py single followed by the task names in order. Use pair for
+two independent endpoints. The JSON key completed denotes completion
+of the workload, independent of functional check outcomes.
+
+The summary counts open intervals from first visible content to
+client completion, with exact end times excluded. This differs from
+server running counts during prefill. Cache verification reconciles
+reported cached tokens with the server counter. Fresh workloads are
+disjoint random token IDs with forced output length. Reuse workloads
+first prime an independent common prefix leaving 768 input tokens
+unique per request. These workloads measure capacity, with no claim
+about response quality. The build log probe checks an actual answer.
