@@ -32,7 +32,7 @@ def load(run):
             arm.setdefault("server",[]).append([x.strip() for x in path.read_text(errors="replace").splitlines()
                 if any(t in x for t in ("loaded on card(s)", "vram split ", "sessions at ", "speculation:",
                    "chunk geometry:", "device: AQL", "device: the 2 cards", "startup stopped:", "DID NOT FIT",
-                   "out of memory", "E model ", "GPU Hang", "E no model", "tp wire:", "radiance: museglimmer:", "E startup stopped"))][:18])
+                   "out of memory", "E model ", "GPU Hang", "E no model", "tp wire:", "radiance: museglimmer:", "E startup stopped", "radiance: --kv-cache-dtype", "E[0] declare:", "E[0] placement:", "E[0] model"))][:18])
         if lane+"-ready" not in times:
             continue
         start=times[lane+"-ready"]

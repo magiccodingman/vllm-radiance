@@ -1,5 +1,7 @@
 # Radiance performance optimization catalog
 
+[Muse Glimmer IQ4R and IQ8R](MUSE_GLIMMER_PERFORMANCE.md) covers the standalone engine on ai-deploy.
+
 [Dual-R9700 IQ5R and MXFP4 measurements](IQ5R_TP2_PERFORMANCE.md) cover the ai-deploy integration.
 
 [IQ5R single-R9700 workstation experiments](IQ5R_TP1_PERFORMANCE.md) cover the separate vLLM 0.35 helper branch.

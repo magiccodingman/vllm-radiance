@@ -179,3 +179,7 @@ disjoint random token IDs with forced output length. Reuse workloads
 first prime an independent common prefix leaving 768 input tokens
 unique per request. These workloads measure capacity, with no claim
 about response quality. The build log probe checks an actual answer.
+
+See the [Muse performance catalog](../../../docs/diagnostics/MUSE_GLIMMER_PERFORMANCE.md)
+for the paired long-context results, the Qwen4 comparison, the single-card
+IQ8R text-only fallback and the negative rotated-cache result.
