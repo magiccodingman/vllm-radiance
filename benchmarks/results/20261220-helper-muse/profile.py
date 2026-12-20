@@ -1,0 +1,38 @@
+"""Render a single Muse Glimmer model in StillDeadcode Radiance 2.11."""
+import json
+import sys
+
+IMAGE = "stilldeadcode/radiance@sha256:b56da29bb34220667a785a6f0c576ab4ba8d5a371dfea884c1f62b3f79502c51"
+PINS = {
+    4: ("b2cc2604d3030ede81749d50f21e8d001f5c7340",
+        "ab4b0d5df3a23d80851ef94325d73519c2d259b972a2940c7cf20bf5e6fb5a09"),
+    8: ("dc1fe61cf34d65a9d997602ff489d0d9d219d5a1",
+        "1dcb04ba0680497be7d375e76ef7cd98fe1340496ced504318a0522866307c48"),
+}
+
+
+def render(tp=2, width=15, slots=8, budget=2048, context=262144,
+           kv="i8", wire="exact", headroom=768, window="default"):
+    if tp not in (1, 2) or not 0 <= width <= 15 or slots < 1:
+        raise ValueError("invalid geometry")
+    model = {
+        "model": "/models/muse.rad", "tp": tp, "tp-wire": wire,
+        "max-model-len": context, "max-num-seqs": slots,
+        "max-num-batched-tokens": budget, "kv-cache-dtype": kv,
+        "num-speculative-tokens": width, "prefix-cache-mib": 4096,
+        "checkpoint-slots": 32, "mm-max-patches": 16384,
+        "temp": 1.0, "top-p": 0.95, "top-k": 64,
+        "reasoning-effort-map": {"max": "xhigh"}, "default-max-tokens": 16384,
+        "max-tokens-cap": 16384,
+    }
+    if window != "default":
+        model["draft-window"] = window
+    lines = ["server:", "  host: 0.0.0.0", "  port: 8000", "memory:",
+             f"  gpu-headroom-mib: {headroom}", "models:", "  muse15:"]
+    for key, value in model.items():
+        lines.append(f"    {key}: {json.dumps(value)}")
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    print(render(**json.loads(sys.argv[1] if len(sys.argv) > 1 else "{}")), end="")

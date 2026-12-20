@@ -1,0 +1,197 @@
+"""Bounded Muse comparison. Only sends synthetic fixtures to local research ports."""
+import asyncio
+import base64
+import hashlib
+import json
+import struct
+import sys
+import time
+import zlib
+from contextlib import AsyncExitStack
+from pathlib import Path
+
+import httpx
+
+sys.path.insert(0, str(Path("upstream/iqr-preview").resolve()))
+from api_probe import CODE
+from mix import JOBS
+from workload import describe
+
+MODEL = "muse15"
+CLOCK = time.perf_counter
+
+
+def emit(**row):
+    print(json.dumps(row), flush=True)
+
+
+def digest(value):
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+async def metrics(client):
+    response = (await client.get("/metrics")).raise_for_status()
+    return {line.split("{")[0].split()[0]: float(line.split()[-1])
+            for line in response.text.splitlines() if line.startswith((
+                "vllm:num_requests_", "vllm:kv_cache_usage_perc",
+                "radiance:kv_cache_max_", "radiance:draft_tokens_total",
+                "radiance:draft_accepted_total", "vllm:prefix_cache_hits_total",
+                "vllm:num_preemptions_total"))}
+
+
+async def stream(client, prompt, count, epoch):
+    raw = isinstance(prompt, list)
+    body = dict(model=MODEL, max_tokens=count, temperature=0, stream=True,
+                stream_options={"include_usage": True})
+    if raw:
+        body.update(prompt=prompt, ignore_eos=True)
+    else:
+        body.update(messages=[dict(role="user", content=prompt)], reasoning_effort="none")
+    times, text = [], []
+    usage = finish = None
+    done = False
+    async with client.stream("POST", "/v1/" + ("" if raw else "chat/") + "completions",
+                             json=body) as response:
+        if response.status_code != 200:
+            raise ValueError((await response.aread())[:350])
+        async for line in response.aiter_lines():
+            if not line.startswith("data:"):
+                continue
+            val = line[5:].strip()
+            if val == "[DONE]":
+                done = True
+                break
+            item = json.loads(val)
+            if "error" in item:
+                raise ValueError(str(item["error"])[:250])
+            usage = item.get("usage") or usage
+            for choice in item.get("choices", []):
+                delta = choice.get("delta", {})
+                part = choice.get("text") or delta.get("content") or delta.get("reasoning_content") or delta.get("reasoning")
+                if part:
+                    text.append(part)
+                    times.append(CLOCK() - epoch)
+                finish = choice.get("finish_reason") or finish
+    end = CLOCK() - epoch
+    if not (done and text and finish and usage and usage["completion_tokens"]):
+        raise RuntimeError((done, len(text), finish, usage))
+    if raw and (usage["completion_tokens"] != count or usage["prompt_tokens"] != len(prompt)):
+        raise ValueError((len(prompt), count, usage))
+    return dict(usage=usage, finish=finish, first=times[0], end=end,
+                decode_tps=(usage["completion_tokens"] - 1) / (end - times[0]),
+                gap_ms=describe([1000*(b-a) for a,b in zip(times,times[1:])]),
+                sha256=digest("".join(text)))
+
+
+async def wave(clients, label, prompts, count):
+    clients = clients[:len(prompts)]
+    async def snapshot():
+        return await asyncio.gather(*(metrics(c) for c in clients))
+    before = await snapshot()
+    samples = [before]
+    start = CLOCK()
+    batch = asyncio.gather(*(stream(clients[i % len(clients)], p, count, start)
+                             for i, p in enumerate(prompts)))
+    while not batch.done():
+        if not (await asyncio.wait([batch], timeout=0.2))[0]:
+            samples.append(await snapshot())
+    rows = await batch
+    wall = max(r["end"] for r in rows)
+    after = await snapshot()
+    def total(s, key):
+        return sum(c[key] for c in s)
+    delta = {k: total(after, k) - total(before, k) for k in before[0] if k.endswith("_total")}
+    peak = {k:max(total(s, k) for s in samples) for k in before[0] if k.startswith("vllm:num_requests_")}
+    peak["kv"] = max(c.get("vllm:kv_cache_usage_perc",0) for s in samples for c in s)
+    emit(name=label, submitted=len(rows), wall=wall, rows=rows,
+         tps=sum(x["usage"]["completion_tokens"] for x in rows)/wall,
+         ttft=describe([r["first"] for r in rows]), decode=describe([r["decode_tps"] for r in rows]),
+         overlap=max(0,min(x["end"] for x in rows)-max(x["first"] for x in rows)),
+         peak=peak, delta=delta)
+    return delta
+
+
+def image_url():
+    def chunk(kind, data):
+        return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data))
+    head = struct.pack(">IIBBBBB",256,128,8,2,0,0,0)
+    pixels = (b"\0"+bytes((255,0,0))*128+bytes((0,0,255))*128)*128
+    png = b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",head)+chunk(b"IDAT",zlib.compress(pixels))+chunk(b"IEND",b"")
+    return "data:image/png;base64,"+base64.b64encode(png).decode()
+
+
+async def functional(c):
+    schema = {"type":"object","properties":{"city":{"type":"string"}},"required":["city"],"additionalProperties":False}
+    for label, text, options in [
+        ("reason","Calculate 37 times 23. End with the product.",dict(reasoning_effort="medium")),
+        ("structured","Return the city Paris.",dict(response_format=dict(type="json_schema",
+            json_schema=dict(name="city",strict=True,schema=schema)))),
+        ("tool","Call get_weather for Paris.",dict(tools=[dict(type="function",
+            function=dict(name="get_weather",description="Weather by city",parameters=schema))],tool_choice="required")),
+        ("vision",[dict(type="image_url",image_url=dict(url=image_url())),
+                   dict(type="text",text="Name the colors of the left and right halves, in order.")],{}),
+        ("retrieval","Find the release code. "+("Log entry complete. "*750)+" Release code is FQ7624. "+
+         ("Another line of logs. "*750)+" Return only the release code.",{})]:
+        body = dict(model=MODEL,messages=[dict(role="user",content=text)],max_tokens=512,
+                    temperature=0,reasoning_effort="none")
+        body.update(options)
+        r = await c.post("/v1/chat/completions",json=body)
+        if r.status_code != 200:
+            emit(name=label,error=r.status_code,detail=r.text[:250])
+            continue
+        a = r.json()["choices"][0]
+        msg = a["message"]
+        emit(name=label,answer=(msg.get("content") or "")[:350],tool=msg.get("tool_calls"),
+             reasoning=bool(msg.get("reasoning_content") or msg.get("reasoning")),finish=a["finish_reason"])
+
+
+async def capacity(clients, spec):
+    # Each independent request starts differently. Use ordinary vocabulary
+    # IDs to control length exactly, without tokenizing on the server.
+    import random
+    mode, total, n, count = spec.split("-")
+    total, n, count = map(int,(total,n,count))
+    length = total-count
+    if mode not in ("fresh","reuse") or n<1 or length<1024 or count<2:
+        raise ValueError(spec)
+    rng = random.Random("muse15-"+spec)
+    def fixture(size):
+        return rng.choices(range(1500,20000),k=size)
+    common = fixture(length-768) if mode=="reuse" else []
+    if common:
+        if len(clients)>1:
+            raise ValueError("prime one engine only")
+        await wave(clients,"prime-"+spec,[common],2)
+    prompts=[common+fixture(length-len(common)) for i in range(n)]
+    if len({tuple(x[-64:]) for x in prompts})!=n:
+        raise RuntimeError("duplicate prompt")
+    delta=await wave(clients,spec,prompts,count)
+    if mode=="fresh" and delta.get("vllm:prefix_cache_hits_total",0):
+        raise ValueError("unexpected prefix reuse")
+
+
+async def main(tasks, pair):
+    async with AsyncExitStack() as stack:
+        ports = [18746,18747] if pair else [18746]
+        clients = [await stack.enter_async_context(httpx.AsyncClient(
+            base_url=f"http://127.0.0.1:{port}",timeout=600,trust_env=False)) for port in ports]
+        for c in clients:
+            models = (await c.get("/v1/models")).raise_for_status().json()["data"]
+            assert [x["id"] for x in models] == [MODEL]
+            emit(name="server",metrics=await metrics(c))
+        await wave(clients,"warm",[CODE]*len(clients),48)
+        for task in tasks:
+            if task=="smoke":
+                await functional(clients[0])
+            elif task=="solo":
+                await wave(clients,task,[CODE],512)
+            elif task.startswith("c"):
+                n=int(task[1:])
+                prompts=[JOBS[i%len(JOBS)] + (f" Case {i}." if i>=len(JOBS) else "") for i in range(n)]
+                await wave(clients,task,prompts,192)
+            else:
+                await capacity(clients,task)
+
+
+if __name__ == "__main__":
+    asyncio.run(main(sys.argv[2:],sys.argv[1]=="pair"))
