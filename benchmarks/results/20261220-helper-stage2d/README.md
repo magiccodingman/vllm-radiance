@@ -121,3 +121,22 @@ The [live counter](dense.txt) found ten dense calls per long wave.
 Retain sparse attention with 16 workers. Device speed changed during
 multiple trials, including fixed-ceiling runs. C8 differences across
 engines are not isolated reader or attention speedups.
+
+## Short admission boundary
+
+At 4ea65c0f run `slots-ceiling`. Reduce batched tokens to 1,024,
+reserve 5,248 MiB FP8 KV and use 12 scheduler slots with graph sizes
+4/8/16/32/48. At 48 rows the existing torch transport handles the
+whole group. [Receipts](slots.rows). No preemptions, 0.36 GiB graph
+capture. 30.94 GiB sampled peak whole-device VRAM. The 12-agent
+bursts overlap all decoders for 6.91, 6.52 and 4.45 s respectively.
+
+| Submitted | Peak decoding | Aggregate wall TPS | p95 first token s | Peak KV |
+| --- | ---: | ---: | ---: | ---: |
+| 8 | 8 | 319.2 | 0.195 | 65.8% |
+| 12 | 12 | 362.4 / 402.0 / 555.7 | 0.265 / 0.264 / 0.227 | 98.7% |
+| 16 | 12 | 485.4 | 5.367 | 98.7% |
+
+This is an admission experiment. The short 256-token bursts leave
+little KV headroom for longer histories. Keep eight as the global
+setting and use the 12-agent result only as a short task boundary.
