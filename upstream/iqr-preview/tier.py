@@ -116,7 +116,7 @@ def selection(layer, weights):
     count = int(os.getenv("IQR_HOST_ROWS", "0"))
     if not count:
         return None
-    if count not in (1024, 2048, 3072, 4096, 6144):
+    if count not in (1024, 2048, 2304, 3072, 3328, 4096, 6144):
         raise ValueError("unapproved host budget")
     plan = json.loads(Path("/tier/plan.json").read_text())
     order = plan["cold_first"]

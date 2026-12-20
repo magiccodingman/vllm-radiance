@@ -4,10 +4,10 @@ set -euo pipefail
 script=screen_model.py
 image=sha256:45227477f526e555e94bffcaef85ed13ef624dd414d0255da29b9cc8aa7e42ef
 case "${1:-}" in
-    global|global-control|recheck|short-ceiling|long-ceiling|early-ceiling|scale-ceiling|stage-ceiling|migrate-ceiling|tier-ceiling|trace-ceiling|bracket-ceiling|slots-ceiling|reader8-ceiling|reader16-ceiling|causal-ceiling|sync-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling)
+    global|global-control|recheck|short-ceiling|long-ceiling|early-ceiling|agents-ceiling|scale-ceiling|stage-ceiling|migrate-ceiling|tier-ceiling|trace-ceiling|bracket-ceiling|slots-ceiling|reader8-ceiling|reader16-ceiling|causal-ceiling|sync-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling)
         # Single performance candidate. Keep comparison flags out of this run.
         nargs=1
-        if [[ $1 == scale-ceiling || $1 == stage-ceiling || $1 == tier-ceiling || $1 == migrate-ceiling ]]; then nargs=2; fi
+        if [[ $1 == agents-ceiling || $1 == scale-ceiling || $1 == stage-ceiling || $1 == tier-ceiling || $1 == migrate-ceiling ]]; then nargs=2; fi
         if [[ -n ${!IQR_@} || $# != "$nargs" ]]; then
             echo 'fixed trials take no overrides or additional arguments' >&2
             exit 2
@@ -19,7 +19,7 @@ case "${1:-}" in
             IQR_TRANSPORT=lane4
             mode+=(-e IQR_FINAL_PANEL=1)
         fi
-        if [[ $1 == scale-ceiling || $1 == stage-ceiling || $1 == migrate-ceiling || $1 == tier-ceiling || $1 == trace-ceiling || $1 == bracket-ceiling || $1 == early-ceiling || $1 == slots-ceiling || $1 == reader*-ceiling || $1 == causal-ceiling ]]; then
+        if [[ $1 == agents-ceiling || $1 == scale-ceiling || $1 == stage-ceiling || $1 == migrate-ceiling || $1 == tier-ceiling || $1 == trace-ceiling || $1 == bracket-ceiling || $1 == early-ceiling || $1 == slots-ceiling || $1 == reader*-ceiling || $1 == causal-ceiling ]]; then
             IQR_TRANSPORT=lane4
             if [[ $1 == reader8-ceiling ]]; then mode+=(-e IQR_READER_THREADS=8); fi
             if [[ $1 == causal-ceiling ]]; then IQR_QSA=fp8; fi
@@ -67,10 +67,10 @@ case "${1:-}" in
     shared) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1) ;;
     agents) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_AGENTS=1) ;;
     long) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1) ;;
-    *) echo 'usage: run-tp1.sh {global|global-control|recheck|short-ceiling|long-ceiling|early-ceiling|scale-ceiling|stage-ceiling|migrate-ceiling|tier-ceiling|trace-ceiling|bracket-ceiling|slots-ceiling|reader8-ceiling|reader16-ceiling|causal-ceiling|sync-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling|prefill|panel|causal-check|balanced-http|lane4-http|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|shared-check|stage-check|move-check|tier-check|gather|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
+    *) echo 'usage: run-tp1.sh {global|global-control|recheck|short-ceiling|long-ceiling|early-ceiling|agents-ceiling|scale-ceiling|stage-ceiling|migrate-ceiling|tier-ceiling|trace-ceiling|bracket-ceiling|slots-ceiling|reader8-ceiling|reader16-ceiling|causal-ceiling|sync-ceiling|mark-ceiling|fast-ceiling|window-ceiling|lane4-ceiling|prefill|panel|causal-check|balanced-http|lane4-http|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|shared-check|stage-check|move-check|tier-check|gather|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
 esac
 width=${2:-3}
-if [[ $1 == scale-ceiling || $1 == stage-ceiling || $1 == tier-ceiling || $1 == migrate-ceiling ]]; then width=3; fi
+if [[ $1 == agents-ceiling || $1 == scale-ceiling || $1 == stage-ceiling || $1 == tier-ceiling || $1 == migrate-ceiling ]]; then width=3; fi
 batch=${3:-2048}
 if [[ ($1 == density || $1 == boundary || $1 == api) && ($width != 3 || $batch != 2048) ]]; then exit 2; fi
 if [[ ($1 == five || $1 == boundary) && ${IQR_MORE_KV:-0} != 1 ]]; then exit 2; fi
@@ -100,7 +100,11 @@ kv=${IQR_KV:-fp8}
 mode+=(-e IQR_KV="$kv")
 scratch=/mnt/world7/Scratch/radiance-helper-v035-01
 run=$scratch/tp1
-if [[ $1 == scale-ceiling || $1 == stage-ceiling || $1 == tier-ceiling || $1 == migrate-ceiling ]]; then
+if [[ $1 == agents-ceiling || $1 == scale-ceiling || $1 == stage-ceiling || $1 == tier-ceiling || $1 == migrate-ceiling ]]; then
+    if [[ $1 == agents-ceiling ]]; then
+        [[ $2 =~ ^(0|1024|2048|2304|3328)$ ]]
+        if [[ $2 != 0 ]]; then mode+=(-e IQR_MIGRATE=on -e IQR_WIDE=1); fi
+    fi
     if [[ $1 == scale-ceiling ]]; then
         [[ $2 == 1024 || $2 == 2048 || $2 == 3072 || $2 == 4096 ]]
         mode+=(-e IQR_MIGRATE=on -e IQR_WIDE=1)
@@ -114,7 +118,7 @@ if [[ $1 == scale-ceiling || $1 == stage-ceiling || $1 == tier-ceiling || $1 == 
         mode+=(-e IQR_MIGRATE=on)
     fi
     plan="$preview/../../benchmarks/results/20261220-helper-stage2e/plan.json"
-    [[ -f $plan && ${2:-} =~ ^(0|1024|2048|3072|4096|6144)$ ]]
+    [[ -f $plan && ${2:-} =~ ^(0|1024|2048|2304|3072|3328|4096|6144)$ ]]
     if [[ $2 != 0 ]]; then
         awk '/MemAvailable:/ {exit !($2>32*1024*1024)}' /proc/meminfo
         awk '/^full/ {split($2,a,"=");exit !(a[2]+0 < 0.1)}' /proc/pressure/memory
@@ -170,7 +174,7 @@ node=$(readlink -f /dev/dri/by-path/pci-0000:18:00.0-render)
 [[ $node == /dev/dri/renderD129 ]]
 if [[ ${IQR_MORE_KV:-0} == 1 ]]; then
     gpu=/sys/bus/pci/devices/0000:18:00.0
-    if [[ $1 == slots-ceiling || $1 == scale-ceiling ]]; then
+    if [[ $1 == slots-ceiling || $1 == scale-ceiling || $1 == agents-ceiling ]]; then
         (( $(cat "$gpu/mem_info_vram_total") - $(cat "$gpu/mem_info_vram_used") >= 32100 * 1024**2 ))
     fi
     (( $(cat "$gpu/mem_info_vram_total") - $(cat "$gpu/mem_info_vram_used") >= 31 * 1024**3 ))

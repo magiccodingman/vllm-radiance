@@ -304,6 +304,10 @@ def panel(llm, metrics, delta, reads):
 
             levels = (1, 8, 1)
         scale = os.getenv("IQR_CEILING") == "scale-ceiling"
+        agents = os.getenv("IQR_CEILING") == "agents-ceiling"
+        if agents:
+            last_wave = {0:8,1024:16,2048:16,2304:20,3328:24}[int(os.environ["IQR_HOST_ROWS"])]
+            levels = sorted({1,8,last_wave})
         if scale:
             hosted = int(os.environ["IQR_HOST_ROWS"])
             last_wave = 24 if hosted >= 4096 else 20 if hosted >= 3072 else 16
@@ -327,7 +331,7 @@ def panel(llm, metrics, delta, reads):
                 continue
             wave(f"warm-c{c}", texts, 48)
             wave(f"coding-c{c}", texts, 256)
-            if candidate and (c == (12 if slots else 8) or (scale and c == last_wave)):
+            if candidate and (c == (12 if slots else 8) or ((scale or agents) and c == last_wave)):
                 for repeat in (2, 3):
                     wave(f"coding-c{c}-{repeat}", texts, 256)
         if slots or bracket_wait:

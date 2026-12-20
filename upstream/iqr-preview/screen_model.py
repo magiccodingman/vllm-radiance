@@ -51,6 +51,10 @@ if ceiling == "scale-ceiling":
         sizes += (20,)
     if rows >= 4096:
         sizes += (24,)
+if ceiling == "agents-ceiling":
+    rows = int(os.environ["IQR_HOST_ROWS"])
+    kv_mib, slots = {0:(4608,8),1024:(7168,16),2048:(8192,16),2304:(8960,20),3328:(10752,24)}[rows]
+    sizes = tuple(i for i in (1,2,4,8,12,16,20,24) if i <= slots)
 if global_trial:
     context = 16384 if ceiling in ("short-ceiling", "fast-ceiling") else 262144
 elif os.getenv("IQR_DENSITY") == "1":
@@ -338,6 +342,11 @@ if global_trial:
             run(length, n, seed, 128, "parallel-prefill")
             if ceiling == "causal-ceiling":
                 print("IQDENSE", seed, dict(calls), flush=True)
+    if ceiling == "agents-ceiling":
+        from mix import panel as mixed_panel
+
+        mixed_panel(llm,metrics,delta,reads,slots)
+        raise SystemExit(0)
     if ceiling in ("migrate-ceiling", "tier-ceiling", "stage-ceiling"):
         run(8192, 1, 430010, 128, "prefill-8k")
     if ceiling == "scale-ceiling":
