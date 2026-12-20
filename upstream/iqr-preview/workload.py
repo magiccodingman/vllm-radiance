@@ -226,6 +226,10 @@ def serve(llm, metrics, delta, reads, name, messages, limit, schema=None, timed=
         "event_ms": event_ms,
     }
     print("IQWORK", json.dumps(result), flush=True)
+    if os.getenv("IQR_MIGRATE") == "on":
+        import tier
+
+        tier.stats(name)
     if trace:
         tier.dump(name)
     return result
@@ -324,7 +328,7 @@ def panel(llm, metrics, delta, reads):
         wave("warm-review", [review], 48)
         wave("review", [review], 512)
         wave("coding", [coding], 768)
-        if os.getenv("IQR_CEILING") in ("trace-ceiling", "tier-ceiling"):
+        if os.getenv("IQR_CEILING") in ("trace-ceiling", "tier-ceiling", "migrate-ceiling"):
             wave("held", ["Write a PostgreSQL migration for a multitenant billing system with retries.",
                           "Explain why merge sort is stable and provide Python tests.",
                           "Plan the steps to diagnose a dropped work item in a distributed queue.",
