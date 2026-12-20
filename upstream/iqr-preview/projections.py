@@ -1,4 +1,4 @@
-"""TP1 packed projection adapters for the pinned Qwen4 IQ5R preview."""
+"""TP1 and TP2 packed projection adapters for the pinned Qwen4 IQ5R preview."""
 
 import torch
 from dense import Dense
@@ -30,11 +30,16 @@ class QKV:
 
 
 class PackedLinear(torch.nn.Module):
-    """vLLM parallel linear return convention, bias-free and single rank."""
+    """vLLM parallel linear return convention, bias-free and explicit output reduction."""
 
-    def __init__(self, plugin, adapter, f, weight):
+    def __init__(self, plugin, adapter, f, weight, *, reduce=False):
         super().__init__()
+        self.reduce = reduce
         self.op = Dense(plugin, adapter, f, weight)
 
     def forward(self, x):
-        return self.op(x.contiguous()), None
+        out = self.op(x.contiguous())
+        if self.reduce:
+            from vllm.distributed import tensor_model_parallel_all_reduce
+            out = tensor_model_parallel_all_reduce(out)
+        return out, None

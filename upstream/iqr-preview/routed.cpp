@@ -1,14 +1,14 @@
-// TP1 adapter for the v2.11 libr4d ABI. All storage belongs to the caller.
+// TP1/TP2 adapter for the v2.11 libr4d ABI. All storage belongs to the caller.
 #include "rad_abi.h"
 
-extern "C" int64_t routed(RadLaunchFn quant, RadLaunchFn gemm,
+template<int TP> static int64_t routed_impl(RadLaunchFn quant, RadLaunchFn gemm,
     int64_t (*scratch)(const RadArgs*), RadStream stream, void** ptr,
     int m, int k, int experts, int top, uint32_t w, uint32_t s,
     void* work, int64_t capacity) {
     if (!quant || !gemm || !scratch || !ptr || m < 1 || m > 65536 ||
-        (k != 512 && k != 2048) || experts < 2 || experts > 256 ||
+        (k != 512 / TP && k != 2048) || experts < 2 || experts > 256 ||
         experts % 2 || top < 1 || top > 8) return -1;
-    const int n = k == 2048 ? 1024 : 2048;
+    const int n = k == 2048 ? 1024 / TP : 2048;
     const int rows = m * top;
     auto matrix = [&](int i, uint32_t dtype, int r, int c) {
         RadTensor t{};
@@ -28,7 +28,7 @@ extern "C" int64_t routed(RadLaunchFn quant, RadLaunchFn gemm,
         matrix(8,RAD_BF16,rows,n)};
     RadParam p[] = {RAD_INT("M",m),RAD_INT("N",n),RAD_INT("K",k),
         RAD_INT("n_expert",experts),RAD_INT("top_k",top),RAD_INT("group",128),
-        RAD_STR("a_order",k==512?"sorted":"token")};
+        RAD_STR("a_order",k!=2048?"sorted":"token")};
     RadArgs a{t,9,p,7,work,capacity,nullptr,0,1,-1,0};
     int64_t need = scratch(&a);
     if (capacity == -1) return need;
@@ -38,4 +38,18 @@ extern "C" int64_t routed(RadLaunchFn quant, RadLaunchFn gemm,
     int rc = quant(&qa,stream);
     if (rc != RAD_OK) return -1000-rc;
     return gemm(&a,stream);
+}
+
+extern "C" int64_t routed(RadLaunchFn quant, RadLaunchFn gemm,
+    int64_t (*scratch)(const RadArgs*), RadStream stream, void** ptr,
+    int m, int k, int experts, int top, uint32_t w, uint32_t s,
+    void* work, int64_t capacity) {
+    return routed_impl<1>(quant, gemm, scratch, stream, ptr, m, k, experts, top, w, s, work, capacity);
+}
+
+extern "C" int64_t routed_tp2(RadLaunchFn quant, RadLaunchFn gemm,
+    int64_t (*scratch)(const RadArgs*), RadStream stream, void** ptr,
+    int m, int k, int experts, int top, uint32_t w, uint32_t s,
+    void* work, int64_t capacity) {
+    return routed_impl<2>(quant, gemm, scratch, stream, ptr, m, k, experts, top, w, s, work, capacity);
 }

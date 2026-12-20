@@ -1,4 +1,4 @@
-"""Opt-in single-process TP1 loader for the IQ5R research image."""
+"""Opt-in TP1 and TP2 loader for the IQ5R research image."""
 
 import ctypes
 import os
@@ -10,6 +10,7 @@ from dense import Dense
 from ple import bind_ple
 from projections import QKV, PackedLinear, gdn_ba
 from radiance_iqr import index
+from rank_planes import RankPlane
 from routed import Routed
 from vllm.model_executor.model_loader import BaseModelLoader, register_model_loader
 from vllm_iqr import IQ5RBlock, make_experts
@@ -104,7 +105,8 @@ class Loader(BaseModelLoader):
         from vllm.models.qwen4_exp.amd import model as impl
 
         if (
-            vllm_config.parallel_config.world_size != 1
+            vllm_config.parallel_config.tensor_parallel_size not in (1, 2)
+            or vllm_config.parallel_config.world_size != vllm_config.parallel_config.tensor_parallel_size
             or not vllm_config.engram_config.disk_offload
             or model_config.dtype != torch.bfloat16
             or not model_config.multimodal_config.language_model_only
@@ -118,7 +120,7 @@ class Loader(BaseModelLoader):
             )
         ):
             raise ValueError(
-                "requires eager or decode graph TP1 BF16 text-only disk preview"
+                "requires eager or decode graph TP1/TP2 BF16 text-only disk preview"
             )
         original = impl.Qwen4ExpDecoderLayer.__init__
 
@@ -133,6 +135,16 @@ class Loader(BaseModelLoader):
 
     @torch.no_grad()
     def load_weights(self, model, model_config):
+        from vllm.distributed import (
+            get_tensor_model_parallel_rank,
+            get_tensor_model_parallel_world_size,
+        )
+
+        tp, rank = get_tensor_model_parallel_world_size(), get_tensor_model_parallel_rank()
+
+        def part(weight, sections=None):
+            return RankPlane(weight, rank, sections) if tp == 2 else weight
+
         lm = model.language_model
         core = lm.model
         assert len(core.layers) == 40 and all(
@@ -148,13 +160,17 @@ class Loader(BaseModelLoader):
                 b = f"blk.{i}."
 
                 def linear(key, b=b):
-                    return PackedLinear(plugin, adapter, f, w[b + key + ".weight"])
+                    sections = (2048, 2048, 4096, 4096) if key == "ssm_inz" else None
+                    return PackedLinear(
+                        plugin, adapter, f, part(w[b + key + ".weight"], sections),
+                        reduce=tp == 2 and sections is None,
+                    )
 
                 if hasattr(l, "linear_attn"):
                     l.linear_attn.in_proj_qkvz = linear("ssm_inz")
                     l.linear_attn.out_proj = linear("ssm_out")
                 else:
-                    l.self_attn.qkv_proj = PackedLinear(plugin, adapter, f, QKV(w, i))
+                    l.self_attn.qkv_proj = PackedLinear(plugin, adapter, f, part(QKV(w, i), (8192, 512, 512)))
                     l.self_attn.o_proj = linear("attn_output")
                 if b + "ple_mult" in w:
                     bind_ple(
@@ -172,7 +188,7 @@ class Loader(BaseModelLoader):
                 raise ValueError(sorted(missing)[:10])
             del lm.lm_head.weight
             lm.lm_head.quant_method = Head(
-                Dense(plugin, adapter, f, w["output.weight"])
+                Dense(plugin, adapter, f, part(w["output.weight"], (248320,)))
             )
             from tier import selection
 
@@ -180,7 +196,7 @@ class Loader(BaseModelLoader):
             for i, l in enumerate(core.layers):
                 packed = Routed(
                     PLUGIN, "/routed.so", host, f, w, i, list(range(256)), workers=8,
-                    cold=selection(i, w),
+                    cold=selection(i, w), tp=tp, rank=rank,
                 )
                 host_bytes += sum(t.nbytes for t in packed.storage if t.is_cpu)
                 l.mlp = IQ5RBlock(make_experts(packed, i), w, f, i)

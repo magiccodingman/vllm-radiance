@@ -2,10 +2,37 @@ import io
 import struct
 import unittest
 
+from rank_planes import RankPlane
 from radiance_iqr import Weight, fwht128, index, kv_i8, shard
 
 
 class LayoutTest(unittest.TestCase):
+    def test_rank_planes(self):
+        n, k = 768, 512
+        size = n * k
+        weight = Weight((n, k), 6, ((0, size), (size, size // 64)))
+        data = (bytes(range(251)) * (size // 200))[:size + size // 64]
+        for plane, stride in enumerate((k, k // 64)):
+            raw = weight.read(io.BytesIO(data), plane)
+            for rank in range(2):
+                projection = RankPlane(weight, rank, (256, 512))
+                expected = raw[rank * 128 * stride:(rank + 1) * 128 * stride]
+                start = (256 + rank * 256) * stride
+                expected += raw[start:start + 256 * stride]
+                self.assertEqual(projection.read(io.BytesIO(data), plane), expected)
+            parts = [RankPlane(weight, i).read(io.BytesIO(data), plane) for i in range(2)]
+            half = stride // 2
+            self.assertEqual(
+                b"".join(part[j:j + half] for j in range(0, len(parts[0]), half)
+                         for part in parts), raw
+            )
+        with self.assertRaises(ValueError):
+            RankPlane(weight, 0, (128, 640))
+        with self.assertRaises(ValueError):
+            RankPlane(weight, 2)
+        with self.assertRaises(EOFError):
+            RankPlane(weight, 1).read(io.BytesIO(data[:-1]), 1)
+
     def test_tp(self):
         for kind in ("gate_up", "down"):
             for rank in (0, 1):

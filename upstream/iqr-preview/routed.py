@@ -1,4 +1,4 @@
-"""Experimental TP1 IQ5R packed expert pair. Caller provides top-k IDs and weights."""
+"""Experimental TP1/TP2 IQ5R packed expert pair. Caller provides top-k IDs and weights."""
 
 import ctypes as ct
 import os
@@ -11,11 +11,14 @@ from protected import replace
 
 class Routed:
     def __init__(
-        self, plugin, adapter, host, f, weights, layer, ids, workers=1, cold=None
+        self, plugin, adapter, host, f, weights, layer, ids, workers=1, cold=None, *, tp=1, rank=0
     ):
         self.plugin = ct.CDLL(plugin)
         self.lib = ct.CDLL(adapter)
-        self.fn = self.lib.routed
+        if tp not in (1, 2) or not 0 <= rank < tp or (tp == 2 and cold):
+            raise ValueError("unsupported expert partition or cold tier")
+        self.tp, self.rank = tp, rank
+        self.fn = self.lib.routed if tp == 1 else self.lib.routed_tp2
         p = ct.c_void_p
         self.fn.argtypes = (
             [p] * 5 + [ct.c_int] * 4 + [ct.c_uint32] * 2 + [p, ct.c_int64]
@@ -51,12 +54,12 @@ class Routed:
         self.storage = []
         self.protected = {}
         self.tables = {}
-        for k, kind in [(2048, "gate_up"), (512, "down")]:
-            tensors = pack_bank(host, f, weights, layer, ids, kind, workers)
+        for k, kind in [(2048, "gate_up"), (512 // tp, "down")]:
+            tensors = pack_bank(host, f, weights, layer, ids, kind, workers, tp=tp, rank=rank)
             # Keep a valid dummy slot so parity tables stay indexed by expert
             # ID during graph replay. Replace its result before weighting.
             protected = {i for i, t in enumerate(tensors) if "bf16" in t}
-            if k == 512 and protected != set(self.protected):
+            if k != 2048 and protected != set(self.protected):
                 raise ValueError("mixed gate/down encodings")
             if len(protected) == self.count:
                 raise ValueError("no IQ5R experts in selection")
@@ -130,7 +133,7 @@ class Routed:
         if staged is not None:
             even, odd = staged[k]
             tables = [even, tables[1], odd, tables[3]]
-        y = x.new_empty((order.numel(), 1024 if k == 2048 else 2048))
+        y = x.new_empty((order.numel(), 1024 // self.tp if k == 2048 else 2048))
         q = torch.empty_like(x, dtype=torch.int8)
         scales = x.new_empty((m, k // 128), dtype=torch.float32)
         tensors = [q, scales, *tables[:2], order, offsets, *tables[2:], y, x]
@@ -155,13 +158,13 @@ class Routed:
         if self.protected and self.sparse:
             replace(
                 x,
-                self.bf_banks[int(k == 512)],
+                self.bf_banks[int(k != 2048)],
                 y,
                 offsets,
                 order,
                 self.keys,
                 top,
-                k == 512,
+                k != 2048,
             )
         return y
 
@@ -181,7 +184,7 @@ class Routed:
             or not 0 < ids.numel() <= 65536
             or ids.dtype not in (torch.int32, torch.int64)
         ):
-            raise ValueError("invalid TP1 routes")
+            raise ValueError("invalid IQ5R routes")
         if (
             any(a.device != self.device for a in (x, ids, probs))
             or torch.cuda.current_device() != self.device.index

@@ -1,4 +1,4 @@
-"""Explicit, unregistered IQ5R method for the v0.35 TP1 routed layer."""
+"""Explicit, unregistered IQ5R method for the v0.35 TP1/TP2 routed layer."""
 
 import torch
 from vllm.model_executor.layers.fused_moe.config import MoEActivation
@@ -25,17 +25,18 @@ class IQ5RMethod(FusedMoEMethodBase):
     ):
         p = self.moe.moe_parallel_config
         if (
-            (p.tp_size, p.dp_size, p.ep_size, p.sp_size, p.pcp_size) != (1, 1, 1, 1, 1)
+            (p.tp_size, p.dp_size, p.ep_size, p.sp_size, p.pcp_size) != (self.packed.tp, 1, 1, 1, 1)
+            or p.tp_rank != self.packed.rank
             or p.enable_eplb
             or p.use_ep
         ):
-            raise ValueError("TP1 only")
+            raise ValueError("unsupported expert topology")
         if (
             num_experts,
             hidden_size,
             intermediate_size_per_partition,
             self.moe.experts_per_token,
-        ) != (256, 2048, 512, 8) or self.packed.count != 256:
+        ) != (256, 2048, 512 // self.packed.tp, 8) or self.packed.count != 256:
             raise ValueError("expected Qwen4 35B geometry")
         if (
             self.moe.activation != MoEActivation.SILU
@@ -134,6 +135,10 @@ class IQ5RBlock(torch.nn.Module):
         routed = self.experts.forward_modular(x, probs, ids)
         if padding is not None:
             routed = routed.masked_fill(padding[:, None], 0)
+        if self.experts.iqr_packed.tp == 2:
+            from vllm.distributed import tensor_model_parallel_all_reduce
+            routed = tensor_model_parallel_all_reduce(routed)
+        # The shared branch is replicated. Add it once after reducing routed partials.
         gate, up = self.gate_up(x).chunk(2, -1)
         shared = self.down(torch.nn.functional.silu(gate) * up)
         return (
@@ -151,11 +156,11 @@ def make_experts(packed, layer):
     from vllm.model_executor.layers.fused_moe.expert_map_manager import ExpertMapManager
 
     parallel = FusedMoEParallelConfig(
-        tp_size=1,
+        tp_size=packed.tp,
         pcp_size=1,
         dp_size=1,
         ep_size=1,
-        tp_rank=0,
+        tp_rank=packed.rank,
         pcp_rank=0,
         dp_rank=0,
         ep_rank=0,

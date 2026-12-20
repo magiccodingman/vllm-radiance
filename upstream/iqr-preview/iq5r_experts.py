@@ -169,19 +169,19 @@ def draft_rows(f, weight, first, count):
     return torch.ldexp(signed, (scales - 127).unsqueeze(-1)).view(count, width)
 
 
-def pack_bank(host, f, weights, layer, ids, kind, workers=1):
-    """Pack TP1 experts in ID order. Every worker needs its own seek position."""
+def pack_bank(host, f, weights, layer, ids, kind, workers=1, *, tp=1, rank=0):
+    """Pack rank-local experts in ID order. Every worker needs its own seek position."""
     from concurrent.futures import ThreadPoolExecutor
 
     if workers == 1:
-        return [pack_native(host, f, weights, layer, i, kind, 1, 0) for i in ids]
+        return [pack_native(host, f, weights, layer, i, kind, tp, rank) for i in ids]
     if not 2 <= workers <= 8:
         raise ValueError("expected 1-8 packing workers")
 
     def group(chunk):
         with open(f"/proc/self/fd/{f.fileno()}", "rb") as stream:
             return [
-                pack_native(host, stream, weights, layer, i, kind, 1, 0) for i in chunk
+                pack_native(host, stream, weights, layer, i, kind, tp, rank) for i in chunk
             ]
 
     stride = (len(ids) + workers - 1) // workers
