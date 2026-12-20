@@ -5184,3 +5184,62 @@ The separate long-tool client exited 1 before inference because
 benchmarks/fixtures/tool-schema-multitool.json was missing from the
 scratch copy. No pass credited. The original endpoint was restored,
 smoke and streaming passed, HTTP 200 and free lease verified.
+
+### R176 · Integrated regression on both modes
+
+[Receipts](../../benchmarks/results/20261218-ie027/draw/integrated-r176).
+Session ie027-tiepanel-mYXjIWuL used the R171 direct and R170 draft
+profiles sequentially under one lease. Repeat R141 with the R169
+package, dynamic queues disabled and four-core override. Use the
+same BetterBench nonce sequence. Run the R76 natural order tests in
+each lane after its paired panel. For the draft append the registered
+long-context tool command with the matching run_client_tool_gate.py
+and benchmarks/fixtures/tool-schema-multitool.json. Verify fixture
+SHA256 8d2a6837ccfa3858763632a1ef1521928deafc9762fc166dcc960293b27dab94
+and enumerate package_auto and package_strict before starting.
+This recovers the R175 client-side staging failure.
+
+From the session root run draw/codegen/compare_panel.py. For each
+lane create panel-LANE/parameter pointing to the lane and
+panel-LANE/gate pointing to the session gate directory. Run
+check_order.py panel-direct panel-draft, then export_order.py on
+each panel, then benchmarks/bin/verify_outputs.py on the two exports.
+Use the check_order and export_order scripts in benchmarks/results/20261218-ie027.
+
+* The 48 requests covering 163, 166, alternate peers, reversed order,
+  held-out prompts and queue transitions matched in both modes. All
+  24 prior regression requests also matched the historical direct
+  control. Repeated inputs matched within mode. The shortest measured
+  overlap for a two-request group was 511 ms. Peak two active and two
+  queued. DFlash2 accepted 18,488/32,655 proposals. Zero preemptions.
+* Of the 72 requests per mode, 27 contained final content and 16 ended
+  with stop. This is response agreement at fixed caps. Use the separate
+  owner suite for quality.
+* All solo and mixed natural-order comparisons passed for both prompts,
+  including IDs, text and finish. The seeded export matched 24/24
+  requests in 15 cases. All 12 long-tool outputs passed at 64,511–64,516
+  and 122,872–122,877 prompt tokens, including three strict streamed
+  repeats per length. No client tool was executed.
+* Session exit 0. Restored the original d08e2271326f endpoint with
+  smoke, streaming DONE, HTTP 200 and lease release verified. The
+  production container remained stopped.
+
+### R177 · Current installed-image contracts
+
+[Checks, exits and fingerprints](../../benchmarks/results/20261218-ie027/draw/installed-r177.json).
+Repeat R71 on the R169 image, using the R170 model and narrow seccomp
+paths, and check_qwen_open_object_schema.py from 4b40923d. This version
+also checks wire handling of rounded and exact integer bounds. Mount
+the same packing files read-only, use the registered test selection
+with pytest cache disabled, and keep all containers offline and without
+devices. Set Docker pull policy to never. Preserve the R71 two-CPU,
+6 GiB limits and the separate reader limits of 0.5 CPU and 1500 MiB,
+with no container swap.
+
+Session ie027-tiecontracts-xsZ81Pmq passed all 14 gate commands,
+including ten selected KV tests. Original open-object and grammar
+labels here use --native-registry. Use R126 for legacy coverage.
+pread and io_uring each selected the requested backend and passed
+26 cases. Draft packing passed 19 tests and three subtests. These
+are CPU checks against the image, separate from hardware dispatch.
+The experimental endpoint remained healthy and the lease was released.
