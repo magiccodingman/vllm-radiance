@@ -300,6 +300,14 @@ if prefill:
         run(length, 1, seed)
     raise SystemExit(0)
 
+if long_run and os.getenv("IQR_BOUNDARY") == "1":
+    # Reuse the same engine and resident caches across waves.
+    run(128000, 3, 410000, 512, "independent")
+    run(112512, 1, 420000, 512, "shared-prime")
+    for phase in ("shared-branches", "shared-followup"):
+        run(128000, 6, 420000, 512, phase)
+    raise SystemExit(0)
+
 if long_run and os.getenv("IQR_SHARED") == "1":
     # Leave no private suffix between the common prefix and its state.
     prime_length = 112512 if os.getenv("IQR_ALIGNED") == "1" else 128000

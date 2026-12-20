@@ -472,3 +472,9 @@ published ports. IQHTTP rows report submitted concurrency, wall time
 and first nonempty content for streamed calls. They cannot establish
 active concurrency. Compare the generated digests, actual lengths
 and completion reasons before attributing a difference to HTTP.
+
+After checking density headroom, use `IQR_HC=1 IQR_MORE_KV=1 bash run-tp1.sh boundary 3 2048`
+for independent three-way 128k requests followed by a common-only
+prime and two six-way 128k waves. Use the same engine throughout.
+This tests admission beyond the previous operating points. A completed
+wave with queueing, eviction or preemption is not a new safe limit.

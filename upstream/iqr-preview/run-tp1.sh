@@ -13,6 +13,7 @@ case "${1:-}" in
     prefill) mode=(-e IQR_PREFILL=1) ;;
     panel) mode=() ;;
     api) mode=(); script=api_probe.py ;;
+    boundary) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_DENSITY=1 -e IQR_BOUNDARY=1 -e IQR_ALIGNED=1) ;;
     density) mode=(-e IQR_CAPACITY=1 -e IQR_WORK=1 -e IQR_DENSITY=1 -e IQR_INSPECT=1) ;;
     sweep) mode=(-e IQR_CAPACITY=1 -e IQR_WORK=1 -e IQR_SWEEP=1 -e IQR_INSPECT=1) ;;
     work) mode=(-e IQR_CAPACITY=1 -e IQR_WORK=1 -e IQR_INSPECT=1) ;;
@@ -24,17 +25,17 @@ case "${1:-}" in
     shared) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_SHARED=1) ;;
     agents) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1 -e IQR_AGENTS=1) ;;
     long) mode=(-e IQR_CAPACITY=1 -e IQR_LONG=1) ;;
-    *) echo 'usage: run-tp1.sh {prefill|panel|api|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
+    *) echo 'usage: run-tp1.sh {prefill|panel|api|boundary|density|sweep|work|service|capacity|five|aligned|periodic|shared|agents|long|transport|scan-control|scan-211|hc} [3|4|5|7] [2048|4096]' >&2; exit 2 ;;
 esac
 width=${2:-3}
 batch=${3:-2048}
-if [[ ($1 == density || $1 == api) && ($width != 3 || $batch != 2048) ]]; then exit 2; fi
-if [[ $1 == five && ${IQR_MORE_KV:-0} != 1 ]]; then exit 2; fi
+if [[ ($1 == density || $1 == boundary || $1 == api) && ($width != 3 || $batch != 2048) ]]; then exit 2; fi
+if [[ ($1 == five || $1 == boundary) && ${IQR_MORE_KV:-0} != 1 ]]; then exit 2; fi
 if [[ $1 == periodic && $width != 3 ]]; then exit 2; fi
 [[ ($1 == sweep && $width == 4) || $width == 3 || $width == 5 || $width == 7 ]]
 [[ $batch == 2048 || $batch == 4096 ]]
 if [[ ${IQR_MORE_KV:-0} == 1 ]]; then
-    [[ ($1 == density || $1 == work || $1 == service || $1 == five || $1 == aligned || $1 == periodic || $1 == shared || $1 == agents) && $width == 3 && $batch == 2048 ]]
+    [[ ($1 == density || $1 == boundary || $1 == work || $1 == service || $1 == five || $1 == aligned || $1 == periodic || $1 == shared || $1 == agents) && $width == 3 && $batch == 2048 ]]
     mode+=(-e IQR_MORE_KV=1)
 fi
 preview=$(cd "$(dirname "$0")" && pwd)
