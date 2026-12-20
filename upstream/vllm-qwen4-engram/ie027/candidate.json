@@ -1,0 +1,30 @@
+{
+  "profile": "IE-027 R181",
+  "decision": "recommend_loopback_canary_pending_owner_approval",
+  "project": "radiance-ie027-rc1",
+  "existing_network": "q4-restart-zk3klksjparent_default",
+  "image": "sha256:06c64520c3f4ecb6b6729500dc9f28644c714a7ddb518feaf6cf448667cb9f49",
+  "r173_service_sha256": "82ab85ae478c158d403497c28f7052b377f2b1978086da94b734e5a40708c965",
+  "seccomp_sha256": "0bf6e3d0f2c457c2ab72072823a0abf4b049c4727a16397125de7f87956ddd12",
+  "checkpoint_manifest_sha256": "59c524d272cedaeab60199efec809df5144c52c1a6260c7b7dec4b67647300dd",
+  "evidence_revision": "7492bf5728be9825abb120b5054345ab723b14c3",
+  "overlays": [
+    "docker-compose.qwen4.example.yml",
+    "docker-compose.qwen4.dflash2.example.yml",
+    "upstream/vllm-qwen4-engram/compose.ie027.yml",
+    "upstream/vllm-qwen4-engram/compose.ie027-group4.yml",
+    "upstream/vllm-qwen4-engram/compose.ie027-grammar.yml",
+    "upstream/vllm-qwen4-engram/compose.ie027-mixed.yml",
+    "upstream/vllm-qwen4-engram/compose.ie027-target-draw.yml",
+    "upstream/vllm-qwen4-engram/compose.ie027-shared-stream.yml",
+    "upstream/vllm-qwen4-engram/compose.ie027-period.yml",
+    "upstream/vllm-qwen4-engram/compose.ie027-four-core.yml",
+    "upstream/vllm-qwen4-engram/compose.ie027-joint.yml",
+    "upstream/vllm-qwen4-engram/compose.ie027-queue.yml",
+    "upstream/vllm-qwen4-engram/compose.ie027-ties.yml"
+  ],
+  "rollback": {
+    "container": "qwen4-engram-io_uring-128k-mtp3-c16",
+    "image": "sha256:d08e2271326f6870d62d304e7eedd63b50bad004494b4473135ef1e1c6f4db1f"
+  }
+}

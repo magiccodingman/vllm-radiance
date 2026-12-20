@@ -4,6 +4,13 @@ A12 is suspended at 7df0c1c932b43e7a853fbee6d86491c599d3209d.
 The two-line worker edit stays in its original worktree. No replay outputs
 are inputs to this candidate.
 
+## R181 · Owner accepted the explicit formatting contract
+
+See the [current recommendation, caller examples and rollback plan](IE027_RC1.md).
+The original unconstrained 8192 first-line regression remains failed
+outside the approved guarantee. No raw client behavior has changed.
+The earlier hold below is historical. No merge or deployment is authorized.
+
 ## R179 · Decision for the owner
 
 **Hold for the raw completion contract.** This is the opt-in R169

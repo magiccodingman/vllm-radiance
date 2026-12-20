@@ -1,5 +1,6 @@
 """Render only. No service creation, GPU access or live host paths required."""
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -26,6 +27,34 @@ def fingerprint(service):
 
 
 class ProfileTest(unittest.TestCase):
+    def test_owner_canary(self):
+        spec = importlib.util.spec_from_file_location("candidate", HERE / "ie027/render_candidate.py")
+        candidate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(candidate)
+        config = candidate.render()
+        self.assertEqual(config["name"], "radiance-ie027-rc1")
+        self.assertEqual(config["networks"], {
+            "default": {"external": True, "name": "q4-restart-zk3klksjparent_default"}
+        })
+        self.assertEqual(config["volumes"], {"qwen4-cache": {}})
+        service = config["services"]["qwen4"]
+        self.assertEqual(service["ports"][0]["host_ip"], "127.0.0.1")
+        self.assertEqual(service["ports"][0]["published"], "18746")
+        self.assertIn("--served-model-name=qwen4-dev", service["command"])
+        self.assertEqual(service["pull_policy"], "never")
+        self.assertNotIn("container_name", service)
+        for mount in service["volumes"]:
+            if mount["type"] == "bind":
+                self.assertTrue(mount["read_only"])
+                self.assertIs(mount["bind"]["create_host_path"], False)
+        service["ports"][0]["host_ip"] = "0.0.0.0"
+        with self.assertRaises(ValueError):
+            candidate.verify_service(service)
+        service["ports"][0]["host_ip"] = "127.0.0.1"
+        service["environment"].pop("RADIANCE_QSA_STABLE_TIES")
+        with self.assertRaises(ValueError):
+            candidate.verify_service(service)
+
     def test_archived_client_profile(self):
         # R106 includes the actual host paths and mount flags. Render only.
         cmd = ["docker", "compose", "--env-file", str(HERE / "ie027/ai-deploy.env.example"),
