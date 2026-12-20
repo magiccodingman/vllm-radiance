@@ -116,3 +116,27 @@ depth 16), 237/369 (4/16), 126/132 (8/16), 147/213 (4/32) versus
 versus 37.20 for pread. Keep io_uring. Consider 8/16 for larger
 prefills. Shared workstation storage during model load, large variance
 and synthetic offsets preclude a serving speedup or a default change.
+
+### In-process agent and tool screen
+
+At 0ae97134, run `IQR_HC=1 bash upstream/iqr-preview/run-tp1.sh service 7 2048`.
+[Receipts](service-bf7.rows) use IQDRAFT, IQWORK and IQTOOL labels
+followed by JSON. FP8 target KV 4 GiB, 16,384 max, eight scheduler
+slots, BF16 draft, HC #74287 enabled. Timings include rendering
+through final output, excluding model startup and HTTP.
+
+Eight submitted coding tasks reached 196.5 aggregate output TPS.
+Only four decoded simultaneously. Four first tokens arrived at 0.16 s
+and the rest at 5.02–6.24 s. Even one short coding request used 20.6%
+of the scheduler pool. Four used 82.4%. The first C4 wave included
+Triton compilation, so its TTFT is a cold-shape observation.
+
+For four reviews with a common generated C# source file (7,806–7,808
+input tokens), two initial requests and all four follow-ups hit 6,912
+cached tokens. Completion took 23.63 s then 7.44 s. First-use compilation,
+different suffixes and generation lengths confound a pure reuse ratio.
+Both schema requests returned valid JSON matching the issue enum.
+First-use and warm TTFT were 615 and 152 ms. The native parser recovered
+the expected run_tests call and CounterTests suite. The reply named both
+fixture failures. This exercises a simulated response with no external
+execution. It does not qualify streaming or server endpoints.

@@ -28,8 +28,8 @@ long_run = capacity and os.getenv("IQR_LONG") == "1"
 if capacity and not (graph and draft and panel):
     raise ValueError("capacity screen requires draft, graph and panel")
 more_kv = os.getenv("IQR_MORE_KV") == "1"
-if more_kv and not (long_run and width == 3 and budget == 2048):
-    raise ValueError("larger cache requires width-three long-context trial")
+if more_kv and not ((long_run or work) and width == 3 and budget == 2048):
+    raise ValueError("larger cache requires width-three long-context or workload trial")
 context = 16384 if work else 32768 if capacity or prefill else 8192
 if long_run:
     context = 328576 if more_kv else -1
@@ -125,7 +125,10 @@ def run(length, c, seed, output_tokens=128, phase="baseline"):
         common = random.Random(420001).choices(range(1000, 30000), k=112000)
         for i, prompt in enumerate(prompts):
             ids = prompt["prompt_token_ids"]
-            assert len(ids) >= len(common) + 512
+            if phase == "shared-prime" and os.getenv("IQR_ALIGNED") == "1":
+                assert len(ids) == len(common)
+            else:
+                assert len(ids) >= len(common) + 512
             ids[: len(common)] = common
             if phase == "shared-followup":
                 ids[-512:] = random.Random(430000 + i).choices(
@@ -289,7 +292,9 @@ if prefill:
     raise SystemExit(0)
 
 if long_run and os.getenv("IQR_SHARED") == "1":
-    run(128000, 1, 420000, 512, "shared-prime")
+    # Leave no private suffix between the common prefix and its state.
+    prime_length = 112512 if os.getenv("IQR_ALIGNED") == "1" else 128000
+    run(prime_length, 1, 420000, 512, "shared-prime")
     for phase in ("shared-branches", "shared-followup"):
         run(128000, 4, 420000, 512, phase)
     raise SystemExit(0)
