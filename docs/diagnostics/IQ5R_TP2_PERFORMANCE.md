@@ -47,3 +47,57 @@ including the per-rank headers. Both ranks matched resident on all
 42 sampled graph comparisons combined, with 28 moves per rank.
 The next decision depends on recovered KV capacity versus measured
 latency on both hot and cold routes.
+
+## TP2-03 • Memory versus throughput
+
+[Integrated runs at 85e6772f](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/tree/85e6772f/benchmarks/results/20261220-helper-stage3)
+covered static and migrating RAM experts. At 24 × 8192 with 512 generated,
+resident reached 249.64 wall TPS versus 234.26 static and 239.09 with
+migration. All 24 synthetic digests matched. Moving 2048 experts to RAM
+freed 1.97 GiB per rank at model load. Static required 3.75 GiB host,
+migration 6.10 GiB. Reinvesting 1.75 GiB per GPU in KV yielded 240.98
+TPS with 56% peak KV instead of 66%. Use this as a capacity option.
+The HC trial reached 93.8 solo TPS but changed the solo digest and
+showed no 24 × 8192 gain. Keep HC disabled.
+
+## TP2-04 • Draft and batching
+
+[Matched variants at 52757698](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/tree/52757698/benchmarks/results/20261220-helper-stage3)
+favor a single width-three BF16 DFlash2 profile. Solo coding rose
+from 30.7 without a draft to 87.4 TPS. Width seven reduced the
+observed active 8K jobs from 24 to 20. FP8 draft saved 0.14 GiB
+at load without an aggregate win. Paired GDN flags achieved 720/735
+short-chat TPS but tied at 8K. Dispatch remains unproven. Keep the
+inherited GDN path. Always distinguish warmed decode from full prompt cost.
+
+## TP2-05 • Shared histories and operating choices
+
+[Session evidence, launch settings and reproduction at d51284fc](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/tree/d51284fcbab64c37000029c8c385d8144f4ca4a6/benchmarks/results/20261220-helper-stage3)
+include the control preset and branches.py. Keep 10 GiB FP8 KV per GPU
+and 24 slots in research. The 11.5 GiB trial peaked at 31.72 GiB and
+left too little margin. Two striped TP1 engines peaked at 522 short-chat
+TPS at 24 submitted versus 698 for TP2 with a lower first-token delay.
+
+| History | Active peak | Each | Wall TPS | p95 first token |
+| --- | ---: | ---: | ---: | ---: |
+| Fresh, 11.5 GiB | 8 | 128000 | 25.27 | 308.74 s |
+| Shared, 10 GiB | 16 | 128000 | 794.45 | 4.47 s |
+| Fresh, 10 GiB | 4 | 262144 | 8.79 | 451.91 s |
+| Shared, 10 GiB | 8 | 262144 | 349.64 | 9.23 s |
+
+Each produced 1024 tokens. The shared rows exclude one 33.57 s or 86.09 s
+prime. Including it gives about 302 and 75 TPS. Exactly 126208 or 258944
+tokens hit per branch. These are different workloads and concurrency
+levels. Do not divide the rows to estimate a fixed speedup. Use a common
+history when multiple agents can safely reuse identical input. Budget for
+fresh prefill otherwise. No sustained maximum or deployment approval.
+
+## TP2-06 • Quark selective CPU placement
+
+[UVA and failed prefetch receipts](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/tree/7e6545aee19e04e174077f4236c828308c8875a8/benchmarks/results/20261220-helper-stage3)
+use only expert parameters. The 1 GiB UVA budget reduced model load by
+1.11 GiB per rank with all 16 synthetic output hashes retained. Solo
+throughput fell to 78.9 from 96.5. The 8K concurrent wave improved wall
+time despite slightly slower median decode. Keep resident when it fits.
+Reject grouped prefetch on this combination. The first eight-chat wave
+hit a GPU hang and a recovered driver reset. Cause undetermined.

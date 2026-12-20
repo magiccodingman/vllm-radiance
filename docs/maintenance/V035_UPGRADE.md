@@ -720,3 +720,15 @@ before a release decision. Carry the workload mix to TP2 first with
 resident weights. Only compare offload when additional KV or a larger
 target justifies it. Recreate placement from rank-local routes and
 validate buffer ownership and graph order on both ranks before reuse.
+
+## Stage 3 · ai-deploy follow-up
+
+The later dual-card authorization supersedes the earlier workstation
+deferral for this server only. The [dual performance catalog](../diagnostics/IQ5R_TP2_PERFORMANCE.md)
+and [run receipts](../../benchmarks/results/20261220-helper-stage3/README.md)
+cover the merge from 3187578c, amended v0.35 image, guarded Quark W4A16
+dispatch, IQ5R TP2, exact transport and the CPU placement trials.
+Use the resident control with width three as the research starting point.
+Retain the main corrections and the production baseline. The prefetch
+trial hit a GPU hang. Do not retry it as a routine capacity experiment.
+No release qualification, host KV restoration approval or promotion.

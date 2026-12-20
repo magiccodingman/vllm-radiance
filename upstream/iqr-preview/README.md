@@ -603,3 +603,13 @@ readable. This design assumes one sequential target worker stream,
 the verified 40-layer format and the tested R9700. Do not apply it
 to parallel workers, different shapes or released configurations
 without checking their ownership and layout.
+
+## TP2 research handoff on ai-deploy
+
+[Stage 3](../../benchmarks/results/20261220-helper-stage3/README.md)
+documents the separate TP2 rank layout, pack cache and graph checks.
+Use stage3_config.configure followed by variants.experiment from that
+directory with the control preset. Each rank owns its own planes, headers,
+scratch and graph pointers. The saved JSON includes effective arguments.
+Keep the stock image and release path independent. The RAM presets are
+experimental. Do not use Quark grouped prefetch on the screened setup.
