@@ -1,5 +1,7 @@
 # Muse Glimmer 1.5 30B on ai-deploy
 
+[Latest measured IQ8R profile](iq8-balanced.yaml) and [scheduling results](../../../docs/diagnostics/MUSE_SCHEDULING.md) cover the follow-up on the same server.
+
 Research on the two Radeon AI PRO R9700 cards. Base 9fa202f6.
 The comparison uses Danielkgr's [IQ4R](https://huggingface.co/Danielkgr/Muse-Glimmer-1.5-30B-IQ4R-Radiance/tree/b2cc2604d3030ede81749d50f21e8d001f5c7340)
 and [IQ8R](https://huggingface.co/Danielkgr/Muse-Glimmer-1.5-30B-IQ8R-Radiance/tree/dc1fe61cf34d65a9d997602ff489d0d9d219d5a1).

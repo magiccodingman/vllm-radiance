@@ -79,6 +79,7 @@ async def stream(client, prompt, count, epoch):
         raise ValueError((len(prompt), count, usage))
     return dict(usage=usage, finish=finish, first=times[0], end=end,
                 decode_tps=(usage["completion_tokens"] - 1) / (end - times[0]),
+                longest_gap_ms=max((1000*(b-a) for a,b in zip(times,times[1:])), default=None),
                 gap_ms=describe([1000*(b-a) for a,b in zip(times,times[1:])]),
                 sha256=digest("".join(text)))
 
@@ -182,24 +183,114 @@ def valid_tool(msg, city):
         return False
 
 
-async def agent(c):
+async def agent(c, single=False, policy="default"):
     schema = dict(type="object",properties=dict(city=dict(type="string")),
                   required=["city"],additionalProperties=False)
     tools=[dict(type="function",function=dict(name="get_weather",description="Weather by city",parameters=schema))]
-    for mode,choice,city in [
+    cases = [
         ("none","required","Paris"),("none","auto","Dublin"),("medium","required","Madrid"),
-        ("none",dict(type="function",function=dict(name="get_weather")),"Tokyo")]:
+        ("none",dict(type="function",function=dict(name="get_weather")),"Tokyo")]
+    if single:
+        cases += [("none","required","Berlin"),("none","auto","Oslo")]
+    for mode,choice,city in cases:
+        prompt = [dict(role="user", content=f"Call get_weather for {city}.")]
+        if policy == "explicit":
+            prompt.insert(0, dict(role="system", content=(
+                "Issue exactly one call to the requested tool. Use only the supplied schema. "
+                "Do not show examples or repeat the call. Wait for the tool result.")))
+        elif policy == "low":
+            mode = "low"
         r=await c.post("/v1/chat/completions",json=dict(model=MODEL,
-           messages=[dict(role="user",content=f"Call get_weather for {city}.")],
-           tools=tools,tool_choice=choice,max_tokens=512,temperature=0,reasoning_effort=mode))
-        msg=r.json()["choices"][0]["message"] if r.status_code==200 else {}
-        emit(name="call",mode=mode,choice=choice,city=city,status=r.status_code,passed=valid_tool(msg,city),
+           messages=prompt,
+           tools=tools,tool_choice=choice,max_tokens=512,temperature=0,reasoning_effort=mode,
+           **({"parallel_tool_calls":False} if single else {})))
+        response = r.json()["choices"][0] if r.status_code == 200 else {}
+        msg = response.get("message", {})
+        finish = response.get("finish_reason")
+        emit(name="single-call" if single else "call", policy=policy, mode=mode, choice=choice,
+             city=city, status=r.status_code, finish=finish,
+             passed=valid_tool(msg,city) and finish=="tool_calls",
              calls=[x["function"] for x in msg.get("tool_calls") or []],leak="<|" in (msg.get("content") or ""))
     r=await c.post("/v1/chat/completions",json=dict(model=MODEL,messages=[dict(role="user",
         content="In C#, what does Console.WriteLine((-7 / 3, -7 % 3)); print? Reply with the exact output only.")],
         max_tokens=256,temperature=0,reasoning_effort="none"))
     answer=r.raise_for_status().json()["choices"][0]["message"]["content"]
     emit(name="csharp",answer=answer[:150],passed=answer.strip()=="(-2, -1)")
+
+
+def exact_call(choice, name, expected):
+    """Reject an entire malformed turn. Never select the first of duplicate calls."""
+    msg = choice.get("message") or {}
+    calls = msg.get("tool_calls") or []
+    if not isinstance(calls, list) or len(calls) != 1:
+        return False
+    if choice.get("finish_reason") != "tool_calls":
+        return False
+    if msg.get("content") not in (None, ""):
+        return False
+    try:
+        call = calls[0]
+        fn = call["function"]
+        args = json.loads(fn["arguments"], object_pairs_hook=unique_fields)
+        return (call.get("type") == "function" and bool(call.get("id"))
+                and fn["name"] == name and isinstance(args, dict)
+                and args.keys() == expected.keys()
+                and all(type(args[k]) is type(v) and args[k] == v for k, v in expected.items()))
+    except (KeyError, ValueError, TypeError, AttributeError):
+        return False
+
+
+def unique_fields(pairs):
+    obj = dict(pairs)
+    if len(pairs) != len(obj):
+        raise ValueError("duplicate argument")
+    return obj
+
+
+async def contracts(client, effort):
+    """Mock read-only calls with nested protocol checks. No actual tool runs."""
+    async def probe(index):
+        name, args, ask = [
+            ("inspect_build", dict(project="river", build=492), "Use inspect_build for project river, build 492."),
+            ("read_file", dict(path="src/Queue.cs", line=71), "Call read_file on src/Queue.cs at line 71."),
+            ("get_ticket", dict(key="RX-4709"), "Use get_ticket for RX-4709."),
+            ("find_symbol", dict(symbol="TryParse", exact=True), "Call find_symbol for TryParse with exact set to true."),
+        ][index]
+        schema = dict(type="object", additionalProperties=False, required=list(args),
+                      properties={k:dict(type={str:"string", int:"integer", bool:"boolean"}[type(v)]) for k,v in args.items()})
+        tool = dict(type="function", function=dict(name=name, description="Read project data", parameters=schema))
+        choice = ("auto", "required", {"type":"function","function":{"name":name}}, "auto")[index]
+        start = CLOCK()
+        r = await client.post("/v1/chat/completions", json=dict(model=MODEL, messages=[dict(role="user",content=ask)],
+            tools=[tool], tool_choice=choice, temperature=0, parallel_tool_calls=False,
+            reasoning_effort=effort, max_tokens=512))
+        result = r.json()["choices"][0] if r.status_code==200 else {}
+        msg = result.get("message") or {}
+        emit(name="contract", effort=effort, tool=name, passed=exact_call(result,name,args),
+             status=r.status_code, finish=result.get("finish_reason"), calls=msg.get("tool_calls"),
+             content=(msg.get("content") or "")[:100], wall=CLOCK()-start)
+    await asyncio.gather(*(probe(i) for i in range(4)))
+
+
+async def mixed(client):
+    """An interactive chat during a large ingestion and short new jobs."""
+    import random
+    rng = random.Random(41726)
+    long = rng.choices(range(1500, 20000), k=32768)
+    # Start an existing stream before the new prefill arrives.
+    async def offset(delay, prompt, count):
+        await asyncio.sleep(delay)
+        sent = CLOCK()
+        row = await stream(client, prompt, count, sent)
+        row.update(offset=sent-start)
+        return row
+    start = CLOCK()
+    rows = await asyncio.gather(offset(0, JOBS[0], 1024), offset(.4, long, 256),
+                                *(offset(1, prompt, 192) for prompt in JOBS[1:5]))
+    wall = max(r["offset"]+r["end"] for r in rows)
+    emit(name="mixed", requests=rows, wall=wall,
+         rate=sum(r["usage"]["completion_tokens"] for r in rows)/wall,
+         new_first=describe([r["first"] for r in rows[2:]]))
 
 
 def make_log(lines):
@@ -237,10 +328,18 @@ async def main(tasks, pair):
         for task in tasks:
             if task=="smoke":
                 await functional(clients[0])
+            elif task.startswith("contracts-"):
+                await contracts(clients[0], task.split("-")[1])
+            elif task in ("explicit", "low"):
+                await agent(clients[0], single=True, policy=task)
+            elif task=="single-tool":
+                await agent(clients[0], single=True)
             elif task=="agent":
                 await agent(clients[0])
             elif task.startswith("needle-"):
                 await needle(clients[0], int(task.split("-")[1]))
+            elif task=="mixed":
+                await mixed(clients[0])
             elif task=="solo":
                 await wave(clients,task,[CODE],512)
             elif task.startswith("c"):

@@ -13,7 +13,8 @@ PINS = {
 
 def render(tp=2, width=15, slots=8, budget=2048, context=262144,
            kv="i8", wire="exact", headroom=768, window="default",
-           patches=16384, tower="auto"):
+           patches=16384, tower="auto", short_from=0, interleave=None,
+           tip=False):
     if tp not in (1, 2) or width not in (0, 1, 3, 7, 15) or slots < 1:
         raise ValueError("invalid geometry")
     model = {
@@ -26,6 +27,14 @@ def render(tp=2, width=15, slots=8, budget=2048, context=262144,
         "reasoning-effort-map": {"max": "xhigh"}, "default-max-tokens": 16384,
         "max-tokens-cap": 16384,
     }
+    if short_from:
+        if width <= 3 or not 2 <= short_from <= slots or window == "adaptive":
+            raise ValueError("invalid short block threshold")
+        model["draft-short-from"] = short_from
+    if interleave is not None:
+        model["prefill-interleave"] = interleave
+    if tip:
+        model["checkpoint-policy"] = "tip-only"
     if tower not in ("auto","ram","vram") or patches < 0 or (not patches and tower!="auto"):
         raise ValueError("invalid media configuration")
     if tower != "auto":

@@ -1,5 +1,7 @@
 # Muse Glimmer 1.5 30B on dual Radeon AI PRO R9700
 
+**Update, 21 December.** See [the scheduling follow-up](MUSE_SCHEDULING.md) for the newer mixed-traffic recommendation. The data below describe the original profiles.
+
 20 December 2026 · [Radiance draft !115](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/merge_requests/115) · experimental
 
 For a single general-purpose Muse profile on ai-deploy, start with

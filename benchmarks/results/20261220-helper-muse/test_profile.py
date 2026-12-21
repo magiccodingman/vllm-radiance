@@ -48,3 +48,32 @@ class Behavior(unittest.TestCase):
         self.assertTrue(summarize(wave)["cache_verified"])
         wave["delta"].clear()
         self.assertFalse(summarize(wave)["cache_verified"])
+
+    def test_native_switch(self):
+        self.assertIn("draft-short-from: 3", render(width=15, short_from=3))
+        self.assertNotIn("draft-short-from", render())
+        for invalid in (dict(width=3), dict(slots=2), dict(window="adaptive")):
+            with self.assertRaises(ValueError):
+                render(short_from=3, **invalid)
+
+    def test_reject_unsafe_turn(self):
+        from panel import exact_call
+        def check(args='{"n":1}', count=1, finish="tool_calls", content=""):
+            call = dict(type="function", id="test", function=dict(name="read", arguments=args))
+            return exact_call(dict(finish_reason=finish, message=dict(content=content, tool_calls=[call]*count)),
+                              "read", dict(n=1))
+        self.assertTrue(check())
+        self.assertFalse(check(count=2))
+        self.assertFalse(check(content="<|message|>"))
+        self.assertFalse(check(finish="length"))
+        for bad in ('{"n":true}', '{"n":0,"n":1}', '{"n":1,"extra":1}', 'null', '[]', '{'):
+            self.assertFalse(check(bad))
+
+    def test_balanced_matches_measured_arm(self):
+        import json
+        from pathlib import Path
+        folder = Path(__file__).parent
+        arm = json.loads((folder / "combined.json").read_text())["arms"][1]
+        self.assertEqual(arm["bits"], 8)
+        self.assertEqual(render(tp=arm["tp"], **arm["options"]), arm["config"])
+        self.assertEqual((folder / "iq8-balanced.yaml").read_text(), arm["config"])
