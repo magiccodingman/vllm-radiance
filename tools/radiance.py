@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
 import re
 import subprocess
 from pathlib import Path
@@ -157,6 +158,13 @@ def list_command(doc: dict[str, Any]) -> int:
 
 
 def main() -> int:
+    if len(sys.argv) > 1 and sys.argv[1] in ("profile", "optimize"):
+        command = sys.argv.pop(1)
+        if command == "profile":
+            import performance
+            return performance.main()
+        import tune_profile
+        return tune_profile.main()
     parser = argparse.ArgumentParser(prog="radiance")
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -170,6 +178,8 @@ def main() -> int:
     p_qual.add_argument("--run-auto", action="store_true", help="execute only registry entries marked automatic")
     p_qual.add_argument("--dry-run", action="store_true")
 
+    sub.add_parser("profile", help="resolve measured settings and explain fallback")
+    sub.add_parser("optimize", help="rank comparable experimental profiles")
     sub.add_parser("list", help="list all registered tests")
 
     args = parser.parse_args()

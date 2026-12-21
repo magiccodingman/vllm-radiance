@@ -1,0 +1,313 @@
+"""Resolve a profile without opening a GPU, starting a server or changing defaults."""
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+REG = yaml.safe_load((ROOT / "performance/registry.yaml").read_text())
+
+
+def read(path):
+    try:
+        return path.read_text().strip()
+    except OSError:
+        return None
+
+
+def inventory(root=Path("/sys"), mem=Path("/proc/meminfo")):
+    nodes = {}
+    for p in (root / "class/kfd/kfd/topology/nodes").glob("*/properties"):
+        values = dict(line.split() for line in p.read_text().splitlines() if len(line.split()) == 2)
+        if values.get("gfx_target_version") == "120001":
+            nodes[int(values["domain"]), int(values["location_id"])] = "gfx1201"
+    cards = []
+    for node in sorted((root / "class/drm").glob("renderD*")):
+        d = (node / "device").resolve()
+        if not re.fullmatch(r"[\da-f]{4}:[\da-f]{2}:[\da-f]{2}\.\d", d.name):
+            continue
+        domain, bus, dev, fn = [int(x, 16) for x in re.split("[:.]", d.name)]
+        arch = nodes.get((domain, bus*256+dev*8+fn))
+        if not arch:
+            continue
+        h = REG["hardware"][arch]
+        if any(read(d / key) != h[key] for key in ("vendor", "device")):
+            continue
+        size = int(read(d / "mem_info_vram_total") or 0)
+        used = read(d / "mem_info_vram_used")
+        cards.append(dict(pci=d.name, render=node.name, arch=arch, bytes=size,
+                          free_bytes=size-int(used) if used else None,
+                          link=read(d/"current_link_speed"), lanes=read(d/"current_link_width"),
+                          upstream=d.parent.name))
+    ram = {s.split(":")[0]: int(s.split()[1])*1024 for s in mem.read_text().splitlines()
+           if s.startswith(("MemTotal:", "MemAvailable:"))}
+    return dict(cards=cards, **ram)
+
+
+def identify(model):
+    if model in REG["models"]:
+        return model, "named"
+    p = Path(model)
+    directory = p.is_dir()
+    if directory:
+        p /= "config.json"
+    with p.open("rb") as f:
+        sha = hashlib.sha256()
+        for chunk in iter(lambda: f.read(4 << 20), b""):
+            sha.update(chunk)
+        digest = sha.hexdigest()
+    field = "config_sha256" if directory else "sha256"
+    for name, record in REG["models"].items():
+        if record.get(field) == digest:
+            return name, field
+    return None, "unknown"
+
+
+def resolve(model, hw, devices=None, overrides=None, engine=None):
+    cards = hw["cards"]
+    if devices:
+        if len(set(devices)) != len(devices):
+            raise ValueError("duplicate PCI address")
+        by_id = {c["pci"]:c for c in cards}
+        if set(devices) - by_id.keys():
+            raise ValueError("requested GPU unavailable or unsupported")
+        cards = [by_id[x] for x in devices]
+    name, identity = identify(model)
+    tp = len(cards)
+    rec = REG["models"].get(name, {})
+    profile = rec.get("profiles", {}).get(tp, {})
+    h = REG["hardware"]["gfx1201"]
+    report = dict(schema=1, model=name, identity=identity, revision=rec.get("revision"),
+                  hardware={**hw, "cards":cards}, tp=tp, status="fallback", settings={},
+                  rejected={}, selected=[], launch=False)
+    if (not profile or hw.get("MemTotal", 0) < h["min_ram_gib"]*2**30 or
+            any(c["arch"]!="gfx1201" or c["bytes"] < h["min_vram_gib"]*2**30 for c in cards)):
+        report["reason"] = "no matching model, TP or memory envelope; retain runtime defaults"
+        if overrides:
+            raise ValueError("no profile for overrides")
+        return report
+    family = REG["families"][rec["family"]]
+    caps = set(family["capabilities"] + rec.get("capabilities", []))
+    runtime = profile["engine"]
+    if engine and engine != runtime:
+        raise ValueError("runtime mismatch")
+    reference = profile.get("reference")
+    report.update(family=rec["family"], capabilities=sorted(caps), engine=runtime,
+                  image=REG["engines"][runtime] if not reference else None,
+                  status="reference" if reference else "experimental",
+                  evidence=profile.get("receipt"), reference=reference,
+                  adapter=profile.get("adapter"), measured=profile.get("measured", {}))
+    if set(profile.get("rules", [])) - REG["rules"].keys():
+        raise ValueError("unregistered rule")
+    for rule, constraints in REG["rules"].items():
+        if rule not in profile.get("rules", []):
+            report["rejected"][rule] = "no evidence for this combination"
+            continue
+        if (runtime != constraints["engine"] or not set(constraints["requires"]) <= caps or
+                set(constraints["conflicts"]) & (caps | set(profile["rules"]))):
+            raise ValueError("incompatible rule: "+rule)
+        report["selected"].append(rule)
+    if reference and rec["family"] == "flash":
+        data = json.loads((ROOT/profile["receipt"]).read_text())
+        cfg = yaml.safe_load((ROOT/reference).read_text())
+        if cfg != yaml.safe_load(data["config"]):
+            raise ValueError("Flash reference drift")
+        report["settings"] = cfg["models"]["flashnext"]
+        report["memory"] = cfg["memory"]
+        report["status"] = "experimental"
+        report["image"] = data["image"]
+        report["build"] = "requires mounted reference build and writable /stats"
+        if overrides:
+            raise ValueError("no Flash overrides")
+        return report
+    if reference:
+        if overrides:
+            raise ValueError("use the reference launcher for overrides")
+        report["settings"] = profile.get("settings", {})
+        return report
+    layers = {"hardware":h["settings"], "architecture":family["settings"]}
+    # Observed peaks inform admission planning but do not grant capacity.
+    report["observations"] = []
+    if "arm" in profile:
+        run = json.loads((ROOT/profile["receipt"]).read_text())
+        if not run["restored"] or run["status"] != 0 or run["image"] != report["image"]:
+            raise ValueError("invalid standalone receipt")
+        arm = run["arms"][profile["arm"]]
+        if not arm["completed"] or arm["revision"] != rec["revision"] or arm["tp"] != tp:
+            raise ValueError("receipt binding failed")
+        cfg = yaml.safe_load(arm["config"])
+        layers["measured"] = cfg["models"]["muse15"]
+        report["memory"] = cfg["memory"]
+        for row in arm["records"]:
+            if "tps" not in row or "peak" not in row or row["name"].startswith(("warm", "prime-")):
+                continue
+            peak = row["peak"]
+            report["observations"].append(dict(
+                workload=row["name"], submitted=row["submitted"], completed=len(row["rows"]),
+                peak_active=peak.get("vllm:num_requests_running"),
+                peak_queued=peak.get("vllm:num_requests_waiting"),
+                aggregate_output_tps=row["tps"], p95_ttft_s=row["ttft"]["p95"]))
+    else:
+        receipt = json.loads((ROOT/profile["receipt"]).read_text())
+        if receipt["status"] != 0 or not receipt["restored_stream"] or receipt["image"] != report["image"]:
+            raise ValueError("invalid vLLM receipt")
+        fields = ("input_tokens", "output_tokens", "submitted", "completed", "peak_active",
+                  "peak_queued", "aggregate_output_tps", "p95_ttft_s", "expected_cached_tokens")
+        report["observations"] = [{key: wave.get(key) for key in fields}
+                                  for wave in receipt["capacity"]]
+        layers["measured"] = profile["settings"]
+    settings = report["settings"]
+    origins = {}
+    for source, values in layers.items():
+        for key, value in values.items():
+            settings[key] = value
+            origins[key] = source
+    for key, value in (overrides or {}).items():
+        if (key not in ("max-num-seqs", "max-model-len", "max-num-batched-tokens")
+                or runtime != "standalone" or type(value) is not int or not 1 <= value <= settings[key]):
+            raise ValueError("unsupported override: "+key)
+        settings[key] = value
+        origins[key] = "user"
+    if overrides:
+        if settings["max-num-seqs"] < settings.get("draft-short-from", 1):
+            raise ValueError("unreachable draft threshold")
+        if settings["max-model-len"] < max(settings.get("default-max-tokens", 0), settings["max-num-batched-tokens"]) or settings["max-num-batched-tokens"] < settings["max-num-seqs"]*(1+settings["num-speculative-tokens"]):
+            raise ValueError("invalid token budget")
+        report.update(status="unmeasured", measured={}, observations=[])
+    report["sources"] = origins
+    report["admission"] = "separate lease and live free-memory check required"
+    return report
+
+
+def native(report):
+    if report["status"] not in ("experimental", "unmeasured") or report.get("engine") != "standalone":
+        raise ValueError("no standalone render for this profile")
+    if report["family"] == "flash":
+        return yaml.safe_load((ROOT/report["reference"]).read_text())
+    return dict(server={"host":"0.0.0.0", "port":8000}, memory=report["memory"],
+                models={"muse15":report["settings"]})
+
+
+def compose(report, template, scratch=None, models=None):
+    """Apply an overlay only to the existing Qwen4 RC1 research template."""
+    if report.get("adapter") not in ("iq5r", "quark"):
+        raise ValueError("profile has no RC1 adapter")
+    doc = json.loads(template.read_text())
+    svc = doc["services"]["qwen4"]
+    ports = svc.get("ports", [])
+    if (len(doc["services"]) != 1 or len(ports) != 1 or
+            ports[0].get("host_ip") != "127.0.0.1" or svc.get("network_mode") == "host"):
+        raise ValueError("expected isolated loopback RC1 template")
+    if [x["source"].split("/")[-1] for x in svc["devices"] if "render" in x["source"]] != [
+            c["render"] for c in report["hardware"]["cards"]]:
+        raise ValueError("template device mismatch")
+    mounts = {v["target"]:Path(v["source"]).name for v in svc["volumes"] if v.get("type")=="bind"}
+    if (mounts.get("/model") != "Qwen4-35B-A3B-Quark-MXFP4-"+REG["models"]["qwen4-mxfp4"]["revision"]
+            or mounts.get("/models/qwen4-dflash2") != "Qwen4-35B-A3B-Dflash2-cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7"):
+        raise ValueError("base model or draft path mismatch")
+    args = svc["command"]
+    for arg in ("/model", "--tensor-parallel-size=2", "--max-num-seqs=2",
+                "--max-model-len=131072", "--kv-cache-memory-bytes=2684354560",
+                "--max-num-batched-tokens=6144", "--kv-cache-dtype=fp8"):
+        if args.count(arg) != 1:
+            raise ValueError("unexpected base template: "+arg)
+    svc.update(image=report["image"], entrypoint=["vllm","serve"])
+    env = svc["environment"]
+    if env.get("RADIANCE_QUARK_MXFP4_MOE") != "1" or env["NCCL_P2P_DISABLE"] != "1":
+        raise ValueError("unexpected Quark or transport flags")
+    env.update(RADIANCE_USE_R4D_AR_QUANT="0", RADIANCE_USE_R4D_AR="1",
+               RADIANCE_DYNAMIC_WIDTH="0", RADIANCE_DRAFT_RERANK="0", RADIANCE_VERIFY_HEAD="0")
+    settings = report["settings"]
+    if report["adapter"] == "iq5r":
+        if not scratch or not models:
+            raise ValueError("provide IQ5R --scratch and --models roots")
+        preview = ROOT/"upstream/iqr-preview"
+        import importlib.util
+        def load(path):
+            spec = importlib.util.spec_from_file_location(path.stem, path)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod
+        load(preview/"stage3_config.py").configure(svc, scratch, models, preview)
+        load(ROOT/"benchmarks/results/20261220-helper-stage3/variants.py").experiment(svc, scratch, "control")
+    else:
+        for i, arg in enumerate(args):
+            key, _, val = arg.partition("=")
+            if key == "--compilation-config":
+                val = json.dumps(dict(mode=0, cudagraph_mode="FULL_DECODE_ONLY",
+                                      cudagraph_capture_sizes=[4,8,16,32,48,64]))
+            elif key == "--speculative-config":
+                spec = json.loads(val)
+                del spec["quantization"]
+                val = json.dumps(spec)
+            elif key.lstrip("-") in settings:
+                val = str(settings[key.lstrip("-")])
+            else:
+                continue
+            args[i] = key+"="+val
+        args.extend(["--attention-backend=TRITON_ATTN","--dtype=bfloat16"])
+    for key, val in settings.items():
+        if key == "num-speculative-tokens":
+            continue
+        if svc["command"].count(f"--{key}={val}") != 1:
+            raise ValueError("adapter drift: "+key)
+    spec, = [json.loads(x.split("=",1)[1]) for x in svc["command"] if x.startswith("--speculative-config=")]
+    if spec["method"] != "dflash" or spec["num_speculative_tokens"] != 3 or "quantization" in spec:
+        raise ValueError("unexpected draft")
+    verify_service(report, svc)
+    return doc
+
+
+def verify_service(report, svc):
+    historical = json.loads((ROOT/report["evidence"]).read_text())
+    if (svc["image"] != historical["image"] or historical["command"] != svc["command"]
+            or any(svc["environment"].get(k) != v for k,v in historical["flags"].items())):
+        raise ValueError("measured Qwen4 command, runtime or flag drift")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--model", help="registered ID, .rad file or HF directory")
+    ap.add_argument("--list", action="store_true")
+    ap.add_argument("--pci", action="append", help="select a physical card, repeat for TP2")
+    ap.add_argument("--engine", choices=REG["engines"])
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=INTEGER")
+    ap.add_argument("--format", default="plan", choices=["plan","yaml","compose"])
+    ap.add_argument("--template", type=Path)
+    ap.add_argument("--scratch", type=Path)
+    ap.add_argument("--models", type=Path)
+    ap.add_argument("--experimental", action="store_true")
+    args = ap.parse_args()
+    if args.list:
+        print(json.dumps(REG, indent=2))
+        return
+    if not args.model:
+        ap.error("--model is required")
+    try:
+        overrides = {}
+        for item in args.set:
+            k,v = item.split("=",1)
+            if k in overrides:
+                raise ValueError("duplicate override")
+            overrides[k] = int(v)
+        plan = resolve(args.model, inventory(), args.pci, overrides, args.engine)
+        if args.format == "plan":
+            print(json.dumps(plan, indent=2))
+            return
+        if not args.experimental:
+            raise ValueError("rendering requires --experimental")
+        if args.format == "yaml":
+            print(yaml.safe_dump(native(plan), sort_keys=False), end="")
+        else:
+            if not args.template:
+                raise ValueError("compose needs an RC1 --template")
+            print(json.dumps(compose(plan,args.template,args.scratch,args.models),indent=2))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        ap.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

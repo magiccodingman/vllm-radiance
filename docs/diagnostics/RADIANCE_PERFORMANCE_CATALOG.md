@@ -1,5 +1,7 @@
 # Radiance performance optimization catalog
 
+[Performance profiles and tuning](../../performance/README.md) · Resolve measured settings, inspect limits and register a new model.
+
 [Muse follow-up](MUSE_SCHEDULING.md) updates the mixed agent profile with a measured draft switch and prefill policy.
 
 [Muse Glimmer IQ4R and IQ8R](MUSE_GLIMMER_PERFORMANCE.md) covers the standalone engine on ai-deploy.

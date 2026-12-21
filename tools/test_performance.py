@@ -1,0 +1,149 @@
+import json
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import yaml
+
+import performance as p
+
+
+def hardware(n=2):
+    return dict(MemTotal=59<<30, cards=[
+        dict(arch="gfx1201", pci=str(i), bytes=31<<30) for i in range(n)])
+
+
+class Profiles(unittest.TestCase):
+    def test_registry(self):
+        self.assertEqual(p.REG["schema"], 1)
+        for rule in p.REG["rules"].values():
+            self.assertTrue((p.ROOT/rule["evidence"]).is_file(), rule)
+        for name, model in p.REG["models"].items():
+            for tp, profile in model["profiles"].items():
+                with self.subTest(name=name, tp=tp):
+                    report = p.resolve(name, hardware(tp))
+                    self.assertNotEqual(report["status"], "fallback")
+                    self.assertFalse(report["launch"])
+                    for key in ("receipt","reference"):
+                        if key in profile:
+                            self.assertTrue((p.ROOT/profile[key]).is_file())
+                    if "arm" in profile:
+                        run = json.loads((p.ROOT/profile["receipt"]).read_text())
+                        self.assertTrue(run["restored"])
+                        self.assertEqual(run["image"], report["image"])
+                        arm = run["arms"][profile["arm"]]
+                        self.assertEqual(p.native(report), yaml.safe_load(arm["config"]))
+                        self.assertEqual(name, "muse-iq%dr" % arm["bits"])
+
+    def test_reject(self):
+        for cards in (0,3):
+            self.assertEqual(p.resolve("muse-iq8r", hardware(cards))["settings"], {})
+        hw = hardware()
+        hw["cards"][0]["bytes"] = 16<<30
+        self.assertEqual(p.resolve("muse-iq8r", hw)["status"], "fallback")
+        for bad in (["unknown"], ["1","1"]):
+            with self.assertRaises(ValueError):
+                p.resolve("muse-iq4r", hardware(), bad)
+        with self.assertRaises(ValueError):
+            p.resolve("muse-iq8r", hardware(), engine="v035")
+        with self.assertRaises(ValueError):
+            p.native(p.resolve("qwen4-fp8", hardware()))
+
+    def test_user_limits(self):
+        m = p.resolve("muse-iq8r", hardware(), overrides={"max-model-len":128000})
+        self.assertEqual(m["settings"]["max-model-len"],128000)
+        self.assertEqual(m["sources"]["max-model-len"],"user")
+        self.assertEqual(m["measured"],{})
+        for k,v in (("tp",1),("max-num-seqs",33),("max-num-seqs",1),
+                    ("max-num-batched-tokens",16),("max-model-len",-1)):
+            with self.assertRaises(ValueError):
+                p.resolve("muse-iq8r",hardware(), overrides={k:v})
+
+    def test_no_implicit_transfer(self):
+        profile = p.resolve("qwen4-iq5r",hardware())
+        self.assertNotIn("draft-short-from",profile["settings"])
+        self.assertNotIn("native-w4a16",profile["selected"])
+        self.assertEqual(profile["settings"]["num-speculative-tokens"],3)
+        self.assertEqual(p.resolve("muse-iq8r",hardware(),["1"])["settings"]["mm-max-patches"],0)
+        with patch.dict(p.REG["models"]["qwen4-iq5r"]["profiles"][2],rules=["short-block"]):
+            with self.assertRaises(ValueError):
+                p.resolve("qwen4-iq5r",hardware())
+
+    def test_no_file_name_inference(self):
+        self.assertEqual(p.resolve(str(Path(__file__)),hardware())["status"],"fallback")
+
+    def test_capacity_is_evidence_only(self):
+        qwen = p.resolve("qwen4-iq5r", hardware())
+        long, = [r for r in qwen["observations"] if r["input_tokens"] == 126976]
+        self.assertEqual(long["peak_active"], 8)
+        self.assertGreater(long["p95_ttft_s"], 300)
+        muse = p.resolve("muse-iq8r", hardware())
+        self.assertTrue(any(r["workload"].startswith("reuse-") for r in muse["observations"]))
+        changed = p.resolve("muse-iq8r", hardware(), overrides={"max-model-len": 128000})
+        self.assertEqual(changed["observations"], [])
+
+    def test_recorded_qwen_contracts(self):
+        for model in ("qwen4-mxfp4","qwen4-iq5r"):
+            report = p.resolve(model, hardware())
+            rec = json.loads((p.ROOT/report["evidence"]).read_text())
+            svc = dict(image=rec["image"], environment=rec["flags"], command=rec["command"])
+            p.verify_service(report, svc)
+            for field in svc:
+                with self.assertRaises(ValueError):
+                    p.verify_service(report, {**svc,field:{} if field=="environment" else None})
+
+    def test_arch_and_topology(self):
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/"mem").write_text("MemTotal: 62000000 kB\nMemAvailable: 41000000 kB\n")
+            for i, arch in enumerate((120001,100306)):
+                node = root/f"class/kfd/kfd/topology/nodes/{i}"
+                node.mkdir(parents=True)
+                (node/"properties").write_text(f"gfx_target_version {arch}\nlocation_id {(3+i)*256}\ndomain 0\n")
+                gpu = root/f"0000:0{3+i}:00.0"
+                gpu.mkdir()
+                for key, val in dict(vendor="0x1002",device="0x7551",mem_info_vram_total=32<<30).items():
+                    (gpu/key).write_text(str(val))
+                dr = root/f"class/drm/renderD{128+i}"
+                dr.mkdir(parents=True)
+                (dr/"device").symlink_to(gpu)
+            self.assertEqual([c["pci"] for c in p.inventory(root, root/"mem")["cards"]], ["0000:03:00.0"])
+
+    def test_tuner(self):
+        from tune_profile import BASE, rank
+        run = json.loads((BASE/"combined.json").read_text())
+        def select():
+            return rank(run, "muse-iq8r", ["solo","reuse-128000-16-1024"], 2)
+        self.assertEqual(select()["recommendation"]["arm"], 1)
+        run["arms"][1]["records"].append(dict(name="test", passed=False))
+        self.assertIsNone(select()["recommendation"])
+        run["restored"] = False
+        with self.assertRaises(ValueError):
+            select()
+
+    def test_exclude_lossy_and_failed_calls(self):
+        from tune_profile import BASE, rank
+        run = json.loads((BASE/"scale.json").read_text())
+        result = rank(run, "muse-iq4r", ["c8", "c16", "c32"], 2)
+        self.assertEqual(result["recommendation"]["arm"], 5)
+        self.assertIn("exact transport", result["rejected"][7])
+        failed = json.loads((BASE/"tp1-control.json").read_text())
+        with self.assertRaisesRegex(ValueError, "failed functional check"):
+            rank(failed, "muse-iq8r", ["agent", "c4"], 1)
+
+    def test_supervised_campaign(self):
+        from tune_profile import BASE, campaign
+        run = json.loads((BASE/"combined.json").read_text())
+        for arm in run["arms"]:
+            arm["tasks"] = ["solo","c32-512","contracts-low"]
+            arm["records"] = [x for x in arm["records"] if x["name"] in ("solo", "c32-512", "contract")]
+            if not any(x["name"] == "contract" for x in arm["records"]):
+                arm["records"].extend(x for x in run["arms"][1]["records"] if x["name"] == "contract")
+        with patch("performance.inventory", return_value=hardware()), patch("subprocess.run") as runner:
+            runner.return_value.stdout = json.dumps(run)
+            self.assertEqual(campaign("muse-iq8r",2,100,Path("mock")),run)
+            run["arms"][0]["config"] = "wrong"
+            runner.return_value.stdout = json.dumps(run)
+            with self.assertRaises(ValueError):
+                campaign("muse-iq8r",2,100,Path("mock"))

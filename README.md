@@ -1,5 +1,7 @@
 # vllm-radiance
 
+[Performance profiles and tuning](performance/README.md) · Resolve measured settings, inspect limits and register a new model.
+
 [Documentation index](docs/README.md) · [Numerical diagnostics](docs/diagnostics/README.md)
 
 [![Docker Hub](https://img.shields.io/docker/v/magiccodingman/vllm-radiance?sort=semver&label=Docker%20Hub&logo=docker)](https://hub.docker.com/r/magiccodingman/vllm-radiance)
