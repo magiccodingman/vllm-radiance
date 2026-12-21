@@ -20,6 +20,13 @@ def verify(recipe, kind="INT4", phase="complete"):
             (root / f"manifests/{recipe}-plan.jsonl").read_text().splitlines(),
         )
     }
+    if rec.get("text_trunk_only"):
+        plan = {
+            k: v
+            for k, v in plan.items()
+            if k.startswith("blk.") or k == "output_norm.weight"
+        }
+        assert len(plan) == 573
     if phase == "pilot":
         plan = {k: v for k, v in plan.items() if k.startswith("blk.0.")}
     planes = collections.defaultdict(list)

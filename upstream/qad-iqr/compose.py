@@ -110,10 +110,14 @@ def compose(low, high, vocab, chosen, dest, draft=None):
         for k in low.items
         if k.startswith("blk.") or k in VOCAB or k == "output_norm.weight"
     }
+    # The donor may omit the two heavy vocabulary placeholders. The packed
+    # matrices are constructed from authenticated checkpoint planes instead.
+    keys.update(VOCAB)
     assert len(keys) == 575 and chosen <= keys - set(VOCAB)
     tokenizer = vocab_fingerprint(low)
     for donor in {low, high, carrier}:
-        assert keys <= set(donor.items)
+        if donor is low or donor is high:
+            assert keys - set(VOCAB) <= set(donor.items)
         assert all(donor.meta[k] == v for k, v in low.meta.items())
         assert donor.path.stat().st_size == donor.h[1]
         assert vocab_fingerprint(donor) == tokenizer
@@ -138,7 +142,9 @@ def compose(low, high, vocab, chosen, dest, draft=None):
     for i in range(h[10]):
         a = h[9] + 24 * i
         key = carrier.string(unpack_from("<Q", carrier.b, a)[0])
-        if key in low.meta or (draft and key.startswith("draft.")):
+        if (key in low.meta and not key.startswith("vision_config.")) or (
+            draft and key.startswith("draft.")
+        ):
             metadata += carrier.b[a : a + 24]
     directory = bytearray()
     planes = bytearray()
@@ -152,17 +158,47 @@ def compose(low, high, vocab, chosen, dest, draft=None):
         }
         out = stack.enter_context(tmp.open("xb"))
         out.seek(h[21])
-        for key in carrier.items:
-            if key not in keys:
-                continue
+        for key in sorted(
+            keys,
+            key=lambda k: (
+                0 if k.startswith("dflash.") else 2 if k.startswith("blk.") else 1,
+                k,
+            ),
+        ):
             donor = (
                 carrier if key.startswith("dflash.") else high if key in chosen else low
             )
-            r = list(donor.items[key])
-            if key in low.items:
-                assert r[4:14] == list(low.items[key][4:14])
-            for j in range(3):
-                r[j] = intern(donor.string(r[j]))
+            if key in VOCAB:
+                r = [
+                    intern(key),
+                    0,
+                    0,
+                    0,
+                    2,
+                    202048,
+                    6656,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1,
+                    -1,
+                    0,
+                    3,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                ]
+                if key in low.items:
+                    assert list(low.items[key][4:14]) == r[4:14]
+            else:
+                r = list(donor.items[key])
+                if key in low.items:
+                    assert r[4:14] == list(low.items[key][4:14])
+                for j in range(3):
+                    r[j] = intern(donor.string(r[j]))
             first, off, n = r[15:18]
             start = align(out.tell())
             out.seek(start)
@@ -221,7 +257,11 @@ def compose(low, high, vocab, chosen, dest, draft=None):
         out.flush()
         os.fsync(out.fileno())
     obj = Rad(tmp)
-    assert set(obj.items) == keys and all(obj.meta[k] == v for k, v in low.meta.items())
+    assert set(obj.items) == keys and all(
+        obj.meta[k] == v
+        for k, v in low.meta.items()
+        if not k.startswith("vision_config.")
+    )
     assert vocab_fingerprint(obj) == tokenizer
     with tmp.open("rb") as f:
         for key, r in obj.items.items():

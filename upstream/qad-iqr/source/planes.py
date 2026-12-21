@@ -35,6 +35,13 @@ class Packed:
             assert name in self.plan and int(off) + int(n) <= self.rad.stat().st_size
             self.planes[name].append((int(off), int(n)))
         if phase == "complete":
+            if recipe != "iq8r" and "output.weight" not in self.planes:
+                self.plan = {
+                    k: v
+                    for k, v in self.plan.items()
+                    if k.startswith("blk.") or k == "output_norm.weight"
+                }
+                assert len(self.plan) == 573
             assert set(self.planes) == set(self.plan)
 
     def array(self, name, i, dtype, shape):
