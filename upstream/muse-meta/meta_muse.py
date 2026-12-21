@@ -1,6 +1,7 @@
 """Isolated vLLM 0.35 plugin for original Muse text weight blocks on TP1/TP2."""
 from pathlib import Path
 import json
+import os
 import torch
 from safetensors import safe_open
 from vllm.model_executor.model_loader import BaseModelLoader,register_model_loader
@@ -29,6 +30,8 @@ class PackedLinear(LinearMethodBase):
 
     def apply(self,layer,x,bias=None):
         if bias is not None: raise ValueError("unexpected Muse bias")
+        if hasattr(layer,"mx_kernel"):
+            return layer.mx_kernel.apply_weights(layer,x,bias)
         return linear(x,layer.codes,layer.scales,layer.offsets)
 
 
@@ -138,3 +141,8 @@ class MuseLoader(BaseModelLoader):
                 if value.shape!=p.shape:raise ValueError(name)
                 p.copy_(value)
         print('Muse packed W4A16 loaded',fmt,rank,count,flush=True)
+        if os.getenv('MUSE_MX_EXPERIMENT')=='1':
+            from mx import convert
+            stats=torch.stack([convert(m) for m in model.modules()
+                if isinstance(getattr(m,'quant_method',None),PackedLinear)]).sum(0)
+            print('Muse MX W4A8 weight relative L2',rank,(stats[0]/stats[1]).sqrt().item(),flush=True)
