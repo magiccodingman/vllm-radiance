@@ -1,0 +1,32 @@
+(MainProcess pid=1) INFO 12-20 05:22:33 [ngram_embedding.py:195] PLE disk offload reads rows with O_DIRECT (io_uring, 16 threads)
+IQPLACED 5539364864 21726049280
+(MainProcess pid=1) INFO 12-20 05:24:00 [model_runner.py:464] Model loading took 21.14 GiB memory and 87.513250 seconds
+(MainProcess pid=1) INFO 12-20 05:24:05 [model_runner.py:1250] Graph capturing finished in 1 secs, took 0.40 GiB
+IQMOVES warm 751 211 960
+IQMOVES warm-c1 93 27 760
+IQMOVES coding-c1 89 32 3320
+IQMOVES warm-c8 49 14 760
+IQMOVES coding-c8 633 207 4040
+IQMOVES coding-c8-2 271 214 4040
+IQMOVES coding-c8-3 57 7 4040
+IQMOVES warm-c16 110 27 760
+IQMOVES coding-c16 961 353 4000
+IQMOVES coding-c16-2 459 108 4000
+IQMOVES coding-c16-3 407 61 4000
+IQMOVES warm-review 316 68 760
+IQMOVES review 726 269 7280
+IQMOVES coding 1363 540 9240
+IQMOVES agent-0-c4 2561 814 4280
+IQMOVES agent-1-c8 3841 792 4320
+IQMOVES agent-2-c16 9190 1052 5000
+IQMOVES agent-3-c16 8860 925 5000
+IQMEM start {"VmLck": 0, "VmPin": 0, "VmRSS": 11998268, "RssAnon": 2719236, "VmSwap": 0, "device_bytes": 32837206016}
+IQMEM 8192 {"VmLck": 0, "VmPin": 0, "VmRSS": 11999296, "RssAnon": 2719236, "VmSwap": 0, "device_bytes": 33265025024}
+IQMEM 32768 {"VmLck": 0, "VmPin": 0, "VmRSS": 12003972, "RssAnon": 2722736, "VmSwap": 0, "device_bytes": 33265025024}
+IQMEM 65536 {"VmLck": 0, "VmPin": 0, "VmRSS": 12015160, "RssAnon": 2731220, "VmSwap": 0, "device_bytes": 33269219328}
+IQMEM 128000 {"VmLck": 0, "VmPin": 0, "VmRSS": 12029052, "RssAnon": 2740824, "VmSwap": 0, "device_bytes": 33290190848}
+IQMEM stretch {"VmLck": 0, "VmPin": 0, "VmRSS": 12065980, "RssAnon": 2769356, "VmSwap": 0, "device_bytes": 33298579456}
+IQMOVES agent-0-c4 21885 3468 58720
+IQMOVES agent-1-c8 3865 799 4320
+IQMOVES agent-2-c16 9194 1052 5000
+IQMOVES agent-3-c16 8860 925 5000

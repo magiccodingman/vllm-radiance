@@ -1,0 +1,13 @@
+(MainProcess pid=1) INFO 12-19 22:20:00 [ngram_embedding.py:195] PLE disk offload reads rows with O_DIRECT (io_uring, 16 threads)
+packed 5 9064388096
+packed 10 11641570816
+packed 15 14218884608
+packed 20 16796395008
+packed 25 19399071744
+packed 30 22002981376
+packed 35 24632073728
+packed 40 24753952256
+(MainProcess pid=1) INFO 12-19 22:21:35 [model_runner.py:464] Model loading took 22.98 GiB memory and 95.203551 seconds
+(MainProcess pid=1) INFO 12-19 22:21:54 [kv_cache_utils.py:1218] GPU KV cache size: 19,114 tokens, Maximum concurrency for 4,096 tokens per request: 4.67x
+ Paris. The capital of France is not Lyon. Therefore, the capital of France
+mixed padding passed

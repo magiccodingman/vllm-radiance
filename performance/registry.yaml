@@ -1,0 +1,117 @@
+schema: 1
+hardware:
+  gfx1201:
+    vendor: '0x1002'
+    device: '0x7551'
+    min_vram_gib: 31
+    min_ram_gib: 54
+    settings: {max-num-batched-tokens: 2048}
+engines:
+  standalone: stilldeadcode/radiance@sha256:b56da29bb34220667a785a6f0c576ab4ba8d5a371dfea884c1f62b3f79502c51
+  v035: sha256:22e85a20864ae8c1c52fd2a1fc64b82f5e16466ff8330225cbd55997175a4225
+families:
+  muse:
+    capabilities: [dense, sliding, vision, dflash2]
+    settings: {kv-cache-dtype: i8, tp-wire: exact, num-speculative-tokens: 3}
+  qwen4:
+    capabilities: [moe, qsa, gdn, engram]
+    settings: {kv-cache-dtype: fp8}
+  flash:
+    capabilities: [moe, engram, expert-tiering]
+    settings: {kv-cache-dtype: i8}
+  qwen38:
+    capabilities: [gdn]
+    settings: {}
+rules:
+  short-block: {requires: [dense, dflash2], engine: standalone, conflicts: [adaptive-window], evidence: benchmarks/results/20261220-helper-muse/switch.json}
+  exact-tp: {requires: [dense], engine: standalone, conflicts: [wht6], evidence: benchmarks/results/20261220-helper-muse/scale.json}
+  expert-tiering: {requires: [moe, expert-tiering], engine: standalone, conflicts: [resident], evidence: benchmarks/results/20261220-helper-stage3/flash.json}
+  native-w4a16: {requires: [moe, quark], engine: v035, conflicts: [iq5r], evidence: benchmarks/results/20261220-helper-stage3/mxfp4-ar.json}
+  r4d: {requires: [qsa, gdn], engine: v035, conflicts: [lossy-collective], evidence: benchmarks/results/20261220-helper-stage3/collectives.jsonl}
+  direct-engram: {requires: [engram], engine: v035, conflicts: [ram-engram], evidence: benchmarks/results/20261220-helper-stage3/README.md}
+models:
+  muse-iq8r:
+    family: muse
+    sha256: 1dcb04ba0680497be7d375e76ef7cd98fe1340496ced504318a0522866307c48
+    revision: dc1fe61cf34d65a9d997602ff489d0d9d219d5a1
+    profiles:
+      2:
+        engine: standalone
+        rules: [short-block, exact-tp]
+        receipt: benchmarks/results/20261220-helper-muse/combined.json
+        arm: 1
+        measured: {solo_tps: 191.8, agents32_tps: 1111, primed_128000_active: 16, primed_128000_tps: 464, vision: smoke, tools: supervised}
+      1:
+        engine: standalone
+        receipt: benchmarks/results/20261220-helper-muse/tp1-control.json
+        arm: 2
+        measured: {fresh_128000_active: 1, vision: disabled, tools: duplicate}
+  muse-iq4r:
+    family: muse
+    sha256: ab4b0d5df3a23d80851ef94325d73519c2d259b972a2940c7cf20bf5e6fb5a09
+    revision: b2cc2604d3030ede81749d50f21e8d001f5c7340
+    profiles:
+      2:
+        engine: standalone
+        rules: [short-block, exact-tp]
+        receipt: benchmarks/results/20261220-helper-muse/tools.json
+        arm: 1
+        measured: {solo_tps: 216, agents32_tps: 807, tools: supervised}
+      1:
+        engine: standalone
+        receipt: benchmarks/results/20261220-helper-muse/replicas.json
+        arm: 2
+        measured: {fresh_262144_active: 1, tools: duplicate}
+  qwen4-iq5r:
+    family: qwen4
+    capabilities: [iq5r, dflash2]
+    sha256: d48a182a1ac7d37fa9f31e5588839794c742d21daead681effb4d3267cc5e094
+    revision: 55a158458c48806f745b01dc5112ec418991bf88
+    profiles:
+      2:
+        engine: v035
+        rules: [r4d, direct-engram]
+        receipt: benchmarks/results/20261220-helper-stage3/envelope.json
+        adapter: iq5r
+        settings: {max-num-seqs: 24, max-model-len: 262144, max-num-batched-tokens: 6144, kv-cache-memory-bytes: 10737418240, num-speculative-tokens: 3}
+        measured: {agents24_tps: 602.69, fresh_128000_active: 8, vision: disabled}
+      1:
+        engine: v035
+        receipt: benchmarks/results/20261220-helper-stage2d/global.json
+        reference: upstream/iqr-preview/run-tp1.sh
+  qwen4-mxfp4:
+    family: qwen4
+    capabilities: [quark, dflash2]
+    config_sha256: 4854b584c25e9cad5e417a0660e1d4ba3734a8fb5febef7a33a89c6ff4e260dd
+    revision: 3a6923b99623cdad0d42ad68935a7fbc7d85cce5
+    profiles:
+      2:
+        engine: v035
+        adapter: quark
+        rules: [native-w4a16, r4d, direct-engram]
+        receipt: benchmarks/results/20261220-helper-stage3/mxfp4-ar.json
+        settings: {max-num-seqs: 16, max-model-len: 262144, max-num-batched-tokens: 6144, kv-cache-memory-bytes: 10737418240, num-speculative-tokens: 3}
+  qwen4-fp8:
+    family: qwen4
+    config_sha256: fd8c8182b75563f52bec557fabaa54b451dbb2a34ae80e2d641cf1c3ea51e70f
+    profiles:
+      2:
+        engine: v035
+        reference: docker-compose.qwen4.example.yml
+        settings: {max-model-len: 32768, max-num-seqs: 2}
+  qwen38-fp8:
+    family: qwen38
+    profiles:
+      2:
+        engine: v035
+        reference: docker-compose.yml
+  qwen38-flash:
+    family: flash
+    sha256: 25aff8c950f4b823bc8b77c8184ed48827cb47058ffce08ae2c83b12e021fea0
+    revision: 679c943216e5a33da5f458b5da378586219e874b
+    profiles:
+      2:
+        engine: standalone
+        rules: [expert-tiering]
+        receipt: benchmarks/results/20261220-helper-stage3/flash.json
+        reference: benchmarks/results/20261220-helper-stage3/flash.yaml

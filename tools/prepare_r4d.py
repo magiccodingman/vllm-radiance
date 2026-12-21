@@ -52,6 +52,14 @@ def prepare(legacy: Path, upstream: Path, version: str, upstream_commit: str):
             raise RuntimeError(f"Maintained kernel/plugin boundary drift: {unit}")
         path.write_text(text.split(marker)[0])
 
+    # Both KV dtypes are bound at import even when FP8 is disabled by default.
+    attention = (destination / f"{units[0]}.hip").read_text()
+    for phase in ("prefill", "decode"):
+        for dtype in ("fp8", "bf16"):
+            symbol = f"r4d_attn_{phase}_h256_gqa6_{dtype}kv"
+            if not re.search(r'extern "C" int ' + symbol + r'\s*\(', attention):
+                raise RuntimeError(f"Missing maintained attention ABI entrypoint: {symbol}")
+
     # Both sides must agree on the complete struct, including zero-valued
     # fields not used by the Python consumer. Copying only an old prefix would
     # let the new kernels read beyond a smaller stack object.

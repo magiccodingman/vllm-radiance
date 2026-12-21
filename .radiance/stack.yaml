@@ -53,12 +53,12 @@ components:
   build: source
   notes: Built for gfx1201 with runtime JIT support and system Triton.
 - id: vllm
-  version: 0.34.0
+  version: 0.35.0
   repository: https://github.com/vllm-project/vllm.git
-  commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+  commit: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
   docker_args:
-    VLLM_VERSION: 0.34.0
-    VLLM_COMMIT: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+    VLLM_VERSION: 0.35.0
+    VLLM_COMMIT: 4cc0dd4cb95e7cbe783e2532778520cfda95b914
   build: source
   policy: stable-release-plus-reviewed-focused-followups
 - id: transformers
@@ -68,16 +68,17 @@ components:
     TRANSFORMERS_VERSION: 5.18.0
   build: pypi
 - id: xgrammar
-  version: 0.2.8
+  version: 0.2.9
   repository: https://github.com/mlc-ai/xgrammar
   docker_args:
-    XGRAMMAR_VERSION: 0.2.8
+    XGRAMMAR_VERSION: 0.2.9
   build: pypi
 - id: libr4d
   version: 0.5.0+rdna4.451b136
   repository: https://codeberg.org/StillDeadcode/libr4d.git
   commit: e8de4bc1f3dbd608dcb8d3ffceb6b48acdf83bb7
   docker_args:
+    R4D_UPSTREAM_COMMIT: 451b136874084650992668bed9e8662deb58de88
     R4D_VERSION: 0.5.0+rdna4.451b136
     R4D_COMMIT: e8de4bc1f3dbd608dcb8d3ffceb6b48acdf83bb7
   build: source-with-maintained-family-adapter

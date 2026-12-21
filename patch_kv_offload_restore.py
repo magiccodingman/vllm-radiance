@@ -1,19 +1,8 @@
 #!/usr/bin/env python3
 """Verify upstream draft-cache ownership and retain the CPU-hit convoy correction.
 
-The pinned vLLM v0.28.0 scheduler treats every cache group as an EAGLE draft
-group when no group is explicitly annotated. On hybrid GDN/Mamba models that
-marks recurrent target groups as volatile; their widened lookup window cannot
-be satisfied, so GPU prefix caching and the native CPU tier store data but
-never serve it.
-
-This overlay combines upstream vLLM #52047's general hybrid-path annotation
-with explicit Qwen DFlash/DFlash2 and MTP rules. The DFlash loader appends draft
-attention layers at ``target_num_layers`` while embedded MTP uses an
-``mtp.layers`` namespace; only groups containing those layers receive the
-volatile-tail treatment. The existing fallback remains unchanged for
-unsupported EAGLE-family architectures, preserving its safety behavior instead
-of silently disabling the tail guard.
+The legacy EAGLE group marker was superseded by per-layer manager selection.
+Only draft layers that project context KV can use the DFlash sliding tail.
 
 It also applies the bounded scheduling correction proposed in upstream
 #44295: a request sharing keys with an in-flight CPU load recomputes instead of
@@ -32,18 +21,20 @@ LIB = Path(sysconfig.get_paths()["purelib"])
 
 
 def patch_cache_group_annotation() -> None:
-    """v0.34 owns layer-role marking and DFlash's no-trailing-block policy."""
+    """v0.35 assigns draft-only window policy during layer construction."""
     contracts = {
-        "vllm/v1/core/kv_cache_planning.py": (
-            "spec_config.use_eagle_block_drop()",
-            "name for name, spec in merged_kv_cache_specs.items() if spec.is_draft",
-            "group.is_eagle_group = not draft_layer_names.isdisjoint(group.layer_names)",
-        ),
         "vllm/v1/worker/gpu/attn_utils.py": (
-            "if attn_module.is_draft_layer:", "spec = replace(spec, is_draft=True)",
+            "if attn_module.is_draft_layer:", "layer_config = replace(layer_config, is_draft=True)",
         ),
-        "vllm/config/speculative.py": (
-            "return self.use_eagle() and not (self.use_dflash() or self.use_dspark())",
+        "vllm/model_executor/layers/attention/attention.py": (
+            "self.is_draft_layer\n                and spec_config is not None\n"
+            "                and spec_config.speculator_config.projects_context_kv",
+            "return DFlashSlidingWindowManager.layer_config(",
+        ),
+        "vllm/v1/core/single_type_kv_cache_manager.py": (
+            "class DFlashSlidingWindowManager(SlidingWindowManager):",
+            "self.num_speculative_tokens * self.max_in_flight_steps",
+            "first_block = max(num_request_tokens - num_retained_tokens, 0) // block_size",
         ),
     }
     for relative, required in contracts.items():

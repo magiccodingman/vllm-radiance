@@ -1,0 +1,2803 @@
+{
+  "id": "muse-mobm20he",
+  "status": 0,
+  "restored": true,
+  "image": "stilldeadcode/radiance@sha256:b56da29bb34220667a785a6f0c576ab4ba8d5a371dfea884c1f62b3f79502c51",
+  "arms": [
+    {
+      "bits": 4,
+      "revision": "b2cc2604d3030ede81749d50f21e8d001f5c7340",
+      "tp": 2,
+      "options": {
+        "slots": 32,
+        "width": 3
+      },
+      "tasks": [
+        "single-tool",
+        "explicit",
+        "low"
+      ],
+      "config": "server:\n  host: 0.0.0.0\n  port: 8000\nmemory:\n  gpu-headroom-mib: 768\nmodels:\n  muse15:\n    model: \"/models/muse.rad\"\n    tp: 2\n    tp-wire: \"exact\"\n    max-model-len: 262144\n    max-num-seqs: 32\n    max-num-batched-tokens: 2048\n    kv-cache-dtype: \"i8\"\n    num-speculative-tokens: 3\n    prefix-cache-mib: 4096\n    checkpoint-slots: 32\n    mm-max-patches: 16384\n    temp: 1.0\n    top-p: 0.95\n    top-k: 64\n    reasoning-effort-map: {\"max\": \"xhigh\"}\n    default-max-tokens: 16384\n    max-tokens-cap: 16384\n",
+      "completed": true,
+      "records": [
+        {
+          "name": "server",
+          "metrics": {
+            "vllm:num_requests_running": 0.0,
+            "vllm:num_requests_waiting": 0.0,
+            "vllm:kv_cache_usage_perc": 0.0,
+            "radiance:kv_cache_max_tokens": 5205424.0,
+            "radiance:kv_cache_max_bytes": 18646779840.0,
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 0.0,
+            "radiance:draft_accepted_total": 0.0
+          }
+        },
+        {
+          "name": "warm",
+          "submitted": 1,
+          "wall": 0.6266004740027711,
+          "rows": [
+            {
+              "usage": {
+                "prompt_tokens": 171,
+                "completion_tokens": 48,
+                "total_tokens": 219,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.17606626002816483,
+              "end": 0.6266004740027711,
+              "decode_tps": 104.32060106016519,
+              "gap_ms": {
+                "n": 17,
+                "p50": 22.368174977600574,
+                "p95": 88.38889800244942,
+                "mean": 26.47674541153452
+              },
+              "sha256": "28e91fb236b96629fac1457b9bead6fe04f7ec230c65e1df84fc43b291ca0d37"
+            }
+          ],
+          "tps": 76.60383608293876,
+          "ttft": {
+            "n": 1,
+            "p50": 0.17606626002816483,
+            "p95": 0.17606626002816483,
+            "mean": 0.17606626002816483
+          },
+          "decode": {
+            "n": 1,
+            "p50": 104.32060106016519,
+            "p95": 104.32060106016519,
+            "mean": 104.32060106016519
+          },
+          "overlap": 0.45053421397460625,
+          "peak": {
+            "vllm:num_requests_running": 1.0,
+            "vllm:num_requests_waiting": 0.0,
+            "kv": 0.003264925442636013
+          },
+          "delta": {
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 48.0,
+            "radiance:draft_accepted_total": 30.0
+          }
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "required",
+          "city": "Paris",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Paris\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "auto",
+          "city": "Dublin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Dublin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "medium",
+          "choice": "required",
+          "city": "Madrid",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Madrid\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": {
+            "type": "function",
+            "function": {
+              "name": "get_weather"
+            }
+          },
+          "city": "Tokyo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Tokyo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "required",
+          "city": "Berlin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Berlin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "auto",
+          "city": "Oslo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Oslo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "csharp",
+          "answer": "(-2, -1)",
+          "passed": true
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "none",
+          "choice": "required",
+          "city": "Paris",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": false,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Paris\"}"
+            },
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Paris\"}"
+            }
+          ],
+          "leak": true
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "none",
+          "choice": "auto",
+          "city": "Dublin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Dublin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "medium",
+          "choice": "required",
+          "city": "Madrid",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Madrid\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "none",
+          "choice": {
+            "type": "function",
+            "function": {
+              "name": "get_weather"
+            }
+          },
+          "city": "Tokyo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": false,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Tokyo\"}"
+            },
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Tokyo\"}"
+            }
+          ],
+          "leak": true
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "none",
+          "choice": "required",
+          "city": "Berlin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": false,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Berlin\"}"
+            },
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Berlin\"}"
+            }
+          ],
+          "leak": true
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "none",
+          "choice": "auto",
+          "city": "Oslo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": false,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Oslo\"}"
+            },
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Oslo\"}"
+            }
+          ],
+          "leak": true
+        },
+        {
+          "name": "csharp",
+          "answer": "(-2, -1)",
+          "passed": true
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": "required",
+          "city": "Paris",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Paris\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": "auto",
+          "city": "Dublin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Dublin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": "required",
+          "city": "Madrid",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Madrid\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": {
+            "type": "function",
+            "function": {
+              "name": "get_weather"
+            }
+          },
+          "city": "Tokyo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Tokyo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": "required",
+          "city": "Berlin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Berlin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": "auto",
+          "city": "Oslo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Oslo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "csharp",
+          "answer": "(-2, -1)",
+          "passed": true
+        }
+      ],
+      "sha256": "7304e544592137cdd8db9fb84ca0b4f8f49c79545b88e65542f090fefb18e8a0",
+      "server": [
+        [
+          "I device: AQL backend, 2 device(s) [0:gfx1201 1:gfx1201]",
+          "I device: the 2 cards reach each other's memory directly (peer to peer)",
+          "I speculation: 'dflash2' proposes 3 token(s) in ONE block pass over 4 row(s) (mask id 201818, window 2048); prompt lookup fills in for any sequence it declines",
+          "I chunk geometry: quantum 16 (attn block 16, state chunk 1), checkpoint interval 2048, max_tok 2048 -> prefill chunks of at most 2048",
+          "I kv: the cache can grow to 17.37 GiB a card -- 5205424 tokens of context, 19.9 sessions at 262144, 3.30 KiB a token at kv-cache-dtype i8 -- with every block it lends the experts taken back; 0 B of that is per-sequence state, and nothing is lent: it is all the cache's",
+          "I   vram split                         weights 12.06 GiB (experts 0 B of it), KV cache 17.37 GiB, a card",
+          "I   kv cache                           17.37 GiB a card: 5205424 tokens, 19.9 sessions at 262144",
+          "I model muse15: loaded on card(s) 0,1 in 5.9 s, holding 30.49 GiB a card (paging owner 1)"
+        ]
+      ],
+      "load_s": 6.44,
+      "sample_count": 20,
+      "peak_gib": [
+        31.053,
+        31.053
+      ],
+      "busy_pct": [
+        97.5,
+        97.5
+      ],
+      "min_available_gib": 45.9,
+      "swap_pages": [
+        0,
+        0
+      ]
+    },
+    {
+      "bits": 4,
+      "revision": "b2cc2604d3030ede81749d50f21e8d001f5c7340",
+      "tp": 2,
+      "options": {
+        "width": 15,
+        "short_from": 3,
+        "slots": 32
+      },
+      "tasks": [
+        "solo",
+        "c8",
+        "c32-512",
+        "agent",
+        "single-tool"
+      ],
+      "config": "server:\n  host: 0.0.0.0\n  port: 8000\nmemory:\n  gpu-headroom-mib: 768\nmodels:\n  muse15:\n    model: \"/models/muse.rad\"\n    tp: 2\n    tp-wire: \"exact\"\n    max-model-len: 262144\n    max-num-seqs: 32\n    max-num-batched-tokens: 2048\n    kv-cache-dtype: \"i8\"\n    num-speculative-tokens: 15\n    prefix-cache-mib: 4096\n    checkpoint-slots: 32\n    mm-max-patches: 16384\n    temp: 1.0\n    top-p: 0.95\n    top-k: 64\n    reasoning-effort-map: {\"max\": \"xhigh\"}\n    default-max-tokens: 16384\n    max-tokens-cap: 16384\n    draft-short-from: 3\n",
+      "completed": true,
+      "records": [
+        {
+          "name": "server",
+          "metrics": {
+            "vllm:num_requests_running": 0.0,
+            "vllm:num_requests_waiting": 0.0,
+            "vllm:kv_cache_usage_perc": 0.0,
+            "radiance:kv_cache_max_tokens": 5145552.0,
+            "radiance:kv_cache_max_bytes": 18444412480.0,
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 0.0,
+            "radiance:draft_accepted_total": 0.0
+          }
+        },
+        {
+          "name": "warm",
+          "submitted": 1,
+          "wall": 0.39760771102737635,
+          "rows": [
+            {
+              "usage": {
+                "prompt_tokens": 171,
+                "completion_tokens": 48,
+                "total_tokens": 219,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.12432579102460295,
+              "end": 0.39760771102737635,
+              "decode_tps": 171.98356920034453,
+              "gap_ms": {
+                "n": 11,
+                "p50": 24.642543983645737,
+                "p95": 25.76240402413532,
+                "mean": 24.814607728992335
+              },
+              "sha256": "28e91fb236b96629fac1457b9bead6fe04f7ec230c65e1df84fc43b291ca0d37"
+            }
+          ],
+          "tps": 120.72200480210272,
+          "ttft": {
+            "n": 1,
+            "p50": 0.12432579102460295,
+            "p95": 0.12432579102460295,
+            "mean": 0.12432579102460295
+          },
+          "decode": {
+            "n": 1,
+            "p50": 171.98356920034453,
+            "p95": 171.98356920034453,
+            "mean": 171.98356920034453
+          },
+          "overlap": 0.2732819200027734,
+          "peak": {
+            "vllm:num_requests_running": 1.0,
+            "vllm:num_requests_waiting": 0.0,
+            "kv": 0.003031716449186206
+          },
+          "delta": {
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 150.0,
+            "radiance:draft_accepted_total": 36.0
+          }
+        },
+        {
+          "name": "solo",
+          "submitted": 1,
+          "wall": 2.3699414299917407,
+          "rows": [
+            {
+              "usage": {
+                "prompt_tokens": 171,
+                "completion_tokens": 512,
+                "total_tokens": 683,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.09149752301163971,
+              "end": 2.3699414299917407,
+              "decode_tps": 224.27587461535995,
+              "gap_ms": {
+                "n": 90,
+                "p50": 25.04103450337425,
+                "p95": 25.58665903052315,
+                "mean": 25.31241935535541
+              },
+              "sha256": "50fd82c148bd821ecf678fd6d0f04f3876002af3484e88b153da184a303a49db"
+            }
+          ],
+          "tps": 216.03909426647067,
+          "ttft": {
+            "n": 1,
+            "p50": 0.09149752301163971,
+            "p95": 0.09149752301163971,
+            "mean": 0.09149752301163971
+          },
+          "decode": {
+            "n": 1,
+            "p50": 224.27587461535995,
+            "p95": 224.27587461535995,
+            "mean": 224.27587461535995
+          },
+          "overlap": 2.278443906980101,
+          "peak": {
+            "vllm:num_requests_running": 1.0,
+            "vllm:num_requests_waiting": 0.0,
+            "kv": 0.010027985088527203
+          },
+          "delta": {
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 1365.0,
+            "radiance:draft_accepted_total": 411.0
+          }
+        },
+        {
+          "name": "c8",
+          "submitted": 8,
+          "wall": 2.923161380982492,
+          "rows": [
+            {
+              "usage": {
+                "prompt_tokens": 175,
+                "completion_tokens": 192,
+                "total_tokens": 367,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.09213979198830202,
+              "end": 2.923161380982492,
+              "decode_tps": 67.46681153634677,
+              "gap_ms": {
+                "n": 92,
+                "p50": 28.303404978942126,
+                "p95": 29.137455043382943,
+                "mean": 30.768701130949445
+              },
+              "sha256": "e6c8ef4f70a1b45dba210c801df751a8e6b0300854c9f2ced9185d047e6ef4e4"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 177,
+                "completion_tokens": 192,
+                "total_tokens": 369,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.4114368929876946,
+              "end": 2.5797354640089907,
+              "decode_tps": 88.08749982712786,
+              "gap_ms": {
+                "n": 76,
+                "p50": 28.385943005559966,
+                "p95": 29.14415701525286,
+                "mean": 28.52757478984514
+              },
+              "sha256": "9369d74d01cca3350965c7ae9e138b8e471a39d5ba17536eef5ece54664319ed"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 180,
+                "completion_tokens": 192,
+                "total_tokens": 372,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.41185514599783346,
+              "end": 2.773026830982417,
+              "decode_tps": 80.8920423765149,
+              "gap_ms": {
+                "n": 84,
+                "p50": 28.299780999077484,
+                "p95": 29.229522973764688,
+                "mean": 28.106412845469702
+              },
+              "sha256": "77683b35e95d69d5c9f1327875aacc1843f8f11c48baab2b989cbdb98ebb7825"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 174,
+                "completion_tokens": 192,
+                "total_tokens": 366,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.41173010802594945,
+              "end": 2.23935926501872,
+              "decode_tps": 104.50697794418888,
+              "gap_ms": {
+                "n": 69,
+                "p50": 28.473036945797503,
+                "p95": 29.279362002853304,
+                "mean": 26.079685564753532
+              },
+              "sha256": "81ae209a20ab928077ac77fdf8c85f42f65a436cad159e993a2cf7aabcd29b95"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 178,
+                "completion_tokens": 192,
+                "total_tokens": 370,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.41177291702479124,
+              "end": 1.9840329930302687,
+              "decode_tps": 121.48117408492575,
+              "gap_ms": {
+                "n": 57,
+                "p50": 28.54030701564625,
+                "p95": 29.307971999514848,
+                "mean": 27.57982210472651
+              },
+              "sha256": "ebe8c2a8bc99cab5edfb23a3a6d0e1129ab0613d940294d408092f84c4d1a7d6"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 176,
+                "completion_tokens": 192,
+                "total_tokens": 368,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.4118129560374655,
+              "end": 2.377974297036417,
+              "decode_tps": 97.14360465604429,
+              "gap_ms": {
+                "n": 70,
+                "p50": 28.4542859881185,
+                "p95": 29.21276295091957,
+                "mean": 28.084952070743643
+              },
+              "sha256": "1e20a3fb15c80cb85a7a2c15a8dd30789ad8778412dfb5c578f0b2b242005905"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 173,
+                "completion_tokens": 192,
+                "total_tokens": 365,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.4116193800000474,
+              "end": 2.2680673970025964,
+              "decode_tps": 102.88464759082869,
+              "gap_ms": {
+                "n": 92,
+                "p50": 28.11270346865058,
+                "p95": 29.18859396595508,
+                "mean": 20.175585902230207
+              },
+              "sha256": "8d6eb3bfbfcc7c505a544726dfcd113a976cd5b66ac92248bc61c45f24272f68"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 176,
+                "completion_tokens": 192,
+                "total_tokens": 368,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.4116846889955923,
+              "end": 2.7254024950088933,
+              "decode_tps": 82.55112162062083,
+              "gap_ms": {
+                "n": 92,
+                "p50": 28.17333649727516,
+                "p95": 29.20186799019575,
+                "mean": 25.146110771659195
+              },
+              "sha256": "8210769fc375d8ef3718f93f0f7651a9faecb7c6983feef0d71c4adb8e58ba2f"
+            }
+          ],
+          "tps": 525.4585018784495,
+          "ttft": {
+            "n": 8,
+            "p50": 0.41170739851077087,
+            "p95": 0.41185514599783346,
+            "mean": 0.3717564851322095
+          },
+          "decode": {
+            "n": 8,
+            "p50": 92.61555224158607,
+            "p95": 121.48117408492575,
+            "mean": 93.12673495457474
+          },
+          "overlap": 1.5721778470324352,
+          "peak": {
+            "vllm:num_requests_running": 8.0,
+            "vllm:num_requests_waiting": 7.0,
+            "kv": 0.03871268779039383
+          },
+          "delta": {
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 1842.0,
+            "radiance:draft_accepted_total": 955.0
+          }
+        },
+        {
+          "name": "c32-512",
+          "submitted": 32,
+          "wall": 19.64486110699363,
+          "rows": [
+            {
+              "usage": {
+                "prompt_tokens": 175,
+                "completion_tokens": 512,
+                "total_tokens": 687,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.09352933801710606,
+              "end": 17.645723349996842,
+              "decode_tps": 29.113169536026774,
+              "gap_ms": {
+                "n": 191,
+                "p50": 88.7310350080952,
+                "p95": 97.59188402676955,
+                "mean": 91.893441057508
+              },
+              "sha256": "ed9a075d34ea402ec71736a43e77dfeca0181723eb8105478e83e4203a124bb6"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 177,
+                "completion_tokens": 418,
+                "total_tokens": 595,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "stop",
+              "first": 0.6059042830020189,
+              "end": 14.5034449090017,
+              "decode_tps": 30.005308940768376,
+              "gap_ms": {
+                "n": 157,
+                "p50": 88.8176949811168,
+                "p95": 97.39141899626702,
+                "mean": 87.94581219754153
+              },
+              "sha256": "9a09a701a87097442e5584b3ecefe2c2f5aba96bdfa061938bd8d766b31fa31c"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 180,
+                "completion_tokens": 512,
+                "total_tokens": 692,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.6059481920092367,
+              "end": 18.48801537504187,
+              "decode_tps": 28.576114538081004,
+              "gap_ms": {
+                "n": 217,
+                "p50": 88.43482099473476,
+                "p95": 97.4443790037185,
+                "mean": 82.4048984149355
+              },
+              "sha256": "00cef07807b3512ecb686472e80a7bbf384522567408ffd56ddcbfee90981298"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 174,
+                "completion_tokens": 512,
+                "total_tokens": 686,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.6060360910487361,
+              "end": 15.597602375026327,
+              "decode_tps": 34.08583134813186,
+              "gap_ms": {
+                "n": 168,
+                "p50": 88.82689251913689,
+                "p95": 97.25019102916121,
+                "mean": 89.23138385095324
+              },
+              "sha256": "50382c3063b26c9cbdd8c482d9056c2d1ccbed40951795ea8e67d81c1350b420"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 178,
+                "completion_tokens": 512,
+                "total_tokens": 690,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.6056842770194635,
+              "end": 14.03466768504586,
+              "decode_tps": 38.052024079095915,
+              "gap_ms": {
+                "n": 153,
+                "p50": 88.64796400303021,
+                "p95": 96.23040200676769,
+                "mean": 87.76590060115505
+              },
+              "sha256": "62bfae8e96dbca90b1210a2f0434b7209192184a300ec302dc1e5654be4ab8ae"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 176,
+                "completion_tokens": 512,
+                "total_tokens": 688,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.6059923309949227,
+              "end": 18.21895723603666,
+              "decode_tps": 29.012718912176197,
+              "gap_ms": {
+                "n": 228,
+                "p50": 88.05839199339971,
+                "p95": 96.39346197945997,
+                "mean": 77.247929570404
+              },
+              "sha256": "6dcf480e7487b83beacaca6fe86f8935a0fa0636ea3b1f81c54ef438ac2d6f82"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 173,
+                "completion_tokens": 512,
+                "total_tokens": 685,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.6056260380428284,
+              "end": 16.4360651790048,
+              "decode_tps": 32.27958463121624,
+              "gap_ms": {
+                "n": 188,
+                "p50": 88.67651197942905,
+                "p95": 97.41774800932035,
+                "mean": 84.20148947334383
+              },
+              "sha256": "772599416a55b71198fbcbb80f88503dff43704b6754afbd370aafa819238f1a"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 176,
+                "completion_tokens": 491,
+                "total_tokens": 667,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "stop",
+              "first": 0.6057790750055574,
+              "end": 16.60599962802371,
+              "decode_tps": 30.624577853557795,
+              "gap_ms": {
+                "n": 172,
+                "p50": 89.00361848645844,
+                "p95": 97.50139800598845,
+                "mean": 92.52930376753157
+              },
+              "sha256": "132678933fd80f158b87c990cdc5778f751f4370a99a0088ea135153688a0a48"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 177,
+                "completion_tokens": 512,
+                "total_tokens": 689,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.6057342960266396,
+              "end": 17.781902145012282,
+              "decode_tps": 29.75052435984303,
+              "gap_ms": {
+                "n": 193,
+                "p50": 88.66431494243443,
+                "p95": 97.31083095539361,
+                "mean": 88.9943669118238
+              },
+              "sha256": "43bd6f99f9844c43899870750b908345555d77908679d2cde466b9e61bb917e5"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 175,
+                "completion_tokens": 512,
+                "total_tokens": 687,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.6058486340334639,
+              "end": 16.96010591799859,
+              "decode_tps": 31.245686742437435,
+              "gap_ms": {
+                "n": 182,
+                "p50": 88.83770549437031,
+                "p95": 97.50360698672011,
+                "mean": 89.8535941758802
+              },
+              "sha256": "ae20188602ac3c0b43effbfa6ce6ba35d8d140ec0b9631771906e88134942e35"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 180,
+                "completion_tokens": 464,
+                "total_tokens": 644,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "stop",
+              "first": 2.1167996909935027,
+              "end": 18.253867560997605,
+              "decode_tps": 28.691705564468343,
+              "gap_ms": {
+                "n": 193,
+                "p50": 88.57529703527689,
+                "p95": 97.00977598549798,
+                "mean": 83.4276385287455
+              },
+              "sha256": "2aeb3dd86890686fb19115249c6b59f486cbe2e15b14fc2aa86a9a1a9e407549"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 174,
+                "completion_tokens": 512,
+                "total_tokens": 686,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 1.2905096100294031,
+              "end": 17.275965748005547,
+              "decode_tps": 31.966557324944482,
+              "gap_ms": {
+                "n": 176,
+                "p50": 88.94417551346123,
+                "p95": 97.40371897350997,
+                "mean": 90.82525642621808
+              },
+              "sha256": "3199a89e21ece088acc9cdbbd78994a2848169c240aab9294b6c8bd175101b72"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 176,
+                "completion_tokens": 512,
+                "total_tokens": 688,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.6060836700489745,
+              "end": 16.24739417101955,
+              "decode_tps": 32.66989680745046,
+              "gap_ms": {
+                "n": 173,
+                "p50": 88.71641900623217,
+                "p95": 97.71621297113597,
+                "mean": 90.40804134683167
+              },
+              "sha256": "782a85d4de57fca560a38c1eec7cd47793d1175bc9d2220f6e909210a8ca3499"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 174,
+                "completion_tokens": 422,
+                "total_tokens": 596,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "stop",
+              "first": 2.1165854640421458,
+              "end": 17.13734715600731,
+              "decode_tps": 28.027872929053885,
+              "gap_ms": {
+                "n": 164,
+                "p50": 89.29925400298089,
+                "p95": 97.72987297037616,
+                "mean": 91.0174076217539
+              },
+              "sha256": "ee4ca3062cf712b29072b77e853c36a6570ca94406935fa5170568cda90e79a0"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 179,
+                "completion_tokens": 512,
+                "total_tokens": 691,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 2.1171161550446413,
+              "end": 19.64486110699363,
+              "decode_tps": 29.15377884610191,
+              "gap_ms": {
+                "n": 248,
+                "p50": 87.87869251682423,
+                "p95": 96.62923397263512,
+                "mean": 70.67541933863521
+              },
+              "sha256": "2af4a67f2032ed2d37a9860aa5a59f24201190c0cd099ff3122716ab52daed4b"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 178,
+                "completion_tokens": 512,
+                "total_tokens": 690,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 2.634813442011364,
+              "end": 17.371468001045287,
+              "decode_tps": 34.675441291846305,
+              "gap_ms": {
+                "n": 169,
+                "p50": 88.9172310126014,
+                "p95": 96.5364039875567,
+                "mean": 87.19506119543234
+              },
+              "sha256": "8097c987058072c86a3a85376d1454a54e661460727a8e4b8cc288a0d4c88e14"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 177,
+                "completion_tokens": 512,
+                "total_tokens": 689,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 2.6345405370229855,
+              "end": 19.51505355903646,
+              "decode_tps": 30.271591825059883,
+              "gap_ms": {
+                "n": 242,
+                "p50": 87.79881850932725,
+                "p95": 96.24828002415597,
+                "mean": 69.75220041330289
+              },
+              "sha256": "d41528ae1dc5f9d65972267c0a24943a4ceee1955412769db240899c7c0228fa"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 174,
+                "completion_tokens": 512,
+                "total_tokens": 686,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 2.6348497410072014,
+              "end": 16.151314548042137,
+              "decode_tps": 37.80574338743064,
+              "gap_ms": {
+                "n": 151,
+                "p50": 88.92491098958999,
+                "p95": 96.64406202500686,
+                "mean": 89.51181735124884
+              },
+              "sha256": "e5330ee75d89ea4698555b4a8a28992570d90bb159020dd84b46688c6c53a5af"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 171,
+                "completion_tokens": 512,
+                "total_tokens": 683,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 2.1169083190034144,
+              "end": 18.736056054010987,
+              "decode_tps": 30.74766577371467,
+              "gap_ms": {
+                "n": 214,
+                "p50": 88.24332052608952,
+                "p95": 96.97659098310396,
+                "mean": 77.6582582242826
+              },
+              "sha256": "62df865e58ec76f43371d56b09c607d895f5cd1271b1f62a5e49b177191c8a7f"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 177,
+                "completion_tokens": 512,
+                "total_tokens": 689,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 1.2905767880147323,
+              "end": 17.137236818030942,
+              "decode_tps": 32.24654274352331,
+              "gap_ms": {
+                "n": 177,
+                "p50": 88.92238099360839,
+                "p95": 97.24867099430412,
+                "mean": 89.52644309601195
+              },
+              "sha256": "2c41f3e86084fcea11bb7cacf2361fe3db0096e376678aa494ec87e4ed7d72d6"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 173,
+                "completion_tokens": 512,
+                "total_tokens": 685,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 2.1169446780113503,
+              "end": 15.966681580001023,
+              "decode_tps": 36.89600774485391,
+              "gap_ms": {
+                "n": 157,
+                "p50": 88.98812002735212,
+                "p95": 96.87931998632848,
+                "mean": 88.21344220377564
+              },
+              "sha256": "bb2d9fbfab75bacf3dc2191e1aea0c59654ff93565b2c0d63f5ca15a7557e82c"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 172,
+                "completion_tokens": 512,
+                "total_tokens": 684,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 1.2907905150204897,
+              "end": 18.145528302993625,
+              "decode_tps": 30.317884883657406,
+              "gap_ms": {
+                "n": 198,
+                "p50": 88.60721948440187,
+                "p95": 97.21446299226955,
+                "mean": 85.12389561104955
+              },
+              "sha256": "b7fc91c9abf2721910fa433b6d15db2352b8095fd4bf4252759f599ffcb43d92"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 178,
+                "completion_tokens": 299,
+                "total_tokens": 477,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "stop",
+              "first": 2.1167625910020433,
+              "end": 12.212202567025088,
+              "decode_tps": 29.518277629083865,
+              "gap_ms": {
+                "n": 110,
+                "p50": 88.69351047906093,
+                "p95": 91.60307398997247,
+                "mean": 91.77275867286053
+              },
+              "sha256": "f2d72f8fcb90e9d1e8b933c74df5a40c6c25fc659ee645cd208f19571b0faaf6"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 174,
+                "completion_tokens": 512,
+                "total_tokens": 686,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 2.117062386008911,
+              "end": 18.65795776300365,
+              "decode_tps": 30.893128113893063,
+              "gap_ms": {
+                "n": 208,
+                "p50": 88.24396098498255,
+                "p95": 96.65611200034618,
+                "mean": 79.5221228990368
+              },
+              "sha256": "70cc8c2aadb9e3d97ea44a82afbfd7d70fde1c32ffdbc0922d1c09a8b56e23d9"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 179,
+                "completion_tokens": 512,
+                "total_tokens": 691,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 2.1171563140233047,
+              "end": 17.137418295023963,
+              "decode_tps": 34.02071153261981,
+              "gap_ms": {
+                "n": 166,
+                "p50": 88.9542409859132,
+                "p95": 97.18441305449232,
+                "mean": 90.48126552412455
+              },
+              "sha256": "0d218002f58063f3210dca99f27c585109349e050a3c0f5833d1702ceb939255"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 181,
+                "completion_tokens": 512,
+                "total_tokens": 693,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 1.2907188060344197,
+              "end": 17.99060213100165,
+              "decode_tps": 30.59901617612066,
+              "gap_ms": {
+                "n": 193,
+                "p50": 88.59313902212307,
+                "p95": 97.42452797945589,
+                "mean": 86.52615699997905
+              },
+              "sha256": "e63c74e3791b7bb9f889f5b3ec06dfa27dd5bd8f038470651060804d077cf62f"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 184,
+                "completion_tokens": 512,
+                "total_tokens": 696,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 1.2904723400133662,
+              "end": 18.658084481023252,
+              "decode_tps": 29.422582439723147,
+              "gap_ms": {
+                "n": 211,
+                "p50": 88.41913298238069,
+                "p95": 97.25914197042584,
+                "mean": 82.30949434594106
+              },
+              "sha256": "0fec2138732e21afb44058ee05f83a6da24e8ba517ce04d8d5d9c20a3834084d"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 178,
+                "completion_tokens": 449,
+                "total_tokens": 627,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "stop",
+              "first": 1.2903939420357347,
+              "end": 14.41349511599401,
+              "decode_tps": 34.138272201163815,
+              "gap_ms": {
+                "n": 144,
+                "p50": 88.92480350914411,
+                "p95": 96.96456597885117,
+                "mean": 91.13046395820372
+              },
+              "sha256": "02486e625403ef500f9b34ec2345ca43b74b9652df2a7efb3eb5cb3a4edd0cc9"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 182,
+                "completion_tokens": 512,
+                "total_tokens": 694,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 1.2908255539950915,
+              "end": 14.60064052103553,
+              "decode_tps": 38.39272005399078,
+              "gap_ms": {
+                "n": 146,
+                "p50": 88.9155144977849,
+                "p95": 97.51271695131436,
+                "mean": 90.4928916919345
+              },
+              "sha256": "c167c98a3053928e4fa2ca98c7de13a0ec35f75b3e367f2f3b9373a2ba6ef903"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 180,
+                "completion_tokens": 512,
+                "total_tokens": 692,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 1.2906142380088568,
+              "end": 17.94977538904641,
+              "decode_tps": 30.673813367137896,
+              "gap_ms": {
+                "n": 193,
+                "p50": 88.65830098511651,
+                "p95": 96.91359801217914,
+                "mean": 86.31582329034023
+              },
+              "sha256": "75db8870faf945ced0a8041a0e36e0c226114410ed69fc82357bcdb8057ed574"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 177,
+                "completion_tokens": 512,
+                "total_tokens": 689,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 1.2908604130498134,
+              "end": 16.435860433033668,
+              "decode_tps": 33.74050837409935,
+              "gap_ms": {
+                "n": 164,
+                "p50": 89.08482204424217,
+                "p95": 97.83485101070255,
+                "mean": 92.34245106075299
+              },
+              "sha256": "0f6dfc52119224df8bbc49a889d6de129943af6e701024c3541c14fb9cba009e"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 180,
+                "completion_tokens": 512,
+                "total_tokens": 692,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 1.290434021037072,
+              "end": 18.253985919000115,
+              "decode_tps": 30.12340829760777,
+              "gap_ms": {
+                "n": 198,
+                "p50": 88.50377702037804,
+                "p95": 97.11271501146257,
+                "mean": 85.6730260253023
+              },
+              "sha256": "18f055e9eaefb3ca59b8844c4e9b45a3c9ab24b622b8cd30e2c4aec0519ba759"
+            }
+          ],
+          "tps": 807.0812979357523,
+          "ttft": {
+            "n": 32,
+            "p50": 1.2905955130117945,
+            "p95": 2.634813442011364,
+            "mean": 1.3718094303330872
+          },
+          "decode": {
+            "n": 32,
+            "p50": 30.710739570426284,
+            "p95": 38.052024079095915,
+            "mean": 31.8043333827775
+          },
+          "overlap": 9.577352826017886,
+          "peak": {
+            "vllm:num_requests_running": 32.0,
+            "vllm:num_requests_waiting": 31.0,
+            "kv": 0.2586287260055542
+          },
+          "delta": {
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 17358.0,
+            "radiance:draft_accepted_total": 10099.0
+          }
+        },
+        {
+          "name": "call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "required",
+          "city": "Paris",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Paris\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "auto",
+          "city": "Dublin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Dublin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "call",
+          "policy": "default",
+          "mode": "medium",
+          "choice": "required",
+          "city": "Madrid",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Madrid\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "call",
+          "policy": "default",
+          "mode": "none",
+          "choice": {
+            "type": "function",
+            "function": {
+              "name": "get_weather"
+            }
+          },
+          "city": "Tokyo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Tokyo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "csharp",
+          "answer": "(-2, -1)",
+          "passed": true
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "required",
+          "city": "Paris",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Paris\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "auto",
+          "city": "Dublin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Dublin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "medium",
+          "choice": "required",
+          "city": "Madrid",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Madrid\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": {
+            "type": "function",
+            "function": {
+              "name": "get_weather"
+            }
+          },
+          "city": "Tokyo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Tokyo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "required",
+          "city": "Berlin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Berlin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "auto",
+          "city": "Oslo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Oslo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "csharp",
+          "answer": "(-2, -1)",
+          "passed": true
+        }
+      ],
+      "sha256": "a232a247dbbfd94be877dc5c27d0c6b8ae7b33658b21337f869a6f276c376e87",
+      "server": [
+        [
+          "I device: AQL backend, 2 device(s) [0:gfx1201 1:gfx1201]",
+          "I device: the 2 cards reach each other's memory directly (peer to peer)",
+          "I speculation: from 3 decoding sequences on, 'dflash2' runs its short block of 4 row(s), 3 token(s)",
+          "I speculation: 'dflash2' proposes 15 token(s) in ONE block pass over 16 row(s) (mask id 201818, window 2048); prompt lookup fills in for any sequence it declines",
+          "I chunk geometry: quantum 16 (attn block 16, state chunk 1), checkpoint interval 2048, max_tok 2048 -> prefill chunks of at most 2048",
+          "I kv: the cache can grow to 17.18 GiB a card -- 5145552 tokens of context, 19.6 sessions at 262144, 3.30 KiB a token at kv-cache-dtype i8 -- with every block it lends the experts taken back; 0 B of that is per-sequence state, and nothing is lent: it is all the cache's",
+          "I   vram split                         weights 12.06 GiB (experts 0 B of it), KV cache 17.18 GiB, a card",
+          "I   kv cache                           17.18 GiB a card: 5145552 tokens, 19.6 sessions at 262144",
+          "I model muse15: loaded on card(s) 0,1 in 5.4 s, holding 30.47 GiB a card (paging owner 1)"
+        ]
+      ],
+      "load_s": 6.61,
+      "sample_count": 35,
+      "peak_gib": [
+        31.056,
+        31.056
+      ],
+      "busy_pct": [
+        96.9,
+        96.9
+      ],
+      "min_available_gib": 45.86,
+      "swap_pages": [
+        0,
+        0
+      ]
+    },
+    {
+      "bits": 4,
+      "revision": "b2cc2604d3030ede81749d50f21e8d001f5c7340",
+      "tp": 1,
+      "options": {
+        "slots": 32,
+        "width": 3
+      },
+      "tasks": [
+        "single-tool",
+        "explicit",
+        "low"
+      ],
+      "config": "server:\n  host: 0.0.0.0\n  port: 8000\nmemory:\n  gpu-headroom-mib: 768\nmodels:\n  muse15:\n    model: \"/models/muse.rad\"\n    tp: 1\n    tp-wire: \"exact\"\n    max-model-len: 262144\n    max-num-seqs: 32\n    max-num-batched-tokens: 2048\n    kv-cache-dtype: \"i8\"\n    num-speculative-tokens: 3\n    prefix-cache-mib: 4096\n    checkpoint-slots: 32\n    mm-max-patches: 16384\n    temp: 1.0\n    top-p: 0.95\n    top-k: 64\n    reasoning-effort-map: {\"max\": \"xhigh\"}\n    default-max-tokens: 16384\n    max-tokens-cap: 16384\n",
+      "completed": true,
+      "records": [
+        {
+          "name": "server",
+          "metrics": {
+            "vllm:num_requests_running": 0.0,
+            "vllm:num_requests_waiting": 0.0,
+            "vllm:kv_cache_usage_perc": 0.0,
+            "radiance:kv_cache_max_tokens": 1174304.0,
+            "radiance:kv_cache_max_bytes": 10043188480.0,
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 0.0,
+            "radiance:draft_accepted_total": 0.0
+          }
+        },
+        {
+          "name": "warm",
+          "submitted": 1,
+          "wall": 0.7707611909718253,
+          "rows": [
+            {
+              "usage": {
+                "prompt_tokens": 171,
+                "completion_tokens": 48,
+                "total_tokens": 219,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.16325784899527207,
+              "end": 0.7707611909718253,
+              "decode_tps": 77.36582953944306,
+              "gap_ms": {
+                "n": 17,
+                "p50": 35.67932202713564,
+                "p95": 37.993636971805245,
+                "mean": 35.717849883333066
+              },
+              "sha256": "4edb9f788b378f75ccb21cb9357d52edf77992a930c9c693f75a662ce14cc253"
+            }
+          ],
+          "tps": 62.27609869598976,
+          "ttft": {
+            "n": 1,
+            "p50": 0.16325784899527207,
+            "p95": 0.16325784899527207,
+            "mean": 0.16325784899527207
+          },
+          "decode": {
+            "n": 1,
+            "p50": 77.36582953944306,
+            "p95": 77.36582953944306,
+            "mean": 77.36582953944306
+          },
+          "overlap": 0.6075033419765532,
+          "peak": {
+            "vllm:num_requests_running": 1.0,
+            "vllm:num_requests_waiting": 0.0,
+            "kv": 0.003264925442636013
+          },
+          "delta": {
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 48.0,
+            "radiance:draft_accepted_total": 30.0
+          }
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "required",
+          "city": "Paris",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": false,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Paris\"}"
+            },
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Paris\"}"
+            }
+          ],
+          "leak": true
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "auto",
+          "city": "Dublin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Dublin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "medium",
+          "choice": "required",
+          "city": "Madrid",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Madrid\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": {
+            "type": "function",
+            "function": {
+              "name": "get_weather"
+            }
+          },
+          "city": "Tokyo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Tokyo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "required",
+          "city": "Berlin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Berlin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "auto",
+          "city": "Oslo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Oslo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "csharp",
+          "answer": "(-2, -1)",
+          "passed": true
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "none",
+          "choice": "required",
+          "city": "Paris",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Paris\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "none",
+          "choice": "auto",
+          "city": "Dublin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": false,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Dublin\"}"
+            },
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Dublin\"}"
+            }
+          ],
+          "leak": true
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "medium",
+          "choice": "required",
+          "city": "Madrid",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Madrid\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "none",
+          "choice": {
+            "type": "function",
+            "function": {
+              "name": "get_weather"
+            }
+          },
+          "city": "Tokyo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": false,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Tokyo\"}"
+            },
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Tokyo\"}"
+            }
+          ],
+          "leak": true
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "none",
+          "choice": "required",
+          "city": "Berlin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Berlin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "none",
+          "choice": "auto",
+          "city": "Oslo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Oslo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "csharp",
+          "answer": "(-2, -1)",
+          "passed": true
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": "required",
+          "city": "Paris",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Paris\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": "auto",
+          "city": "Dublin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Dublin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": "required",
+          "city": "Madrid",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Madrid\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": {
+            "type": "function",
+            "function": {
+              "name": "get_weather"
+            }
+          },
+          "city": "Tokyo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Tokyo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": "required",
+          "city": "Berlin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Berlin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": "auto",
+          "city": "Oslo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Oslo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "csharp",
+          "answer": "(-2, -1)",
+          "passed": true
+        }
+      ],
+      "sha256": "944c0963cfea61ed25edb7e2827206823cd348ac0515bf2a52d05c0994d58ec2",
+      "server": [
+        [
+          "I device: AQL backend, 1 device(s) [0:gfx1201]",
+          "I speculation: 'dflash2' proposes 3 token(s) in ONE block pass over 4 row(s) (mask id 201818, window 2048); prompt lookup fills in for any sequence it declines",
+          "I chunk geometry: quantum 16 (attn block 16, state chunk 1), checkpoint interval 2048, max_tok 2048 -> prefill chunks of at most 2048",
+          "I kv: the cache can grow to 9.35 GiB a card -- 1174304 tokens of context, 4.5 sessions at 262144, 6.60 KiB a token at kv-cache-dtype i8 -- with every block it lends the experts taken back; 0 B of that is per-sequence state, and nothing is lent: it is all the cache's",
+          "I   vram split                         weights 19.93 GiB (experts 0 B of it), KV cache 9.36 GiB, a card",
+          "I   kv cache                           9.35 GiB a card: 1174304 tokens, 4.5 sessions at 262144",
+          "I model muse15: loaded on card(s) 0 in 4.5 s, holding 30.55 GiB a card (paging owner 1)"
+        ]
+      ],
+      "load_s": 6.72,
+      "sample_count": 31,
+      "peak_gib": [
+        0.056,
+        31.001
+      ],
+      "busy_pct": [
+        0.0,
+        97.1
+      ],
+      "min_available_gib": 46.11,
+      "swap_pages": [
+        0,
+        0
+      ]
+    },
+    {
+      "bits": 8,
+      "revision": "dc1fe61cf34d65a9d997602ff489d0d9d219d5a1",
+      "tp": 1,
+      "options": {
+        "slots": 4,
+        "width": 3,
+        "context": 128000,
+        "budget": 1024,
+        "patches": 0
+      },
+      "tasks": [
+        "single-tool",
+        "explicit",
+        "low"
+      ],
+      "config": "server:\n  host: 0.0.0.0\n  port: 8000\nmemory:\n  gpu-headroom-mib: 768\nmodels:\n  muse15:\n    model: \"/models/muse.rad\"\n    tp: 1\n    tp-wire: \"exact\"\n    max-model-len: 128000\n    max-num-seqs: 4\n    max-num-batched-tokens: 1024\n    kv-cache-dtype: \"i8\"\n    num-speculative-tokens: 3\n    prefix-cache-mib: 4096\n    checkpoint-slots: 32\n    mm-max-patches: 0\n    temp: 1.0\n    top-p: 0.95\n    top-k: 64\n    reasoning-effort-map: {\"max\": \"xhigh\"}\n    default-max-tokens: 16384\n    max-tokens-cap: 16384\n",
+      "completed": true,
+      "records": [
+        {
+          "name": "server",
+          "metrics": {
+            "vllm:num_requests_running": 0.0,
+            "vllm:num_requests_waiting": 0.0,
+            "vllm:kv_cache_usage_perc": 0.0,
+            "radiance:kv_cache_max_tokens": 308448.0,
+            "radiance:kv_cache_max_bytes": 2371782400.0,
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 0.0,
+            "radiance:draft_accepted_total": 0.0
+          }
+        },
+        {
+          "name": "warm",
+          "submitted": 1,
+          "wall": 0.859951143967919,
+          "rows": [
+            {
+              "usage": {
+                "prompt_tokens": 171,
+                "completion_tokens": 48,
+                "total_tokens": 219,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.10450200398918241,
+              "end": 0.859951143967919,
+              "decode_tps": 62.21464492146075,
+              "gap_ms": {
+                "n": 14,
+                "p50": 53.803045477252454,
+                "p95": 55.39097398286685,
+                "mean": 53.940086072543636
+              },
+              "sha256": "005c5470b888fad7c6d5ee2e299c96c9b85effdd83965f64551b0d87cb1974b8"
+            }
+          ],
+          "tps": 55.81712442235052,
+          "ttft": {
+            "n": 1,
+            "p50": 0.10450200398918241,
+            "p95": 0.10450200398918241,
+            "mean": 0.10450200398918241
+          },
+          "decode": {
+            "n": 1,
+            "p50": 62.21464492146075,
+            "p95": 62.21464492146075,
+            "mean": 62.21464492146075
+          },
+          "overlap": 0.7554491399787366,
+          "peak": {
+            "vllm:num_requests_running": 1.0,
+            "vllm:num_requests_waiting": 0.0,
+            "kv": 0.02397260256111622
+          },
+          "delta": {
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 39.0,
+            "radiance:draft_accepted_total": 32.0
+          }
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "required",
+          "city": "Paris",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Paris\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "auto",
+          "city": "Dublin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Dublin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "medium",
+          "choice": "required",
+          "city": "Madrid",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Madrid\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": {
+            "type": "function",
+            "function": {
+              "name": "get_weather"
+            }
+          },
+          "city": "Tokyo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Tokyo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "required",
+          "city": "Berlin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Berlin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "default",
+          "mode": "none",
+          "choice": "auto",
+          "city": "Oslo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Oslo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "csharp",
+          "answer": "(-2, -1)",
+          "passed": true
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "none",
+          "choice": "required",
+          "city": "Paris",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Paris\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "none",
+          "choice": "auto",
+          "city": "Dublin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": false,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Dublin\"}"
+            },
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Dublin\"}"
+            }
+          ],
+          "leak": true
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "medium",
+          "choice": "required",
+          "city": "Madrid",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": false,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Madrid\"}"
+            },
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Madrid\"}"
+            }
+          ],
+          "leak": true
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "none",
+          "choice": {
+            "type": "function",
+            "function": {
+              "name": "get_weather"
+            }
+          },
+          "city": "Tokyo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": false,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Tokyo\"}"
+            },
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Tokyo\"}"
+            }
+          ],
+          "leak": true
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "none",
+          "choice": "required",
+          "city": "Berlin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": false,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Berlin\"}"
+            },
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Berlin\"}"
+            }
+          ],
+          "leak": true
+        },
+        {
+          "name": "single-call",
+          "policy": "explicit",
+          "mode": "none",
+          "choice": "auto",
+          "city": "Oslo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": false,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Oslo\"}"
+            },
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Oslo\"}"
+            }
+          ],
+          "leak": true
+        },
+        {
+          "name": "csharp",
+          "answer": "(-2, -1)",
+          "passed": true
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": "required",
+          "city": "Paris",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Paris\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": "auto",
+          "city": "Dublin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Dublin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": "required",
+          "city": "Madrid",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Madrid\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": {
+            "type": "function",
+            "function": {
+              "name": "get_weather"
+            }
+          },
+          "city": "Tokyo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Tokyo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": "required",
+          "city": "Berlin",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Berlin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "single-call",
+          "policy": "low",
+          "mode": "low",
+          "choice": "auto",
+          "city": "Oslo",
+          "status": 200,
+          "finish": "tool_calls",
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Oslo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "csharp",
+          "answer": "(-2, -1)",
+          "passed": true
+        }
+      ],
+      "sha256": "53a37f4918ba2daf8a5bc44b0f08b2369d9b07b1c2d5f5387cc68cc17c9179bc",
+      "server": [
+        [
+          "I device: AQL backend, 1 device(s) [0:gfx1201]",
+          "I speculation: 'dflash2' proposes 3 token(s) in ONE block pass over 4 row(s) (mask id 201818, window 2048); prompt lookup fills in for any sequence it declines",
+          "I chunk geometry: quantum 16 (attn block 16, state chunk 1), checkpoint interval 2048, max_tok 1024 -> prefill chunks of at most 1024",
+          "I kv: the cache can grow to 2.21 GiB a card -- 308448 tokens of context, 2.4 sessions at 128000, 6.60 KiB a token at kv-cache-dtype i8 -- with every block it lends the experts taken back; 0 B of that is per-sequence state, and nothing is lent: it is all the cache's",
+          "I   vram split                         weights 28.05 GiB (experts 0 B of it), KV cache 2.21 GiB, a card",
+          "I   kv cache                           2.21 GiB a card: 308448 tokens, 2.4 sessions at 128000",
+          "I model muse15: loaded on card(s) 0 in 5.7 s, holding 30.55 GiB a card (paging owner 1)"
+        ]
+      ],
+      "load_s": 6.52,
+      "sample_count": 47,
+      "peak_gib": [
+        0.056,
+        30.978
+      ],
+      "busy_pct": [
+        0.0,
+        97.9
+      ],
+      "min_available_gib": 46.2,
+      "swap_pages": [
+        0,
+        0
+      ]
+    }
+  ]
+}

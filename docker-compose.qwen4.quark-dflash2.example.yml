@@ -1,0 +1,7 @@
+# Experimental AMD Quark target only. Layer after qwen4.example and
+# qwen4.dflash2.example. Use a verified AMD model and BF16 disk Engram.
+services:
+  qwen4:
+    environment:
+      VLLM_ROCM_USE_AITER: "1"
+      RADIANCE_QUARK_MXFP4_MOE: "${RADIANCE_QUARK_MXFP4_MOE:-1}"

@@ -1,0 +1,26 @@
+server:
+  host: 0.0.0.0
+  port: 8000
+memory:
+  gpu-headroom-mib: 768
+models:
+  muse15:
+    model: "/models/muse.rad"
+    tp: 2
+    tp-wire: "exact"
+    max-model-len: 262144
+    max-num-seqs: 32
+    max-num-batched-tokens: 1024
+    kv-cache-dtype: "i8"
+    num-speculative-tokens: 15
+    prefix-cache-mib: 4096
+    checkpoint-slots: 32
+    mm-max-patches: 16384
+    temp: 1.0
+    top-p: 0.95
+    top-k: 64
+    reasoning-effort-map: {"max": "xhigh"}
+    default-max-tokens: 16384
+    max-tokens-cap: 16384
+    draft-short-from: 3
+    prefill-interleave: "auto:0.25"

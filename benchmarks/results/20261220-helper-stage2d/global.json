@@ -1,0 +1,48 @@
+{
+  "scope": "Offline IQ5R performance preview only",
+  "implementation": "e3d437055fc37d7c7ea28c2487a01590b755987c",
+  "settings": {
+    "pci": "0000:18:00.0",
+    "gpu": "R9700 gfx1201",
+    "tp": 1,
+    "vllm": "0.35.0",
+    "image": "sha256:45227477f526e555e94bffcaef85ed13ef624dd414d0255da29b9cc8aa7e42ef",
+    "target": "StillDeadcode/qwen4-35b-a3b-iqr-v4",
+    "revision": "55a158458c48806f745b01dc5112ec418991bf88",
+    "file": "qwen4-35b-a3b-iq5r-v4-df2-1215.rad",
+    "sha256": "d48a182a1ac7d37fa9f31e5588839794c742d21daead681effb4d3267cc5e094",
+    "draft": "RadixArk/Qwen4-35B-A3B-Dflash2",
+    "draft_revision": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7",
+    "draft_precision": "BF16",
+    "text_only": true,
+    "kv": "fp8",
+    "host_kv": false,
+    "expert_offload": false,
+    "engram": "IQ5R disk O_DIRECT io_uring",
+    "graph": "FULL_DECODE_ONLY",
+    "max_num_seqs": 8,
+    "max_num_batched_tokens": 2048,
+    "launcher": "bash upstream/iqr-preview/run-tp1.sh global",
+    "draft_width": 3,
+    "kv_mib": 4608,
+    "max_model_len": 262144,
+    "attention_block": 2176,
+    "prefix_cache_retention_interval": 34816,
+    "graph_capture_sizes": [
+      4,
+      8,
+      16,
+      32
+    ],
+    "reader_threads": 16,
+    "reader_depth": 16,
+    "hc": "74287",
+    "routing": "lane4",
+    "causal_preview": false
+  },
+  "receipts": [
+    "global.rows"
+  ],
+  "control": "bash upstream/iqr-preview/run-tp1.sh global-control",
+  "control_scope": "Stage 2C panel with torch routing. Excludes the independent pair and second short panel."
+}

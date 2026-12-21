@@ -4,12 +4,13 @@
 # Use this after changing guarded patches, hooks, configs, or the entrypoint. It
 # intentionally does not rebuild torch, Triton, AITER, or vLLM. It does rebuild
 # the small Radiance/libr4d HIP extensions with the base image's pinned hipcc.
-ARG BASE_IMAGE=vllm-radiance:1.2.0-rc1.vllm0.34.0
+ARG BASE_IMAGE=vllm-radiance:1.2.0-rc1.vllm0.35.0
 FROM ${BASE_IMAGE}
 
 USER root
-ARG RADIANCE_VERSION=1.2.0-rc1.vllm0.34.0
-RUN python -c 'import importlib.metadata as m; assert m.version("vllm") == "0.34.0", "This overlay requires the v0.34 base; use Dockerfile.dev for a source upgrade"'
+ARG RADIANCE_VERSION=1.2.0-rc1.vllm0.35.0
+RUN python -c 'import importlib.metadata as m; assert m.version("vllm") == "0.35.0", "This overlay requires the v0.35 base; use Dockerfile.dev for a source upgrade"'
+ARG R4D_UPSTREAM_COMMIT=451b136874084650992668bed9e8662deb58de88
 ARG R4D_VERSION=0.5.0+rdna4.451b136
 ARG R4D_COMMIT=e8de4bc1f3dbd608dcb8d3ffceb6b48acdf83bb7
 ARG BUILD_JOBS=2
@@ -45,11 +46,12 @@ RUN set -eu; cd /opt/patches; \
              patch_dflash_fused_kv_fp8 patch_dflash_quant_exclusions patch_dflash_w4 \
              patch_dflash_selector_topk patch_gdn_metadata \
              patch_topk_composite \
-             patch_quark_mxfp4 patch_nvfp4_mxfp4 patch_quark_bf16_mtp patch_ar_maxbytes patch_ar_geometry \
+             patch_quark_mxfp4 patch_quark_mxfp4_moe patch_nvfp4_mxfp4 patch_quark_bf16_mtp patch_ar_maxbytes patch_ar_geometry \
              patch_kv_group_size patch_gdn_merge_inproj patch_dynwidth patch_verify_head \
              patch_kv_offload_registration patch_kv_offload_lifecycle patch_kv_offload_restore \
              patch_fp8_kv_sidecar \
-             patch_qwen_open_object_schema patch_qwen_tool_grammar; do \
+             patch_qwen_open_object_schema patch_qwen_tool_grammar patch_xgrammar_request_whitespace \
+             patch_chat_stream_tool_finish patch_completion_structured_reasoning patch_qwen4_runtime; do \
       echo "== applying $p =="; python "$p.py"; \
     done; \
     python -c "import ast,glob; [ast.parse(open(f).read()) for f in glob.glob('${SP}/radiance_*.py')]; print('patch overlay parse OK')"; \
@@ -69,10 +71,10 @@ RUN apt-get update \
  && patch --dry-run -p1 < /opt/patches/r4d_radiance_extras.patch \
  && patch -p1 < /opt/patches/r4d_radiance_extras.patch \
  && mkdir -p /tmp/radiance-maintained \
- && curl -fsSL "https://codeberg.org/StillDeadcode/radiance/archive/451b136874084650992668bed9e8662deb58de88.tar.gz" \
+ && curl -fsSL "https://codeberg.org/StillDeadcode/radiance/archive/${R4D_UPSTREAM_COMMIT}.tar.gz" \
       | tar -xzf - -C /tmp/radiance-maintained --strip-components=1 \
  && python /opt/patches/prepare_r4d.py --legacy /tmp/libr4d --upstream /tmp/radiance-maintained \
-      --version "${R4D_VERSION}" --upstream-commit 451b136874084650992668bed9e8662deb58de88 \
+      --version "${R4D_VERSION}" --upstream-commit "${R4D_UPSTREAM_COMMIT}" \
  && GFX_ARCH=gfx1201 JOBS=${BUILD_JOBS} OUT=${SP}/r4d.so ./build.sh \
  && WANT=$(echo "${R4D_VERSION}" | sed 's/^v//') \
  && python -c "import sys, torch, r4d; assert r4d.__version__ == sys.argv[1]; assert hasattr(r4d, 'ar_oneshot_2rank_exact_nq'); print('r4d RX4', r4d.__version__, 'kernels', len(r4d.kernels()))" "$WANT" \
@@ -90,7 +92,12 @@ RUN INC=$(python -m pybind11 --includes); \
  && python -c "import torch, radiance_mxfp4_fp8 as m; assert all(hasattr(m, n) for n in ('launch', 'launch_at', 'set_decode_scratch', 'launch_add_rms_quant', 'launch_silu_mul_quant', 'launch_gdn_norm_quant')); import radiance_mxfp4; assert hasattr(torch.ops.radiance, 'mxfp4_linear_pq'); print('radiance MXFP4 W4A8 RX5 extension and pre-quantized op OK')"
 
 COPY VERSION /opt/radiance_version
+COPY radiance_platform_probe.py ${SP}/
 COPY radiance_preamble.py /opt/radiance_preamble.py
 COPY radiance_entrypoint.sh /opt/radiance_entrypoint.sh
 RUN chmod +x /opt/radiance_entrypoint.sh
+# Never carry the base release's identity into a locally built overlay.
+ARG RADIANCE_REVISION=unknown
+LABEL org.opencontainers.image.version="${RADIANCE_VERSION}" \
+      org.opencontainers.image.revision="${RADIANCE_REVISION}"
 ENTRYPOINT ["/opt/radiance_entrypoint.sh"]

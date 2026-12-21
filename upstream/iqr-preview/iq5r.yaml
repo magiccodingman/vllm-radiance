@@ -1,0 +1,13 @@
+server:
+  host: 127.0.0.1
+  port: 18085
+models:
+  qwen4-35b-a3b:
+    model: /models/qwen4-35b-a3b-iq5r-v4-df2-1215.rad
+    tp: 1
+    max-num-seqs: 8
+    max-model-len: 8192
+    kv-cache-dtype: i8
+    ngram-placement: disk
+    checkpoint-slots: 32
+    num-speculative-tokens: 3

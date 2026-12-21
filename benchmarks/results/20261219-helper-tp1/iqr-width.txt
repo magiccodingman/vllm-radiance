@@ -1,0 +1,5 @@
+[rank0]: AssertionError: QSA ring capacity 12 must divide the attention block size 2240
+(MainProcess pid=1) INFO 12-19 22:40:55 [kv_cache_utils.py:908] kv cache group sizes (2176, 2176, 2176, 2176, 8, 2176, 2176)
+(MainProcess pid=1) INFO 12-19 22:41:01 [model_runner.py:1250] Graph capturing finished in 1 secs, took 0.33 GiB
+(MainProcess pid=1) INFO 12-19 22:49:03 [kv_cache_utils.py:908] kv cache group sizes (2304, 2304, 2304, 2304, 12, 2304, 2304)
+(MainProcess pid=1) INFO 12-19 22:49:19 [model_runner.py:1250] Graph capturing finished in 4 secs, took 0.33 GiB

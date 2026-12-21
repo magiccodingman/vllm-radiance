@@ -1,0 +1,99 @@
+# Radiance performance profiles
+
+The [repository guide](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/performance/README.md) is canonical for links and updates. Use the [registry](registry.yaml) to resolve a research profile for the hardware in front of you. No server starts during resolution. Existing Docker, Kubernetes and production defaults are unchanged. See the [optimization catalog](../docs/diagnostics/RADIANCE_PERFORMANCE_CATALOG.md) for earlier experiments.
+
+## First run
+
+Run from the repository root with Python and PyYAML on the inference host.
+
+```sh
+python tools/radiance.py profile --list
+python tools/radiance.py profile --model muse-iq8r
+python tools/radiance.py profile --model qwen4-iq5r --engine v035
+python tools/radiance.py profile --model muse-iq8r --pci 0000:06:00.0
+python tools/radiance.py profile --model muse-iq8r --set max-model-len=128000
+```
+
+Replace the example PCI address with the one assigned to you. With no selection the resolver considers all supported physical cards visible in sysfs, regardless of process visibility masks. It joins KFD gfx1201 nodes to DRM render devices by PCI address, checks vendor/device and total VRAM and host memory, and reports free memory and link data. This cannot establish ownership, available peer access or an allocation budget. Acquire the site lease and check current load, memory pressure, model hashes, container mounts, image and rollback before any launch.
+
+A registered ID declares the intended model. For automatic identification, supply a .rad path (full SHA-256 read, potentially expensive) or a Hugging Face directory (config.json fingerprint only). A config match cannot authenticate weights. Verify the exact staged revision separately. Unknown content or unsupported topology yields fallback with no settings. Missing paths and contradictory explicit requests are errors.
+
+Read the JSON before rendering. Use observations for scheduling. Match the exact engine, TP, prompt and generation budget or named workload, and separate primed reuse from cold prompts. Missing values are unknown. Compare p95_ttft_s to your first-token budget before using peak_active as a planning point. For example, eight IQ5R requests with 126,976 input and 1,024 output each reached eight active, with p95 TTFT of 308 seconds. A low-latency queue should avoid that combination. The observations disappear after overrides. A scheduler should distinguish these states.
+
+| Status | Action |
+| --- | --- |
+| fallback | Preserve existing runtime settings. Do not schedule a tuned profile. |
+| reference | Consult the named launcher. No automatic render. |
+| experimental | Check selected rules, rejection reasons, evidence and memory constraints before an isolated test. |
+| unmeasured | A user override invalidated measurements. Benchmark before using the new limits. |
+
+Hardware settings are overlaid by family, measured model/TP and explicit overrides in that order. Sources record the winner for each setting. Only the three Muse ceilings for context, sequences and prefill may be reduced. The exact Flash reference is read as a unit. No model inherits an optimization from a capability alone.
+
+## Choose a workload
+
+* **Muse IQ8R TP2** is the mixed-agent preference. Use exact TP transport, INT8 KV, 32 slots, 1,024 prefill tokens and auto:0.25 interleave. Draft width 15 shortens at three decoding sequences and stays short until one remains. In the [combined comparison](../benchmarks/results/20261220-helper-muse/combined.json), median solo wall output rose from 106.5 to 189.3 tokens/s. C32 fell from 1,138 to 1,111 aggregate tokens/s. Keep fixed three for a consistently saturated queue. The 464 tokens/s result used 16 primed 128K requests. Do not advertise 16 simultaneous cold 128K requests. Keep tool calls supervised.
+* **Muse IQ4R** has independent receipts. Consult [Muse scheduling](../docs/diagnostics/MUSE_SCHEDULING.md) and [capacity](../docs/diagnostics/MUSE_GLIMMER_PERFORMANCE.md) for TP1, repeats, vision and duplicate tool limitations. Neither configuration proves token parity with another width.
+* **Qwen4 IQ5R and AMD Quark MXFP4 TP2** use separate vLLM 0.35 overlays with FP8 KV, fixed three, direct Engram and the measured collective path. Native W4A16 belongs to Quark. IQ5R has 24 configured slots, MXFP4 has 16. Read the [Stage 3 envelope](../benchmarks/results/20261220-helper-stage3/README.md) before scheduling. The 262,144 limit is per sequence including output. It cannot be multiplied by slots. Use measured active counts for the matching length and cache state, reserve output, and queue excess work. Missing measurements mean unknown capacity.
+* **Qwen3.8 Flash** uses a separate tiered expert experiment with lossy transport. Preserve the mounted build and writable /stats requirement. Qwen4 FP8, Qwen3.8 FP8 and IQ5R TP1 point to their existing references. Never assume a dense Muse setting transfers to MoE.
+
+## Render explicitly
+
+```sh
+python tools/radiance.py profile --model muse-iq8r --experimental --format yaml > muse.yaml
+python tools/radiance.py profile --model qwen4-iq5r --experimental --format compose \
+  --template "$RC1_JSON" --models "$MODEL_ROOT" --scratch "$SCRATCH" > candidate.json
+docker compose -f candidate.json config -q
+```
+
+Use a private working directory outside Git. Muse YAML expects the recorded /models/muse.rad inside the pinned standalone container. Its internal listener binds all interfaces, so publish to loopback only. Qwen4 expects a trusted, resolved single-service [RC1](../docs/numerical-assurance/IE027_RC1.md) JSON template with the original devices, model and draft mounts and loopback binding. Keep site-specific paths local. The adapter reuses [Stage 3](../upstream/iqr-preview/stage3_config.py) and checks the final command, image and recorded flags. A renderer does not validate arbitrary host mounts or authorize launch.
+
+## Compare bounded candidates
+
+```sh
+python tools/radiance.py optimize --model muse-iq8r
+python tools/radiance.py optimize --model muse-iq8r --tasks c32-512 --save busy.json
+```
+
+For IQ4R, TP2 uses C8/C16/C32 from scale.json and TP1 compares solo/C4/C8 widths. Lossy transport is excluded. IQ8R TP1 rejects both historical controls due to tool failures. Keep that profile for supervised experiments only.
+
+The default offline comparison uses the two combined IQ8R TP2 arms. It ranks the geometric mean of the median wall output rates for solo, C32 and primed 128K C16. Use --max-p95 in seconds for a TTFT ceiling per wave. Missing waves, invalid completions, preemptions or explicit functional failures disqualify an arm. Historical arms may lack functional checks. Scores cannot establish quality or production readiness. Use --receipt with a matched run for other Muse targets. The IQ4R TP2 C8/C16/C32 panel selects a 4,096-token prefill budget among its eligible exact arms. This does not supersede the later mixed-workload profile. Inspect prompt lengths, caps and cache state before comparing. A single surviving arm gives no comparative recommendation. Saving creates a new file and never changes the registry.
+
+Optional live mode requires a separately provisioned trusted supervisor via --runner /absolute/path --budget 900. Only IQ8R TP2 with two frozen configurations is supported. The supervisor reads one JSON object on stdin with schema, model, revision, image, two configs, tasks and Unix deadline (maximum 3,600 seconds). It must own the lease, enforce deadline and guards, restore service even after interruption and emit only a combined-format receipt to stdout. Report the exact tasks solo, c32-512 and contracts-low per arm, including low-effort inspect_build, find_symbol, get_ticket and read_file checks. Late results are rejected. The client allows 120 seconds for teardown before timeout. The supervisor interface is tested with a mock. No live supervisor is installed by these tools.
+
+## Add or update a profile
+
+1. Check the [maintenance policy](../docs/maintenance/TESTING_POLICY.md) and prior results for the closest architecture. Record model revision, artifact fingerprint, compiler/runtime and topology. Keep a new runtime under a distinct engine key if an older receipt still depends on the previous pin.
+2. Add the smallest reusable rule with required capabilities, explicit conflicts, engine and a matched evidence path. Register the model family and opt in per TP only after measurement. Use reference for an existing launcher when no measured adapter exists. Record limitations and failed transfers alongside wins.
+3. Prefer a measured configuration over copying flags. For Muse, bind the zero-based arm, revision and topology, and confirm the restored receipt. For a new runtime, implement a narrow renderer in [performance.py](../tools/performance.py) and compare its output to a sanitized receipt. Never put credentials, private Compose files or raw requests here.
+4. Extend [CPU tests](../tools/test_performance.py) for positive resolution, mismatched hardware, stale evidence and incompatible rules. Run the following checks. Keep hardware experiments separate from CI.
+
+```sh
+python tools/validate_control_plane.py
+python tools/radiance.py test pr
+```
+
+5. On authorized hardware, run matched warm and fresh requests, record completed and peak active separately, and inspect TTFT, preemptions, restoration and any functional regressions. Refresh the profile, evidence links and catalog together. Preserve the old control for rollback. Follow the [release policy](../docs/maintenance/RELEASE_POLICY.md) before changing any default.
+
+## Qwen4 transfer experiment on dual R9700
+
+Use `python performance/compare.py` for the [control](control.json), [dynamic](dynamic.json), [chunk](chunk.json) and [slots32](slots32.json) receipts. Each keeps exact arguments, the image digest, GDN result, timings, short waves and capacity counters. Each arm ran once on the same host. Short waves repeat in the printed table when the same server ran two capacity waves. Active and queued are independent observed peaks.
+
+To reproduce, render the IQ5R TP2 service above. Use each receipt's command array with that service, the same binaries, device order and existing Stage 3 admission and restoration procedure. Hold 10 GiB of FP8 KV per GPU constant. Verify actual GDN block size, health, smoke and the three prefix-resume cases before timing. Run in a separately authorized isolated window.
+
+```sh
+python upstream/iqr-preview/stage3_panel.py 2 8 24 24
+python benchmarks/bin/run_serving_capacity.py --model qwen4-dev \
+  --input-tokens 7936 --output-tokens 256 --concurrency 8 --request-timeout 460 \
+  --salt "$UNIQUE_RUN_ID-cap-8192-8-256" --server-metrics --output wave.json
+```
+
+Use a new salt for every wave. Only slots32 adds 1,792 input plus 256 output at C32, with graph sizes 112 and 128 added. Dynamic requests seven proposals for batch sizes one and two, three for sizes three through 24. It also changes graph geometry and the GDN block from 2,176 to 2,304. Configuration alone cannot prove per-step dispatch. Chunk reduces prefill from 6,144 to 4,608. An initial 4,352 attempt (rh3-NXODxshm) stopped before timing because the prefix-resume gate requires two blocks plus 11 tokens. Its endpoint was restored. This is a harness constraint. The experiment does not establish a runtime failure at 4,352.
+
+| IQ5R TP2 | Solo TPS | C24 TPS, two waves | Fresh 8K C8 TPS | C8 p95 TTFT seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed 3, 24 slots, 6,144 prefill | 84.6 | 625.8 / 666.2 | 117.9 | 13.62 |
+| Dynamic 7 to 3 | 94.5 | 498.2 / 514.5 | 117.2 | 13.66 |
+| 4,608 prefill | 84.5 | 638.1 / 640.1 | 117.2 | 13.93 |
+| 32 slots | 85.1 | 659.8 / 640.6 | 119.2 | 13.58 |
+
+Keep fixed three and 24 slots for the shared IQ5R queue. Dynamic helped the solo prompt and lost about 22% of mean C24 throughput. The smaller chunk showed no clear benefit. The 32-slot run reached 32 active and 452.2 aggregate TPS on a single fresh 2K wave with p95 first token of 12.1 seconds. That is a useful capacity lead for short jobs. It does not establish sustained C32 or any long-context uplift. The small C8 differences are within a range where repeatability is unknown. These figures measure output tokens per wall second including prefill. No broader numerical or release qualification is implied.

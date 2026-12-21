@@ -1,5 +1,6 @@
 """Honor the per-request XGrammar compact JSON opt-in on vLLM 0.34."""
 import argparse
+import sysconfig
 import ast
 from pathlib import Path
 
@@ -68,7 +69,7 @@ def patched_files(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path("/opt/vllm/lib/python3.12/site-packages/vllm/v1/structured_output"))
+    parser.add_argument("--root", type=Path, default=Path(sysconfig.get_paths()["purelib"]) / "vllm/v1/structured_output")
     args = parser.parse_args()
     for path, code in patched_files(args.root).items():
         path.write_text(code)

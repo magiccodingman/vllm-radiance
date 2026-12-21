@@ -1,0 +1,24 @@
+(MainProcess pid=1) INFO 12-20 05:09:51 [ngram_embedding.py:195] PLE disk offload reads rows with O_DIRECT (io_uring, 16 threads)
+IQPLACED 4217470976 22762006528
+(MainProcess pid=1) INFO 12-20 05:11:22 [model_runner.py:464] Model loading took 22.11 GiB memory and 91.754584 seconds
+(MainProcess pid=1) INFO 12-20 05:11:27 [model_runner.py:1250] Graph capturing finished in 1 secs, took 0.40 GiB
+IQMOVES warm 411 135 840
+IQMOVES warm-c1 20 12 665
+IQMOVES coding-c1 16 7 2905
+IQMOVES warm-c8 12 3 665
+IQMOVES coding-c8 147 47 3535
+IQMOVES coding-c8-2 65 64 3535
+IQMOVES coding-c8-3 1 1 3535
+IQMOVES warm-c16 58 14 665
+IQMOVES coding-c16 445 166 3500
+IQMOVES coding-c16-2 141 117 3500
+IQMOVES coding-c16-3 24 3 3500
+IQMOVES warm-review 168 24 665
+IQMOVES review 407 161 6370
+IQMOVES coding 790 331 8085
+IQMOVES timed-coding 213 98 8085
+IQMOVES profile-coding 40 3 1190
+IQMOVES agent-0-c4 1506 556 3745
+IQMOVES agent-1-c8 1925 548 3780
+IQMOVES agent-2-c16 4714 743 4375
+IQMOVES agent-3-c16 4479 631 4375

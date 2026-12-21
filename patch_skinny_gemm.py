@@ -16,7 +16,7 @@ from _patchlib import apply
 SP = Path(sysconfig.get_paths()["purelib"])
 UTIL = SP / "vllm/model_executor/layers/utils.py"
 
-ANCHOR = "    from vllm.platforms.rocm import on_gfx1x, on_gfx9, on_gfx11, on_gfx950\n"
+ANCHOR = "    from vllm.platforms.rocm import on_gfx1x, on_gfx9, on_gfx11, on_gfx950, on_rdna4\n"
 # Insert after upstream's batch-invariant early return; never bypass that contract.
 NEW = ANCHOR + (
     "    # --- RADIANCE skinny GEMM kernel (patch_skinny_gemm.py) ---\n"

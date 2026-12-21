@@ -1,0 +1,648 @@
+--- helper/vllm/model_executor/determinism/batch_invariant.py
++++ merged/vllm/model_executor/determinism/batch_invariant.py
+@@ -309,7 +309,7 @@
+             ),
+         )
+ 
+-    if not _BLOCK_SIZES_RESOLVED:
++    if dtype != torch.bfloat16 and not _BLOCK_SIZES_RESOLVED:
+         _resolve_block_sizes()
+     configs = {
+         torch.bfloat16: {
+--- helper/vllm/model_executor/layers/layernorm.py
++++ merged/vllm/model_executor/layers/layernorm.py
+@@ -429,6 +429,12 @@
+         return self.forward_cuda(x, z)
+ 
+ 
++from os import getenv as _norm_env
++from vllm.logger import init_logger as _norm_logger
++_norm4_log = _norm_logger(__name__)
++_norm4_enabled = _norm_env("RADIANCE_GDN_NORM4") == "1"
++
++
+ def _fla_rms_norm_gated(
+     x: torch.Tensor,
+     z: torch.Tensor | None,
+@@ -442,6 +448,42 @@
+         rmsnorm_fn,
+     )
+ 
++    if (
++        _norm4_enabled and x.shape == (8, 16, 128)
++        and x.dtype == torch.bfloat16 and x.is_contiguous()
++        and z is not None and z.shape == x.shape and z.dtype == x.dtype
++        and z.stride() == (6144, 128, 1)
++        and weight.shape == (128,) and weight.dtype == x.dtype
++        and eps == 1e-6 and group_size is None
++        and norm_before_gate and activation == "sigmoid"
++    ):
++        _norm4_log.info_once("Radiance GDN norm4 dispatch")
++        return torch.cat((
++            rmsnorm_fn(x[:4], weight, None, z=z[:4], eps=eps,
++                       group_size=None, norm_before_gate=True, activation="sigmoid"),
++            rmsnorm_fn(x[4:], weight, None, z=z[4:], eps=eps,
++                       group_size=None, norm_before_gate=True, activation="sigmoid"),
++        ), dim=0)
++
++    from vllm.radiance_mixed4 import active
++    width = active(len(x))
++    if (
++        _norm4_enabled and width > 0 and x.shape == (len(x), 16, 128)
++        and x.dtype == torch.bfloat16 and x.is_contiguous()
++        and z is not None and z.shape == x.shape and z.dtype == x.dtype
++        and z.stride() == (6144, 128, 1)
++        and weight.shape == (128,) and weight.dtype == x.dtype
++        and eps == 1e-6 and group_size is None
++        and norm_before_gate and activation == "sigmoid"
++    ):
++        _norm4_log.info_once("Radiance mixed norm rows=%d width=%d", len(x), width)
++        return torch.cat((
++            rmsnorm_fn(x[:width], weight, None, z=z[:width], eps=eps,
++                       group_size=None, norm_before_gate=True, activation="sigmoid"),
++            rmsnorm_fn(x[width:], weight, None, z=z[width:], eps=eps,
++                       group_size=None, norm_before_gate=True, activation="sigmoid"),
++        ), dim=0)
++
+     return rmsnorm_fn(
+         x,
+         weight,
+--- helper/vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py
++++ merged/vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py
+@@ -5,6 +5,11 @@
+ import functools
+ import itertools
+ import os
++# Keep the optional BF16 probe outside production traces and packed projections.
++_RADIANCE_CERT_PROBE = (
++    os.getenv("RADIANCE_CERTIFIED_PREFILL_MANIFEST") is not None
++    or os.getenv("RADIANCE_CERTIFIED_PREFILL_SHA256") is not None
++)
+ from collections.abc import Callable
+ from types import ModuleType
+ from typing import Literal
+@@ -1577,6 +1582,12 @@
+         ):
+             num_tokens = hidden_states.size(0)
+             projected_states_qkvz, _ = self.in_proj_qkvz(hidden_states)
++            if _RADIANCE_CERT_PROBE and ".layers.4." in "." + self.prefix:
++                from vllm.radiance_certified_prefill import apply as certified_prefill
++
++                certified_prefill(
++                    "gdn_qkvz", hidden_states, projected_states_qkvz, self.in_proj_qkvz.weight,
++                )
+             projected_states_ba, _ = self.in_proj_ba(hidden_states)
+             projected_states_qkvz = projected_states_qkvz.view(num_tokens, -1)
+             projected_states_ba = projected_states_ba.view(num_tokens, -1)
+--- helper/vllm/model_executor/layers/quantization/quark/quark_moe.py
++++ merged/vllm/model_executor/layers/quantization/quark/quark_moe.py
+@@ -1569,7 +1569,16 @@
+         _radiance_rdna4_w4a16_enabled()
+         and RadianceQuarkW4A16Experts._supports_activation(moe.activation)
+         and moe.moe_backend == "auto"
+-        and getattr(model, "model_type", None) in ("qwen3_5_moe", "qwen4_exp")
++        and (
++            getattr(model, "model_type", None) == "qwen3_5_moe"
++            or (
++                getattr(model, "model_type", None) == "qwen4_exp"
++                and getattr(model, "architectures", None)
++                == ["Qwen4MoeForConditionalGeneration"]
++                and getattr(getattr(model, "text_config", None), "model_type", None)
++                == "qwen4_exp_text"
++            )
++        )
+         and (moe.hidden_dim, moe.intermediate_size, moe.num_experts, moe.experts_per_token)
+         == (2048, 512, 256, 8)
+         and moe.moe_parallel_config.tp_size in (1, 2)
+--- helper/vllm/model_executor/layers/utils.py
++++ merged/vllm/model_executor/layers/utils.py
+@@ -477,6 +477,10 @@
+     return False
+ 
+ 
++from os import getenv as _radiance_group4_getenv
++_RADIANCE_GROUP4 = _radiance_group4_getenv("RADIANCE_RDNA4_BF16_GROUP4") == "1"
++
++
+ def rocm_unquantized_gemm_impl(
+     x: torch.Tensor, weight: torch.Tensor, bias: torch.Tensor | None = None
+ ) -> torch.Tensor:
+@@ -540,6 +544,21 @@
+ 
+         return gemm_a16w16(x, weight, bias)
+ 
++    from vllm.radiance_mixed4 import active
++    width = active(n)
++    if (
++        _RADIANCE_GROUP4 and width and envs.VLLM_ROCM_USE_SKINNY_GEMM
++        and on_rdna4() and x.dim() == 2 and x.is_contiguous()
++        and k % 32 == 0 and (m > 8 or ((width > 8 or width in (1, 4)) and m == 1 and k == 2048)) and bias is None
++        and x.dtype == weight.dtype == torch.bfloat16
++        and skinny_operands_compatible and lmhead_skinny_guard_permits(weight, width)
++    ):
++        if m == 1:
++            logger.info_once("IE027 joint gate rows=%d width=%d", n, width)
++        logger.info_once("Radiance mixed4 linear rows=%d width=%d", n, width)
++        return torch.cat((rocm_unquantized_gemm_impl(x[:width], weight),
++                          rocm_unquantized_gemm_impl(x[width:], weight)), dim=0)
++
+     use_skinny_n5to8 = (
+         envs.VLLM_ROCM_USE_SKINNY_GEMM
+         and on_rdna4()
+@@ -551,6 +570,16 @@
+         and skinny_operands_compatible
+         and swmmac_bias_compatible
+     )
++
++    if (
++        _RADIANCE_GROUP4 and use_skinny_n5to8 and n == 8
++        and x.dtype == torch.bfloat16 and bias is None
++        and x.is_contiguous() and (m > 8 or (m == 1 and k == 2048))
++        and lmhead_skinny_guard_permits(weight, 4)
++    ):
++        # Delegate both halves to stock dispatch. Never couple rows across calls.
++        return torch.cat((rocm_unquantized_gemm_impl(x[:4], weight),
++                          rocm_unquantized_gemm_impl(x[4:], weight)), dim=0)
+ 
+     if use_skinny_n5to8:
+         x_view = x.reshape(-1, x.size(-1)).contiguous()
+--- helper/vllm/models/qwen4_exp/amd/hyperconnection.py
++++ merged/vllm/models/qwen4_exp/amd/hyperconnection.py
+@@ -21,6 +21,10 @@
+         hidden_states, attention_output, injection
+     )
+ """
++
++from os import getenv as _radiance_getenv
++
++_RADIANCE_QWEN4_INVARIANT_KV = _radiance_getenv("RADIANCE_QWEN4_INVARIANT_KV") == "1"
+ 
+ import torch
+ from torch import nn
+@@ -279,7 +283,12 @@
+             injection = None
+ 
+         lowrank = hc_silu(lowrank, self.hc_count)
+-        gate = self.input_mix_weight_up(lowrank)  # [M, D]
++        if _RADIANCE_QWEN4_INVARIANT_KV:
++            from vllm.model_executor.determinism.batch_invariant import linear_batch_invariant
++
++            gate = linear_batch_invariant(lowrank, self.input_mix_weight_up.weight)
++        else:
++            gate = self.input_mix_weight_up(lowrank)  # [M, D]
+         block_input = hc_gate_mix(xn, gate, self.hc_count)
+ 
+         return hidden_states, block_input, injection
+@@ -338,7 +347,12 @@
+             injection = None
+ 
+         lowrank = hc_silu(lowrank, self.hc_count)
+-        gate = self.input_mix_weight_up(lowrank)  # [M, D]
++        if _RADIANCE_QWEN4_INVARIANT_KV:
++            from vllm.model_executor.determinism.batch_invariant import linear_batch_invariant
++
++            gate = linear_batch_invariant(lowrank, self.input_mix_weight_up.weight)
++        else:
++            gate = self.input_mix_weight_up(lowrank)  # [M, D]
+         block_input = hc_gate_mix(xn, gate, self.hc_count)
+ 
+         return hidden_states, block_input, injection
+--- helper/vllm/models/qwen4_exp/amd/model.py
++++ merged/vllm/models/qwen4_exp/amd/model.py
+@@ -1,6 +1,10 @@
+ # SPDX-License-Identifier: Apache-2.0
+ # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+ """Inference-only Qwen4Exp model."""
++
++from os import getenv as _radiance_getenv
++
++_RADIANCE_QWEN4_INVARIANT_KV = _radiance_getenv("RADIANCE_QWEN4_INVARIANT_KV") == "1"
+ 
+ from collections.abc import Iterable
+ from itertools import islice
+@@ -183,6 +187,49 @@
+             self.experts.moe_config.skip_final_all_reduce = False
+         config = vllm_config.model_config.hf_text_config
+         self.n_shared_experts = int(config.shared_expert_intermediate_size > 0)
++        if _RADIANCE_QWEN4_INVARIANT_KV:
++            from vllm.model_executor.determinism.batch_invariant import (
++                _resolve_block_sizes,
++                mm_dtype_batch_invariant,
++            )
++
++            # Resolve device-dependent launch settings before Dynamo traces forward.
++            _resolve_block_sizes()
++
++            gate = self.gate
++            if not gate.is_unquantized or gate.bias is not None:
++                raise RuntimeError("Invariant router diagnostics require an unquantized bias-free gate")
++
++            def invariant_router_forward(x):
++                weight = gate.weight
++                if weight.dtype not in (torch.bfloat16, torch.float32):
++                    raise RuntimeError(f"Unsupported router weight dtype: {weight.dtype}")
++                if x.ndim != 2:
++                    raise RuntimeError(f"Expected a 2D router operand, got {x.ndim}D")
++                result = mm_dtype_batch_invariant(
++                    x.to(weight.dtype), weight.t(), gate.out_dtype or weight.dtype
++                )
++                return gate._return(result)
++
++            gate.forward = invariant_router_forward
++
++
++            if self.n_shared_experts:
++                from vllm.model_executor.determinism.batch_invariant import linear_batch_invariant
++                from vllm.model_executor.layers.linear import UnquantizedLinearMethod
++
++                if self.shared_expert is None:
++                    raise RuntimeError("Shared expert diagnostic requires an independent shared expert")
++
++                def invariant_shared_linear(layer, x, bias=None):
++                    if x.dtype != torch.bfloat16 or layer.weight.dtype != torch.bfloat16:
++                        raise RuntimeError("Shared expert diagnostic requires BF16 linear operands")
++                    return linear_batch_invariant(x, layer.weight, bias)
++
++                for linear in (self.shared_expert.down_proj, self.shared_expert.expert_gate):
++                    if not isinstance(linear.quant_method, UnquantizedLinearMethod):
++                        raise RuntimeError("Shared expert diagnostic requires an unquantized shared expert")
++                    linear.quant_method.apply = invariant_shared_linear
+ 
+ 
+ class Qwen4ExpDecoderLayer(nn.Module):
+@@ -229,6 +276,20 @@
+                 gqa_interleaved_layout=False,
+                 reduce_results=not self.use_hc_sequence_parallel,
+             )
++            if self.layer_idx in (0, 1):
++                from vllm.model_executor.determinism.batch_invariant import linear_batch_invariant
++                from vllm.model_executor.layers.linear import UnquantizedLinearMethod
++
++                projection = self.linear_attn.in_proj_qkvz
++                if not isinstance(projection.quant_method, UnquantizedLinearMethod):
++                    raise RuntimeError("Invariant QKVZ diagnostic requires unquantized weights")
++
++                def invariant_qkvz(layer, x, bias=None):
++                    if x.dtype != torch.bfloat16 or layer.weight.dtype != torch.bfloat16:
++                        raise RuntimeError("Invariant QKVZ diagnostic requires BF16 operands")
++                    return linear_batch_invariant(x, layer.weight, bias)
++
++                projection.quant_method.apply = invariant_qkvz
+         elif layer_type in _QSA_LAYER_TYPES:
+             use_qsa = getattr(config, "indexer_n_heads", None) is not None
+             if not use_qsa:
+--- helper/vllm/models/qwen4_exp/amd/ops/qsa.py
++++ merged/vllm/models/qwen4_exp/amd/ops/qsa.py
+@@ -3,6 +3,14 @@
+ """Triton kernels for the Qwen4Exp weight-free QSA path."""
+ 
+ from __future__ import annotations
++
++from os import getenv as _radiance_getenv
++
++from .radiance_qsa_order import order_selection as _radiance_order_selection
++_RADIANCE_QSA_FUSED = _radiance_getenv("RADIANCE_QWEN4_QSA_FUSED_DECODE") == "1"
++_RADIANCE_QSA_ORDER = _radiance_getenv("RADIANCE_QWEN4_QSA_ORDER") == "1"
++
++_RADIANCE_QWEN4_INVARIANT_KV = _radiance_getenv("RADIANCE_QWEN4_INVARIANT_KV") == "1"
+ 
+ import functools
+ import math
+@@ -1167,6 +1175,23 @@
+                 block_topk,
+                 columns,
+             )
++        elif _RADIANCE_QWEN4_INVARIANT_KV:
++            # Stable descending sort breaks ties by
++            # ascending request-relative compressed block index.
++            width = min(columns, block_topk)
++            col = torch.arange(columns, device=q.device)
++            valid = col[None, :] < visible_blocks.reshape(-1, 1)
++            masked = logits.masked_fill(~valid, float("-inf"))
++            order = torch.argsort(masked, dim=-1, descending=True, stable=True)
++            blocks.fill_(-1)
++            # Separate validity from score so a visible -inf remains eligible.
++            ranked_valid = valid.gather(1, order)
++            rank_valid = torch.argsort(
++                ranked_valid.to(torch.int32), dim=-1, descending=True, stable=True
++            )
++            selected = order.gather(1, rank_valid[:, :width])
++            keep = torch.arange(width, device=q.device)[None, :] < visible_blocks.reshape(-1, 1)
++            blocks[:, :width].copy_(selected.masked_fill(~keep, -1))
+         else:
+             ops.top_k_per_row_decode(
+                 logits,
+@@ -1177,6 +1202,11 @@
+                 logits.stride(0),
+                 logits.stride(1),
+                 block_topk,
++            )
++        if _RADIANCE_QSA_ORDER:
++            _radiance_order_selection(
++                blocks, visible_blocks, logits, has_prefill, token_topk, compress_ratio,
++                fused=_RADIANCE_QSA_FUSED,
+             )
+         expand_qsa_block_indices_cuda(
+             blocks,
+--- helper/vllm/models/qwen4_exp/amd/ple_layer.py
++++ merged/vllm/models/qwen4_exp/amd/ple_layer.py
+@@ -908,6 +908,10 @@
+     output.copy_(result)
+ 
+ 
++from vllm.radiance_qsa_backend import live_graph_boundary
++
++
++@live_graph_boundary
+ def qwen4_exp_ple_short_conv(
+     inputs: torch.Tensor,
+     residual: torch.Tensor,
+--- helper/vllm/models/qwen4_exp/amd/qsa.py
++++ merged/vllm/models/qwen4_exp/amd/qsa.py
+@@ -3,6 +3,15 @@
+ """AMD ROCm QSA owner with Triton and native Octave HIP kernels."""
+ 
+ from __future__ import annotations
++
++from os import getenv as _radiance_getenv
++# Keep the optional BF16 probe outside production traces and packed projections.
++_RADIANCE_CERT_PROBE = (
++    _radiance_getenv("RADIANCE_CERTIFIED_PREFILL_MANIFEST") is not None
++    or _radiance_getenv("RADIANCE_CERTIFIED_PREFILL_SHA256") is not None
++)
++
++_RADIANCE_QWEN4_INVARIANT_KV = _radiance_getenv("RADIANCE_QWEN4_INVARIANT_KV") == "1"
+ 
+ from typing import TYPE_CHECKING, ClassVar, cast
+ 
+@@ -427,6 +436,8 @@
+         if topk_buffer is None:
+             raise RuntimeError("QSA owner did not provide its top-k buffer")
+         logical_indices = topk_buffer[:num_tokens]
++        if _RADIANCE_QWEN4_INVARIANT_KV:
++            logical_indices = torch.sort(logical_indices, dim=-1).values
+         token_to_req = token_to_req[:num_tokens]
+         if self.octave_fmt is not None:
+             assert self._octave_positions is not None
+@@ -499,6 +510,18 @@
+ 
+         from .ops.qsa import qsa_sparse_paged_attention
+ 
++        from vllm.radiance_mixed4 import active
++        width = active(num_tokens)
++        if width > 0 and self.kv_cache_dtype in ("fp8", "fp8_e4m3"):
++            from vllm.logger import init_logger
++            init_logger(__name__).info_once("IE027 mixed QSA rows=%d width=%d kvheads=%d", num_tokens, width, key_cache.shape[2])
++            for part in (slice(0, width), slice(width, num_tokens)):
++                qsa_sparse_paged_attention(
++                    query[part], key_cache, value_cache, logical_indices[part],
++                    attn_metadata.block_table, token_to_req[part], output[part],
++                )
++            return output
++
+         qsa_sparse_paged_attention(
+             query[:num_tokens],
+             key_cache,
+@@ -762,6 +785,10 @@
+         hidden_states: torch.Tensor,
+     ) -> torch.Tensor:
+         qkv, _ = self.qkv_proj(hidden_states)
++        if _RADIANCE_CERT_PROBE and ".layers.3." in self.layer_name:
++            from vllm.radiance_certified_prefill import apply as certified_prefill
++
++            certified_prefill("main_qkv", hidden_states, qkv, self.qkv_proj.weight)
+         num_tokens = hidden_states.shape[0]
+         encoded_layer_name = _encode_layer_name(self.layer_name)
+         if self.use_fused_qsa_prepare:
+@@ -823,7 +850,11 @@
+         return output
+ 
+ 
+-def qwen4_exp_qsa_with_output(
++from vllm.radiance_qsa_backend import live_graph_boundary
++
++
++@live_graph_boundary
++def _qwen4_exp_qsa_with_output_live(
+     hidden_states: torch.Tensor,
+     positions: torch.Tensor,
+     query: torch.Tensor,
+@@ -847,6 +878,18 @@
+     )
+ 
+ 
++def qwen4_exp_qsa_with_output(
++    hidden_states: torch.Tensor,
++    positions: torch.Tensor,
++    query: torch.Tensor,
++    key: torch.Tensor,
++    value: torch.Tensor,
++    output: torch.Tensor,
++    layer_name: LayerNameType,
++) -> None:
++    _qwen4_exp_qsa_with_output_live(hidden_states, positions, query, key, value, output, layer_name)
++
++
+ direct_register_custom_op(
+     op_name="qwen4_exp_qsa_with_output",
+     op_func=qwen4_exp_qsa_with_output,
+@@ -854,7 +897,8 @@
+ )
+ 
+ 
+-def qwen4_exp_qsa_prepare_with_output(
++@live_graph_boundary
++def _qwen4_exp_qsa_prepare_with_output_live(
+     hidden_states: torch.Tensor,
+     positions: torch.Tensor,
+     qkv: torch.Tensor,
+@@ -879,6 +923,17 @@
+     )
+ 
+ 
++def qwen4_exp_qsa_prepare_with_output(
++    hidden_states: torch.Tensor,
++    positions: torch.Tensor,
++    qkv: torch.Tensor,
++    output: torch.Tensor,
++    gate: torch.Tensor,
++    layer_name: LayerNameType,
++) -> None:
++    _qwen4_exp_qsa_prepare_with_output_live(hidden_states, positions, qkv, output, gate, layer_name)
++
++
+ direct_register_custom_op(
+     op_name="qwen4_exp_qsa_prepare_with_output",
+     op_func=qwen4_exp_qsa_prepare_with_output,
+--- helper/vllm/models/qwen4_exp/amd/qsa_indexer.py
++++ merged/vllm/models/qwen4_exp/amd/qsa_indexer.py
+@@ -173,13 +173,16 @@
+     ) -> tuple[torch.Tensor, torch.Tensor]:
+         """Project replicated Q/K and split, leaving both operands unrotated."""
+         qk, _ = self.index_qk_proj(hidden_states)
+-        return qk.split(
++        projected = qk.split(
+             (
+                 self.index_n_heads * self.index_head_dim,
+                 self.index_kv_heads * self.index_head_dim,
+             ),
+             dim=-1,
+         )
++        from vllm.radiance_qsa_backend import substitute
++
++        return substitute(self, hidden_states, *projected)
+ 
+     def project_qk(
+         self,
+--- helper/vllm/v1/worker/gpu/model_runner.py
++++ merged/vllm/v1/worker/gpu/model_runner.py
+@@ -2177,55 +2177,63 @@
+         )
+         self.step_timing.forward_start()
+ 
+-        # Run model.
+-        if batch_desc.cg_mode == CUDAGraphMode.FULL:
+-            # Use explicit cudagraph replay for FULL mode.
+-            # NOTE(woosuk): Here, we don't need to pass the input tensors,
+-            # because they are already copied to the CUDA graph input buffers.
+-            assert self.cudagraph_manager is not None
+-            self.kv_connector.pre_forward(
+-                scheduler_output, input_batch, attn_metadata=attn_metadata
+-            )
+-            model_output = self.cudagraph_manager.run_fullgraph(batch_desc)
+-        else:
+-            # For piecewise and eager mode, just call model().
+-            batch_descriptor = BatchDescriptor(
+-                num_tokens=input_batch.num_tokens_after_padding,
+-                num_active_loras=batch_desc.num_active_loras,
+-            )
+-
+-            with set_forward_context(
+-                attn_metadata,
+-                self.vllm_config,
+-                num_tokens=input_batch.num_tokens_after_padding,
+-                cudagraph_runtime_mode=batch_desc.cg_mode,
+-                num_tokens_across_dp=dp_sync_state
+-                and dp_sync_state.num_tokens_across_dp,
+-                batch_descriptor=batch_descriptor,
+-                ubatch_slices=ubatch_slices,
+-                slot_mapping=slot_mappings_by_layer,
+-                skip_compiled=skip_compiled,
+-                is_padding=input_batch.is_padding,
+-            ):
++        from vllm.radiance_qsa_backend import projection_scope
++
++        from vllm.radiance_certified_prefill import scope as certified_prefill_scope
++
++        from vllm.radiance_mixed4 import scope as mixed4_scope
++        with (mixed4_scope(input_batch, batch_desc.cg_mode.name),
++              projection_scope(input_batch, batch_desc.cg_mode.name),
++              certified_prefill_scope(input_batch, batch_desc.cg_mode.name)):
++            # Run model.
++            if batch_desc.cg_mode == CUDAGraphMode.FULL:
++                # Use explicit cudagraph replay for FULL mode.
++                # NOTE(woosuk): Here, we don't need to pass the input tensors,
++                # because they are already copied to the CUDA graph input buffers.
++                assert self.cudagraph_manager is not None
+                 self.kv_connector.pre_forward(
+                     scheduler_output, input_batch, attn_metadata=attn_metadata
+                 )
+-                if ubatch_state is not None:
+-                    assert self.ubatch_runner is not None
+-                    model_output = self.ubatch_runner.run(
+-                        self.model, model_inputs, ubatch_state
++                model_output = self.cudagraph_manager.run_fullgraph(batch_desc)
++            else:
++                # For piecewise and eager mode, just call model().
++                batch_descriptor = BatchDescriptor(
++                    num_tokens=input_batch.num_tokens_after_padding,
++                    num_active_loras=batch_desc.num_active_loras,
++                )
++
++                with set_forward_context(
++                    attn_metadata,
++                    self.vllm_config,
++                    num_tokens=input_batch.num_tokens_after_padding,
++                    cudagraph_runtime_mode=batch_desc.cg_mode,
++                    num_tokens_across_dp=dp_sync_state
++                    and dp_sync_state.num_tokens_across_dp,
++                    batch_descriptor=batch_descriptor,
++                    ubatch_slices=ubatch_slices,
++                    slot_mapping=slot_mappings_by_layer,
++                    skip_compiled=skip_compiled,
++                    is_padding=input_batch.is_padding,
++                ):
++                    self.kv_connector.pre_forward(
++                        scheduler_output, input_batch, attn_metadata=attn_metadata
+                     )
+-                elif batch_desc.cg_mode == CUDAGraphMode.PIECEWISE:
+-                    # Run the PIECEWISE graph (compiled PW cudagraph or breakable
+-                    # cudagraph, chosen inside run_pw_graph). cg_mode is only
+-                    # PIECEWISE after the cudagraph manager exists.
+-                    assert self.cudagraph_manager is not None
+-                    model_output = self.cudagraph_manager.run_pw_graph(
+-                        self.model, model_inputs
+-                    )
+-                else:
+-                    # Eager (NONE): call the raw model directly.
+-                    model_output = self.model(**model_inputs)
++                    if ubatch_state is not None:
++                        assert self.ubatch_runner is not None
++                        model_output = self.ubatch_runner.run(
++                            self.model, model_inputs, ubatch_state
++                        )
++                    elif batch_desc.cg_mode == CUDAGraphMode.PIECEWISE:
++                        # Run the PIECEWISE graph (compiled PW cudagraph or breakable
++                        # cudagraph, chosen inside run_pw_graph). cg_mode is only
++                        # PIECEWISE after the cudagraph manager exists.
++                        assert self.cudagraph_manager is not None
++                        model_output = self.cudagraph_manager.run_pw_graph(
++                            self.model, model_inputs
++                        )
++                    else:
++                        # Eager (NONE): call the raw model directly.
++                        model_output = self.model(**model_inputs)
+ 
+         self.kv_connector.finish_forward()
+ 
+--- helper/vllm/v1/worker/gpu/spec_decode/rejection_sampler.py
++++ merged/vllm/v1/worker/gpu/spec_decode/rejection_sampler.py
+@@ -149,6 +149,12 @@
+     return draft_sampled, pos
+ 
+ 
++from os import getenv as _draw_env
++from vllm.logger import init_logger as _draw_logger
++_draw_log = _draw_logger(__name__)
++_target_draw = _draw_env("RADIANCE_TARGET_DRAW") == "1"
++
++
+ class RejectionSampler:
+     def __init__(
+         self,
+@@ -273,6 +279,25 @@
+         expanded_local_pos: torch.Tensor,
+         seq_lens_upper_bound_np: np.ndarray,
+     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
++        if (
++            _target_draw and self.num_speculative_steps == 3
++            and not self.enable_adaptive_verification and not self.use_block_verification
++            and not self.fly_window_size and self.synthetic_conditional_rates is None
++            and self.watermark_key is None and self.sampler.trace_replay_state is None
++            and type(self.sampler) is Sampler
++            and not self.sampler.use_flashinfer and not self.sampler.use_xpu_sampler
++            and np.any(self.sampler.sampling_states.temperature.np[idx_mapping_np] > 0)
++        ):
++            from .target_draw import pack
++            _draw_log.info_once("Radiance target-draw verification active")
++            draws, processed = self.sampler.sample(
++                logits, expanded_idx_mapping, idx_mapping, idx_mapping_np,
++                pos, draft_sampled, expanded_local_pos, seq_lens_upper_bound_np,
++                return_logprobs=True,
++            )
++            tokens, counts = pack(draws, draft_sampled, cu_num_logits)
++            return processed, tokens, counts
++
+         processed_logits = self.sampler.apply_sampling_params(
+             logits,
+             expanded_idx_mapping,

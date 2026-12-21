@@ -1,0 +1,45 @@
+sparse_vs_dense 1 0.0
+relative_l2 1 0.011027726344764233
+graph replay passed 1
+sparse_vs_dense 8 0.0003242434177082032
+relative_l2 8 0.009746268391609192
+graph replay passed 8
+sparse_vs_dense 128 0.00019336484547238797
+relative_l2 128 0.009763362817466259
+graph replay passed 128
+graph_us 1 full 108.27
+graph_us 1 iq_only 102.21
+graph_us 1 iq_only 102.58
+graph_us 1 full 109.89
+mixed_max_row_l2 1 0.00029340226319618523
+mixed_graph_us 1 dense 273.39
+mixed_graph_us 1 sparse 150.6
+mixed_graph_us 1 sparse 147.76
+mixed_graph_us 1 dense 259.96
+graph_us 4 full 200.73
+graph_us 4 iq_only 160.98
+graph_us 4 iq_only 160.15
+graph_us 4 full 164.69
+mixed_max_row_l2 4 0.0
+mixed_graph_us 4 dense 329.85
+mixed_graph_us 4 sparse 253.22
+mixed_graph_us 4 sparse 250.18
+mixed_graph_us 4 dense 326.25
+graph_us 128 full 1050.63
+graph_us 128 iq_only 1046.06
+graph_us 128 iq_only 1051.37
+graph_us 128 full 1298.91
+mixed_max_row_l2 128 4.442890713107772e-05
+mixed_graph_us 128 dense 1378.56
+mixed_graph_us 128 sparse 1184.16
+mixed_graph_us 128 sparse 1193.14
+mixed_graph_us 128 dense 3856.15
+graph_us 2048 full 2948.46
+graph_us 2048 iq_only 3002.52
+graph_us 2048 iq_only 3127.38
+graph_us 2048 full 3194.76
+mixed_max_row_l2 2048 0.0006708624423481524
+mixed_graph_us 2048 dense 5245.26
+mixed_graph_us 2048 sparse 3258.17
+mixed_graph_us 2048 sparse 3260.22
+mixed_graph_us 2048 dense 5264.68
