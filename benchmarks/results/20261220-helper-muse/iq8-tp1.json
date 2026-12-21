@@ -1,0 +1,492 @@
+{
+  "id": "muse-b_swowwd",
+  "status": 0,
+  "restored": true,
+  "image": "stilldeadcode/radiance@sha256:b56da29bb34220667a785a6f0c576ab4ba8d5a371dfea884c1f62b3f79502c51",
+  "arms": [
+    {
+      "bits": 8,
+      "revision": "dc1fe61cf34d65a9d997602ff489d0d9d219d5a1",
+      "tp": 1,
+      "options": {
+        "slots": 4,
+        "width": 3,
+        "budget": 512,
+        "context": 32768,
+        "patches": 0
+      },
+      "tasks": [
+        "solo",
+        "c4",
+        "agent",
+        "fresh-8192-1-256",
+        "fresh-32768-1-256"
+      ],
+      "config": "server:\n  host: 0.0.0.0\n  port: 8000\nmemory:\n  gpu-headroom-mib: 768\nmodels:\n  muse15:\n    model: \"/models/muse.rad\"\n    tp: 1\n    tp-wire: \"exact\"\n    max-model-len: 32768\n    max-num-seqs: 4\n    max-num-batched-tokens: 512\n    kv-cache-dtype: \"i8\"\n    num-speculative-tokens: 3\n    prefix-cache-mib: 4096\n    checkpoint-slots: 32\n    mm-max-patches: 0\n    temp: 1.0\n    top-p: 0.95\n    top-k: 64\n    reasoning-effort-map: {\"max\": \"xhigh\"}\n    default-max-tokens: 16384\n    max-tokens-cap: 16384\n",
+      "completed": true,
+      "records": [
+        {
+          "name": "server",
+          "metrics": {
+            "vllm:num_requests_running": 0.0,
+            "vllm:num_requests_waiting": 0.0,
+            "vllm:kv_cache_usage_perc": 0.0,
+            "radiance:kv_cache_max_tokens": 131152.0,
+            "radiance:kv_cache_max_bytes": 1157553280.0,
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 0.0,
+            "radiance:draft_accepted_total": 0.0
+          }
+        },
+        {
+          "name": "warm",
+          "submitted": 1,
+          "wall": 1.001293617009651,
+          "rows": [
+            {
+              "usage": {
+                "prompt_tokens": 171,
+                "completion_tokens": 48,
+                "total_tokens": 219,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.0980816200026311,
+              "end": 1.001293617009651,
+              "decode_tps": 52.03650987336776,
+              "gap_ms": {
+                "n": 15,
+                "p50": 53.807666990906,
+                "p95": 148.61807000124827,
+                "mean": 60.18555493404468
+              },
+              "sha256": "005c5470b888fad7c6d5ee2e299c96c9b85effdd83965f64551b0d87cb1974b8"
+            }
+          ],
+          "tps": 47.9379866051192,
+          "ttft": {
+            "n": 1,
+            "p50": 0.0980816200026311,
+            "p95": 0.0980816200026311,
+            "mean": 0.0980816200026311
+          },
+          "decode": {
+            "n": 1,
+            "p50": 52.03650987336776,
+            "p95": 52.03650987336776,
+            "mean": 52.03650987336776
+          },
+          "overlap": 0.9032119970070198,
+          "peak": {
+            "vllm:num_requests_running": 1.0,
+            "vllm:num_requests_waiting": 0.0,
+            "kv": 0.025362318381667137
+          },
+          "delta": {
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 42.0,
+            "radiance:draft_accepted_total": 31.0
+          }
+        },
+        {
+          "name": "solo",
+          "submitted": 1,
+          "wall": 6.162036515015643,
+          "rows": [
+            {
+              "usage": {
+                "prompt_tokens": 171,
+                "completion_tokens": 376,
+                "total_tokens": 547,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "stop",
+              "first": 0.08213165600318462,
+              "end": 6.162036515015643,
+              "decode_tps": 61.678596737270354,
+              "gap_ms": {
+                "n": 112,
+                "p50": 53.75835596350953,
+                "p95": 54.240719007793814,
+                "mean": 53.79748791944751
+              },
+              "sha256": "a7ce5ab25d0c7bd6804d6b687b1e7abfda1f3b26b081635dd67d2f22b9498885"
+            }
+          ],
+          "tps": 61.018788039273,
+          "ttft": {
+            "n": 1,
+            "p50": 0.08213165600318462,
+            "p95": 0.08213165600318462,
+            "mean": 0.08213165600318462
+          },
+          "decode": {
+            "n": 1,
+            "p50": 61.678596737270354,
+            "p95": 61.678596737270354,
+            "mean": 61.678596737270354
+          },
+          "overlap": 6.0799048590124585,
+          "peak": {
+            "vllm:num_requests_running": 1.0,
+            "vllm:num_requests_waiting": 0.0,
+            "kv": 0.06340579688549042
+          },
+          "delta": {
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 339.0,
+            "radiance:draft_accepted_total": 264.0
+          }
+        },
+        {
+          "name": "c4",
+          "submitted": 4,
+          "wall": 4.99365153699182,
+          "rows": [
+            {
+              "usage": {
+                "prompt_tokens": 175,
+                "completion_tokens": 192,
+                "total_tokens": 367,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.08282200497342274,
+              "end": 4.454240420018323,
+              "decode_tps": 43.692911971694244,
+              "gap_ms": {
+                "n": 76,
+                "p50": 55.95342849846929,
+                "p95": 57.260045025032014,
+                "mean": 57.51255385525598
+              },
+              "sha256": "e01e2d958817c6c7e235f2cd094b0ef20584b33e5fb6a04a9b400cae74892e0b"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 177,
+                "completion_tokens": 192,
+                "total_tokens": 369,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.2502210050006397,
+              "end": 4.509703167015687,
+              "decode_tps": 44.841131558969366,
+              "gap_ms": {
+                "n": 75,
+                "p50": 55.97683700034395,
+                "p95": 57.059938029851764,
+                "mean": 56.78832292013491
+              },
+              "sha256": "1f78f8b9d3608750700773f85c2dfb907f02e7b783ef9365a2b2f8b2f62d79b5"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 180,
+                "completion_tokens": 192,
+                "total_tokens": 372,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.2503646719851531,
+              "end": 4.99365153699182,
+              "decode_tps": 40.26743594385822,
+              "gap_ms": {
+                "n": 81,
+                "p50": 55.91436801478267,
+                "p95": 57.54887999501079,
+                "mean": 57.88967861753693
+              },
+              "sha256": "57250883fa1fe96b94bebf4f0de2d90646d8c584af4ae0aa4b31f4ecb36e0500"
+            },
+            {
+              "usage": {
+                "prompt_tokens": 174,
+                "completion_tokens": 192,
+                "total_tokens": 366,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 0.3687586149899289,
+              "end": 3.8381170720094815,
+              "decode_tps": 55.05340608824946,
+              "gap_ms": {
+                "n": 61,
+                "p50": 56.03305599652231,
+                "p95": 56.51773698627949,
+                "mean": 56.87109280289838
+              },
+              "sha256": "2c5231f96a9501db41494d67db67b1618a282df6c4a693cc6730ae807380e21d"
+            }
+          ],
+          "tps": 153.7952727199391,
+          "ttft": {
+            "n": 4,
+            "p50": 0.2502928384928964,
+            "p95": 0.3687586149899289,
+            "mean": 0.2380415742372861
+          },
+          "decode": {
+            "n": 4,
+            "p50": 44.267021765331805,
+            "p95": 55.05340608824946,
+            "mean": 45.963721390692825
+          },
+          "overlap": 3.4693584570195526,
+          "peak": {
+            "vllm:num_requests_running": 4.0,
+            "vllm:num_requests_waiting": 3.0,
+            "kv": 0.15942029654979706
+          },
+          "delta": {
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 897.0,
+            "radiance:draft_accepted_total": 469.0
+          }
+        },
+        {
+          "name": "call",
+          "mode": "none",
+          "choice": "required",
+          "city": "Paris",
+          "status": 200,
+          "passed": false,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Paris\"}"
+            },
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Paris\"}"
+            }
+          ],
+          "leak": true
+        },
+        {
+          "name": "call",
+          "mode": "none",
+          "choice": "auto",
+          "city": "Dublin",
+          "status": 200,
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Dublin\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "call",
+          "mode": "medium",
+          "choice": "required",
+          "city": "Madrid",
+          "status": 200,
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Madrid\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "call",
+          "mode": "none",
+          "choice": {
+            "type": "function",
+            "function": {
+              "name": "get_weather"
+            }
+          },
+          "city": "Tokyo",
+          "status": 200,
+          "passed": true,
+          "calls": [
+            {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Tokyo\"}"
+            }
+          ],
+          "leak": false
+        },
+        {
+          "name": "csharp",
+          "answer": "(-2, -1)",
+          "passed": true
+        },
+        {
+          "name": "fresh-8192-1-256",
+          "submitted": 1,
+          "wall": 6.31689480697969,
+          "rows": [
+            {
+              "usage": {
+                "prompt_tokens": 7936,
+                "completion_tokens": 256,
+                "total_tokens": 8192,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 2.6968709569773637,
+              "end": 6.31689480697969,
+              "decode_tps": 70.4415248534443,
+              "gap_ms": {
+                "n": 65,
+                "p50": 55.676811025477946,
+                "p95": 56.19387200567871,
+                "mean": 55.68664103047922
+              },
+              "sha256": "b77f9f5b9f5761ef5a7631cde5ccfdb8dff30c7c2081cc149b838e0a35e27804"
+            }
+          ],
+          "tps": 40.526240791146215,
+          "ttft": {
+            "n": 1,
+            "p50": 2.6968709569773637,
+            "p95": 2.6968709569773637,
+            "mean": 2.6968709569773637
+          },
+          "decode": {
+            "n": 1,
+            "p50": 70.4415248534443,
+            "p95": 70.4415248534443,
+            "mean": 70.4415248534443
+          },
+          "overlap": 3.620023850002326,
+          "peak": {
+            "vllm:num_requests_running": 1.0,
+            "vllm:num_requests_waiting": 0.0,
+            "kv": 0.23550724983215332
+          },
+          "delta": {
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 195.0,
+            "radiance:draft_accepted_total": 189.0
+          }
+        },
+        {
+          "name": "fresh-32768-1-256",
+          "submitted": 1,
+          "wall": 18.275069696013816,
+          "rows": [
+            {
+              "usage": {
+                "prompt_tokens": 32512,
+                "completion_tokens": 256,
+                "total_tokens": 32768,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "finish": "length",
+              "first": 12.390638454991858,
+              "end": 18.275069696013816,
+              "decode_tps": 43.33468937869921,
+              "gap_ms": {
+                "n": 105,
+                "p50": 56.05704401386902,
+                "p95": 56.607835984323174,
+                "mean": 56.028713390696794
+              },
+              "sha256": "1a730e4547dc7db1828f77619d8047f74a1e05280dd4a159bc8a0d3c4d1abf1d"
+            }
+          ],
+          "tps": 14.008154510942253,
+          "ttft": {
+            "n": 1,
+            "p50": 12.390638454991858,
+            "p95": 12.390638454991858,
+            "mean": 12.390638454991858
+          },
+          "decode": {
+            "n": 1,
+            "p50": 43.33468937869921,
+            "p95": 43.33468937869921,
+            "mean": 43.33468937869921
+          },
+          "overlap": 5.884431241021957,
+          "peak": {
+            "vllm:num_requests_running": 1.0,
+            "vllm:num_requests_waiting": 0.0,
+            "kv": 0.3123093843460083
+          },
+          "delta": {
+            "vllm:prefix_cache_hits_total": 0.0,
+            "vllm:num_preemptions_total": 0.0,
+            "radiance:draft_tokens_total": 315.0,
+            "radiance:draft_accepted_total": 153.0
+          }
+        }
+      ],
+      "sha256": "6b2e48fe059ae71ba27e2bf2f5e38f184753732a587dc49b603cfe8d8c98bd27",
+      "server": [
+        [
+          "I device: AQL backend, 1 device(s) [0:gfx1201]",
+          "I speculation: 'dflash2' proposes 3 token(s) in ONE block pass over 4 row(s) (mask id 201818, window 2048); prompt lookup fills in for any sequence it declines",
+          "I chunk geometry: quantum 16 (attn block 16, state chunk 1), checkpoint interval 2048, max_tok 512 -> prefill chunks of at most 512",
+          "I kv: the cache can grow to 1.08 GiB a card -- 131152 tokens of context, 4.0 sessions at 32768, 6.60 KiB a token at kv-cache-dtype i8 -- with every block it lends the experts taken back; 0 B of that is per-sequence state, and nothing is lent: it is all the cache's",
+          "I   vram split                         weights 28.05 GiB (experts 0 B of it), KV cache 1.08 GiB, a card",
+          "I   kv cache                           1.08 GiB a card: 131152 tokens, 4.0 sessions at 32768",
+          "I model muse15: loaded on card(s) 0 in 6.0 s, holding 29.29 GiB a card (paging owner 1)"
+        ]
+      ],
+      "load_s": 6.51,
+      "sample_count": 48,
+      "peak_gib": [
+        0.056,
+        29.723
+      ],
+      "busy_pct": [
+        0.0,
+        98.7
+      ],
+      "min_available_gib": 46.62,
+      "swap_pages": [
+        0,
+        0
+      ]
+    }
+  ]
+}

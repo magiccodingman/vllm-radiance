@@ -59,6 +59,8 @@ For natural generation failures, preserve the original peers and compare probe-o
 
 ## Where to look
 
+- Performance profiles and transfer tests: [extension guide](performance/README.md). Bind each model and TP to matched evidence. Keep research plans separate from production defaults.
+
 - Dependency/upstream upgrades: `docs/maintenance/UPGRADE_POLICY.md`
 - External imports/provenance: `docs/maintenance/IMPORT_POLICY.md` and `.radiance/upstreams.yaml`
 - Active overlays: `.radiance/patches.yaml`
