@@ -1,8 +1,8 @@
 # Qwen4 FP8 qualification
 
 This campaign targets two Radeon AI PRO R9700 cards (gfx1201) on ai-deploy.
-The current v0.34 production configuration remains the comparison and rollback
-reference. Use the qualification gates in TESTING_POLICY.md and RELEASE_POLICY.md.
+The v0.34 production configuration was the original comparison and rollback
+reference. Check [RC1 evidence](../numerical-assurance/IE027_RC1.md) and the live deployment before selecting a rollback image. Use the qualification gates in TESTING_POLICY.md and RELEASE_POLICY.md.
 
 ## Candidate review
 

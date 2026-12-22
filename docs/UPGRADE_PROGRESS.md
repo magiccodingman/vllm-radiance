@@ -1,8 +1,10 @@
 # RDNA4 upgrade progress
 
+Historical upgrade journal. For the checked-out stack see [pins](../.radiance/stack.yaml) and [upgrade policy](maintenance/UPGRADE_POLICY.md).
+
 ## 2026-09-22 — v0.30 publication and merge-readiness cleanup
 
-Current source platform is vLLM 0.30.0; source merges do not publish or deploy an
+The source platform at this milestone was vLLM 0.30.0; source merges do not publish or deploy an
 image. NVFP4A16 opt-in conversion is fail-closed, with ten conversion regressions.
 The standard 10-pass/category BetterBench campaign now covers non-spec, Fast MTP
 K4, and matched Fast DFlash2 K5/K7 at c1/c2/c4/c8 plus standard prefill. Weighted

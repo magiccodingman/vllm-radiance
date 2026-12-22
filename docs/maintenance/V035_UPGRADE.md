@@ -1,5 +1,7 @@
 # vLLM 0.35 upgrade and R9700 performance roadmap
 
+Campaign journal. Hardware availability and planned stages below describe earlier checkpoints. Confirm fresh allocation and consult the [profile registry](../../performance/registry.yaml) and [transfer matrix](../performance/TRANSFER_MATRIX.md) for follow-up work.
+
 Workstation development branch `codex/radiance-upgrade-performance` starts at
 `eb98eb0f02221d053b969c428f8540f0c086746e`. Keep the deployed image, launch
 profiles and evidence intact. Roll back by selecting the original image digest

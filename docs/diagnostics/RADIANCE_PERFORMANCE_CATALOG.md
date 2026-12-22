@@ -1,5 +1,7 @@
 # Radiance performance optimization catalog
 
+[Tune a different GPU](../performance/OPTIMIZATION_PLAYBOOK.md) · [Latest standalone comparisons](#standalone-scheduling-and-precision)
+
 [Performance profiles and tuning](../../performance/README.md) · Resolve measured settings, inspect limits and register a new model.
 
 [Muse follow-up](MUSE_SCHEDULING.md) updates the mixed agent profile with a measured draft switch and prefill policy.
@@ -3246,3 +3248,29 @@ at eb057aadb9e06a8023778c191f7cc0513b2ce576. Integrated request time
 agree, 37 graded correct, three historical text differences on failed
 length-capped tasks. Keep opt-in pending qualification. No cross-model
 or isolated kernel speed claim.
+
+## Standalone scheduling and precision
+
+These R9700 results use standalone Radiance. For reproduction start with the linked model guide, recorded plugins and exact session arms. See the [transfer matrix](../performance/TRANSFER_MATRIX.md) before changing hardware. TPS here is aggregate wall output including first-token wait.
+
+### R-P95 · Muse Efficient shared head and adaptive depth
+
+Evidence tree `696990ad52af6f255d0272a5186d2483d9795473`. Compare shared a0 and auto a1 with the mixed-bit DFlash2 bundle, INT8 KV, 171 input and 256 forced output after a 32-token warmup. Each cell is one wave. These compare two experimental schedules.
+
+* [TP1 setup](MUSE_SINGLE_GPU.md) and [VaFrdsK3](../../benchmarks/results/20261222-muse-solo/receipts.json) — C32 improved from 505 to 616 TPS. C1 moved from 157 to 155. The separate head change reduced weights from 16.57 to 14.06 GiB compared with original a2. Sharing requires an unsharded descriptor here.
+* [TP2 setup](MUSE_SCHEDULER.md) and [MCAo5hC1](../../benchmarks/results/20261222-muse-auto/receipts.json) — C32 improved from 903.8 to 982.7 TPS while C1 fell from 241.8 to 175.2. Keep shared for general use. Test auto on sustained mixed workloads. The [TP2 head](MUSE_FLAGSHIP.md) has its own rank checks. Preserve the [assistant comparison](MUSE_DFLASH2.md) separately. Neither schedule establishes universal greedy parity.
+
+### R-P96 · Nanbeige IQ8R throughput profile
+
+Evidence tree `4f1a9d5517913d7d4f59e644e275932d301f83c5`. Reproduce with the [TP1 guide](../../upstream/nanbeige43/PERFORMANCE.md) and [4gujhVXm arms 0 and 1](../../upstream/nanbeige43/evidence/tuning.csv). Both use INT8 KV and seven proposals reduced to three from two active decodes. Raising budget from 2048 to 8192 and admission from 32 to 64 together improved C32 median wall TPS from 795.9 to 889.4 over three cold 512+128 waves. First-token median fell from 2.324 to 1.384 s while stream speed fell from 57.2 to 50.7 TPS. Prefer this opt-in for concurrent text and retain the draft control for solo. TP2 and adapter combinations need separate evidence.
+
+### R-P97 · Nanbeige E4M3 KV and IQ8R kernel limits
+
+Same tree and [run matrix](../../upstream/nanbeige43/PERFORMANCE.md#alternatives) as R-P96. Keep both alternatives experimental.
+
+* l0Ex511j at budget 8192 — E4M3 reduced C1 wall TPS from 194.6 to 148.4 despite one favorable 32K stream observation. The [separate replay](../../upstream/nanbeige43/evidence/tuning-kl.json) measured mean KL(BF16 || IQ8R) of 0.002390 with INT8 KV versus 0.008286 nats with E4M3 on 211 positions. Replay budgets differed.
+* NLywXynD — only explicit plugin ordering proved selection in the [dispatch log](../../upstream/nanbeige43/evidence/tuning-dispatch.txt). The two-wave narrow path at K3072 N21504 reached 196.1 versus 183.7 TPS at C1 512+256, but all three output digests changed. Reject an equivalent-work speed claim. Confirm dispatch and reproduce the original output before reconsidering.
+
+### R-P98 · Nanbeige adapter cost control
+
+Evidence tree `e77c92206acde9a3d4bad6ca7d7e3f128e80c7f7`. Follow the [step-51 replay and serving checks](../../upstream/nanbeige43/LORA.md) for the TP1 IQ8R target-only control. Off to on moved C1 from 70.18 to 67.63 TPS and C32 from 713.25 to 673.08. Use the paired route to isolate adapter overhead. Do not combine this cost estimate with the separate DFlash2 schedule above.

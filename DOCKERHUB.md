@@ -1,5 +1,7 @@
 # vllm-radiance
 
+> **Historical overview.** [Release CI](.gitlab-ci.yml) publishes [README.md](README.md) to Docker Hub. Use [getting started](docs/getting-started.md) for current launch paths and [validation](docs/maintenance/VALIDATION_WORKFLOW.md) to check a candidate. Defaults and pending gates below belong to their recorded versions.
+
 vLLM inference server for AMD Radeon AI PRO R9700 (gfx1201 / RDNA4).
 This source candidate is **1.2.0-rc1.vllm0.35.0**; it is not a production promotion
 or a claim that this version has been published to Docker Hub.
@@ -124,7 +126,7 @@ native Qwen3.8 DFlash2; this image retains the reviewed fused-context FP8,
 W4-draft, INT2-head, and libr4d paths plus focused post-release correctness
 fixes.
 
-## Current v0.30 publication
+## Historical v0.30 publication
 
 BetterBench v0.2.2/v1, ten measurements/category, cold greedy prompts, TP2/FP8 KV,
 8K/C8 at 85% allocation, safe WPERM/decode-NT, prefix off and PIECEWISE:

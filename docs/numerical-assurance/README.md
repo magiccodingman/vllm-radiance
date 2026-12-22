@@ -1,5 +1,7 @@
 # Radiance numerical assurance
 
+Use the [validation workflow](../maintenance/VALIDATION_WORKFLOW.md) to select source checks, reproduce numerical differences and test a private deployment through rollback.
+
 Use this guide when a model upgrade, dispatch change, or serving schedule
 alters numerical behavior. The unit of qualification is an operation
 descriptor bound to the installed stack, hardware, checkpoint and observed
@@ -12,7 +14,8 @@ dispatch. One architecture can contain several independently qualified paths.
 | [Operation coverage](OPERATION_COVERAGE.md) | Check which descriptors have an independent reference and which serving combinations remain open. |
 | [Qualification matrix](MODEL_QUALIFICATION.md) | Select model, hardware, execution mode, memory policy and evidence gates. |
 | [Qwen4 DFlash2 correction inventory](IE026_A08_INTEGRATION.md) | Check installed, active and grouped-verifier correction coverage. |
-| [IE-026 successor evidence](IE026_SUCCESSOR.md) | Inspect the measured scope and source revisions for the current numerical investigation. |
+| [IE-027 RC1](IE027_RC1.md) | Check Qwen4 integrated results and remaining limits before reusing earlier research. |
+| [IE-026 successor evidence](IE026_SUCCESSOR.md) | Inspect the measured scope and source revisions for the earlier IE-026 investigation. |
 | [Dense layer-2 QKVZ replay](../../benchmarks/results/20261208-ie-026/DENSE_LAYER2_QKVZ_REPLAY.md) | Authenticate a captured operand, peer history and native frame before comparing outputs. |
 | [IE-026 review ledger](IE026_REVIEW_LEDGER.md) | Track verified workstream evidence and open review gates. |
 | [New model and hardware onboarding](FUTURE_ARCHITECTURES.md) | Decide which prior contracts can transfer and what fresh regression evidence is required. |
