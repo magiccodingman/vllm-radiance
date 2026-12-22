@@ -316,7 +316,7 @@ reproducible maintenance probe are documented in
 
 ### Muse Glimmer 1.5 30B • INT4 Efficient DFlash2 on dual R9700
 
-[Experimental profiles](performance/README.md#muse-int4-efficient-on-dual-r9700) · [BetterBench report](benchmarks/results/20261222-muse-peak/betterbench/report.md) · [Tuning and evidence](docs/diagnostics/MUSE_FLAGSHIP.md)
+[Experimental profiles](performance/README.md#muse-int4-efficient-on-dual-r9700) · [BetterBench report](benchmarks/results/20261222-muse-peak/betterbench/report.md) · [Tuning and evidence](docs/diagnostics/MUSE_FLAGSHIP.md) · [Experimental live DFlash2 scheduling](docs/diagnostics/MUSE_SCHEDULER.md)
 
 **204.6 weighted decode TPS** and **123 ms weighted median TTFT** on the
 shared-head TP2 profile. This uses standalone Radiance with the !118 packed

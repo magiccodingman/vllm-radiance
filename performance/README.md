@@ -145,7 +145,7 @@ upstream/muse-meta for the Efficient campaign's offline comparisons.
 
 Use the same experimental bundle command with the mixed-bit INT4 file.
 The measured [flagship panel](../docs/diagnostics/MUSE_FLAGSHIP.md)
-covers these choices. The server selects a **single profile at startup**.
+covers these choices. The launcher selects one profile at startup. The explicit auto route adjusts proposal counts inside that server.
 The short block includes its anchor. The plugin names count rows.
 
 | Choice | Architecture file | Proposal policy | Useful starting point |
@@ -154,6 +154,14 @@ The short block includes its anchor. The plugin names count rows.
 | --route short8 | short8.so | 15, then 7 from three active | Four concurrent decodes |
 | --route short2 | short2.so | 15, then 1 from three active | Sustained 32-way fixed-length generation |
 | --route long | short8.so | 7 from one active | Single 64K–128K generation |
+| --route auto | auto.so + muse-auto-core | 15, 7, 3 or 1 based on live load and context | Experimental mixed loads and long solo requests |
+
+For **--route auto** use the [adaptive build and measurements](../docs/diagnostics/MUSE_SCHEDULER.md).
+Put both pinned files in ASSETS. Pass the bundle's environment to the
+isolated container alongside the usual device and IPC settings. Never inject
+MUSE_TRIAL_FEEDBACK into this profile. It is a separate diagnostic.
+Omit --route to return to ordinary selection with the original executable.
+The name auto refers to live scheduling and requires explicit opt-in.
 
 Build short2 or short8 with [spec/build.sh](../upstream/muse-meta/spec/README.md)
 and name the resulting museglimmer.so accordingly in ASSETS. No additional

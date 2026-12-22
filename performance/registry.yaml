@@ -30,6 +30,8 @@ rules:
   r4d: {requires: [qsa, gdn], engine: v035, conflicts: [lossy-collective], evidence: benchmarks/results/20261220-helper-stage3/collectives.jsonl}
   direct-engram: {requires: [engram], engine: v035, conflicts: [ram-engram], evidence: benchmarks/results/20261220-helper-stage3/README.md}
 muse_assets:
+  auto.so: 903c0a9d77e437386fc45eea729861b4f47b91b92404519affde44038ddcb9bc
+  muse-auto-core: 473c6785c637aaa4ca32c4530bc697a5b709bfb72ae16ce12a00aeb880bea4a7
   grouped.so: 61bce4896cf31ec2535ad9f4893990c6708f0530bc9d013f9762e5e2786ba3c9
   native3.so: cf71e583884375b192d16e80e4a55424980763950944712ef3bc8b377fb77efb
   short8.so: 72d2688ed66f8f428b9dba8ab046d3c80914fcfe29ec6ed73151e359feb54bdb
@@ -50,6 +52,13 @@ models:
         receipt: benchmarks/results/20261222-muse-peak/receipts.json
         routes: {shared: [muse-peak-0ctsng3w, a1], original: [muse-peak-0ctsng3w, a0]}
         explicit_routes:
+          auto:
+            lane: [muse-auto-MCAo5hC1, a1]
+            plugin: auto
+            rows: 4
+            threshold: 3
+            executable: muse-auto-core
+            receipt: benchmarks/results/20261222-muse-auto/receipts.json
           short8: {lane: [muse-peak-0ctsng3w, a3], plugin: short8, rows: 8, threshold: 3}
           short2: {lane: [muse-peak-0ctsng3w, a4], plugin: short2, rows: 2, threshold: 3}
           long: {lane: [muse-peak-9TBh4IYK, a1], plugin: short8, rows: 8, threshold: 1}

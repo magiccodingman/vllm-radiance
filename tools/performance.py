@@ -60,15 +60,19 @@ def bind_efficient(report, profile, model, route, assets):
         raise ValueError("incompatible Muse draft and architecture")
     pins = REG["muse_assets"]
     verified = {}
+    variant = explicit.get(route, {})
+    executable = variant.get("executable")
     if assets:
         for filename in ["grouped.so", "muse-false.jinja", *(r+".so" for r in automatic),
-                         *(v["plugin"]+".so" for v in explicit.values())]:
+                         *(v["plugin"]+".so" for v in explicit.values() if not v.get("executable")),
+                         *([variant["plugin"]+".so", executable] if executable else [])]:
             path = assets / filename
             if path.is_file() and asset_digest(path) == pins[filename]:
                 verified[filename] = str(path.resolve())
     chosen = route or next((r for r in automatic if r+".so" in verified), next(iter(automatic)))
     run, lane = routes[chosen]
-    rows = json.loads((ROOT/profile["receipt"]).read_text())
+    report["evidence"] = variant.get("receipt", profile["receipt"])
+    rows = json.loads((ROOT/report["evidence"]).read_text())
     matches = [x for x in rows if x["run"] == run and x["lane"] == lane]
     if len(matches) != 1:
         raise ValueError("missing or duplicate Muse lane")
@@ -92,6 +96,13 @@ def bind_efficient(report, profile, model, route, assets):
     targets = {arch: "/opt/radiance/share/radiance/architectures/museglimmer.so",
                "grouped.so": "/opt/radiance/share/radiance/kernels/museqad.so",
                "muse-false.jinja": settings["override-chat-template"]}
+    if executable:
+        observed = {int(s.split(" rows=")[1].split()[0]) for s in arm["policy"] if " rows=" in s}
+        if (arm["engine_sha256"] != pins[executable] or arm["feedback"]
+                or settings["num-speculative-tokens"] != 15 or observed != {2, 4, 8, 16}):
+            raise ValueError("unverified adaptive scheduler")
+        targets[executable] = "/opt/radiance/bin/radiance"
+        report["environment"] = {"RADIANCE_HOME": "/opt/radiance/share/radiance"}
     missing = [k for k in targets if k not in verified]
     if report["identity"] != "sha256":
         missing.append("verified RAD2 model path")
@@ -355,7 +366,7 @@ def main():
     ap.add_argument("--template", type=Path)
     ap.add_argument("--scratch", type=Path)
     ap.add_argument("--models", type=Path)
-    ap.add_argument("--route", choices=["shared","original","combined","native3","short8","short2","long"])
+    ap.add_argument("--route", choices=["shared","original","combined","native3","short8","short2","long","auto"])
     ap.add_argument("--assets", type=Path)
     ap.add_argument("--experimental", action="store_true")
     args = ap.parse_args()
@@ -382,6 +393,7 @@ def main():
                 raise ValueError("bundle requires a verified Efficient model and plugins")
             print(json.dumps(dict(image=plan["image"], route=plan["route"],
                                   config=native(plan), launch=False,
+                                  **({"environment": plan["environment"]} if "environment" in plan else {}),
                                   volumes=[f"{src}:{dst}:ro" for dst,src in plan["mounts"].items()]), indent=2))
         elif args.format == "yaml":
             print(yaml.safe_dump(native(plan), sort_keys=False), end="")

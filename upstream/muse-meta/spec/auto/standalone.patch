@@ -1,0 +1,262 @@
+--- a/core/engine.h
++++ b/core/engine.h
+@@ -21,0 +22 @@
++#include "muse_policy.h"
+@@ -989,0 +991 @@
++    MusePolicy muse_policy_;
+--- a/core/engine_draft.cpp
++++ b/core/engine_draft.cpp
+@@ -1145,0 +1146,14 @@
++    if (drafter_name_ == "muse-auto-v1" && !tree_ && *block == 16 &&
++        *steps == 15 && drafter_short_ == 4 && short_from_ == 3) {
++        const auto load = sched_.muse_load();
++        const auto now = std::chrono::duration_cast<std::chrono::microseconds>(
++            std::chrono::steady_clock::now().time_since_epoch()).count();
++        const int old = muse_policy_.rows;
++        static const bool feedback = std::getenv("MUSE_TRIAL_FEEDBACK") != nullptr;
++        *block = muse_policy_.choose(load, now, feedback);
++        *steps = *block - 1;
++        if (old != *block)
++            RAD_INFO("Muse policy active=%d context=%d rows=%d trial=%d",
++                     load.active, load.longest, *block, int(muse_policy_.probing));
++        return;
++    }
+--- a/core/sched/scheduler.cpp
++++ b/core/sched/scheduler.cpp
+@@ -4972,0 +4973,15 @@
++MuseLoad Scheduler::muse_load() const {
++    std::lock_guard<std::mutex> lk(mu_);
++    MuseLoad load;
++    for (const StepEntry& e : plan_.e) {
++        if (!e.produces_token || e.n_spec == 0) load.decode_only = false;
++        const auto* slot = draft_slot_locked(e.slot, e.seq);
++        if (!e.produces_token || !slot || !slot->req->may_speculate) continue;
++        ++load.active;
++        load.longest = std::max(load.longest, e.ctx_len + e.n_tokens);
++        load.emitted += e.n_accepted;
++        load.signature = load.signature * 65537 + e.seq;
++    }
++    return load;
++}
++
+--- a/core/sched/scheduler.h
++++ b/core/sched/scheduler.h
+@@ -15,0 +16 @@
++#include "../muse_policy.h"
+@@ -585,0 +587 @@
++    MuseLoad muse_load() const;
+--- a/arch/common/rad_block_dflash2.h
++++ b/arch/common/rad_block_dflash2.h
+@@ -326 +326,8 @@
+-    rad_op op_aconv_lo[MAX_LAYERS] = {}, op_fconv_lo[MAX_LAYERS] = {}, op_sel_lo = 0;
++    struct ShortOps {
++        int64_t block_lo;
++        rad_op op_aconv_lo[MAX_LAYERS] = {}, op_fconv_lo[MAX_LAYERS] = {}, op_sel_lo = 0;
++        rad_op op_aconv_q_lo[MAX_LAYERS] = {}, op_fconv_q_lo[MAX_LAYERS] = {};
++        rad_op op_aconv_an_lo[MAX_LAYERS] = {}, op_fconv_an_lo[MAX_LAYERS] = {}, op_fconv_final_lo = 0;
++        rad_op op_couple_lo = 0;
++    };
++    ShortOps variants[3] = {{4}, {8}, {2}};
+@@ -344 +350,0 @@
+-    rad_op op_aconv_q_lo[MAX_LAYERS] = {}, op_fconv_q_lo[MAX_LAYERS] = {};
+@@ -346 +351,0 @@
+-    rad_op op_aconv_an_lo[MAX_LAYERS] = {}, op_fconv_an_lo[MAX_LAYERS] = {}, op_fconv_final_lo = 0;
+@@ -384 +389 @@
+-    rad_op op_couple = 0, op_couple_lo = 0;
++    rad_op op_couple = 0;
+@@ -831,16 +836,19 @@
+-    for (int64_t l = 0; block_lo && l < g.n_layer; ++l) {
+-        const int i = (int)l;
+-        op_aconv_lo[i] = rw(b, RAD_OP(b, "dflash_conv",
+-                               RAD_PARAMS(RAD_RANGE("T", 1, qrows), RAD_INT("hidden_size", g.n_embd),
+-                                          RAD_INT("taps", cfg.taps), RAD_INT("group_size", cfg.group),
+-                                          RAD_INT("NG", NG), RAD_INT("block_size", block_lo),
+-                                          RAD_STR("dtype", g.dtype)),
+-                               RAD_WEIGHTS(w_acb[i])),
+-                           {w.h, w.coef}, {w.h2});
+-        op_fconv_lo[i] = rw(b, RAD_OP(b, "dflash_conv",
+-                               RAD_PARAMS(RAD_RANGE("T", 1, qrows), RAD_INT("hidden_size", g.n_embd),
+-                                          RAD_INT("taps", cfg.taps), RAD_INT("group_size", cfg.group),
+-                                          RAD_INT("NG", NG), RAD_INT("block_size", block_lo),
+-                                          RAD_STR("dtype", g.dtype)),
+-                               RAD_WEIGHTS(w_fcb[i])),
+-                           {w.h, w.coef}, {w.h2});
++    if (cfg.block != 16 || block_lo != 4 || cfg.tree || cfg.lili) return RAD_E_UNSUPPORTED;
++    for (auto& v : variants) {
++        for (int64_t l = 0; v.block_lo && l < g.n_layer; ++l) {
++            const int i = (int)l;
++            v.op_aconv_lo[i] = rw(b, RAD_OP(b, "dflash_conv",
++                                   RAD_PARAMS(RAD_RANGE("T", 1, qrows), RAD_INT("hidden_size", g.n_embd),
++                                              RAD_INT("taps", cfg.taps), RAD_INT("group_size", cfg.group),
++                                              RAD_INT("NG", NG), RAD_INT("block_size", v.block_lo),
++                                              RAD_STR("dtype", g.dtype)),
++                                   RAD_WEIGHTS(w_acb[i])),
++                               {w.h, w.coef}, {w.h2});
++            v.op_fconv_lo[i] = rw(b, RAD_OP(b, "dflash_conv",
++                                   RAD_PARAMS(RAD_RANGE("T", 1, qrows), RAD_INT("hidden_size", g.n_embd),
++                                              RAD_INT("taps", cfg.taps), RAD_INT("group_size", cfg.group),
++                                              RAD_INT("NG", NG), RAD_INT("block_size", v.block_lo),
++                                              RAD_STR("dtype", g.dtype)),
++                                   RAD_WEIGHTS(w_fcb[i])),
++                               {w.h, w.coef}, {w.h2});
++        }
+@@ -849 +857,3 @@
+-    if (block_lo && rad_op_reads(b, op_fconv_lo[g.n_layer - 1], &w.attn, 1) < 0) return RAD_E_INVAL;
++    for (auto& v : variants) {
++        if (v.block_lo && rad_op_reads(b, v.op_fconv_lo[g.n_layer - 1], &w.attn, 1) < 0) return RAD_E_INVAL;
++    }
+@@ -998,4 +1008,6 @@
+-                if (all_q && block_lo) {
+-                    op_aconv_q_lo[i] = decl_cq(block_lo, w_acb[i]);
+-                    op_fconv_q_lo[i] = decl_cq(block_lo, w_fcb[i]);
+-                    all_q = op_aconv_q_lo[i] && op_fconv_q_lo[i];
++                for (auto& v : variants) {
++                    if (all_q && v.block_lo) {
++                        v.op_aconv_q_lo[i] = decl_cq(v.block_lo, w_acb[i]);
++                        v.op_fconv_q_lo[i] = decl_cq(v.block_lo, w_fcb[i]);
++                        all_q = v.op_aconv_q_lo[i] && v.op_fconv_q_lo[i];
++                    }
+@@ -1005,2 +1017,4 @@
+-                for (int i = 0; i < MAX_LAYERS; ++i)
+-                    op_aconv_q[i] = op_fconv_q[i] = op_aconv_q_lo[i] = op_fconv_q_lo[i] = 0;
++                for (auto& v : variants) {
++                    for (int i = 0; i < MAX_LAYERS; ++i)
++                        op_aconv_q[i] = op_fconv_q[i] = v.op_aconv_q_lo[i] = v.op_fconv_q_lo[i] = 0;
++                }
+@@ -1051,6 +1065,8 @@
+-                if (all_an && block_lo) {
+-                    op_aconv_an_lo[i] = decl_can(block_lo, w_acb[i], w_fnorm[i], 1.0);
+-                    all_an = op_aconv_an_lo[i] != 0;
+-                    if (all_an && l + 1 < g.n_layer) {
+-                        op_fconv_an_lo[i] = decl_can(block_lo, w_fcb[i], w_anorm[i + 1], 1.0);
+-                        all_an = op_fconv_an_lo[i] != 0;
++                for (auto& v : variants) {
++                    if (all_an && v.block_lo) {
++                        v.op_aconv_an_lo[i] = decl_can(v.block_lo, w_acb[i], w_fnorm[i], 1.0);
++                        all_an = v.op_aconv_an_lo[i] != 0;
++                        if (all_an && l + 1 < g.n_layer) {
++                            v.op_fconv_an_lo[i] = decl_can(v.block_lo, w_fcb[i], w_anorm[i + 1], 1.0);
++                            all_an = v.op_fconv_an_lo[i] != 0;
++                        }
+@@ -1063,3 +1079,5 @@
+-                if (all_an && block_lo) {
+-                    op_fconv_final_lo = decl_can(block_lo, w_fcb[g.n_layer - 1], w_norm, cfg.omul);
+-                    all_an = op_fconv_final_lo != 0;
++                for (auto& v : variants) {
++                    if (all_an && v.block_lo) {
++                        v.op_fconv_final_lo = decl_can(v.block_lo, w_fcb[g.n_layer - 1], w_norm, cfg.omul);
++                        all_an = v.op_fconv_final_lo != 0;
++                    }
+@@ -1077,2 +1095,4 @@
+-                            if (block_lo && rad_op_reads(b, op_aconv_q_lo[i], &w.h2, 1) < 0)
+-                                return RAD_E_INVAL;
++                            for (auto& v : variants) {
++                                if (v.block_lo && rad_op_reads(b, v.op_aconv_q_lo[i], &w.h2, 1) < 0)
++                                    return RAD_E_INVAL;
++                            }
+@@ -1081,2 +1101,4 @@
+-                        if (block_lo && rad_op_reads(b, op_fconv_q_lo[i], &w.h2, 1) < 0)
+-                            return RAD_E_INVAL;
++                        for (auto& v : variants) {
++                            if (v.block_lo && rad_op_reads(b, v.op_fconv_q_lo[i], &w.h2, 1) < 0)
++                                return RAD_E_INVAL;
++                        }
+@@ -1088,4 +1110,6 @@
+-                            if (block_lo &&
+-                                (rad_op_reads(b, op_aconv_lo[i], &w.h2, 1) < 0 ||
+-                                 rad_op_writes(b, op_aconv_lo[i], &w.h, 1) < 0))
+-                                return RAD_E_INVAL;
++                            for (auto& v : variants) {
++                                if (v.block_lo &&
++                                    (rad_op_reads(b, v.op_aconv_lo[i], &w.h2, 1) < 0 ||
++                                     rad_op_writes(b, v.op_aconv_lo[i], &w.h, 1) < 0))
++                                    return RAD_E_INVAL;
++                            }
+@@ -1096,4 +1120,6 @@
+-                        if (block_lo &&
+-                            (rad_op_reads(b, op_fconv_lo[i], &w.h2, 1) < 0 ||
+-                             rad_op_writes(b, op_fconv_lo[i], &w.h, 1) < 0))
+-                            return RAD_E_INVAL;
++                        for (auto& v : variants) {
++                            if (v.block_lo &&
++                                (rad_op_reads(b, v.op_fconv_lo[i], &w.h2, 1) < 0 ||
++                                 rad_op_writes(b, v.op_fconv_lo[i], &w.h, 1) < 0))
++                                return RAD_E_INVAL;
++                        }
+@@ -1105,2 +1131,4 @@
+-                if (block_lo && rad_op_reads(b, op_fconv_final_lo, &w.attn, 1) < 0)
+-                    return RAD_E_INVAL;
++                for (auto& v : variants) {
++                    if (v.block_lo && rad_op_reads(b, v.op_fconv_final_lo, &w.attn, 1) < 0)
++                        return RAD_E_INVAL;
++                }
+@@ -1108,3 +1136,5 @@
+-                for (int i = 0; i < MAX_LAYERS; ++i)
+-                    op_aconv_an[i] = op_fconv_an[i] = op_aconv_an_lo[i] = op_fconv_an_lo[i] = 0;
+-                op_fconv_final = op_fconv_final_lo = 0;
++                for (auto& v : variants) {
++                    for (int i = 0; i < MAX_LAYERS; ++i)
++                        op_aconv_an[i] = op_fconv_an[i] = v.op_aconv_an_lo[i] = v.op_fconv_an_lo[i] = 0;
++                    op_fconv_final = v.op_fconv_final_lo = 0;
++                }
+@@ -1185,14 +1215,6 @@
+-    if (block_lo && cfg.tree) {
+-        sel_lo_nodes = std::min<int64_t>(cfg.nodes(), block_lo - 1);
+-        op_sel_lo = dflash_decl_tree(b, g, block_lo - 1, cfg.sel_topk, cfg.sel_rank, block_lo,
+-                                     sel_lo_nodes, cfg.tree_temp, w_pred, w_succ,
+-                                     {w.cand, w.unary, w.hp}, w.tokens, w.parents);
+-        if (!op_sel_lo) {
+-            rad_note(b, "DFlash2: no library serves dflash_tree at the short block; the tree keeps "
+-                        "its own block under load");
+-            block_lo = 0;
+-            sel_lo_nodes = 0;
+-        }
+-    } else if (block_lo)
+-        op_sel_lo = dflash_decl_select(b, g, block_lo - 1, cfg.sel_topk, cfg.sel_rank, block_lo,
+-                                       w_pred, w_succ, {w.cand, w.unary, w.hp}, w.tokens);
++    if (block_lo) {
++        for (auto& v : variants) {
++            v.op_sel_lo = dflash_decl_select(b, g, v.block_lo - 1, cfg.sel_topk, cfg.sel_rank, v.block_lo,
++                                           w_pred, w_succ, {w.cand, w.unary, w.hp}, w.tokens);
++        }
++    }
+@@ -1223,3 +1245,5 @@
+-        if (block_lo) {
+-            op_couple_lo = couple(block_lo - 1, block_lo);
+-            if (!op_couple_lo) return RAD_E_INVAL;
++        for (auto& v : variants) {
++            if (v.block_lo) {
++                v.op_couple_lo = couple(v.block_lo - 1, v.block_lo);
++                if (!v.op_couple_lo) return RAD_E_INVAL;
++            }
+@@ -1321 +1345,2 @@
+-    const bool lo = block_lo > 0 && blk == block_lo;
++    const auto& v = variants[blk == 8 ? 1 : blk == 2 ? 2 : 0];
++    const bool lo = blk == v.block_lo;
+@@ -1326,7 +1351,7 @@
+-    const rad_op* aconv    = lo ? op_aconv_lo       : op_aconv;
+-    const rad_op* fconv    = lo ? op_fconv_lo       : op_fconv;
+-    const rad_op* aconv_q  = lo ? op_aconv_q_lo     : op_aconv_q;
+-    const rad_op* fconv_q  = lo ? op_fconv_q_lo     : op_fconv_q;
+-    const rad_op* aconv_an = lo ? op_aconv_an_lo    : op_aconv_an;
+-    const rad_op* fconv_an = lo ? op_fconv_an_lo    : op_fconv_an;
+-    const rad_op  fconv_fn = lo ? op_fconv_final_lo : op_fconv_final;
++    const rad_op* aconv    = lo ? v.op_aconv_lo       : op_aconv;
++    const rad_op* fconv    = lo ? v.op_fconv_lo       : op_fconv;
++    const rad_op* aconv_q  = lo ? v.op_aconv_q_lo     : op_aconv_q;
++    const rad_op* fconv_q  = lo ? v.op_fconv_q_lo     : op_fconv_q;
++    const rad_op* aconv_an = lo ? v.op_aconv_an_lo    : op_aconv_an;
++    const rad_op* fconv_an = lo ? v.op_fconv_an_lo    : op_fconv_an;
++    const rad_op  fconv_fn = lo ? v.op_fconv_final_lo : op_fconv_final;
+@@ -1509 +1534 @@
+-        RAD_ISSUE_N(c, lo ? op_sel_lo : op_sel, batch->n_seq, bcol(w.cand, 0, cfg.sel_topk, S),
++        RAD_ISSUE_N(c, lo ? v.op_sel_lo : op_sel, batch->n_seq, bcol(w.cand, 0, cfg.sel_topk, S),
+@@ -1514 +1539 @@
+-        RAD_ISSUE_N(c, lo ? op_sel_lo : op_sel, batch->n_seq, bcol(w.cand, 0, cfg.sel_topk, S),
++        RAD_ISSUE_N(c, lo ? v.op_sel_lo : op_sel, batch->n_seq, bcol(w.cand, 0, cfg.sel_topk, S),
+@@ -1519 +1544 @@
+-        RAD_ISSUE_N(c, lo ? op_couple_lo : op_couple, batch->n_seq,
++        RAD_ISSUE_N(c, lo ? v.op_couple_lo : op_couple, batch->n_seq,
+@@ -1790 +1815 @@
+-    RAD_ARCH_TRY(dflash_decl_drafter(b, "dflash2", ctx->max_spec, dc.block, dw.tokens, nodes,
++    RAD_ARCH_TRY(dflash_decl_drafter(b, "muse-auto-v1", ctx->max_spec, dc.block, dw.tokens, nodes,

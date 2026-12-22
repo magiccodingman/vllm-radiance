@@ -43,6 +43,27 @@ class Profiles(unittest.TestCase):
                         p.native(p.resolve("file.rad", hardware(), assets=assets, route=primary))
                 self.assertFalse(p.resolve("file.rad", hardware(), assets=assets)["mounts"])
 
+    def test_muse_adaptive_pair(self):
+        from tempfile import TemporaryDirectory
+        model = "muse-int4-efficient"
+        with self.assertRaises(ValueError):
+            p.resolve(model+"-fp8", hardware(), route="auto")
+        with TemporaryDirectory() as tmp, patch.object(p, "identify", return_value=(model, "sha256")):
+            assets = Path(tmp)
+            for key in ("auto.so", "grouped.so", "muse-false.jinja"):
+                (assets/key).touch()
+            def plan():
+                return p.resolve("file.rad", hardware(), route="auto", assets=assets)
+            with patch.object(p, "asset_digest", side_effect=lambda path:p.REG["muse_assets"][path.name]):
+                self.assertEqual(plan()["missing"], ["muse-auto-core"])
+                (assets/"muse-auto-core").touch()
+                self.assertEqual(p.resolve("file.rad", hardware(), assets=assets)["route"], "shared")
+                result = plan()
+                self.assertEqual(result["mounts"]["/opt/radiance/bin/radiance"], str(assets/"muse-auto-core"))
+                self.assertIn("muse-auto/", result["evidence"])
+                self.assertEqual(result["environment"]["RADIANCE_HOME"], "/opt/radiance/share/radiance")
+            self.assertFalse(plan()["mounts"])
+
     def test_muse_explicit_only(self):
         from tempfile import TemporaryDirectory
         model = "muse-int4-efficient"
