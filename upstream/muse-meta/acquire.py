@@ -6,7 +6,8 @@ from pathlib import Path
 
 root = Path(sys.argv[1])
 root.mkdir(parents=True, exist_ok=True)
-pins = json.loads(Path(__file__).with_name("pins.json").read_text())
+pins_path = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).with_name("pins.json")
+pins = json.loads(pins_path.read_text())
 for big in (False, True):
     for m in pins:
         fmt = m["id"]

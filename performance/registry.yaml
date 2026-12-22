@@ -10,6 +10,9 @@ engines:
   standalone: stilldeadcode/radiance@sha256:b56da29bb34220667a785a6f0c576ab4ba8d5a371dfea884c1f62b3f79502c51
   v035: sha256:22e85a20864ae8c1c52fd2a1fc64b82f5e16466ff8330225cbd55997175a4225
 families:
+  nanbeige43:
+    capabilities: [dense, dflash2]
+    settings: {kv-cache-dtype: i8}
   muse:
     capabilities: [dense, sliding, vision, dflash2]
     settings: {kv-cache-dtype: i8, tp-wire: exact, num-speculative-tokens: 3}
@@ -183,3 +186,27 @@ models:
         rules: [expert-tiering]
         receipt: benchmarks/results/20261220-helper-stage3/flash.json
         reference: benchmarks/results/20261220-helper-stage3/flash.yaml
+  nanbeige43-bf16:
+    family: nanbeige43
+    sha256: a641522ab34cf508158a3a5c0860d82c1c545b0f60a7dc9e02a9623ae9b8f6bc
+    profiles:
+      1:
+        engine: standalone
+        reference: upstream/nanbeige43/profiles/bf16-draft.yaml
+        receipt: upstream/nanbeige43/results.csv
+  nanbeige43-fp8:
+    family: nanbeige43
+    sha256: 2edaca21c48eef7c38ec643056ec2cc5858f3417269037439e101cead89b573e
+    profiles:
+      1:
+        engine: standalone
+        reference: upstream/nanbeige43/profiles/fp8-draft.yaml
+        receipt: upstream/nanbeige43/results.csv
+  nanbeige43-iq8r:
+    family: nanbeige43
+    sha256: 045fb2f100aafe9e30b30a895cafb253c2eebd5dd6cd243a8c930da5a93a31f2
+    profiles:
+      1:
+        engine: standalone
+        reference: upstream/nanbeige43/profiles/iq8r-draft.yaml
+        receipt: upstream/nanbeige43/results.csv

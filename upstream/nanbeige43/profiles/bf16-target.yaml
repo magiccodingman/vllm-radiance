@@ -1,0 +1,16 @@
+server:
+  host: 0.0.0.0
+  port: 8000
+models:
+  nanbeige:
+    model: "/models/nanbeige.rad"
+    tp: 1
+    max-model-len: 65536
+    max-num-seqs: 32
+    max-num-batched-tokens: 2048
+    kv-cache-dtype: "i8"
+    num-speculative-tokens: 0
+    prefix-cache-mib: 0
+    checkpoint-slots: 0
+    temp: 0.0
+    max-tokens-cap: 4096

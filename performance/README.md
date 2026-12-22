@@ -198,3 +198,7 @@ changes proposal count live. Explicit long (solo-short8.so) always uses
 seven proposals. For the FP8 file omit --route and use solo-combined.so.
 The resolver requires the measured single-rank plugin even if TP2 binaries
 are installed. The public image alone cannot run these files.
+
+### Nanbeige4.3 3B on one R9700
+
+Use `--model nanbeige43-bf16`, `nanbeige43-fp8` or `nanbeige43-iq8r` with one explicit PCI address. These return reference configurations because they need private plugin mounts. Use the [bundle and plugin verifier](../upstream/nanbeige43/README.md) to select target-only or DFlash2. The [matched results](../upstream/nanbeige43/results.csv) use INT8 KV throughout. Greedy decoding can vary with batch geometry.
