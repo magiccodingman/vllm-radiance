@@ -1,6 +1,7 @@
 """Paired standalone wall-time and greedy ID controls, after !117 probe.py."""
 
 from pathlib import Path
+from compare import schedule
 import sys
 import json
 import time
@@ -66,17 +67,6 @@ def wave(size, context, count, reverse=False):
     return out
 
 
-schedule = [
-    (1, 206, 1),
-    (1, 171, 64),
-    (1, 171, 128),
-    (4, 171, 128),
-    (8, 171, 128),
-    (16, 171, 128),
-    (4, 2048, 64),
-    (4, 171, 128, True),
-    (1, 171, 128),
-]
 with (d / "waves.jsonl").open("x") as f:
     for spec in schedule:
         f.write(json.dumps(wave(*spec)) + "\n")

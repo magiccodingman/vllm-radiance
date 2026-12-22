@@ -87,3 +87,37 @@ class Contracts(unittest.TestCase):
         for v in [math.nan, math.inf]:
             with self.assertRaises(ValueError):
                 select({"x": v}, {"x": 1}, 1)
+
+    def test_wave_validation(self):
+        import json
+        from compare import load, schedule, distances
+
+        self.assertEqual(distances([[0, 1], [1, 2]], [[0, 1], [1, 3]]), [None, 1])
+        with tempfile.TemporaryDirectory() as path:
+            out = Path(path) / "result"
+            out.mkdir()
+            waves = [
+                dict(
+                    size=s,
+                    context=c,
+                    count=n,
+                    reverse=bool(rev),
+                    elapsed=1,
+                    counters=dict(draft_tokens=1, draft_accepted=1),
+                    ids=[[42] * n for _ in range(s)],
+                )
+                for s, c, n, *rev in schedule
+            ]
+
+            def check():
+                (out / "waves.jsonl").write_text(chr(10).join(map(json.dumps, waves)))
+                return load(Path(path))
+
+            self.assertEqual(check(), waves)
+            waves[7]["reverse"] = False
+            with self.assertRaises(ValueError):
+                check()
+            waves[7]["reverse"] = True
+            waves[0]["counters"]["draft_accepted"] = 2
+            with self.assertRaises(ValueError):
+                check()

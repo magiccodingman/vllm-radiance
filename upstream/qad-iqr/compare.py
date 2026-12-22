@@ -4,6 +4,19 @@ import sys
 from pathlib import Path
 
 
+schedule = [
+    (1, 206, 1),
+    (1, 171, 64),
+    (1, 171, 128),
+    (4, 171, 128),
+    (8, 171, 128),
+    (16, 171, 128),
+    (4, 2048, 64),
+    (4, 171, 128, True),
+    (1, 171, 128),
+]
+
+
 def distances(a, b):
     assert len(a) == len(b)
     return [
@@ -14,7 +27,15 @@ def distances(a, b):
 
 def load(p):
     rows = [json.loads(s) for s in (p / "result/waves.jsonl").read_text().splitlines()]
-    assert len(rows) == 9
+    for r, spec in zip(rows, schedule, strict=True):
+        if (r["size"], r["context"], r["count"], r["reverse"]) != (
+            *spec[:3],
+            len(spec) == 4,
+        ):
+            raise ValueError("unmatched wave schedule")
+        d = r["counters"]
+        if not 0 <= d["draft_accepted"] <= d["draft_tokens"] or r["elapsed"] <= 0:
+            raise ValueError("invalid timing or counters")
     assert all(
         len(r["ids"]) == r["size"] and all(len(t) == r["count"] for t in r["ids"])
         for r in rows
@@ -60,12 +81,14 @@ def summary(p, ref):
 
 
 if __name__ == "__main__":
-    dirs = {
-        p.name: p
-        for arg in sys.argv[1:]
-        for p in Path(arg).glob("matched-*")
-        if (p / "server.log").exists()
-    }
+    dirs = {}
+    for arg in sys.argv[1:]:
+        for p in Path(arg).glob("matched-*"):
+            if p.name in dirs or not (p / "server.log").is_file():
+                raise ValueError(f"duplicate or incomplete arm {p}")
+            dirs[p.name] = p
+    if not dirs:
+        raise ValueError("no matched arms")
     data = {}
     for name, p in sorted(dirs.items()):
         refname = name.replace("efficient-df", "efficient").rsplit("-", 2)[0] + (
