@@ -23,7 +23,8 @@ separate. No defaults are changed.
   gate/up, 128-wide rotations, a BPE tokenizer and TP1 or TP2. Checkpoint
   keys, chat, local/global attention, softcap, rank layout and launch
   contracts require an adapter for a new family. No implicit padded layout.
-  The original packed vocabulary stays on device in three planes per weight.
+  Each vocabulary matrix retains its three planes. The head runs on device.
+  The default TP2 embedding uses 360.71 MiB of pinned host memory per rank.
   The mixed trunk uses the existing V4 MAD trellis kernels. The packed head
   uses one wave per row for M1, shared weight decode for M2–4 and WMMA at
   larger M. Exact small-M agreement does not guarantee graph or generation parity.
@@ -123,7 +124,6 @@ python grids.py checkpoints/NVFP4 /out/vocab
 python grids.py checkpoints/INT4 /out/int4-vocab
 python source/reconstruct.py NVFP4
 python verify_vocab.py scratch/NVFP4-unpacked /out/vocab
-python source/unpack_draft.py
 python source/recipes.py
 ```
 
@@ -188,7 +188,7 @@ python compose.py /out/screen4.rad /out/screen5.rad /out/vocab /out/efficient.ra
 
 ```sh
 python source/hidden.py NVFP4 heldout 1024
-python source/grade.py /out/held heldout scratch/NVFP4-heldout-1024.hidden /record
+python source/grade.py held heldout scratch/NVFP4-heldout-1024.hidden /record
 ```
 
    KL is teacher to candidate in nats, using full-vocabulary FP64
@@ -196,3 +196,71 @@ python source/grade.py /out/held heldout scratch/NVFP4-heldout-1024.hidden /reco
    PPL on the same next tokens, top-1, margin flips and category tails.
    Keep target-only runs for greedy comparisons on each configuration.
    Do not infer identical generation from teacher-forced KL.
+
+## Reproduce the NVFP4 assistant and service panels
+
+Read [the decision and limitations](RESULTS.md) before using an artifact.
+The target and assistant are independent pins in the meta-models namespace.
+Use Muse-Glimmer-1.5-30B-NVFP4 at
+`10be8b0abc62ea899ac715f7d9ad29517b203604` and its -assistant at
+`29586efd3008f8df8f0c6fd573ec283e3cd85e43`. Retain both originals.
+From the lab root, run the Python unpacker in the Torch environment.
+Set CALIB and src as above. Use the original screen5 target recipe plus
+the seven draft rules with rad-convert. The separate draft receives no
+target calibration. Its feed-forward matrices use three bits, FC and
+attention use four. The standalone draft carrier has no complete target.
+
+```bash
+python source/unpack_draft.py
+cat recipes/screen5.recipe assistant.recipe > recipes/screen5-trellis.recipe
+rad-convert "$src" --recipe /lab/recipes/screen5-trellis.recipe \
+ --set quantization_config.quant_method=compressed-tensors \
+ --tokenizer "$src/tokenizer.json" --chat-template "$src/chat_template.jinja" \
+ --draft-model /lab/scratch/NVFP4-assistant-unpacked \
+ --defer 'v.*' --defer output.weight --defer token_embd.weight --defer 'blk.*' \
+ --gpus 0 --large-f32-bytes 1048576 -o /out/draft.rad
+python compose.py /out/screen4.rad /out/screen5.rad /out/vocab /out/efficient-df.rad \
+ --selection scratch/selection.json --draft /out/draft.rad
+```
+
+Keep a separate destination per experiment. Compare all target planes
+to efficient.rad. Verify native rank boundaries, placement, KV type,
+draft presence, and counter deltas. The serving overlay includes a
+Jinja syntax bridge. Run `python source/chat_probe.py` for the shared
+template and `python source/render.py` for the frozen HF requests.
+The rendered panel SHA-256 was
+`896251667460de08e81ee9384616b5b847864888bd2608715bece68496059e71`.
+The fixed template date is part of the experiment. Check token IDs on
+the live server before interpreting tool behavior.
+
+With a fresh isolated local server per arm, model alias muse, mount the
+chosen RAD and plugins read-only. Keep the default plugins for IQ8R.
+Use exact TP wire, disk tier off, 1536 MiB GPU headroom, 12288 MiB host
+floor. For matched arms use model length 4096, 32 sequences, token budget
+2048, prefix cache 0. For applications use 33024, 4, 1024 and 512 MiB
+respectively. Supply the override chat template recipes/muse-false.jinja
+for the conversion arms. Set num-speculative-tokens to the width in the
+arm name. Suffix kv means i8 KV, switch adds draft-short-from 3, bf16
+means BF16 KV and adapt adds draft-window adaptive to BF16 KV. Set
+checkpoint-slots to 16 for both BF16 variants. Leave automatic slots for i8. Sample
+both device VRAM counters in bytes once a second into vram, one pair
+per line. Save the server log alongside it. Run without Python -O.
+
+```bash
+mkdir -p receipts "$arm/result"
+# e.g. arm=trial/matched-efficient-2-0-kv, then matched-efficient-df-2-15-switch
+python matched.py "$port" "$arm/result"
+# After all arms, with target-only present in each TP and KV configuration
+python compare.py trial
+# Separate server and output per applications arm, e.g. trial/apps-efficient-2-0-kv
+python apps.py "$port" "$arm/result"
+python appgrade.py "$arm/result/apps"
+python wire.py trial
+```
+
+The grader requires the pinned local .NET SDK image in appgrade.py and a
+Docker operator. Keep generated code inside its ephemeral networkless
+sandbox with no device or host mounts. Do not run completions directly.
+The small application screen provides counterexamples, not a success-rate
+estimate. Per-arm chronological logs, plane manifests and token arrays
+remain in the private lab. No model weights ship in this MR.

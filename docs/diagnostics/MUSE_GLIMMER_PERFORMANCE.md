@@ -133,3 +133,5 @@ Four independent 128K requests were not tested. The Paris tool
 request was duplicated with and without speculation. IQ4R TP1
 also failed the Paris and Tokyo controls without speculation.
 Changing draft width alone cannot be relied on to fix this behavior.
+
+For the separate [QAD conversion study and parity limitations](../../upstream/qad-iqr/RESULTS.md), see the experimental standalone overlay.

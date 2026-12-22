@@ -1,7 +1,7 @@
 #include "projection.inc"
 template<int count,bool nv=false>
 __global__ void multi(const bf* x,const uint8_t* w,const void* s,const void* t,float* y,int N,int K,int ld,int pitch){
- 
+
  int lane=threadIdx.x%32,n=blockIdx.x*4+threadIdx.x/32;
  if(n>=N)return;
  float v[count]={};
