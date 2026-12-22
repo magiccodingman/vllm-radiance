@@ -176,3 +176,43 @@ class Campaign(unittest.TestCase):
                 config.write_text(json.dumps(receipt["config"] | {"lora_alpha": 8}))
                 with self.assertRaisesRegex(SystemExit, "config"):
                     profiles.verify_adapter(folder)
+
+    def test_throughput(self):
+        import profiles
+        import yaml
+        from experiments.table import summarize
+
+        def config(variant):
+            return yaml.safe_load(profiles.load_config("iq8r", variant))["models"][
+                "nanbeige"
+            ]
+
+        self.assertEqual(
+            config("throughput"),
+            config("draft") | {"max-num-seqs": 64, "max-num-batched-tokens": 8192},
+        )
+        runs = root / "evidence/tuning.jsonl"
+        for line in runs.read_text().splitlines():
+            w = json.loads(line)
+            self.assertEqual(len(w["rows"]), w["c"])
+            self.assertTrue(all(row["cache"] == 0 for row in w["rows"]))
+            self.assertAlmostEqual(w["wall_tps"] * w["seconds"], w["c"] * w["output"])
+            self.assertLessEqual(w["accepted"], w["draft"])
+        with (root / "evidence/tuning.csv").open() as f:
+            self.assertEqual(
+                list(csv.reader(f))[1:],
+                [list(map(str, row)) for row in summarize(runs)],
+            )
+
+    def test_tuning_numerics(self):
+        import math
+
+        comparisons = json.loads((root / "evidence/tuning-kl.json").read_text())
+        self.assertEqual(len(comparisons), 5)
+        for item in comparisons:
+            values = item["kl_nats"]
+            self.assertEqual(len(values), 211)
+            self.assertTrue(all(math.isfinite(v) and v >= 0 for v in values))
+        self.assertEqual(comparisons[-1]["top1_matches"], 211)
+        self.assertEqual(max(comparisons[-1]["kl_nats"]), 0)
+        self.assertGreater(max(comparisons[-2]["kl_nats"]), 0)

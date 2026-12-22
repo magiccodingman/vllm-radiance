@@ -2,13 +2,15 @@
 
 Research only. Standalone Radiance 2.11.0, gfx1201, one card, four assigned CPU cores, 64 GB class host. No production settings or other plugins are replaced. Start with [the measurements](results.csv) and [numerical observations](evidence/numerical.txt).
 
+For IQ8R without adapters, see the [higher concurrency experiment](PERFORMANCE.md) and its separate **throughput** profile. This follow-up includes an experimental E4M3 cache plugin.
+
 For live adapter switching, see the [step-51 LoRA profile and matched measurements](LORA.md). This separate profile disables speculation.
 
 ## Inputs and precision
 
 [pins.json](pins.json) contains the three official Nanbeige revisions and file identities. The source models are [BF16](https://huggingface.co/Nanbeige/Nanbeige4.3-3B), [FP8](https://huggingface.co/Nanbeige/Nanbeige4.3-3B-FP8) and [DFlash2](https://huggingface.co/Nanbeige/Nanbeige4.3-3B-Dflash2). The IQ8R recipe starts from BF16. Only the target backbone projections get rotated INT8 weights with group size 256, FWHT128 and search rounding. Vocabulary and target output weights stay BF16. Each RAD2 file also contains the assistant. Setting speculation to zero keeps the same file for a target-only run.
 
-The assistant originates from the official BF16 download. The block drafter requires quantized projections in this runtime. Both recipes use E4M3 blocks of 128 by 128 with BF16 scales on the draft projections and a UINT2 candidate head with target BF16 reranking. No result here measures an unchanged BF16 drafter. The plain BF16 and FP8 targets do not use IQR. KV is INT8 in every successful run. Explicit FP8 KV was rejected by llama_fp8 at startup. Do not count this as a head-to-head KV win.
+The assistant originates from the official BF16 download. The block drafter requires quantized projections in this runtime. Both recipes use E4M3 blocks of 128 by 128 with BF16 scales on the draft projections and a UINT2 candidate head with target BF16 reranking. No result here measures an unchanged BF16 drafter. The plain BF16 and FP8 targets do not use IQR. KV is INT8 in the original comparison. Explicit FP8 KV was rejected by llama_fp8 at startup. Do not count this as a head-to-head KV win.
 
 ## Reproduce in a disposable build directory
 

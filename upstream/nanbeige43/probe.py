@@ -48,7 +48,7 @@ async def run():
                     for l in m.splitlines()
                     if l.startswith("radiance:draft_" + name + "_total{")
                 )
-                for name in ("tokens", "accepted")
+                for name in ("tokens", "accepted", "gated_steps", "acc_gated_steps")
             ]
 
         async def one(x, n, start):
@@ -143,10 +143,18 @@ async def run():
                 ttft=statistics.median(x["first"] for x in rows),
                 draft=after[0] - before[0],
                 accepted=after[1] - before[1],
+                gated=after[2] - before[2],
+                acc_gated=after[3] - before[3],
                 rows=rows,
             )
             print(json.dumps(rec), flush=True)
 
+        if mode.startswith("["):
+            await wave(1, 512, 24, -1)
+            for m, c, n, reps in json.loads(mode):
+                for rep in range(reps):
+                    await wave(c, m, n, rep)
+            return
         if mode == "audit":
             saved = []
             for rep in range(3):
