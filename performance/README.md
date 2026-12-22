@@ -1,5 +1,9 @@
 # Radiance performance profiles
 
+**Porting or tuning?** The resolver targets R9700 (gfx1201). On another GPU start with the [performance playbook](../docs/performance/OPTIMIZATION_PLAYBOOK.md) and [validation workflow](../docs/maintenance/VALIDATION_WORKFLOW.md). For Nanbeige IQ8R concurrent text with DFlash2, the opt-in [throughput variant](../docs/../upstream/nanbeige43/PERFORMANCE.md) has separate measurements from the registry default and the LoRA recipe.
+
+[Getting started](../docs/getting-started.md) explains which engine to build and how to go from a profile to a running server.
+
 The [repository guide](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/performance/README.md) is canonical for links and updates. Use the [registry](registry.yaml) to resolve a research profile for the hardware in front of you. No server starts during resolution. Existing Docker, Kubernetes and production defaults are unchanged. See the [optimization catalog](../docs/diagnostics/RADIANCE_PERFORMANCE_CATALOG.md) for earlier experiments.
 
 ## First run
@@ -198,3 +202,11 @@ changes proposal count live. Explicit long (solo-short8.so) always uses
 seven proposals. For the FP8 file omit --route and use solo-combined.so.
 The resolver requires the measured single-rank plugin even if TP2 binaries
 are installed. The public image alone cannot run these files.
+
+### Nanbeige4.3 3B on one R9700
+
+Use `--model nanbeige43-bf16`, `nanbeige43-fp8` or `nanbeige43-iq8r` with one explicit PCI address. These return reference configurations because they need private plugin mounts. Use the [bundle and plugin verifier](../upstream/nanbeige43/README.md) to select target-only or DFlash2. The [matched results](../upstream/nanbeige43/results.csv) use INT8 KV throughout. Greedy decoding can vary with batch geometry.
+
+For one R9700 with IQ8R and no adapters, the explicit [throughput profile](../upstream/nanbeige43/PERFORMANCE.md) raises the prefill budget to 8192 and admission to 64. Use the verifier for this opt-in configuration.
+
+For [step-51 LoRA hot loading](../upstream/nanbeige43/LORA.md), select the dedicated `lora` variant through the verifier. It uses one rank-8 slot and turns speculation off. The registry continues to point to the DFlash2 research profiles for plain inference.

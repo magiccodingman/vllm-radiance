@@ -1,6 +1,8 @@
 # vllm-radiance
 
-[Performance profiles and tuning](performance/README.md) · Resolve measured settings, inspect limits and register a new model.
+[Start here](docs/getting-started.md) · Compose runs vLLM. Muse and Nanbeige RAD2 use standalone Radiance.
+
+[Profiles](performance/README.md) · [Tune another GPU](docs/performance/OPTIMIZATION_PLAYBOOK.md) · [Validate](docs/maintenance/VALIDATION_WORKFLOW.md)
 
 [Documentation index](docs/README.md) · [Numerical diagnostics](docs/diagnostics/README.md)
 
@@ -13,7 +15,7 @@ AMD Torch 2.13 / Triton 3.8 / AITER 0.1.26 stack. It retains Radiance's MXFP4 W4
 GDN correction, FP8 GEMM, structured-output and opt-in speculative paths.
 
 > **Upgrade candidate.** See the [0.35 reconciliation and remaining gates](docs/maintenance/V035_UPGRADE.md).
-> Prior GPU results apply to their original images. Device validation is pending.
+> Prior GPU results apply to their original images. Check device coverage per profile.
 
 The primary qualified production topology remains two R9700s (TP2), native FP8 or AMD Quark
 MXFP4 weights, and FP8 KV. Source/MR updates do not publish or deploy an image. NVFP4→MXFP4
@@ -245,7 +247,7 @@ merges GDN input projections, uses libr4d's fused speculative GDN update, increa
 full K7 target verification is wasteful. Every optimization is independently reversible through the
 controls documented in `benchmarks/README.md`.
 
-Prefix caching remains enabled; v0.33 hybrid state caching follows APC. Disable it only for a cold,
+Prefix caching remains enabled; hybrid state caching follows APC. Disable it only for a cold,
 nonce-disjoint benchmark or a deliberate maximum-capacity experiment. Recreate the container after changing
 modes:
 

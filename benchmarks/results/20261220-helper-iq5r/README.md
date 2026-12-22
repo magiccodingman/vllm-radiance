@@ -288,7 +288,7 @@ and isolated routing savings do not justify enabling this path.
 ### Handoff
 
 [Measured profiles](profiles.json) point to their full input receipts.
-Use the [catalog](../../docs/diagnostics/IQ5R_TP1_PERFORMANCE.md)
+Use the [catalog](../../../docs/diagnostics/IQ5R_TP1_PERFORMANCE.md)
 for selection. No production switch, checkpoint change or merge.
 If TP2 becomes available, validate both rank slices, packed/protected
 expert ownership, collective output, draft placement and device KV

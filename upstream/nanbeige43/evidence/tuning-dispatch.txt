@@ -1,0 +1,39 @@
+tune123-d9BCTZD8
+{"done": true, "chunks": 4, "content_chunks": 2, "finish_events": 1}
+
+tune123-l0Ex511j
+{"done": true, "chunks": 4, "content_chunks": 2, "finish_events": 1}
+
+tune123-4gujhVXm
+{"done": true, "chunks": 4, "content_chunks": 2, "finish_events": 1}
+
+tune123-xdWjjs4t
+{"done": true, "chunks": 4, "content_chunks": 2, "finish_events": 1}
+
+tune123-NLywXynD
+{"done": true, "chunks": 4, "content_chunks": 2, "finish_events": 1}
+
+I   kernel selection                   libavx (host) 908, libgeneric 136, libr4d 823, nbkv 45 op bands
+I                                        attn_paged -> nbkv_decode
+I                                        attn_paged -> nbkv_prefill
+I                                        kv_store -> kv_store_fp8
+         165        3.113      18.86   dev          -       2.72  attn_paged  head_dim=128 gqa=6 causal=0 window=0 n_head=48 block_size=16 max_seqs=64 max_ctx=65536 q_dtype=bf16 kv_dtype=fp8_e4m3  #276 -
+          68        2.779      40.86   dev          -       2.70  attn_paged  head_dim=128 gqa=6 causal=1 window=0 n_head=48 block_size=16 max_seqs=64 max_ctx=65536 q_dtype=bf16 kv_dtype=fp8_e4m3  #7 -
+          68        2.602      38.26   dev          -       2.67  attn_paged  head_dim=128 gqa=6 causal=1 window=0 n_head=48 block_size=16 max_seqs=64 max_ctx=65536 q_dtype=bf16 kv_dtype=fp8_e4m3  #239 -
+          68        2.597      38.20   dev          -       2.67  attn_paged  head_dim=128 gqa=6 causal=1 window=0 n_head=48 block_size=16 max_seqs=64 max_ctx=65536 q_dtype=bf16 kv_dtype=fp8_e4m3  #251 -
+          68        2.591      38.11   dev          -       2.68  attn_paged  head_dim=128 gqa=6 causal=1 window=0 n_head=48 block_size=16 max_seqs=64 max_ctx=65536 q_dtype=bf16 kv_dtype=fp8_e4m3  #263 -
+          68        2.589      38.07   dev          -       2.67  attn_paged  head_dim=128 gqa=6 causal=1 window=0 n_head=48 block_size=16 max_seqs=64 max_ctx=65536 q_dtype=bf16 kv_dtype=fp8_e4m3  #226 -
+tune123-4gujhVXm-a4.log
+I   kernel selection                   libavx (host) 1063, libgeneric 170, libr4d 999 op bands
+tune123-xdWjjs4t-a0.log
+I   kernel selection                   libavx (host) 1063, libgeneric 170, libr4d 999 op bands
+tune123-NLywXynD-a0.log
+I   kernel selection                   libavx (host) 997, libgeneric 170, libr4d 889, nbkw2 44 op bands
+tune123-NLywXynD-a1.log
+I   kernel selection                   libavx (host) 681, libgeneric 85, libr4d 618, nbkw2 44 op bands
+tune123-NLywXynD-a2.log
+I   kernel selection                   libavx (host) 1063, libgeneric 170, libr4d 999 op bands
+00036cb7427b79dc6331f72620aea51ea83e560dffacbf71b08bbfada44272d5  tune123/nbkv.so
+553262f6a830d4ea443d8a130d397ce757501ebeb845bdf2baab31b9eda7f1df  tune123/nbkw.so
+c10c33a5c77649532ffae9ba6f29fe1b868dfe7fe3e5ba3d425f3fe56879f5a6  tune123/llama_fp8.so
+         165        1.124       6.81   dev          -       2.75  kv_store  head_dim=128 n_head_kv=8 block_size=16 kv_dtype=fp8_e4m3  #296 -

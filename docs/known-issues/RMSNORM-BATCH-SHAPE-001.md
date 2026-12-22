@@ -44,7 +44,7 @@ unmeasured.
 [Capture and independent reference](../../benchmarks/results/20261208-ie-026/qwen38-committed17-layer14-norm.json)
 at `78c517cd` · [Fixed-row replay](../../benchmarks/results/20261208-ie-026/qwen38-committed17-layer14-norm-fixed-row.json)
 at `cb22a1ae` · [Live focal intervention](../../benchmarks/results/20261208-ie-026/qwen38-committed17-layer14-norm-causal.json)
-at `3d5f4b97` · [Performance and reproduction](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md#r-p66--fused-gemmarsmnorm-for-the-retained-qwen38-rows).
+at `3d5f4b97` · [Performance and reproduction](../diagnostics/RADIANCE_PERFORMANCE_CATALOG.md#r-p66--fused-gemmarmsnorm-for-the-retained-qwen38-rows).
 
 A second real midpoint case occurred at Qwen3.8 layer 5, held-out
 position 12. With identical inputs and residuals, the serial path and

@@ -1,5 +1,7 @@
 # Testing and qualification policy
 
+Use the [validation workflow](VALIDATION_WORKFLOW.md) to select source checks, reproduce numerical differences and test a private deployment through rollback.
+
 Radiance already has a mature benchmark laboratory. This policy gives contributors and agents a coherent
 front door without collapsing fundamentally different evidence into one bucket.
 
