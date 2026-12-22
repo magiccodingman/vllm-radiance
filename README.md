@@ -1,6 +1,6 @@
 # vllm-radiance
 
-**New here?** [Choose an engine and run a measured profile](docs/getting-started.md). The Compose quick start runs vLLM. The Muse and Nanbeige RAD2 benchmarks use a separate standalone executable with model-specific plugins.
+[Start here](docs/getting-started.md) · Compose runs vLLM. Muse and Nanbeige RAD2 use standalone Radiance.
 
 [Performance profiles and tuning](performance/README.md) · Resolve measured settings, inspect limits and register a new model.
 
