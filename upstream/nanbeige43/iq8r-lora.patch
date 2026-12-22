@@ -1,0 +1,17 @@
+--- a/core/lora/lora.cpp
++++ b/core/lora/lora.cpp
+@@ -298,7 +298,13 @@
+  * group may cover two transforms. Both INT8 (`RAD_I8`) and narrower IQR (`trellis`/`affine`)
+  * `i8a8h` weights—as well as asymmetric U4—share the same `H128(x)` activation input basis. */
+ bool accepts_fwht128_input(const Program& prog, const OpInfo& op, const WeightInfo& w) {
+-    if (!gen_scope(prog) || op.op != "gemm_nt_q" || !w.enc_known ||
++    const bool nanbeige = prog.meta.arch_id && !std::strcmp(prog.meta.arch_id, "nanbeige") &&
++        prog.meta.n_layers == 22 && w.name.starts_with("blk.") &&
++        w.name.ends_with(".attn_qkv.weight") && w.decl.rank == 2 &&
++        w.decl.shape[0] == 8192 && w.decl.shape[1] == 3072 &&
++        op.base.get_s("dtype") && !std::strcmp(op.base.get_s("dtype"), "i8a8h") &&
++        w.enc_known && w.enc.n_planes && w.enc.plane[0].dtype == RAD_I8;
++    if ((!gen_scope(prog) && !nanbeige) || op.op != "gemm_nt_q" || !w.enc_known ||
+         w.enc.n_planes == 0 ||
+         std::strncmp(w.enc.transform, "fwht128", RAD_ENC_STR) != 0)
+         return false;

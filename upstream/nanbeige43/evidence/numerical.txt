@@ -1,0 +1,57 @@
+bf16 0 screen repeat,group,reverse_vs_group,solo_vs_target,group_vs_target,first_vs_cpu,first_vs_scores 8 8 8 8 8 8 8
+bf16 7 screen repeat,group,reverse_vs_group,solo_vs_target,group_vs_target,first_vs_cpu,first_vs_scores 8 7 8 8 7 8 8
+  solo replay (4, 5) [(298, -0.9533), (2396, -0.9975)]
+iq8r 0 screen repeat,group,reverse_vs_group,solo_vs_target,group_vs_target,first_vs_cpu,first_vs_scores 8 6 8 8 8 8 8
+  solo replay (3, 13) [(12768, -0.8326), (46998, -0.8372)]
+  solo replay (4, 5) [(298, -0.9083), (2396, -0.9787)]
+iq8r 7 screen repeat,group,reverse_vs_group,solo_vs_target,group_vs_target,first_vs_cpu,first_vs_scores 8 6 8 8 7 8 8
+  solo replay (3, 12) [(322, -0.6739), (4401, -0.7629)]
+  solo replay (4, 5) [(298, -0.9083), (2396, -0.9787)]
+fp8 0 full repeat,group,reverse_vs_group,solo_vs_target,group_vs_target,first_vs_cpu,first_vs_scores 8 8 8 8 8 8 8
+  fixed prefix (3, 12) [(13, 20.1327), (13, 20.1327)]
+  fixed prefix (3, 13) [(764, 1.3909), (764, 1.3909)]
+  fixed prefix (4, 5) [(2396, 0.071), (2396, 0.071)]
+fp8 7 full repeat,group,reverse_vs_group,solo_vs_target,group_vs_target,first_vs_cpu,first_vs_scores 8 5 8 8 5 8 8
+  solo replay (3, 17) [(55138, -0.8911), (17325, -1.5651)]
+  solo replay (4, 5) [(2396, -0.8239), (298, -0.8949)]
+  solo replay (7, 20) [(261, -0.6617), (8021, -0.9092)]
+  fixed prefix (3, 12) [(13, 20.1327), (13, 20.1327)]
+  fixed prefix (3, 13) [(764, 1.3909), (764, 1.3909)]
+  fixed prefix (4, 5) [(2396, 0.071), (2396, 0.071)]
+iq8r 0 prefill repeat,group,reverse_vs_group,solo_vs_target,group_vs_target,first_vs_cpu,first_vs_scores 8 6 8 8 8 8 8
+  solo replay (3, 13) [(12768, -0.8326), (46998, -0.8372)]
+  solo replay (4, 5) [(298, -0.9083), (2396, -0.9787)]
+  fixed prefix (3, 12) [(322, 0.089), (322, 0.007)]
+  fixed prefix (3, 13) [(12768, 0.0046), (46998, 0.0739)]
+  fixed prefix (4, 5) [(298, 0.0705), (2396, 0.0247)]
+iq8r 7 short repeat,group,reverse_vs_group,solo_vs_target,group_vs_target,first_vs_cpu,first_vs_scores 8 6 8 8 8 8 8
+  solo replay (3, 13) [(12768, -0.8326), (46998, -0.8372)]
+  solo replay (4, 5) [(298, -0.9083), (2396, -0.9787)]
+  fixed prefix (3, 12) [(322, 0.089), (322, 0.007)]
+  fixed prefix (3, 13) [(12768, 0.0046), (46998, 0.0739)]
+  fixed prefix (4, 5) [(298, 0.0705), (2396, 0.0247)]
+bf16 0 prefill repeat,group,reverse_vs_group,solo_vs_target,group_vs_target,first_vs_cpu,first_vs_scores 8 8 8 8 8 8 8
+  fixed prefix (3, 12) [(4401, 0.3561), (4401, 0.3561)]
+  fixed prefix (3, 13) [(269, 2.2399), (269, 2.2399)]
+  fixed prefix (4, 5) [(298, 0.0442), (298, 0.0442)]
+bf16 7 short repeat,group,reverse_vs_group,solo_vs_target,group_vs_target,first_vs_cpu,first_vs_scores 8 8 8 8 8 8 8
+  fixed prefix (3, 12) [(4401, 0.3561), (4401, 0.3561)]
+  fixed prefix (3, 13) [(269, 2.2399), (269, 2.2399)]
+  fixed prefix (4, 5) [(298, 0.0442), (298, 0.0442)]
+fp8 0 prefill repeat,group,reverse_vs_group,solo_vs_target,group_vs_target,first_vs_cpu,first_vs_scores 8 8 8 8 8 8 8
+  fixed prefix (3, 12) [(13, 20.1327), (13, 20.1327)]
+  fixed prefix (3, 13) [(764, 1.3909), (764, 1.3909)]
+  fixed prefix (4, 5) [(2396, 0.071), (2396, 0.071)]
+fp8 7 short repeat,group,reverse_vs_group,solo_vs_target,group_vs_target,first_vs_cpu,first_vs_scores 8 8 8 8 8 8 8
+  fixed prefix (3, 12) [(13, 20.1327), (13, 20.1327)]
+  fixed prefix (3, 13) [(764, 1.3909), (764, 1.3909)]
+  fixed prefix (4, 5) [(2396, 0.071), (2396, 0.071)]
+bf16 bench exact 128-token outputs vs 2048 target C1 5/9 grouped 73/198
+iq8r bench exact 128-token outputs vs 2048 target C1 1/9 grouped 31/198
+fp8 full exact 128-token outputs vs 2048 target C1 0/9 grouped 3/198
+iq8r prefill exact 128-token outputs vs 2048 target C1 6/6 grouped 16/24
+iq8r short exact 128-token outputs vs 2048 target C1 0/0 grouped 31/180
+bf16 prefill exact 128-token outputs vs 2048 target C1 6/6 grouped 15/24
+bf16 short exact 128-token outputs vs 2048 target C1 0/0 grouped 57/180
+fp8 prefill exact 128-token outputs vs 2048 target C1 6/6 grouped 11/24
+fp8 short exact 128-token outputs vs 2048 target C1 0/0 grouped 6/180
