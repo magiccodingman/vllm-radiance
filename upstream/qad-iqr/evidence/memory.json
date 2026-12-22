@@ -1,0 +1,175 @@
+{
+  "matched-efficient-df-2-3-kv": {
+    "peak_GiB": [
+      11.797,
+      11.79
+    ],
+    "placement": [
+      "I placement: token embedding (360.71 MiB a rank) ram (default): pinned in host memory and read over the link in place, so its VRAM goes to the KV cache and the experts",
+      "I checkpoint slots: the drafter's sliding window rides in each slot (10.24 MiB of the 30.20 MiB a slot, per rank 0); a prefix hit restores it and needs no draft refill",
+      "I checkpoint slots: auto: 96 sliding-window snapshot(s) of 60.39 MiB in pinned host memory (5.66 GiB), none of it on the card; 3 a sequence for --max-num-seqs 32: geometric-backoff keeps 2 for a 4096-token session at a 2048-token interval, and one more for a running turn",
+      "I   vram split                         weights 9.26 GiB (experts 0 B of it), KV cache 1.39 GiB, a card"
+    ]
+  },
+  "matched-efficient-df-1-15-switch": {
+    "peak_GiB": [
+      21.963,
+      0.056
+    ],
+    "placement": [
+      "I placement: token embedding (721.43 MiB a rank) ram (default): pinned in host memory and read over the link in place, so its VRAM goes to the KV cache and the experts",
+      "I checkpoint slots: the drafter's sliding window rides in each slot (20.47 MiB of the 60.39 MiB a slot, per rank 0); a prefix hit restores it and needs no draft refill",
+      "I checkpoint slots: auto: 96 sliding-window snapshot(s) of 60.39 MiB in pinned host memory (5.66 GiB), none of it on the card; 3 a sequence for --max-num-seqs 32: geometric-backoff keeps 2 for a 4096-token session at a 2048-token interval, and one more for a running turn",
+      "I   vram split                         weights 17.73 GiB (experts 0 B of it), KV cache 2.79 GiB, a card"
+    ]
+  },
+  "matched-mix-efficient-2-0-kv": {
+    "peak_GiB": [
+      8.416,
+      8.402
+    ],
+    "placement": [
+      "I placement: token embedding (330.66 MiB a rank) ram (default): pinned in host memory and read over the link in place, so its VRAM goes to the KV cache and the experts",
+      "I checkpoint slots: auto: 96 sliding-window snapshot(s) of 39.92 MiB in pinned host memory (3.74 GiB), none of it on the card; 3 a sequence for --max-num-seqs 32: geometric-backoff keeps 2 for a 4096-token session at a 2048-token interval, and one more for a running turn",
+      "I   vram split                         weights 6.48 GiB (experts 0 B of it), KV cache 1.06 GiB, a card"
+    ]
+  },
+  "matched-Muse-Glimmer-1.5-30B-IQ8R-2-15-switch": {
+    "peak_GiB": [
+      20.98,
+      20.98
+    ],
+    "placement": [
+      "I placement: token embedding (1.25 GiB a rank) ram (default): pinned in host memory and read over the link in place, so its VRAM goes to the KV cache and the experts",
+      "I checkpoint slots: the drafter's sliding window rides in each slot (10.24 MiB of the 30.20 MiB a slot, per rank 0); a prefix hit restores it and needs no draft refill",
+      "I checkpoint slots: auto: 96 sliding-window snapshot(s) of 60.39 MiB in pinned host memory (5.66 GiB), none of it on the card; 3 a sequence for --max-num-seqs 32: geometric-backoff keeps 2 for a 4096-token session at a 2048-token interval, and one more for a running turn",
+      "I   vram split                         weights 17.91 GiB (experts 0 B of it), KV cache 1.39 GiB, a card"
+    ]
+  },
+  "matched-efficient-2-0-kv": {
+    "peak_GiB": [
+      9.008,
+      8.994
+    ],
+    "placement": [
+      "I placement: token embedding (360.71 MiB a rank) ram (default): pinned in host memory and read over the link in place, so its VRAM goes to the KV cache and the experts",
+      "I checkpoint slots: auto: 96 sliding-window snapshot(s) of 39.92 MiB in pinned host memory (3.74 GiB), none of it on the card; 3 a sequence for --max-num-seqs 32: geometric-backoff keeps 2 for a 4096-token session at a 2048-token interval, and one more for a running turn",
+      "I   vram split                         weights 7.07 GiB (experts 0 B of it), KV cache 1.06 GiB, a card"
+    ]
+  },
+  "matched-efficient-df-2-15-switch": {
+    "peak_GiB": [
+      11.914,
+      11.912
+    ],
+    "placement": [
+      "I placement: token embedding (360.71 MiB a rank) ram (default): pinned in host memory and read over the link in place, so its VRAM goes to the KV cache and the experts",
+      "I checkpoint slots: the drafter's sliding window rides in each slot (10.24 MiB of the 30.20 MiB a slot, per rank 0); a prefix hit restores it and needs no draft refill",
+      "I checkpoint slots: auto: 96 sliding-window snapshot(s) of 60.39 MiB in pinned host memory (5.66 GiB), none of it on the card; 3 a sequence for --max-num-seqs 32: geometric-backoff keeps 2 for a 4096-token session at a 2048-token interval, and one more for a running turn",
+      "I   vram split                         weights 9.26 GiB (experts 0 B of it), KV cache 1.39 GiB, a card"
+    ]
+  },
+  "matched-Muse-Glimmer-1.5-30B-IQ8R-2-0-kv": {
+    "peak_GiB": [
+      18.356,
+      18.356
+    ],
+    "placement": [
+      "I placement: token embedding (1.25 GiB a rank) ram (default): pinned in host memory and read over the link in place, so its VRAM goes to the KV cache and the experts",
+      "I checkpoint slots: auto: 96 sliding-window snapshot(s) of 39.92 MiB in pinned host memory (3.74 GiB), none of it on the card; 3 a sequence for --max-num-seqs 32: geometric-backoff keeps 2 for a 4096-token session at a 2048-token interval, and one more for a running turn",
+      "I   vram split                         weights 16.03 GiB (experts 0 B of it), KV cache 1.06 GiB, a card"
+    ]
+  },
+  "matched-efficient-1-0-kv": {
+    "peak_GiB": [
+      17.064,
+      0.056
+    ],
+    "placement": [
+      "I placement: token embedding (721.43 MiB a rank) ram (default): pinned in host memory and read over the link in place, so its VRAM goes to the KV cache and the experts",
+      "I checkpoint slots: auto: 96 sliding-window snapshot(s) of 39.92 MiB in pinned host memory (3.74 GiB), none of it on the card; 3 a sequence for --max-num-seqs 32: geometric-backoff keeps 2 for a 4096-token session at a 2048-token interval, and one more for a running turn",
+      "I   vram split                         weights 13.86 GiB (experts 0 B of it), KV cache 2.12 GiB, a card"
+    ]
+  },
+  "matched-mix-efficient-df-2-15-switch": {
+    "peak_GiB": [
+      11.324,
+      11.322
+    ],
+    "placement": [
+      "I placement: token embedding (330.66 MiB a rank) ram (default): pinned in host memory and read over the link in place, so its VRAM goes to the KV cache and the experts",
+      "I checkpoint slots: the drafter's sliding window rides in each slot (10.24 MiB of the 30.20 MiB a slot, per rank 0); a prefix hit restores it and needs no draft refill",
+      "I checkpoint slots: auto: 96 sliding-window snapshot(s) of 60.39 MiB in pinned host memory (5.66 GiB), none of it on the card; 3 a sequence for --max-num-seqs 32: geometric-backoff keeps 2 for a 4096-token session at a 2048-token interval, and one more for a running turn",
+      "I   vram split                         weights 8.67 GiB (experts 0 B of it), KV cache 1.39 GiB, a card"
+    ]
+  },
+  "apps-five-2-0-kv": {
+    "peak_GiB": [
+      9.092,
+      9.083
+    ],
+    "placement": [
+      "I placement: token embedding (360.71 MiB a rank) ram (default): pinned in host memory and read over the link in place, so its VRAM goes to the KV cache and the experts",
+      "I checkpoint slots: auto: 28 sliding-window snapshot(s) of 39.92 MiB in pinned host memory (1.09 GiB), none of it on the card; 7 a sequence for --max-num-seqs 4: geometric-backoff keeps 6 for a 33024-token session at a 2048-token interval, and one more for a running turn",
+      "I   vram split                         weights 7.85 GiB (experts 0 B of it), KV cache 516.17 MiB, a card"
+    ]
+  },
+  "apps-efficient-df-2-15-switch": {
+    "peak_GiB": [
+      10.748,
+      10.746
+    ],
+    "placement": [
+      "I placement: token embedding (360.71 MiB a rank) ram (default): pinned in host memory and read over the link in place, so its VRAM goes to the KV cache and the experts",
+      "I checkpoint slots: the drafter's sliding window rides in each slot (10.24 MiB of the 30.20 MiB a slot, per rank 0); a prefix hit restores it and needs no draft refill",
+      "I checkpoint slots: auto: 28 sliding-window snapshot(s) of 60.39 MiB in pinned host memory (1.65 GiB), none of it on the card; 7 a sequence for --max-num-seqs 4: geometric-backoff keeps 6 for a 33024-token session at a 2048-token interval, and one more for a running turn",
+      "I   vram split                         weights 9.26 GiB (experts 0 B of it), KV cache 562.51 MiB, a card"
+    ]
+  },
+  "apps-efficient-2-0-kv": {
+    "peak_GiB": [
+      8.32,
+      8.311
+    ],
+    "placement": [
+      "I placement: token embedding (360.71 MiB a rank) ram (default): pinned in host memory and read over the link in place, so its VRAM goes to the KV cache and the experts",
+      "I checkpoint slots: auto: 28 sliding-window snapshot(s) of 39.92 MiB in pinned host memory (1.09 GiB), none of it on the card; 7 a sequence for --max-num-seqs 4: geometric-backoff keeps 6 for a 33024-token session at a 2048-token interval, and one more for a running turn",
+      "I   vram split                         weights 7.07 GiB (experts 0 B of it), KV cache 516.17 MiB, a card"
+    ]
+  },
+  "matched-efficient-df-2-3-bf16": {
+    "peak_GiB": [
+      13.147,
+      13.139
+    ],
+    "placement": [
+      "I placement: token embedding (360.71 MiB a rank) ram (default): pinned in host memory and read over the link in place, so its VRAM goes to the KV cache and the experts",
+      "I checkpoint slots: the drafter's sliding window rides in each slot (20.16 MiB of the 59.46 MiB a slot, per rank 0); a prefix hit restores it and needs no draft refill",
+      "I checkpoint slots: 16 sliding-window snapshot(s) of 118.92 MiB in pinned host memory (1.86 GiB), none of it on the card",
+      "I   vram split                         weights 9.26 GiB (experts 0 B of it), KV cache 2.74 GiB, a card"
+    ]
+  },
+  "matched-efficient-df-2-15-adapt": {
+    "peak_GiB": [
+      13.264,
+      13.262
+    ],
+    "placement": [
+      "I placement: token embedding (360.71 MiB a rank) ram (default): pinned in host memory and read over the link in place, so its VRAM goes to the KV cache and the experts",
+      "I checkpoint slots: the drafter's sliding window rides in each slot (20.16 MiB of the 59.46 MiB a slot, per rank 0); a prefix hit restores it and needs no draft refill",
+      "I checkpoint slots: 16 sliding-window snapshot(s) of 118.92 MiB in pinned host memory (1.86 GiB), none of it on the card",
+      "I   vram split                         weights 9.26 GiB (experts 0 B of it), KV cache 2.74 GiB, a card"
+    ]
+  },
+  "matched-efficient-2-0-bf16": {
+    "peak_GiB": [
+      10.037,
+      10.023
+    ],
+    "placement": [
+      "I placement: token embedding (360.71 MiB a rank) ram (default): pinned in host memory and read over the link in place, so its VRAM goes to the KV cache and the experts",
+      "I checkpoint slots: 16 sliding-window snapshot(s) of 78.61 MiB in pinned host memory (1.23 GiB), none of it on the card",
+      "I   vram split                         weights 7.07 GiB (experts 0 B of it), KV cache 2.09 GiB, a card"
+    ]
+  }
+}

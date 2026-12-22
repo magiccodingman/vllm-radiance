@@ -1,0 +1,36 @@
+{
+  "time": "2026-12-21T23:24:50.236686+00:00",
+  "candidates": {
+    "sensitive": {
+      "bytes": 15670403072,
+      "sha256": "3cd1aad02c4d2d365dae52ba0dc505177ff9ce4b789fc9d6fd0623939e83ae3b"
+    },
+    "midpoint": {
+      "bytes": 15032279040,
+      "sha256": "6542149ac62a3928baf7da7d83aa86d10e235fda038228487f195d7233e89069"
+    },
+    "base": {
+      "bytes": 14342610944,
+      "sha256": "629bd3cd9b87258d829f10fe0da38f66d753989098aeb373f3d17882d3a80e24"
+    },
+    "five": {
+      "bytes": 17310867456,
+      "sha256": "27934be7ec14b4c03be8849b091e9291514462329b2fd2e6c673532b731c5458"
+    },
+    "efficient": {
+      "bytes": 15668699136,
+      "sha256": "e0c5d319dea0c70bb05cbec9ae5adbcc55865d5c08c69caf15c2cb9801a978cb"
+    }
+  },
+  "prior": "nv.hjjiIx7p",
+  "preferred": "efficient",
+  "matrix": "efficient:2 efficient:1 base:1 midpoint:1 sensitive:1 five:1",
+  "corpus": {
+    "documents": 60,
+    "tokens": 127036,
+    "positions": 65536,
+    "sha256": "bf7cfcaafb9fd54ffe4aed120d25d59c8c5dd180eb15e8969ab12a69c799f226",
+    "ids": "d97eaada7a8a1a8a90b38e314f2119549cd7f230614435a580de9347785445e8"
+  },
+  "teacher": "c6f432602929a4173b7b70443e4626492f1a52d11c02b75c8055ea0c1a5c0f55"
+}

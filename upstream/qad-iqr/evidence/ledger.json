@@ -1,0 +1,134 @@
+{
+  "base": {
+    "bytes": 14342610944,
+    "sha256": "629bd3cd9b87258d829f10fe0da38f66d753989098aeb373f3d17882d3a80e24",
+    "upgrades": 0,
+    "parts": {
+      "output.weight/codes": 672415744,
+      "output.weight/scale": 84051968,
+      "output.weight/scale.1": 4,
+      "body/plain": 2782208,
+      "token_embd.weight/codes": 672415744,
+      "token_embd.weight/scale": 84051968,
+      "token_embd.weight/scale.1": 4,
+      "body/codes": 12759072768,
+      "body/scale": 33652736,
+      "body/trellis": 23855104,
+      "body/trellis.mad": 2912,
+      "body/scale.col": 86528,
+      "metadata": 8388608,
+      "alignment": 1834648
+    }
+  },
+  "efficient-df": {
+    "bytes": 19823050752,
+    "sha256": "658e20461e5b19f5aea596cf2f025554d33080f5e8709db62583aca9f5df6391",
+    "upgrades": 213,
+    "parts": {
+      "draft/plain": 3122174464,
+      "draft/codes": 1028751360,
+      "draft/scale": 1214464,
+      "draft/trellis": 2031616,
+      "draft/trellis.mad": 248,
+      "draft/scale.col": 8960,
+      "output.weight/codes": 672415744,
+      "output.weight/scale": 84051968,
+      "output.weight/scale.1": 4,
+      "body/plain": 2782208,
+      "token_embd.weight/codes": 672415744,
+      "token_embd.weight/scale": 84051968,
+      "token_embd.weight/scale.1": 4,
+      "body/codes": 14085160960,
+      "body/scale": 33652736,
+      "body/trellis": 23855104,
+      "body/trellis.mad": 2912,
+      "body/scale.col": 86528,
+      "metadata": 8388608,
+      "alignment": 2005152
+    }
+  },
+  "efficient": {
+    "bytes": 15668699136,
+    "sha256": "e0c5d319dea0c70bb05cbec9ae5adbcc55865d5c08c69caf15c2cb9801a978cb",
+    "upgrades": 213,
+    "parts": {
+      "output.weight/codes": 672415744,
+      "output.weight/scale": 84051968,
+      "output.weight/scale.1": 4,
+      "body/plain": 2782208,
+      "token_embd.weight/codes": 672415744,
+      "token_embd.weight/scale": 84051968,
+      "token_embd.weight/scale.1": 4,
+      "body/codes": 14085160960,
+      "body/scale": 33652736,
+      "body/trellis": 23855104,
+      "body/trellis.mad": 2912,
+      "body/scale.col": 86528,
+      "metadata": 8388608,
+      "alignment": 1834648
+    }
+  },
+  "five": {
+    "bytes": 17310867456,
+    "sha256": "27934be7ec14b4c03be8849b091e9291514462329b2fd2e6c673532b731c5458",
+    "upgrades": 312,
+    "parts": {
+      "output.weight/codes": 672415744,
+      "output.weight/scale": 84051968,
+      "output.weight/scale.1": 4,
+      "body/plain": 2782208,
+      "token_embd.weight/codes": 672415744,
+      "token_embd.weight/scale": 84051968,
+      "token_embd.weight/scale.1": 4,
+      "body/codes": 15727329280,
+      "body/scale": 33652736,
+      "body/trellis": 23855104,
+      "body/trellis.mad": 2912,
+      "body/scale.col": 86528,
+      "metadata": 8388608,
+      "alignment": 1834648
+    }
+  },
+  "midpoint": {
+    "bytes": 15032279040,
+    "sha256": "6542149ac62a3928baf7da7d83aa86d10e235fda038228487f195d7233e89069",
+    "upgrades": 138,
+    "parts": {
+      "output.weight/codes": 672415744,
+      "output.weight/scale": 84051968,
+      "output.weight/scale.1": 4,
+      "body/plain": 2782208,
+      "token_embd.weight/codes": 672415744,
+      "token_embd.weight/scale": 84051968,
+      "token_embd.weight/scale.1": 4,
+      "body/codes": 13448740864,
+      "body/scale": 33652736,
+      "body/trellis": 23855104,
+      "body/trellis.mad": 2912,
+      "body/scale.col": 86528,
+      "metadata": 8388608,
+      "alignment": 1834648
+    }
+  },
+  "sensitive": {
+    "bytes": 15670403072,
+    "sha256": "3cd1aad02c4d2d365dae52ba0dc505177ff9ce4b789fc9d6fd0623939e83ae3b",
+    "upgrades": 109,
+    "parts": {
+      "output.weight/codes": 672415744,
+      "output.weight/scale": 84051968,
+      "output.weight/scale.1": 4,
+      "body/plain": 2782208,
+      "token_embd.weight/codes": 672415744,
+      "token_embd.weight/scale": 84051968,
+      "token_embd.weight/scale.1": 4,
+      "body/codes": 14086864896,
+      "body/scale": 33652736,
+      "body/trellis": 23855104,
+      "body/trellis.mad": 2912,
+      "body/scale.col": 86528,
+      "metadata": 8388608,
+      "alignment": 1834648
+    }
+  }
+}
