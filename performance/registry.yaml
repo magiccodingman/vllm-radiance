@@ -30,6 +30,10 @@ rules:
   r4d: {requires: [qsa, gdn], engine: v035, conflicts: [lossy-collective], evidence: benchmarks/results/20261220-helper-stage3/collectives.jsonl}
   direct-engram: {requires: [engram], engine: v035, conflicts: [ram-engram], evidence: benchmarks/results/20261220-helper-stage3/README.md}
 muse_assets:
+  solo-short8.so: d7dec317939e8f2efcbda57c084929f2aa8edbe585716c1262751e8a65932153
+  solo-combined.so: b04ea9801dd8ef8641b2651f558bfe2e9ad4ebc51eda56df4cefdfe7e418e52c
+  solo-shared.so: a17fbfa076ba6aac4a0d3f36d5d5f4b8c619b6e261e422d00f97df162c29bbac
+  solo-auto.so: 18f09afe102fdf4bbd42e3a8d269964fb51f7c56d2a702e2b1497293b945d8d4
   auto.so: 903c0a9d77e437386fc45eea729861b4f47b91b92404519affde44038ddcb9bc
   muse-auto-core: 473c6785c637aaa4ca32c4530bc697a5b709bfb72ae16ce12a00aeb880bea4a7
   grouped.so: 61bce4896cf31ec2535ad9f4893990c6708f0530bc9d013f9762e5e2786ba3c9
@@ -46,6 +50,21 @@ models:
     sha256: cd7bce5059afd03d7690bc0bee94a098998c25f46a7ece3a32fcc31c16fa0f70
     revision: 'sha256:cd7bce5059afd03d7690bc0bee94a098998c25f46a7ece3a32fcc31c16fa0f70'
     profiles:
+      1:
+        engine: standalone
+        rules: [short-block]
+        receipt: benchmarks/results/20261222-muse-solo/receipts.json
+        executable: muse-auto-core
+        routes: {shared: [muse-solo-VaFrdsK3, a0]}
+        plugins: {shared: solo-shared}
+        explicit_routes:
+          auto:
+            lane: [muse-solo-VaFrdsK3, a1]
+            context_lane: [muse-solo-qzlYJ5qC, a0]
+            plugin: solo-auto
+            rows: 4
+            threshold: 3
+          long: {lane: [muse-solo-KBdUVsqB, a1], plugin: solo-short8, rows: 8, threshold: 1}
       2:
         engine: standalone
         rules: [short-block, exact-tp]
@@ -67,6 +86,13 @@ models:
     sha256: 84bc9602522b97b1fa6da0e11077c8fe9de77bacda3cb1c83c637d19cd86f9f1
     revision: 'sha256:84bc9602522b97b1fa6da0e11077c8fe9de77bacda3cb1c83c637d19cd86f9f1'
     profiles:
+      1:
+        engine: standalone
+        rules: [short-block]
+        receipt: benchmarks/results/20261222-muse-solo/receipts.json
+        executable: muse-auto-core
+        routes: {combined: [muse-solo-uuF8KOGR, a3]}
+        plugins: {combined: solo-combined}
       2:
         engine: standalone
         rules: [short-block, exact-tp]

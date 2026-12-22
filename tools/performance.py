@@ -61,15 +61,20 @@ def bind_efficient(report, profile, model, route, assets):
     pins = REG["muse_assets"]
     verified = {}
     variant = explicit.get(route, {})
-    executable = variant.get("executable")
+    executable = variant.get("executable", profile.get("executable"))
+    # Route names describe behavior. TP1 owns the entire vocabulary and
+    # needs its own binary even when the route has the same name as TP2.
+    plugins = {r:profile.get("plugins", {}).get(r, r)+".so" for r in automatic}
+    plugins.update({r:v["plugin"]+".so" for r,v in explicit.items()})
     if assets:
-        for filename in ["grouped.so", "muse-false.jinja", *(r+".so" for r in automatic),
-                         *(v["plugin"]+".so" for v in explicit.values() if not v.get("executable")),
-                         *([variant["plugin"]+".so", executable] if executable else [])]:
+        names = [plugins[route]] if route else [plugins[r] for r in automatic]
+        if executable:
+            names.append(executable)
+        for filename in ["grouped.so", "muse-false.jinja", *names]:
             path = assets / filename
             if path.is_file() and asset_digest(path) == pins[filename]:
                 verified[filename] = str(path.resolve())
-    chosen = route or next((r for r in automatic if r+".so" in verified), next(iter(automatic)))
+    chosen = route or next((r for r in automatic if plugins[r] in verified), next(iter(automatic)))
     run, lane = routes[chosen]
     report["evidence"] = variant.get("receipt", profile["receipt"])
     rows = json.loads((ROOT/report["evidence"]).read_text())
@@ -77,7 +82,7 @@ def bind_efficient(report, profile, model, route, assets):
     if len(matches) != 1:
         raise ValueError("missing or duplicate Muse lane")
     arm = matches[0]
-    arch = explicit.get(chosen, {}).get("plugin", chosen)+".so"
+    arch = plugins[chosen]
     cfg = yaml.safe_load(arm["config"])
     settings = cfg["models"]["muse15"]
     if (arm["session_exit"] != 0 or not arm["restored"] or not arm["lane_finished"]
@@ -99,10 +104,19 @@ def bind_efficient(report, profile, model, route, assets):
     if executable:
         observed = {int(s.split(" rows=")[1].split()[0]) for s in arm["policy"] if " rows=" in s}
         if (arm["engine_sha256"] != pins[executable] or arm["feedback"]
-                or settings["num-speculative-tokens"] != 15 or observed != {2, 4, 8, 16}):
-            raise ValueError("unverified adaptive scheduler")
+                or settings["num-speculative-tokens"] != 15
+                or observed != ({2, 4, 8, 16} if chosen == "auto" else set())):
+            raise ValueError("unverified Muse engine or schedule")
         targets[executable] = "/opt/radiance/bin/radiance"
         report["environment"] = {"RADIANCE_HOME": "/opt/radiance/share/radiance"}
+    if report["tp"] == 1:
+        # The launcher must expose just this render node alongside /dev/kfd.
+        if (arm["visible"] != "0" or not any("loaded on card(s) 0 in " in line for line in arm["placement"])
+                or not any(x["size"] == x["peak"] == len(x["rows"]) == 32 for x in arm["rows"])):
+            raise ValueError("unverified single-card placement or concurrency")
+        card = report["hardware"]["cards"][0]
+        report["device"] = {"pci":card["pci"], "render":card.get("render")}
+        report.setdefault("environment", {})["ROCR_VISIBLE_DEVICES"] = "0"
     missing = [k for k in targets if k not in verified]
     if report["identity"] != "sha256":
         missing.append("verified RAD2 model path")
@@ -112,10 +126,39 @@ def bind_efficient(report, profile, model, route, assets):
     if not missing:
         report["mounts"] = {v:verified[k] for k,v in targets.items()}
         report["mounts"][settings["model"]] = str(Path(model).resolve())
-    report["observations"] = [
-        dict(input_tokens=x["context"], output_tokens=x["count"], submitted=x["size"],
-             completed=len(x["rows"]), peak_active=x["peak"], aggregate_output_tps=x["tps"],
-             p95_ttft_s=x["ttft95"]) for x in arm["rows"] if x["count"] > 32]
+    def observation(wave):
+        if len(wave["rows"]) != wave["size"] or any(x["tokens"] != wave["count"] for x in wave["rows"]):
+            raise ValueError("incomplete Muse wave")
+        return dict(input_tokens=wave["context"], output_tokens=wave["count"], submitted=wave["size"],
+                    completed=len(wave["rows"]), peak_active=wave["peak"],
+                    aggregate_output_tps=wave["tps"], p95_ttft_s=wave["ttft95"])
+
+    report["observations"] = [observation(w) for w in arm["rows"] if w["count"] > 32]
+    if "context_lane" in variant:
+        extra = [x for x in rows if [x["run"], x["lane"]] == variant["context_lane"]]
+        same = ("source", "image", "plugins", "engine_sha256", "config", "feedback", "visible")
+        if (len(extra) != 1 or any(extra[0][k] != arm[k] for k in same)
+                or extra[0]["session_exit"] or not extra[0]["restored"] or not extra[0]["lane_finished"]):
+            raise ValueError("unmatched context profile")
+        report["context_lane"] = variant["context_lane"]
+        cache = iter(extra[0]["cache"])
+        for wave in extra[0]["rows"]:
+            if wave["context"] <= 2048:
+                continue
+            obs = observation(wave)
+            hits = []
+            for _ in wave["rows"]:
+                length, hit = next(cache, (-1, -1))
+                if length != wave["context"] or not 0 <= hit <= length:
+                    raise ValueError("unmatched context cache receipt")
+                hits.append(hit)
+            if min(hits) == max(hits):
+                obs["cached_input_tokens"] = hits[0]
+            if wave["size"] == 1:
+                obs["decode_tps"] = wave["rows"][0]["decode_tps"]
+            report["observations"].append(obs)
+        if next(cache, None) is not None:
+            raise ValueError("unexpected context cache receipt")
     if chosen == "long":
         # Only this solo panel has a one-to-one ordered cache log.
         observations = [x for x in report["observations"] if x["input_tokens"] > 2048]
@@ -161,7 +204,7 @@ def resolve(model, hw, devices=None, overrides=None, engine=None, route=None, as
     rec = REG["models"].get(name, {})
     profile = rec.get("profiles", {}).get(tp, {})
     if (route or assets) and "routes" not in profile:
-        raise ValueError("Muse options require an Efficient TP2 profile")
+        raise ValueError("Muse options require a matching Efficient profile")
     h = REG["hardware"]["gfx1201"]
     report = dict(schema=1, model=name, identity=identity, revision=rec.get("revision"),
                   hardware={**hw, "cards":cards}, tp=tp, status="fallback", settings={},
@@ -393,7 +436,7 @@ def main():
                 raise ValueError("bundle requires a verified Efficient model and plugins")
             print(json.dumps(dict(image=plan["image"], route=plan["route"],
                                   config=native(plan), launch=False,
-                                  **({"environment": plan["environment"]} if "environment" in plan else {}),
+                                  **{k:plan[k] for k in ("device", "environment") if k in plan},
                                   volumes=[f"{src}:{dst}:ro" for dst,src in plan["mounts"].items()]), indent=2))
         elif args.format == "yaml":
             print(yaml.safe_dump(native(plan), sort_keys=False), end="")

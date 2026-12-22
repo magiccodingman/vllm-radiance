@@ -1,6 +1,6 @@
 # Muse Efficient speculative experiments
 
-These interventions are offline research artifacts. Use only isolated TP2 runs on gfx1201.
+These interventions are offline research artifacts. Use isolated gfx1201 runs. For TP1 follow the [single-card build](../../../performance/README.md#single-card-efficient).
 Do not replace a shared plugin. The baseline is the INT4 Efficient RAD2 plus the grouped
 target head described in [the tuning note](../../../docs/diagnostics/MUSE_INT4_TUNING.md).
 The associated Builder revision is 0b5fc2e0673a775523843fa21004cc3f091eeea3 (!118).

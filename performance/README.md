@@ -170,3 +170,31 @@ plugin is present. Removing shared.so never silently enables a specialized
 block. Keep combined.so exclusive to the separate FP8 draft file. When
 extending this table, record a successful restored lane, the binary digest,
 the observed block size and threshold, and test compatibility and fallback.
+
+### Single-card Efficient
+
+Use [the TP1 measurements](../docs/diagnostics/MUSE_SINGLE_GPU.md).
+Select one PCI address on a dual-card machine. The launcher must expose
+only that card's render node plus /dev/kfd, so the chosen card is visible
+as device 0. Apply the returned environment and mounts. This is a plan
+and does not take a lease or start a server.
+
+```sh
+Q=upstream/muse-meta/spec
+"$Q/auto/build.sh" "$SOURCE" "$BUILDER" "$NEW" "$CMAKE_PACKAGE"
+cp "$NEW/muse-auto-core" "$ASSETS/"
+for mode in shared auto short8 combined; do
+  "$Q/build-solo.sh" "$BUILDER" "$SOURCE" "$mode" "$WORK/solo-$mode"
+  cp "$WORK/solo-$mode/solo-$mode.so" "$ASSETS/"
+done
+python tools/radiance.py profile --pci 0000:03:00.0 --model "$RAD" --assets "$ASSETS" \
+  --route auto --experimental --format bundle
+```
+
+Keep the existing grouped.so and muse-false.jinja. SOURCE is the pristine
+standalone source. The pinned core is common to the four TP1 measurements.
+Mixed-bit defaults to shared (solo-shared.so). Explicit auto (solo-auto.so)
+changes proposal count live. Explicit long (solo-short8.so) always uses
+seven proposals. For the FP8 file omit --route and use solo-combined.so.
+The resolver requires the measured single-rank plugin even if TP2 binaries
+are installed. The public image alone cannot run these files.

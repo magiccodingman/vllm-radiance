@@ -314,7 +314,9 @@ reproducible maintenance probe are documented in
 
 ## Measured performance
 
-### Muse Glimmer 1.5 30B • INT4 Efficient DFlash2 on dual R9700
+### Muse Glimmer 1.5 30B • INT4 Efficient DFlash2 on one or two R9700s
+
+[One R9700](docs/diagnostics/MUSE_SINGLE_GPU.md) delivered **124.3 weighted BetterBench decode TPS** and 332.4 aggregate TPS at C8. The adaptive short-prompt wave reached 615.7 TPS at C32. A separate single request completed 131,072 total tokens. [TP1 build and profiles](performance/README.md#single-card-efficient).
 
 [Experimental profiles](performance/README.md#muse-int4-efficient-on-dual-r9700) · [BetterBench report](benchmarks/results/20261222-muse-peak/betterbench/report.md) · [Tuning and evidence](docs/diagnostics/MUSE_FLAGSHIP.md) · [Experimental live DFlash2 scheduling](docs/diagnostics/MUSE_SCHEDULER.md)
 
