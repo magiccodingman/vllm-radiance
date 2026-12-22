@@ -1,5 +1,7 @@
 # Radiance documentation
 
+[First run and engine selection](getting-started.md) · Start here for vLLM, standalone Radiance, or a benchmark reproduction.
+
 [Archived merge requests](research/MR_ARCHIVE.md) · Research decisions, recovered checks and original revisions.
 
 [Performance profiles and tuning](../performance/README.md) · Resolve measured settings, inspect limits and register a new model.

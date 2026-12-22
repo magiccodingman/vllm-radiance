@@ -1,5 +1,7 @@
 # vllm-radiance
 
+[Start here](docs/getting-started.md) · Compose runs vLLM. Muse and Nanbeige RAD2 use standalone Radiance.
+
 [Performance profiles and tuning](performance/README.md) · Resolve measured settings, inspect limits and register a new model.
 
 [Documentation index](docs/README.md) · [Numerical diagnostics](docs/diagnostics/README.md)
