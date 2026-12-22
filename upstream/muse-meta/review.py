@@ -42,3 +42,21 @@ for d in data:
         ]
         print(run, d["lane"], sum(r == q["expected"] for r, q in zip(got, cases)), got)
 print(len(data), "lanes checked")
+
+tuning = out.parent / "20261222-muse-tuning" / "receipts.json"
+experiments = json.loads(tuning.read_text())
+panels = [d for d in experiments if "ids" in d]
+assert len(panels) == 3
+assert panels[0]["plugins"] == panels[2]["plugins"] != panels[1]["plugins"]
+assert [len(w) for w in panels[0]["ids"]] == [1, 4, 16, 32, 1, 1]
+for panel in panels:
+    assert panel["ids"] == panels[0]["ids"]
+    assert panel["exact_repeat"]
+for d in experiments:
+    assert d["restored"] and d["lane_finished"] and not d["session_exit"]
+    for row in d["rows"]:
+        assert row["size"] == len(row["rows"])
+        assert all(item["tokens"] == row["count"] for item in row["rows"])
+        assert abs(row["elapsed"] * row["tps"] - row["size"] * row["count"]) < 1e-5
+        assert 0 <= row["accepted"] <= row["drafted"]
+print(len(experiments), "tuning lanes and 55 matched sequences checked")

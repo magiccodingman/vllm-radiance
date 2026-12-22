@@ -96,3 +96,5 @@ Independent direct-read SHA-256 after the runs matched both !118 ledgers.
 
 - mix-efficient-df.rad `cd7bce5059afd03d7690bc0bee94a098998c25f46a7ece3a32fcc31c16fa0f70`
 - efficient-df.rad `658e20461e5b19f5aea596cf2f025554d33080f5e8709db62583aca9f5df6391`
+
+[INT4 Efficient tuning and grouped output kernel](MUSE_INT4_TUNING.md)
