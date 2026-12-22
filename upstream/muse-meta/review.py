@@ -13,10 +13,20 @@ tokenizer = Tokenizer.from_file(sys.argv[1])
 cases = json.loads((root / "sanity.json").read_text())
 out = root.parents[1] / "benchmarks/results/20261221-muse-meta"
 data = json.loads((out / "receipts.json").read_text())
+efficient = out.parent / "20261222-muse-efficient" / "receipts.json"
+data.extend(json.loads(efficient.read_text()))
 for d in data:
     run = d["run"][-8:]
     assert d["lane_finished"] and d["restored"]
-    if "standalone" not in d:
+    if d["run"].startswith("muse-eff-"):
+        assert d["session_exit"] == 0
+        assert d["replicas"] in (1, 2)
+        assert len(set(d["plugins"])) == 2
+        assert "num-speculative-tokens:" in d["config"]
+        for row in d["rows"]:
+            if row.get("drafted"):
+                assert 0 <= row["accepted"] <= row["drafted"]
+    elif "standalone" not in d:
         assert build(run, d["lane"])["experimental"]
     for row in d["rows"]:
         assert abs(row["tps"] * row["elapsed"] - row["size"] * row["count"]) < 1e-5

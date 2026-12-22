@@ -45,3 +45,10 @@ use different backends.
 The adapter intentionally has no public text endpoint or automatic profile
 match. Inputs are token IDs and the harness uses greedy completion. Do not
 treat a successful smoke prompt as numerical or task qualification.
+
+## Standalone Efficient IQR comparison
+
+See [Efficient Muse](../../docs/diagnostics/MUSE_EFFICIENT.md) for the
+separate !118 plugin requirements, checksums, launch settings and observed
+trade-offs. This comparison shares only the test client and fixtures
+with the vLLM experiments. Use review.py to check both result sets.
