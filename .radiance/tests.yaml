@@ -152,7 +152,7 @@ change_map:
 - pattern: '^(radiance_arnq\.py$|tests/test_fp8_stream_install\.py$)'
   areas: [mxfp4, allreduce]
 profiles:
-  pr: [nanbeige43-cpu, qad-iqr-cpu, performance-profile-cpu, iqr-layout-cpu, iqr-heat-cpu, betterbench-receipts-cpu, gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, qwen-tool-grammar-cpu, client-tool-gate-cpu, maintenance-cli-cpu, python-source-checks-cpu, equivalence-evidence-cpu, automatic-cpu-boundary, tunableop-immutability-cpu, calibration-validation-cpu, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, qsa-reference-bundle-cpu, qwen4-natural-graph-gate-cpu, mhm-preservation-cpu, performance-evidence-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, mtp-draft-policy-cpu, mtp-token-wire-cpu, flashnext-host-trace-gate-cpu, qwen38-attention-trace-cpu, qwen-schema-literals-cpu, fp8-stream-install-cpu, qwen4-peer-head-cpu, qwen4-dense-layer2-mlp-cpu, qwen4-dense-qkvz-capture-cpu, qwen4-native-route-custody-cpu, dense-bf16-certificate-cpu, qwen4-mixed-prefill-evidence-cpu, verifier-allocator-lifetime-cpu, verifier-state-lineage-cpu, verifier-row-ownership-cpu, qwen4-numerical-installer-cpu, qwen4-bf16-trace-safe-matmul-cpu, qwen38-heldout-norm-invariance-cpu, qwen38-gate-probe-scope-cpu]
+  pr: [qwen4-restore-receipts-cpu, nanbeige43-cpu, qad-iqr-cpu, performance-profile-cpu, iqr-layout-cpu, iqr-heat-cpu, betterbench-receipts-cpu, gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, qwen-tool-grammar-cpu, client-tool-gate-cpu, maintenance-cli-cpu, python-source-checks-cpu, equivalence-evidence-cpu, automatic-cpu-boundary, tunableop-immutability-cpu, calibration-validation-cpu, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, qsa-reference-bundle-cpu, qwen4-natural-graph-gate-cpu, mhm-preservation-cpu, performance-evidence-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, mtp-draft-policy-cpu, mtp-token-wire-cpu, flashnext-host-trace-gate-cpu, qwen38-attention-trace-cpu, qwen-schema-literals-cpu, fp8-stream-install-cpu, qwen4-peer-head-cpu, qwen4-dense-layer2-mlp-cpu, qwen4-dense-qkvz-capture-cpu, qwen4-native-route-custody-cpu, dense-bf16-certificate-cpu, qwen4-mixed-prefill-evidence-cpu, verifier-allocator-lifetime-cpu, verifier-state-lineage-cpu, verifier-row-ownership-cpu, qwen4-numerical-installer-cpu, qwen4-bf16-trace-safe-matmul-cpu, qwen38-heldout-norm-invariance-cpu, qwen38-gate-probe-scope-cpu]
   upgrade: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, lfm3-image, lfm3-native, draft-head-packing-image, r4d-attention-native, gdn-extreme-decay-native, gdn-extreme-decay-h24-native, dflash-independent-noise-native, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, parser-shared-engine-image, xgrammar-spec-image, xgrammar-request-whitespace-image, xgrammar-request-whitespace-live, qwen-open-object-image, qwen-tool-grammar-image, client-tool-gate-cpu, client-tool-live, fp8-kv-calibration-image, tunableop-preflight-image, r9700-tp2-smoke, tool-schema-live, open-object-tool-live, betterbench-standard, correctness-equivalence, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, mtp-draft-policy-cpu, qwen-schema-literals-cpu, gdn-prefix-resume-live, quark-mxfp4-moe-dispatch-image, quark-mxfp4-moe-native]
   release: [gdn-prefix-resume-gate-cpu, lfm3-backport-cpu, v033-upgrade-cpu, lfm3-image, lfm3-native, draft-head-packing-image, r4d-attention-native, gdn-extreme-decay-native, gdn-extreme-decay-h24-native, dflash-independent-noise-native, control-plane-validate, python-compile, kv-offload-registration-cpu, kv-offload-rank-sharded-cpu, kv-offload-restore-cpu, parser-shared-engine-image, xgrammar-spec-image, xgrammar-request-whitespace-image, xgrammar-request-whitespace-live, qwen-open-object-image, qwen-tool-grammar-image, client-tool-gate-cpu, client-tool-live, fp8-kv-calibration-image, tunableop-preflight-image, r9700-tp2-smoke, tool-schema-live, open-object-tool-live, betterbench-standard, correctness-equivalence, capacity-qualification, qwen-history-replay-cpu, client-tool-values-cpu, conformance-tool-assembly-cpu, dflash-w4-stream-cpu, skinny-gemm-contract-cpu, ngram-tail-width-cpu, mtp-draft-policy-cpu, qwen-schema-literals-cpu, gdn-prefix-resume-live, quark-mxfp4-moe-dispatch-image, quark-mxfp4-moe-native]
   qwen4:
@@ -195,6 +195,7 @@ profiles:
     - qwen4-raw-json-retrieval-live
     - qwen4-raw-code-retrieval-live
     - qwen4-peer-head-cpu
+    - qwen4-restore-receipts-cpu
     - serving-capacity-clock-cpu
     - qwen4-ie027-profile-render
     - qwen4-raw-completion-stream-cpu
@@ -1154,6 +1155,14 @@ tests:
   automatic: true
   ci: true
   description: Reject incorrect owner, width and history in the bounded peer-score witness.
+- id: qwen4-restore-receipts-cpu
+  class: contract
+  hardware: cpu
+  areas: [qwen4]
+  command: python -m unittest discover -s tests -p test_qwen4_hostkv_repeatability.py
+  automatic: true
+  ci: true
+  description: Reject matching empty completions, invalid cache evidence and unmatched replay conditions.
 - id: serving-capacity-clock-cpu
   class: contract
   hardware: cpu
