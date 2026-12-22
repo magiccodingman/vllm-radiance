@@ -1,5 +1,7 @@
 # Choose an engine and run a measured profile
 
+**Porting or tuning?** The resolver targets R9700 (gfx1201). On another GPU start with the [performance playbook](performance/OPTIMIZATION_PLAYBOOK.md) and [validation workflow](maintenance/VALIDATION_WORKFLOW.md). For Nanbeige IQ8R concurrent text with DFlash2, the opt-in [throughput variant](../upstream/nanbeige43/PERFORMANCE.md) has separate measurements from the registry default and the LoRA recipe.
+
 Start with the model artifact and the benchmark you want to reproduce. This repository ships a vLLM distribution and also maintains recipes, patches, plugins and measured configurations for a separate executable called standalone Radiance. A profile records settings for a particular engine and workload. It does not install either engine.
 
 ## Which path should I use?

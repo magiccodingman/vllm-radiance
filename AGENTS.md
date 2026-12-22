@@ -57,6 +57,16 @@ Reuse the conformance contract and existing qualification gates before adding an
 Document coverage gaps for new architectures and preserve positive and negative witnesses.
 For natural generation failures, preserve the original peers and compare probe-off and probe-on scheduler, verifier, and wire receipts before treating captured operator state as evidence. See the [conformance capture workflow](benchmarks/conformance/README.md#natural-failure-capture-fidelity).
 
+## Performance and validation
+
+Before tuning a new GPU, model or topology, follow the [performance playbook](docs/performance/OPTIMIZATION_PLAYBOOK.md).
+Read the [transfer matrix](docs/performance/TRANSFER_MATRIX.md) and check the [catalog](docs/diagnostics/RADIANCE_PERFORMANCE_CATALOG.md)
+for rejected routes as well as wins. Reuse matching evidence. Pick the smallest experiment that can change the decision.
+Record the control, effective dispatch, negative results, stopping reason and next discriminator in the
+[campaign record](docs/performance/CAMPAIGN_TEMPLATE.md). Link reusable results from the catalog and keep
+measured profile scopes explicit. Follow the [validation workflow](docs/maintenance/VALIDATION_WORKFLOW.md)
+before claiming correctness, capacity or deployment readiness.
+
 ## Where to look
 
 - Performance profiles and transfer tests: [extension guide](performance/README.md). Bind each model and TP to matched evidence. Keep research plans separate from production defaults.

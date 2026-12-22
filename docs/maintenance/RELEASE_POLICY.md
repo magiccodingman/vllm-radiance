@@ -1,5 +1,7 @@
 # Release and default-promotion policy
 
+Use the [validation workflow](VALIDATION_WORKFLOW.md) to select source checks, reproduce numerical differences and test a private deployment through rollback.
+
 Radiance separates “code exists” from “production default is qualified.”
 
 ## Promotion principles

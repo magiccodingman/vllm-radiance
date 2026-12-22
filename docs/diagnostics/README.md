@@ -1,5 +1,7 @@
 # Numerical diagnostics
 
+Use the [validation workflow](../maintenance/VALIDATION_WORKFLOW.md) to select source checks, reproduce numerical differences and test a private deployment through rollback.
+
 See the [numerical assurance guide](../numerical-assurance/README.md) for the investigation playbook and qualification matrix.
 [Radiance Conformance](../../benchmarks/conformance/README.md) is the maintained
 diagnostics package. Its distribution, Python namespace and path are stable

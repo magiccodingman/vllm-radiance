@@ -1,5 +1,7 @@
 # DFlash sampling and GDN prefill corrections
 
+Historical arithmetic report. Use [numerical assurance](numerical-assurance/README.md) and the [diagnostics index](diagnostics/README.md) for current coverage and reproducible checks.
+
 These changes correct two independent numerical defects. The qualification uses
 synthetic probabilities and random tensors; it requires no model or conversation.
 It establishes the arithmetic corrections, not an end-to-end answer-quality or

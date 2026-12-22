@@ -1,5 +1,7 @@
 # Radiance performance profiles
 
+**Porting or tuning?** The resolver targets R9700 (gfx1201). On another GPU start with the [performance playbook](../docs/performance/OPTIMIZATION_PLAYBOOK.md) and [validation workflow](../docs/maintenance/VALIDATION_WORKFLOW.md). For Nanbeige IQ8R concurrent text with DFlash2, the opt-in [throughput variant](../docs/../upstream/nanbeige43/PERFORMANCE.md) has separate measurements from the registry default and the LoRA recipe.
+
 [Getting started](../docs/getting-started.md) explains which engine to build and how to go from a profile to a running server.
 
 The [repository guide](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/performance/README.md) is canonical for links and updates. Use the [registry](registry.yaml) to resolve a research profile for the hardware in front of you. No server starts during resolution. Existing Docker, Kubernetes and production defaults are unchanged. See the [optimization catalog](../docs/diagnostics/RADIANCE_PERFORMANCE_CATALOG.md) for earlier experiments.
