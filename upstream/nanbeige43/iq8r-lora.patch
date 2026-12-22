@@ -1,14 +1,28 @@
 --- a/core/lora/lora.cpp
 +++ b/core/lora/lora.cpp
-@@ -298,7 +298,13 @@
+@@ -298,7 +298,27 @@
   * group may cover two transforms. Both INT8 (`RAD_I8`) and narrower IQR (`trellis`/`affine`)
   * `i8a8h` weights—as well as asymmetric U4—share the same `H128(x)` activation input basis. */
  bool accepts_fwht128_input(const Program& prog, const OpInfo& op, const WeightInfo& w) {
 -    if (!gen_scope(prog) || op.op != "gemm_nt_q" || !w.enc_known ||
++    const auto nanbeige_tp2 = [&]() {
++        const int rank = prog.ctx.rank;
++        if (prog.ctx.world_size != 2 || rank < 0 || rank > 1 ||
++            w.decl.shard != RAD_SHARD_ROW || w.decl.shape[0] != 4096 ||
++            w.decl.n_row_parts != 3 || !w.row_order.empty() || w.shard_hi != 0 ||
++            (w.n_part_spans != 0 && w.n_part_spans != 3)) return false;
++        for (int i = 0; i < 3; ++i) {
++            const int rows = i == 0 ? 3072 : 512;
++            if (w.decl.row_parts[i] != rows) return false;
++            if (w.n_part_spans && (w.part_total[i] != rows * 2 ||
++                w.part_lo[i] != rank * rows || w.part_hi[i] != (rank + 1) * rows)) return false;
++        }
++        return true;
++    };
 +    const bool nanbeige = prog.meta.arch_id && !std::strcmp(prog.meta.arch_id, "nanbeige") &&
 +        prog.meta.n_layers == 22 && w.name.starts_with("blk.") &&
 +        w.name.ends_with(".attn_qkv.weight") && w.decl.rank == 2 &&
-+        w.decl.shape[0] == 8192 && w.decl.shape[1] == 3072 &&
++        ((prog.ctx.world_size <= 1 && w.decl.shape[0] == 8192) || nanbeige_tp2()) && w.decl.shape[1] == 3072 &&
 +        op.base.get_s("dtype") && !std::strcmp(op.base.get_s("dtype"), "i8a8h") &&
 +        w.enc_known && w.enc.n_planes && w.enc.plane[0].dtype == RAD_I8;
 +    if ((!gen_scope(prog) && !nanbeige) || op.op != "gemm_nt_q" || !w.enc_known ||

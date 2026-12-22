@@ -177,6 +177,57 @@ class Campaign(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "config"):
                     profiles.verify_adapter(folder)
 
+    def test_tp2_admission(self):
+        import shutil
+        import check_tp2_guard
+
+        if not shutil.which("c++"):
+            self.skipTest("C++20 compiler required for the source predicate")
+        check_tp2_guard.verify()
+
+    def test_tp2_research_profiles(self):
+        import profiles
+        import yaml
+
+        receipt = json.loads((root / "evidence/tp2.json").read_text())
+        base = yaml.safe_load(profiles.load_config("iq8r", "lora"))
+        self.assertEqual(len(receipt["resources"]), 2)
+        for variant, run in zip(profiles.TP2, receipt["resources"], strict=True):
+            draft = variant.endswith("-draft")
+            config = yaml.safe_load(profiles.load_config("iq8r", variant))
+            self.assertEqual(config["server"], base["server"])
+            model = base["models"]["nanbeige"] | {
+                "tp": 2,
+                "tp-wire": "exact",
+                "max-num-seqs": 64,
+                "max-num-batched-tokens": 8192,
+            }
+            if draft:
+                model.update({"num-speculative-tokens": 7, "draft-short-from": 2})
+            self.assertEqual(config["models"]["nanbeige"], model)
+            self.assertEqual(model["num-speculative-tokens"], int(run["draft"]))
+            self.assertEqual(
+                profiles.runtime_pin(variant), receipt["instrumented_binary_sha256"]
+            )
+            self.assertNotEqual(
+                profiles.runtime_pin(variant), profiles.runtime_pin("lora")
+            )
+            # Each module contributes two disjoint output slices, both with H128 input.
+            expected = [
+                f"model.layers.{layer}.self_attn.{module}_proj 8 2 {rank * rows} {(rank + 1) * rows} {offset} 1"
+                for layer in range(22)
+                for rank in (0, 1)
+                for module, rows, offset in [("q", 3072, 0), ("v", 512, 3584)]
+            ]
+            self.assertCountEqual(expected, run["pack"])
+        self.assertEqual(len(receipt["waves"]), 44)
+        for wave in receipt["waves"]:
+            self.assertAlmostEqual(
+                float(wave["seconds"]) * float(wave["wall_tps"]),
+                int(wave["clients"]) * 128,
+            )
+            self.assertEqual(float(wave["proposed"]) > 0, wave["draft"] == "7")
+
     def test_throughput(self):
         import profiles
         import yaml
