@@ -1,5 +1,7 @@
 # Nanbeige4.3 3B on one Radeon AI PRO R9700
 
+For two cards, see the [IQ8R TP2 adapter experiment](TP2.md) and its numerical limits.
+
 Research only. Standalone Radiance 2.11.0, gfx1201, one card, four assigned CPU cores, 64 GB class host. No production settings or other plugins are replaced. Start with [the measurements](results.csv) and [numerical observations](evidence/numerical.txt).
 
 For IQ8R without adapters, see the [higher concurrency experiment](PERFORMANCE.md) and its separate **throughput** profile. This follow-up includes an experimental E4M3 cache plugin.

@@ -8,6 +8,17 @@ import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
+TP2 = ("tp2-lora", "tp2-lora-draft")
+
+
+def runtime_pin(variant):
+    if variant in TP2:
+        return json.loads((root / "evidence/tp2.json").read_text())[
+            "instrumented_binary_sha256"
+        ]
+    return json.loads((root / "evidence/lora.json").read_text())[
+        "instrumented_binary_sha256"
+    ]
 
 
 def digest(p):
@@ -34,7 +45,7 @@ def verify_adapter(folder):
 def main():
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument("name", choices=["bf16", "iq8r", "fp8"])
-    a.add_argument("variant", choices=["target", "draft", "lora", "throughput"])
+    a.add_argument("variant", choices=["target", "draft", "lora", "throughput", *TP2])
     a.add_argument("bundle", type=Path)
     a.add_argument("plugins", type=Path)
     a.add_argument("--adapter", type=Path, help="Measured step-51 PEFT directory")
@@ -47,23 +58,23 @@ def main():
         help="Explicitly test a different LoRA binary",
     )
     o = a.parse_args()
+    if o.variant in TP2 and o.name != "iq8r":
+        a.error("TP2 research profiles require IQ8R")
     if o.variant == "throughput" and o.name != "iq8r":
         a.error("throughput requires IQ8R")
-    if o.variant == "lora":
+    if o.variant in ("lora", *TP2):
         if not o.adapter or not o.runtime or not o.runtime.is_file():
             a.error("lora requires --adapter DIR and --runtime FILE (see LORA.md)")
         verify_adapter(o.adapter)
         if not os.access(o.runtime, os.X_OK):
             a.error("LoRA runtime must be executable")
-        expected = json.loads((root / "evidence/lora.json").read_text())[
-            "instrumented_binary_sha256"
-        ]
+        expected = runtime_pin(o.variant)
         if not o.allow_rebuild and digest(o.runtime) != expected:
             a.error(
                 "Unmeasured runtime. Use --allow-rebuild only for isolated testing."
             )
     elif o.adapter or o.runtime or o.allow_rebuild:
-        a.error("--adapter and --runtime require the lora profile")
+        a.error("--adapter and --runtime require a LoRA profile")
     if (
         digest(o.bundle)
         != json.loads((root / "evidence" / f"{o.name}.json").read_text())["sha256"]
@@ -82,7 +93,7 @@ def main():
             file=sys.stderr,
         )
     print(f"{o.bundle.resolve()}:/models/nanbeige.rad:ro", file=sys.stderr)
-    if o.variant == "lora":
+    if o.variant in ("lora", *TP2):
         print(f"{o.adapter.resolve()}:/adapters/cr020-003:ro", file=sys.stderr)
         print(f"{o.runtime.resolve()}:/opt/radiance/bin/radiance:ro", file=sys.stderr)
     print(load_config(o.name, o.variant), end="")

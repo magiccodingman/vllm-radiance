@@ -1,5 +1,7 @@
 # Nanbeige4.3 3B with a live Q/V adapter
 
+For two cards, see the [IQ8R TP2 adapter experiment](TP2.md) and its numerical limits.
+
 Use **IQ8R with INT8 KV** as the starting point for step-51 adapter research on one R9700. It had the closest distribution to the adapted BF16 reference and the highest adapted solo throughput here. The C32 rates were close. The [plain profiles](README.md) retain their existing DFlash2 choices. The [LoRA profile](profiles/lora.yaml) reserves one 8.25 MiB rank-8 slot with speculation and prefix caching disabled. No adapter is loaded at startup.
 
 ## Timings

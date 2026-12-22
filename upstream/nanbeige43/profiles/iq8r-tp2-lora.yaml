@@ -1,0 +1,21 @@
+server:
+  host: 0.0.0.0
+  port: 8000
+  api-key-env: NB_TEST_KEY
+models:
+  nanbeige:
+    model: "/models/nanbeige.rad"
+    tp: 2
+    tp-wire: exact
+    max-model-len: 65536
+    max-num-seqs: 64
+    max-num-batched-tokens: 8192
+    kv-cache-dtype: "i8"
+    num-speculative-tokens: 0
+    prefix-cache-mib: 0
+    checkpoint-slots: 0
+    max-loras: 1
+    max-lora-rank: 8
+    lora-target-modules: q_proj,v_proj
+    temp: 0.0
+    max-tokens-cap: 4096
