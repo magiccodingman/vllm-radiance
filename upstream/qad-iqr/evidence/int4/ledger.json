@@ -1,0 +1,111 @@
+{
+  "qad-embed": {
+    "sha256": "7ac352561f560a2c9477ae5fa1a459f2d7d0c850da00fb3578fd8e00caa6dfdd",
+    "bytes": 14888951808,
+    "planes": {
+      "output.weight": 1365844480,
+      "body-plain": 2782208,
+      "token_embd.weight": 693428736,
+      "body-codes": 12759072768,
+      "body-scales": 33652736,
+      "body-lut": 23855104,
+      "body-mad": 2912,
+      "body-col": 86528,
+      "overhead": 10226336
+    }
+  },
+  "qad-both": {
+    "sha256": "1061273c1988b53914eae51f9b155c6d5727ae48c3440da11f75fac9c2a0d1df",
+    "bytes": 14216536064,
+    "planes": {
+      "output.weight": 693428736,
+      "body-plain": 2782208,
+      "token_embd.weight": 693428736,
+      "body-codes": 12759072768,
+      "body-scales": 33652736,
+      "body-lut": 23855104,
+      "body-mad": 2912,
+      "body-col": 86528,
+      "overhead": 10226336
+    }
+  },
+  "mix-efficient": {
+    "sha256": "7709cfe490a38d264cced67cd41815b134250700b8b77aecbeac5b7c70289be3",
+    "bytes": 14362222592,
+    "planes": {
+      "output.weight": 693428736,
+      "body-plain": 2782208,
+      "token_embd.weight": 693428736,
+      "body-codes": 12904759296,
+      "body-scales": 33652736,
+      "body-lut": 23855104,
+      "body-mad": 2912,
+      "body-col": 86528,
+      "overhead": 10226336
+    }
+  },
+  "mix-balanced": {
+    "sha256": "3916f2d9291c8fc9a2f71eb246fb6c0e58d8f1297c555bd609bc603e34a39e55",
+    "bytes": 14753275904,
+    "planes": {
+      "output.weight": 693428736,
+      "body-plain": 2782208,
+      "token_embd.weight": 693428736,
+      "body-codes": 13295812608,
+      "body-scales": 33652736,
+      "body-lut": 23855104,
+      "body-mad": 2912,
+      "body-col": 86528,
+      "overhead": 10226336
+    }
+  },
+  "mix-quality": {
+    "sha256": "384ecc1689cb07db764d59065f12e87b8ff7ac5f4d237de0631f886114cce925",
+    "bytes": 17184792576,
+    "planes": {
+      "output.weight": 693428736,
+      "body-plain": 2782208,
+      "token_embd.weight": 693428736,
+      "body-codes": 15727329280,
+      "body-scales": 33652736,
+      "body-lut": 23855104,
+      "body-mad": 2912,
+      "body-col": 86528,
+      "overhead": 10226336
+    }
+  },
+  "mix-efficient-df": {
+    "sha256": "cd7bce5059afd03d7690bc0bee94a098998c25f46a7ece3a32fcc31c16fa0f70",
+    "bytes": 18516574208,
+    "planes": {
+      "dflash.draft_head.weight": 2689662976,
+      "draft-other": 1464518136,
+      "output.weight": 693428736,
+      "body-plain": 2782208,
+      "token_embd.weight": 693428736,
+      "body-codes": 12904759296,
+      "body-scales": 33652736,
+      "body-lut": 23855104,
+      "body-mad": 2912,
+      "body-col": 86528,
+      "overhead": 10396840
+    }
+  },
+  "mix-base-df": {
+    "sha256": "1024c1285d2fe35e2add2b9e6257e70b41d4ff5b91b69fd0603f5c43bdffafbe",
+    "bytes": 18370887680,
+    "planes": {
+      "dflash.draft_head.weight": 2689662976,
+      "draft-other": 1464518136,
+      "output.weight": 693428736,
+      "body-plain": 2782208,
+      "token_embd.weight": 693428736,
+      "body-codes": 12759072768,
+      "body-scales": 33652736,
+      "body-lut": 23855104,
+      "body-mad": 2912,
+      "body-col": 86528,
+      "overhead": 10396840
+    }
+  }
+}
