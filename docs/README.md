@@ -1,5 +1,7 @@
 # Radiance documentation
 
+[Archived merge requests](research/MR_ARCHIVE.md) · Research decisions, recovered checks and original revisions.
+
 [Performance profiles and tuning](../performance/README.md) · Resolve measured settings, inspect limits and register a new model.
 
 Start with the [numerical assurance guide](numerical-assurance/README.md) for reference contracts, diagnostic workflow and model qualification.
