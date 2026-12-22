@@ -97,3 +97,46 @@ Use a new salt for every wave. Only slots32 adds 1,792 input plus 256 output at 
 | 32 slots | 85.1 | 659.8 / 640.6 | 119.2 | 13.58 |
 
 Keep fixed three and 24 slots for the shared IQ5R queue. Dynamic helped the solo prompt and lost about 22% of mean C24 throughput. The smaller chunk showed no clear benefit. The 32-slot run reached 32 active and 452.2 aggregate TPS on a single fresh 2K wave with p95 first token of 12.1 seconds. That is a useful capacity lead for short jobs. It does not establish sustained C32 or any long-context uplift. The small C8 differences are within a range where repeatability is unknown. These figures measure output tokens per wall second including prefill. No broader numerical or release qualification is implied.
+
+## Muse INT4 Efficient on dual R9700
+
+Use the standalone experimental resolver. The file selects the draft precision.
+No automatic download, conversion, server restart or change to production occurs.
+
+| Named preview | Measured file | Preferred plugin | Compatible fallback |
+|---|---|---|---|
+| muse-int4-efficient | mix-efficient-df.rad | shared.so | original.so |
+| muse-int4-efficient-fp8 | fp8.rad | combined.so | native3.so |
+
+Start with the original mixed-bit draft for interactive use. Select the FP8
+file explicitly for the high-concurrency trial. See the [measurements and
+limitations](../docs/diagnostics/MUSE_DFLASH2.md). Both use the grouped
+kernel, exact TP2, i8 KV, 4096-token budget, 32 slots, 131072 context,
+2048 MiB prefix cache and 16 checkpoints. DFlash2 shortens from 15 proposals
+to three at three active decodes. These are text research profiles. Context
+and sequence limits are independent and do not guarantee combined capacity.
+
+Point ASSETS at a directory of files or symlinks with the plugin names above,
+grouped.so and muse-false.jinja. original.so is the !118 Builder architecture.
+native3.so is the separate-gate FP8 build. The other names correspond to
+[these build modes](../upstream/muse-meta/spec/README.md). Only measured
+binary digests in registry.yaml are eligible. Treat a rebuilt binary with a
+new digest as a new candidate. Preserve old evidence when adding a route.
+
+```sh
+python tools/radiance.py profile --model muse-int4-efficient
+python tools/radiance.py profile --model "$RAD" --assets "$ASSETS"
+python tools/radiance.py profile --model "$RAD" --assets "$ASSETS" --experimental --format bundle
+```
+
+The first command previews settings. Rendering requires the actual model file,
+both cards, verified assets and explicit experimental opt-in. The bundle
+provides a pinned image, native config and read-only mounts for an isolated
+launcher. Supply the config to the server separately. YAML alone omits mounts.
+Check the GPU lease, device mapping and available memory before launch.
+Automatic selection uses the first verified architecture in registry order.
+For explicit rollback use --route original on the mixed-bit file or
+--route native3 on FP8. An explicit route never silently substitutes another.
+Missing required files leave the plan without mounts and block rendering.
+The existing IQ8R live tuner remains separate. Use spec/summary.py under
+upstream/muse-meta for the Efficient campaign's offline comparisons.

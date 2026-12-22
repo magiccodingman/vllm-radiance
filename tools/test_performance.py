@@ -14,6 +14,35 @@ def hardware(n=2):
 
 
 class Profiles(unittest.TestCase):
+    def test_efficient(self):
+        from tempfile import TemporaryDirectory
+        model = "muse-int4-efficient"
+        for suffix, primary, secondary in [("", "shared", "original"), ("-fp8", "combined", "native3")]:
+            name = model+suffix
+            self.assertEqual(p.resolve(name, hardware(1))["status"], "fallback")
+            preview = p.resolve(name, hardware())
+            self.assertEqual(preview["route"], primary)
+            self.assertEqual(preview["settings"]["draft-short-from"], 3)
+            with self.assertRaises(ValueError):
+                p.native(preview)
+            with self.assertRaises(ValueError):
+                p.resolve(name, hardware(), route="shared" if suffix else "combined")
+            with TemporaryDirectory() as tmp, patch.object(p, "identify", return_value=(name,"sha256")):
+                assets = Path(tmp)
+                pins = p.REG["muse_assets"]
+                for key in pins:
+                    (assets/key).write_text(key)
+                # Exercise fallback independently of the measured binary checks.
+                with patch.object(p, "asset_digest", side_effect=lambda path:pins[path.name]):
+                    (assets/(primary+".so")).unlink()
+                    plan = p.resolve("file.rad", hardware(), assets=assets)
+                    self.assertEqual(plan["route"], secondary)
+                    self.assertEqual(len(plan["mounts"]), 4)
+                    self.assertEqual(p.native(plan)["models"]["muse15"]["tp"], 2)
+                    with self.assertRaises(ValueError):
+                        p.native(p.resolve("file.rad", hardware(), assets=assets, route=primary))
+                self.assertFalse(p.resolve("file.rad", hardware(), assets=assets)["mounts"])
+
     def test_registry(self):
         self.assertEqual(p.REG["schema"], 1)
         for rule in p.REG["rules"].values():

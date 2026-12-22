@@ -47,6 +47,58 @@ def inventory(root=Path("/sys"), mem=Path("/proc/meminfo")):
     return dict(cards=cards, **ram)
 
 
+def asset_digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def bind_efficient(report, profile, model, route, assets):
+    """Prefer the measured shared head for each file, without crossing draft formats."""
+    routes = profile["routes"]
+    if route and route not in routes:
+        raise ValueError("incompatible Muse draft and architecture")
+    pins = REG["muse_assets"]
+    verified = {}
+    if assets:
+        for filename in ["grouped.so", "muse-false.jinja", *(r+".so" for r in routes)]:
+            path = assets / filename
+            if path.is_file() and asset_digest(path) == pins[filename]:
+                verified[filename] = str(path.resolve())
+    chosen = route or next((r for r in routes if r+".so" in verified), next(iter(routes)))
+    run, lane = routes[chosen]
+    rows = json.loads((ROOT/profile["receipt"]).read_text())
+    matches = [x for x in rows if x["run"] == "muse-spec-"+run and x["lane"] == lane]
+    if len(matches) != 1:
+        raise ValueError("missing or duplicate Muse lane")
+    arm = matches[0]
+    arch = chosen+".so"
+    cfg = yaml.safe_load(arm["config"])
+    settings = cfg["models"]["muse15"]
+    if (arm["session_exit"] != 0 or not arm["restored"] or not arm["lane_finished"]
+            or arm["image"] != report["image"].split("@")[-1]
+            or sorted(arm["plugins"]) != sorted([pins["grouped.so"], pins[arch]])
+            or arm["source"] != ("fp8.rad" if "combined" in routes else "mix-efficient-df.rad")
+            or settings["tp"] != report["tp"] or settings["tp-wire"] != "exact"
+            or settings.get("profile-ops")):
+        raise ValueError("unmatched Efficient evidence")
+    targets = {arch: "/opt/radiance/share/radiance/architectures/museglimmer.so",
+               "grouped.so": "/opt/radiance/share/radiance/kernels/museqad.so",
+               "muse-false.jinja": settings["override-chat-template"]}
+    missing = [k for k in targets if k not in verified]
+    if report["identity"] != "sha256":
+        missing.append("verified RAD2 model path")
+    report.update(route=chosen, alternatives=list(routes), missing=missing,
+                  receipt_lane=[run,lane], memory=cfg["memory"], mounts={},
+                  required={k:pins[k] for k in targets})
+    if not missing:
+        report["mounts"] = {v:verified[k] for k,v in targets.items()}
+        report["mounts"][settings["model"]] = str(Path(model).resolve())
+    report["observations"] = [
+        dict(input_tokens=x["context"], output_tokens=x["count"], submitted=x["size"],
+             completed=len(x["rows"]), peak_active=x["peak"], aggregate_output_tps=x["tps"],
+             p95_ttft_s=x["ttft95"]) for x in arm["rows"] if x["count"] > 32]
+    return settings
+
+
 def identify(model):
     if model in REG["models"]:
         return model, "named"
@@ -66,7 +118,7 @@ def identify(model):
     return None, "unknown"
 
 
-def resolve(model, hw, devices=None, overrides=None, engine=None):
+def resolve(model, hw, devices=None, overrides=None, engine=None, route=None, assets=None):
     cards = hw["cards"]
     if devices:
         if len(set(devices)) != len(devices):
@@ -79,6 +131,8 @@ def resolve(model, hw, devices=None, overrides=None, engine=None):
     tp = len(cards)
     rec = REG["models"].get(name, {})
     profile = rec.get("profiles", {}).get(tp, {})
+    if (route or assets) and "routes" not in profile:
+        raise ValueError("Muse options require an Efficient TP2 profile")
     h = REG["hardware"]["gfx1201"]
     report = dict(schema=1, model=name, identity=identity, revision=rec.get("revision"),
                   hardware={**hw, "cards":cards}, tp=tp, status="fallback", settings={},
@@ -131,7 +185,9 @@ def resolve(model, hw, devices=None, overrides=None, engine=None):
     layers = {"hardware":h["settings"], "architecture":family["settings"]}
     # Observed peaks inform admission planning but do not grant capacity.
     report["observations"] = []
-    if "arm" in profile:
+    if "routes" in profile:
+        layers["measured"] = bind_efficient(report, profile, model, route, assets)
+    elif "arm" in profile:
         run = json.loads((ROOT/profile["receipt"]).read_text())
         if not run["restored"] or run["status"] != 0 or run["image"] != report["image"]:
             raise ValueError("invalid standalone receipt")
@@ -183,6 +239,8 @@ def resolve(model, hw, devices=None, overrides=None, engine=None):
 
 
 def native(report):
+    if report.get("missing"):
+        raise ValueError("unverified assets: "+", ".join(report["missing"]))
     if report["status"] not in ("experimental", "unmeasured") or report.get("engine") != "standalone":
         raise ValueError("no standalone render for this profile")
     if report["family"] == "flash":
@@ -275,10 +333,12 @@ def main():
     ap.add_argument("--pci", action="append", help="select a physical card, repeat for TP2")
     ap.add_argument("--engine", choices=REG["engines"])
     ap.add_argument("--set", action="append", default=[], metavar="KEY=INTEGER")
-    ap.add_argument("--format", default="plan", choices=["plan","yaml","compose"])
+    ap.add_argument("--format", default="plan", choices=["plan","yaml","compose","bundle"])
     ap.add_argument("--template", type=Path)
     ap.add_argument("--scratch", type=Path)
     ap.add_argument("--models", type=Path)
+    ap.add_argument("--route", choices=["shared","original","combined","native3"])
+    ap.add_argument("--assets", type=Path)
     ap.add_argument("--experimental", action="store_true")
     args = ap.parse_args()
     if args.list:
@@ -293,13 +353,19 @@ def main():
             if k in overrides:
                 raise ValueError("duplicate override")
             overrides[k] = int(v)
-        plan = resolve(args.model, inventory(), args.pci, overrides, args.engine)
+        plan = resolve(args.model, inventory(), args.pci, overrides, args.engine, args.route, args.assets)
         if args.format == "plan":
             print(json.dumps(plan, indent=2))
             return
         if not args.experimental:
             raise ValueError("rendering requires --experimental")
-        if args.format == "yaml":
+        if args.format == "bundle":
+            if not plan.get("mounts"):
+                raise ValueError("bundle requires a verified Efficient model and plugins")
+            print(json.dumps(dict(image=plan["image"], route=plan["route"],
+                                  config=native(plan), launch=False,
+                                  volumes=[f"{src}:{dst}:ro" for dst,src in plan["mounts"].items()]), indent=2))
+        elif args.format == "yaml":
             print(yaml.safe_dump(native(plan), sort_keys=False), end="")
         else:
             if not args.template:
