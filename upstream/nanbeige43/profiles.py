@@ -34,7 +34,7 @@ def verify_adapter(folder):
 def main():
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument("name", choices=["bf16", "iq8r", "fp8"])
-    a.add_argument("variant", choices=["target", "draft", "lora"])
+    a.add_argument("variant", choices=["target", "draft", "lora", "throughput"])
     a.add_argument("bundle", type=Path)
     a.add_argument("plugins", type=Path)
     a.add_argument("--adapter", type=Path, help="Measured step-51 PEFT directory")
@@ -47,6 +47,8 @@ def main():
         help="Explicitly test a different LoRA binary",
     )
     o = a.parse_args()
+    if o.variant == "throughput" and o.name != "iq8r":
+        a.error("throughput requires IQ8R")
     if o.variant == "lora":
         if not o.adapter or not o.runtime or not o.runtime.is_file():
             a.error("lora requires --adapter DIR and --runtime FILE (see LORA.md)")
