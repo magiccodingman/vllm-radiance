@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "image": "sha256:dfeb412d023a1e25bdc2114464f33ac835baf30545b7bbd05c3d70907483c10c",
+  "model_revision": "3a6923b99623cdad0d42ad68935a7fbc7d85cce5",
+  "scope": "Packaged CPU direct reader, before GPU staging",
+  "runs": {
+    "pread": {
+      "backend": "pread",
+      "shards": 128,
+      "verified_rows": 461,
+      "row_bytes": 256,
+      "threads": 16,
+      "queue_depth": 16
+    },
+    "io_uring": {
+      "backend": "io_uring",
+      "shards": 128,
+      "verified_rows": 461,
+      "row_bytes": 256,
+      "threads": 16,
+      "queue_depth": 16
+    }
+  }
+}

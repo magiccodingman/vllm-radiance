@@ -1,5 +1,7 @@
 # Radiance performance profiles
 
+[Getting started](../docs/getting-started.md) explains which engine to build and how to go from a profile to a running server.
+
 The [repository guide](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/performance/README.md) is canonical for links and updates. Use the [registry](registry.yaml) to resolve a research profile for the hardware in front of you. No server starts during resolution. Existing Docker, Kubernetes and production defaults are unchanged. See the [optimization catalog](../docs/diagnostics/RADIANCE_PERFORMANCE_CATALOG.md) for earlier experiments.
 
 ## First run

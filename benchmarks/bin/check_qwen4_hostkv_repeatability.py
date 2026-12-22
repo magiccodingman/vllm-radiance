@@ -63,6 +63,8 @@ def analyze(waves, *, connector_disabled=False, device_pair_only=False):
             expected_cached = [0, 0] if name == "cold" else cached
             valid &= (
                 len(arm["outputs"]) == 2
+                and all(row["ids"] and isinstance(row["text"], str) and row["finish"]
+                        for row in arm["outputs"])
                 and arm["peak_request_count"] == 2
                 and not arm["sample_errors"]
                 and arm["preemptions"] == 0
