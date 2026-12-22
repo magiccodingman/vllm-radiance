@@ -1,5 +1,7 @@
 # INT4 Efficient scheduling and vocabulary experiments
 
+See also [DFlash2 precision, head sharing and verification](MUSE_DFLASH2.md).
+
 [Baseline and artifact identity](MUSE_EFFICIENT.md) • [Retained measurements](../../benchmarks/results/20261222-muse-tuning/receipts.json)
 
 AI Deploy, 22 December 2026. Two gfx1201 cards, standalone Radiance with

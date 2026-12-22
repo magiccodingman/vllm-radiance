@@ -1,0 +1,30 @@
+{
+  "muse-spec-GjTZSKlP/a5": {
+    "0": [
+      "449     1355.778    3019.55   dev          -       3.17  gemm_nt  N=101024 K=6656 dtype=bf16  #1458 dflash.draft_head.weight",
+      "450      661.835    1470.74   dev          -       7.57  logits_gemm  n_vocab=101024 n_embd=6656 dtype=bf16  #1281 output.weight",
+      "449      186.202     414.70   dev          -       3.01  gemm_nt_q  N=6656 K=33280 group=128 dtype=i8a8h  #1285 dflash.fc.weight",
+      "449       78.084     173.91   dev          -       3.35  gemm_nt_q  N=19968 K=6656 group=128 dtype=i8a8h  #1320 dflash.blk.0.ffn_gate_up.weight"
+    ],
+    "1": [
+      "449     1358.682    3026.02   dev          -       3.09  gemm_nt  N=101024 K=6656 dtype=bf16  #1458 dflash.draft_head.weight",
+      "450      643.550    1430.11   dev          -       7.59  logits_gemm  n_vocab=101024 n_embd=6656 dtype=bf16  #1281 output.weight",
+      "449      183.215     408.05   dev          -       3.38  gemm_nt_q  N=6656 K=33280 group=128 dtype=i8a8h  #1285 dflash.fc.weight",
+      "449       73.891     164.57   dev          -       3.28  gemm_nt_q  N=19968 K=6656 group=128 dtype=i8a8h  #1320 dflash.blk.0.ffn_gate_up.weight"
+    ]
+  },
+  "muse-spec-KCck7N69/a5": {
+    "0": [
+      "575     1074.944    1869.47   dev          -       7.67  logits_gemm  n_vocab=101024 n_embd=6656 dtype=bf16  #1281 output.weight",
+      "573      958.085    1672.05   dev          -       3.87  logits_gemm  n_vocab=101024 n_embd=6656 dtype=bf16  #1438 output.weight",
+      "574      157.143     273.77   dev          -       3.00  gemm_nt_q  N=3328 K=33280 group=128 dtype=fp8a8 split_n=6656  #1285 dflash.fc.weight",
+      "573      132.987     232.09   dev          -       3.56  gemm_nt_q  N=19968 K=6656 group=128 dtype=fp8a8  #1320 dflash.blk.0.ffn_gate_up.weight"
+    ],
+    "1": [
+      "575     1045.628    1818.48   dev          -       7.60  logits_gemm  n_vocab=101024 n_embd=6656 dtype=bf16  #1281 output.weight",
+      "573      945.744    1650.51   dev          -       4.74  logits_gemm  n_vocab=101024 n_embd=6656 dtype=bf16  #1438 output.weight",
+      "574      162.936     283.86   dev          -       3.71  gemm_nt_q  N=3328 K=33280 group=128 dtype=fp8a8 split_n=6656  #1285 dflash.fc.weight",
+      "573      132.591     231.40   dev          -       3.59  gemm_nt_q  N=19968 K=6656 group=128 dtype=fp8a8  #1320 dflash.blk.0.ffn_gate_up.weight"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+--- a/muse.cpp
++++ b/muse.cpp
+@@ -806,6 +806,16 @@
+             o.allow_escale = true;
+             o.allow_logits = true;
+             o.allow_couple = true;
++            o.on_wire_ctx = &m.w_lm_head;
++            o.on_wire = [](RadBuilder* b, const Geom& dg, int64_t, int64_t sr,
++                           Dflash2& df, Dflash2::Wire& dw, void* opaque) -> int {
++                if (dg.n_embd != 6656 || dg.n_vocab_all != 202048 || dg.world != 2 ||
++                    !Dflash2::head_sharded(dg)) return RAD_E_UNSUPPORTED;
++                df.w_thead = *static_cast<rad_weight*>(opaque);
++                df.w_lm = 0;
++                dw.dlog = decl_b(b, "df_shared_head", RAD_F32, {sr,Dflash2::head_rows(dg)});
++                return dw.dlog ? RAD_OK : RAD_E_INVAL;
++            };
+             RAD_ARCH_TRY(declare_dflash2_from_meta(b, nm, meta, ctx, g, o,
+                                                    &m.df2, &m.df2w, &m.kv_draft));
+             m.have_df2 = true;
