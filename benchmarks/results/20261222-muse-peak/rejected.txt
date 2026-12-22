@@ -1,0 +1,11 @@
+gMU0Ikth/a5  shared patch, dc.short_rows = 6, draft-short-from 3
+9e13ae2a0d02e1f94250cbc9fa23870cb21add075932c96f897aef1df6b2c71f
+E kernel dflash_conv_t2_g16_bf16 (libgeneric, no tunables, device domain) refused op 'dflash_conv' at T=48 [band T<=512] geometry {hidden_size=6656 taps=2 group_size=16 NG=416 block_size=6 dtype=bf16 T=512} operands {bf16[48,6656] bf16[48,832] bf16[1,2,6656] bf16[48,6656]}: invalid argument; the step is aborted
+E kernel dflash_conv_t2_g16_bf16 (libgeneric, no tunables, device domain) refused op 'dflash_conv' at T=48 [band T<=512] geometry {hidden_size=6656 taps=2 group_size=16 NG=416 block_size=6 dtype=bf16 T=512} operands {bf16[48,6656] bf16[48,832] bf16[1,2,6656] bf16[48,6656]}: invalid argument; the step is aborted
+E drafter 'dflash2': query pass of step 0 failed: invalid argument -- the engine cannot continue
+369650.02 a4-stop
+369650.02 a5-start
+369654.59 a5-ready
+369654.78 restore_begin
+369703.89 restore_end
+{"done": true, "chunks": 4, "content_chunks": 2, "finish_events": 1}

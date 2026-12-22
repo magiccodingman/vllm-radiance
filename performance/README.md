@@ -97,3 +97,104 @@ Use a new salt for every wave. Only slots32 adds 1,792 input plus 256 output at 
 | 32 slots | 85.1 | 659.8 / 640.6 | 119.2 | 13.58 |
 
 Keep fixed three and 24 slots for the shared IQ5R queue. Dynamic helped the solo prompt and lost about 22% of mean C24 throughput. The smaller chunk showed no clear benefit. The 32-slot run reached 32 active and 452.2 aggregate TPS on a single fresh 2K wave with p95 first token of 12.1 seconds. That is a useful capacity lead for short jobs. It does not establish sustained C32 or any long-context uplift. The small C8 differences are within a range where repeatability is unknown. These figures measure output tokens per wall second including prefill. No broader numerical or release qualification is implied.
+
+## Muse INT4 Efficient on dual R9700
+
+Use the standalone experimental resolver. The file selects the draft precision.
+No automatic download, conversion, server restart or change to production occurs.
+
+| Named preview | Measured file | Preferred plugin | Compatible fallback |
+|---|---|---|---|
+| muse-int4-efficient | mix-efficient-df.rad | shared.so | original.so |
+| muse-int4-efficient-fp8 | fp8.rad | combined.so | native3.so |
+
+Start with the original mixed-bit draft for interactive use. Select the FP8
+file explicitly for the high-concurrency trial. See the [measurements and
+limitations](../docs/diagnostics/MUSE_DFLASH2.md). Both use the grouped
+kernel, exact TP2, i8 KV, 4096-token budget, 32 slots, 131072 context,
+2048 MiB prefix cache and 16 checkpoints. DFlash2 shortens from 15 proposals
+to three at three active decodes. These are text research profiles. Context
+and sequence limits are independent and do not guarantee combined capacity.
+
+Point ASSETS at a directory of files or symlinks with the plugin names above,
+grouped.so and muse-false.jinja. original.so is the !118 Builder architecture.
+native3.so is the separate-gate FP8 build. The other names correspond to
+[these build modes](../upstream/muse-meta/spec/README.md). Only measured
+binary digests in registry.yaml are eligible. Treat a rebuilt binary with a
+new digest as a new candidate. Preserve old evidence when adding a route.
+
+```sh
+python tools/radiance.py profile --model muse-int4-efficient
+python tools/radiance.py profile --model "$RAD" --assets "$ASSETS"
+python tools/radiance.py profile --model "$RAD" --assets "$ASSETS" --experimental --format bundle
+```
+
+The first command previews settings. Rendering requires the actual model file,
+both cards, verified assets and explicit experimental opt-in. The bundle
+provides a pinned image, native config and read-only mounts for an isolated
+launcher. Supply the config to the server separately. YAML alone omits mounts.
+Check the GPU lease, device mapping and available memory before launch.
+Automatic selection uses the first verified architecture in registry order.
+For explicit rollback use --route original on the mixed-bit file or
+--route native3 on FP8. An explicit route never silently substitutes another.
+Missing required files leave the plan without mounts and block rendering.
+The existing IQ8R live tuner remains separate. Use spec/summary.py under
+upstream/muse-meta for the Efficient campaign's offline comparisons.
+
+### Explicit Muse Efficient specializations
+
+Use the same experimental bundle command with the mixed-bit INT4 file.
+The measured [flagship panel](../docs/diagnostics/MUSE_FLAGSHIP.md)
+covers these choices. The launcher selects one profile at startup. The explicit auto route adjusts proposal counts inside that server.
+The short block includes its anchor. The plugin names count rows.
+
+| Choice | Architecture file | Proposal policy | Useful starting point |
+|---|---|---|---|
+| automatic | shared.so | 15, then 3 from three active | Mixed traffic and short chats |
+| --route short8 | short8.so | 15, then 7 from three active | Four concurrent decodes |
+| --route short2 | short2.so | 15, then 1 from three active | Sustained 32-way fixed-length generation |
+| --route long | short8.so | 7 from one active | Single 64K–128K generation |
+| --route auto | auto.so + muse-auto-core | 15, 7, 3 or 1 based on live load and context | Experimental mixed loads and long solo requests |
+
+For **--route auto** use the [adaptive build and measurements](../docs/diagnostics/MUSE_SCHEDULER.md).
+Put both pinned files in ASSETS. Pass the bundle's environment to the
+isolated container alongside the usual device and IPC settings. Never inject
+MUSE_TRIAL_FEEDBACK into this profile. It is a separate diagnostic.
+Omit --route to return to ordinary selection with the original executable.
+The name auto refers to live scheduling and requires explicit opt-in.
+
+Build short2 or short8 with [spec/build.sh](../upstream/muse-meta/spec/README.md)
+and name the resulting museglimmer.so accordingly in ASSETS. No additional
+weight file is needed. These routes require explicit selection even when the
+plugin is present. Removing shared.so never silently enables a specialized
+block. Keep combined.so exclusive to the separate FP8 draft file. When
+extending this table, record a successful restored lane, the binary digest,
+the observed block size and threshold, and test compatibility and fallback.
+
+### Single-card Efficient
+
+Use [the TP1 measurements](../docs/diagnostics/MUSE_SINGLE_GPU.md).
+Select one PCI address on a dual-card machine. The launcher must expose
+only that card's render node plus /dev/kfd, so the chosen card is visible
+as device 0. Apply the returned environment and mounts. This is a plan
+and does not take a lease or start a server.
+
+```sh
+Q=upstream/muse-meta/spec
+"$Q/auto/build.sh" "$SOURCE" "$BUILDER" "$NEW" "$CMAKE_PACKAGE"
+cp "$NEW/muse-auto-core" "$ASSETS/"
+for mode in shared auto short8 combined; do
+  "$Q/build-solo.sh" "$BUILDER" "$SOURCE" "$mode" "$WORK/solo-$mode"
+  cp "$WORK/solo-$mode/solo-$mode.so" "$ASSETS/"
+done
+python tools/radiance.py profile --pci 0000:03:00.0 --model "$RAD" --assets "$ASSETS" \
+  --route auto --experimental --format bundle
+```
+
+Keep the existing grouped.so and muse-false.jinja. SOURCE is the pristine
+standalone source. The pinned core is common to the four TP1 measurements.
+Mixed-bit defaults to shared (solo-shared.so). Explicit auto (solo-auto.so)
+changes proposal count live. Explicit long (solo-short8.so) always uses
+seven proposals. For the FP8 file omit --route and use solo-combined.so.
+The resolver requires the measured single-rank plugin even if TP2 binaries
+are installed. The public image alone cannot run these files.

@@ -1,0 +1,23 @@
+--- a/include/arch/rad_linear.h
++++ b/include/arch/rad_linear.h
+@@ -2307,7 +2307,7 @@
+         /* Plain MXFP4 is still read here: the published IQR-V4 containers carry their DFlash2
+          * drafter in it. */
+         if (known && !mx)
+-            if (const char* gone = linear_retired(enc)) return linear_refuse_retired(wn, gone);
++            if (const char* gone = linear_retired(enc); gone && !(std::strncmp(wn, "dflash.", 7)==0 && std::strcmp(gone,"block fp8")==0 && rad_enc_plane(&enc,"scale")->dtype==RAD_BF16)) return linear_refuse_retired(wn, gone);
+         const W8hForm form = known ? linear_w8h_form(enc) : W8hForm::None;
+         w8h = form != W8hForm::None;
+         if (w8h && !w8h_ok) {
+--- a/include/arch/rad_block_dflash2.h
++++ b/include/arch/rad_block_dflash2.h
+@@ -788,8 +788,7 @@
+                             RAD_WEIGHTS(w_fcp[i])), {w.h}, {w.coef});
+         op_gu[i] = w_gu[i].gemm(b, qrows, 2 * g.n_ff, g.n_embd, {w.h2q, w.h2s}, {w.gate_up});
+         if (!w_gu[i].mx && !w_gu[i].w8h)
+-            op_gug[i] = decl_gated_fold(b, qrows, 2 * g.n_ff, g.n_embd, w_gu[i].w, w_gu[i].s,
+-                                        {w.h2q, w.h2s}, {w.ffq, w.ffs}, &gated_rows);
++            op_gug[i] = 0;  // gfx1201 FP8 uses the separate gate and activation path
+         else if (w_gu[i].w8h && w_gu[i].g8 == RAD_SCALE_GROUP && cfg.act_i8 && qgr == 128 &&
+                  is_plain_i8h(nm.f("dflash.blk.%d.ffn_gate_up.weight", i)))
+             op_gug[i] = decl_gated_fold_i8(b, qrows, 2 * g.n_ff, g.n_embd, w_gu[i].w, w_gu[i].s,
