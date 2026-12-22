@@ -140,3 +140,25 @@ For explicit rollback use --route original on the mixed-bit file or
 Missing required files leave the plan without mounts and block rendering.
 The existing IQ8R live tuner remains separate. Use spec/summary.py under
 upstream/muse-meta for the Efficient campaign's offline comparisons.
+
+### Explicit Muse Efficient specializations
+
+Use the same experimental bundle command with the mixed-bit INT4 file.
+The measured [flagship panel](../docs/diagnostics/MUSE_FLAGSHIP.md)
+covers these choices. The server selects a **single profile at startup**.
+The short block includes its anchor. The plugin names count rows.
+
+| Choice | Architecture file | Proposal policy | Useful starting point |
+|---|---|---|---|
+| automatic | shared.so | 15, then 3 from three active | Mixed traffic and short chats |
+| --route short8 | short8.so | 15, then 7 from three active | Four concurrent decodes |
+| --route short2 | short2.so | 15, then 1 from three active | Sustained 32-way fixed-length generation |
+| --route long | short8.so | 7 from one active | Single 64K–128K generation |
+
+Build short2 or short8 with [spec/build.sh](../upstream/muse-meta/spec/README.md)
+and name the resulting museglimmer.so accordingly in ASSETS. No additional
+weight file is needed. These routes require explicit selection even when the
+plugin is present. Removing shared.so never silently enables a specialized
+block. Keep combined.so exclusive to the separate FP8 draft file. When
+extending this table, record a successful restored lane, the binary digest,
+the observed block size and threshold, and test compatibility and fallback.

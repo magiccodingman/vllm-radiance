@@ -43,6 +43,32 @@ class Profiles(unittest.TestCase):
                         p.native(p.resolve("file.rad", hardware(), assets=assets, route=primary))
                 self.assertFalse(p.resolve("file.rad", hardware(), assets=assets)["mounts"])
 
+    def test_muse_explicit_only(self):
+        from tempfile import TemporaryDirectory
+        model = "muse-int4-efficient"
+        with TemporaryDirectory() as tmp, patch.object(p, "identify", return_value=(model, "sha256")):
+            assets = Path(tmp)
+            pins = p.REG["muse_assets"]
+            for key in ("short2.so", "short8.so", "grouped.so", "muse-false.jinja"):
+                (assets/key).touch()
+            with patch.object(p, "asset_digest", side_effect=lambda path:pins[path.name]):
+                automatic = p.resolve("file.rad", hardware(), assets=assets)
+                self.assertEqual(automatic["route"], "shared")
+                self.assertFalse(automatic["mounts"])
+                for route in ("short2", "short8"):
+                    plan = p.resolve("file.rad", hardware(), assets=assets, route=route)
+                    self.assertIn(str(assets/(route+".so")), plan["mounts"].values())
+                    self.assertEqual(p.native(plan)["models"]["muse15"]["draft-short-from"], 3)
+                (assets/"shared.so").touch()
+                long_plan = p.resolve("file.rad", hardware(), assets=assets, route="long")
+                self.assertEqual(p.native(long_plan)["models"]["muse15"]["draft-short-from"], 1)
+                self.assertIn(str(assets/"short8.so"), long_plan["mounts"].values())
+                self.assertEqual(long_plan["observations"][-1]["cached_input_tokens"], 126976)
+                self.assertEqual(long_plan["observations"][-2]["cached_input_tokens"], 0)
+                self.assertEqual(p.resolve("file.rad", hardware(), assets=assets)["route"], "shared")
+            with self.assertRaises(ValueError):
+                p.native(p.resolve("file.rad", hardware(), assets=assets, route="short8"))
+
     def test_registry(self):
         self.assertEqual(p.REG["schema"], 1)
         for rule in p.REG["rules"].values():

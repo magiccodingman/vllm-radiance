@@ -58,3 +58,52 @@ file with python3 summary.py PATH_TO_RECEIPTS. Check the plan for profile-ops,
 which adds synchronization. Compare run-local controls and keep sampled and
 greedy data separate. The metric denominator includes rejected proposals.
 A smaller draft denominator can improve acceptance and slow the workload.
+
+## Flagship follow-up
+
+Use [the December 22 evidence](../../../benchmarks/results/20261222-muse-peak/).
+The build modes `short2` and `short8` keep the shared vocabulary and change
+only the short DFlash2 block to 2 or 8 rows including the anchor. `chained`
+keeps the original block size and requests the existing AQL dependency path
+only for a speculative model. Check actual activation in runtime logs. Do not
+set these flags for unrelated architectures.
+
+For a receipt, put its `wave_inputs` array into a private copy of waves.json
+beside traffic.py, sanity.json and prefix.json. Each row gives concurrent
+requests, input length, output cap and an optional integer at position 10.
+Reusing that integer is intentional for the second 128K pass. Put the config
+in OUT/config.yaml and write chat to OUT/tasks. On a freshly admitted server
+with the exact file and plugins, run the following from the private directory.
+Use the last two commands only for lanes carrying natural and mix records.
+
+```bash
+python3 traffic.py OUT >OUT/rows
+python3 natural.py OUT
+python3 spec_workload.py OUT
+```
+
+The natural panel checks simple content and structure without running generated
+code. Each task can stop at EOS. Compare durations as well as total generated
+tokens, including reasoning. For the short drift panels start telemetry.py RUN
+after the previous endpoint stops. The lease wrapper writes session-timing.tsv
+with monotonic seconds and lane events, including restore_begin. Run
+`python3 spec/clocks.py RUN` for per-wave summaries. Older back-to-back drift
+waves have estimated boundaries counted backwards from lane end. Never use
+this estimator across intervening tasks. Sampling at 250 ms gives context for
+multi-second shifts, not kernel-level timings. The kernel's link attributes
+and the GPU power-state table can report different widths.
+
+For the follow-up queue panel use `python3 natural.py OUT --queue` after
+the two short warmups. Each of two synchronized submissions requests the
+four tasks eight times with distinct session tags, 32 requests total per
+wave. These are short synthetic tasks. Report wall time, matching responses,
+finish reasons and token totals together. A longer answer can raise tokens
+per second and delay the last task. Use
+`python3 spec/flagship.py PATH_TO_RECEIPTS` to verify the streaming
+denominators and print per-wave results, optionally passing
+`--run muse-peak-0ctsng3w`. Measured durations include request overhead.
+
+The default verifier rejects a nonzero session exit. To inspect all completed
+lanes, including the ones before the documented six-row refusal, add
+`--include-partial`. The output retains session_exit. The launch resolver
+always requires a clean session.

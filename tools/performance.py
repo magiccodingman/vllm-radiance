@@ -53,24 +53,27 @@ def asset_digest(path):
 
 def bind_efficient(report, profile, model, route, assets):
     """Prefer the measured shared head for each file, without crossing draft formats."""
-    routes = profile["routes"]
+    automatic = profile["routes"]
+    explicit = profile.get("explicit_routes", {})
+    routes = {**automatic, **{k:v["lane"] for k,v in explicit.items()}}
     if route and route not in routes:
         raise ValueError("incompatible Muse draft and architecture")
     pins = REG["muse_assets"]
     verified = {}
     if assets:
-        for filename in ["grouped.so", "muse-false.jinja", *(r+".so" for r in routes)]:
+        for filename in ["grouped.so", "muse-false.jinja", *(r+".so" for r in automatic),
+                         *(v["plugin"]+".so" for v in explicit.values())]:
             path = assets / filename
             if path.is_file() and asset_digest(path) == pins[filename]:
                 verified[filename] = str(path.resolve())
-    chosen = route or next((r for r in routes if r+".so" in verified), next(iter(routes)))
+    chosen = route or next((r for r in automatic if r+".so" in verified), next(iter(automatic)))
     run, lane = routes[chosen]
     rows = json.loads((ROOT/profile["receipt"]).read_text())
-    matches = [x for x in rows if x["run"] == "muse-spec-"+run and x["lane"] == lane]
+    matches = [x for x in rows if x["run"] == run and x["lane"] == lane]
     if len(matches) != 1:
         raise ValueError("missing or duplicate Muse lane")
     arm = matches[0]
-    arch = chosen+".so"
+    arch = explicit.get(chosen, {}).get("plugin", chosen)+".so"
     cfg = yaml.safe_load(arm["config"])
     settings = cfg["models"]["muse15"]
     if (arm["session_exit"] != 0 or not arm["restored"] or not arm["lane_finished"]
@@ -80,6 +83,12 @@ def bind_efficient(report, profile, model, route, assets):
             or settings["tp"] != report["tp"] or settings["tp-wire"] != "exact"
             or settings.get("profile-ops")):
         raise ValueError("unmatched Efficient evidence")
+    if chosen in explicit:
+        spec = explicit[chosen]
+        marker = f"short block of {spec['rows']} row(s)"
+        if (settings["draft-short-from"] != spec["threshold"] or
+                not any(marker in line for line in arm["dispatch"])):
+            raise ValueError("unverified short-block geometry")
     targets = {arch: "/opt/radiance/share/radiance/architectures/museglimmer.so",
                "grouped.so": "/opt/radiance/share/radiance/kernels/museqad.so",
                "muse-false.jinja": settings["override-chat-template"]}
@@ -87,7 +96,7 @@ def bind_efficient(report, profile, model, route, assets):
     if report["identity"] != "sha256":
         missing.append("verified RAD2 model path")
     report.update(route=chosen, alternatives=list(routes), missing=missing,
-                  receipt_lane=[run,lane], memory=cfg["memory"], mounts={},
+                  receipt_lane=[run.rsplit("-", 1)[-1],lane], memory=cfg["memory"], mounts={},
                   required={k:pins[k] for k in targets})
     if not missing:
         report["mounts"] = {v:verified[k] for k,v in targets.items()}
@@ -96,6 +105,15 @@ def bind_efficient(report, profile, model, route, assets):
         dict(input_tokens=x["context"], output_tokens=x["count"], submitted=x["size"],
              completed=len(x["rows"]), peak_active=x["peak"], aggregate_output_tps=x["tps"],
              p95_ttft_s=x["ttft95"]) for x in arm["rows"] if x["count"] > 32]
+    if chosen == "long":
+        # Only this solo panel has a one-to-one ordered cache log.
+        observations = [x for x in report["observations"] if x["input_tokens"] > 2048]
+        long_rows = [x for x in arm["rows"] if x["context"] > 2048]
+        for obs, row, (length, hit) in zip(observations, long_rows, arm["cache"], strict=True):
+            if row["size"] != 1 or length != row["context"] or not 0 <= hit <= length:
+                raise ValueError("long-context cache evidence mismatch")
+            obs.update(cached_input_tokens=hit, decode_tps=row["rows"][0]["decode_tps"])
+        report["observations"] = observations
     return settings
 
 
@@ -337,7 +355,7 @@ def main():
     ap.add_argument("--template", type=Path)
     ap.add_argument("--scratch", type=Path)
     ap.add_argument("--models", type=Path)
-    ap.add_argument("--route", choices=["shared","original","combined","native3"])
+    ap.add_argument("--route", choices=["shared","original","combined","native3","short8","short2","long"])
     ap.add_argument("--assets", type=Path)
     ap.add_argument("--experimental", action="store_true")
     args = ap.parse_args()

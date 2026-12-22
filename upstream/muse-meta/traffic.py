@@ -98,8 +98,10 @@ async def run():
                 for key in ("accepted", "tokens")
             ]
 
-        async def one(idx, context, n):
+        async def one(idx, context, n, tag):
             prompt = (prefix * ((context + 205) // 206))[:context]
+            if tag is not None:
+                prompt[10] = tag
             if idx:
                 prompt[150] = 300 + idx
             body = {
@@ -150,9 +152,9 @@ async def run():
                 ),
             }
 
-        async def wave(size, context, n):
+        async def wave(size, context, n, tag=None):
             before = await counts()
-            tasks = [asyncio.create_task(one(i, context, n)) for i in range(size)]
+            tasks = [asyncio.create_task(one(i, context, n, tag)) for i in range(size)]
             start = clock()
             seen = []
 
@@ -187,6 +189,8 @@ async def run():
                         "context": context,
                         "count": n,
                         "elapsed": elapsed,
+                        "wave_start": start,
+                        "tag": tag,
                         "accepted": accepted if extra else None,
                         "drafted": drafted if extra else None,
                         "peak": max(seen, default=None),
@@ -201,7 +205,10 @@ async def run():
 
         if mode == "pair":
             await wave(2, 171, 32)
-        for row in json.loads((Path(__file__).parent / "waves.json").read_text()):
+        waves = out / "custom.json"
+        if not waves.exists():
+            waves = Path(__file__).parent / "waves.json"
+        for row in json.loads(waves.read_text()):
             await wave(*row)
 
 

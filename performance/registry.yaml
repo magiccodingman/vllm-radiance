@@ -32,6 +32,8 @@ rules:
 muse_assets:
   grouped.so: 61bce4896cf31ec2535ad9f4893990c6708f0530bc9d013f9762e5e2786ba3c9
   native3.so: cf71e583884375b192d16e80e4a55424980763950944712ef3bc8b377fb77efb
+  short8.so: 72d2688ed66f8f428b9dba8ab046d3c80914fcfe29ec6ed73151e359feb54bdb
+  short2.so: 93ba356225f53d181697d147f7c240b6c37e22453088d562af149483d3cdfef5
   shared.so: 385b21d75aa59e7f7306eea9d7c1fef7aa9b236ebce8c268ccb0ff77f6c1207a
   combined.so: 60ac1a0207f36500bf7dc22a90e10cb3d244bfedf95a364de1627f869c3da066
   original.so: 231c1e224c86edba8c01ae5e650ef9e35d7dd5584e4441e20fc0b0724e2ccc87
@@ -45,8 +47,12 @@ models:
       2:
         engine: standalone
         rules: [short-block, exact-tp]
-        receipt: benchmarks/results/20261222-muse-spec/receipts.json
-        routes: {shared: [KCck7N69, a1], original: [KCck7N69, a0]}
+        receipt: benchmarks/results/20261222-muse-peak/receipts.json
+        routes: {shared: [muse-peak-0ctsng3w, a1], original: [muse-peak-0ctsng3w, a0]}
+        explicit_routes:
+          short8: {lane: [muse-peak-0ctsng3w, a3], plugin: short8, rows: 8, threshold: 3}
+          short2: {lane: [muse-peak-0ctsng3w, a4], plugin: short2, rows: 2, threshold: 3}
+          long: {lane: [muse-peak-9TBh4IYK, a1], plugin: short8, rows: 8, threshold: 1}
   muse-int4-efficient-fp8:
     family: muse
     sha256: 84bc9602522b97b1fa6da0e11077c8fe9de77bacda3cb1c83c637d19cd86f9f1
@@ -56,7 +62,7 @@ models:
         engine: standalone
         rules: [short-block, exact-tp]
         receipt: benchmarks/results/20261222-muse-spec/receipts.json
-        routes: {combined: [KCck7N69, a4], native3: [GjTZSKlP, a1]}
+        routes: {combined: [muse-spec-KCck7N69, a4], native3: [muse-spec-GjTZSKlP, a1]}
   muse-iq8r:
     family: muse
     sha256: 1dcb04ba0680497be7d375e76ef7cd98fe1340496ced504318a0522866307c48
