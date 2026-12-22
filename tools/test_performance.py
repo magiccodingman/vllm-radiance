@@ -14,6 +14,118 @@ def hardware(n=2):
 
 
 class Profiles(unittest.TestCase):
+    def test_efficient(self):
+        from tempfile import TemporaryDirectory
+        model = "muse-int4-efficient"
+        for suffix, primary, secondary in [("", "shared", "original"), ("-fp8", "combined", "native3")]:
+            name = model+suffix
+            single = p.resolve(name, hardware(1))
+            self.assertEqual(single["status"], "experimental")
+            self.assertEqual(single["route"], primary)
+            self.assertIn("solo-"+primary+".so", single["required"])
+            self.assertIn("muse-auto-core", single["required"])
+            preview = p.resolve(name, hardware())
+            self.assertEqual(preview["route"], primary)
+            self.assertEqual(preview["settings"]["draft-short-from"], 3)
+            with self.assertRaises(ValueError):
+                p.native(preview)
+            with self.assertRaises(ValueError):
+                p.resolve(name, hardware(), route="shared" if suffix else "combined")
+            with TemporaryDirectory() as tmp, patch.object(p, "identify", return_value=(name,"sha256")):
+                assets = Path(tmp)
+                pins = p.REG["muse_assets"]
+                for key in pins:
+                    (assets/key).write_text(key)
+                # Exercise fallback independently of the measured binary checks.
+                with patch.object(p, "asset_digest", side_effect=lambda path:pins[path.name]):
+                    (assets/(primary+".so")).unlink()
+                    plan = p.resolve("file.rad", hardware(), assets=assets)
+                    self.assertEqual(plan["route"], secondary)
+                    self.assertEqual(len(plan["mounts"]), 4)
+                    self.assertEqual(p.native(plan)["models"]["muse15"]["tp"], 2)
+                    with self.assertRaises(ValueError):
+                        p.native(p.resolve("file.rad", hardware(), assets=assets, route=primary))
+                self.assertFalse(p.resolve("file.rad", hardware(), assets=assets)["mounts"])
+
+    def test_muse_single_card(self):
+        from tempfile import TemporaryDirectory
+        model = "muse-int4-efficient"
+        with TemporaryDirectory() as tmp, patch.object(p, "identify", return_value=(model, "sha256")):
+            assets = Path(tmp)
+            for key in ("grouped.so", "muse-false.jinja", "shared.so", "auto.so", "muse-auto-core"):
+                (assets/key).touch()
+            def get(route=None):
+                return p.resolve("file.rad", hardware(), ["1"], route=route, assets=assets)
+            with patch.object(p, "asset_digest", side_effect=lambda path:p.REG["muse_assets"][path.name]):
+                for route in ("shared", "auto"):
+                    self.assertEqual(get(route)["missing"], ["solo-"+route+".so"])
+                    (assets/("solo-"+route+".so")).touch()
+                    plan = get(route)
+                    self.assertEqual(plan["device"]["pci"], "1")
+                    self.assertEqual(plan["environment"]["ROCR_VISIBLE_DEVICES"], "0")
+                    self.assertEqual(p.native(plan)["models"]["muse15"]["tp"], 1)
+                    self.assertNotIn("exact-tp", plan["selected"])
+                    self.assertEqual(len(plan["mounts"]), 5)
+                (assets/"solo-short8.so").touch()
+                fixed = get("long")
+                self.assertEqual(fixed["settings"]["draft-short-from"], 1)
+                self.assertEqual(fixed["observations"][-1]["cached_input_tokens"], 30720)
+                long = get("auto")["observations"]
+                self.assertTrue(any(x["completed"] == 32 and x["input_tokens"] == 7936 for x in long))
+                self.assertTrue(any(x["input_tokens"] == 130816 for x in long))
+                self.assertEqual(get()["route"], "shared")
+                (assets/"muse-auto-core").unlink()
+                self.assertFalse(get()["mounts"])
+                with self.assertRaises(ValueError):
+                    get("combined")
+
+    def test_muse_adaptive_pair(self):
+        from tempfile import TemporaryDirectory
+        model = "muse-int4-efficient"
+        with self.assertRaises(ValueError):
+            p.resolve(model+"-fp8", hardware(), route="auto")
+        with TemporaryDirectory() as tmp, patch.object(p, "identify", return_value=(model, "sha256")):
+            assets = Path(tmp)
+            for key in ("auto.so", "grouped.so", "muse-false.jinja"):
+                (assets/key).touch()
+            def plan():
+                return p.resolve("file.rad", hardware(), route="auto", assets=assets)
+            with patch.object(p, "asset_digest", side_effect=lambda path:p.REG["muse_assets"][path.name]):
+                self.assertEqual(plan()["missing"], ["muse-auto-core"])
+                (assets/"muse-auto-core").touch()
+                self.assertEqual(p.resolve("file.rad", hardware(), assets=assets)["route"], "shared")
+                result = plan()
+                self.assertEqual(result["mounts"]["/opt/radiance/bin/radiance"], str(assets/"muse-auto-core"))
+                self.assertIn("muse-auto/", result["evidence"])
+                self.assertEqual(result["environment"]["RADIANCE_HOME"], "/opt/radiance/share/radiance")
+            self.assertFalse(plan()["mounts"])
+
+    def test_muse_explicit_only(self):
+        from tempfile import TemporaryDirectory
+        model = "muse-int4-efficient"
+        with TemporaryDirectory() as tmp, patch.object(p, "identify", return_value=(model, "sha256")):
+            assets = Path(tmp)
+            pins = p.REG["muse_assets"]
+            for key in ("short2.so", "short8.so", "grouped.so", "muse-false.jinja"):
+                (assets/key).touch()
+            with patch.object(p, "asset_digest", side_effect=lambda path:pins[path.name]):
+                automatic = p.resolve("file.rad", hardware(), assets=assets)
+                self.assertEqual(automatic["route"], "shared")
+                self.assertFalse(automatic["mounts"])
+                for route in ("short2", "short8"):
+                    plan = p.resolve("file.rad", hardware(), assets=assets, route=route)
+                    self.assertIn(str(assets/(route+".so")), plan["mounts"].values())
+                    self.assertEqual(p.native(plan)["models"]["muse15"]["draft-short-from"], 3)
+                (assets/"shared.so").touch()
+                long_plan = p.resolve("file.rad", hardware(), assets=assets, route="long")
+                self.assertEqual(p.native(long_plan)["models"]["muse15"]["draft-short-from"], 1)
+                self.assertIn(str(assets/"short8.so"), long_plan["mounts"].values())
+                self.assertEqual(long_plan["observations"][-1]["cached_input_tokens"], 126976)
+                self.assertEqual(long_plan["observations"][-2]["cached_input_tokens"], 0)
+                self.assertEqual(p.resolve("file.rad", hardware(), assets=assets)["route"], "shared")
+            with self.assertRaises(ValueError):
+                p.native(p.resolve("file.rad", hardware(), assets=assets, route="short8"))
+
     def test_registry(self):
         self.assertEqual(p.REG["schema"], 1)
         for rule in p.REG["rules"].values():

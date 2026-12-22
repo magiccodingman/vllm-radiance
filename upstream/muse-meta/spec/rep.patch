@@ -1,0 +1,10 @@
+--- a/muse.cpp
++++ b/muse.cpp
+@@ -803,6 +803,7 @@
+             o.kv_repl_ok   = true;
+             o.check_embd   = true;
+             o.short_block  = true;
++            o.repl_layers = true;
+             o.allow_escale = true;
+             o.allow_logits = true;
+             o.allow_couple = true;

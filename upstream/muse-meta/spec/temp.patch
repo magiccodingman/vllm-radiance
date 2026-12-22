@@ -1,0 +1,11 @@
+--- a/include/arch/rad_block_dflash2.h
++++ b/include/arch/rad_block_dflash2.h
+@@ -1762,7 +1762,7 @@
+                      RAD_DFLASH_COUPLE_MAX_R);
+             return RAD_E_UNSUPPORTED;
+         }
+-        dc.q_temp = 0.6;
++        dc.q_temp = 0.8;
+         dw.couple_draws = decl_b(b, nm.f("mtp_couple_draws"), RAD_U32,
+                                  {dg.max_seqs, RAD_MTP_COUPLE_DRAW_WORDS}, RAD_BUF_PERSIST);
+         dw.couple_state = decl_b(b, nm.f("mtp_couple_state"), RAD_U32,

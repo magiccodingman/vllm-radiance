@@ -314,6 +314,46 @@ reproducible maintenance probe are documented in
 
 ## Measured performance
 
+### Muse Glimmer 1.5 30B • INT4 Efficient DFlash2 on one or two R9700s
+
+[One R9700](docs/diagnostics/MUSE_SINGLE_GPU.md) delivered **124.3 weighted BetterBench decode TPS** and 332.4 aggregate TPS at C8. The adaptive short-prompt wave reached 615.7 TPS at C32. A separate single request completed 131,072 total tokens. [TP1 build and profiles](performance/README.md#single-card-efficient).
+
+[Experimental profiles](performance/README.md#muse-int4-efficient-on-dual-r9700) · [BetterBench report](benchmarks/results/20261222-muse-peak/betterbench/report.md) · [Tuning and evidence](docs/diagnostics/MUSE_FLAGSHIP.md) · [Experimental live DFlash2 scheduling](docs/diagnostics/MUSE_SCHEDULER.md)
+
+**204.6 weighted decode TPS** and **123 ms weighted median TTFT** on the
+shared-head TP2 profile. This uses standalone Radiance with the !118 packed
+INT4 conversion, mixed-bit assistant, !117 grouped vocabulary kernel, exact
+TP transport, INT8 KV and a 4096-token batch budget. Text only. The assistant
+shares the target output projection, saving 1.26 GiB of static weights per GPU.
+
+| BetterBench v0.2.2 | C1 | C2 | C4 | C8 |
+|---|---:|---:|---:|---:|
+| Aggregate output TPS | 172.9 | 259.6 | 406.3 | **577.0** |
+| Median decode TPS per request | 220.2 | 168.3 | 119.1 | 93.1 |
+| Median TTFT, ms | 122.9 | 161.6 | 147.8 | 179.3 |
+| Completed | 24/24 | 24/24 | 24/24 | 24/24 |
+
+22 December 2026, AI Deploy. Corpus v1.0, greedy cold nonces, ten measured
+passes per category after two warmups. Median single-stream decode ranged
+from 138.4 TPS on reasoning to 277.0 on file edits. The 12 prefill runs
+measured 3669–3803 median prompt TPS by depth. All 80 single streams reached
+their caps and bundled tokens. These are speed measurements including reasoning.
+For natural stops, the separate low-effort checks passed 8/8 including tools.
+[Earlier exact speculative agreement](docs/diagnostics/MUSE_EFFICIENT.md)
+was 30/33. No production or numerical promotion.
+
+
+**Specialized profiles** use the same model file. With 127488 input tokens
+and 512 generated, `--route long` reached **82.1 decode TPS** versus 28.3
+on shared. Total time fell from 60.8 to 49.1 seconds fresh and 18.0 to
+6.5 seconds on an exact repeat. For 32 concurrent short coding prompts,
+`--route short2` hit **1003 aggregate TPS** at 256 outputs and 961–964
+at 512 outputs. Those forced streams are separate from BetterBench.
+Two natural-stop 32-request waves averaged 472 TPS on shared, 481 on
+short2 and 485 on the separate FP8 draft. All 192 task checks passed.
+The 512-output comparisons finished before a later unsupported six-row
+test failed in the same session. See the [evidence and rollback guidance](docs/diagnostics/MUSE_FLAGSHIP.md).
+
 ### Current vLLM 0.30 publication — 2026-09-22
 
 BetterBench v0.2.2 / corpus v1, **10 measured passes/category**, two warmups/category,
