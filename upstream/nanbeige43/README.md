@@ -2,6 +2,8 @@
 
 Research only. Standalone Radiance 2.11.0, gfx1201, one card, four assigned CPU cores, 64 GB class host. No production settings or other plugins are replaced. Start with [the measurements](results.csv) and [numerical observations](evidence/numerical.txt).
 
+For live adapter switching, see the [step-51 LoRA profile and matched measurements](LORA.md). This separate profile disables speculation.
+
 ## Inputs and precision
 
 [pins.json](pins.json) contains the three official Nanbeige revisions and file identities. The source models are [BF16](https://huggingface.co/Nanbeige/Nanbeige4.3-3B), [FP8](https://huggingface.co/Nanbeige/Nanbeige4.3-3B-FP8) and [DFlash2](https://huggingface.co/Nanbeige/Nanbeige4.3-3B-Dflash2). The IQ8R recipe starts from BF16. Only the target backbone projections get rotated INT8 weights with group size 256, FWHT128 and search rounding. Vocabulary and target output weights stay BF16. Each RAD2 file also contains the assistant. Setting speculation to zero keeps the same file for a target-only run.

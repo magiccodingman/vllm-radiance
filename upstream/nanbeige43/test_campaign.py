@@ -110,3 +110,69 @@ class Campaign(unittest.TestCase):
             self.assertEqual(r["exact"], r["position"] is None)
             if r["depth"] != 3:
                 self.assertTrue(r["original"])
+
+    def test_lora_profile_and_receipts(self):
+        import profiles
+        import yaml
+
+        receipt = json.loads((root / "evidence/lora.json").read_text())
+        for name in ("bf16", "iq8r", "fp8"):
+            config = yaml.safe_load(profiles.load_config(name, "lora"))
+            self.assertEqual(config["server"]["api-key-env"], "NB_TEST_KEY")
+            target = yaml.safe_load(profiles.load_config(name, "target"))["models"][
+                "nanbeige"
+            ]
+            self.assertEqual(
+                config["models"]["nanbeige"],
+                target
+                | {
+                    "max-loras": 1,
+                    "max-lora-rank": 8,
+                    "lora-target-modules": "q_proj,v_proj",
+                },
+            )
+            data = receipt["models"][name]
+            self.assertEqual(len(data["load_ms"]), 5)
+            self.assertEqual(len(data["unload_ms"]), 5)
+            if name == "bf16":
+                continue
+            self.assertEqual(len(data["waves"]), 12)
+            self.assertEqual(
+                {(w["model"], w["c"], w["trial"]) for w in data["waves"]},
+                {
+                    (m, c, i)
+                    for m in ("nanbeige", "nanbeige:cr020-003")
+                    for c in (1, 32)
+                    for i in range(3)
+                },
+            )
+            for w in data["waves"]:
+                self.assertEqual(
+                    (w["input"], w["output"], w["draft"], w["accepted"]),
+                    (512, 128, 0, 0),
+                )
+                self.assertAlmostEqual(w["wall_tps"], 128 * w["c"] / w["seconds"])
+            for mode in ("base_kl", "adapt_kl"):
+                self.assertEqual(len(data[mode]), 211)
+                self.assertTrue(all(0 <= k < float("inf") for k in data[mode]))
+
+    def test_adapter_pin(self):
+        import profiles
+        import tempfile
+        from unittest.mock import patch
+
+        receipt = json.loads((root / "evidence/lora.json").read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            config = folder / "adapter_config.json"
+            config.write_text(json.dumps(receipt["config"]))
+            (folder / "adapter_model.safetensors").write_bytes(b"wrong")
+            with self.assertRaisesRegex(SystemExit, "weights"):
+                profiles.verify_adapter(folder)
+            with patch.object(
+                profiles, "digest", return_value=receipt["adapter_sha256"]
+            ):
+                profiles.verify_adapter(folder)
+                config.write_text(json.dumps(receipt["config"] | {"lora_alpha": 8}))
+                with self.assertRaisesRegex(SystemExit, "config"):
+                    profiles.verify_adapter(folder)

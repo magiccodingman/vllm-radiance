@@ -202,3 +202,5 @@ are installed. The public image alone cannot run these files.
 ### Nanbeige4.3 3B on one R9700
 
 Use `--model nanbeige43-bf16`, `nanbeige43-fp8` or `nanbeige43-iq8r` with one explicit PCI address. These return reference configurations because they need private plugin mounts. Use the [bundle and plugin verifier](../upstream/nanbeige43/README.md) to select target-only or DFlash2. The [matched results](../upstream/nanbeige43/results.csv) use INT8 KV throughout. Greedy decoding can vary with batch geometry.
+
+For [step-51 LoRA hot loading](../upstream/nanbeige43/LORA.md), select the dedicated `lora` variant through the verifier. It uses one rank-8 slot and turns speculation off. The registry continues to point to the DFlash2 research profiles for plain inference.

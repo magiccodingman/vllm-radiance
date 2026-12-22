@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -15,16 +16,52 @@ def digest(p):
 
 
 def load_config(name, variant):
+    if variant == "lora":
+        return (root / "profiles/lora.yaml").read_text()
     return (root / "profiles" / f"{name}-{variant}.yaml").read_text()
+
+
+def verify_adapter(folder):
+    receipt = json.loads((root / "evidence/lora.json").read_text())
+    if json.loads((folder / "adapter_config.json").read_text()) != receipt["config"]:
+        raise SystemExit(
+            "Adapter config differs from the measured step-51 configuration"
+        )
+    if digest(folder / "adapter_model.safetensors") != receipt["adapter_sha256"]:
+        raise SystemExit("Adapter weights differ from the measured step-51 checkpoint")
 
 
 def main():
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument("name", choices=["bf16", "iq8r", "fp8"])
-    a.add_argument("variant", choices=["target", "draft"])
+    a.add_argument("variant", choices=["target", "draft", "lora"])
     a.add_argument("bundle", type=Path)
     a.add_argument("plugins", type=Path)
+    a.add_argument("--adapter", type=Path, help="Measured step-51 PEFT directory")
+    a.add_argument(
+        "--runtime", type=Path, help="Private LoRA-enabled Radiance executable"
+    )
+    a.add_argument(
+        "--allow-rebuild",
+        action="store_true",
+        help="Explicitly test a different LoRA binary",
+    )
     o = a.parse_args()
+    if o.variant == "lora":
+        if not o.adapter or not o.runtime or not o.runtime.is_file():
+            a.error("lora requires --adapter DIR and --runtime FILE (see LORA.md)")
+        verify_adapter(o.adapter)
+        if not os.access(o.runtime, os.X_OK):
+            a.error("LoRA runtime must be executable")
+        expected = json.loads((root / "evidence/lora.json").read_text())[
+            "instrumented_binary_sha256"
+        ]
+        if not o.allow_rebuild and digest(o.runtime) != expected:
+            a.error(
+                "Unmeasured runtime. Use --allow-rebuild only for isolated testing."
+            )
+    elif o.adapter or o.runtime or o.allow_rebuild:
+        a.error("--adapter and --runtime require the lora profile")
     if (
         digest(o.bundle)
         != json.loads((root / "evidence" / f"{o.name}.json").read_text())["sha256"]
@@ -43,6 +80,9 @@ def main():
             file=sys.stderr,
         )
     print(f"{o.bundle.resolve()}:/models/nanbeige.rad:ro", file=sys.stderr)
+    if o.variant == "lora":
+        print(f"{o.adapter.resolve()}:/adapters/cr020-003:ro", file=sys.stderr)
+        print(f"{o.runtime.resolve()}:/opt/radiance/bin/radiance:ro", file=sys.stderr)
     print(load_config(o.name, o.variant), end="")
 
 
