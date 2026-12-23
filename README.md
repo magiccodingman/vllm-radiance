@@ -2,7 +2,7 @@
 
 [Start here](docs/getting-started.md) · Compose runs vLLM. Muse and Nanbeige RAD2 use standalone Radiance.
 
-[Profiles](performance/README.md) · [Tune another GPU](docs/performance/OPTIMIZATION_PLAYBOOK.md) · [Validate](docs/maintenance/VALIDATION_WORKFLOW.md)
+[Profiles](performance/README.md) · [Tune another GPU](docs/performance/OPTIMIZATION_PLAYBOOK.md) · [Validate](docs/maintenance/VALIDATION_WORKFLOW.md) · [2.13 candidate](upstream/standalone-213/README.md)
 
 [Documentation index](docs/README.md) · [Numerical diagnostics](docs/diagnostics/README.md)
 

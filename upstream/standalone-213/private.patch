@@ -1,0 +1,317 @@
+diff --git a/arch/rad_block_dflash2.h b/arch/rad_block_dflash2.h
+index 94a5724..aa723b0 100644
+--- a/arch/rad_block_dflash2.h
++++ b/arch/rad_block_dflash2.h
+@@ -330,7 +330,14 @@ struct Dflash2 {
+     rad_op op_aconv[MAX_LAYERS] = {}, op_fconv[MAX_LAYERS] = {};
+     /* The short block's (block_lo rows a sequence): the convolutions mask at the block's first row
+      * and the selector strides by it, so each has an op of its own; every other op is per row. */
+-    rad_op op_aconv_lo[MAX_LAYERS] = {}, op_fconv_lo[MAX_LAYERS] = {}, op_sel_lo = 0;
++    struct ShortOps {
++        int64_t block_lo;
++        rad_op op_aconv_lo[MAX_LAYERS] = {}, op_fconv_lo[MAX_LAYERS] = {}, op_sel_lo = 0;
++        rad_op op_aconv_q_lo[MAX_LAYERS] = {}, op_fconv_q_lo[MAX_LAYERS] = {};
++        rad_op op_aconv_an_lo[MAX_LAYERS] = {}, op_fconv_an_lo[MAX_LAYERS] = {}, op_fconv_final_lo = 0;
++        rad_op op_couple_lo = 0;
++    };
++    ShortOps variants[3] = {{4}, {8}, {2}};
+     int64_t block_lo = 0;
+     int64_t sel_lo_nodes = 0;   /* a tree's nodes at the short block (op_sel_lo) */
+     rad_op op_qrope = 0, op_krope = 0, op_store = 0, op_store_full = 0, op_attn = 0, op_attn_full = 0;
+@@ -348,9 +355,7 @@ struct Dflash2 {
+      * blocks. Probed optionally via RAD_OP_OPT, all or none per group; unfused ops stay declared
+      * beside them. */
+     rad_op op_aconv_q[MAX_LAYERS] = {}, op_fconv_q[MAX_LAYERS] = {};
+-    rad_op op_aconv_q_lo[MAX_LAYERS] = {}, op_fconv_q_lo[MAX_LAYERS] = {};
+     rad_op op_aconv_an[MAX_LAYERS] = {}, op_fconv_an[MAX_LAYERS] = {}, op_fconv_final = 0;
+-    rad_op op_aconv_an_lo[MAX_LAYERS] = {}, op_fconv_an_lo[MAX_LAYERS] = {}, op_fconv_final_lo = 0;
+     /* The reads beside the query pass's all-reduces (cfg.prefetch), each the GEMMs that follow
+      * in their order: beside the attention's, the feed-forward's coefficient projection, then
+      * gate_up; beside the feed-forward's, the next layer's attention coefficient projection, then
+@@ -388,7 +393,7 @@ struct Dflash2 {
+     rad_op op_hp = 0, op_sel = 0;
+     /* --draft-coupling: the sampled walk after the greedy one (dflash_couple_propose), for the
+      * drafter's block and its short one. 0 when the coupling is off. */
+-    rad_op op_couple = 0, op_couple_lo = 0;
++    rad_op op_couple = 0;
+     /* The short block: kShortBlock rows (depth 3, the window that pays at many sequences), when
+      * the drafter's own block is longer (rad_drafter_short_block). */
+     static constexpr int64_t kShortBlock = 4;
+@@ -864,25 +869,30 @@ inline int Dflash2::declare(RadBuilder* b, Names& nm, const Geom& geom, const Co
+         const int64_t rows = cfg.short_rows > 0 ? cfg.short_rows : kShortBlock;
+         block_lo = cfg.short_block && rows >= 2 && cfg.block > rows ? rows : 0;
+     }
+-    for (int64_t l = 0; block_lo && l < g.n_layer; ++l) {
+-        const int i = (int)l;
+-        op_aconv_lo[i] = rw(b, RAD_OP(b, "dflash_conv",
+-                               RAD_PARAMS(RAD_RANGE("T", 1, qrows), RAD_INT("hidden_size", g.n_embd),
+-                                          RAD_INT("taps", cfg.taps), RAD_INT("group_size", cfg.group),
+-                                          RAD_INT("NG", NG), RAD_INT("block_size", block_lo),
+-                                          RAD_STR("dtype", g.dtype)),
+-                               RAD_WEIGHTS(w_acb[i])),
+-                           {w.h, w.coef}, {w.h2});
+-        op_fconv_lo[i] = rw(b, RAD_OP(b, "dflash_conv",
+-                               RAD_PARAMS(RAD_RANGE("T", 1, qrows), RAD_INT("hidden_size", g.n_embd),
+-                                          RAD_INT("taps", cfg.taps), RAD_INT("group_size", cfg.group),
+-                                          RAD_INT("NG", NG), RAD_INT("block_size", block_lo),
+-                                          RAD_STR("dtype", g.dtype)),
+-                               RAD_WEIGHTS(w_fcb[i])),
+-                           {w.h, w.coef}, {w.h2});
++    if (cfg.block != 16 || block_lo != 4 || cfg.tree || cfg.lili) return RAD_E_UNSUPPORTED;
++    for (auto& v : variants) {
++        for (int64_t l = 0; v.block_lo && l < g.n_layer; ++l) {
++            const int i = (int)l;
++            v.op_aconv_lo[i] = rw(b, RAD_OP(b, "dflash_conv",
++                                   RAD_PARAMS(RAD_RANGE("T", 1, qrows), RAD_INT("hidden_size", g.n_embd),
++                                              RAD_INT("taps", cfg.taps), RAD_INT("group_size", cfg.group),
++                                              RAD_INT("NG", NG), RAD_INT("block_size", v.block_lo),
++                                              RAD_STR("dtype", g.dtype)),
++                                   RAD_WEIGHTS(w_acb[i])),
++                               {w.h, w.coef}, {w.h2});
++            v.op_fconv_lo[i] = rw(b, RAD_OP(b, "dflash_conv",
++                                   RAD_PARAMS(RAD_RANGE("T", 1, qrows), RAD_INT("hidden_size", g.n_embd),
++                                              RAD_INT("taps", cfg.taps), RAD_INT("group_size", cfg.group),
++                                              RAD_INT("NG", NG), RAD_INT("block_size", v.block_lo),
++                                              RAD_STR("dtype", g.dtype)),
++                                   RAD_WEIGHTS(w_fcb[i])),
++                               {w.h, w.coef}, {w.h2});
++        }
+     }
+     if (rad_op_reads(b, op_fconv[g.n_layer - 1], &w.attn, 1) < 0) return RAD_E_INVAL;
+-    if (block_lo && rad_op_reads(b, op_fconv_lo[g.n_layer - 1], &w.attn, 1) < 0) return RAD_E_INVAL;
++    for (auto& v : variants) {
++        if (v.block_lo && rad_op_reads(b, v.op_fconv_lo[g.n_layer - 1], &w.attn, 1) < 0) return RAD_E_INVAL;
++    }
+     op_qrope = dflash_decl_rope(b, g, qrows, g.n_head, w.q);
+     op_krope = dflash_decl_rope(b, g, qrows, g.n_head_kv, w.k);
+     op_store = dflash_decl_kv_store(b, g, kv, qrows, g.n_head_kv, w.k, w.v);
+@@ -1043,15 +1053,19 @@ inline int Dflash2::declare(RadBuilder* b, Names& nm, const Geom& geom, const Co
+                 op_aconv_q[i] = decl_cq(cfg.block, w_acb[i]);
+                 op_fconv_q[i] = decl_cq(cfg.block, w_fcb[i]);
+                 all_q = op_aconv_q[i] && op_fconv_q[i];
+-                if (all_q && block_lo) {
+-                    op_aconv_q_lo[i] = decl_cq(block_lo, w_acb[i]);
+-                    op_fconv_q_lo[i] = decl_cq(block_lo, w_fcb[i]);
+-                    all_q = op_aconv_q_lo[i] && op_fconv_q_lo[i];
++                for (auto& v : variants) {
++                    if (all_q && v.block_lo) {
++                        v.op_aconv_q_lo[i] = decl_cq(v.block_lo, w_acb[i]);
++                        v.op_fconv_q_lo[i] = decl_cq(v.block_lo, w_fcb[i]);
++                        all_q = v.op_aconv_q_lo[i] && v.op_fconv_q_lo[i];
++                    }
+                 }
+             }
+             if (!all_q) {
+-                for (int i = 0; i < MAX_LAYERS; ++i)
+-                    op_aconv_q[i] = op_fconv_q[i] = op_aconv_q_lo[i] = op_fconv_q_lo[i] = 0;
++                for (auto& v : variants) {
++                    for (int i = 0; i < MAX_LAYERS; ++i)
++                        op_aconv_q[i] = op_fconv_q[i] = v.op_aconv_q_lo[i] = v.op_fconv_q_lo[i] = 0;
++                }
+             }
+         }
+
+@@ -1096,21 +1110,25 @@ inline int Dflash2::declare(RadBuilder* b, Names& nm, const Geom& geom, const Co
+                     op_fconv_an[i] = decl_can(cfg.block, w_fcb[i], w_anorm[i + 1], 1.0);
+                     all_an = op_fconv_an[i] != 0;
+                 }
+-                if (all_an && block_lo) {
+-                    op_aconv_an_lo[i] = decl_can(block_lo, w_acb[i], w_fnorm[i], 1.0);
+-                    all_an = op_aconv_an_lo[i] != 0;
+-                    if (all_an && l + 1 < g.n_layer) {
+-                        op_fconv_an_lo[i] = decl_can(block_lo, w_fcb[i], w_anorm[i + 1], 1.0);
+-                        all_an = op_fconv_an_lo[i] != 0;
++                for (auto& v : variants) {
++                    if (all_an && v.block_lo) {
++                        v.op_aconv_an_lo[i] = decl_can(v.block_lo, w_acb[i], w_fnorm[i], 1.0);
++                        all_an = v.op_aconv_an_lo[i] != 0;
++                        if (all_an && l + 1 < g.n_layer) {
++                            v.op_fconv_an_lo[i] = decl_can(v.block_lo, w_fcb[i], w_anorm[i + 1], 1.0);
++                            all_an = v.op_fconv_an_lo[i] != 0;
++                        }
+                     }
+                 }
+             }
+             if (all_an) {
+                 op_fconv_final = decl_can(cfg.block, w_fcb[g.n_layer - 1], w_norm, cfg.omul);
+                 all_an = op_fconv_final != 0;
+-                if (all_an && block_lo) {
+-                    op_fconv_final_lo = decl_can(block_lo, w_fcb[g.n_layer - 1], w_norm, cfg.omul);
+-                    all_an = op_fconv_final_lo != 0;
++                for (auto& v : variants) {
++                    if (all_an && v.block_lo) {
++                        v.op_fconv_final_lo = decl_can(v.block_lo, w_fcb[g.n_layer - 1], w_norm, cfg.omul);
++                        all_an = v.op_fconv_final_lo != 0;
++                    }
+                 }
+             }
+             if (all_an) {
+@@ -1122,40 +1140,52 @@ inline int Dflash2::declare(RadBuilder* b, Names& nm, const Geom& geom, const Co
+                     if (op_aconv_q[i]) {
+                         if (l > 0) {
+                             if (rad_op_reads(b, op_aconv_q[i], &w.h2, 1) < 0) return RAD_E_INVAL;
+-                            if (block_lo && rad_op_reads(b, op_aconv_q_lo[i], &w.h2, 1) < 0)
+-                                return RAD_E_INVAL;
++                            for (auto& v : variants) {
++                                if (v.block_lo && rad_op_reads(b, v.op_aconv_q_lo[i], &w.h2, 1) < 0)
++                                    return RAD_E_INVAL;
++                            }
+                         }
+                         if (rad_op_reads(b, op_fconv_q[i], &w.h2, 1) < 0) return RAD_E_INVAL;
+-                        if (block_lo && rad_op_reads(b, op_fconv_q_lo[i], &w.h2, 1) < 0)
+-                            return RAD_E_INVAL;
++                        for (auto& v : variants) {
++                            if (v.block_lo && rad_op_reads(b, v.op_fconv_q_lo[i], &w.h2, 1) < 0)
++                                return RAD_E_INVAL;
++                        }
+                     } else {
+                         if (l > 0) {
+                             if (rad_op_reads(b, op_aconv[i], &w.h2, 1) < 0 ||
+                                 rad_op_writes(b, op_aconv[i], &w.h, 1) < 0)
+                                 return RAD_E_INVAL;
+-                            if (block_lo &&
+-                                (rad_op_reads(b, op_aconv_lo[i], &w.h2, 1) < 0 ||
+-                                 rad_op_writes(b, op_aconv_lo[i], &w.h, 1) < 0))
+-                                return RAD_E_INVAL;
++                            for (auto& v : variants) {
++                                if (v.block_lo &&
++                                    (rad_op_reads(b, v.op_aconv_lo[i], &w.h2, 1) < 0 ||
++                                     rad_op_writes(b, v.op_aconv_lo[i], &w.h, 1) < 0))
++                                    return RAD_E_INVAL;
++                            }
+                         }
+                         if (rad_op_reads(b, op_fconv[i], &w.h2, 1) < 0 ||
+                             rad_op_writes(b, op_fconv[i], &w.h, 1) < 0)
+                             return RAD_E_INVAL;
+-                        if (block_lo &&
+-                            (rad_op_reads(b, op_fconv_lo[i], &w.h2, 1) < 0 ||
+-                             rad_op_writes(b, op_fconv_lo[i], &w.h, 1) < 0))
+-                            return RAD_E_INVAL;
++                        for (auto& v : variants) {
++                            if (v.block_lo &&
++                                (rad_op_reads(b, v.op_fconv_lo[i], &w.h2, 1) < 0 ||
++                                 rad_op_writes(b, v.op_fconv_lo[i], &w.h, 1) < 0))
++                                return RAD_E_INVAL;
++                        }
+                     }
+                 }
+                 if (!op_aconv_q[0] && rad_op_reads(b, op_qh2, &w.h, 1) < 0) return RAD_E_INVAL;
+                 if (rad_op_reads(b, op_gather, &w.h2, 1) < 0) return RAD_E_INVAL;
+                 if (rad_op_reads(b, op_fconv_final, &w.attn, 1) < 0) return RAD_E_INVAL;
+-                if (block_lo && rad_op_reads(b, op_fconv_final_lo, &w.attn, 1) < 0)
+-                    return RAD_E_INVAL;
++                for (auto& v : variants) {
++                    if (v.block_lo && rad_op_reads(b, v.op_fconv_final_lo, &w.attn, 1) < 0)
++                        return RAD_E_INVAL;
++                }
+             } else {
+-                for (int i = 0; i < MAX_LAYERS; ++i)
+-                    op_aconv_an[i] = op_fconv_an[i] = op_aconv_an_lo[i] = op_fconv_an_lo[i] = 0;
+-                op_fconv_final = op_fconv_final_lo = 0;
++                for (auto& v : variants) {
++                    for (int i = 0; i < MAX_LAYERS; ++i)
++                        op_aconv_an[i] = op_fconv_an[i] = v.op_aconv_an_lo[i] = v.op_fconv_an_lo[i] = 0;
++                    op_fconv_final = v.op_fconv_final_lo = 0;
++                }
+             }
+         }
+     }
+@@ -1230,20 +1260,12 @@ inline int Dflash2::declare(RadBuilder* b, Names& nm, const Geom& geom, const Co
+     if (!cfg.tree)
+         op_sel = dflash_decl_select(b, g, cfg.steps(), cfg.sel_topk, cfg.sel_rank, cfg.block,
+                                     w_pred, w_succ, {w.cand, w.unary, w.hp}, w.tokens);
+-    if (block_lo && cfg.tree) {
+-        sel_lo_nodes = std::min<int64_t>(cfg.nodes(), block_lo - 1);
+-        op_sel_lo = dflash_decl_tree(b, g, block_lo - 1, cfg.sel_topk, cfg.sel_rank, block_lo,
+-                                     sel_lo_nodes, cfg.tree_temp, w_pred, w_succ,
+-                                     {w.cand, w.unary, w.hp}, w.tokens, w.parents);
+-        if (!op_sel_lo) {
+-            rad_note(b, "DFlash2: no library serves dflash_tree at the short block; the tree keeps "
+-                        "its own block under load");
+-            block_lo = 0;
+-            sel_lo_nodes = 0;
++    if (block_lo) {
++        for (auto& v : variants) {
++            v.op_sel_lo = dflash_decl_select(b, g, v.block_lo - 1, cfg.sel_topk, cfg.sel_rank, v.block_lo,
++                                           w_pred, w_succ, {w.cand, w.unary, w.hp}, w.tokens);
+         }
+-    } else if (block_lo)
+-        op_sel_lo = dflash_decl_select(b, g, block_lo - 1, cfg.sel_topk, cfg.sel_rank, block_lo,
+-                                       w_pred, w_succ, {w.cand, w.unary, w.hp}, w.tokens);
++    }
+
+     /* --draft-coupling: the walk again, sampled (abi/rad_spechub.h, rad_dflash_couple_step), over
+      * the same lattice right after the greedy walk. A greedy request's row keeps the selector's
+@@ -1268,9 +1290,11 @@ inline int Dflash2::declare(RadBuilder* b, Names& nm, const Geom& geom, const Co
+         };
+         op_couple = couple(cfg.steps(), cfg.block);
+         if (!op_couple) return RAD_E_INVAL;
+-        if (block_lo) {
+-            op_couple_lo = couple(block_lo - 1, block_lo);
+-            if (!op_couple_lo) return RAD_E_INVAL;
++        for (auto& v : variants) {
++            if (v.block_lo) {
++                v.op_couple_lo = couple(v.block_lo - 1, v.block_lo);
++                if (!v.op_couple_lo) return RAD_E_INVAL;
++            }
+         }
+     }
+
+@@ -1377,18 +1401,19 @@ inline void Dflash2::step(RadCtx* c, const RadBatch* batch) const {
+     /* The block this pass was staged at: every drafting sequence carries the same number of rows,
+      * the drafter's own block or its short one (rad_drafter_short_block). */
+     const int64_t blk = batch->n_seq > 0 && T % batch->n_seq == 0 ? T / batch->n_seq : 0;
+-    const bool lo = block_lo > 0 && blk == block_lo;
++    const auto& v = variants[blk == 8 ? 1 : blk == 2 ? 2 : 0];
++    const bool lo = blk == v.block_lo;
+     if (!lo && blk != cfg.block) {
+         rad_step_fail(c, "dflash2: a query pass staged at a block this drafter has no ops for");
+         return;
+     }
+-    const rad_op* aconv    = lo ? op_aconv_lo       : op_aconv;
+-    const rad_op* fconv    = lo ? op_fconv_lo       : op_fconv;
+-    const rad_op* aconv_q  = lo ? op_aconv_q_lo     : op_aconv_q;
+-    const rad_op* fconv_q  = lo ? op_fconv_q_lo     : op_fconv_q;
+-    const rad_op* aconv_an = lo ? op_aconv_an_lo    : op_aconv_an;
+-    const rad_op* fconv_an = lo ? op_fconv_an_lo    : op_fconv_an;
+-    const rad_op  fconv_fn = lo ? op_fconv_final_lo : op_fconv_final;
++    const rad_op* aconv    = lo ? v.op_aconv_lo       : op_aconv;
++    const rad_op* fconv    = lo ? v.op_fconv_lo       : op_fconv;
++    const rad_op* aconv_q  = lo ? v.op_aconv_q_lo     : op_aconv_q;
++    const rad_op* fconv_q  = lo ? v.op_fconv_q_lo     : op_fconv_q;
++    const rad_op* aconv_an = lo ? v.op_aconv_an_lo    : op_aconv_an;
++    const rad_op* fconv_an = lo ? v.op_fconv_an_lo    : op_fconv_an;
++    const rad_op  fconv_fn = lo ? v.op_fconv_final_lo : op_fconv_final;
+
+     RAD_ISSUE_N(c, op_embed, T, praw(batch->token_ids, RAD_I32, T), RAD_W(w_tok), brows(w.x, T));
+     if (op_embed_ar)
+@@ -1574,17 +1599,17 @@ inline void Dflash2::step(RadCtx* c, const RadBatch* batch) const {
+      * block it grows fewer nodes than a row holds, and the proposals are read at the full pitch. */
+     const int64_t nn = lo ? sel_lo_nodes : cfg.nodes();
+     if (cfg.tree)
+-        RAD_ISSUE_N(c, lo ? op_sel_lo : op_sel, batch->n_seq, bcol(w.cand, 0, cfg.sel_topk, S),
++        RAD_ISSUE_N(c, lo ? v.op_sel_lo : op_sel, batch->n_seq, bcol(w.cand, 0, cfg.sel_topk, S),
+                     bcol(w.unary, 0, cfg.sel_topk, S), brows(w.hp, S),
+                     praw(batch->token_ids, RAD_I32, T), RAD_W(w_pred), RAD_W(w_succ),
+                     bcol(w.tokens, 0, nn, batch->n_seq), bcol(w.parents, 0, nn, batch->n_seq));
+     else
+-        RAD_ISSUE_N(c, lo ? op_sel_lo : op_sel, batch->n_seq, bcol(w.cand, 0, cfg.sel_topk, S),
++        RAD_ISSUE_N(c, lo ? v.op_sel_lo : op_sel, batch->n_seq, bcol(w.cand, 0, cfg.sel_topk, S),
+                     bcol(w.unary, 0, cfg.sel_topk, S), brows(w.hp, S),
+                     praw(batch->token_ids, RAD_I32, T), RAD_W(w_pred), RAD_W(w_succ),
+                     brows(w.tokens, batch->n_seq));
+     if (op_couple)
+-        RAD_ISSUE_N(c, lo ? op_couple_lo : op_couple, batch->n_seq,
++        RAD_ISSUE_N(c, lo ? v.op_couple_lo : op_couple, batch->n_seq,
+                     bcol(w.cand, 0, cfg.sel_topk, S), bcol(w.unary, 0, cfg.sel_topk, S),
+                     brows(w.hp, S), praw(batch->token_ids, RAD_I32, T), RAD_W(w_pred),
+                     RAD_W(w_succ), praw(batch->seq_ids, RAD_I32, batch->n_seq),
+@@ -1929,7 +1954,7 @@ inline int declare_dflash2_from_meta(RadBuilder* b, Names& nm, const RadModelMet
+         }
+     }
+
+-    RAD_ARCH_TRY(dflash_decl_drafter(b, "dflash2", ctx->max_spec, dc.block, dw.tokens, nodes,
++    RAD_ARCH_TRY(dflash_decl_drafter(b, "muse-auto-v1", ctx->max_spec, dc.block, dw.tokens, nodes,
+                                      dc.full_mask ? 0 : dc.window,
+                                      (int32_t)dflash2_meta_geti(meta, "mask_token_id", -1,
+                                                                 o.speculators),

@@ -1,4 +1,6 @@
 # Radiance performance profiles
+[Standalone 2.13 upgrade and CPU checks](../upstream/standalone-213/README.md) keep these 2.11 receipts as controls.
+
 
 **Porting or tuning?** The resolver targets R9700 (gfx1201). On another GPU start with the [performance playbook](../docs/performance/OPTIMIZATION_PLAYBOOK.md) and [validation workflow](../docs/maintenance/VALIDATION_WORKFLOW.md). For Nanbeige IQ8R concurrent text with DFlash2, the opt-in [throughput variant](../docs/../upstream/nanbeige43/PERFORMANCE.md) has separate measurements from the registry default and the LoRA recipe.
 
