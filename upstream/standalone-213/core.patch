@@ -1,0 +1,91 @@
+diff --git a/core/engine.h b/core/engine.h
+index ba2b15e..2a0bd7a 100644
+--- a/core/engine.h
++++ b/core/engine.h
+@@ -19,6 +19,7 @@
+  */
+ #pragma once
+ #include "rad_core.h"
++#include "muse_policy.h"
+ #include "rad_spechub.h"   /* RadMtpCoupleDraw/State: the coupled MTP wire rows */
+ #include "cvec.h"
+ #include <map>
+@@ -1013,6 +1014,7 @@ private:
+      * run it (--draft-short-from 0, or auto for a chain). */
+     int64_t              drafter_short_ = 0;
+     bool                 short_on_ = false;     /* the short block runs now (block_shape) */
++    MusePolicy muse_policy_;
+     /* --draft-short-from resolved at bring-up (auto: 0 for a chain, 2 for a tree). */
+     int64_t              short_from_ = 0;
+
+diff --git a/core/engine_draft.cpp b/core/engine_draft.cpp
+index 50e0d4d..4df97d5 100644
+--- a/core/engine_draft.cpp
++++ b/core/engine_draft.cpp
+@@ -1185,6 +1185,20 @@ void Engine::block_shape(int* block, int* steps) {
+      * fewer proposals as rows. The load is the step just run's, which the next step, the one these
+      * proposals are for, mostly repeats (Scheduler::short_block_on). */
+     if (drafter_short_ <= 0) return;
++    if (drafter_name_ == "muse-auto-v1" && !tree_ && *block == 16 &&
++        *steps == 15 && drafter_short_ == 4 && short_from_ == 3) {
++        const auto load = sched_.muse_load();
++        const auto now = std::chrono::duration_cast<std::chrono::microseconds>(
++            std::chrono::steady_clock::now().time_since_epoch()).count();
++        const int old = muse_policy_.rows;
++        static const bool feedback = std::getenv("MUSE_TRIAL_FEEDBACK") != nullptr;
++        *block = muse_policy_.choose(load, now, feedback);
++        *steps = *block - 1;
++        if (old != *block)
++            RAD_INFO("Muse policy active=%d context=%d rows=%d trial=%d",
++                     load.active, load.longest, *block, int(muse_policy_.probing));
++        return;
++    }
+     short_on_ = Scheduler::short_block_on(short_on_, sched_.decoded_seqs(), short_from_);
+     if (short_on_) {
+         /* A tree (rad_drafter_tree) grows a tree of its own over the shorter pass, at most its
+diff --git a/core/sched/scheduler.cpp b/core/sched/scheduler.cpp
+index 46dd445..f0803fe 100644
+--- a/core/sched/scheduler.cpp
++++ b/core/sched/scheduler.cpp
+@@ -5399,6 +5399,21 @@ int Scheduler::block_begin(int block, int depth, int window, int32_t mask, Block
+     return n_draft_rows;
+ }
+
++MuseLoad Scheduler::muse_load() const {
++    std::lock_guard<std::mutex> lk(mu_);
++    MuseLoad load;
++    for (const StepEntry& e : plan_.e) {
++        if (!e.produces_token || e.n_spec == 0) load.decode_only = false;
++        const auto* slot = draft_slot_locked(e.slot, e.seq);
++        if (!e.produces_token || !slot || !slot->req->may_speculate) continue;
++        ++load.active;
++        load.longest = std::max(load.longest, e.ctx_len + e.n_tokens);
++        load.emitted += e.n_accepted;
++        load.signature = load.signature * 65537 + e.seq;
++    }
++    return load;
++}
++
+ int Scheduler::decoded_seqs() const {
+     std::lock_guard<std::mutex> lk(mu_);
+     int n = 0;
+diff --git a/core/sched/scheduler.h b/core/sched/scheduler.h
+index 7f865ba..95678f6 100644
+--- a/core/sched/scheduler.h
++++ b/core/sched/scheduler.h
+@@ -13,6 +13,7 @@
+  */
+ #pragma once
+ #include "batch.h"
++#include "../muse_policy.h"
+ #include "draft.h"
+ #include "lookup.h"
+ #include "metrics.h"
+@@ -603,6 +604,7 @@ public:
+     /* How many running sequences the step just run decoded (produced a token for), the load a
+      * block drafter's block length is chosen by. Read before block_begin(). */
+     int decoded_seqs() const;
++    MuseLoad muse_load() const;
+     /* Whether a block drafter runs its short block (--draft-short-from `from`), given whether it
+      * ran it last step and this step's decoded_seqs(): on from `from`, and off again two below or
+      * at one sequence below `from`, where the long block pays. Two below keeps a load wavering at
