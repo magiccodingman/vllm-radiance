@@ -8,9 +8,11 @@ inc=(-Iinclude -Isrc/arch/common -Isrc/abi -Isrc/arch/museglimmer)
 "${cc[@]}" "${inc[@]}" packed.cpp -o packed.so
 "${cc[@]}" "${inc[@]}" shared.cpp -o shared.so
 "${cc[@]}" -Iprivate "${inc[@]}" shared.cpp -o auto.so
-"${cc[@]}" -Ifp8 "${inc[@]}" -Wl,-Bsymbolic shared.cpp -o shared-fp8.so
-"${cc[@]}" -Ifp8 "${inc[@]}" -Wl,-Bsymbolic llama.cpp -o llama_fp8.so
-"${cc[@]}" -Ifp8 "${inc[@]}" -Wl,-Bsymbolic packed.cpp -o native3.so
+# Quoted rad_linear.h from common attention wins over -I alone. Load the
+# BF16-scale draft exception first, only for these three plugin variants.
+"${cc[@]}" -Ifp8 -include arch/rad_linear.h "${inc[@]}" -Wl,-Bsymbolic shared.cpp -o shared-fp8.so
+"${cc[@]}" -Ifp8 -include arch/rad_linear.h "${inc[@]}" -Wl,-Bsymbolic llama.cpp -o llama_fp8.so
+"${cc[@]}" -Ifp8 -include arch/rad_linear.h "${inc[@]}" -Wl,-Bsymbolic packed.cpp -o native3.so
 for rows in 2 8; do
     "${cc[@]}" -I"short$rows" "${inc[@]}" shared.cpp -o "short$rows.so"
 done

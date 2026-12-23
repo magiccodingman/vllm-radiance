@@ -1,5 +1,7 @@
 # Standalone Radiance 2.13.0 candidate
 
+See [AI Deploy results](GPU.md) for the measured subset, limitations and launch instructions.
+
 **Research only.** Use a new scratch root. Do not replace the installed binary or add these
 hashes to the [measured registry](../../performance/registry.yaml). The control is
 [2.11.0](https://codeberg.org/StillDeadcode/radiance/src/commit/127f164786e107d2c93c7021d9711db1c06a4a43)
