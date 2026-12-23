@@ -100,3 +100,44 @@ CXX="$CXX" bash "$kit/plugins.sh" "$OUT" cross
    depth separately on the ordinary chain, since it implies coupling and normally
    traversal. Do not combine it with the custom auto policy. Preserve failed cases.
    Withhold promotion, catalog speed claims and PDF results until measured.
+
+## CPU checkpoint, December 23
+
+For the exact measured Muse Efficient DFlash2 file, set RAD to mix-efficient-df.rad
+or the identical renamed file. Requires NumPy for the existing RAD2 directory reader.
+The script verifies SHA-256 before generating a private header with model metadata,
+shapes and encoding descriptors. Keep it and the signed adapters in scratch.
+The synthetic Q/V matrices exercise adapter plumbing only. They contain no trained updates.
+
+```bash
+python3 "$kit/container_check.py" "$RAD" "$OUT/efficient"
+bash "$kit/check.sh" "$OUT" "$OUT/efficient"
+RAD213_SIGNED_CARDS="$OUT/efficient/cards" \
+    "$OUT/candidate/tests/rad_suite_format" --suite lora_test radiance213
+```
+
+| Local check | Observed result |
+|---|---|
+| Stock and candidate CPU CTest | 6/6 each. Native rotated LoRA, scheduler, generator and Muse tests. |
+| Recording builder | 218 assertions with synthetic descriptors and 1,230 with the pinned RAD2 directory, including unrelated drafter refusal. Full 52-layer FFN sweep in the latter. |
+| Native adapter packer | 160 assertions with synthetic Q/V inputs, 232 including signed cards. These are nested counts. |
+| Offline plan | 22 YAMLs passed the CPU binary's config parser. No model opened by the parser. |
+
+The test builder uses upstream recording fakes, so declaration does not prove actual
+tensor reads or device behavior. The file has 32 query heads, two KV heads and a
+128-wide head. The draft carries five layers and eight KV heads. Its metadata lacks
+a separate draft softcap. The synthetic case also checks a nonzero cap of 20.
+The layer 0 and 51 adapter sites model U4 Q and U5 V. The native test checks both
+ranks, rank 8 and alpha/r of 2, and excludes layer 52 from the trunk. The Nanbeige
+case checks the untouched K slice of fused 6144/1024/1024 QKV. Synthetic results
+do not establish trained adapter quality, hot switching or serving isolation.
+
+Two fixture mistakes were fixed during bring-up. Rotated stacked gate/up records
+one shared span and two part widths. Testing for separate spans incorrectly failed.
+The generic two-layer test metadata also excluded layer 51 as a draft site. Using the
+52-layer boundary and keeping layer 52 as a negative control fixed the test.
+
+The new U6 projection in libr4d/r4d_gemm_iqr.hip needs M=6 and a specific trellis
+form and alignment. There is no basis for a general IQ4R speedup claim. The ROCm
+7.2.4 compiler warned that some IQR specializations missed requested occupancy.
+Record the kernels actually selected before attributing any measured change.
