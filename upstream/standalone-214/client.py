@@ -94,18 +94,23 @@ async def main():
             )
             emit(load=load, name=name, ms=1000 * (clock() - t))
 
-        if sys.argv[2:] in (["continuations"], ["heldout"]):
-            from continuations import waves
+        if sys.argv[2:] in (["continuations"], ["heldout"], ["wide"], ["fan"]):
+            from continuations import fan_waves, waves, wide_waves
+
+            fan = sys.argv[2:] == ["fan"]
+            wide = sys.argv[2:] == ["wide"]
 
             heldout = sys.argv[2] == "heldout"
 
             async def generate(i, length):
+                if fan:
+                    length += 17 * (i % 4)
                 x = history(i, length, 147 if heldout else 70)
                 r = await post(
                     "completions",
                     model=base,
                     prompt=x,
-                    max_tokens=96,
+                    max_tokens=24 if wide else 96,
                     temperature=0,
                     return_token_ids=True,
                     logprobs=5,
@@ -118,7 +123,8 @@ async def main():
                 ]
                 return dict(i=i, length=length, ids=c["token_ids"], top=top)
 
-            for length, order in waves(heldout):
+            schedule = fan_waves() if fan else wide_waves() if wide else waves(heldout)
+            for length, order in schedule:
                 emit(
                     order=order,
                     results=await asyncio.gather(*(generate(i, length) for i in order)),

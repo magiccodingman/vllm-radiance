@@ -13,15 +13,30 @@ def waves(heldout=False):
     ]
 
 
-def panel(rows):
+def wide_waves():
+    return [(193, [0]), (193, list(range(32))), (2065, [0]), (2065, [3, 0, 1, 2])]
+
+
+def fan_waves():
+    return [
+        (384, order)
+        for order in ([0], list(range(8)), list(reversed(range(16))), list(range(32)))
+    ]
+
+
+def panel(rows, wide=False, fan=False):
     rows = list(rows)
     out = []
     heldout = bool(rows and rows[0]["order"] == [8])
-    for r, (length, order) in zip(rows, waves(heldout), strict=True):
+    schedule = fan_waves() if fan else wide_waves() if wide else waves(heldout)
+    for r, (length, order) in zip(rows, schedule, strict=True):
         if r["order"] != order:
             raise ValueError("invalid wave")
         for a, i in zip(r["results"], order, strict=True):
-            if (a["i"], a["length"]) != (i, length) or len(a["ids"]) != 96:
+            expected = length + 17 * (i % 4) if fan else length
+            if (a["i"], a["length"]) != (i, expected) or len(a["ids"]) != (
+                24 if wide else 96
+            ):
                 raise ValueError("unexpected probe")
             for tok, top in zip(a["ids"], a["top"], strict=True):
                 if len(top) != 5 or top[0][0] != tok:

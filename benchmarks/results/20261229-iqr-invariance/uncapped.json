@@ -1,0 +1,134 @@
+{
+  "target": {
+    "pairs": 2,
+    "identical_ids": 2,
+    "identical_top5": 2,
+    "forks": []
+  },
+  "draft": {
+    "pairs": 2,
+    "identical_ids": 1,
+    "identical_top5": 1,
+    "forks": [
+      {
+        "pair": 0,
+        "length": 193,
+        "prompt": 0,
+        "offset": 15,
+        "tokens": [
+          2986,
+          624
+        ],
+        "gaps": [
+          0.02413,
+          0.03944
+        ]
+      }
+    ]
+  },
+  "between": {
+    "pairs": 38,
+    "identical_ids": 31,
+    "identical_top5": 6,
+    "forks": [
+      {
+        "pair": 1,
+        "length": 193,
+        "prompt": 0,
+        "offset": 15,
+        "tokens": [
+          2986,
+          624
+        ],
+        "gaps": [
+          0.02413,
+          0.03944
+        ]
+      },
+      {
+        "pair": 3,
+        "length": 193,
+        "prompt": 2,
+        "offset": 13,
+        "tokens": [
+          3481,
+          26
+        ],
+        "gaps": [
+          0.023508,
+          0.020874
+        ]
+      },
+      {
+        "pair": 6,
+        "length": 193,
+        "prompt": 5,
+        "offset": 6,
+        "tokens": [
+          328,
+          198
+        ],
+        "gaps": [
+          0.063347,
+          0.017048
+        ]
+      },
+      {
+        "pair": 10,
+        "length": 193,
+        "prompt": 9,
+        "offset": 3,
+        "tokens": [
+          12639,
+          10733
+        ],
+        "gaps": [
+          0.050762,
+          0.051893
+        ]
+      },
+      {
+        "pair": 13,
+        "length": 193,
+        "prompt": 12,
+        "offset": 3,
+        "tokens": [
+          12639,
+          10733
+        ],
+        "gaps": [
+          0.087294,
+          0.972075
+        ]
+      },
+      {
+        "pair": 14,
+        "length": 193,
+        "prompt": 13,
+        "offset": 3,
+        "tokens": [
+          10733,
+          12639
+        ],
+        "gaps": [
+          0.035225,
+          0.165062
+        ]
+      },
+      {
+        "pair": 26,
+        "length": 193,
+        "prompt": 25,
+        "offset": 6,
+        "tokens": [
+          198,
+          328
+        ],
+        "gaps": [
+          0.009672,
+          0.02083
+        ]
+      }
+    ]
+  }
+}

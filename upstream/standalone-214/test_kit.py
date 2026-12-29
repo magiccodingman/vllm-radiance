@@ -111,3 +111,68 @@ class ContinuationReview(unittest.TestCase):
             base["models"]["muse15"]["max-num-seqs"] = 1
             self.assertEqual(base, yaml.safe_load((root/"tp1-serial.yaml").read_text()))
             self.assertFalse((root/"tp2-serial.yaml").exists())
+
+
+class StrictGate(unittest.TestCase):
+    def test_score_only_drift_and_panel_identity(self):
+        import continuations as c
+        import gate
+
+        with tempfile.TemporaryDirectory() as d:
+            a, b = Path(d)/"a", Path(d)/"b"
+            rows = [
+                dict(order=order, results=[
+                    dict(i=i, length=n, ids=[0]*96,
+                         top=[[[j, -j] for j in range(5)] for _ in range(96)])
+                    for i in order])
+                for n, order in c.waves()
+            ]
+
+            def write(path):
+                path.write_text("".join(json.dumps(r)+"\n" for r in rows))
+
+            write(a)
+            write(b)
+            self.assertTrue(gate.evaluate(a, b, False)["passed"])
+            with self.assertRaisesRegex(ValueError, "wrong panel"):
+                gate.evaluate(a, b, True)
+            step = rows[-1]["results"][0]["top"][-1]
+            step[-1][1] -= 0.01
+            write(b)
+            result = gate.evaluate(a, b, False)
+            self.assertFalse(result["passed"])
+            self.assertEqual(result["tests"]["between"]["identical_ids"], 28)
+            step[-1][1] = float("nan")
+            write(b)
+            with self.assertRaisesRegex(ValueError, "invalid top"):
+                gate.evaluate(a, b, False)
+
+    def test_physical_width_guard(self):
+        import wide_gate
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d)/"server.log"
+            for text, error in [
+                ("IVSTEP 1 15", "no witnessed"),
+                ("IVSTEP 32 0", "wrong verification mode"),
+                ("IVSTEP 32 1\nE planner failure", "server failure"),
+            ]:
+                log.write_text(text)
+                with self.assertRaisesRegex(ValueError, error):
+                    wide_gate.read(Path(d), True, True)
+
+    def test_streaming_repeats(self):
+        import copy
+        import stream_gate as g
+
+        waves = [dict(spec=f"{c},512,128,{r}", input="c"*64, tps=c*128, wall=1,
+                      draft=[1,1], rows=[dict(digest="a"*64, decode=5, first=0.1)
+                                        for _ in range(c)]) for c,r in g.SPECS]
+        changed = copy.deepcopy(waves)
+        changed[-1]["rows"][0]["digest"] = "b"*64
+        self.assertFalse(g.compare(waves, changed)["passed"])
+        self.assertTrue(g.compare(changed, waves)["passed"])
+        with self.assertRaises(ValueError):
+            g.compare(waves, changed[:-1])
+        changed[-1]["input"] = "d"*64
+        with self.assertRaisesRegex(ValueError, "prompt hashes"):
+            g.compare(waves, changed)
