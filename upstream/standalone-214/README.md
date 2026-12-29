@@ -1,5 +1,6 @@
 # Standalone Radiance 2.14.0 (ABI 54)
 See [hardware findings, limitations and rollback](GPU.md).
+See [the opt-in IQR single-rank numerical build](INVARIANCE.md).
 
 
 Isolated qualification kit. Use a clean checkout of

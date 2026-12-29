@@ -1,0 +1,116 @@
+--- a/src/core/sched/scheduler.cpp
++++ b/src/core/sched/scheduler.cpp
+@@ -3159,7 +3159,8 @@
+     if (!any_decoding) interleave_left_ = 0;
+     if (cfg_.prefill_interleave != 0)
+         hold_prefill = interleave_left_ > 0;
+-    if (stream_uncovered && !hold_prefill)
++    // Isolate prompt chunks. Retain the empty-plan retry and decode interleave.
++    if ((stream_uncovered || (any_decoding && has_runnable_prefill)) && !hold_prefill)
+         hold_decode = true;
+     mixed_target_active_ = cfg_.mixed_step_target_ms > 0 && any_decoding && !hold_decode;
+
+@@ -3301,7 +3302,7 @@
+
+         int64_t ckpt = -1;
+         int64_t want;
+-        if (prefill && hold_prefill) { ++held_prefill_; ++i; continue; }
++        if (prefill && (hold_prefill || !plan_.e.empty())) { ++held_prefill_; ++i; continue; }
+         if (!prefill && hold_decode) { ++held_decode_; ++i; continue; }
+         if (prefill) {
+             const int64_t shares = share_step ? behind_pf + (admit_waits ? 1 : 0) : 0;
+@@ -3407,6 +3408,11 @@
+              * the limit, so the one token itself always fits. */
+             const int64_t spare = ctx_limit_ - 1 - (int64_t)r.n_computed;
+             if (ctx_limit_ > 0 && s.n_draft > spare) s.n_draft = spare > 0 ? (int32_t)spare : 0;
++            // Keep the entire verify step in the narrow IQR band, including
++            // the base token of each sequence. Only linear proposals can truncate.
++            if (!s.draft_tree && running_.size() > 4)
++                s.n_draft = std::min<int32_t>(s.n_draft,
++                    std::max(0, 64 / (int)running_.size() - 1));
+             want = 1 + s.n_draft;
+             if (want > budget) want = 0;
+         }
+@@ -3559,7 +3565,7 @@
+                (int64_t)(running_.size() + took_.size()) < admit_cap &&
+                (int64_t)plan_.e.size() < admit_cap && budget > 0) {
+             /* A step planned for one prefill holds that one (span_now_ above). */
+-            if (cfg_.prefill_span > 1 && span_now_ && !plan_.e.empty()) break;
++            if (!plan_.e.empty()) break;
+             int32_t slot = waiting_[at];
+             SchedReq& s = *reqs_[(size_t)slot];
+             /* Generation reserves one position after the prompt. An embedding consumes just
+@@ -3893,6 +3899,7 @@
+      * them. `steps_mixed` / `steps` shows how often a step carries both kinds of row.
+      * `decode_rows_unspeculated` counts every decode row that took no draft, whatever the reason
+      * (depth 0, an ineligible request, nothing to propose). */
++    if (!any_pf && !plan_.e.empty()) fprintf(stderr,"IVSTEP %zu %d\n", plan_.e.size(), (int)plan_.e.front().n_spec);
+     switch (plan_.phase) {
+         case RAD_PHASE_PREFILL: ++m_.steps_prefill; break;
+         case RAD_PHASE_MIXED:   ++m_.steps_mixed;   break;
+@@ -4226,6 +4233,15 @@
+      * out (uncovered KV streaming), return to step() so held decoders resume immediately. */
+     if (held_prefill_ > 0 && interleave_left_ == 0) return nullptr;
+     if (held_decode_ > 0) return nullptr;
++    // A published proposal must match its planned length exactly. Fall back
++    // to planning after commit when verification needs the narrower prefix.
++    if (!tree_ && running_.size() > 4) {
++        const int limit = std::max(0, 64 / (int)running_.size() - 1);
++        for (const StepEntry& e : plan_.e)
++            if (e.slot >= 0 && (size_t)e.slot < reqs_.size() && reqs_[(size_t)e.slot] &&
++                reqs_[(size_t)e.slot]->draft_next > limit)
++                return nullptr;
++    }
+     /* Before the loop below, which reserves the next step's KV. */
+     if (ends_every_request()) return nullptr;
+     /* The hybrid (scheduler.h): a sequence whose lookup matches long on the text committed so far
+--- a/src/libr4d/r4d_rows.cpp
++++ b/src/libr4d/r4d_rows.cpp
+@@ -7223,7 +7223,8 @@
+     out->tn = TUNE(a, tGemmMxfp4Tiled, "tn");
+ }
+ extern "C" void r4d_cfg_split(const RadArgs* a, R4dSplitCfg* out) {
+-    out->splits = TUNE(a, tAttnSplit, "splits");
++    // A single online fold removes peer-dependent split boundaries.
++    out->splits = 1;
+ }
+ /* Four-rank collectives take drain 1 (every thread's full system fence before the flag) at every
+  * message size instead of the per-wave store wait, preventing stale scratch reads across PCIe on
+--- a/src/libr4d/r4d_gemm_iqr.hip
++++ b/src/libr4d/r4d_gemm_iqr.hip
+@@ -1056,7 +1056,7 @@
+ int m64_launch(const Operands& g, void* scratch, long long scratch_bytes, int split_n,
+                RadStream stream) {
+     const uint32_t N = (uint32_t)g.N, K = (uint32_t)g.K, M = (uint32_t)g.M;
+-    if (M <= gemv_max<F>()) return gemv_launch<F>(g, stream);
++    // Match speculative rows even for one token. Keep the existing alignment fallback.
+     if (M <= (tiles_form<F>() ? 64u : 16u) && ((uintptr_t)g.y->data & 15u) == 0u)
+         return m16_launch<F>(g, stream);
+     /* At most eight waves a block: each has its own transpose tile in LDS. The wave count changes
+@@ -1387,7 +1387,7 @@
+ template <class F>
+ int gated_launch(const Operands& g, const GatedOut& go, RadStream stream) {
+     if constexpr (in_part<F>()) {
+-        if (g.M <= gemv_max<F>()) return gemv_launch<F>(g, stream, &go);
++        // Use the same WMMA reduction in the fused gate as well.
+         return m16_launch<F>(g, stream, &go);
+     } else {
+         return R4D_NO(RAD_E_UNSUPPORTED);
+--- a/grouped.hip
++++ b/grouped.hip
+@@ -108,10 +108,11 @@
+   else lookup<<<dim3(M,26),128,0,st>>>((int*)x.data,wt,(const __half*)s,(const __half*)z,(bf*)y.data,N,off,y.stride[0]);
+  }else{
+   if(x.rank!=2||x.shape[1]!=K||x.stride[1]!=1||x.stride[0]<K||x.stride[0]%8||((uintptr_t)x.data%16))return RAD_E_STRIDE;
+-  if(M==1)gemv<nv><<<(N+3)/4,128,0,st>>>((bf*)x.data,wt,s,z,(float*)y.data,N,K);
+-  else if(M==2)multi<2,nv><<<(N+3)/4,128,0,st>>>((bf*)x.data,wt,s,z,(float*)y.data,N,K,x.stride[0],y.stride[0]);
+-  else if(M==3)multi<3,nv><<<(N+3)/4,128,0,st>>>((bf*)x.data,wt,s,z,(float*)y.data,N,K,x.stride[0],y.stride[0]);
+-  else if(M==4)multi<4,nv><<<(N+3)/4,128,0,st>>>((bf*)x.data,wt,s,z,(float*)y.data,N,K,x.stride[0],y.stride[0]);
++  // INT4 uses the grouped head at every width. NVFP4 keeps its own path.
++  if(nv && M==1)gemv<nv><<<(N+3)/4,128,0,st>>>((bf*)x.data,wt,s,z,(float*)y.data,N,K);
++  else if(nv && M==2)multi<2,nv><<<(N+3)/4,128,0,st>>>((bf*)x.data,wt,s,z,(float*)y.data,N,K,x.stride[0],y.stride[0]);
++  else if(nv && M==3)multi<3,nv><<<(N+3)/4,128,0,st>>>((bf*)x.data,wt,s,z,(float*)y.data,N,K,x.stride[0],y.stride[0]);
++  else if(nv && M==4)multi<4,nv><<<(N+3)/4,128,0,st>>>((bf*)x.data,wt,s,z,(float*)y.data,N,K,x.stride[0],y.stride[0]);
+   else if(!nv && M<=16)qad_grouped<1><<<dim3((N+63)/64,(M+15)/16),128,0,st>>>((bf*)x.data,wt,s,z,(float*)y.data,M,N,K,x.stride[0],y.stride[0]);
+   else if(!nv && M<=32)qad_grouped<2><<<dim3((N+63)/64,(M+31)/32),128,0,st>>>((bf*)x.data,wt,s,z,(float*)y.data,M,N,K,x.stride[0],y.stride[0]);
+   else if(!nv)qad_grouped<4><<<dim3((N+63)/64,(M+63)/64),128,0,st>>>((bf*)x.data,wt,s,z,(float*)y.data,M,N,K,x.stride[0],y.stride[0]);

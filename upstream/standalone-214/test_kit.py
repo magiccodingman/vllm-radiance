@@ -146,3 +146,16 @@ class StrictGate(unittest.TestCase):
             write(b)
             with self.assertRaisesRegex(ValueError, "invalid top"):
                 gate.evaluate(a, b, False)
+
+    def test_physical_width_guard(self):
+        import wide_gate
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d)/"server.log"
+            for text, error in [
+                ("IVSTEP 1 15", "no witnessed"),
+                ("IVSTEP 32 0", "wrong verification mode"),
+                ("IVSTEP 32 1\nE planner failure", "server failure"),
+            ]:
+                log.write_text(text)
+                with self.assertRaisesRegex(ValueError, error):
+                    wide_gate.read(Path(d), True, True)
