@@ -111,3 +111,38 @@ class ContinuationReview(unittest.TestCase):
             base["models"]["muse15"]["max-num-seqs"] = 1
             self.assertEqual(base, yaml.safe_load((root/"tp1-serial.yaml").read_text()))
             self.assertFalse((root/"tp2-serial.yaml").exists())
+
+
+class StrictGate(unittest.TestCase):
+    def test_score_only_drift_and_panel_identity(self):
+        import continuations as c
+        import gate
+
+        with tempfile.TemporaryDirectory() as d:
+            a, b = Path(d)/"a", Path(d)/"b"
+            rows = [
+                dict(order=order, results=[
+                    dict(i=i, length=n, ids=[0]*96,
+                         top=[[[j, -j] for j in range(5)] for _ in range(96)])
+                    for i in order])
+                for n, order in c.waves()
+            ]
+
+            def write(path):
+                path.write_text("".join(json.dumps(r)+"\n" for r in rows))
+
+            write(a)
+            write(b)
+            self.assertTrue(gate.evaluate(a, b, False)["passed"])
+            with self.assertRaisesRegex(ValueError, "wrong panel"):
+                gate.evaluate(a, b, True)
+            step = rows[-1]["results"][0]["top"][-1]
+            step[-1][1] -= 0.01
+            write(b)
+            result = gate.evaluate(a, b, False)
+            self.assertFalse(result["passed"])
+            self.assertEqual(result["tests"]["between"]["identical_ids"], 28)
+            step[-1][1] = float("nan")
+            write(b)
+            with self.assertRaisesRegex(ValueError, "invalid top"):
+                gate.evaluate(a, b, False)
