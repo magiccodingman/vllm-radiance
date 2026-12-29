@@ -5,14 +5,19 @@ import json
 from pathlib import Path
 
 import yaml
+from muse_vision import VISION, configure
 
 
 def resolve(root, report, model, assets, route, overrides, image):
-    if report["model"] != "muse-int4-efficient" or route not in (None, "auto"):
+    vision = report["model"] in VISION
+    if (not vision and report["model"] != "muse-int4-efficient") or route not in (
+        None,
+        "auto",
+    ):
         raise ValueError(
             "2.14 profile requires the original Efficient DF and its auto plugin"
         )
-    if overrides:
+    if overrides and not vision:
         raise ValueError("2.14 plan has no measured overrides")
     kit = root / "upstream/standalone-214"
     tp = report["tp"]
@@ -28,7 +33,8 @@ def resolve(root, report, model, assets, route, overrides, image):
         or [row["concurrency"] for row in case["observations"]] != [1, 4, 8, 16, 32]
         or basis["abi"] != 54
         or basis["image"] != image
-        or report["revision"] != "sha256:" + basis["model_sha256"]
+        or report["revision"]
+        != "sha256:" + VISION.get(report["model"], basis["model_sha256"])
         or settings["tp"] != tp
         or settings["tp-wire"] != "exact"
         or settings["kv-cache-dtype"] != "i8"
@@ -62,6 +68,16 @@ def resolve(root, report, model, assets, route, overrides, image):
             "HSA_ENABLE_IPC_MODE_LEGACY": "0",
         },
     )
+    if vision:
+        report["environment"].update(configure(settings, overrides or {}))
+        report["selected"].append("vision-" + settings["vision-tower-placement"])
+        report[
+            "observations"
+        ] = []  # Never report the text benchmark as vision performance.
+        report["evidence"] = "upstream/standalone-214/GPU.md"
+        report["admission"] += (
+            " Use local NVMe for disk placement. Reserve pinned RAM for image bursts."
+        )
     if report["identity"] != "sha256":
         report["missing"].append("original model file")
     # ROCr numeric ordinals can hide the second GPU inside an isolated

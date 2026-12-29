@@ -1,4 +1,5 @@
 # Standalone Radiance 2.14.0 (ABI 54)
+See [NVMe vision startup and overrides](STARTUP.md).
 See [hardware findings, limitations and rollback](GPU.md).
 See [the opt-in IQR numerical build and TP1/TP2 findings](INVARIANCE.md).
 
