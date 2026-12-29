@@ -7,6 +7,8 @@ from pathlib import Path
 
 import yaml
 
+from muse_vision import VISION
+
 ROOT = Path(__file__).resolve().parents[1]
 REG = yaml.safe_load((ROOT / "performance/registry.yaml").read_text())
 
@@ -172,6 +174,8 @@ def bind_efficient(report, profile, model, route, assets):
 
 
 def identify(model):
+    if model in VISION:
+        return model, "named"
     if model in REG["models"]:
         return model, "named"
     p = Path(model)
@@ -183,6 +187,10 @@ def identify(model):
         for chunk in iter(lambda: f.read(4 << 20), b""):
             sha.update(chunk)
         digest = sha.hexdigest()
+    if not directory:
+        for name, sha in VISION.items():
+            if sha == digest:
+                return name, "sha256"
     field = "config_sha256" if directory else "sha256"
     for name, record in REG["models"].items():
         if record.get(field) == digest:
@@ -202,6 +210,11 @@ def resolve(model, hw, devices=None, overrides=None, engine=None, route=None, as
     name, identity = identify(model)
     tp = len(cards)
     rec = REG["models"].get(name, {})
+    if name in VISION:
+        if engine not in (None, "standalone214"):
+            raise ValueError("Efficient vision requires standalone214")
+        engine = "standalone214"
+        rec = dict(REG["models"]["muse-int4-efficient"], revision="sha256:" + VISION[name])
     profile = rec.get("profiles", {}).get(tp, {})
     if (route or assets) and "routes" not in profile:
         raise ValueError("Muse options require a matching Efficient profile")
@@ -411,7 +424,7 @@ def main():
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--pci", action="append", help="select a physical card, repeat for TP2")
     ap.add_argument("--engine", choices=[*REG["engines"], "standalone214"])
-    ap.add_argument("--set", action="append", default=[], metavar="KEY=INTEGER")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
     ap.add_argument("--format", default="plan", choices=["plan","yaml","compose","bundle"])
     ap.add_argument("--template", type=Path)
     ap.add_argument("--scratch", type=Path)
@@ -421,7 +434,7 @@ def main():
     ap.add_argument("--experimental", action="store_true")
     args = ap.parse_args()
     if args.list:
-        print(json.dumps(REG, indent=2))
+        print(json.dumps({**REG, "standalone214_vision": VISION}, indent=2))
         return
     if not args.model:
         ap.error("--model is required")
@@ -431,7 +444,7 @@ def main():
             k,v = item.split("=",1)
             if k in overrides:
                 raise ValueError("duplicate override")
-            overrides[k] = int(v)
+            overrides[k] = v if k == "vision-tower-placement" else int(v)
         plan = resolve(args.model, inventory(), args.pci, overrides, args.engine, args.route, args.assets)
         if args.format == "plan":
             print(json.dumps(plan, indent=2))

@@ -217,9 +217,10 @@ For [step-51 LoRA hot loading](../upstream/nanbeige43/LORA.md), select the dedic
 ## Standalone 2.14 on one or two R9700s
 
 Request the separate engine explicitly. The named model gives a plan only.
-The registry's earlier engine and routes remain available unchanged. For a bundle
-use the actual original Efficient text DF file, not the vision, Trial 535 or FP8
-draft derivatives. Other formats need their own measurements.
+The registry's earlier engine and routes remain available unchanged. Use the original Efficient DF file for the text profile. The two registered
+[vision profiles](../upstream/standalone-214/STARTUP.md) select disk placement
+with a five-minute hold. They require local NVMe for the intended latency.
+FP8 draft derivatives remain separate.
 
 ```bash
 python3 tools/radiance.py profile --engine standalone214 --model muse-int4-efficient

@@ -27,6 +27,8 @@ TEST(efficient_214_shared_packed_head_and_full_runs) {
         mk.set("draft.hidden_size", "6656").set("draft.vocab_size", "202048")
           .set("draft.dflash_config.block_size", "16");
         b.encs = muse_dflash2_iqr_encs(true);
+        // Mirror Efficient’s 512-row gate/up runs in the synthetic fixture.
+        b.encs.insert(b.encs.begin(), {"ffn_gate_up.", muse_iqr_v4_enc(RAD_U4, 512)});
         for (auto key : {"token_embd.", "output."})
             b.encs.emplace_back(key, rad_enc_plain(RAD_U4));
 #endif
