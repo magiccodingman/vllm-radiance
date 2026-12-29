@@ -81,6 +81,11 @@ Compared with the previous corrected profile, short C1 fell from 309 to
 All [57 tool tasks and 57 compiled C# exercises](benchmarks/results/20261229-muse-c1/natural.jsonl)
 passed. These small synthetic tasks have separate timing.
 
+**[Returning agents](upstream/standalone-214/WARM.md)** · TP2 IQ4R V4, 32
+histories at 8K–252K, two follow-ups each. Warm throughput rose from 110
+to **165 TPS** (42 to 63 turns/min), p95 first token fell from 53 to 23 s,
+and all 64 replies matched. Cold setup took 15% longer.
+
 ### 256K per agent on two GPUs
 
 The prior corrected TP2 build used position-anchored full attention and

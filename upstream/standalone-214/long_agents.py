@@ -239,6 +239,7 @@ async def wave(client, inputs, n, label, *, stagger=0.0):
                             {
                                 s.split("{")[0]: float(s.split()[-1])
                                 for s in r.text.splitlines()
+                                if 'model_name=' not in s or 'model_name="muse15"' in s
                                 if s.startswith(
                                     (
                                         "vllm:num_requests_",

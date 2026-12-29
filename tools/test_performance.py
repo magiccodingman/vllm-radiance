@@ -333,6 +333,31 @@ class VisionProfiles(unittest.TestCase):
                 self.assertNotIn("anchored-gqa16", plan["selected"])
                 self.assertNotIn("row-relative-gqa16-window", plan["selected"])
 
+    def test_returning_agents(self):
+        model = "muse-int4-iq4r-v4"
+        hw = dict(hardware(), MemAvailable=39<<30)
+        for override in (None, {"mm-max-patches": 0}):
+            cfg = p.resolve(model, hw, route="returning", overrides=override)
+            settings = cfg["settings"]
+            self.assertEqual(settings["max-num-batched-tokens"], 1024)
+            self.assertEqual(settings["prefix-resume"], "exact")
+            self.assertEqual(settings["prefix-cache-mib"], 12288)
+            self.assertEqual(settings["checkpoint-slots"], 40)
+            self.assertEqual(settings["max-num-seqs"], 32)
+            self.assertEqual(settings["mm-max-patches"], 0 if override else 4096)
+            self.assertFalse(cfg["launch"])
+            self.assertEqual(cfg["observations"], [])
+            with self.assertRaises(ValueError):
+                p.native(cfg)
+        for name, host in ((model, hardware(1)), (model, hardware()),
+                           (model, dict(hw, MemAvailable=25<<30)),
+                           ("muse-int4-iq3r-v4", hw), ("muse-int4-efficient", hw)):
+            with self.assertRaises(ValueError):
+                p.resolve(name, host, route="returning")
+        with self.assertRaises(ValueError):
+            p.resolve(model, hw, route="returning", overrides={"vision-tower-placement":"vram"})
+        self.assertEqual(p.resolve(model, hw)["settings"]["max-num-batched-tokens"], 4096)
+
     def test_vision_and_fleet(self):
         from muse_vision import HOLD, VISION, render
         for tp in (1, 2):

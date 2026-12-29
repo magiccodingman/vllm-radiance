@@ -56,3 +56,62 @@ For score checks run resume_gate.py on a fresh server per arm, redirect
 stdout to a private capture, then run it with two capture paths. It compares
 all top-five traces and emitted IDs at the short-row transition across solo,
 mixed and reordered calls. Keep the existing release gates as well.
+
+## Select the separate TP2 profile
+
+For sustained tool use on two R9700s with the refreshed IQ4R V4 model, use
+`--route returning`. The historical default remains available for large
+one-shot prompts. No change to TP1, other quantizations, Qwen4, or vLLM.
+Preserve the prior binary and configuration as a pair.
+
+1. Follow [the numerical build](CONCURRENCY.md), adding `--returning` to
+   prepare_concurrency.py with `--tp 2`. This applies returning.patch to the
+   private scheduler. Use a separate output and asset directory. Only the
+   core executable changes from the qualified TP2 kit. The launcher checks
+   [the additional pins](returning.json). Rebuilt binaries with different
+   hashes require independent qualification before updating pins.
+2. Check free host RAM and the container limit independently. The measured
+   fleet used a 36 GiB no-swap container for testing. Use at least 40 GiB
+   for deployment and preserve the 8 GiB host floor. The resolver requires
+   32 GiB available before launch. Do not allocate this amount per model.
+3. Render a preview with the named model. A bundle requires the actual
+   model path and verified assets. Use private authenticated serving and
+   the existing [vision guidance](STARTUP.md). Recheck both vision towers
+   when adding a secondary model. No alias receives another alias's cache.
+
+```sh
+python tools/performance.py --model muse-int4-iq4r-v4 --route returning
+python tools/performance.py --model "$VISION_RAD" --route returning \
+    --assets "$RETURNING_ASSETS" --experimental --format bundle
+```
+
+Use 1,024 batched tokens, 12,288 MiB of CPU prefix cache, 40 checkpoint
+slots, tip-only retention, maximum model length 262,144 and 32 slots.
+Keep exact prefix resume and the block drafter. Vision weights load from
+disk. In the measured fleet the second model uses 4,096 batched tokens,
+1,024 MiB and eight checkpoints. The server limits both together to 32
+requests. To roll back, drain both aliases and switch to the previous
+4,096-token binary/config pair with empty caches.
+
+## Why the guard is necessary
+
+Our IQR prefill uses a different reduction for 64 rows or fewer. Moving
+the final split can turn a wide tail into a narrow tail. For example, a
+7,209-token prompt ends in 3,113 rows with a 4,096-token budget and just
+41 rows at 1,024. In this case the returning scheduler moves 128 rows
+from the penultimate step into the last one. The resulting 169 rows stay
+wide. It also avoids publishing a checkpoint within the final 64 rows
+when the original tail was wide. Long prefixes remain on the exact grid.
+A truly short original tail stays short. This is scoped to the private
+1,024-row windowed profile. It does not enable nearest resume, TP1 reply
+snapshots or active KV streaming.
+
+Separately, a queue of final chunks could let one prompt follow another
+without serving a decode step. The candidate grants a single step between
+queued restored tails if another request is decoding. Its trigger requires
+a nonzero context, one prefill entry producing a token, and waiting work.
+The original interleave remains in charge of continuing chunks.
+
+See [the measurements](../../benchmarks/results/20261229-muse-warm/README.md)
+for hardware scope, tradeoffs and negative results. Treat these as greedy
+checks within a test panel, never a universal numerical guarantee.

@@ -52,20 +52,28 @@ async def main():
     ):
         raise ValueError("use a fresh output directory")
 
-    inputs = [
-        lab.history(
-            count,
-            i,
-            ([8] * 12 + [32] * 8 + [64] * 6 + [128] * 4 + [252] * 2)[i] * 1024
-            if not k
-            else k * 1024 - 64 - (811 * i) % 3072,
-        )
-        for i in range(count)
-    ]
+    inputs = (
+        []
+        if k == 255
+        else [
+            lab.history(
+                count,
+                i,
+                ([8] * 12 + [32] * 8 + [64] * 6 + [128] * 4 + [252] * 2)[i] * 1024
+                if not k
+                else k * 1024 - 64 - (811 * i) % 3072,
+            )
+            for i in range(count)
+        ]
+    )
+    if k == 255:
+        if turns != 1:
+            raise ValueError("255 Ki stress mode accepts one warm wave")
+        inputs = [lab.history(16, i, 261120) for i in range(count)]
     async with httpx.AsyncClient(
         base_url="http://127.0.0.1:19883",
         headers={"Authorization": "Bearer " + os.environ["RAD_TRIAL_KEY"]},
-        timeout=5400,
+        timeout=9500,
         trust_env=False,
     ) as client:
         for turn in range(turns + 1):
@@ -114,7 +122,9 @@ async def main():
                     ref["tokens"],
                     i,
                     turn,
-                    [591, 317, 1945, 591, 766, 220, 1531, 591][(i + turn) % 8],
+                    591
+                    if k == 255
+                    else [591, 317, 1945, 591, 766, 220, 1531, 591][(i + turn) % 8],
                 )
 
             def pct(key, q, rows=rows):
