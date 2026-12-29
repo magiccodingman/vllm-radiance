@@ -9,6 +9,7 @@ import gate
 import segment_gate
 import stream_gate
 import wide_gate
+import window_gate
 from continuations import compare
 
 
@@ -19,7 +20,7 @@ def verify(root, prefix):
     def both(panel):
         return [capture(panel, mode) / "results" for mode in ("off", "auto")]
 
-    for panel in ("s", "e", "segments", "continuations", "heldout", "wide", "fan"):
+    for panel in ("s", "e", "segments", "window", "continuations", "heldout", "wide", "fan"):
         a, b = both(panel)
         if a.samefile(b):
             raise ValueError("identical captures")
@@ -52,6 +53,8 @@ def verify(root, prefix):
     result["boundary"] = dict(failures=failed, passed=not failed)
     failed = boundary.compare(both("segments"), segment_gate.LENGTHS)
     result["segments"] = dict(failures=failed, passed=not failed)
+    failed = boundary.compare(both("window"), window_gate.LENGTHS)
+    result["window"] = dict(failures=failed, passed=not failed)
     result["stream"] = stream_gate.paired(
         *(map(json.loads, p.read_text().splitlines()) for p in both("s"))
     )

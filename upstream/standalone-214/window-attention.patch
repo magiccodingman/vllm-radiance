@@ -1,0 +1,173 @@
+--- a/src/libr4d/r4d_attn_decode_h256_gqa6.hip
++++ b/src/libr4d/r4d_attn_decode_h256_gqa6.hip
+@@ -121,4 +121,18 @@
+ }
+
++#ifdef MUSE_LOCAL_SPAN
++// Count from the first page visible to this query, never the table's
++// transient origin or another row's causal limit. Linear DFlash2 can
++// verify up to one page at once. A tree keeps the common page span.
++__device__ __forceinline__ int muse_window_parts(const R4DArgs& a, int seq, int tok, int ctx, int tile) {
++    const int qlen = r4d_q_len(a.cu_q, seq, a.q_len);
++    const int row = tok - r4d_q_off(a.cu_q, seq, a.q_len);
++    const int causal = a.causal_seq ? ((const unsigned char*)a.causal_seq)[seq] : a.causal;
++    const int end = causal && !a.spec_parent ? ctx - qlen + row + 1 : ctx;
++    const int first = r4d_attn_wlo(ctx, qlen, a.spec_parent ? 0 : row, a.window) / tile;
++    return 1 + (end - 1 - first * tile) / MUSE_LOCAL_SPAN;
++}
++#endif
++
+ // WIN enables a sliding window (a.window positions ending at each row's causal limit). As a
+ // template parameter defaulting to 0, full attention compiles with no window code.
+@@ -210,5 +224,13 @@
+     const int c = lane & 15, h = lane >> 4;
+
++#ifdef MUSE_LOCAL_SPAN
++    // Window tables can rebase by a page between decode and verification.
++    // At most 16 queries span two possible first pages. Each output row
++    // belongs to exactly one of those grids and keeps its own tile order.
++    const int shift = (int)blockIdx.x >= splits;
++    const int sp = blockIdx.x - shift * splits, kvh = blockIdx.y, seq = blockIdx.z;
++#else
+     const int sp = blockIdx.x, kvh = blockIdx.y, seq = blockIdx.z;
++#endif
+     // kvh is the query group; under KVREP the cache head it reads is kvh / kv_rep
+     const int kvc = KVREP ? kvh / a.kv_rep : kvh;
+@@ -228,4 +250,11 @@
+     const int wlo0 = WIN ? r4d_attn_wlo(ctx, qlen, 0, a.window) : 0;
+     const int tb   = WIN ? wlo0 / TILE : 0;
++#ifdef MUSE_LOCAL_SPAN
++    const int last_floor = r4d_attn_wlo(ctx, qlen, qlen - 1, a.window) / TILE;
++    if (shift && (last_floor == tb || a.spec_parent)) return;
++    const int t_lo = tb + shift + sp * (MUSE_LOCAL_SPAN / TILE);
++    if (t_lo >= ntl) return;
++    const int t_hi = min(t_lo + MUSE_LOCAL_SPAN / TILE, ntl);
++#else
+     const int neff = ntl - tb;
+     const int tps  =
+@@ -238,4 +267,5 @@
+     if (t_lo >= ntl) return;
+     const int t_hi = min(t_lo + tps, ntl);
++#endif
+
+     // TREE: the block's parents staged once, so each row's walk below reads LDS rather than a
+@@ -853,4 +883,7 @@
+
+     if (!live) return;
++#ifdef MUSE_LOCAL_SPAN
++    if (!a.spec_parent && wlo / TILE != tb + shift) return;
++#endif
+     // fetch-inactive: the f32 partials read lrow under `if (h == 0)` only (see the prefill kernel's
+     // epilogue).
+@@ -1013,4 +1046,7 @@
+         return;
+     }
++#ifdef MUSE_LOCAL_SPAN
++    const int u = muse_window_parts(a, seq, tok, ctx, tile);
++#else
+     const int nef = r4d_attn_tiles(ctx, tile)
+                   - (WIN ? r4d_attn_wlo(ctx, r4d_q_len(a.cu_q, seq, a.q_len), 0, a.window) / tile : 0);
+@@ -1022,4 +1058,5 @@
+ #endif
+     const int u   = r4d_row_segments(a, seq, tok, ctx, tile, tp_, nef, WIN);
++#endif
+     const size_t nrow = (size_t)r4d_q_total(a) * a.q_heads * splits;
+     const size_t base = (size_t)job * splits;
+@@ -1222,4 +1259,7 @@
+     // Segment count, derived exactly as in the decode kernel, including the window's tile floor;
+     // otherwise the merge would read partials no segment wrote.
++#ifdef MUSE_LOCAL_SPAN
++    const int u = muse_window_parts(a, seq, tok, ctx, tile);
++#else
+     const int nef = r4d_attn_tiles(ctx, tile)
+                   - (WIN ? r4d_attn_wlo(ctx, r4d_q_len(a.cu_q, seq, a.q_len), 0, a.window) / tile : 0);
+@@ -1231,4 +1271,5 @@
+ #endif
+     const int u   = r4d_row_segments(a, seq, tok, ctx, tile, tp_, nef, WIN);
++#endif
+     const size_t nrow = (size_t)r4d_q_total(a) * a.q_heads * splits;
+     const size_t base = (size_t)job * splits;
+@@ -1488,5 +1529,11 @@
+ template <int HEAD_DIM, int GQA, int OPT, int KVP, int MAX_ROWS = 64>
+ static int r4d_decode_launch_win(const R4DArgs* a, hipStream_t s) {
+-    constexpr int TILE = 16, BS = 16, JPB = 2, VECMIN = 256, PF16 = (OPT & O_PF16) ? 1 : 0;
++    constexpr int TILE = 16, BS = 16, JPB = 2,
++#ifdef MUSE_LOCAL_SPAN
++                  VECMIN = 0,
++#else
++                  VECMIN = 256,
++#endif
++                  PF16 = (OPT & O_PF16) ? 1 : 0;
+     if (a->head_dim != HEAD_DIM || a->block_size != BS) return -1;
+     if (a->q_heads / a->kv_heads != GQA) return -2;
+@@ -1495,10 +1542,15 @@
+     const int nw = (rows + 15) / 16;
+     const int splits = r4d_decode_splits_win(a, TILE);
++#ifdef MUSE_LOCAL_SPAN
++    const int grid_x = a->q_len > 1 ? 2 * splits : splits;
++#else
++    const int grid_x = splits;
++#endif
+ #define R4D_WIN_LAUNCH(NW) do { if (a->chain)                                                  \
+     hipLaunchKernelGGL((r4dchain_attn_decode<NW, TILE, HEAD_DIM, GQA, BS, KVP, OPT, 1>),        \
+-                       dim3(splits, a->kv_heads, a->num_seqs), dim3(NW * 32), 0, s, *a, splits); \
++                       dim3(grid_x, a->kv_heads, a->num_seqs), dim3(NW * 32), 0, s, *a, splits); \
+     else                                                                                      \
+     hipLaunchKernelGGL((r4d_attn_decode_kernel<NW, TILE, HEAD_DIM, GQA, BS, KVP, OPT, 1>),      \
+-                       dim3(splits, a->kv_heads, a->num_seqs), dim3(NW * 32), 0, s, *a, splits); \
++                       dim3(grid_x, a->kv_heads, a->num_seqs), dim3(NW * 32), 0, s, *a, splits); \
+     } while (0)
+     if      (nw == 1) R4D_WIN_LAUNCH(1);
+--- a/src/libr4d/r4d_attn_paged_h128_gqa16w.hip
++++ b/src/libr4d/r4d_attn_paged_h128_gqa16w.hip
+@@ -1,2 +1,18 @@
++// The combine template is shared across GQA ratios. Keep this geometry private.
++#define r4d_attn_decode_body muse_local_r4d_attn_decode_body
++#define r4d_attn_decode_kernel muse_local_r4d_attn_decode_kernel
++#define r4d_attn_splitkv_combine muse_local_r4d_attn_splitkv_combine
++#define r4d_attn_splitkv_combine_gq_kernel muse_local_r4d_attn_splitkv_combine_gq_kernel
++#define r4d_attn_splitkv_combine_kernel muse_local_r4d_attn_splitkv_combine_kernel
++#define r4d_attn_splitkv_combine_vec_gq_kernel muse_local_r4d_attn_splitkv_combine_vec_gq_kernel
++#define r4d_attn_splitkv_combine_vec_kernel muse_local_r4d_attn_splitkv_combine_vec_kernel
++#define r4dchain_attn_decode muse_local_r4dchain_attn_decode
++#define r4dchain_attn_splitkv_combine muse_local_r4dchain_attn_splitkv_combine
++#define r4dchain_attn_splitkv_combine_gq muse_local_r4dchain_attn_splitkv_combine_gq
++#define r4dchain_attn_splitkv_combine_vec muse_local_r4dchain_attn_splitkv_combine_vec
++#define r4dchain_attn_splitkv_combine_vec_gq muse_local_r4dchain_attn_splitkv_combine_vec_gq
++#define splitkv_combine_body muse_local_splitkv_combine_body
++#define splitkv_combine_vec_body muse_local_splitkv_combine_vec_body
++#define MUSE_LOCAL_SPAN 64
+ // R4D attention dispatch for Muse Glimmer 1.5's sliding-window layers at decode and verify heights:
+ // head_dim 128, 16 queries per KV head (32 query heads over 2), window 2048. The h256/gqa6 decode
+@@ -31,20 +47,10 @@
+ #define B_OPT  20207163
+
+-// Split law at sixteen waves (a verify of 9 to 16 rows): about 64 workgroups, one round at two
+-// sixteen-wave workgroups a WGP on a 32-WGP card. Fewer rows keep the windowed legs' law
+-// (r4d_decode_splits_win). A tuned `splits` still wins.
+-static constexpr int kG16wMaxSplits = 64;   // the vectorised merge's limit
+-
++// Cover row zero through the last row, including a partial first segment.
+ static inline int r4d_decode_splits_g16w(const R4DArgs* a) {
+-    if (a->splits > 0) return a->splits;
+-    if (a->q_len * B_GQA <= 128) return r4d_decode_splits_win(a, B_TILE);
+-    const int span  = (a->window > 0 && a->window + a->q_len < a->max_ctx)
+-                    ? a->window + a->q_len : a->max_ctx;
+-    const int tiles = (span + B_TILE - 1) / B_TILE;
+-    const int units = std::max(1, a->kv_heads * a->num_seqs);
+-    int s = std::max(1, 64 / units);
+-    if (s > tiles / 2) s = tiles / 2;
+-    if (s > kG16wMaxSplits) s = kG16wMaxSplits;
+-    return s < 1 ? 1 : s;
++    // Scratch planning may have no window value. Bound both paths
++    // with the validated 2048-token geometry and up to 15 extra rows.
++    constexpr int span = 2048 + 15;
++    return 1 + (span + B_TILE - 2) / MUSE_LOCAL_SPAN;
+ }
+
+@@ -53,4 +59,5 @@
+ template <int OPT, int KVP>
+ static int g16w_launch(const R4DArgs* a, hipStream_t s) {
++    if (a->window != 2048 || a->q_len > 16) return -1;
+     R4DArgs r = *a;
+     r.splits = r4d_decode_splits_g16w(a);
