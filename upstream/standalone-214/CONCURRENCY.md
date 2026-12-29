@@ -62,6 +62,7 @@ example twofanoff. Use the same model and inputs for every mode.
 | s | client.py muse 1,512,128,21 1,512,128,22 2,512,128,21 4,512,128,21 8,512,128,21 16,512,128,21 32,512,128,21 32,512,128,22 |
 | e | boundary.py |
 | segments | segment_gate.py |
+| window | window_gate.py |
 | continuations, heldout, wide, fan | client.py muse PANEL |
 
 Run `python3 verify_capture.py CAPTURE_PARENT PREFIX`. This requires both
@@ -97,8 +98,8 @@ truncated or mismatched inputs. Keep both raw traces for diagnosis.
 ## Long attention in the concurrent build
 
 Rebuild the full H128 GQA16 translation unit with the supplied patch.
-The single-fold control still applies to prefill, windowed attention and the
-drafter. Only the full GQA16 decode path splits at fixed absolute KV positions.
+Keep the original prefill and drafter paths. TP1 retains the single fold for
+windowed attention. TP2 also uses the row-relative window below. Only the full GQA16 decode path splits at fixed absolute KV positions.
 For the tested 16-token tiles use the larger of 256 tiles and the declared
 context divided by 1024 rounded up. That gives 4096-token segments through
 256K and 16384-token segments at 1M. The block table bounds the number
@@ -123,3 +124,31 @@ changed token when analyzing another build. A change of segment size
 changes the floating-point reduction order. Pin the model, binary,
 topology and configured maximum context for reproducibility. Drain old
 sessions when upgrading and never share KV across builds.
+
+
+## TP2 sliding-window decode
+
+The [window overlay](window-attention.patch) applies only to the separate
+TP2 Muse kit. Recompile the H128 GQA16 **windowed** HIP unit too. Its launch
+requires a 2048-token window, 16-token pages and at most 16 query rows per
+sequence. Keep linear verification. The full-attention grid stays unchanged.
+
+Radiance can drop whole pages at the front of a sliding cache. Index zero
+can represent different absolute positions at the same token in a restored
+or speculative request. Partitioning every fourth page from index zero
+therefore changes reduction order. Instead, start each query at the first
+page its own mask can see and reduce in four-page groups (64 tokens).
+There are at most two such starting pages in a 16-row verification. The
+second grid exits when unnecessary. Only the owner of each row writes its
+partials. The merge counts through that row's causal end, skipping any
+later segments. Even at the worst first-page offset, 33 partials suffice.
+Use private kernel names and the same vector merge at every launch width.
+
+Keep the **window** panel in the release gate. The first prototype passed
+token checks but changed top-five scores on histories of 2170 and 2303
+tokens. Run the eight histories alone and in three mixed orders, with a
+fresh server per mode. Compare all 32 target/draft traces with
+`python3 window_gate.py OFF/results AUTO/results`. Preserve both traces on
+failure. The [C1 results](../../benchmarks/results/20261229-muse-c1/README.md)
+separate changes in draft acceptance from cost per block. Change the entire
+TP2 kit or roll it back together and start with an empty KV cache.

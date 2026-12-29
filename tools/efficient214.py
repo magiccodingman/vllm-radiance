@@ -81,6 +81,7 @@ def resolve(root, report, model, assets, route, overrides, image):
                                         "live/auto.so", "hip/radiance_home/kernels/libr4d.so"}
                 or run["passed"] is not True or run["paired"] != 96
                 or run.get("segment_pairs") != 32
+                or (tp == 2 and run.get("window_pairs") != 32)
                 or run["continuations"] != 151 or run["vision_ok"] is not True
                 or [x["concurrency"] for x in run["observations"]] != [1, 4, 8, 16, 32]
                 or any(x["active"] != x["concurrency"] for x in run["observations"])):
@@ -90,7 +91,7 @@ def resolve(root, report, model, assets, route, overrides, image):
                       observations=run["observations"] if text else [])
         report["selected"].extend(["fixed-topology-numerics", "wide-prefill", "anchored-gqa16"])
         if tp == 2:
-            report["selected"].append("iqr128-tp2-junction")
+            report["selected"].extend(["iqr128-tp2-junction", "row-relative-gqa16-window"])
         report["admission"] += " Use the matched concurrency build. Keep TP and context cap fixed for replay."
     elif refreshed:
         evidence = kit / "iqr-v4.json"

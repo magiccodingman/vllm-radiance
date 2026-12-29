@@ -325,11 +325,13 @@ class VisionProfiles(unittest.TestCase):
             self.assertIn("fixed-topology-numerics", cfg["selected"])
             self.assertIn("anchored-gqa16", cfg["selected"])
             self.assertEqual("iqr128-tp2-junction" in cfg["selected"], tp == 2)
+            self.assertEqual("row-relative-gqa16-window" in cfg["selected"], tp == 2)
             self.assertTrue(cfg["evidence"].endswith("/concurrency.json"))
             for other in ("muse-int4-iq3r-v4", "muse-int4-efficient-vision"):
                 plan = p.resolve(other, hardware(tp))
                 self.assertNotIn("wide-prefill", plan["selected"])
                 self.assertNotIn("anchored-gqa16", plan["selected"])
+                self.assertNotIn("row-relative-gqa16-window", plan["selected"])
 
     def test_vision_and_fleet(self):
         from muse_vision import HOLD, VISION, render

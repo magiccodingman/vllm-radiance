@@ -2,43 +2,21 @@
 
 [Start here](docs/getting-started.md) · Compose runs vLLM. Muse and Nanbeige RAD2 use standalone Radiance.
 
-[Profiles](performance/README.md) · [Tune another GPU](docs/performance/OPTIMIZATION_PLAYBOOK.md) · [Validate](docs/maintenance/VALIDATION_WORKFLOW.md) · [2.14 candidate](upstream/standalone-214/GPU.md) · [2.13 control](upstream/standalone-213/README.md)
+[Profiles](performance/README.md) · [Tune another GPU](docs/performance/OPTIMIZATION_PLAYBOOK.md) · [Validate](docs/maintenance/VALIDATION_WORKFLOW.md) · [2.14 benchmarks](upstream/standalone-214/GPU.md) · [2.13 control](upstream/standalone-213/README.md)
 
 [Documentation index](docs/README.md) · [Numerical diagnostics](docs/diagnostics/README.md)
 
 [![Docker Hub](https://img.shields.io/docker/v/magiccodingman/vllm-radiance?sort=semver&label=Docker%20Hub&logo=docker)](https://hub.docker.com/r/magiccodingman/vllm-radiance)
 [![Docker Pulls](https://img.shields.io/docker/pulls/magiccodingman/vllm-radiance?logo=docker)](https://hub.docker.com/r/magiccodingman/vllm-radiance)
 
-A vLLM inference-server image for the **AMD Radeon AI PRO R9700 (gfx1201 / RDNA4)**.
-This branch upgrades the source platform to **stable vLLM 0.35.0** and a pinned ROCm 10.0 /
-AMD Torch 2.13 / Triton 3.8 / AITER 0.1.26 stack. It retains Radiance's MXFP4 W4A8,
-GDN correction, FP8 GEMM, structured-output and opt-in speculative paths.
+**Inference on AMD Radeon AI PRO R9700 (gfx1201 / RDNA4).** Choose the
+[standalone kit](upstream/standalone-214/STARTUP.md) for Muse and Nanbeige
+RAD2 files or [vLLM Compose](#quick-start) for native FP8 and AMD Quark
+MXFP4. Each performance profile names the hardware, model and runtime it
+was tested with. [Check the numerical evidence](docs/numerical-assurance/IE027_RC1.md)
+before switching precision, topology or speculative mode.
 
-> **Upgrade candidate.** See the [0.35 reconciliation and remaining gates](docs/maintenance/V035_UPGRADE.md).
-> Prior GPU results apply to their original images. Check device coverage per profile.
-
-The primary qualified production topology remains two R9700s (TP2), native FP8 or AMD Quark
-MXFP4 weights, and FP8 KV. Source/MR updates do not publish or deploy an image. NVFP4→MXFP4
-remains default-off load-time requantization, with unqualified NVFP4A16 conversion rejected.
-Speculative modes remain opt-in; strict cross-mode output equivalence has not been established.
-
-This fork credits StillDeadcode's maintained [radiance](https://codeberg.org/StillDeadcode/radiance)
-kernels and its retired vLLM/libr4d lineage. The current attention and GDN scan families are
-adapted to our retained Python ABI; private extensions and collectives still use the legacy
-compatibility base. This is a selective kernel migration, not adoption of the standalone engine.
-[Upgrade provenance and compatibility boundaries](docs/V033_UPGRADE.md) also record selected
-GGZ14/amittell and vLLM follow-ups. Published images remain at
-[`magiccodingman/vllm-radiance`](https://hub.docker.com/r/magiccodingman/vllm-radiance).
-
-Two additional opt-in laboratories preserve the qualified default: immutable,
-checkpoint-bound FP8 attention/KV calibration sidecars for fidelity work, and
-an offline collect → tune → verified-serve PyTorch TunableOp workflow for
-residual BLAS GEMMs. Neither is enabled until its exact model/profile passes
-the normal correctness and benchmark gates. See
-[FP8-KV calibration and persisted TunableOp](docs/FP8_KV_TUNABLEOP.md).
-
-Native LFM3 FP8 text is experimental: exact greedy batch parity fails. See
-[LFM3 source, configuration and qualification](docs/LFM3.md).
+[BetterBench C1](#betterbench-c1) · [Concurrency](#concurrent-requests) · [256K agents](#256k-per-agent-on-two-gpus) · [Quick start](#quick-start)
 
 ## Muse Glimmer 1.5 30B INT4 QAD IQR V4
 
@@ -48,6 +26,42 @@ on qualified R9700 profiles. Keep GPU count fixed for greedy replay. At each
 GPU count, target and draft matched all 151 continuation probes, 96 streamed
 requests, 64 short and 32 long boundary checks.
 
+TP2 also passed 32 sliding-window checks that compare the top five scores.
+An earlier kernel kept greedy text unchanged while those scores drifted.
+We rejected it. The [paired tests](benchmarks/results/20261229-muse-c1/qualification.json)
+compare repeated, reordered and concurrent requests within one build and
+topology. Changing builds can change answers. These checks cover greedy
+decoding and do not establish sampled equivalence.
+
+### BetterBench C1
+
+**230.5 TPS** weighted decode on two R9700s, up from **212.9** with the
+previous corrected kernel on the same file. One R9700 scored **124.9**.
+These are greedy text runs with adaptive DFlash2 and INT8 KV. BetterBench
+weights eight category medians across 80 scored requests. Generated tokens
+include reasoning. The score measures decode speed, not answer quality.
+[Per-category results, failures and numerical checks](benchmarks/results/20261229-muse-c1/README.md).
+
+| BetterBench C1 · decode TPS | One R9700 | Two · previous corrected | Two · updated |
+|---|---:|---:|---:|
+| **Weighted** | **124.9** | **212.9** | **230.5** |
+| Chat | 149.0 | 269.7 | 272.3 |
+| Code | 114.1 | 202.3 | 200.3 |
+| File editing | 158.9 | 258.0 | 309.6 |
+| JSON | 144.9 | 244.2 | 256.9 |
+| Math | 140.4 | 228.8 | 248.6 |
+| Prose | 83.8 | 150.3 | 141.9 |
+| Reasoning | 99.7 | 160.4 | 210.6 |
+| Summarization | 175.7 | 306.7 | 315.9 |
+
+The updated TP2 kernel splits the sliding window into 64-token groups
+relative to each query. The weighted gain was **8.2%**. Total timed decode
+fell from 174.4 to 166.8 seconds. File editing and reasoning improved most,
+while prose slowed. A separate prototype run reached 230.8 TPS and matched
+all 96 final output hashes, including warmups.
+
+### Concurrent requests
+
 Aggregate output tokens/s including prompt time. C is submitted concurrency.
 Short uses a shared 171-token prompt and 256 forced outputs. Mixed uses
 distinct 512-token histories and 128 forced outputs.
@@ -56,21 +70,42 @@ distinct 512-token histories and 128 forced outputs.
 |---|---|---:|---:|---:|---:|---:|
 | One | Short | 161 | 341 | 460 | 605 | 662 |
 | One | Mixed | 67 | 169 | 244 | 303 | 343 |
-| Two, TP2 | Short | 309 | 596 | 790 | 1,058 | 1,169 |
-| Two, TP2 | Mixed | 126 | 315 | 427 | 520 | 593 |
+| Two, TP2 | Short | 278 | 599 | 803 | 1,062 | 1,158 |
+| Two, TP2 | Mixed | 134 | 320 | 429 | 523 | 589 |
 
 Mixed C1 and C32 average two prompts or waves. On two GPUs the corrected
-reference averaged 500 TPS at mixed C32. Two-turn tool tasks reached 275 TPS
-and short C# tasks reached 993 TPS at C32, with natural stops. These are
-separate workloads. The historical speed profile changed answers with batching.
+reference before admission and fusion averaged 500 TPS at mixed C32.
+Compared with the previous corrected profile, short C1 fell from 309 to
+278 TPS while mixed C1 rose from 126 to 134. Two-turn tool tasks reached
+274 TPS and short C# tasks reached 989 TPS at C32 with natural stops.
+All [57 tool tasks and 57 compiled C# exercises](benchmarks/results/20261229-muse-c1/natural.jsonl)
+passed. These small synthetic tasks have separate timing.
 
-In a separate TP2 text test at **256K per request**, 16 cached agents
-sustained 385 aggregate TPS in shared decode (23.6 median per agent).
-Loading all 16 histories from scratch and emitting 384 tokens each took
-31 minutes. Budget for cold prefill before planning sustained workloads.
+### 256K per agent on two GPUs
 
-All throughput rows use greedy decoding, adaptive DFlash2, INT8 KV and media
-disabled. Pass `--set mm-max-patches=0` to the
+The prior corrected TP2 build used position-anchored full attention and
+reused 258,048 tokens per agent. Each branch generated 3,840 tokens.
+Wall TPS includes waiting for the last request to finish. Shared TPS
+counts only the interval when all agents were decoding.
+
+| Agents | Wall TPS | Shared TPS | Median TPS per agent | p95 first token |
+|---:|---:|---:|---:|---:|
+| 1 | 91.9 | 92.6 | 92.6 | 0.34 s |
+| 2 | 159.5 | 162.1 | 81.0 | 0.65 s |
+| 4 | 233.5 | 247.4 | 59.7 | 1.28 s |
+| 8 | 303.3 | 318.3 | 39.7 | 2.56 s |
+| 16 | 363.6 | **384.8** | 23.6 | 5.18 s |
+
+All 57,600 replayed tokens matched the corresponding C16 outputs.
+Peak sampled VRAM was 29.62 GiB per card with zero preemptions. Cold
+ingest plus 384 outputs each took 31 minutes for all 16 histories.
+A separate **1M-token** capacity probe reused 1,044,480 tokens on repeat
+and reached first token in 5.87 seconds. Extending from 512K took 690 s.
+These earlier text tests used one resident model. They establish capacity
+under those conditions, not recall or a two-model fleet guarantee.
+
+The Muse text benchmarks use greedy decoding, adaptive DFlash2 and INT8 KV
+with media disabled. Pass `--set mm-max-patches=0` to the
 [profile resolver](performance/README.md#refreshed-muse-iqr-v4).
 See [controls, failures and results](benchmarks/results/20261229-iq4r-concurrency/README.md)
 and [earlier measurements across all tiers](benchmarks/results/20261229-muse-iqr-v4/README.md).
@@ -88,6 +123,14 @@ Existing defaults and the ABI 53 rollback remain available.
 
 
 ## Runtime defaults and optional research
+
+The [0.35 upgrade](docs/maintenance/V035_UPGRADE.md) pins vLLM 0.35.0,
+ROCm 10.0, AMD Torch 2.13, Triton 3.8 and AITER 0.1.26. The primary vLLM
+profile uses two cards and FP8 KV. NVFP4 to MXFP4 conversion is opt-in.
+Unqualified NVFP4A16 conversion is rejected. See the
+[kernel provenance](docs/V033_UPGRADE.md) and
+[experimental FP8 calibration and TunableOp workflows](docs/FP8_KV_TUNABLEOP.md).
+[LFM3 FP8](docs/LFM3.md) remains experimental because greedy batch parity fails.
 
 [Qwen4 MXFP4 · qwen4-sha-REV](docs/numerical-assurance/IE027_RC1.md)
 
@@ -309,13 +352,7 @@ docker compose up -d
 cover FP8 and Quark MXFP4, context limits, concurrency, and earlier Muse BetterBench results.
 Choose a tested configuration for your model and reserve VRAM headroom.
 
-## Measured performance
-
-On the earlier Muse file, the standalone numerical build matched greedy target and DFlash2
-on 151/151 paired continuations at each GPU count. At C32 it delivered 494 aggregate
-TPS on two R9700s versus 526 for the speed profile (512 input, 128 output).
-Keep GPU count fixed for repeatability.
-[Scope and tradeoffs](https://github.com/magiccodingman/vllm-radiance/blob/main/upstream/standalone-214/INVARIANCE.md).
+## Vision placement and packaging
 
 For supported Muse vision files, the standalone 2.14 profile defaults
 to local NVMe with a five-minute RAM hold. The Docker image includes the
@@ -398,7 +435,10 @@ intentionally concise so the same content can be published as the Docker Hub rep
 
 ## Upstream and attribution
 
-This fork exists on top of two unusually strong RDNA4 efforts:
+The [standalone Radiance project](https://git.stilldeadco.de/radiance/radiance-ro)
+supplies the pinned 2.14 base. Our vLLM image separately uses selected
+attention and GDN scan kernels adapted to its retained Python ABI. Two
+RDNA4 efforts underpin this fork:
 
 - [StillDeadcode/vllm-radiance](https://codeberg.org/StillDeadcode/vllm-radiance) and
   [StillDeadcode/libr4d](https://codeberg.org/StillDeadcode/libr4d) provide the core Radiance runtime and
