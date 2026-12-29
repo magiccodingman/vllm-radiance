@@ -1,10 +1,10 @@
 """Compare matched streaming panels. Allow drift only in the historical arm."""
 
+import argparse
 import json
 import math
 import re
 import statistics
-import sys
 from pathlib import Path
 
 SPECS = [(1, 21), (1, 22), (2, 21), (4, 21), (8, 21), (16, 21), (32, 21), (32, 22)]
@@ -55,10 +55,45 @@ def compare(stock, candidate):
     return dict(stock=a, candidate=b, passed=not b["changed"])
 
 
+def paired(target, draft):
+    """Compare every request, including rows seen only once in a C32 wave."""
+    target, draft = list(target), list(draft)
+    a, b = summarize(target), summarize(draft)
+    if any(w["draft"] != [0, 0] for w in target):
+        raise ValueError("expected target-only control")
+    if not any(w["draft"][0] > 0 for w in draft):
+        raise ValueError("no speculative work")
+    mismatches = []
+    total = 0
+    for x, y in zip(target, draft, strict=True):
+        if x["input"] != y["input"]:
+            raise ValueError("different prompt hashes")
+        for i, (left, right) in enumerate(zip(x["rows"], y["rows"], strict=True)):
+            total += 1
+            if left["digest"] != right["digest"]:
+                mismatches.append(dict(spec=x["spec"], thread=i))
+    return dict(
+        target=a,
+        draft=b,
+        compared=total,
+        mismatches=mismatches,
+        passed=not (a["changed"] or b["changed"] or mismatches),
+    )
+
+
 if __name__ == "__main__":
-    a, b = map(Path, sys.argv[1:])
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--paired",
+        action="store_true",
+        help="require invariant target and draft, including across modes",
+    )
+    parser.add_argument("captures", nargs=2, type=Path)
+    args = parser.parse_args()
+    a, b = args.captures
     if a.samefile(b):
         raise ValueError("identical captures")
-    report = compare(*(map(json.loads, p.read_text().splitlines()) for p in (a, b)))
+    check = paired if args.paired else compare
+    report = check(*(map(json.loads, p.read_text().splitlines()) for p in (a, b)))
     print(json.dumps(report, indent=2))
     raise SystemExit(int(not report["passed"]))

@@ -298,6 +298,39 @@ class Standalone214(unittest.TestCase):
 
 
 class VisionProfiles(unittest.TestCase):
+    def test_refreshed_text_is_explicit(self):
+        from muse_vision import HOLD, REFRESH
+        for tp in (1, 2):
+            for name, sha in REFRESH.items():
+                cfg = p.resolve(name, hardware(tp), overrides={"mm-max-patches": 0})
+                self.assertEqual(cfg["revision"], "sha256:" + sha)
+                self.assertEqual(cfg["settings"]["mm-max-patches"], 0)
+                self.assertEqual(cfg["settings"]["max-num-seqs"], 32)
+                self.assertNotIn("vision-tower-placement", cfg["settings"])
+                self.assertNotIn(HOLD, cfg["environment"])
+                self.assertEqual([x["active"] for x in cfg["observations"]], [1,4,8,16,32])
+                self.assertNotIn("mounts", cfg)
+        for overrides in ({"mm-max-patches": 1}, {"mm-max-patches": 0, "vision-tower-placement": "disk"}):
+            with self.assertRaises(ValueError):
+                p.resolve("muse-int4-iq4r-v4", hardware(), overrides=overrides)
+        with self.assertRaises(ValueError):
+            p.resolve("muse-int4-efficient-vision", hardware(), overrides={"mm-max-patches": 0})
+        with self.assertRaises(ValueError):
+            p.resolve("muse-int4-iq4r-v4", hardware(), engine="standalone")
+
+    def test_numerical_selection_is_scoped(self):
+        for tp in (1, 2):
+            cfg = p.resolve("muse-int4-iq4r-v4", hardware(tp))
+            self.assertIn("wide-prefill", cfg["selected"])
+            self.assertIn("fixed-topology-numerics", cfg["selected"])
+            self.assertIn("anchored-gqa16", cfg["selected"])
+            self.assertEqual("iqr128-tp2-junction" in cfg["selected"], tp == 2)
+            self.assertTrue(cfg["evidence"].endswith("/concurrency.json"))
+            for other in ("muse-int4-iq3r-v4", "muse-int4-efficient-vision"):
+                plan = p.resolve(other, hardware(tp))
+                self.assertNotIn("wide-prefill", plan["selected"])
+                self.assertNotIn("anchored-gqa16", plan["selected"])
+
     def test_vision_and_fleet(self):
         from muse_vision import HOLD, VISION, render
         for tp in (1, 2):

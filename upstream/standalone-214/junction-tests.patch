@@ -1,0 +1,145 @@
+--- a/tests/museglimmer_test.cpp
++++ b/tests/museglimmer_test.cpp
+@@ -2035,6 +2035,40 @@
+         }
+ }
+
++TEST(museglimmer_ct_tp2_iqr128_sandwich) {
++    const char* name = "ar_rmsnorm_post_had_quant_i8g";
++    MetaKV mk = muse_meta_iqr_v4();
++    RadModelMeta md = *mk.meta();
++    md.n_embd = 6656;
++    md.n_head = 4;
++    mk = MetaKV(md);
++    for (int rank : {0, 1}) for (int mode : {0, 1, 2}) {
++        RadBuilder b;
++        b.encs = muse_iqr_v4_encs();
++        RadBuildCtx ctx = muse_ctx(rank, 2);
++        if (mode == 1) ctx.tp_wire_lossy = 1;
++        if (mode == 2) b.undeclared = {name};
++        REQUIRE_EQ(museglimmer_ct::declare(&b, mk.meta(), &ctx), RAD_OK);
++        const auto& m = museglimmer_ct::g_model[rad_build_slot(&ctx)];
++        CHECK_EQ(m.fuse_junc, mode == 0);
++        CHECK_EQ(count_op(b, name), mode == 0 ? 15 : 0);
++        for (const RecOp& o : b.ops) if (o.op == name) {
++            CHECK(o.optional);
++            CHECK_EQ(pint(&o, "group"), 128);
++            CHECK_EQ(pint(&o, "n"), 6656);
++            CHECK_EQ(pint(&o, "wire"), 0);
++        }
++        for (int rows : {1, 32, 64, 65}) {
++            auto k = kit(b, {}, { rows });
++            auto v = step_checked(b, k.get(), rank, 2);
++            const auto is = issued_ops(b, *v[0]);
++            const int fused = mode == 0 && rows <= 64 ? 15 : 0;
++            CHECK_EQ(count_issued(is, name), fused);
++            CHECK_EQ(count_issued(is, "rmsnorm_had_quant_i8g"), 16 - fused);
++        }
++    }
++}
++
+ TEST(museglimmer_ct_iq8r_fuses_sandwich_junctions) {
+     /* World 2 with distinct eps (1e-5) and post_eps (1e-8), wadd 1.0, group 256, exact wire,
+      * and out_bf16 omitted (4 writes: x, res, q8, s8). */
+--- a/libr4d/r4d_selftest.cpp
++++ b/libr4d/r4d_selftest.cpp
+@@ -34635,7 +34635,7 @@
+  * fails immediately. */
+ struct ArPostIq8r {
+     const RadKernelInfo* row = nullptr;
+-    int world = 2, rank = 0, dev = 0;
++    int world = 2, rank = 0, dev = 0, group = 256;
+     int64_t M = 0, K = 0;
+     int out_mode = 0;  /* 0: omitted, 1: separate, 2: alias x */
+     bool w_f32 = true;
+@@ -34655,10 +34655,10 @@
+
+ static void ar_post_iq8r_worker(ArPostIq8r* t) {
+     if (st_set_device(t->dev) != hipSuccess) { t->rc_init = RAD_E_DEVICE; return; }
+-    const int64_t M = t->M, K = t->K, nkb = K / 256;
++    const int64_t M = t->M, K = t->K, nkb = K / t->group;
+     std::vector<RadParam> ps = { PI("world_size", t->world), PI("M", M), PI("n", K),
+                                  PF("eps", 1e-5), PF("post_eps", 1e-8), PF("wadd", 1.0),
+-                                 PI("group", 256), PS("dtype", "bf16"), PI("wire", 0) };
++                                 PI("group", t->group), PS("dtype", "bf16"), PI("wire", 0) };
+     if (t->sp > 0) ps.push_back(PI("sp", t->sp));
+     ask_ar_windows(ps);
+     t->rc_init = t->row->init(ps.data(), (int)ps.size(), t->rank, t->world, &t->inst);
+@@ -34716,10 +34716,10 @@
+ }
+
+ static void ar_post_iq8r_case(const Plugin& pl, const std::vector<int>& devs, const char* name,
+-                              int world) {
++                              int world, int group = 256) {
+     const RadKernelInfo* row = find(pl, name);
+     const RadKernelInfo* rn = find(pl, "rmsnorm_bf16");
+-    const RadKernelInfo* rq = find(pl, "rmsnorm_had_quant_iq8r");
++    const RadKernelInfo* rq = find(pl, group == 128 ? "rmsnorm_had_quant_i8g" : "rmsnorm_had_quant_iq8r");
+     if (!row || !rn || !rq) { ok(name, false, "row absent"); return; }
+     if ((int)devs.size() < world) {
+         skip(name, ("needs " + std::to_string(world) + " gfx1201 cards").c_str());
+@@ -34730,13 +34730,16 @@
+         return;
+     }
+     const std::string nm(name);
+-    const std::vector<int64_t> Ms = world == 2
++    const std::vector<int64_t> Ms = group == 128
++        ? std::vector<int64_t>{ 1, 2, 4, 8, 16, 31, 32, 33, 48, 63, 64 }
++        : world == 2
+         ? std::vector<int64_t>{ 1, 4, 5, 16, 32, 600 }
+         : std::vector<int64_t>{ 1, 2, 4, 5, 8, 16, 32 };
+     for (const int64_t K : { (int64_t)4096, (int64_t)6656 }) {
+         for (const int64_t M : Ms) {
++            if (group == 128 && K != 6656) continue;
+             if (world == 2 && K == 6656 && M == 600) continue;
+-            const int64_t nkb = K / 256;
++            const int64_t nkb = K / group;
+             std::vector<uint16_t> hr((size_t)(M * K)), hwb((size_t)K), hwpb((size_t)K);
+             std::vector<float> hwf((size_t)K), hwpf((size_t)K);
+             for (int64_t i = 0; i < M; ++i)
+@@ -34807,7 +34810,7 @@
+                 st_memcpy(d_r, hres.data(), xb, hipMemcpyHostToDevice);
+                 const std::vector<RadParam> pnq = { PI("M", M), PI("n", K), PF("eps", 1e-5),
+                                                     PF("wadd", 1.0), PS("dtype", "bf16"),
+-                                                    PI("group", 256) };
++                                                    PI("group", group) };
+                 rc = launch_row(rq, { T(d_r, RAD_BF16, { M, K }), T(nullptr, RAD_BF16, {}),
+                                       T(d_w, wdt, { K }), T(d_q, RAD_I8, { M, K }),
+                                       T(d_s, RAD_F32, { M, nkb }),
+@@ -34828,7 +34831,7 @@
+                 std::vector<std::thread> th;
+                 for (int r = 0; r < world; ++r) {
+                     ArPostIq8r& x = t[(size_t)r];
+-                    x.row = row; x.world = world; x.rank = r; x.dev = devs[(size_t)r];
++                    x.group = group; x.row = row; x.world = world; x.rank = r; x.dev = devs[(size_t)r];
+                     x.M = M; x.K = K; x.out_mode = out_mode; x.w_f32 = w_f32;
+                     x.repeats = (M == 16 && K == 6656 && out_mode == 0) ? 4 : 1;
+                     x.r_in = &hr; x.wf = &hwf; x.wpf = &hwpf; x.wb = &hwb; x.wpb = &hwpb;
+@@ -34902,7 +34905,7 @@
+                                  T(d_w, RAD_F32, { K }), T(d_q, RAD_I8, { M, K }),
+                                  T(d_s, RAD_F32, { M, nkb }), T(nullptr, RAD_BF16, {}) },
+                            { PI("M", M), PI("n", K), PF("eps", 1e-5), PF("wadd", 1.0),
+-                             PS("dtype", "bf16"), PI("group", 256) });
++                             PS("dtype", "bf16"), PI("group", group) });
+                 std::vector<uint8_t> want_q((size_t)(M * K));
+                 std::vector<float> want_s((size_t)(M * nkb));
+                 st_memcpy(want_q.data(), d_q, (size_t)(M * K), hipMemcpyDeviceToHost);
+@@ -34912,7 +34915,7 @@
+                     std::vector<std::thread> th;
+                     for (int r = 0; r < world; ++r) {
+                         ArPostIq8r& x = t[(size_t)r];
+-                        x.row = row; x.world = world; x.rank = r; x.dev = devs[(size_t)r];
++                        x.group = group; x.row = row; x.world = world; x.rank = r; x.dev = devs[(size_t)r];
+                         x.M = M; x.K = K; x.out_mode = 0; x.w_f32 = true; x.sp = sp;
+                         x.repeats = 3;
+                         x.r_in = &hr; x.wf = &hwf; x.wpf = &hwpf; x.wb = &hwb; x.wpb = &hwpb;
+@@ -44550,6 +44553,9 @@
+             std::printf("  %s\n", n.c_str());
+             ar_junction_quant_case(pl, devs, n.c_str());
+         }
++    }
++    if (sel("ar_rmsnorm_post_had_quant_iqr128")) {
++        ar_post_iq8r_case(pl, devs, "ar_rmsnorm_post_had_quant_iqr128", 2, 128);
+     }
+     if (sel("ar_rmsnorm_post_had_quant_iq8r")) {
+         if (!g_case) std::printf("\ncross-rank, fused IQ8R sandwich junction\n");

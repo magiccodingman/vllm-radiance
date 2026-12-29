@@ -4,6 +4,10 @@ Baseline [continuation probes](CONTINUATIONS.md) on the original Efficient
 TP1 text DF artifact and R9700. Apply the [investigation playbook](../../docs/numerical-assurance/INVESTIGATION_PLAYBOOK.md).
 The earlier serial option is a control only.
 
+For the refreshed flagship, see [concurrent inference](CONCURRENCY.md) for
+the additional admission rule, physical gates and two-rank fusion. The results
+below describe the earlier artifact and remain historical controls.
+
 ## Completion criteria
 
 * Reuse the same raw histories and compare 96 committed greedy IDs with a common

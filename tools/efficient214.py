@@ -5,10 +5,12 @@ import json
 from pathlib import Path
 
 import yaml
-from muse_vision import VISION, configure
+from muse_vision import REFRESH, VISION, configure
 
 
 def resolve(root, report, model, assets, route, overrides, image):
+    refreshed = report["model"] in REFRESH
+    text = refreshed and overrides == {"mm-max-patches": 0}
     vision = report["model"] in VISION
     if (not vision and report["model"] != "muse-int4-efficient") or route not in (
         None,
@@ -68,13 +70,49 @@ def resolve(root, report, model, assets, route, overrides, image):
             "HSA_ENABLE_IPC_MODE_LEGACY": "0",
         },
     )
-    if vision:
+    if report["model"] == "muse-int4-iq4r-v4":
+        evidence = kit / "concurrency.json"
+        screen = json.loads(evidence.read_text())
+        run = screen["tp"][str(tp)]
+        replacement = run["files"]
+        if (screen["sha256"] != REFRESH[report["model"]]
+                or run["config_sha256"] != case["config_sha256"]
+                or set(replacement) != {"hip/bin/radiance", "live/grouped.so",
+                                        "live/auto.so", "hip/radiance_home/kernels/libr4d.so"}
+                or run["passed"] is not True or run["paired"] != 96
+                or run.get("segment_pairs") != 32
+                or run["continuations"] != 151 or run["vision_ok"] is not True
+                or [x["concurrency"] for x in run["observations"]] != [1, 4, 8, 16, 32]
+                or any(x["active"] != x["concurrency"] for x in run["observations"])):
+            raise ValueError("incomplete IQ4R concurrency receipt")
+        pins = {**pins, **replacement}
+        report.update(evidence=str(evidence.relative_to(root)),
+                      observations=run["observations"] if text else [])
+        report["selected"].extend(["fixed-topology-numerics", "wide-prefill", "anchored-gqa16"])
+        if tp == 2:
+            report["selected"].append("iqr128-tp2-junction")
+        report["admission"] += " Use the matched concurrency build. Keep TP and context cap fixed for replay."
+    elif refreshed:
+        evidence = kit / "iqr-v4.json"
+        screen = json.loads(evidence.read_text())[report["model"]]
+        run = screen["tp"][str(tp)]
+        if (screen["sha256"] != REFRESH[report["model"]]
+                or run["config_sha256"] != case["config_sha256"]
+                or not run["vision_ok"]
+                or [x["concurrency"] for x in run["observations"]] != [1, 4, 8, 16, 32]
+                or any(x["active"] != x["concurrency"] for x in run["observations"])):
+            raise ValueError("incomplete IQR V4 receipt")
+        report.update(evidence=str(evidence.relative_to(root)),
+                      observations=run["observations"] if text else [])
+        report["admission"] += " Separate numerical build and greedy parity are outside this speed profile."
+    if vision and not text:
         report["environment"].update(configure(settings, overrides or {}))
         report["selected"].append("vision-" + settings["vision-tower-placement"])
         report[
             "observations"
         ] = []  # Never report the text benchmark as vision performance.
-        report["evidence"] = "upstream/standalone-214/GPU.md"
+        if not refreshed:
+            report["evidence"] = "upstream/standalone-214/GPU.md"
         report["admission"] += (
             " Use local NVMe for disk placement. Reserve pinned RAM for image bursts."
         )

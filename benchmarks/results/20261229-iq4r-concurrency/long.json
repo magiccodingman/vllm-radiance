@@ -1,0 +1,1666 @@
+{
+  "oclong": {
+    "peak_card_gib": [
+      29.62329864501953,
+      29.60767364501953
+    ],
+    "waves": {
+      "1-sustained": {
+        "input": 258304,
+        "output": 3840,
+        "elapsed_s": 246.2506756359944,
+        "wall_tps": 15.593865844560176,
+        "ttft_s": [
+          0.3365228259935975,
+          0.3365228259935975,
+          0.3365228259935975
+        ],
+        "common_s": 245.91125938505866,
+        "common_tps": 15.611322594988321,
+        "per_agent": [
+          15.611322594988321
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.6568776369094849,
+        "preemptions": 0.0,
+        "cached": [
+          258048
+        ],
+        "input_hashes": [
+          "339be954458ed7794ae16fcdcb8658f9f5e619a338f2c018b32dbb620e81ee7b"
+        ],
+        "output_hashes": [
+          "abebf6b3b55cf8c9781c7882de3719e3cc0e353ce2503ca4d39764a6f0cbb0bd"
+        ]
+      },
+      "16-fresh": {
+        "input": 261120,
+        "output": 384,
+        "elapsed_s": 2130.9486682270654,
+        "wall_tps": 2.883222900489558,
+        "ttft_s": [
+          112.8288478840841,
+          1108.60930315702,
+          2103.109144431073
+        ],
+        "common_s": 0,
+        "common_tps": null,
+        "per_agent": [],
+        "peak_active": 3.0,
+        "peak_waiting": 15.0,
+        "peak_kv": 0.6572769284248352,
+        "preemptions": 0.0,
+        "cached": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "input_hashes": [
+          "a10cfc0a1e4b50384814681b73fc38c43562b6caa06c1bcdd1f5080774ceb0cc",
+          "79602d0e2f2fc7ed4c3e74de76dc91b16a54b5937ca7d39620829a9928db7619",
+          "5220b8d8ecdb5d309f8e0cfb8ac3455e7a9659939ae74ae2e8e82586e7bd3c62",
+          "bceffe44fed9867ffabf808dabc0997a33739bc2e13c2c33e03e65ed5954eef6",
+          "f09e41410eed70d2e543ab14c77ddf6d8b5a97cbcda28756f2a8a4ea1067e021",
+          "9fec5007434a5d6cbbfce8481caaeceb560ebd0dc72bd7e71d91aa6525871376",
+          "ad8375a9256226743d111a9ec3ce61e5d23b0a40c1e88fc37fedce7f571749d2",
+          "0d68ecfa45ee982c08c5cb5d93aa2691a62f77027de7645c2e0cfa78bb9ff4f0",
+          "fcdd9af431a32255cca92f61d2b282217dac90d67c235901143c76adc74fafa3",
+          "9bc7ba6fbf156b84ebec8fec289e0529118c516b1062b2538a4cd0202583d6d3",
+          "6cea867fdf855df6eccb2ff60acba01d9089956773c600db3b0433970d0d41b7",
+          "ef31a23547a59bc17b5b9281c18581bde18cbc71897ecda19d051a9bfc42a96a",
+          "bce35626c803eaa4573f830191765f546c02f1b474cb26c5e10535786223d24c",
+          "1c9746b7d60a2c7ce76c4f75de38c06576206c5859549a213a8de6e71971bf79",
+          "17975cbac57dfcb32b25f9ed89f246292015b0714cf1c802f03e534782ae8c61",
+          "6ef87ec853342f4e80909e585c6a667dd029a4d8419f3da07efaa52de32e8f34"
+        ],
+        "output_hashes": [
+          "7b62f965d1431a5df4c3452fdee5f6c0e88992ca0484e1f34bf07a11a09c7650",
+          "2451e00317072a021ea038204acd21323405bf30e0a7c4da800b9f669b06b4a5",
+          "4f80851e4de439d776f0d25e65374f2f926e102291a15f8c14d9f82dfc64e8b9",
+          "f242e3cb07d5949e1ea7bfded9230adfead528b509fdd250b7f9c2119de7733d",
+          "679742b48c469a211cb6d76b9b2a8f5768cb7d5a20298bd5cebc4a467236151f",
+          "c1e2fafe8e0795f5c8562197db15dbed75964f17d90faaf8c6a262ddf1402715",
+          "b3d7ed2ed2ac0d3c2c9331952317a0fe56d4a9bff61530b29dd821109b63632e",
+          "54c5d9feeda8ab5eac81efc5eb198cd69f9b865a567b1ab56401b84b9c19aad4",
+          "984919cb5207f9825d8293f585899a33322cc736764c1c9d71bf3d04f0674e86",
+          "8186b749e44c65dcd93d5ff7b4f3e423025526a4cde8babcfa51769f23cd405e",
+          "902d92b10ced34a6db0886f250c67a8a5ef4befcdb58335a5d1ce23b7dc1049c",
+          "d8b121ba639bca21570ca04835f66cb358719ee22a8fd1742c78baf32373ed0e",
+          "3633ceee11ca887b6f34c8dbc96bacdde88db237a3162ea235f77541c8dd3330",
+          "65a1261f55688731d0531570df74b16f41ec6d4a694d3b1b885aaf30c738e2b2",
+          "dfaa1d93bb82ad8903bdf3c08cf72ec24fe06c7156dcef816028246d1a94dcd4",
+          "76bcaa9615d0b7acf11f4eb826ee92d7d74ebc214c9c4997f777086fc6b87cb1"
+        ]
+      },
+      "16-resume": {
+        "input": 261632,
+        "output": 512,
+        "elapsed_s": 88.66215888899751,
+        "wall_tps": 92.3956748025519,
+        "ttft_s": [
+          2.1731421779841185,
+          18.56436484743608,
+          34.710279220947996
+        ],
+        "common_s": 40.074487506994046,
+        "common_tps": 174.10079165160454,
+        "per_agent": [
+          10.355715713833437,
+          12.751254770527437,
+          9.881598608862749,
+          10.530390436717374,
+          11.054414605369187,
+          10.156087459108937,
+          10.1810409909495,
+          10.430576309355125,
+          12.526672983962374,
+          11.827974092426624,
+          12.302091197397312,
+          9.981412736225,
+          11.503578178499312,
+          11.07936813720975,
+          9.457388567573187,
+          10.081226863587249
+        ],
+        "peak_active": 16.0,
+        "peak_waiting": 15.0,
+        "peak_kv": 0.6664878129959106,
+        "preemptions": 0.0,
+        "cached": [
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048
+        ],
+        "input_hashes": [
+          "567ac78867c2aeba4d2c3338e65d60dfc86ca7b7b3571d15e8de215bb97f0249",
+          "4975d9372b9dcd67008c97c13b648b8258d2281ec2758c6a33aefbfcddb1933a",
+          "d12dfdcc355e3fb8e41ab2068b3031de71e68976545957a5f3bc682f93bd1404",
+          "64b2bc65681eb41ec11e9adfa75843a8c140059afdcc6a2ac2b90d8b4256e049",
+          "9f33354d49ce6725694c43fbf81db38f155f59a7c6d5c3d8a7e34248a7bc1948",
+          "9493f9f10a9f38681c3e64ec2dab8631e8bd1effb4308495559969130aee1cd4",
+          "0aa6a1fa7304f220c8a8ec5f3f4d72023b092ce1fe1383e4d607d1a444d83f18",
+          "f5189651f103e824d936515ece052bb0c605e90805838e80da780e3f2237e704",
+          "1e3d45db19b2d83323b568461694811616a68175810ecbfe0df0dee9bca9d0ed",
+          "1409df14c1deea377acda4800461533dba52a757278b0f41702f552447f47ec0",
+          "71d2d2cd0ebcdfcfef8a8e5bdc8a3694cc15f00a9abc00eb8ae3dff13c310920",
+          "41eb050bf4a7ae80fea9736452efabc54805a6fcb9fb978f78eb5195c59c64ac",
+          "63040ffaccac835587ea0885baae60047a4639529dd7225326d6c8a9ebe51597",
+          "27f1f874589574d3681d07e107fee5fb48d873a631f431e05548291d5e322745",
+          "bfe203ad70e2ca065016fb093c947c021a7bf78510e1a646a5ba97af06acc212",
+          "0b063386e7f08d78e30b41969c5524733170e9f40f7818d2005d3f3924ed1feb"
+        ],
+        "output_hashes": [
+          "64d6d62e22d5235119034f2948357bcd1e3ee73a7945a360b182655d1a2f36f7",
+          "a05b35c640af95d33ea9d43b90e2efeccc326b518e31dd7803ba124ead20478f",
+          "4c4510567e2c6f8d5464688991635645ec8530cad9423ac81f350477e346b35e",
+          "42eb55aa537daa856512b4f1dfd7345140f11dc59158aeddfcffeeb1a11e64e8",
+          "f7b2aa8f1ab09662870b3b04b4542a4e61d27af1139acfdc77c569927663114b",
+          "531a672e9cdec1829b9d9dd1af2a77bf75c6f921ad5038bc365b223a8a02ca03",
+          "6aab100b360d2827ad8febd0e05e1b266c8f5a6d07b91674376f6f16596c7adf",
+          "5722e100138552d6d3620f09ea3376e02728980f32349d033b4a378aeaa68d48",
+          "c7240937340ba969e302228519fe66112d56acabc2be69b4b2ffea22785f39be",
+          "89c99f33ffbbd17238e41c817dcfcde30cf0e79a72ba670d438b9f2e609d57ac",
+          "2553334c983df9bfc622bd5b12ce6d3fc9865e6268376208a05b3a1f1b5c2b61",
+          "f879581f622b0f8e2e445b7af196993766a49ee0025dd07c0b242600aa669808",
+          "a06aede9b3c5326c7feeaf6912a321d282586c7408649281f26292c503c44952",
+          "8ea75a7fe9fe2d21174cc5464f59913c7459ae3e60513b7fedabca681bc3fbff",
+          "d144e98ad1b5e55797e83f293bd6c075be729e6b95556b0a083bf9c13a010cbd",
+          "8991ea7538e5b866cb62f9eb41df4223275495c9656db2fc586719c04e5071e6"
+        ]
+      },
+      "16-sustained": {
+        "input": 258304,
+        "output": 3840,
+        "elapsed_s": 407.706662580953,
+        "wall_tps": 150.69658075013837,
+        "ttft_s": [
+          0.3841173079563305,
+          2.80001537501812,
+          5.174468440003693
+        ],
+        "common_s": 326.4598583090119,
+        "common_tps": 163.25743776299598,
+        "per_agent": [
+          10.237093213575484,
+          10.16970361133172,
+          9.315080928331254,
+          9.658155267026782,
+          9.97059796833878,
+          10.405567219184896,
+          9.517249735062546,
+          10.770083704048893,
+          9.992040114507251,
+          11.125410697697834,
+          10.417819874138306,
+          9.878703056188192,
+          9.725544869270545,
+          10.555662242364189,
+          11.75948559153689,
+          9.759239670392427
+        ],
+        "peak_active": 16.0,
+        "peak_waiting": 15.0,
+        "peak_kv": 0.6653790473937988,
+        "preemptions": 0.0,
+        "cached": [
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048
+        ],
+        "input_hashes": [
+          "339be954458ed7794ae16fcdcb8658f9f5e619a338f2c018b32dbb620e81ee7b",
+          "d421c79177f88ef83f77bed7ed7bbed9301e687c5f5ba47aed8ec5b56790afa2",
+          "fd0ce55791baa496c8e0cc827450534ebb2ac17e85b43dc5fdfe510aff547cd6",
+          "016a6d433f2c2d7ceac916d99f3e6427be283b2a8290ec1f14fa109bd4e25afd",
+          "7ccaac5cadaa068f4eebfc550615c2eca2a56758ed8b6e6e6af2fc1ae80bd2dc",
+          "1c9f69e2440c55e8eab19acd85b193ff3902830f53321c67260caf9267034d8e",
+          "5fc92558f026360bb584aebc413cfc1eaffccb0b7ea8f3875b0abae71a321669",
+          "996dae66d3fe4f864ba1b1f8140aef7f13113f0749692698d4096921f231a534",
+          "f6fb8d00f34f3e783438e8bba467921e7c89aed72cbdad14005da07be8325189",
+          "e0e2ba5bf90069486d540cdf12317ef95f18bb9248c4e11d0d75e51542bc3456",
+          "8b9d2c89bf3660e30f81e80965df542e52237ffcdccedd527682b06c227c85f7",
+          "a216c25c9d0f24cef1afc9299b3db9691bea1dc51031a852c85d5e4b30f98406",
+          "e52aafc77d058bafd99ba0c49d2c70bad03146bd08108032597c904e8e19a816",
+          "ae2a553ef35940dcf2c0e7b5503484e9eb2419642efa4b8f8a126c3f185f6c41",
+          "c7bc6074870b6df4ea115e08cd3fcea15324948e20fa5d480ffc43d29e47007a",
+          "5560b424a98e6f6bc48152937d55b2780ff724b3bcca961240ff055ed00c360f"
+        ],
+        "output_hashes": [
+          "abebf6b3b55cf8c9781c7882de3719e3cc0e353ce2503ca4d39764a6f0cbb0bd",
+          "fba4d75d30c3ce0f01d8c41bd1dbe6e3f865a70b16dc66f6f75a94814a9dfa46",
+          "8f358440fbce5d6a456e9fbf1b4ecd8ee72016e7f4ac467a8a383b6c76a2cdb2",
+          "1568ab0aef92cfdc75a88f73359c90dc455bcfaf57f6ebcca9c25e9c1f1631ad",
+          "57ccea025a620672a2abe5dc65f9fcf85572ce4494f2d76dc6a07177e53e355e",
+          "2986297d0cb7e7d10adbcbfbc424dd47aa7f00f9872ab9354502f7045660145c",
+          "412d2ece4652411d2b8bcff00dc9c0b236f6a704be66d41e934abe104a2ab296",
+          "cc19825dbfdbc0d65313adc771df328455bdc0e843b5d2746ff1f168d6b2b8a3",
+          "ceca68cf2b5523a8882b2084979a8843e8500c161f2f62c0ec6a46cc5d6bec94",
+          "783559961ff458f6c8245551f2e9ec423b7fcc76800b70ae072f42314041deba",
+          "fe3d9859119e95c91363d913de2c42c3dab9ecabba49d3bedfadaa1ebbfc7e39",
+          "46424b33ef483e7fb3fe110fd6243e7b26f9dc49d4c8f91edeea55909f7ac53e",
+          "aaa669b6140b42878b0f3a638a50c640f90cbca3fde6fe714cb453d61b7a376d",
+          "a4770cd70337c61acca54b555d50cd1ad9ebc3c055d521f2b8894b96be3409c8",
+          "c30a81aa268ecc8f67c08295b8603262bf6a55ec493530a944607a3c48065066",
+          "08f63cb5d6b5881765f456a833f1f1521c2c9d353966c9546f4f7ede7b065942"
+        ]
+      },
+      "2-sustained": {
+        "input": 258304,
+        "output": 3840,
+        "elapsed_s": 272.09321996802464,
+        "wall_tps": 28.225620619663086,
+        "ttft_s": [
+          0.3379766419529915,
+          0.49358040397055447,
+          0.6491841659881175
+        ],
+        "common_s": 251.12518197495956,
+        "common_tps": 29.66647924915336,
+        "per_agent": [
+          15.287196488255002,
+          14.379282760898361
+        ],
+        "peak_active": 2.0,
+        "peak_waiting": 1.0,
+        "peak_kv": 0.6574956178665161,
+        "preemptions": 0.0,
+        "cached": [
+          258048,
+          258048
+        ],
+        "input_hashes": [
+          "339be954458ed7794ae16fcdcb8658f9f5e619a338f2c018b32dbb620e81ee7b",
+          "d421c79177f88ef83f77bed7ed7bbed9301e687c5f5ba47aed8ec5b56790afa2"
+        ],
+        "output_hashes": [
+          "abebf6b3b55cf8c9781c7882de3719e3cc0e353ce2503ca4d39764a6f0cbb0bd",
+          "fba4d75d30c3ce0f01d8c41bd1dbe6e3f865a70b16dc66f6f75a94814a9dfa46"
+        ]
+      },
+      "4-sustained": {
+        "input": 258304,
+        "output": 3840,
+        "elapsed_s": 308.8273685040185,
+        "wall_tps": 49.736524565179955,
+        "ttft_s": [
+          0.340379923931323,
+          0.8146207394311205,
+          1.2801973059540614
+        ],
+        "common_s": 259.27361874002963,
+        "common_tps": 53.553462428903394,
+        "per_agent": [
+          14.806751333421687,
+          13.927371467826443,
+          11.968051416412477,
+          12.851288211242787
+        ],
+        "peak_active": 4.0,
+        "peak_waiting": 3.0,
+        "peak_kv": 0.6586069464683533,
+        "preemptions": 0.0,
+        "cached": [
+          258048,
+          258048,
+          258048,
+          258048
+        ],
+        "input_hashes": [
+          "339be954458ed7794ae16fcdcb8658f9f5e619a338f2c018b32dbb620e81ee7b",
+          "d421c79177f88ef83f77bed7ed7bbed9301e687c5f5ba47aed8ec5b56790afa2",
+          "fd0ce55791baa496c8e0cc827450534ebb2ac17e85b43dc5fdfe510aff547cd6",
+          "016a6d433f2c2d7ceac916d99f3e6427be283b2a8290ec1f14fa109bd4e25afd"
+        ],
+        "output_hashes": [
+          "abebf6b3b55cf8c9781c7882de3719e3cc0e353ce2503ca4d39764a6f0cbb0bd",
+          "fba4d75d30c3ce0f01d8c41bd1dbe6e3f865a70b16dc66f6f75a94814a9dfa46",
+          "8f358440fbce5d6a456e9fbf1b4ecd8ee72016e7f4ac467a8a383b6c76a2cdb2",
+          "1568ab0aef92cfdc75a88f73359c90dc455bcfaf57f6ebcca9c25e9c1f1631ad"
+        ]
+      },
+      "8-sustained": {
+        "input": 258304,
+        "output": 3840,
+        "elapsed_s": 361.3052740669809,
+        "wall_tps": 85.02505278764612,
+        "ttft_s": [
+          0.34305669995956123,
+          1.4588682214962319,
+          2.5548408899921924
+        ],
+        "common_s": 316.06693807290867,
+        "common_tps": 91.20852745866797,
+        "per_agent": [
+          11.90254198347124,
+          11.437450630050115,
+          10.576873431883136,
+          11.03247312503036,
+          11.228634104024303,
+          12.146161263834687,
+          10.757214977087246,
+          12.127177943286886
+        ],
+        "peak_active": 8.0,
+        "peak_waiting": 7.0,
+        "peak_kv": 0.6611423492431641,
+        "preemptions": 0.0,
+        "cached": [
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048
+        ],
+        "input_hashes": [
+          "339be954458ed7794ae16fcdcb8658f9f5e619a338f2c018b32dbb620e81ee7b",
+          "d421c79177f88ef83f77bed7ed7bbed9301e687c5f5ba47aed8ec5b56790afa2",
+          "fd0ce55791baa496c8e0cc827450534ebb2ac17e85b43dc5fdfe510aff547cd6",
+          "016a6d433f2c2d7ceac916d99f3e6427be283b2a8290ec1f14fa109bd4e25afd",
+          "7ccaac5cadaa068f4eebfc550615c2eca2a56758ed8b6e6e6af2fc1ae80bd2dc",
+          "1c9f69e2440c55e8eab19acd85b193ff3902830f53321c67260caf9267034d8e",
+          "5fc92558f026360bb584aebc413cfc1eaffccb0b7ea8f3875b0abae71a321669",
+          "996dae66d3fe4f864ba1b1f8140aef7f13113f0749692698d4096921f231a534"
+        ],
+        "output_hashes": [
+          "abebf6b3b55cf8c9781c7882de3719e3cc0e353ce2503ca4d39764a6f0cbb0bd",
+          "fba4d75d30c3ce0f01d8c41bd1dbe6e3f865a70b16dc66f6f75a94814a9dfa46",
+          "8f358440fbce5d6a456e9fbf1b4ecd8ee72016e7f4ac467a8a383b6c76a2cdb2",
+          "1568ab0aef92cfdc75a88f73359c90dc455bcfaf57f6ebcca9c25e9c1f1631ad",
+          "57ccea025a620672a2abe5dc65f9fcf85572ce4494f2d76dc6a07177e53e355e",
+          "2986297d0cb7e7d10adbcbfbc424dd47aa7f00f9872ab9354502f7045660145c",
+          "412d2ece4652411d2b8bcff00dc9c0b236f6a704be66d41e934abe104a2ab296",
+          "cc19825dbfdbc0d65313adc771df328455bdc0e843b5d2746ff1f168d6b2b8a3"
+        ]
+      }
+    }
+  },
+  "ocladder": {
+    "peak_card_gib": [
+      12.373180389404297,
+      12.353652954101562
+    ],
+    "waves": {
+      "1-k1024repeat": {
+        "input": 1048064,
+        "output": 128,
+        "elapsed_s": 27.876591864973307,
+        "wall_tps": 4.591666033638455,
+        "ttft_s": [
+          5.85710670996923,
+          5.85710670996923,
+          5.85710670996923
+        ],
+        "common_s": 21.99826957192272,
+        "common_tps": 5.77318136705149,
+        "per_agent": [
+          5.77318136705149
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.999466061592102,
+        "preemptions": 0.0,
+        "cached": [
+          1044480
+        ],
+        "input_hashes": [
+          "3c31dc3940dcdf5dda0e9ed52748304c19a385ccdcb50230fb8099e53f1aea6b"
+        ],
+        "output_hashes": [
+          "ad3a8080a1badf44e65bd94cda04587719e4cee9447c81b438d02bd648d14289"
+        ]
+      },
+      "1-k1024start": {
+        "input": 1048064,
+        "output": 128,
+        "elapsed_s": 713.3368051559664,
+        "wall_tps": 0.17943837900248766,
+        "ttft_s": [
+          691.2823424770031,
+          691.2823424770031,
+          691.2823424770031
+        ],
+        "common_s": 22.02174084400758,
+        "common_tps": 5.7670281790895945,
+        "per_agent": [
+          5.7670281790895945
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.999466061592102,
+        "preemptions": 0.0,
+        "cached": [
+          520192
+        ],
+        "input_hashes": [
+          "3c31dc3940dcdf5dda0e9ed52748304c19a385ccdcb50230fb8099e53f1aea6b"
+        ],
+        "output_hashes": [
+          "ad3a8080a1badf44e65bd94cda04587719e4cee9447c81b438d02bd648d14289"
+        ]
+      },
+      "1-k128repeat": {
+        "input": 130560,
+        "output": 128,
+        "elapsed_s": 7.216348296962678,
+        "wall_tps": 17.737503060082965,
+        "ttft_s": [
+          1.5244347410043702,
+          1.5244347410043702,
+          1.5244347410043702
+        ],
+        "common_s": 5.690664596040733,
+        "common_tps": 22.3172527314929,
+        "per_agent": [
+          22.3172527314929
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.33678755164146423,
+        "preemptions": 0.0,
+        "cached": [
+          126976
+        ],
+        "input_hashes": [
+          "2558feb4b1c2cd66ffd79634905b1d8ba34061ad5932ce001f6583ad18af6cb7"
+        ],
+        "output_hashes": [
+          "2aab5de6a8d2497242a259d1df2ee9d615c043fb6019247210f83ce14dd179a2"
+        ]
+      },
+      "1-k128start": {
+        "input": 130560,
+        "output": 128,
+        "elapsed_s": 32.20566522201989,
+        "wall_tps": 3.9744560193863943,
+        "ttft_s": [
+          26.504327444010414,
+          26.504327444010414,
+          26.504327444010414
+        ],
+        "common_s": 5.698970566038042,
+        "common_tps": 22.284726430565012,
+        "per_agent": [
+          22.284726430565012
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.33678755164146423,
+        "preemptions": 0.0,
+        "cached": [
+          61440
+        ],
+        "input_hashes": [
+          "2558feb4b1c2cd66ffd79634905b1d8ba34061ad5932ce001f6583ad18af6cb7"
+        ],
+        "output_hashes": [
+          "2aab5de6a8d2497242a259d1df2ee9d615c043fb6019247210f83ce14dd179a2"
+        ]
+      },
+      "1-k256repeat": {
+        "input": 261632,
+        "output": 128,
+        "elapsed_s": 10.190202533034608,
+        "wall_tps": 12.561084981878377,
+        "ttft_s": [
+          2.152044035959989,
+          2.152044035959989,
+          2.152044035959989
+        ],
+        "common_s": 8.036204169038683,
+        "common_tps": 15.803481012751838,
+        "per_agent": [
+          15.803481012751838
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.33678755164146423,
+        "preemptions": 0.0,
+        "cached": [
+          258048
+        ],
+        "input_hashes": [
+          "771cf008addd633b70dcd68b638a12a723d1f1fb0f9d93bd6e30e22207e55f12"
+        ],
+        "output_hashes": [
+          "7213afd508a8e488dd4057b03abe7c18fa3ae1336bb7b6b86494291013b8fb9d"
+        ]
+      },
+      "1-k256start": {
+        "input": 261632,
+        "output": 128,
+        "elapsed_s": 77.83863462298177,
+        "wall_tps": 1.6444276113009841,
+        "ttft_s": [
+          69.79614910599776,
+          69.79614910599776,
+          69.79614910599776
+        ],
+        "common_s": 8.037886611069553,
+        "common_tps": 15.80017312325595,
+        "per_agent": [
+          15.80017312325595
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.33678755164146423,
+        "preemptions": 0.0,
+        "cached": [
+          126976
+        ],
+        "input_hashes": [
+          "771cf008addd633b70dcd68b638a12a723d1f1fb0f9d93bd6e30e22207e55f12"
+        ],
+        "output_hashes": [
+          "7213afd508a8e488dd4057b03abe7c18fa3ae1336bb7b6b86494291013b8fb9d"
+        ]
+      },
+      "1-k32repeat": {
+        "input": 32256,
+        "output": 128,
+        "elapsed_s": 3.319047468015924,
+        "wall_tps": 38.56528152533969,
+        "ttft_s": [
+          1.055618030950427,
+          1.055618030950427,
+          1.055618030950427
+        ],
+        "common_s": 2.2631175230490044,
+        "common_tps": 56.11728012644176,
+        "per_agent": [
+          56.11728012644176
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.3393782377243042,
+        "preemptions": 0.0,
+        "cached": [
+          28672
+        ],
+        "input_hashes": [
+          "a313badf2e212074224faee065ac7aada12505879e6ec7aa9cd15e5eb5086113"
+        ],
+        "output_hashes": [
+          "be1184e2d04c429d5d56042812e0c4c1f8c73da170cadec0df366e0468a02e42"
+        ]
+      },
+      "1-k32start": {
+        "input": 32256,
+        "output": 128,
+        "elapsed_s": 10.075601842952892,
+        "wall_tps": 12.703955753226408,
+        "ttft_s": [
+          7.807177838054486,
+          7.807177838054486,
+          7.807177838054486
+        ],
+        "common_s": 2.2677046369062737,
+        "common_tps": 56.00376606949145,
+        "per_agent": [
+          56.00376606949145
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.3393782377243042,
+        "preemptions": 0.0,
+        "cached": [
+          4096
+        ],
+        "input_hashes": [
+          "a313badf2e212074224faee065ac7aada12505879e6ec7aa9cd15e5eb5086113"
+        ],
+        "output_hashes": [
+          "be1184e2d04c429d5d56042812e0c4c1f8c73da170cadec0df366e0468a02e42"
+        ]
+      },
+      "1-k512repeat": {
+        "input": 523776,
+        "output": 128,
+        "elapsed_s": 19.995406411006115,
+        "wall_tps": 6.401470286172562,
+        "ttft_s": [
+          3.3968946969835088,
+          3.3968946969835088,
+          3.3968946969835088
+        ],
+        "common_s": 16.594421937013976,
+        "common_tps": 7.653174089585224,
+        "per_agent": [
+          7.653174089585224
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.49955758452415466,
+        "preemptions": 0.0,
+        "cached": [
+          520192
+        ],
+        "input_hashes": [
+          "66065354f16ada7504ff9169d59a1f2a65361639e100bf2732ce06187d6f2aa5"
+        ],
+        "output_hashes": [
+          "12bb4f4e8306ccdf65c4005e26a2031af3ba36caa8b2c991bce73c5f9e02be56"
+        ]
+      },
+      "1-k512start": {
+        "input": 523776,
+        "output": 128,
+        "elapsed_s": 224.99453324801289,
+        "wall_tps": 0.5689027113334563,
+        "ttft_s": [
+          208.3872119570151,
+          208.3872119570151,
+          208.3872119570151
+        ],
+        "common_s": 16.597825597971678,
+        "common_tps": 7.651604678598377,
+        "per_agent": [
+          7.651604678598377
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.49955758452415466,
+        "preemptions": 0.0,
+        "cached": [
+          258048
+        ],
+        "input_hashes": [
+          "66065354f16ada7504ff9169d59a1f2a65361639e100bf2732ce06187d6f2aa5"
+        ],
+        "output_hashes": [
+          "12bb4f4e8306ccdf65c4005e26a2031af3ba36caa8b2c991bce73c5f9e02be56"
+        ]
+      },
+      "1-k64repeat": {
+        "input": 65024,
+        "output": 128,
+        "elapsed_s": 3.919144307030365,
+        "wall_tps": 32.66019058557934,
+        "ttft_s": [
+          1.2143897080095485,
+          1.2143897080095485,
+          1.2143897080095485
+        ],
+        "common_s": 2.7042733470443636,
+        "common_tps": 46.962708166615144,
+        "per_agent": [
+          46.962708166615144
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.33678755164146423,
+        "preemptions": 0.0,
+        "cached": [
+          61440
+        ],
+        "input_hashes": [
+          "b3183bf5594cbc204096f27a3bdbffdd4fda95b2aad16d50145e35f2cfd00375"
+        ],
+        "output_hashes": [
+          "10dec4171abade00991dac0995338f58d2642a5a09abc18a8ace580f589a2c4b"
+        ]
+      },
+      "1-k64start": {
+        "input": 65024,
+        "output": 128,
+        "elapsed_s": 14.209629368968308,
+        "wall_tps": 9.007975977159035,
+        "ttft_s": [
+          11.500868175993674,
+          11.500868175993674,
+          11.500868175993674
+        ],
+        "common_s": 2.707669230992906,
+        "common_tps": 46.90380883540525,
+        "per_agent": [
+          46.90380883540525
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.33678755164146423,
+        "preemptions": 0.0,
+        "cached": [
+          28672
+        ],
+        "input_hashes": [
+          "b3183bf5594cbc204096f27a3bdbffdd4fda95b2aad16d50145e35f2cfd00375"
+        ],
+        "output_hashes": [
+          "10dec4171abade00991dac0995338f58d2642a5a09abc18a8ace580f589a2c4b"
+        ]
+      },
+      "1-k8repeat": {
+        "input": 7680,
+        "output": 128,
+        "elapsed_s": 1.7925400810781866,
+        "wall_tps": 71.40705044821641,
+        "ttft_s": [
+          0.9331530100898817,
+          0.9331530100898817,
+          0.9331530100898817
+        ],
+        "common_s": 0.8591452050022781,
+        "common_tps": 147.82134528663667,
+        "per_agent": [
+          147.82134528663667
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 1.0,
+        "peak_kv": 0.3393782377243042,
+        "preemptions": 0.0,
+        "cached": [
+          4096
+        ],
+        "input_hashes": [
+          "24eb2567639e39c98f4063c7ef9acaae02f395af33f45cc9caec1454c08cb15e"
+        ],
+        "output_hashes": [
+          "c28c78bda90dd16330acb34a70f26e38dfaa7a19a434ed3f012a6676b98b2e7f"
+        ]
+      },
+      "1-k8start": {
+        "input": 7680,
+        "output": 128,
+        "elapsed_s": 2.8382337540388107,
+        "wall_tps": 45.09847006711685,
+        "ttft_s": [
+          1.979896555072628,
+          1.979896555072628,
+          1.979896555072628
+        ],
+        "common_s": 0.8580959829268977,
+        "common_tps": 148.00209128915046,
+        "per_agent": [
+          148.00209128915046
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.3393782377243042,
+        "preemptions": 0.0,
+        "cached": [
+          0
+        ],
+        "input_hashes": [
+          "24eb2567639e39c98f4063c7ef9acaae02f395af33f45cc9caec1454c08cb15e"
+        ],
+        "output_hashes": [
+          "c28c78bda90dd16330acb34a70f26e38dfaa7a19a434ed3f012a6676b98b2e7f"
+        ]
+      }
+    }
+  },
+  "ocanlong": {
+    "peak_card_gib": [
+      29.622798919677734,
+      29.60718536376953
+    ],
+    "waves": {
+      "1-sustained": {
+        "input": 258304,
+        "output": 3840,
+        "elapsed_s": 41.79685973003507,
+        "wall_tps": 91.87293076088658,
+        "ttft_s": [
+          0.3375713489949703,
+          0.3375713489949703,
+          0.3375713489949703
+        ],
+        "common_s": 41.45600280596409,
+        "common_tps": 92.60420060198616,
+        "per_agent": [
+          92.60420060198616
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.6568776369094849,
+        "preemptions": 0.0,
+        "cached": [
+          258048
+        ],
+        "input_hashes": [
+          "339be954458ed7794ae16fcdcb8658f9f5e619a338f2c018b32dbb620e81ee7b"
+        ],
+        "output_hashes": [
+          "30438d8d5536fb04541404487a196249e25e668baa8b1899b3f2e01dff8f8f9c"
+        ]
+      },
+      "16-fresh": {
+        "input": 261120,
+        "output": 384,
+        "elapsed_s": 1862.153466896969,
+        "wall_tps": 3.2994058272963716,
+        "ttft_s": [
+          112.45805505395401,
+          983.5615628884989,
+          1858.041677486035
+        ],
+        "common_s": 0,
+        "common_tps": null,
+        "per_agent": [],
+        "peak_active": 2.0,
+        "peak_waiting": 15.0,
+        "peak_kv": 0.656775951385498,
+        "preemptions": 0.0,
+        "cached": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "input_hashes": [
+          "a10cfc0a1e4b50384814681b73fc38c43562b6caa06c1bcdd1f5080774ceb0cc",
+          "79602d0e2f2fc7ed4c3e74de76dc91b16a54b5937ca7d39620829a9928db7619",
+          "5220b8d8ecdb5d309f8e0cfb8ac3455e7a9659939ae74ae2e8e82586e7bd3c62",
+          "bceffe44fed9867ffabf808dabc0997a33739bc2e13c2c33e03e65ed5954eef6",
+          "f09e41410eed70d2e543ab14c77ddf6d8b5a97cbcda28756f2a8a4ea1067e021",
+          "9fec5007434a5d6cbbfce8481caaeceb560ebd0dc72bd7e71d91aa6525871376",
+          "ad8375a9256226743d111a9ec3ce61e5d23b0a40c1e88fc37fedce7f571749d2",
+          "0d68ecfa45ee982c08c5cb5d93aa2691a62f77027de7645c2e0cfa78bb9ff4f0",
+          "fcdd9af431a32255cca92f61d2b282217dac90d67c235901143c76adc74fafa3",
+          "9bc7ba6fbf156b84ebec8fec289e0529118c516b1062b2538a4cd0202583d6d3",
+          "6cea867fdf855df6eccb2ff60acba01d9089956773c600db3b0433970d0d41b7",
+          "ef31a23547a59bc17b5b9281c18581bde18cbc71897ecda19d051a9bfc42a96a",
+          "bce35626c803eaa4573f830191765f546c02f1b474cb26c5e10535786223d24c",
+          "1c9746b7d60a2c7ce76c4f75de38c06576206c5859549a213a8de6e71971bf79",
+          "17975cbac57dfcb32b25f9ed89f246292015b0714cf1c802f03e534782ae8c61",
+          "6ef87ec853342f4e80909e585c6a667dd029a4d8419f3da07efaa52de32e8f34"
+        ],
+        "output_hashes": [
+          "0dcf0e0e878d902ac4d5b76a914fd65828840d5b64f59388dece5bc02d2b26b9",
+          "d7a176849e5e76359bc315d43ff67d88333addc0e259fc493b03984272c8ea6d",
+          "ef2fb44e7fd2d0eba7436ecb54fcb0b3c65dc9d07303cb019f37f1d8209a8543",
+          "e661a5314de919b088700b3ea075b267087cc5b62217d9d6535a5f24d1f422a3",
+          "9def76d1564f2d4a4fe3c0724dd7a7364f74ee977054db2fcf76818b2aba4e6b",
+          "656e3d8e9af721062dfc45b0452d577c95fc75a6d26de3b3725c501a559b29df",
+          "afdb95f6fe1798413143b72d75cefede1f24657860664fa1cd6f93dbb2195195",
+          "88d13fbbd029d346b20126d82c91455bfec09fc0c8f3806c87061000af4ec2c0",
+          "f29aaf4b38124ad5b94868647e44e2a91eeb8b533c9a1930038547ec702951e1",
+          "a3a4753eb52b7ebad27e96d55f47230e9abc8602e2550d53f0e6b4e0f663e113",
+          "e9dc2b28e6361bdb1d8e9f9bb664c375a8c01cbce9f4a2506569a24755114f21",
+          "b8b287ce3e9f8c96ca5f25ea415b190ba10db6ccc951a66bc818295ed112797e",
+          "95cceafec261622c4aec2e5fb1f6d728bbee0c2f3640889e4a04fa458816d613",
+          "65a1261f55688731d0531570df74b16f41ec6d4a694d3b1b885aaf30c738e2b2",
+          "e4706a8b8382c8750ea74f4860d8215a6efdd23774e0e14e74954ff15912f9f1",
+          "278e3a87d0b9f06219f1c84d7409fa0c46c4aae42d33eec1837a3a98b712bad3"
+        ]
+      },
+      "16-resume": {
+        "input": 261632,
+        "output": 512,
+        "elapsed_s": 56.38944081705995,
+        "wall_tps": 145.27542535093926,
+        "ttft_s": [
+          2.161800809088163,
+          18.29565640707733,
+          34.37786456104368
+        ],
+        "common_s": 17.84990370902233,
+        "common_tps": 393.0553416068976,
+        "per_agent": [
+          21.736811936071305,
+          26.666810519510157,
+          21.848857358422187,
+          25.546356296001328,
+          25.042151895422354,
+          21.848857358422187,
+          23.41749327133455,
+          21.960902780773072,
+          23.0813570042819,
+          27.955332876545313,
+          27.843287454194428,
+          22.801243448404694,
+          26.44271967480839,
+          28.62760541065061,
+          24.033743094264405,
+          24.20181122779073
+        ],
+        "peak_active": 16.0,
+        "peak_waiting": 15.0,
+        "peak_kv": 0.6664852499961853,
+        "preemptions": 0.0,
+        "cached": [
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048
+        ],
+        "input_hashes": [
+          "81c75b083fcae24e7562a71f03667ff75398e0f554e3f9d2cf2d485fcc5b9f79",
+          "b70de91100fa8d629fb72806cefd665221bf8de996e8caeb797ec75f0dba3c6f",
+          "32bb753ad88d548c483c214a1c1c87240191c7af394c0e5d54a1612bcb821ff6",
+          "d9067aee37813d6775051350736408fae7e6f8b3fe029e1c51d3946cd828df0a",
+          "dd17b138ccb248c5621455bcee02835be742df90c0a1bedb5f961d1b275c8ede",
+          "693ebd95e4baf31261707aaf6f0a20e34afb187efeb64a118656fe935e8170bb",
+          "01df5ca461c35382543997155b1822473e5e63f522b41980df2ca6e584bb8950",
+          "0c8469b9d0b770987304988b2abf93f313271d4388fe5a3884609a50bb1d96c6",
+          "3be18dafe13a86b3d70b5ff3daa3c25b3736f70e7cae6c7fd00085f28a697e02",
+          "36e19fa0846e142bff39f702d6caaadeb78eb013690a1795ad43ef41e063c33c",
+          "90632fd84a07b3db15aca9a94849ca3928cc721f6709b7854bac55bce258000c",
+          "2b6bac7f7aca8dc5c01ed55ef84b256101b2b6546d0d44a900b6fb07699cd782",
+          "4844c826ed50a411e0d18fc3ce86fc4fc2d654bd8586d9282b8a0e3fb7457d80",
+          "27f1f874589574d3681d07e107fee5fb48d873a631f431e05548291d5e322745",
+          "05f1c9faa5a739257d9056107f71672a3e18a255af86c57a525f40ea9e5e8322",
+          "10b022587595b226e10167d242ef08f732b404e077ce35fdfd08bf6c16d4cb16"
+        ],
+        "output_hashes": [
+          "0df929b2db5780e40c6173206d23c37f5cbaf8a5e3bae50818348a011658bd67",
+          "c5c96d26ef5980eb2551ac44f3885bb9a2e8a6a64b84a061380b125f5955b69c",
+          "c9f75bc3e91d5421d444d98e9aaac426f8eb3504a01a0787f78b2c756ce75aca",
+          "a0221513936546acf917fc4ce8de54d0789ebaea4770bda27446125f74507065",
+          "9ce76864f5ac5b70d8ba7d683e657f6bf05aa9c937c0dffa2f2eae34392b1b6b",
+          "71676fd2b965083147f9631a6f5fb13eaf87e861965a06ed2a6bfc12b2c461f8",
+          "aecb508b5fd03f60963b163fce81f4fe3ea9e71c579e7f141c26cc349c61077d",
+          "35d506c79013ea91b632d7bf96a429dcc7671cbf33591bbba23b32dc636d20b1",
+          "4d485cf1d5842255135771320de48822565c20a0adf55d657600bca9aa9c99d6",
+          "254492177ad87e8d32696e2870cb8fe7de14b6a800cfe8100f7e1df0baa2cc5a",
+          "e4dd25df8c7dbfa927761fdb4901cdf8177201c300fb673cbcf561a9a7ed0133",
+          "608af0e2b6d86f2063dd94a6d0c60e811abde0b94c5a987dc2b5af20a3e54425",
+          "f39292581e1c0c9b201bda5e02287faccc832aaecd8cc33767b333033397d8b9",
+          "519f52a31ffa5bd0ae2dd500447ab048668e3adc1bc688a18f1a489fbe87d541",
+          "058854ea3d09c8302f9582cb53132e2d86c9e274dbe201f8c1210157d3c954f7",
+          "5049331752fa330d3f4ba0ded1d53cff30b0f6557abc4d8925f12c3b5eb6d5c7"
+        ]
+      },
+      "16-sustained": {
+        "input": 258304,
+        "output": 3840,
+        "elapsed_s": 168.97939153201878,
+        "wall_tps": 363.5946338956851,
+        "ttft_s": [
+          0.3991947149625048,
+          2.8174655129550956,
+          5.184200464980677
+        ],
+        "common_s": 143.3775796679547,
+        "common_tps": 384.84399114412196,
+        "per_agent": [
+          22.695319641577672,
+          23.357905801980216,
+          25.21314705110734,
+          22.744141779712596,
+          24.062339509355553,
+          23.685711586600423,
+          22.806913100171787,
+          24.843493719514342,
+          23.441600895925802,
+          25.561876609213943,
+          26.147742266833035,
+          23.343956619655952,
+          21.774673608176244,
+          25.129451957161756,
+          26.77545547142492,
+          23.26026152571037
+        ],
+        "peak_active": 16.0,
+        "peak_waiting": 15.0,
+        "peak_kv": 0.6656714677810669,
+        "preemptions": 0.0,
+        "cached": [
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048
+        ],
+        "input_hashes": [
+          "339be954458ed7794ae16fcdcb8658f9f5e619a338f2c018b32dbb620e81ee7b",
+          "d421c79177f88ef83f77bed7ed7bbed9301e687c5f5ba47aed8ec5b56790afa2",
+          "fd0ce55791baa496c8e0cc827450534ebb2ac17e85b43dc5fdfe510aff547cd6",
+          "016a6d433f2c2d7ceac916d99f3e6427be283b2a8290ec1f14fa109bd4e25afd",
+          "7ccaac5cadaa068f4eebfc550615c2eca2a56758ed8b6e6e6af2fc1ae80bd2dc",
+          "1c9f69e2440c55e8eab19acd85b193ff3902830f53321c67260caf9267034d8e",
+          "5fc92558f026360bb584aebc413cfc1eaffccb0b7ea8f3875b0abae71a321669",
+          "996dae66d3fe4f864ba1b1f8140aef7f13113f0749692698d4096921f231a534",
+          "f6fb8d00f34f3e783438e8bba467921e7c89aed72cbdad14005da07be8325189",
+          "e0e2ba5bf90069486d540cdf12317ef95f18bb9248c4e11d0d75e51542bc3456",
+          "8b9d2c89bf3660e30f81e80965df542e52237ffcdccedd527682b06c227c85f7",
+          "a216c25c9d0f24cef1afc9299b3db9691bea1dc51031a852c85d5e4b30f98406",
+          "e52aafc77d058bafd99ba0c49d2c70bad03146bd08108032597c904e8e19a816",
+          "ae2a553ef35940dcf2c0e7b5503484e9eb2419642efa4b8f8a126c3f185f6c41",
+          "c7bc6074870b6df4ea115e08cd3fcea15324948e20fa5d480ffc43d29e47007a",
+          "5560b424a98e6f6bc48152937d55b2780ff724b3bcca961240ff055ed00c360f"
+        ],
+        "output_hashes": [
+          "30438d8d5536fb04541404487a196249e25e668baa8b1899b3f2e01dff8f8f9c",
+          "1124ebf64dabcca30e1a62a4a4e2bf28d430b5f806ba453270f36c5023aa74e9",
+          "e6ea4a46211dce8fad5127f26e9a2c46d14df0263e74d2ae33d85640b7b91bca",
+          "fb182f2cd3d3339caf68520af7b5bb385bf28fc554a281110a38d5796fa358ba",
+          "94bc1644d8a5da77b64dcc9d7c70b9b995b519efc0192be116517ad6d76d9b3f",
+          "2e7931c75911adc663a99ad027163e1b9f0d6cd6e78d56e6d7d3ddfc1b2b33bb",
+          "dfd4fb9ed0b0c7ffaf72a6db13e9456670420652f803d0037a48a40af109eda6",
+          "37f02b2e20916b42769ed62d23860e4d46d6983aa6f2440571b329a6e0d26130",
+          "4c756c4956f712e305b1e6ec3c59f296e7a039052dfd07575a0b7171a143db6a",
+          "726d02267144325129dfef6a9ac40a625c96311bd81c7adaf8a050adae080420",
+          "8b9c1df4b421e92967cad598cb747f0277fb9d6799884789c20fb64d2771d053",
+          "373019f9e36ca39dec1d47f9b27b30bc1aa5736af7bba7a62a23e67d5cc3290a",
+          "d4b1cc7987661e7af08129d4805cd1dc60a807963db1112ea269198de02889ce",
+          "2077e665c31795dfa35d0c0161ddf07a98cf7b95ec31dbde5cc2b0c272510b06",
+          "eb10392f0453fefcd5f17a9369ebdeb29f7dd6a9eb10a538d8a8f1d473d13b02",
+          "1de91b7b9b11dbfce6cbb6cc6459d8558fe6fc970bec0a111cf258447b8d4756"
+        ]
+      },
+      "2-sustained": {
+        "input": 258304,
+        "output": 3840,
+        "elapsed_s": 48.1656576480018,
+        "wall_tps": 159.44970701170553,
+        "ttft_s": [
+          0.33818328799679875,
+          0.4933837075368501,
+          0.6485841270769015
+        ],
+        "common_s": 46.82524657691829,
+        "common_tps": 162.0493335264224,
+        "per_agent": [
+          80.06364673043721,
+          81.98568679598517
+        ],
+        "peak_active": 2.0,
+        "peak_waiting": 1.0,
+        "peak_kv": 0.657513439655304,
+        "preemptions": 0.0,
+        "cached": [
+          258048,
+          258048
+        ],
+        "input_hashes": [
+          "339be954458ed7794ae16fcdcb8658f9f5e619a338f2c018b32dbb620e81ee7b",
+          "d421c79177f88ef83f77bed7ed7bbed9301e687c5f5ba47aed8ec5b56790afa2"
+        ],
+        "output_hashes": [
+          "30438d8d5536fb04541404487a196249e25e668baa8b1899b3f2e01dff8f8f9c",
+          "1124ebf64dabcca30e1a62a4a4e2bf28d430b5f806ba453270f36c5023aa74e9"
+        ]
+      },
+      "4-sustained": {
+        "input": 258304,
+        "output": 3840,
+        "elapsed_s": 65.79682341299485,
+        "wall_tps": 233.4459203841504,
+        "ttft_s": [
+          0.34133873495738953,
+          0.8115800389787182,
+          1.2783076239284128
+        ],
+        "common_s": 54.3233299740823,
+        "common_tps": 247.37069701749283,
+        "per_agent": [
+          57.36025389987407,
+          60.54488930573999,
+          70.6694527347935,
+          58.79610107708529
+        ],
+        "peak_active": 4.0,
+        "peak_waiting": 3.0,
+        "peak_kv": 0.6585255265235901,
+        "preemptions": 0.0,
+        "cached": [
+          258048,
+          258048,
+          258048,
+          258048
+        ],
+        "input_hashes": [
+          "339be954458ed7794ae16fcdcb8658f9f5e619a338f2c018b32dbb620e81ee7b",
+          "d421c79177f88ef83f77bed7ed7bbed9301e687c5f5ba47aed8ec5b56790afa2",
+          "fd0ce55791baa496c8e0cc827450534ebb2ac17e85b43dc5fdfe510aff547cd6",
+          "016a6d433f2c2d7ceac916d99f3e6427be283b2a8290ec1f14fa109bd4e25afd"
+        ],
+        "output_hashes": [
+          "30438d8d5536fb04541404487a196249e25e668baa8b1899b3f2e01dff8f8f9c",
+          "1124ebf64dabcca30e1a62a4a4e2bf28d430b5f806ba453270f36c5023aa74e9",
+          "e6ea4a46211dce8fad5127f26e9a2c46d14df0263e74d2ae33d85640b7b91bca",
+          "fb182f2cd3d3339caf68520af7b5bb385bf28fc554a281110a38d5796fa358ba"
+        ]
+      },
+      "8-sustained": {
+        "input": 258304,
+        "output": 3840,
+        "elapsed_s": 101.27924507600255,
+        "wall_tps": 303.31979643950666,
+        "ttft_s": [
+          0.34903209400363266,
+          1.4654592819861136,
+          2.5580333749530837
+        ],
+        "common_s": 90.03788250195794,
+        "common_tps": 318.2771429501003,
+        "per_agent": [
+          37.97290545927323,
+          39.25014562534998,
+          42.63760867451007,
+          38.161714875128055,
+          40.127554087263576,
+          40.59402440878726,
+          38.128395566447786,
+          41.404794253340334
+        ],
+        "peak_active": 8.0,
+        "peak_waiting": 7.0,
+        "peak_kv": 0.6611143350601196,
+        "preemptions": 0.0,
+        "cached": [
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048,
+          258048
+        ],
+        "input_hashes": [
+          "339be954458ed7794ae16fcdcb8658f9f5e619a338f2c018b32dbb620e81ee7b",
+          "d421c79177f88ef83f77bed7ed7bbed9301e687c5f5ba47aed8ec5b56790afa2",
+          "fd0ce55791baa496c8e0cc827450534ebb2ac17e85b43dc5fdfe510aff547cd6",
+          "016a6d433f2c2d7ceac916d99f3e6427be283b2a8290ec1f14fa109bd4e25afd",
+          "7ccaac5cadaa068f4eebfc550615c2eca2a56758ed8b6e6e6af2fc1ae80bd2dc",
+          "1c9f69e2440c55e8eab19acd85b193ff3902830f53321c67260caf9267034d8e",
+          "5fc92558f026360bb584aebc413cfc1eaffccb0b7ea8f3875b0abae71a321669",
+          "996dae66d3fe4f864ba1b1f8140aef7f13113f0749692698d4096921f231a534"
+        ],
+        "output_hashes": [
+          "30438d8d5536fb04541404487a196249e25e668baa8b1899b3f2e01dff8f8f9c",
+          "1124ebf64dabcca30e1a62a4a4e2bf28d430b5f806ba453270f36c5023aa74e9",
+          "e6ea4a46211dce8fad5127f26e9a2c46d14df0263e74d2ae33d85640b7b91bca",
+          "fb182f2cd3d3339caf68520af7b5bb385bf28fc554a281110a38d5796fa358ba",
+          "94bc1644d8a5da77b64dcc9d7c70b9b995b519efc0192be116517ad6d76d9b3f",
+          "2e7931c75911adc663a99ad027163e1b9f0d6cd6e78d56e6d7d3ddfc1b2b33bb",
+          "dfd4fb9ed0b0c7ffaf72a6db13e9456670420652f803d0037a48a40af109eda6",
+          "37f02b2e20916b42769ed62d23860e4d46d6983aa6f2440571b329a6e0d26130"
+        ]
+      }
+    }
+  },
+  "ocanladder": {
+    "peak_card_gib": [
+      12.372745513916016,
+      12.35321044921875
+    ],
+    "waves": {
+      "1-k1024repeat": {
+        "input": 1048064,
+        "output": 128,
+        "elapsed_s": 7.3643544459482655,
+        "wall_tps": 17.381021098247558,
+        "ttft_s": [
+          5.874765151995234,
+          5.874765151995234,
+          5.874765151995234
+        ],
+        "common_s": 1.4679256220115349,
+        "common_tps": 86.51664505042753,
+        "per_agent": [
+          86.51664505042753
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.9994508028030396,
+        "preemptions": 0.0,
+        "cached": [
+          1044480
+        ],
+        "input_hashes": [
+          "3c31dc3940dcdf5dda0e9ed52748304c19a385ccdcb50230fb8099e53f1aea6b"
+        ],
+        "output_hashes": [
+          "ad3a8080a1badf44e65bd94cda04587719e4cee9447c81b438d02bd648d14289"
+        ]
+      },
+      "1-k1024start": {
+        "input": 1048064,
+        "output": 128,
+        "elapsed_s": 691.6432251040824,
+        "wall_tps": 0.1850665131299997,
+        "ttft_s": [
+          690.1353852400789,
+          690.1353852400789,
+          690.1353852400789
+        ],
+        "common_s": 1.4747936559142545,
+        "common_tps": 86.1137417364805,
+        "per_agent": [
+          86.1137417364805
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.9994508028030396,
+        "preemptions": 0.0,
+        "cached": [
+          520192
+        ],
+        "input_hashes": [
+          "3c31dc3940dcdf5dda0e9ed52748304c19a385ccdcb50230fb8099e53f1aea6b"
+        ],
+        "output_hashes": [
+          "ad3a8080a1badf44e65bd94cda04587719e4cee9447c81b438d02bd648d14289"
+        ]
+      },
+      "1-k128repeat": {
+        "input": 130560,
+        "output": 128,
+        "elapsed_s": 3.4026233900804073,
+        "wall_tps": 37.61803330135083,
+        "ttft_s": [
+          1.5226725230459124,
+          1.5226725230459124,
+          1.5226725230459124
+        ],
+        "common_s": 1.878909513936378,
+        "common_tps": 67.59239817458307,
+        "per_agent": [
+          67.59239817458307
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.33678755164146423,
+        "preemptions": 0.0,
+        "cached": [
+          126976
+        ],
+        "input_hashes": [
+          "2558feb4b1c2cd66ffd79634905b1d8ba34061ad5932ce001f6583ad18af6cb7"
+        ],
+        "output_hashes": [
+          "2d0ad81883f5d88bc8a8fa5206670caa04ad23058b84f607858002f9d9d9fbb2"
+        ]
+      },
+      "1-k128start": {
+        "input": 130560,
+        "output": 128,
+        "elapsed_s": 28.335209707031026,
+        "wall_tps": 4.517347897666641,
+        "ttft_s": [
+          26.44881757895928,
+          26.44881757895928,
+          26.44881757895928
+        ],
+        "common_s": 1.8837785220239311,
+        "common_tps": 67.41769189700243,
+        "per_agent": [
+          67.41769189700243
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.33678755164146423,
+        "preemptions": 0.0,
+        "cached": [
+          61440
+        ],
+        "input_hashes": [
+          "2558feb4b1c2cd66ffd79634905b1d8ba34061ad5932ce001f6583ad18af6cb7"
+        ],
+        "output_hashes": [
+          "2d0ad81883f5d88bc8a8fa5206670caa04ad23058b84f607858002f9d9d9fbb2"
+        ]
+      },
+      "1-k256repeat": {
+        "input": 261632,
+        "output": 128,
+        "elapsed_s": 3.7381974919699132,
+        "wall_tps": 34.24110156698757,
+        "ttft_s": [
+          2.1551608219742775,
+          2.1551608219742775,
+          2.1551608219742775
+        ],
+        "common_s": 1.5812809489434585,
+        "common_tps": 80.31463357909658,
+        "per_agent": [
+          80.31463357909658
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.33678755164146423,
+        "preemptions": 0.0,
+        "cached": [
+          258048
+        ],
+        "input_hashes": [
+          "771cf008addd633b70dcd68b638a12a723d1f1fb0f9d93bd6e30e22207e55f12"
+        ],
+        "output_hashes": [
+          "7213afd508a8e488dd4057b03abe7c18fa3ae1336bb7b6b86494291013b8fb9d"
+        ]
+      },
+      "1-k256start": {
+        "input": 261632,
+        "output": 128,
+        "elapsed_s": 71.28949774103239,
+        "wall_tps": 1.7954958872760651,
+        "ttft_s": [
+          69.70038726401981,
+          69.70038726401981,
+          69.70038726401981
+        ],
+        "common_s": 1.5842940279981121,
+        "common_tps": 80.16188772766827,
+        "per_agent": [
+          80.16188772766827
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.33678755164146423,
+        "preemptions": 0.0,
+        "cached": [
+          126976
+        ],
+        "input_hashes": [
+          "771cf008addd633b70dcd68b638a12a723d1f1fb0f9d93bd6e30e22207e55f12"
+        ],
+        "output_hashes": [
+          "7213afd508a8e488dd4057b03abe7c18fa3ae1336bb7b6b86494291013b8fb9d"
+        ]
+      },
+      "1-k32repeat": {
+        "input": 32256,
+        "output": 128,
+        "elapsed_s": 2.111099570058286,
+        "wall_tps": 60.63191041077518,
+        "ttft_s": [
+          1.0518718019593507,
+          1.0518718019593507,
+          1.0518718019593507
+        ],
+        "common_s": 1.058787596062757,
+        "common_tps": 119.94851514342106,
+        "per_agent": [
+          119.94851514342106
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.3393782377243042,
+        "preemptions": 0.0,
+        "cached": [
+          28672
+        ],
+        "input_hashes": [
+          "a313badf2e212074224faee065ac7aada12505879e6ec7aa9cd15e5eb5086113"
+        ],
+        "output_hashes": [
+          "fd84ef9883f9d66ea7207762cfc5d37f163859161cc862f078c9f3489423807a"
+        ]
+      },
+      "1-k32start": {
+        "input": 32256,
+        "output": 128,
+        "elapsed_s": 8.844379251007922,
+        "wall_tps": 14.472468487306543,
+        "ttft_s": [
+          7.782422889024019,
+          7.782422889024019,
+          7.782422889024019
+        ],
+        "common_s": 1.0612602529581636,
+        "common_tps": 119.66904408791282,
+        "per_agent": [
+          119.66904408791282
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.3393782377243042,
+        "preemptions": 0.0,
+        "cached": [
+          4096
+        ],
+        "input_hashes": [
+          "a313badf2e212074224faee065ac7aada12505879e6ec7aa9cd15e5eb5086113"
+        ],
+        "output_hashes": [
+          "fd84ef9883f9d66ea7207762cfc5d37f163859161cc862f078c9f3489423807a"
+        ]
+      },
+      "1-k512repeat": {
+        "input": 523776,
+        "output": 128,
+        "elapsed_s": 5.287604179000482,
+        "wall_tps": 24.20756086628933,
+        "ttft_s": [
+          3.4077675769804046,
+          3.4077675769804046,
+          3.4077675769804046
+        ],
+        "common_s": 1.875799802946858,
+        "common_tps": 67.70445321536157,
+        "per_agent": [
+          67.70445321536157
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.49955758452415466,
+        "preemptions": 0.0,
+        "cached": [
+          520192
+        ],
+        "input_hashes": [
+          "66065354f16ada7504ff9169d59a1f2a65361639e100bf2732ce06187d6f2aa5"
+        ],
+        "output_hashes": [
+          "12bb4f4e8306ccdf65c4005e26a2031af3ba36caa8b2c991bce73c5f9e02be56"
+        ]
+      },
+      "1-k512start": {
+        "input": 523776,
+        "output": 128,
+        "elapsed_s": 210.09930200898089,
+        "wall_tps": 0.6092357222325685,
+        "ttft_s": [
+          208.21451864403207,
+          208.21451864403207,
+          208.21451864403207
+        ],
+        "common_s": 1.875489667057991,
+        "common_tps": 67.71564900126592,
+        "per_agent": [
+          67.71564900126592
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.49952706694602966,
+        "preemptions": 0.0,
+        "cached": [
+          258048
+        ],
+        "input_hashes": [
+          "66065354f16ada7504ff9169d59a1f2a65361639e100bf2732ce06187d6f2aa5"
+        ],
+        "output_hashes": [
+          "12bb4f4e8306ccdf65c4005e26a2031af3ba36caa8b2c991bce73c5f9e02be56"
+        ]
+      },
+      "1-k64repeat": {
+        "input": 65024,
+        "output": 128,
+        "elapsed_s": 2.690426020999439,
+        "wall_tps": 47.57610839358838,
+        "ttft_s": [
+          1.2086032050428912,
+          1.2086032050428912,
+          1.2086032050428912
+        ],
+        "common_s": 1.4813768930034712,
+        "common_tps": 85.73105237419307,
+        "per_agent": [
+          85.73105237419307
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.33678755164146423,
+        "preemptions": 0.0,
+        "cached": [
+          61440
+        ],
+        "input_hashes": [
+          "b3183bf5594cbc204096f27a3bdbffdd4fda95b2aad16d50145e35f2cfd00375"
+        ],
+        "output_hashes": [
+          "10dec4171abade00991dac0995338f58d2642a5a09abc18a8ace580f589a2c4b"
+        ]
+      },
+      "1-k64start": {
+        "input": 65024,
+        "output": 128,
+        "elapsed_s": 12.970061525935307,
+        "wall_tps": 9.868881480943443,
+        "ttft_s": [
+          11.477838526014239,
+          11.477838526014239,
+          11.477838526014239
+        ],
+        "common_s": 1.4903888709377497,
+        "common_tps": 85.21265991478576,
+        "per_agent": [
+          85.21265991478576
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.33678755164146423,
+        "preemptions": 0.0,
+        "cached": [
+          28672
+        ],
+        "input_hashes": [
+          "b3183bf5594cbc204096f27a3bdbffdd4fda95b2aad16d50145e35f2cfd00375"
+        ],
+        "output_hashes": [
+          "10dec4171abade00991dac0995338f58d2642a5a09abc18a8ace580f589a2c4b"
+        ]
+      },
+      "1-k8repeat": {
+        "input": 7680,
+        "output": 128,
+        "elapsed_s": 1.7891605269396678,
+        "wall_tps": 71.54193157778977,
+        "ttft_s": [
+          0.9311438479926437,
+          0.9311438479926437,
+          0.9311438479926437
+        ],
+        "common_s": 0.857771162991412,
+        "common_tps": 148.05813657467468,
+        "per_agent": [
+          148.05813657467468
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 1.0,
+        "peak_kv": 0.3393782377243042,
+        "preemptions": 0.0,
+        "cached": [
+          4096
+        ],
+        "input_hashes": [
+          "24eb2567639e39c98f4063c7ef9acaae02f395af33f45cc9caec1454c08cb15e"
+        ],
+        "output_hashes": [
+          "c28c78bda90dd16330acb34a70f26e38dfaa7a19a434ed3f012a6676b98b2e7f"
+        ]
+      },
+      "1-k8start": {
+        "input": 7680,
+        "output": 128,
+        "elapsed_s": 2.8341116460505873,
+        "wall_tps": 45.16406408278641,
+        "ttft_s": [
+          1.9747162030544132,
+          1.9747162030544132,
+          1.9747162030544132
+        ],
+        "common_s": 0.8591455268906429,
+        "common_tps": 147.8212899037363,
+        "per_agent": [
+          147.8212899037363
+        ],
+        "peak_active": 1.0,
+        "peak_waiting": 0.0,
+        "peak_kv": 0.3393782377243042,
+        "preemptions": 0.0,
+        "cached": [
+          0
+        ],
+        "input_hashes": [
+          "24eb2567639e39c98f4063c7ef9acaae02f395af33f45cc9caec1454c08cb15e"
+        ],
+        "output_hashes": [
+          "c28c78bda90dd16330acb34a70f26e38dfaa7a19a434ed3f012a6676b98b2e7f"
+        ]
+      }
+    }
+  }
+}

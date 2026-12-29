@@ -40,7 +40,42 @@ the normal correctness and benchmark gates. See
 Native LFM3 FP8 text is experimental: exact greedy batch parity fails. See
 [LFM3 source, configuration and qualification](docs/LFM3.md).
 
-## Muse Efficient • standalone 2.14 candidate
+## Muse Glimmer 1.5 30B INT4 QAD IQR V4
+
+[Download the IQR V4 family](https://huggingface.co/magiccodingman/Muse-Glimmer-1.5-30B-INT4-QAD-IQR-V4).
+The **IQ4R V4 DFlash2 Vision** file uses the [concurrent numerical build](upstream/standalone-214/CONCURRENCY.md)
+on qualified R9700 profiles. Keep GPU count fixed for greedy replay. At each
+GPU count, target and draft matched all 151 continuation probes, 96 streamed
+requests, 64 short and 32 long boundary checks.
+
+Aggregate output tokens/s including prompt time. C is submitted concurrency.
+Short uses a shared 171-token prompt and 256 forced outputs. Mixed uses
+distinct 512-token histories and 128 forced outputs.
+
+| R9700 | Workload | C1 | C4 | C8 | C16 | C32 |
+|---|---|---:|---:|---:|---:|---:|
+| One | Short | 161 | 341 | 460 | 605 | 662 |
+| One | Mixed | 67 | 169 | 244 | 303 | 343 |
+| Two, TP2 | Short | 309 | 596 | 790 | 1,058 | 1,169 |
+| Two, TP2 | Mixed | 126 | 315 | 427 | 520 | 593 |
+
+Mixed C1 and C32 average two prompts or waves. On two GPUs the corrected
+reference averaged 500 TPS at mixed C32. Two-turn tool tasks reached 275 TPS
+and short C# tasks reached 993 TPS at C32, with natural stops. These are
+separate workloads. The historical speed profile changed answers with batching.
+
+In a separate TP2 text test at **256K per request**, 16 cached agents
+sustained 385 aggregate TPS in shared decode (23.6 median per agent).
+Loading all 16 histories from scratch and emitting 384 tokens each took
+31 minutes. Budget for cold prefill before planning sustained workloads.
+
+All throughput rows use greedy decoding, adaptive DFlash2, INT8 KV and media
+disabled. Pass `--set mm-max-patches=0` to the
+[profile resolver](performance/README.md#refreshed-muse-iqr-v4).
+See [controls, failures and results](benchmarks/results/20261229-iq4r-concurrency/README.md)
+and [earlier measurements across all tiers](benchmarks/results/20261229-muse-iqr-v4/README.md).
+
+### Historical Muse INT4 QAD control (formerly Efficient)
 
 On two R9700s with DFlash2 and INT8 KV, short C32 averaged **1,081 aggregate TPS**
 vs 1,048 on 2.13. Mixed C32 measured **526** vs 522. BetterBench weighted decode
@@ -276,13 +311,13 @@ Choose a tested configuration for your model and reserve VRAM headroom.
 
 ## Measured performance
 
-The standalone Muse Efficient numerical build matched greedy target and DFlash2
+On the earlier Muse file, the standalone numerical build matched greedy target and DFlash2
 on 151/151 paired continuations at each GPU count. At C32 it delivered 494 aggregate
 TPS on two R9700s versus 526 for the speed profile (512 input, 128 output).
 Keep GPU count fixed for repeatability.
 [Scope and tradeoffs](https://github.com/magiccodingman/vllm-radiance/blob/main/upstream/standalone-214/INVARIANCE.md).
 
-For supported Muse Efficient vision files, the standalone 2.14 profile defaults
+For supported Muse vision files, the standalone 2.14 profile defaults
 to local NVMe with a five-minute RAM hold. The Docker image includes the
 [standalone build kit and startup generator](https://github.com/magiccodingman/vllm-radiance/blob/main/upstream/standalone-214/STARTUP.md)
 under `/opt/radiance-kit`. The default server remains vLLM.
