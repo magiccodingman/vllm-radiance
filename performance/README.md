@@ -106,6 +106,8 @@ Keep fixed three and 24 slots for the shared IQ5R queue. Dynamic helped the solo
 
 ## Muse INT4 Efficient on dual R9700
 
+Historical files only. For the new models use [IQR V4](#refreshed-muse-iqr-v4).
+
 Use the standalone experimental resolver. The file selects the draft precision.
 No automatic download, conversion, server restart or change to production occurs.
 
@@ -247,3 +249,29 @@ use the rendered device and environment fields, and supply the rendered config
 to the mounted executable. Keep loopback authentication and validate the
 resulting model list and completions before routing traffic. The registry image
 identifies the runtime shell only. Running it without the overlays does not run 2.14.
+
+
+## Refreshed Muse IQR V4
+
+Use the standalone 2.14 **performance** asset layout above. Paths are hashed
+before selection. A profile name previews the plan without granting launch.
+Do not rename a historical file to select a profile. To see the registered
+hashes use `python3 tools/performance.py --list` under `standalone214_vision`.
+
+```sh
+python3 tools/performance.py --model muse-int4-iq4r-v4
+python3 tools/performance.py --model "$RAD" --assets "$ASSETS" --experimental --format bundle
+python3 tools/performance.py --model "$RAD" --assets "$ASSETS" --experimental --format bundle --set mm-max-patches=0
+```
+
+The first bundle enables media with four slots and reads the tower from
+local NVMe on demand. Keep its environment to retain the tower for five
+minutes. The second uses 32 text slots, a 131072 context cap and no tower.
+Context limits are per request, subject to the shared KV budget. The same
+file contains its own drafter. Do not combine a placement override with
+the text setting. For one GPU on a dual host specify one `--pci` address.
+
+See the [exact release measurements](../benchmarks/results/20261229-muse-iqr-v4/README.md).
+The resolver shows first-run short text observations only in text mode.
+The numerical engine uses different binaries. The performance bundle
+does not assert greedy equivalence across batching or GPU counts.

@@ -1,12 +1,14 @@
-# Muse Efficient vision startup on R9700
+# Muse vision startup on R9700
 
 The profile resolver recognizes the original Efficient DF vision file and its
-Trial 535 vision derivative by full SHA-256. A named profile only previews a
+Trial 535 vision derivative, plus the refreshed INT4 QAD IQR V4 hashes in
+[iqr-v4.json](iqr-v4.json). A named profile only previews a
 plan. Use the actual file for a verified bundle. The separate ABI 54 runtime
 requires the original plugins and exact asset layout in profile.json.
 The resolver checks identity, not the physical storage under a container mount.
 
 ```sh
+python3 tools/performance.py --model muse-int4-iq4r-v4
 python3 tools/performance.py --model muse-int4-efficient-vision
 python3 tools/performance.py --model muse-int4-efficient-trial535-vision
 python3 tools/performance.py --model "$VISION_RAD" --assets "$ASSETS" --experimental --format bundle

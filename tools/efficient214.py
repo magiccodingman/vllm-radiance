@@ -5,10 +5,12 @@ import json
 from pathlib import Path
 
 import yaml
-from muse_vision import VISION, configure
+from muse_vision import REFRESH, VISION, configure
 
 
 def resolve(root, report, model, assets, route, overrides, image):
+    refreshed = report["model"] in REFRESH
+    text = refreshed and overrides == {"mm-max-patches": 0}
     vision = report["model"] in VISION
     if (not vision and report["model"] != "muse-int4-efficient") or route not in (
         None,
@@ -68,13 +70,27 @@ def resolve(root, report, model, assets, route, overrides, image):
             "HSA_ENABLE_IPC_MODE_LEGACY": "0",
         },
     )
-    if vision:
+    if refreshed:
+        evidence = kit / "iqr-v4.json"
+        screen = json.loads(evidence.read_text())[report["model"]]
+        run = screen["tp"][str(tp)]
+        if (screen["sha256"] != REFRESH[report["model"]]
+                or run["config_sha256"] != case["config_sha256"]
+                or not run["vision_ok"]
+                or [x["concurrency"] for x in run["observations"]] != [1, 4, 8, 16, 32]
+                or any(x["active"] != x["concurrency"] for x in run["observations"])):
+            raise ValueError("incomplete IQR V4 receipt")
+        report.update(evidence=str(evidence.relative_to(root)),
+                      observations=run["observations"] if text else [])
+        report["admission"] += " Separate numerical build and greedy parity are outside this speed profile."
+    if vision and not text:
         report["environment"].update(configure(settings, overrides or {}))
         report["selected"].append("vision-" + settings["vision-tower-placement"])
         report[
             "observations"
         ] = []  # Never report the text benchmark as vision performance.
-        report["evidence"] = "upstream/standalone-214/GPU.md"
+        if not refreshed:
+            report["evidence"] = "upstream/standalone-214/GPU.md"
         report["admission"] += (
             " Use local NVMe for disk placement. Reserve pinned RAM for image bursts."
         )
