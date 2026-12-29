@@ -13,6 +13,7 @@ def stage(repo, out, tp):
     prepare.patch(out, "wide-prefill.patch")
     prepare.patch(out, "anchored-attention.patch")
     if tp == 2:
+        prepare.patch(out, "window-attention.patch")
         prepare.patch(out / "src", "junction.patch")
         prepare.patch(out / "src", "junction-tests.patch")
         prepare.patch(out, "junction-shared.patch")
