@@ -66,6 +66,10 @@ def generate(folder):
         )
         write("hybrid", draft_hybrid="on")
         write("target", num_speculative_tokens=0)
+        if tp == 1:
+            # Diagnostic replay only. This queues otherwise concurrent requests.
+            write("serial", max_num_seqs=1)
+            write("ck4", checkpoint_interval=4096)
         write(
             "context",
             max_model_len=262144,

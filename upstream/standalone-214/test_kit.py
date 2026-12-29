@@ -86,3 +86,28 @@ class Diagnostics(unittest.TestCase):
         rows[-1]["mixed"].reverse()
         with self.assertRaisesRegex(ValueError, "mixed score mismatch"):
             review.adapters(rows)
+
+
+class ContinuationReview(unittest.TestCase):
+    def test_shared_prefix_boundary(self):
+        import continuations as c
+        a = dict(length=192, i=0, ids=[1, 2, 3], top=[[[1, 0], [2, -1]]] * 3)
+        b = dict(a, ids=[1, 1, 4])
+        result = c.compare([(a, a), (a, b)])
+        self.assertEqual(result["identical_ids"], 1)
+        self.assertEqual([f["offset"] for f in result["forks"]], [1])
+        with self.assertRaises(ValueError):
+            c.compare([(a, dict(a, length=2304))])
+        with self.assertRaises(ValueError):
+            c.panel([])
+
+    def test_serial_plan_changes_only_capacity(self):
+        import variants
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)/"trial"
+            trials.render(root)
+            variants.generate(root)
+            base = yaml.safe_load((root/"muse-int4-efficient-tp1-auto.yaml").read_text())
+            base["models"]["muse15"]["max-num-seqs"] = 1
+            self.assertEqual(base, yaml.safe_load((root/"tp1-serial.yaml").read_text()))
+            self.assertFalse((root/"tp2-serial.yaml").exists())

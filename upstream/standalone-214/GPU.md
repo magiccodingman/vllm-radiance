@@ -110,3 +110,9 @@ After testing, all candidate containers exited. Twelve rollback hashes matched.
 Restored the original 2.13 GPU 1 fleet and API. Both aliases passed text and red/blue
 image checks. Health can return 503 while the default model is parked despite the
 other alias serving. End the smoke on the default alias and confirm HTTP 200.
+
+## Follow-up • tracing the first different decision
+
+[Continuation probes](CONTINUATIONS.md) distinguish cross-version changes from
+instability within a version. For isolated TP1 regression work, use the serial
+plan described there. Leave the concurrent profile unchanged for serving.

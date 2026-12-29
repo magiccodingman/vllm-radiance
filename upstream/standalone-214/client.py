@@ -94,6 +94,36 @@ async def main():
             )
             emit(load=load, name=name, ms=1000 * (clock() - t))
 
+        if sys.argv[2:] in (["continuations"], ["heldout"]):
+            from continuations import waves
+
+            heldout = sys.argv[2] == "heldout"
+
+            async def generate(i, length):
+                x = history(i, length, 147 if heldout else 70)
+                r = await post(
+                    "completions",
+                    model=base,
+                    prompt=x,
+                    max_tokens=96,
+                    temperature=0,
+                    return_token_ids=True,
+                    logprobs=5,
+                    ignore_eos=True,
+                )
+                c = r.json()["choices"][0]
+                top = [
+                    [[z["id"], z["logprob"]] for z in a["top_logprobs"]]
+                    for a in c["logprobs"]["content"]
+                ]
+                return dict(i=i, length=length, ids=c["token_ids"], top=top)
+
+            for length, order in waves(heldout):
+                emit(
+                    order=order,
+                    results=await asyncio.gather(*(generate(i, length) for i in order)),
+                )
+            return
         if sys.argv[2:] == ["fixed"]:
             for length in (192, 2304):
 
