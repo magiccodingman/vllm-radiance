@@ -177,3 +177,14 @@ was 148.1/120.0/85.7/67.6/80.3/67.7/86.5. The 1M extension reused
 520192 tokens and took 690.1 s to first token. Its repeat reused 1044480
 and took 5.87 s to first token. The draft acceptance rate varies with
 content. These are short capacity probes, outside the deployment contract.
+
+The [first flip](long-scores.json) on sustained input 7 occurs at output
+index 6. The old target favored 12017 over 10021 by 0.00388 in log
+probability. The anchored target favored 10021 by 0.01234. Fresh
+target-only and DFlash2 executions on the anchored binary matched all
+16 IDs and top-five scores, and both reproduced the C16 branch. The
+old target also reproduced its C16 branch. This is evidence of a close
+cross-build ranking change. It is not evidence that every changed
+response has the same margin or that either answer is more accurate.
+The two final binaries also retained every prior single-fold short mixed
+output digest in the 96-request panel at the corresponding GPU count.
