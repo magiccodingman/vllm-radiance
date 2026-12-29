@@ -1,0 +1,125 @@
+{
+  "sha256": "0a5bdb87b6f94a9201601771944881784944a1f34eb1fbec763eb66fad3a4e45",
+  "tp": {
+    "1": {
+      "config_sha256": "995af74c70dbf05c443f3d6e671704953812204dfcdad0957d8f46a2c980505e",
+      "files": {
+        "hip/bin/radiance": "2413aefd23d092acd45efa46dd7d15d7db15eae3be9be98e761809ce2cdca72e",
+        "live/grouped.so": "5b9604decea0d3940a575c9159e77887ab795c98e2c23863c2844bba1342cf1e",
+        "live/auto.so": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+        "hip/radiance_home/kernels/libr4d.so": "a3829c25dc093ced40221337f349008650c2123547fe2a95fdc3133ab7239166"
+      },
+      "observations": [
+        {
+          "concurrency": 1,
+          "active": 1.0,
+          "aggregate_tps": 161.24,
+          "p95_ttft_ms": 158.82,
+          "median_request_tps": 161.25,
+          "drafted": 555,
+          "accepted": 224
+        },
+        {
+          "concurrency": 4,
+          "active": 4.0,
+          "aggregate_tps": 340.7,
+          "p95_ttft_ms": 398.98,
+          "median_request_tps": 85.79,
+          "drafted": 1412,
+          "accepted": 828
+        },
+        {
+          "concurrency": 8,
+          "active": 8.0,
+          "aggregate_tps": 461.63,
+          "p95_ttft_ms": 564.72,
+          "median_request_tps": 58.63,
+          "drafted": 1799,
+          "accepted": 1469
+        },
+        {
+          "concurrency": 16,
+          "active": 16.0,
+          "aggregate_tps": 606.41,
+          "p95_ttft_ms": 1136.41,
+          "median_request_tps": 38.49,
+          "drafted": 3553,
+          "accepted": 2913
+        },
+        {
+          "concurrency": 32,
+          "active": 32.0,
+          "aggregate_tps": 663.15,
+          "p95_ttft_ms": 2264.33,
+          "median_request_tps": 20.83,
+          "drafted": 4338,
+          "accepted": 3825
+        }
+      ],
+      "passed": true,
+      "paired": 96,
+      "continuations": 151,
+      "vision_ok": true
+    },
+    "2": {
+      "config_sha256": "73112a0b79fad2a95be3898784ec40e96102d8c1292926fd59931fece39d6b36",
+      "files": {
+        "hip/bin/radiance": "2413aefd23d092acd45efa46dd7d15d7db15eae3be9be98e761809ce2cdca72e",
+        "live/grouped.so": "5b9604decea0d3940a575c9159e77887ab795c98e2c23863c2844bba1342cf1e",
+        "live/auto.so": "52624f8a1405a3e9d228c2193d04a9b39c8e3a14394112e56eaf6ca24b94c1e5",
+        "hip/radiance_home/kernels/libr4d.so": "3b3adb97f9b27d4b902716263cfd4b23144776f9b37f0a3c4cf5ac23547dff21"
+      },
+      "observations": [
+        {
+          "concurrency": 1,
+          "active": 1.0,
+          "aggregate_tps": 307.14,
+          "p95_ttft_ms": 93.94,
+          "median_request_tps": 307.16,
+          "drafted": 480,
+          "accepted": 230
+        },
+        {
+          "concurrency": 4,
+          "active": 4.0,
+          "aggregate_tps": 592.66,
+          "p95_ttft_ms": 269.37,
+          "median_request_tps": 156.13,
+          "drafted": 1387,
+          "accepted": 845
+        },
+        {
+          "concurrency": 8,
+          "active": 8.0,
+          "aggregate_tps": 784.35,
+          "p95_ttft_ms": 406.89,
+          "median_request_tps": 99.45,
+          "drafted": 1795,
+          "accepted": 1465
+        },
+        {
+          "concurrency": 16,
+          "active": 16.0,
+          "aggregate_tps": 1051.42,
+          "p95_ttft_ms": 705.62,
+          "median_request_tps": 66.75,
+          "drafted": 3556,
+          "accepted": 2918
+        },
+        {
+          "concurrency": 32,
+          "active": 32.0,
+          "aggregate_tps": 1161.91,
+          "p95_ttft_ms": 1358.65,
+          "median_request_tps": 36.48,
+          "drafted": 4337,
+          "accepted": 3815
+        }
+      ],
+      "passed": true,
+      "paired": 96,
+      "continuations": 151,
+      "vision_ok": true
+    }
+  }
+}

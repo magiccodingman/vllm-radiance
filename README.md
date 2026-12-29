@@ -43,22 +43,32 @@ Native LFM3 FP8 text is experimental: exact greedy batch parity fails. See
 ## Muse Glimmer 1.5 30B INT4 QAD IQR V4
 
 [Download the IQR V4 family](https://huggingface.co/magiccodingman/Muse-Glimmer-1.5-30B-INT4-QAD-IQR-V4).
-The **IQ4R V4 DFlash2 Vision** file reached the following aggregate output
-tokens/s in two runs of the standalone 2.14 speed profile. C is simultaneous
-requests. Rates include prompt processing.
+The **IQ4R V4 DFlash2 Vision** file uses the [concurrent numerical build](upstream/standalone-214/CONCURRENCY.md)
+on qualified R9700 profiles. Keep GPU count fixed for greedy replay. At each
+GPU count, target and draft matched all 151 continuation probes, 96 streamed
+requests and the short-input boundary checks.
 
-| R9700 | C1 | C4 | C8 | C16 | C32 |
-|---|---:|---:|---:|---:|---:|
-| One | 175–178 | 332–336 | 425–440 | 558–569 | 611–617 |
-| Two, TP2 | 318–321 | 596–599 | 781–785 | 976–982 | 1,064–1,067 |
+Aggregate output tokens/s including prompt time. C is submitted concurrency.
+Short uses a shared 171-token prompt and 256 forced outputs. Mixed uses
+distinct 512-token histories and 128 forced outputs.
 
-With different 512-token prompts and 128 generated tokens, C32 reached
-296–301 TPS on one GPU and 510–515 on two. The table’s shared-prefix runs use 171 input tokens, 256 forced outputs,
-greedy decoding, adaptive DFlash2 and INT8 KV. Media was disabled for throughput.
-For the text configuration pass `--set mm-max-patches=0` to the
+| R9700 | Workload | C1 | C4 | C8 | C16 | C32 |
+|---|---|---:|---:|---:|---:|---:|
+| One | Short | 161 | 341 | 462 | 606 | 663 |
+| One | Mixed | 67 | 170 | 245 | 302 | 344 |
+| Two, TP2 | Short | 307 | 593 | 784 | 1,051 | 1,162 |
+| Two, TP2 | Mixed | 126 | 314 | 427 | 519 | 592 |
+
+Mixed C1 and C32 average two prompts or waves. On two GPUs the corrected
+reference averaged 500 TPS at mixed C32. Two-turn tool tasks reached 274 TPS
+and short C# tasks reached 988 TPS at C32, with natural stops. These are
+separate workloads. The historical speed profile changed answers with batching.
+
+All throughput rows use greedy decoding, adaptive DFlash2, INT8 KV and media
+disabled. Pass `--set mm-max-patches=0` to the
 [profile resolver](performance/README.md#refreshed-muse-iqr-v4).
-[Measurements, vision probes and limitations](benchmarks/results/20261229-muse-iqr-v4/README.md)
-cover both GPU counts. Use the exact file when comparing results.
+See [controls, failures and results](benchmarks/results/20261229-iq4r-concurrency/README.md)
+and [earlier measurements across all tiers](benchmarks/results/20261229-muse-iqr-v4/README.md).
 
 ### Historical Muse INT4 QAD control (formerly Efficient)
 

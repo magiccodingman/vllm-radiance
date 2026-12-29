@@ -1,7 +1,9 @@
 # Standalone Radiance 2.14.0 (ABI 54)
 See [NVMe vision startup and overrides](STARTUP.md).
 See [hardware findings, limitations and rollback](GPU.md).
-See [the opt-in IQR numerical build and TP1/TP2 findings](INVARIANCE.md).
+See [the original numerical overlay](INVARIANCE.md).
+For refreshed IQ4R V4 use the [concurrent numerical build](CONCURRENCY.md)
+instead of the speed-only preparation below. Keep the ABI homes separate.
 
 
 Isolated qualification kit. Use a clean checkout of

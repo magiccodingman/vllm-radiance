@@ -4,7 +4,9 @@ The profile resolver recognizes the original Efficient DF vision file and its
 Trial 535 vision derivative, plus the refreshed INT4 QAD IQR V4 hashes in
 [iqr-v4.json](iqr-v4.json). A named profile only previews a
 plan. Use the actual file for a verified bundle. The separate ABI 54 runtime
-requires the original plugins and exact asset layout in profile.json.
+requires the exact layout in profile.json. For refreshed IQ4R V4, use the
+[concurrency build](CONCURRENCY.md) with the topology-specific file pins
+in concurrency.json. The original speed files still apply to other profiles.
 The resolver checks identity, not the physical storage under a container mount.
 
 ```sh

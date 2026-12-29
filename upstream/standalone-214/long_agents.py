@@ -92,14 +92,14 @@ def enc(s):
     return tok.encode(s, add_special_tokens=False).ids
 
 
-def history(c, i):
+def history(c, i, length=261120):
     rng = random.Random(c * 100 + i)
     name, task = topics[i]
     ids = enc(
         f"<|start|>user<|message|>Project {c}-{i} {task}. Here is our working history.\n"
     )
     j = 0
-    while len(ids) < 261120:
+    while len(ids) < length:
         docs = []
         for _ in range(24):
             j += 1
@@ -147,7 +147,7 @@ def history(c, i):
         + task
         + ". Cover at least 12 examples in depth.<|eot|><|start|>assistant"
     )
-    return ids[: 261120 - len(end)] + end
+    return ids[: length - len(end)] + end
 
 
 def follow(ids, i):
@@ -290,6 +290,18 @@ async def main():
         timeout=3800,
         trust_env=False,
     ) as client:
+        if sys.argv[2:] == ["--ladder"]:
+            # Grow the same thread, then repeat each exact input warm.
+            for k in (8, 32, 64, 128, 256, 512, 1024):
+                length = k * 1024 - 512
+                inputs = [history(1, 0, length)]
+                start = await wave(client, inputs, 128, f"k{k}start")
+                replay = await wave(client, inputs, 128, f"k{k}repeat")
+                if start != replay:
+                    raise ValueError(f"greedy replay changed at {k} Ki tokens")
+            return
+        if sys.argv[2:]:
+            raise ValueError("expected DIRECTORY [--ladder]")
         inputs = [history(16, i) for i in range(16)]
         replies = await wave(client, inputs, 384, "fresh")
         turns = [follow(x + y, i) for i, (x, y) in enumerate(zip(inputs, replies))]

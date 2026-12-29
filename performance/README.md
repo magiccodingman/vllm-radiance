@@ -253,7 +253,11 @@ identifies the runtime shell only. Running it without the overlays does not run 
 
 ## Refreshed Muse IQR V4
 
-Use the standalone 2.14 **performance** asset layout above. Paths are hashed
+Use the standalone 2.14 asset layout above. For refreshed IQ4R V4 the
+resolver selects the [concurrency kit](../upstream/standalone-214/CONCURRENCY.md)
+and checks the four replacement pins in concurrency.json. Keep separate TP1
+and TP2 directories. The original speed binaries fail this check.
+Other tiers still use the historical performance assets. Paths are hashed
 before selection. A profile name previews the plan without granting launch.
 Do not rename a historical file to select a profile. To see the registered
 hashes use `python3 tools/performance.py --list` under `standalone214_vision`.
@@ -273,5 +277,6 @@ the text setting. For one GPU on a dual host specify one `--pci` address.
 
 See the [exact release measurements](../benchmarks/results/20261229-muse-iqr-v4/README.md).
 The resolver shows first-run short text observations only in text mode.
-The numerical engine uses different binaries. The performance bundle
-does not assert greedy equivalence across batching or GPU counts.
+See [matched numerical and performance results](../benchmarks/results/20261229-iq4r-concurrency/README.md).
+Replay checks apply only to refreshed IQ4R at fixed topology. Keep TP fixed for
+reproducibility. Other models and sampled decoding are outside this check.

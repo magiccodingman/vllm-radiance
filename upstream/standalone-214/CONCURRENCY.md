@@ -79,3 +79,10 @@ KV streaming on and media off. It submits 16 distinct synthetic histories.
 A cold run can take tens of minutes. Keep this separate from live clients
 and the two-alias deployment. The harness checks generated and prompt lengths.
 It is a capacity test and does not measure long-context recall.
+
+The optional `--ladder` argument instead uses one session, KV streaming off
+and a 1048576 ceiling. It appends the same synthetic history up to each
+power-of-two checkpoint from 32K through 1M after an initial 8K screen.
+Each request leaves 512 positions free before generating 128 tokens.
+A second identical submission must match every emitted token. Later rungs
+can reuse prefixes. Do not call them independent cold loads.

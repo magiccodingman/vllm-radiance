@@ -70,7 +70,28 @@ def resolve(root, report, model, assets, route, overrides, image):
             "HSA_ENABLE_IPC_MODE_LEGACY": "0",
         },
     )
-    if refreshed:
+    if report["model"] == "muse-int4-iq4r-v4":
+        evidence = kit / "concurrency.json"
+        screen = json.loads(evidence.read_text())
+        run = screen["tp"][str(tp)]
+        replacement = run["files"]
+        if (screen["sha256"] != REFRESH[report["model"]]
+                or run["config_sha256"] != case["config_sha256"]
+                or set(replacement) != {"hip/bin/radiance", "live/grouped.so",
+                                        "live/auto.so", "hip/radiance_home/kernels/libr4d.so"}
+                or run["passed"] is not True or run["paired"] != 96
+                or run["continuations"] != 151 or run["vision_ok"] is not True
+                or [x["concurrency"] for x in run["observations"]] != [1, 4, 8, 16, 32]
+                or any(x["active"] != x["concurrency"] for x in run["observations"])):
+            raise ValueError("incomplete IQ4R concurrency receipt")
+        pins = {**pins, **replacement}
+        report.update(evidence=str(evidence.relative_to(root)),
+                      observations=run["observations"] if text else [])
+        report["selected"].extend(["fixed-topology-numerics", "wide-prefill"])
+        if tp == 2:
+            report["selected"].append("iqr128-tp2-junction")
+        report["admission"] += " Use the matched concurrency build. Keep TP fixed for replay."
+    elif refreshed:
         evidence = kit / "iqr-v4.json"
         screen = json.loads(evidence.read_text())[report["model"]]
         run = screen["tp"][str(tp)]
