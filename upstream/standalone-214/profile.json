@@ -1,0 +1,123 @@
+{
+  "abi": 54,
+  "image": "stilldeadcode/radiance@sha256:b56da29bb34220667a785a6f0c576ab4ba8d5a371dfea884c1f62b3f79502c51",
+  "files": {
+    "hip/bin/radiance": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "live/auto.so": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "live/grouped.so": "fd6ef1abf162456b177bdf1039d76ec5ab3bc7c30d8af046893a4cc97a28c20c",
+    "hip/radiance_home/kernels.rkb": "1ef17fb9cf0a5401f8426b110fcc665c9a70ef6c568b7cf01e8141a17c6a92dd",
+    "hip/radiance_home/kernels_moe.rkb": "b2ab0f1037d67602ca0f35529ad6a69c14124d9982e492d63bd89e9c21abb84d",
+    "hip/radiance_home/kernels/libavx.so": "aa00411aaabe146152eb7939b03dc70136bdc1d631825a6e4f9bd9103af082ab",
+    "hip/radiance_home/kernels/libgeneric.so": "07e31efaa7bb35d1be442e15e36b1f2f56cd7d0685306f85f63243ff403c4908",
+    "hip/radiance_home/kernels/libr4d.so": "033203ec56e45563a0e3690f95f1bbb28c83ede3bbc401dd83743e43d9f4e5f2",
+    "hip/radiance_home/kernels/libref.so": "266121b5a7ec474df21e64aad1f77d7bf35637fe14cad27cd09e9e7f8f64e1a2",
+    "hip/radiance_home/kernels/spechub.so": "6530f23d6ff57063e3b2928256ebfa338fc5b2b4415c0f1eaa186559f945b0a0",
+    "libomp.so": "d2d4d78a081aa21a3681957c4ed98858cb700f68a7934141d2b05ca7059a0472",
+    "muse-false.jinja": "f8ad1dae544f41d02e980f219d48a2a917548eb405c3845a4e05f5837989ce2c",
+    "hip/radiance_home/architectures/llama_fp8.so": "baf09cd6cb13695bb662fa8afa6e34ea5d62aef4e4a0d23c5ec4e82b1a427089",
+    "hip/radiance_home/architectures/museglimmer.so": "dfeef878e40c32798c9f19f9b9929fd6088767797066267ab003e3e66c4b6396"
+  },
+  "model_sha256": "cd7bce5059afd03d7690bc0bee94a098998c25f46a7ece3a32fcc31c16fa0f70",
+  "tp": {
+    "1": {
+      "config": "memory:\n  gpu-headroom-mib: 768\nmodels:\n  muse15:\n    max-num-batched-tokens: 4096\n    kv-cache-dtype: i8\n    tp-wire: exact\n    num-speculative-tokens: 15\n    model: /models/muse.rad\n    tp: 1\n    max-model-len: 131072\n    max-num-seqs: 32\n    draft-short-from: 3\n    prefix-cache-mib: 2048\n    checkpoint-slots: 16\n    mm-max-patches: 0\n    override-chat-template: /recipes/muse-false.jinja\n    temp: 1.0\n    top-p: 0.95\n    top-k: 64\n    reasoning-effort-map:\n      max: xhigh\n    default-max-tokens: 16384\n    max-tokens-cap: 16384\n    draft-hybrid: 'off'\n    draft-depth: fixed\n    draft-verify: token\n    draft-coupling: 'off'\nserver:\n  host: 127.0.0.1\n  port: 8000\n  api-key-env: RAD_TRIAL_KEY\n",
+      "config_sha256": "995af74c70dbf05c443f3d6e671704953812204dfcdad0957d8f46a2c980505e",
+      "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+      "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+      "completed": true,
+      "restored": true,
+      "observations": [
+        {
+          "concurrency": 1,
+          "input_tokens": 171,
+          "output_tokens": 256,
+          "aggregate_tps": 155.74,
+          "p95_ttft_ms": 158.1,
+          "active": 1.0
+        },
+        {
+          "concurrency": 4,
+          "input_tokens": 171,
+          "output_tokens": 256,
+          "aggregate_tps": 347.89,
+          "p95_ttft_ms": 328.4,
+          "active": 4.0
+        },
+        {
+          "concurrency": 8,
+          "input_tokens": 171,
+          "output_tokens": 256,
+          "aggregate_tps": 452.46,
+          "p95_ttft_ms": 674.9,
+          "active": 8.0
+        },
+        {
+          "concurrency": 16,
+          "input_tokens": 171,
+          "output_tokens": 256,
+          "aggregate_tps": 599.37,
+          "p95_ttft_ms": 1190.6,
+          "active": 16.0
+        },
+        {
+          "concurrency": 32,
+          "input_tokens": 171,
+          "output_tokens": 256,
+          "aggregate_tps": 655.2,
+          "p95_ttft_ms": 2505.3,
+          "active": 32.0
+        }
+      ]
+    },
+    "2": {
+      "config": "memory:\n  gpu-headroom-mib: 768\nmodels:\n  muse15:\n    max-num-batched-tokens: 4096\n    kv-cache-dtype: i8\n    tp-wire: exact\n    num-speculative-tokens: 15\n    model: /models/muse.rad\n    tp: 2\n    max-model-len: 131072\n    max-num-seqs: 32\n    draft-short-from: 3\n    prefix-cache-mib: 2048\n    checkpoint-slots: 16\n    mm-max-patches: 0\n    override-chat-template: /recipes/muse-false.jinja\n    temp: 1.0\n    top-p: 0.95\n    top-k: 64\n    reasoning-effort-map:\n      max: xhigh\n    default-max-tokens: 16384\n    max-tokens-cap: 16384\n    draft-hybrid: 'off'\n    draft-depth: fixed\n    draft-verify: token\n    draft-coupling: 'off'\nserver:\n  host: 127.0.0.1\n  port: 8000\n  api-key-env: RAD_TRIAL_KEY\n",
+      "config_sha256": "73112a0b79fad2a95be3898784ec40e96102d8c1292926fd59931fece39d6b36",
+      "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+      "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+      "completed": true,
+      "restored": true,
+      "observations": [
+        {
+          "concurrency": 1,
+          "input_tokens": 171,
+          "output_tokens": 256,
+          "aggregate_tps": 270.01,
+          "p95_ttft_ms": 92.9,
+          "active": 1.0
+        },
+        {
+          "concurrency": 4,
+          "input_tokens": 171,
+          "output_tokens": 256,
+          "aggregate_tps": 575.77,
+          "p95_ttft_ms": 269.4,
+          "active": 4.0
+        },
+        {
+          "concurrency": 8,
+          "input_tokens": 171,
+          "output_tokens": 256,
+          "aggregate_tps": 778.42,
+          "p95_ttft_ms": 418.4,
+          "active": 8.0
+        },
+        {
+          "concurrency": 16,
+          "input_tokens": 171,
+          "output_tokens": 256,
+          "aggregate_tps": 984.62,
+          "p95_ttft_ms": 729.6,
+          "active": 16.0
+        },
+        {
+          "concurrency": 32,
+          "input_tokens": 171,
+          "output_tokens": 256,
+          "aggregate_tps": 1072.97,
+          "p95_ttft_ms": 1554.8,
+          "active": 32.0
+        }
+      ]
+    }
+  }
+}

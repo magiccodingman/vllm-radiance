@@ -1,0 +1,722 @@
+{
+  "bb2": {
+    "betterbench": "575cc3925bac922d6ad4a39e62502673799979d9",
+    "profile": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "top_k": null,
+      "greedy": true,
+      "seed": 20260823,
+      "warmup": 2,
+      "runs_per_category": 10,
+      "unique_nonce": true,
+      "run_concurrency": true,
+      "concurrency_levels": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "concurrency_requests": 24,
+      "run_prefill": true,
+      "prefill_depths": [
+        2000,
+        4000,
+        7000
+      ],
+      "prefill_runs": 4,
+      "prefill_warmup": 1,
+      "prefill_max_tokens": 16,
+      "prefill_ctx_margin": 256,
+      "max_model_len": 8192,
+      "weights": {
+        "code": 0.25,
+        "reasoning": 0.2,
+        "prose": 0.12,
+        "json": 0.12,
+        "file_edit": 0.1,
+        "summarization": 0.09,
+        "math": 0.07,
+        "chat": 0.05
+      },
+      "timeout_s": 900.0
+    },
+    "results_sha256": "ec82c5e50f2864687f32a3472a30679c0fb7f69a490a0409a517d019da63f20d",
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "cfg": "73112a0b79fad2a95be3898784ec40e96102d8c1292926fd59931fece39d6b36",
+    "weighted": 226.05,
+    "categories": {
+      "chat": {
+        "decode": 273.36,
+        "ttft_ms": 119.93,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          281.22,
+          218.64,
+          179.76,
+          360.34,
+          265.5,
+          189.42,
+          373.12,
+          287.18,
+          199.05,
+          407.63
+        ]
+      },
+      "code": {
+        "decode": 209.707,
+        "ttft_ms": 118.51,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          225.0,
+          198.61,
+          326.69,
+          165.83,
+          211.92,
+          207.49,
+          361.02,
+          182.25,
+          230.56,
+          184.43
+        ]
+      },
+      "file_edit": {
+        "decode": 306.174,
+        "ttft_ms": 121.31,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          204.12,
+          328.9,
+          271.2,
+          314.74,
+          310.02,
+          321.56,
+          265.32,
+          302.33,
+          359.98,
+          210.35
+        ]
+      },
+      "json": {
+        "decode": 259.832,
+        "ttft_ms": 118.72,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          243.34,
+          291.56,
+          251.05,
+          318.96,
+          212.28,
+          261.59,
+          292.79,
+          308.85,
+          243.51,
+          258.08
+        ]
+      },
+      "math": {
+        "decode": 264.515,
+        "ttft_ms": 117.29,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          278.58,
+          225.99,
+          356.92,
+          266.97,
+          242.32,
+          192.76,
+          357.4,
+          279.97,
+          262.06,
+          235.35
+        ]
+      },
+      "prose": {
+        "decode": 139.547,
+        "ttft_ms": 117.85,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          146.5,
+          129.2,
+          198.19,
+          237.06,
+          121.76,
+          114.0,
+          166.79,
+          223.8,
+          132.6,
+          120.92
+        ]
+      },
+      "reasoning": {
+        "decode": 174.402,
+        "ttft_ms": 118.33,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          210.18,
+          137.28,
+          149.51,
+          354.07,
+          199.3,
+          132.63,
+          129.47,
+          352.7,
+          222.75,
+          138.03
+        ]
+      },
+      "summarization": {
+        "decode": 311.314,
+        "ttft_ms": 121.1,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          334.99,
+          281.54,
+          312.76,
+          321.98,
+          381.64,
+          302.26,
+          309.57,
+          411.76,
+          307.78,
+          309.86
+        ]
+      }
+    },
+    "concurrency": [
+      {
+        "c": 1,
+        "ok": 24,
+        "tps": 193.604,
+        "ttft_ms": 118.48,
+        "decode": 235.193
+      },
+      {
+        "c": 2,
+        "ok": 24,
+        "tps": 278.346,
+        "ttft_ms": 154.55,
+        "decode": 174.011
+      },
+      {
+        "c": 4,
+        "ok": 24,
+        "tps": 449.466,
+        "ttft_ms": 161.43,
+        "decode": 146.373
+      },
+      {
+        "c": 8,
+        "ok": 24,
+        "tps": 595.371,
+        "ttft_ms": 162.82,
+        "decode": 97.237
+      }
+    ],
+    "prefill": [
+      {
+        "input": 1652.5,
+        "tps": 3644.26
+      },
+      {
+        "input": 3120.0,
+        "tps": 3558.88
+      },
+      {
+        "input": 5322.5,
+        "tps": 3668.99
+      }
+    ],
+    "all_reasoning": 203,
+    "server_requests": 207
+  },
+  "bb1": {
+    "betterbench": "575cc3925bac922d6ad4a39e62502673799979d9",
+    "profile": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "top_k": null,
+      "greedy": true,
+      "seed": 20260823,
+      "warmup": 2,
+      "runs_per_category": 10,
+      "unique_nonce": true,
+      "run_concurrency": true,
+      "concurrency_levels": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "concurrency_requests": 24,
+      "run_prefill": true,
+      "prefill_depths": [
+        2000,
+        4000,
+        7000
+      ],
+      "prefill_runs": 4,
+      "prefill_warmup": 1,
+      "prefill_max_tokens": 16,
+      "prefill_ctx_margin": 256,
+      "max_model_len": 8192,
+      "weights": {
+        "code": 0.25,
+        "reasoning": 0.2,
+        "prose": 0.12,
+        "json": 0.12,
+        "file_edit": 0.1,
+        "summarization": 0.09,
+        "math": 0.07,
+        "chat": 0.05
+      },
+      "timeout_s": 900.0
+    },
+    "results_sha256": "a13177b521d9033d2b1bce44ce03914e6fa8892b1f8a3a58ebe3bb5a341c4d5b",
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "cfg": "995af74c70dbf05c443f3d6e671704953812204dfcdad0957d8f46a2c980505e",
+    "weighted": 125.52,
+    "categories": {
+      "chat": {
+        "decode": 153.825,
+        "ttft_ms": 205.81,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          150.16,
+          120.14,
+          107.79,
+          197.79,
+          158.0,
+          106.25,
+          205.02,
+          157.49,
+          113.48,
+          223.41
+        ]
+      },
+      "code": {
+        "decode": 114.718,
+        "ttft_ms": 203.51,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          114.77,
+          114.67,
+          154.12,
+          87.65,
+          117.45,
+          102.45,
+          200.14,
+          97.18,
+          129.96,
+          105.1
+        ]
+      },
+      "file_edit": {
+        "decode": 163.801,
+        "ttft_ms": 206.56,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          114.37,
+          162.67,
+          200.34,
+          131.53,
+          193.04,
+          146.49,
+          164.93,
+          167.09,
+          197.75,
+          134.45
+        ]
+      },
+      "json": {
+        "decode": 146.356,
+        "ttft_ms": 203.48,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          137.39,
+          134.23,
+          162.21,
+          176.33,
+          139.95,
+          117.2,
+          165.18,
+          170.26,
+          134.98,
+          152.76
+        ]
+      },
+      "math": {
+        "decode": 137.096,
+        "ttft_ms": 202.35,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          131.72,
+          113.58,
+          197.8,
+          163.24,
+          142.3,
+          129.03,
+          197.96,
+          146.53,
+          131.8,
+          131.89
+        ]
+      },
+      "prose": {
+        "decode": 93.18,
+        "ttft_ms": 202.48,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          78.43,
+          91.88,
+          108.98,
+          139.38,
+          81.02,
+          62.65,
+          110.23,
+          135.35,
+          94.47,
+          70.43
+        ]
+      },
+      "reasoning": {
+        "decode": 92.097,
+        "ttft_ms": 203.52,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          147.23,
+          65.64,
+          68.42,
+          185.71,
+          121.04,
+          68.9,
+          77.21,
+          185.47,
+          106.99,
+          76.08
+        ]
+      },
+      "summarization": {
+        "decode": 177.867,
+        "ttft_ms": 206.18,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          185.75,
+          156.05,
+          176.96,
+          177.74,
+          211.88,
+          171.27,
+          185.58,
+          227.96,
+          165.32,
+          178.0
+        ]
+      }
+    },
+    "concurrency": [
+      {
+        "c": 1,
+        "ok": 24,
+        "tps": 109.362,
+        "ttft_ms": 203.93,
+        "decode": 135.082
+      },
+      {
+        "c": 2,
+        "ok": 24,
+        "tps": 160.331,
+        "ttft_ms": 272.65,
+        "decode": 99.436
+      },
+      {
+        "c": 4,
+        "ok": 24,
+        "tps": 253.129,
+        "ttft_ms": 282.32,
+        "decode": 77.72
+      },
+      {
+        "c": 8,
+        "ok": 24,
+        "tps": 327.254,
+        "ttft_ms": 312.31,
+        "decode": 53.878
+      }
+    ],
+    "prefill": [
+      {
+        "input": 1652.5,
+        "tps": 2149.14
+      },
+      {
+        "input": 3120.0,
+        "tps": 2103.44
+      },
+      {
+        "input": 5322.5,
+        "tps": 2150.06
+      }
+    ],
+    "all_reasoning": 203,
+    "server_requests": 207
+  },
+  "oldbb": {
+    "betterbench": "575cc3925bac922d6ad4a39e62502673799979d9",
+    "profile": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "top_k": null,
+      "greedy": true,
+      "seed": 20260823,
+      "warmup": 2,
+      "runs_per_category": 10,
+      "unique_nonce": true,
+      "run_concurrency": true,
+      "concurrency_levels": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "concurrency_requests": 24,
+      "run_prefill": true,
+      "prefill_depths": [
+        2000,
+        4000,
+        7000
+      ],
+      "prefill_runs": 4,
+      "prefill_warmup": 1,
+      "prefill_max_tokens": 16,
+      "prefill_ctx_margin": 256,
+      "max_model_len": 8192,
+      "weights": {
+        "code": 0.25,
+        "reasoning": 0.2,
+        "prose": 0.12,
+        "json": 0.12,
+        "file_edit": 0.1,
+        "summarization": 0.09,
+        "math": 0.07,
+        "chat": 0.05
+      },
+      "timeout_s": 900.0
+    },
+    "results_sha256": "a33dca57f1570b6334275d1fa76a99cc1fd256c15f690bd25ade2c39651eb975",
+    "build": "8a0af600e584182cc051572b468946b08e1892b24905b723b71628ef20aa18ff",
+    "plugin": "dc5da70a4cb4d97ffee2583b6b91f26cd8a436e89c0d2bb9b2f863e3bdccbe0d",
+    "cfg": "73112a0b79fad2a95be3898784ec40e96102d8c1292926fd59931fece39d6b36",
+    "weighted": 220.38,
+    "categories": {
+      "chat": {
+        "decode": 292.476,
+        "ttft_ms": 121.63,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          266.5,
+          195.86,
+          157.52,
+          350.94,
+          318.45,
+          190.73,
+          379.95,
+          350.28,
+          190.41,
+          379.79
+        ]
+      },
+      "code": {
+        "decode": 198.027,
+        "ttft_ms": 119.38,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          211.28,
+          172.92,
+          341.8,
+          184.77,
+          214.06,
+          178.2,
+          359.62,
+          184.48,
+          212.36,
+          174.52
+        ]
+      },
+      "file_edit": {
+        "decode": 278.969,
+        "ttft_ms": 122.52,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          243.0,
+          328.23,
+          345.28,
+          261.29,
+          292.73,
+          265.21,
+          248.42,
+          300.03,
+          340.38,
+          205.03
+        ]
+      },
+      "json": {
+        "decode": 241.247,
+        "ttft_ms": 120.0,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          227.44,
+          258.13,
+          237.77,
+          298.0,
+          219.6,
+          235.73,
+          256.24,
+          298.51,
+          235.4,
+          244.72
+        ]
+      },
+      "math": {
+        "decode": 262.385,
+        "ttft_ms": 118.29,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          270.56,
+          243.7,
+          346.38,
+          263.94,
+          260.83,
+          221.22,
+          345.4,
+          266.48,
+          254.48,
+          216.89
+        ]
+      },
+      "prose": {
+        "decode": 151.11,
+        "ttft_ms": 119.64,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          149.3,
+          113.29,
+          220.4,
+          243.59,
+          141.67,
+          115.66,
+          188.67,
+          229.43,
+          152.92,
+          120.92
+        ]
+      },
+      "reasoning": {
+        "decode": 171.823,
+        "ttft_ms": 119.47,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          220.24,
+          108.67,
+          129.3,
+          324.83,
+          194.75,
+          117.75,
+          117.43,
+          325.82,
+          209.34,
+          148.89
+        ]
+      },
+      "summarization": {
+        "decode": 317.124,
+        "ttft_ms": 122.38,
+        "chunk_mismatch": 10,
+        "length_stop": 10,
+        "samples": [
+          310.81,
+          398.99,
+          304.67,
+          324.45,
+          371.0,
+          288.99,
+          323.44,
+          399.41,
+          299.05,
+          299.24
+        ]
+      }
+    },
+    "concurrency": [
+      {
+        "c": 1,
+        "ok": 24,
+        "tps": 183.53,
+        "ttft_ms": 119.74,
+        "decode": 225.709
+      },
+      {
+        "c": 2,
+        "ok": 24,
+        "tps": 263.997,
+        "ttft_ms": 160.0,
+        "decode": 170.159
+      },
+      {
+        "c": 4,
+        "ok": 24,
+        "tps": 419.226,
+        "ttft_ms": 163.38,
+        "decode": 141.41
+      },
+      {
+        "c": 8,
+        "ok": 24,
+        "tps": 552.087,
+        "ttft_ms": 207.25,
+        "decode": 94.723
+      }
+    ],
+    "prefill": [
+      {
+        "input": 1652.5,
+        "tps": 3620.08
+      },
+      {
+        "input": 3120.0,
+        "tps": 3589.57
+      },
+      {
+        "input": 5322.5,
+        "tps": 3714.64
+      }
+    ],
+    "all_reasoning": 204,
+    "server_requests": 207
+  }
+}

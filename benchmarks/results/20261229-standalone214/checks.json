@@ -1,0 +1,2951 @@
+{
+  "fixed": {
+    "pairs": 28,
+    "same_token": 28,
+    "repeated_histories": 8,
+    "histories_with_id_drift": [
+      0,
+      0
+    ],
+    "histories_with_top5_drift": [
+      2,
+      2
+    ],
+    "identical_top5": 0,
+    "max_common_winner_logprob_shift": 0.12635445594787598
+  },
+  "slots": [
+    {
+      "identities": 3,
+      "mixed_exact": 12,
+      "load_ms": [
+        14.172,
+        12.994,
+        6.776,
+        6.99
+      ]
+    },
+    {
+      "identities": 2,
+      "mixed_exact": 8,
+      "load_ms": [
+        17.509,
+        10.335
+      ]
+    }
+  ],
+  "vc2": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "config": "d36879e4bd0b01b3eedafcce88cc6aa77542e2e16de7a88aec5e989d22ef8d6c",
+    "vram": [
+      22.985,
+      22.968
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      16
+    ],
+    "rows": [
+      {
+        "label": "vector-0",
+        "model": "muse15",
+        "seconds": 0.06773,
+        "text": " Rome",
+        "finish": "length",
+        "score_sha256": "0d1dc643d5bde319feb285b029035b24a40ab5ff6130d9889faa266647489b79",
+        "vram_gib": [
+          23.106,
+          23.088
+        ]
+      },
+      {
+        "label": "vector-1",
+        "model": "muse15",
+        "seconds": 0.03538,
+        "text": " Rome",
+        "finish": "length",
+        "score_sha256": "e1c1b8bf30c2bd236b2e2757a8be920de008e29c735bc746b0801ca22ff549db",
+        "vram_gib": [
+          23.117,
+          23.099
+        ]
+      },
+      {
+        "label": "vector-2",
+        "model": "muse15",
+        "seconds": 0.01888,
+        "text": " Rome",
+        "finish": "length",
+        "score_sha256": "e1c1b8bf30c2bd236b2e2757a8be920de008e29c735bc746b0801ca22ff549db",
+        "vram_gib": [
+          23.117,
+          23.099
+        ]
+      },
+      {
+        "label": "vector-3",
+        "model": "muse15",
+        "seconds": 0.0188,
+        "text": " Rome",
+        "finish": "length",
+        "score_sha256": "0d1dc643d5bde319feb285b029035b24a40ab5ff6130d9889faa266647489b79",
+        "vram_gib": [
+          23.117,
+          23.099
+        ]
+      }
+    ]
+  },
+  "ml": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "92b59a14968f79fb904e1cc886cec3deef1efbdd90ee21a74810a62252f9c9d0",
+    "config": "500221dea1f5b63d9fda358c4be08b7562e85ad10f713fc634b3fc1f9369fa1f",
+    "vram": [
+      23.133,
+      23.118
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [],
+    "rows": [
+      {
+        "rep": 0,
+        "name": "",
+        "score_sha256": "ea23b174c83bfe20e69e1cd293646bdae618f9e9a8d62190493217638d5c86d0"
+      },
+      {
+        "load": true,
+        "name": "plus",
+        "ms": 14.17181
+      },
+      {
+        "rep": 0,
+        "name": "plus",
+        "score_sha256": "5e3c780c78b78ec80541d1052f40cb2625808ec6464fb9d064dec8be0d2e34fb"
+      },
+      {
+        "load": true,
+        "name": "minus",
+        "ms": 12.99392
+      },
+      {
+        "rep": 0,
+        "name": "minus",
+        "score_sha256": "689509a687236c082f3b475bbe3cf71c3f14eafeff6878e30e15ed5f117f6284"
+      },
+      {
+        "rep": 0,
+        "order": [
+          "",
+          "plus",
+          "minus"
+        ],
+        "score_sha256": "38279f74505ed03bb4e4f4d21b5e1fdd25e1d3413542c7dbe5a90bdbc5adf22a"
+      },
+      {
+        "rep": 0,
+        "order": [
+          "minus",
+          "plus",
+          ""
+        ],
+        "score_sha256": "9d43f7e3fcc1d4f9ea4bd54cafd44e48676f4ddfd7c6cec5a39720a44b7cbf57"
+      },
+      {
+        "load": false,
+        "name": "plus",
+        "ms": 0.75882
+      },
+      {
+        "load": false,
+        "name": "minus",
+        "ms": 0.53186
+      },
+      {
+        "rep": 1,
+        "name": "",
+        "score_sha256": "ea23b174c83bfe20e69e1cd293646bdae618f9e9a8d62190493217638d5c86d0"
+      },
+      {
+        "load": true,
+        "name": "plus",
+        "ms": 6.77563
+      },
+      {
+        "rep": 1,
+        "name": "plus",
+        "score_sha256": "5e3c780c78b78ec80541d1052f40cb2625808ec6464fb9d064dec8be0d2e34fb"
+      },
+      {
+        "load": true,
+        "name": "minus",
+        "ms": 6.98999
+      },
+      {
+        "rep": 1,
+        "name": "minus",
+        "score_sha256": "689509a687236c082f3b475bbe3cf71c3f14eafeff6878e30e15ed5f117f6284"
+      },
+      {
+        "rep": 1,
+        "order": [
+          "",
+          "plus",
+          "minus"
+        ],
+        "score_sha256": "38279f74505ed03bb4e4f4d21b5e1fdd25e1d3413542c7dbe5a90bdbc5adf22a"
+      },
+      {
+        "rep": 1,
+        "order": [
+          "minus",
+          "plus",
+          ""
+        ],
+        "score_sha256": "9d43f7e3fcc1d4f9ea4bd54cafd44e48676f4ddfd7c6cec5a39720a44b7cbf57"
+      },
+      {
+        "load": false,
+        "name": "plus",
+        "ms": 0.63947
+      },
+      {
+        "load": false,
+        "name": "minus",
+        "ms": 0.48096
+      }
+    ]
+  },
+  "nb": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "69338921a41b6c3612b569e9512ed4381add660a56b0da11b647fed7ca670a75",
+    "config": "8fe16366cd48cb151ccbef95fb899fcc8870e11b4a7960c3717f84d2bc742f7b",
+    "vram": [
+      31.563,
+      0.056
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa6_i8",
+      "attn_prefill_h128_gqa6_i8",
+      "avx_attn_paged"
+    ],
+    "geometry": [],
+    "rows": [
+      {
+        "rep": 0,
+        "name": "",
+        "score_sha256": "7bcba1f20099287e306d7a6802ea71fdc0eaec73b35bd8d57338e8b05173fb51"
+      },
+      {
+        "load": true,
+        "name": "cr020-003",
+        "ms": 17.50923
+      },
+      {
+        "rep": 0,
+        "name": "cr020-003",
+        "score_sha256": "cdee154c0c09b54fdee00697530327bfe262410c0298e49217d407af8e586c28"
+      },
+      {
+        "rep": 0,
+        "order": [
+          "",
+          "cr020-003"
+        ],
+        "score_sha256": "c42a638d8bc9c82bd74fe388f21fdd961910fbe9cbb4be73b873f2548c6d8fd1"
+      },
+      {
+        "rep": 0,
+        "order": [
+          "cr020-003",
+          ""
+        ],
+        "score_sha256": "bd854bad484a20c493867f44e757d5f8c501a59067e7eef65ce4282468e53760"
+      },
+      {
+        "load": false,
+        "name": "cr020-003",
+        "ms": 0.72813
+      },
+      {
+        "rep": 1,
+        "name": "",
+        "score_sha256": "7bcba1f20099287e306d7a6802ea71fdc0eaec73b35bd8d57338e8b05173fb51"
+      },
+      {
+        "load": true,
+        "name": "cr020-003",
+        "ms": 10.33544
+      },
+      {
+        "rep": 1,
+        "name": "cr020-003",
+        "score_sha256": "cdee154c0c09b54fdee00697530327bfe262410c0298e49217d407af8e586c28"
+      },
+      {
+        "rep": 1,
+        "order": [
+          "",
+          "cr020-003"
+        ],
+        "score_sha256": "c42a638d8bc9c82bd74fe388f21fdd961910fbe9cbb4be73b873f2548c6d8fd1"
+      },
+      {
+        "rep": 1,
+        "order": [
+          "cr020-003",
+          ""
+        ],
+        "score_sha256": "bd854bad484a20c493867f44e757d5f8c501a59067e7eef65ce4282468e53760"
+      },
+      {
+        "load": false,
+        "name": "cr020-003",
+        "ms": 0.83356
+      }
+    ]
+  },
+  "aa": {
+    "build": "8a0af600e584182cc051572b468946b08e1892b24905b723b71628ef20aa18ff",
+    "plugin": "dc5da70a4cb4d97ffee2583b6b91f26cd8a436e89c0d2bb9b2f863e3bdccbe0d",
+    "config": "73112a0b79fad2a95be3898784ec40e96102d8c1292926fd59931fece39d6b36",
+    "vram": [
+      23.11,
+      23.092
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      8,
+      16
+    ],
+    "rows": [
+      {
+        "length": 192,
+        "order": [
+          0
+        ],
+        "score_sha256": "1656246833cbdad97564a9329261684642ca9698452e1a7d97524c33251ac5fe"
+      },
+      {
+        "length": 192,
+        "order": [
+          0
+        ],
+        "score_sha256": "1656246833cbdad97564a9329261684642ca9698452e1a7d97524c33251ac5fe"
+      },
+      {
+        "length": 192,
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "score_sha256": "8b21bdb3f700608a036b22f92f3ae128900a6ee19270c55380ddc625457655b5"
+      },
+      {
+        "length": 192,
+        "order": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "score_sha256": "2ea2531841d637f2eacebb51291227c8e7c6a4982b3464a0824a9e719e8457e2"
+      },
+      {
+        "length": 192,
+        "order": [
+          0,
+          5,
+          6,
+          7
+        ],
+        "score_sha256": "66ffcf2a9c2a38cc9f9825c74b7c714ef1b6bcdc0e7dc8196ba01751f7800ff5"
+      },
+      {
+        "length": 2304,
+        "order": [
+          0
+        ],
+        "score_sha256": "1046b7215e3b5541162c322407bc375a5f2fbdeb2486640620bf17417b5df70f"
+      },
+      {
+        "length": 2304,
+        "order": [
+          0
+        ],
+        "score_sha256": "1046b7215e3b5541162c322407bc375a5f2fbdeb2486640620bf17417b5df70f"
+      },
+      {
+        "length": 2304,
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "score_sha256": "520ca42d3df479c0fac8a53cfe65083298b6830a01e0e6d1f579ff09a7e6309c"
+      },
+      {
+        "length": 2304,
+        "order": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "score_sha256": "81eaca4cff905775f8e76163ed344474ac92018437fa746f2319b8dcf75be95f"
+      },
+      {
+        "length": 2304,
+        "order": [
+          0,
+          5,
+          6,
+          7
+        ],
+        "score_sha256": "11185e493859085334e4bff105a0143ada1601b6fda2088b99294c3d0febc237"
+      }
+    ]
+  },
+  "ab": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "config": "73112a0b79fad2a95be3898784ec40e96102d8c1292926fd59931fece39d6b36",
+    "vram": [
+      23.109,
+      23.092
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      8,
+      16
+    ],
+    "rows": [
+      {
+        "length": 192,
+        "order": [
+          0
+        ],
+        "score_sha256": "f1374309f670604905b08aa9234088f8c892037d668ea6aa5581b08d81b411af"
+      },
+      {
+        "length": 192,
+        "order": [
+          0
+        ],
+        "score_sha256": "f1374309f670604905b08aa9234088f8c892037d668ea6aa5581b08d81b411af"
+      },
+      {
+        "length": 192,
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "score_sha256": "6f0964865a212ce5dd13f1b13d0c98f8c1b388c9f6b935accfba66befe39fff3"
+      },
+      {
+        "length": 192,
+        "order": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "score_sha256": "8b15eeba8e47de8e99ea9a3c1d4bae93d1d7a85ad37927b9ece2af456009789c"
+      },
+      {
+        "length": 192,
+        "order": [
+          0,
+          5,
+          6,
+          7
+        ],
+        "score_sha256": "4da7aaa7f881bc5ed66c5c7aaf139fda80987b1624966d2708ed49f7e55eedac"
+      },
+      {
+        "length": 2304,
+        "order": [
+          0
+        ],
+        "score_sha256": "6da4db38deb6f87115bff05e3b7ac425577656d42f45d5dafde5d63ac9ebe695"
+      },
+      {
+        "length": 2304,
+        "order": [
+          0
+        ],
+        "score_sha256": "6da4db38deb6f87115bff05e3b7ac425577656d42f45d5dafde5d63ac9ebe695"
+      },
+      {
+        "length": 2304,
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "score_sha256": "f21b558a380b4f1affb63695420bb0a65ecc4d3aa0691262a0902862cac549c6"
+      },
+      {
+        "length": 2304,
+        "order": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "score_sha256": "c997c0e9ddb4ea76b550a98c78005b49860f570e6186b4e4902eb2e1d688b365"
+      },
+      {
+        "length": 2304,
+        "order": [
+          0,
+          5,
+          6,
+          7
+        ],
+        "score_sha256": "92dba35314897dc8366909d890596984ad0d1ef6159b0d5f49d149718b9ba35b"
+      }
+    ]
+  },
+  "gateoff": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "13876024726ae4610609a9d7bfcd33285f9e82689423694ed55fd237a211c68b",
+    "config": "73112a0b79fad2a95be3898784ec40e96102d8c1292926fd59931fece39d6b36",
+    "vram": [
+      23.11,
+      23.092
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      8,
+      16
+    ],
+    "rows": [
+      {
+        "length": 192,
+        "order": [
+          0
+        ],
+        "score_sha256": "f1374309f670604905b08aa9234088f8c892037d668ea6aa5581b08d81b411af"
+      },
+      {
+        "length": 192,
+        "order": [
+          0
+        ],
+        "score_sha256": "f1374309f670604905b08aa9234088f8c892037d668ea6aa5581b08d81b411af"
+      },
+      {
+        "length": 192,
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "score_sha256": "6f0964865a212ce5dd13f1b13d0c98f8c1b388c9f6b935accfba66befe39fff3"
+      },
+      {
+        "length": 192,
+        "order": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "score_sha256": "8b15eeba8e47de8e99ea9a3c1d4bae93d1d7a85ad37927b9ece2af456009789c"
+      },
+      {
+        "length": 192,
+        "order": [
+          0,
+          5,
+          6,
+          7
+        ],
+        "score_sha256": "4da7aaa7f881bc5ed66c5c7aaf139fda80987b1624966d2708ed49f7e55eedac"
+      },
+      {
+        "length": 2304,
+        "order": [
+          0
+        ],
+        "score_sha256": "6da4db38deb6f87115bff05e3b7ac425577656d42f45d5dafde5d63ac9ebe695"
+      },
+      {
+        "length": 2304,
+        "order": [
+          0
+        ],
+        "score_sha256": "6da4db38deb6f87115bff05e3b7ac425577656d42f45d5dafde5d63ac9ebe695"
+      },
+      {
+        "length": 2304,
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "score_sha256": "f21b558a380b4f1affb63695420bb0a65ecc4d3aa0691262a0902862cac549c6"
+      },
+      {
+        "length": 2304,
+        "order": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "score_sha256": "69e60738a2f1a3db010f82cbf619511e433a6ddcd3022511abe3676d098badb3"
+      },
+      {
+        "length": 2304,
+        "order": [
+          0,
+          5,
+          6,
+          7
+        ],
+        "score_sha256": "f1f037124725a746c734ad576b8aaf6047c5e698570e02b1cb0fc14a59de1519"
+      }
+    ]
+  },
+  "tools2": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "config": "73112a0b79fad2a95be3898784ec40e96102d8c1292926fd59931fece39d6b36",
+    "vram": [
+      23.109,
+      23.092
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      16
+    ],
+    "rows": [
+      {
+        "label": "low",
+        "model": "muse15",
+        "seconds": 0.28928,
+        "text": "PINE",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          23.109,
+          23.092
+        ]
+      },
+      {
+        "label": "high",
+        "model": "muse15",
+        "seconds": 0.30658,
+        "text": "PINE",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          23.109,
+          23.092
+        ]
+      },
+      {
+        "label": "xhigh",
+        "model": "muse15",
+        "seconds": 0.7403,
+        "text": "PINE",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          23.109,
+          23.092
+        ]
+      },
+      {
+        "label": "tool",
+        "model": "muse15",
+        "seconds": 0.54439,
+        "text": "I'll fetch the forecast for Norfolk.",
+        "finish": "tool_calls",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          23.109,
+          23.092
+        ],
+        "call": {
+          "name": "forecast",
+          "arguments": "{\"city\":\"Norfolk\"}"
+        }
+      },
+      {
+        "label": "follow",
+        "model": "muse15",
+        "seconds": 0.28128,
+        "text": "The forecast for **Norfolk** is **27 degrees**.",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          23.109,
+          23.092
+        ]
+      },
+      {
+        "label": "json",
+        "model": "muse15",
+        "seconds": 0.26736,
+        "text": "{\"color\": \"red\"}",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          23.109,
+          23.092
+        ]
+      }
+    ]
+  },
+  "fp": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "config": "d4e85332bf880db4535aaf7b344c28d4f5bb1055e5edd3d55af7f77446df21e5",
+    "vram": [
+      30.836,
+      0.056
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      16
+    ],
+    "rows": [
+      {
+        "label": "loaded",
+        "vram_gib": [
+          17.794,
+          0.056
+        ]
+      },
+      {
+        "label": "plain",
+        "model": "muse15",
+        "seconds": 0.28949,
+        "text": "Hello!",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          17.919,
+          0.056
+        ]
+      },
+      {
+        "label": "cold",
+        "model": "muse15",
+        "seconds": 1.63047,
+        "text": "Shipment reference: NX7392\nBanner color: Red",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          17.923,
+          0.056
+        ]
+      },
+      {
+        "label": "warm-new",
+        "model": "muse15",
+        "seconds": 1.59109,
+        "text": "Shipment reference: VB8271\nBanner color: Blue",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          17.923,
+          0.056
+        ]
+      },
+      {
+        "label": "mixed",
+        "model": "muse15",
+        "seconds": 2.12895,
+        "text": "Shipment reference: GR3554\nBanner color: Green",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          17.923,
+          0.056
+        ]
+      },
+      {
+        "label": "peer",
+        "model": "muse15",
+        "seconds": 2.17015,
+        "text": "Apple and banana",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          17.923,
+          0.056
+        ]
+      },
+      {
+        "label": "switch",
+        "model": "trial535",
+        "seconds": 6.39449,
+        "text": "Shipment reference: AZ9012\nBanner color: Blue",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          26.551,
+          0.056
+        ]
+      },
+      {
+        "label": "alt",
+        "model": "trial535",
+        "seconds": 0.90923,
+        "text": "1. Sparrow\n2. Owl",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          26.551,
+          0.056
+        ]
+      },
+      {
+        "label": "base",
+        "model": "muse15",
+        "seconds": 2.62129,
+        "text": "Oak and Pine",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          30.836,
+          0.056
+        ]
+      },
+      {
+        "label": "restore",
+        "model": "muse15",
+        "seconds": 1.63533,
+        "text": "Shipment reference: ZZ1255\nBanner color: Red",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          30.836,
+          0.056
+        ]
+      }
+    ]
+  },
+  "f2": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "config": "e82dc3ef8dac3f6bbbf2fc8f4c2e341e60012ada374a25564a50a1b392e86e0f",
+    "vram": [
+      19.483,
+      19.444
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      16
+    ],
+    "rows": [
+      {
+        "label": "loaded",
+        "vram_gib": [
+          9.79,
+          9.77
+        ]
+      },
+      {
+        "label": "plain",
+        "model": "muse15",
+        "seconds": 0.19676,
+        "text": "Hello!",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          9.916,
+          9.897
+        ]
+      },
+      {
+        "label": "cold",
+        "model": "muse15",
+        "seconds": 1.40235,
+        "text": "Shipment reference: NX7392\nBanner color: Red",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          9.919,
+          9.9
+        ]
+      },
+      {
+        "label": "warm-new",
+        "model": "muse15",
+        "seconds": 1.37805,
+        "text": "Shipment reference: VB8271\nBanner color: Blue",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          9.919,
+          9.9
+        ]
+      },
+      {
+        "label": "peer",
+        "model": "muse15",
+        "seconds": 1.66279,
+        "text": "Apple and banana",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          9.919,
+          9.9
+        ]
+      },
+      {
+        "label": "mixed",
+        "model": "muse15",
+        "seconds": 1.75882,
+        "text": "Shipment reference: GR3554\nBanner color: Green",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          9.919,
+          9.9
+        ]
+      },
+      {
+        "label": "switch",
+        "model": "trial535",
+        "seconds": 5.36487,
+        "text": "Shipment reference: AZ9012\nBanner color: Blue",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          19.483,
+          19.444
+        ]
+      },
+      {
+        "label": "base",
+        "model": "muse15",
+        "seconds": 0.56092,
+        "text": "Oak and Pine",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          19.483,
+          19.444
+        ]
+      },
+      {
+        "label": "alt",
+        "model": "trial535",
+        "seconds": 0.82478,
+        "text": "1. Sparrow\n2. Owl",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          19.483,
+          19.444
+        ]
+      },
+      {
+        "label": "restore",
+        "model": "muse15",
+        "seconds": 1.39655,
+        "text": "Shipment reference: ZZ1255\nBanner color: Red",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          19.483,
+          19.444
+        ]
+      }
+    ]
+  },
+  "fpauto": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "config": "26166f76317e43bb287e18f55b1ba9753dbf78d12386f530e83f8521d1c0e753",
+    "vram": [
+      30.853,
+      0.056
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      16
+    ],
+    "rows": [
+      {
+        "label": "loaded",
+        "vram_gib": [
+          21.374,
+          0.056
+        ]
+      },
+      {
+        "label": "plain",
+        "model": "muse15",
+        "seconds": 0.29353,
+        "text": "Hello!",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          21.499,
+          0.056
+        ]
+      },
+      {
+        "label": "cold",
+        "model": "muse15",
+        "seconds": 1.22779,
+        "text": "Shipment reference: NX7392\nBanner color: Red",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          21.503,
+          0.056
+        ]
+      },
+      {
+        "label": "warm-new",
+        "model": "muse15",
+        "seconds": 1.1761,
+        "text": "Shipment reference: VB8271\nBanner color: Blue",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          21.503,
+          0.056
+        ]
+      },
+      {
+        "label": "mixed",
+        "model": "muse15",
+        "seconds": 1.62656,
+        "text": "Shipment reference: GR3554\nBanner color: Green",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          21.503,
+          0.056
+        ]
+      },
+      {
+        "label": "peer",
+        "model": "muse15",
+        "seconds": 1.7978,
+        "text": "Apple and banana",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          21.503,
+          0.056
+        ]
+      },
+      {
+        "label": "switch",
+        "model": "trial535",
+        "seconds": 5.21278,
+        "text": "Shipment reference: AZ9012\nBanner color: Blue",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          30.131,
+          0.056
+        ]
+      },
+      {
+        "label": "alt",
+        "model": "trial535",
+        "seconds": 0.94866,
+        "text": "1. Sparrow\n2. Owl",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          30.131,
+          0.056
+        ]
+      },
+      {
+        "label": "base",
+        "model": "muse15",
+        "seconds": 3.20924,
+        "text": "Oak and Pine",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          30.853,
+          0.056
+        ]
+      },
+      {
+        "label": "restore",
+        "model": "muse15",
+        "seconds": 1.26645,
+        "text": "Shipment reference: ZZ1255\nBanner color: Red",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          30.853,
+          0.056
+        ]
+      }
+    ]
+  },
+  "gpuvis": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "config": "2bc77a916f887da0ea2f8a6c533fc2661c4d7544620d98ce8b52623689fcb5f5",
+    "vram": [
+      26.426,
+      0.056
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      16
+    ],
+    "rows": [
+      {
+        "label": "loaded",
+        "vram_gib": [
+          26.298,
+          0.056
+        ]
+      },
+      {
+        "label": "plain",
+        "model": "muse15",
+        "seconds": 0.29473,
+        "text": "Hello!",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          26.423,
+          0.056
+        ]
+      },
+      {
+        "label": "cold",
+        "model": "muse15",
+        "seconds": 1.22338,
+        "text": "Shipment reference: NX7392\nBanner color: Red",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          26.426,
+          0.056
+        ]
+      },
+      {
+        "label": "warm-new",
+        "model": "muse15",
+        "seconds": 1.17437,
+        "text": "Shipment reference: VB8271\nBanner color: Blue",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          26.426,
+          0.056
+        ]
+      },
+      {
+        "label": "mixed",
+        "model": "muse15",
+        "seconds": 1.62477,
+        "text": "Shipment reference: GR3554\nBanner color: Green",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          26.426,
+          0.056
+        ]
+      },
+      {
+        "label": "peer",
+        "model": "muse15",
+        "seconds": 1.79546,
+        "text": "Apple and banana",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          26.426,
+          0.056
+        ]
+      }
+    ]
+  },
+  "vsmall": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "config": "555e8c5905b3776798951cd3bfb699f5f7542296a965745a6bb5252b98a5130b",
+    "vram": [
+      26.426,
+      0.056
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      16
+    ],
+    "rows": [
+      {
+        "label": "loaded",
+        "vram_gib": [
+          26.298,
+          0.056
+        ]
+      },
+      {
+        "label": "plain",
+        "model": "muse15",
+        "seconds": 0.28945,
+        "text": "Hello!",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          26.423,
+          0.056
+        ]
+      },
+      {
+        "label": "cold",
+        "model": "muse15",
+        "seconds": 0.71801,
+        "text": "Shipment reference: NX7392\nBanner color: Red",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          26.426,
+          0.056
+        ]
+      },
+      {
+        "label": "warm-new",
+        "model": "muse15",
+        "seconds": 0.71229,
+        "text": "Shipment reference: VB8271\nBanner color: Blue",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          26.426,
+          0.056
+        ]
+      },
+      {
+        "label": "mixed",
+        "model": "muse15",
+        "seconds": 1.01923,
+        "text": "Shipment reference: GR3554\nBanner color: Green",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          26.426,
+          0.056
+        ]
+      },
+      {
+        "label": "peer",
+        "model": "muse15",
+        "seconds": 1.33068,
+        "text": "Apple and banana",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          26.426,
+          0.056
+        ]
+      }
+    ]
+  },
+  "vram": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "config": "53afcd90e3e2750717f8bf6cd9bb8e656bbc554bc350479c74d0510f9f8d2b07",
+    "vram": [
+      22.846,
+      0.056
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      16
+    ],
+    "rows": [
+      {
+        "label": "loaded",
+        "vram_gib": [
+          22.718,
+          0.056
+        ]
+      },
+      {
+        "label": "plain",
+        "model": "muse15",
+        "seconds": 0.2924,
+        "text": "Hello!",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          22.843,
+          0.056
+        ]
+      },
+      {
+        "label": "cold",
+        "model": "muse15",
+        "seconds": 1.63955,
+        "text": "Shipment reference: NX7392\nBanner color: Red",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          22.846,
+          0.056
+        ]
+      },
+      {
+        "label": "warm-new",
+        "model": "muse15",
+        "seconds": 1.59862,
+        "text": "Shipment reference: VB8271\nBanner color: Blue",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          22.846,
+          0.056
+        ]
+      },
+      {
+        "label": "mixed",
+        "model": "muse15",
+        "seconds": 2.14066,
+        "text": "Shipment reference: GR3554\nBanner color: Green",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          22.846,
+          0.056
+        ]
+      },
+      {
+        "label": "peer",
+        "model": "muse15",
+        "seconds": 2.18132,
+        "text": "Apple and banana",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          22.846,
+          0.056
+        ]
+      }
+    ]
+  },
+  "vdisk": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "config": "33fb9f20015f02b482838e29c5fda0e66735058a05056adf5ebf16f76ade80ea",
+    "vram": [
+      22.846,
+      0.056
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      16
+    ],
+    "rows": [
+      {
+        "label": "loaded",
+        "vram_gib": [
+          22.718,
+          0.056
+        ]
+      },
+      {
+        "label": "plain",
+        "model": "muse15",
+        "seconds": 0.28554,
+        "text": "Hello!",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          22.843,
+          0.056
+        ]
+      },
+      {
+        "label": "cold",
+        "model": "muse15",
+        "seconds": 2.32701,
+        "text": "Shipment reference: NX7392\nBanner color: Red",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          22.846,
+          0.056
+        ]
+      },
+      {
+        "label": "warm-new",
+        "model": "muse15",
+        "seconds": 1.6015,
+        "text": "Shipment reference: VB8271\nBanner color: Blue",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          22.846,
+          0.056
+        ]
+      },
+      {
+        "label": "mixed",
+        "model": "muse15",
+        "seconds": 2.14496,
+        "text": "Shipment reference: GR3554\nBanner color: Green",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          22.846,
+          0.056
+        ]
+      },
+      {
+        "label": "peer",
+        "model": "muse15",
+        "seconds": 2.18632,
+        "text": "Apple and banana",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          22.846,
+          0.056
+        ]
+      },
+      {
+        "label": "idle",
+        "vram_gib": [
+          22.846,
+          0.056
+        ]
+      },
+      {
+        "label": "expired",
+        "model": "muse15",
+        "seconds": 2.31502,
+        "text": "Shipment reference: PE8393\nBanner color: Red",
+        "finish": "stop",
+        "score_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "vram_gib": [
+          22.846,
+          0.056
+        ]
+      }
+    ]
+  },
+  "ftx": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "config": "e82dc3ef8dac3f6bbbf2fc8f4c2e341e60012ada374a25564a50a1b392e86e0f",
+    "vram": [
+      19.48,
+      19.441
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      16
+    ],
+    "rows": [
+      {
+        "label": "base",
+        "aliases": [
+          "muse15"
+        ],
+        "input": "28ee3a236b0e0be5da08feb8533574e06c632d65f8d7675fcb31d5295527a6e0",
+        "wall": 1.00009,
+        "aggregate_tps": 127.98855,
+        "rows": [
+          {
+            "first": 0.1528,
+            "elapsed": 1.00003,
+            "decode": 149.94388,
+            "digest": "0ec129c2dcf4ec6aa37cb06472851ac0ada1fc2f8703091febf9541ed1fe59b3",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "switch",
+        "aliases": [
+          "trial535"
+        ],
+        "input": "28ee3a236b0e0be5da08feb8533574e06c632d65f8d7675fcb31d5295527a6e0",
+        "wall": 4.6057,
+        "aggregate_tps": 27.79163,
+        "rows": [
+          {
+            "first": 3.75037,
+            "elapsed": 4.60565,
+            "decode": 148.52441,
+            "digest": "1816da09f91ec5059e44896654602ed640a5b7f0ce16832c11ea51372cd46ef4",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "warm",
+        "aliases": [
+          "trial535"
+        ],
+        "input": "28ee3a236b0e0be5da08feb8533574e06c632d65f8d7675fcb31d5295527a6e0",
+        "wall": 1.00897,
+        "aggregate_tps": 126.86173,
+        "rows": [
+          {
+            "first": 0.15173,
+            "elapsed": 1.00889,
+            "decode": 148.22098,
+            "digest": "1816da09f91ec5059e44896654602ed640a5b7f0ce16832c11ea51372cd46ef4",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "paired",
+        "aliases": [
+          "muse15",
+          "trial535",
+          "muse15",
+          "trial535"
+        ],
+        "input": "047e7b839ffa1d06b8fa3b93681a435e4a92c5671fa9bd0b76d9eaf03bc4e104",
+        "wall": 2.77424,
+        "aggregate_tps": 184.55506,
+        "rows": [
+          {
+            "first": 0.15037,
+            "elapsed": 2.6396,
+            "decode": 51.0236,
+            "digest": "c86d11bd9f232a342184d9b989a2832b3b1723ad2ea59cf87842d9a5e398cd77",
+            "cache": 0
+          },
+          {
+            "first": 0.3053,
+            "elapsed": 2.77418,
+            "decode": 51.44497,
+            "digest": "5dcbd61b87c2c953f41d2ce064f296787bf3ad6860606919a793e0206b5cdf90",
+            "cache": 0
+          },
+          {
+            "first": 0.48395,
+            "elapsed": 1.70393,
+            "decode": 104.11523,
+            "digest": "66f0b57437fba33ad70fb899d9b2339ea8178842441c4e249ebe7a3b8053ea95",
+            "cache": 0
+          },
+          {
+            "first": 0.6656,
+            "elapsed": 2.72709,
+            "decode": 61.6151,
+            "digest": "d308645c703505db67ad455bd79dab5ca154e2629c27473f7cc0ef15a4d359ab",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "reverse",
+        "aliases": [
+          "trial535",
+          "muse15",
+          "trial535",
+          "muse15"
+        ],
+        "input": "047e7b839ffa1d06b8fa3b93681a435e4a92c5671fa9bd0b76d9eaf03bc4e104",
+        "wall": 2.77751,
+        "aggregate_tps": 184.33775,
+        "rows": [
+          {
+            "first": 0.30455,
+            "elapsed": 2.77747,
+            "decode": 51.35946,
+            "digest": "5dcbd61b87c2c953f41d2ce064f296787bf3ad6860606919a793e0206b5cdf90",
+            "cache": 0
+          },
+          {
+            "first": 0.1504,
+            "elapsed": 2.64298,
+            "decode": 50.95682,
+            "digest": "c86d11bd9f232a342184d9b989a2832b3b1723ad2ea59cf87842d9a5e398cd77",
+            "cache": 0
+          },
+          {
+            "first": 0.66787,
+            "elapsed": 2.73016,
+            "decode": 61.58614,
+            "digest": "d308645c703505db67ad455bd79dab5ca154e2629c27473f7cc0ef15a4d359ab",
+            "cache": 0
+          },
+          {
+            "first": 0.4844,
+            "elapsed": 1.70617,
+            "decode": 103.96545,
+            "digest": "66f0b57437fba33ad70fb899d9b2339ea8178842441c4e249ebe7a3b8053ea95",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "restore",
+        "aliases": [
+          "muse15"
+        ],
+        "input": "28ee3a236b0e0be5da08feb8533574e06c632d65f8d7675fcb31d5295527a6e0",
+        "wall": 1.00544,
+        "aggregate_tps": 127.30696,
+        "rows": [
+          {
+            "first": 0.15253,
+            "elapsed": 1.00539,
+            "decode": 148.99195,
+            "digest": "0ec129c2dcf4ec6aa37cb06472851ac0ada1fc2f8703091febf9541ed1fe59b3",
+            "cache": 0
+          }
+        ]
+      }
+    ]
+  },
+  "fsx": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "config": "26166f76317e43bb287e18f55b1ba9753dbf78d12386f530e83f8521d1c0e753",
+    "vram": [
+      30.884,
+      0.056
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      16
+    ],
+    "rows": [
+      {
+        "label": "base",
+        "aliases": [
+          "muse15"
+        ],
+        "input": "28ee3a236b0e0be5da08feb8533574e06c632d65f8d7675fcb31d5295527a6e0",
+        "wall": 1.73569,
+        "aggregate_tps": 73.74583,
+        "rows": [
+          {
+            "first": 0.25936,
+            "elapsed": 1.73563,
+            "decode": 86.04057,
+            "digest": "c86d11bd9f232a342184d9b989a2832b3b1723ad2ea59cf87842d9a5e398cd77",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "switch",
+        "aliases": [
+          "trial535"
+        ],
+        "input": "28ee3a236b0e0be5da08feb8533574e06c632d65f8d7675fcb31d5295527a6e0",
+        "wall": 5.29634,
+        "aggregate_tps": 24.16765,
+        "rows": [
+          {
+            "first": 3.74315,
+            "elapsed": 5.29628,
+            "decode": 81.78069,
+            "digest": "1816da09f91ec5059e44896654602ed640a5b7f0ce16832c11ea51372cd46ef4",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "warm",
+        "aliases": [
+          "trial535"
+        ],
+        "input": "28ee3a236b0e0be5da08feb8533574e06c632d65f8d7675fcb31d5295527a6e0",
+        "wall": 1.8183,
+        "aggregate_tps": 70.39538,
+        "rows": [
+          {
+            "first": 0.2597,
+            "elapsed": 1.81824,
+            "decode": 81.49851,
+            "digest": "1816da09f91ec5059e44896654602ed640a5b7f0ce16832c11ea51372cd46ef4",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "paired",
+        "aliases": [
+          "muse15",
+          "trial535",
+          "muse15",
+          "trial535"
+        ],
+        "input": "047e7b839ffa1d06b8fa3b93681a435e4a92c5671fa9bd0b76d9eaf03bc4e104",
+        "wall": 9.7441,
+        "aggregate_tps": 52.54461,
+        "rows": [
+          {
+            "first": 1.9905,
+            "elapsed": 4.43748,
+            "decode": 51.90743,
+            "digest": "d9c9815b5128af1b4e35071c1c6268426384bcdd497cc503e6c288005ada5e64",
+            "cache": 0
+          },
+          {
+            "first": 7.62531,
+            "elapsed": 9.74403,
+            "decode": 59.94765,
+            "digest": "6862e0c5af9815cde92678e4c1030e0b8b8a5747432e2cccb84f7010646687b8",
+            "cache": 0
+          },
+          {
+            "first": 2.29302,
+            "elapsed": 4.48131,
+            "decode": 58.04234,
+            "digest": "bca531b42609950f1bb48871033ae1facfe0776cda47f95fcdd68eed39d51c84",
+            "cache": 0
+          },
+          {
+            "first": 7.6252,
+            "elapsed": 9.54172,
+            "decode": 66.2771,
+            "digest": "d308645c703505db67ad455bd79dab5ca154e2629c27473f7cc0ef15a4d359ab",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "reverse",
+        "aliases": [
+          "trial535",
+          "muse15",
+          "trial535",
+          "muse15"
+        ],
+        "input": "047e7b839ffa1d06b8fa3b93681a435e4a92c5671fa9bd0b76d9eaf03bc4e104",
+        "wall": 8.14929,
+        "aggregate_tps": 62.82755,
+        "rows": [
+          {
+            "first": 0.44202,
+            "elapsed": 2.5825,
+            "decode": 59.3375,
+            "digest": "6862e0c5af9815cde92678e4c1030e0b8b8a5747432e2cccb84f7010646687b8",
+            "cache": 0
+          },
+          {
+            "first": 5.95273,
+            "elapsed": 8.14926,
+            "decode": 57.83282,
+            "digest": "d9c9815b5128af1b4e35071c1c6268426384bcdd497cc503e6c288005ada5e64",
+            "cache": 0
+          },
+          {
+            "first": 0.44192,
+            "elapsed": 2.37961,
+            "decode": 65.54869,
+            "digest": "d308645c703505db67ad455bd79dab5ca154e2629c27473f7cc0ef15a4d359ab",
+            "cache": 0
+          },
+          {
+            "first": 5.95263,
+            "elapsed": 8.14919,
+            "decode": 57.82212,
+            "digest": "bca531b42609950f1bb48871033ae1facfe0776cda47f95fcdd68eed39d51c84",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "restore",
+        "aliases": [
+          "muse15"
+        ],
+        "input": "28ee3a236b0e0be5da08feb8533574e06c632d65f8d7675fcb31d5295527a6e0",
+        "wall": 1.75086,
+        "aggregate_tps": 73.10683,
+        "rows": [
+          {
+            "first": 0.26381,
+            "elapsed": 1.7508,
+            "decode": 85.41974,
+            "digest": "c86d11bd9f232a342184d9b989a2832b3b1723ad2ea59cf87842d9a5e398cd77",
+            "cache": 0
+          }
+        ]
+      }
+    ]
+  },
+  "f1r": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "config": "d4e85332bf880db4535aaf7b344c28d4f5bb1055e5edd3d55af7f77446df21e5",
+    "vram": [
+      30.867,
+      0.056
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      16
+    ],
+    "rows": [
+      {
+        "label": "base",
+        "aliases": [
+          "muse15"
+        ],
+        "input": "28ee3a236b0e0be5da08feb8533574e06c632d65f8d7675fcb31d5295527a6e0",
+        "wall": 1.73581,
+        "aggregate_tps": 73.74091,
+        "rows": [
+          {
+            "first": 0.25855,
+            "elapsed": 1.73575,
+            "decode": 85.98761,
+            "digest": "c86d11bd9f232a342184d9b989a2832b3b1723ad2ea59cf87842d9a5e398cd77",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "switch",
+        "aliases": [
+          "trial535"
+        ],
+        "input": "28ee3a236b0e0be5da08feb8533574e06c632d65f8d7675fcb31d5295527a6e0",
+        "wall": 5.52203,
+        "aggregate_tps": 23.17987,
+        "rows": [
+          {
+            "first": 3.96864,
+            "elapsed": 5.52195,
+            "decode": 81.77731,
+            "digest": "1816da09f91ec5059e44896654602ed640a5b7f0ce16832c11ea51372cd46ef4",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "warm",
+        "aliases": [
+          "trial535"
+        ],
+        "input": "28ee3a236b0e0be5da08feb8533574e06c632d65f8d7675fcb31d5295527a6e0",
+        "wall": 1.82094,
+        "aggregate_tps": 70.29326,
+        "rows": [
+          {
+            "first": 0.26106,
+            "elapsed": 1.82086,
+            "decode": 81.44855,
+            "digest": "1816da09f91ec5059e44896654602ed640a5b7f0ce16832c11ea51372cd46ef4",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "paired",
+        "aliases": [
+          "muse15",
+          "trial535",
+          "muse15",
+          "trial535"
+        ],
+        "input": "047e7b839ffa1d06b8fa3b93681a435e4a92c5671fa9bd0b76d9eaf03bc4e104",
+        "wall": 8.95146,
+        "aggregate_tps": 57.19735,
+        "rows": [
+          {
+            "first": 1.45014,
+            "elapsed": 3.91934,
+            "decode": 51.44014,
+            "digest": "d9c9815b5128af1b4e35071c1c6268426384bcdd497cc503e6c288005ada5e64",
+            "cache": 0
+          },
+          {
+            "first": 6.81606,
+            "elapsed": 8.9514,
+            "decode": 59.48441,
+            "digest": "6862e0c5af9815cde92678e4c1030e0b8b8a5747432e2cccb84f7010646687b8",
+            "cache": 0
+          },
+          {
+            "first": 1.75564,
+            "elapsed": 3.96384,
+            "decode": 57.52423,
+            "digest": "bca531b42609950f1bb48871033ae1facfe0776cda47f95fcdd68eed39d51c84",
+            "cache": 0
+          },
+          {
+            "first": 6.81617,
+            "elapsed": 8.7471,
+            "decode": 65.78158,
+            "digest": "d308645c703505db67ad455bd79dab5ca154e2629c27473f7cc0ef15a4d359ab",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "reverse",
+        "aliases": [
+          "trial535",
+          "muse15",
+          "trial535",
+          "muse15"
+        ],
+        "input": "047e7b839ffa1d06b8fa3b93681a435e4a92c5671fa9bd0b76d9eaf03bc4e104",
+        "wall": 7.99215,
+        "aggregate_tps": 64.06288,
+        "rows": [
+          {
+            "first": 0.44569,
+            "elapsed": 2.61013,
+            "decode": 58.68167,
+            "digest": "6862e0c5af9815cde92678e4c1030e0b8b8a5747432e2cccb84f7010646687b8",
+            "cache": 0
+          },
+          {
+            "first": 5.48092,
+            "elapsed": 7.94679,
+            "decode": 51.5089,
+            "digest": "d9c9815b5128af1b4e35071c1c6268426384bcdd497cc503e6c288005ada5e64",
+            "cache": 0
+          },
+          {
+            "first": 0.44558,
+            "elapsed": 2.40469,
+            "decode": 64.8315,
+            "digest": "d308645c703505db67ad455bd79dab5ca154e2629c27473f7cc0ef15a4d359ab",
+            "cache": 0
+          },
+          {
+            "first": 5.78814,
+            "elapsed": 7.99208,
+            "decode": 57.6326,
+            "digest": "bca531b42609950f1bb48871033ae1facfe0776cda47f95fcdd68eed39d51c84",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "restore",
+        "aliases": [
+          "muse15"
+        ],
+        "input": "28ee3a236b0e0be5da08feb8533574e06c632d65f8d7675fcb31d5295527a6e0",
+        "wall": 1.75943,
+        "aggregate_tps": 72.751,
+        "rows": [
+          {
+            "first": 0.26263,
+            "elapsed": 1.75937,
+            "decode": 84.86277,
+            "digest": "c86d11bd9f232a342184d9b989a2832b3b1723ad2ea59cf87842d9a5e398cd77",
+            "cache": 0
+          }
+        ]
+      }
+    ]
+  },
+  "f2old": {
+    "build": "8a0af600e584182cc051572b468946b08e1892b24905b723b71628ef20aa18ff",
+    "plugin": "dc5da70a4cb4d97ffee2583b6b91f26cd8a436e89c0d2bb9b2f863e3bdccbe0d",
+    "config": "e82dc3ef8dac3f6bbbf2fc8f4c2e341e60012ada374a25564a50a1b392e86e0f",
+    "vram": [
+      20.34,
+      20.301
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      16
+    ],
+    "rows": [
+      {
+        "label": "base",
+        "aliases": [
+          "muse15"
+        ],
+        "input": "28ee3a236b0e0be5da08feb8533574e06c632d65f8d7675fcb31d5295527a6e0",
+        "wall": 1.13694,
+        "aggregate_tps": 112.58289,
+        "rows": [
+          {
+            "first": 0.15201,
+            "elapsed": 1.13687,
+            "decode": 128.98498,
+            "digest": "b3cf02ef971006ba7785f90f20dca10f3ff4b4db6393ff5e68ed8947c8697d82",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "switch",
+        "aliases": [
+          "trial535"
+        ],
+        "input": "28ee3a236b0e0be5da08feb8533574e06c632d65f8d7675fcb31d5295527a6e0",
+        "wall": 4.99553,
+        "aggregate_tps": 25.6229,
+        "rows": [
+          {
+            "first": 3.99435,
+            "elapsed": 4.99547,
+            "decode": 126.88469,
+            "digest": "7b4f782a9b7f9a8e02f7d42dd7a4164238bcef17087601c52916303c05d07ea1",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "warm",
+        "aliases": [
+          "trial535"
+        ],
+        "input": "28ee3a236b0e0be5da08feb8533574e06c632d65f8d7675fcb31d5295527a6e0",
+        "wall": 1.15072,
+        "aggregate_tps": 111.23428,
+        "rows": [
+          {
+            "first": 0.152,
+            "elapsed": 1.15066,
+            "decode": 127.19721,
+            "digest": "7b4f782a9b7f9a8e02f7d42dd7a4164238bcef17087601c52916303c05d07ea1",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "paired",
+        "aliases": [
+          "muse15",
+          "trial535",
+          "muse15",
+          "trial535"
+        ],
+        "input": "047e7b839ffa1d06b8fa3b93681a435e4a92c5671fa9bd0b76d9eaf03bc4e104",
+        "wall": 3.07016,
+        "aggregate_tps": 166.7665,
+        "rows": [
+          {
+            "first": 0.15187,
+            "elapsed": 2.99863,
+            "decode": 44.61557,
+            "digest": "b3cf02ef971006ba7785f90f20dca10f3ff4b4db6393ff5e68ed8947c8697d82",
+            "cache": 0
+          },
+          {
+            "first": 0.30693,
+            "elapsed": 3.0701,
+            "decode": 45.96595,
+            "digest": "7b4f782a9b7f9a8e02f7d42dd7a4164238bcef17087601c52916303c05d07ea1",
+            "cache": 0
+          },
+          {
+            "first": 0.48765,
+            "elapsed": 1.78942,
+            "decode": 97.57372,
+            "digest": "791095df5b52bab4f24fd78fbdb2cd8620c53fa2276133cdc2b5e7aac1590209",
+            "cache": 0
+          },
+          {
+            "first": 0.67064,
+            "elapsed": 2.8793,
+            "decode": 57.50845,
+            "digest": "d308645c703505db67ad455bd79dab5ca154e2629c27473f7cc0ef15a4d359ab",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "reverse",
+        "aliases": [
+          "trial535",
+          "muse15",
+          "trial535",
+          "muse15"
+        ],
+        "input": "047e7b839ffa1d06b8fa3b93681a435e4a92c5671fa9bd0b76d9eaf03bc4e104",
+        "wall": 3.07646,
+        "aggregate_tps": 166.42495,
+        "rows": [
+          {
+            "first": 0.15218,
+            "elapsed": 3.07639,
+            "decode": 43.43414,
+            "digest": "7b4f782a9b7f9a8e02f7d42dd7a4164238bcef17087601c52916303c05d07ea1",
+            "cache": 0
+          },
+          {
+            "first": 0.30733,
+            "elapsed": 3.02955,
+            "decode": 46.65719,
+            "digest": "b3cf02ef971006ba7785f90f20dca10f3ff4b4db6393ff5e68ed8947c8697d82",
+            "cache": 0
+          },
+          {
+            "first": 0.48882,
+            "elapsed": 2.86174,
+            "decode": 53.52475,
+            "digest": "d308645c703505db67ad455bd79dab5ca154e2629c27473f7cc0ef15a4d359ab",
+            "cache": 0
+          },
+          {
+            "first": 0.67288,
+            "elapsed": 1.82493,
+            "decode": 110.26983,
+            "digest": "791095df5b52bab4f24fd78fbdb2cd8620c53fa2276133cdc2b5e7aac1590209",
+            "cache": 0
+          }
+        ]
+      },
+      {
+        "label": "restore",
+        "aliases": [
+          "muse15"
+        ],
+        "input": "28ee3a236b0e0be5da08feb8533574e06c632d65f8d7675fcb31d5295527a6e0",
+        "wall": 1.15574,
+        "aggregate_tps": 110.75155,
+        "rows": [
+          {
+            "first": 0.15338,
+            "elapsed": 1.15563,
+            "decode": 126.75947,
+            "digest": "b3cf02ef971006ba7785f90f20dca10f3ff4b4db6393ff5e68ed8947c8697d82",
+            "cache": 0
+          }
+        ]
+      }
+    ]
+  },
+  "ans0": {
+    "build": "8a0af600e584182cc051572b468946b08e1892b24905b723b71628ef20aa18ff",
+    "plugin": "dc5da70a4cb4d97ffee2583b6b91f26cd8a436e89c0d2bb9b2f863e3bdccbe0d",
+    "config": "73112a0b79fad2a95be3898784ec40e96102d8c1292926fd59931fece39d6b36",
+    "vram": [
+      23.11,
+      23.092
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      4,
+      8,
+      16
+    ],
+    "rows": [
+      {
+        "width": 1,
+        "wall": 0.27782,
+        "answers": [
+          {
+            "index": 0,
+            "seconds": 0.27774,
+            "generated": 54,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "Bristol"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.25544,
+        "answers": [
+          {
+            "index": 1,
+            "seconds": 0.25536,
+            "generated": 52,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "34"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.36512,
+        "answers": [
+          {
+            "index": 2,
+            "seconds": 0.36504,
+            "generated": 91,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "21"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.27863,
+        "answers": [
+          {
+            "index": 3,
+            "seconds": 0.27853,
+            "generated": 79,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "FR-108"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.2329,
+        "answers": [
+          {
+            "index": 4,
+            "seconds": 0.23282,
+            "generated": 42,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "Sn"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.32377,
+        "answers": [
+          {
+            "index": 5,
+            "seconds": 0.32371,
+            "generated": 76,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "green"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.41382,
+        "answers": [
+          {
+            "index": 6,
+            "seconds": 0.41375,
+            "generated": 85,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "YES"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.27893,
+        "answers": [
+          {
+            "index": 7,
+            "seconds": 0.27886,
+            "generated": 52,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "AVOCADO"
+          }
+        ]
+      },
+      {
+        "width": 8,
+        "wall": 1.06291,
+        "answers": [
+          {
+            "index": 0,
+            "seconds": 0.88277,
+            "generated": 54,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "Bristol"
+          },
+          {
+            "index": 1,
+            "seconds": 0.96949,
+            "generated": 60,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "34"
+          },
+          {
+            "index": 2,
+            "seconds": 0.91055,
+            "generated": 63,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "21"
+          },
+          {
+            "index": 3,
+            "seconds": 0.96911,
+            "generated": 65,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "FR-108"
+          },
+          {
+            "index": 4,
+            "seconds": 0.85158,
+            "generated": 46,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "Sn"
+          },
+          {
+            "index": 5,
+            "seconds": 1.03082,
+            "generated": 76,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "green"
+          },
+          {
+            "index": 6,
+            "seconds": 1.0618,
+            "generated": 77,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "YES"
+          },
+          {
+            "index": 7,
+            "seconds": 0.85109,
+            "generated": 44,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "AVOCADO"
+          }
+        ]
+      }
+    ]
+  },
+  "ans1": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "config": "995af74c70dbf05c443f3d6e671704953812204dfcdad0957d8f46a2c980505e",
+    "vram": [
+      31.009,
+      0.056
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      4,
+      16
+    ],
+    "rows": [
+      {
+        "width": 1,
+        "wall": 0.4823,
+        "answers": [
+          {
+            "index": 0,
+            "seconds": 0.48221,
+            "generated": 54,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "Bristol"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.44386,
+        "answers": [
+          {
+            "index": 1,
+            "seconds": 0.44377,
+            "generated": 52,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "34"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.63619,
+        "answers": [
+          {
+            "index": 2,
+            "seconds": 0.63612,
+            "generated": 91,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "21"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.48369,
+        "answers": [
+          {
+            "index": 3,
+            "seconds": 0.48362,
+            "generated": 79,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "FR-108"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.40452,
+        "answers": [
+          {
+            "index": 4,
+            "seconds": 0.40443,
+            "generated": 42,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "Sn"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.56467,
+        "answers": [
+          {
+            "index": 5,
+            "seconds": 0.56457,
+            "generated": 76,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "green"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.72431,
+        "answers": [
+          {
+            "index": 6,
+            "seconds": 0.72423,
+            "generated": 85,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "YES"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.48484,
+        "answers": [
+          {
+            "index": 7,
+            "seconds": 0.48473,
+            "generated": 52,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "AVOCADO"
+          }
+        ]
+      },
+      {
+        "width": 8,
+        "wall": 1.63919,
+        "answers": [
+          {
+            "index": 0,
+            "seconds": 1.45154,
+            "generated": 54,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "Bristol"
+          },
+          {
+            "index": 1,
+            "seconds": 1.39933,
+            "generated": 59,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "34"
+          },
+          {
+            "index": 2,
+            "seconds": 1.45128,
+            "generated": 63,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "21"
+          },
+          {
+            "index": 3,
+            "seconds": 1.54357,
+            "generated": 65,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "FR-108"
+          },
+          {
+            "index": 4,
+            "seconds": 1.34808,
+            "generated": 46,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "Sn"
+          },
+          {
+            "index": 5,
+            "seconds": 1.45089,
+            "generated": 64,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "green"
+          },
+          {
+            "index": 6,
+            "seconds": 1.63843,
+            "generated": 72,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "YES"
+          },
+          {
+            "index": 7,
+            "seconds": 1.29485,
+            "generated": 44,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "AVOCADO"
+          }
+        ]
+      }
+    ]
+  },
+  "ans2": {
+    "build": "a42c2bea47259869a5838135677f9553ef21ea87b6cb810d237e53771892b785",
+    "plugin": "3aa8cc50cd878d9ea3dc234b98c7f13fba9ce12d926a753e2f3170f44f33bf89",
+    "config": "73112a0b79fad2a95be3898784ec40e96102d8c1292926fd59931fece39d6b36",
+    "vram": [
+      23.109,
+      23.092
+    ],
+    "kernels": [
+      "attn_decode_h128_gqa16_i8",
+      "attn_decode_h128_gqa16w_i8",
+      "attn_decode_h128_gqa4_i8",
+      "attn_prefill_h128_gqa16_i8",
+      "attn_window_h128_gqa16_i8kv",
+      "avx_attn_paged"
+    ],
+    "geometry": [
+      4,
+      8,
+      16
+    ],
+    "rows": [
+      {
+        "width": 1,
+        "wall": 0.2712,
+        "answers": [
+          {
+            "index": 0,
+            "seconds": 0.27112,
+            "generated": 54,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "Bristol"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.25019,
+        "answers": [
+          {
+            "index": 1,
+            "seconds": 0.2501,
+            "generated": 52,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "34"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.35669,
+        "answers": [
+          {
+            "index": 2,
+            "seconds": 0.35662,
+            "generated": 91,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "21"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.27255,
+        "answers": [
+          {
+            "index": 3,
+            "seconds": 0.27248,
+            "generated": 79,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "FR-108"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.22857,
+        "answers": [
+          {
+            "index": 4,
+            "seconds": 0.2285,
+            "generated": 42,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "Sn"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.31674,
+        "answers": [
+          {
+            "index": 5,
+            "seconds": 0.31667,
+            "generated": 76,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "green"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.40429,
+        "answers": [
+          {
+            "index": 6,
+            "seconds": 0.4042,
+            "generated": 77,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "YES"
+          }
+        ]
+      },
+      {
+        "width": 1,
+        "wall": 0.29525,
+        "answers": [
+          {
+            "index": 7,
+            "seconds": 0.29514,
+            "generated": 52,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "AVOCADO"
+          }
+        ]
+      },
+      {
+        "width": 8,
+        "wall": 0.97748,
+        "answers": [
+          {
+            "index": 0,
+            "seconds": 0.85856,
+            "generated": 54,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "Bristol"
+          },
+          {
+            "index": 1,
+            "seconds": 0.85827,
+            "generated": 59,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "34"
+          },
+          {
+            "index": 2,
+            "seconds": 0.88202,
+            "generated": 63,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "21"
+          },
+          {
+            "index": 3,
+            "seconds": 0.91131,
+            "generated": 65,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "FR-108"
+          },
+          {
+            "index": 4,
+            "seconds": 0.74332,
+            "generated": 38,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "Sn"
+          },
+          {
+            "index": 5,
+            "seconds": 0.91106,
+            "generated": 64,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "green"
+          },
+          {
+            "index": 6,
+            "seconds": 0.97672,
+            "generated": 72,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "YES"
+          },
+          {
+            "index": 7,
+            "seconds": 0.82997,
+            "generated": 44,
+            "finish": "stop",
+            "visible": true,
+            "exact": true,
+            "answer": "AVOCADO"
+          }
+        ]
+      }
+    ]
+  },
+  "gateoff_vs_aa": {
+    "pairs": 28,
+    "same_token": 28,
+    "repeated_histories": 8,
+    "histories_with_id_drift": [
+      0,
+      0
+    ],
+    "histories_with_top5_drift": [
+      2,
+      1
+    ],
+    "identical_top5": 0,
+    "max_common_winner_logprob_shift": 0.12635445594787598
+  },
+  "gateoff_vs_ab": {
+    "pairs": 28,
+    "same_token": 28,
+    "repeated_histories": 8,
+    "histories_with_id_drift": [
+      0,
+      0
+    ],
+    "histories_with_top5_drift": [
+      2,
+      1
+    ],
+    "identical_top5": 24,
+    "max_common_winner_logprob_shift": 0.12255191802978516
+  },
+  "full_tp1": [
+    24,
+    96
+  ],
+  "full_tp2": [
+    33,
+    96
+  ]
+}

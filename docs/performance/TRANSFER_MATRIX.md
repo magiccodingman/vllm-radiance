@@ -2,6 +2,12 @@
 
 A row identifies a useful test. Only the linked measurements establish the scope of a result. Start with [engine selection](../getting-started.md) and the [playbook](OPTIMIZATION_PLAYBOOK.md). Use the [registry](../../performance/registry.yaml) for actual bindings. The vLLM 0.35 Qwen4 transfer, historical standalone profiles and other vLLM images have different contracts.
 
+The [ABI 54 screen](../../upstream/standalone-214/GPU.md) adds an explicit
+standalone214 resolver only for Efficient text. Recheck short and diverse prompts
+separately, measure useful answers alongside streamed tokens, and include a repeated
+long prefix. The 2.14 partitioner owns whole-run cuts. Packed vocabulary and the
+adaptive head still need downstream plugins. Never reuse the old plugin ABI.
+
 | Question | Qwen4 | Muse Glimmer 1.5 Efficient | Nanbeige4.3 3B IQ8R |
 |---|---|---|---|
 | What does the draft policy optimize? | [Dynamic depth](../../performance/README.md#qwen4-transfer-experiment-on-dual-r9700) also changes graph and GDN geometry. Check prefix resume. | [Depth by active decodes](../diagnostics/MUSE_SCHEDULER.md) helps busy TP2 waves and some long contexts. Short solo can regress. | [Seven then three](../../upstream/nanbeige43/PERFORMANCE.md) beat additional lane and acceptance gates in the C32/C64 screen. |
