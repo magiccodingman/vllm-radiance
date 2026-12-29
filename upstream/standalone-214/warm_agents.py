@@ -13,6 +13,7 @@ from pathlib import Path
 import httpx
 
 import long_agents as lab
+import warm_seed
 
 out = lab.out
 lab.topics *= 8
@@ -70,13 +71,36 @@ async def main():
         if turns != 1:
             raise ValueError("255 Ki stress mode accepts one warm wave")
         inputs = [lab.history(16, i, 261120) for i in range(count)]
+
+    def size(i, turn):
+        return (
+            591
+            if k == 255
+            else [591, 317, 1945, 591, 766, 220, 1531, 591][(i + turn) % 8]
+        )
+
+    mode = os.getenv("WARM_SEED", "")
+    if mode:
+        if (
+            mode not in ("save", "restore")
+            or (mode == "restore") != bool(control)
+            or (out / "turn1.json").exists()
+            or (out / "seed.json").exists()
+        ):
+            raise ValueError(
+                "save with no control or restore with the seed control into a fresh directory"
+            )
+        identity = warm_seed.manifest(os.environ["WARM_PIN"], inputs)
+        if mode == "restore":
+            inputs = warm_seed.resume(control, identity, inputs, extend, size)
+
     async with httpx.AsyncClient(
         base_url="http://127.0.0.1:19883",
         headers={"Authorization": "Bearer " + os.environ["RAD_TRIAL_KEY"]},
         timeout=9500,
         trust_env=False,
     ) as client:
-        for turn in range(turns + 1):
+        for turn in range(int(mode == "restore"), turns + 1):
             label = f"turn{turn}"
             n = 156 if turn else 32
             assert max(map(len, inputs)) + n <= 262144
@@ -122,9 +146,7 @@ async def main():
                     ref["tokens"],
                     i,
                     turn,
-                    591
-                    if k == 255
-                    else [591, 317, 1945, 591, 766, 220, 1531, 591][(i + turn) % 8],
+                    size(i, turn),
                 )
 
             def pct(key, q, rows=rows):
@@ -146,6 +168,11 @@ async def main():
             (out / f"{label}.json").write_text(
                 json.dumps({"stats": stats, "rows": rows})
             )
+            if mode == "save" and turn == 0:
+                await warm_seed.save(client, out, identity)
+            if mode == "restore":
+                expected = json.loads((control / f"{label}.json").read_text())
+                warm_seed.verify(rows, expected["rows"])
 
 
 if __name__ == "__main__":

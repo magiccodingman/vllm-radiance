@@ -86,3 +86,42 @@ paths would need new kernels and lossy quality qualification. No new
 precision or KV persistence layer was shipped. Copy and restore overlap
 remain managed by the existing runtime. The short profile specifically
 reduces redundant computation and protects in-progress decodes.
+
+## Capacity limit with both aliases loaded
+
+Use `warm_agents.py DIR 32 255 1` with the mixed candidate, zero stagger.
+The special 255 mode uses 32 different 261,120-token histories, 32 initial
+greedy tokens and a 591-token addition per agent, then 156 output tokens.
+Each sequence ends at 261,899 of 262,144 slots. The full initial wave took
+4,222.05 s. Its first 32 IDs for all 32 sessions matched the corresponding
+prefixes of the earlier 24+8 cold run. That earlier run used a different
+configuration and generation length. This is a diagnostic, not a paired
+throughput baseline. The return wave has no independent numerical control.
+
+Only one session reused 260,096 tokens. The other 31 missed completely.
+Of 8,375,776 return prompt tokens, 8,115,680 required prefill. At 4,138.68 s
+for 4,992 output tokens the wall rate was 1.206 TPS, 0.464 turns per minute.
+Median and p95 first token were 34.55 and 66.75 minutes. The p95 longest
+stream gap was 0.357 s. Server counters peaked at three running during the
+return wave and recorded no preemptions. Peak GPU use was 30.61 / 30.60 GiB.
+The 12 GiB host tier holds 1,906,048 tokens and reported incomplete copies.
+The runtime requires a matching prefix chain and window checkpoint.
+This workload exceeds practical warm capacity. C32 is an admission limit,
+not a guarantee of resident context. Do not extrapolate mixed results here.
+
+## Native restart pilot
+
+[Two attempts and exact prompt and output digests](restart.json) use the
+single-model 6 GiB combined profile with `prefix-cache-save` on private
+NVMe, two histories, `2 32 1`. An immediate save captured 51,584 tokens.
+The loader accepted the file, but one conversation missed its checkpoint.
+The replay gate rejected that attempt despite both outputs matching.
+
+Waiting two seconds after replies for host writeback captured 63,488 tokens
+and two checkpoints in 530.51 MiB. Save including the wait took 2.29 s.
+Staging the disposable copy took 0.072 s, native load 0.1 s per server log,
+excluding startup and digest checks. This skipped 20.11 s of cold priming.
+Both requests restored exactly 31,744 tokens apiece. Live / restored wave
+times were 2.27 / 2.31 s, with identical input hashes and all 312 generated
+IDs matching. A delay alone cannot guarantee completion. Always check each
+hit boundary and output. No production persistence or full C32 replay claim.

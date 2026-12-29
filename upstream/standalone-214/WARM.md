@@ -57,6 +57,10 @@ stdout to a private capture, then run it with two capture paths. It compares
 all top-five traces and emitted IDs at the short-row transition across solo,
 mixed and reordered calls. Keep the existing release gates as well.
 
+For the full capacity test only, use `32 255 1` with zero stagger. This
+selects 32 distinct 261,120-token prompts, each followed by its initial
+32-token response and a 591-token tool update before the 156-token turn.
+
 ## Select the separate TP2 profile
 
 For sustained tool use on two R9700s with the refreshed IQ4R V4 model, use
@@ -115,3 +119,37 @@ The original interleave remains in charge of continuing chunks.
 See [the measurements](../../benchmarks/results/20261229-muse-warm/README.md)
 for hardware scope, tradeoffs and negative results. Treat these as greedy
 checks within a test panel, never a universal numerical guarantee.
+
+## Reusing synthetic KV on NVMe
+
+For repeat runs of the **same** warm benchmark, use a separate private
+server with `prefix-cache-save: /benchcache/state.kv` under the model.
+Mount only a fresh mode-0700 directory on local NVMe there, writable
+by the serving UID. Verify the mount with `findmnt -T`, capacity and free
+RAM before launch. Leave production and the cold control unseeded.
+
+Pin the launch before serving. Hash a stable manifest of the model,
+template, tokenizer, core, plugins, image, GPU order, exact configuration
+and fixtures. Export the 64-character SHA-256 as WARM_PIN. Compare that
+manifest **before** staging any restore. The harness additionally checks
+prompt IDs. Do not seed across builds, profiles or changes in arithmetic.
+
+```sh
+mkdir first restart
+WARM_NVME="$PRIVATE_NVME_DIR" WARM_SEED=save python3 warm_agents.py first 2 32 1
+# Stop the private server and retain seed.kv. See below.
+# Restart from a private, verified disposable copy of the saved file.
+WARM_SEED=restore python3 warm_agents.py restart 2 32 1 first
+```
+
+Save mode calls the authenticated loopback admin endpoint after the
+initial replies. The driver renames state.kv to seed.kv on
+the host mount immediately after the save. Hash seed.kv
+and preserve its owner and private permissions. The shutdown file also
+includes later turns and is unsuitable as the original seed. Before
+each restart check the staged copy against the saved digest. The native
+loader consumes that copy and may fall back to cold prefill. Confirm the
+load in the server log. Restore mode skips priming and fails on a changed
+input, a different or missing hit boundary, or changed output IDs. Time
+staging, load, and the return separately. Keep capacity and eviction tests
+live. Only host-backed chains with usable checkpoints can be restored.

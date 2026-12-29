@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 import warm_scores
+import warm_seed
 
 
 class WarmTests(unittest.TestCase):
@@ -76,3 +77,33 @@ class WarmTests(unittest.TestCase):
             warm_scores.validate_pair(self.a, self.b, 2, 1),
             [[0, 0, 31], [1, 0, 155], [2, 0, 155]],
         )
+
+    def test_seed_identity(self):
+        prompts = [[3] * 5000]
+        control = warm_seed.manifest("a" * 64, prompts)
+        (self.a / "seed.json").write_text(json.dumps({"identity": control}))
+
+        def replay(identity):
+            return warm_seed.resume(
+                self.a, identity, prompts, lambda p, r, *_: p + r, lambda *_: 591
+            )
+
+        self.assertEqual(len(replay(control)[0]), 5032)
+        for other in (
+            warm_seed.manifest("b" * 64, prompts),
+            warm_seed.manifest("a" * 64, [[4] * 5000]),
+        ):
+            with self.assertRaises(ValueError):
+                replay(other)
+
+    def test_seed_comparison(self):
+        ref = {"input_sha": "abc", "cached": 1024, "match": True}
+        warm_seed.verify([ref], [ref])
+        for change in (
+            {"cached": 0},
+            {"cached": 512},
+            {"input_sha": "def"},
+            {"match": False},
+        ):
+            with self.assertRaises(ValueError):
+                warm_seed.verify([{**ref, **change}], [ref])
