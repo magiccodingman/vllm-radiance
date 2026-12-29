@@ -1,6 +1,7 @@
 """Score equal synthetic histories only up to their first differing token."""
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -44,7 +45,21 @@ def panel(rows, wide=False, fan=False):
                         "missing runner-up or token disagrees with greedy ranking"
                     )
             out.append(a)
+    validate_scores(out)
     return out
+
+
+def validate_scores(rows):
+    for r in rows:
+        for top in r["top"]:
+            if (
+                len({t for t, p in top}) != 5
+                or not all(
+                    type(t) is int and t >= 0 and math.isfinite(p) for t, p in top
+                )
+                or any(a[1] < b[1] for a, b in zip(top, top[1:]))
+            ):
+                raise ValueError("invalid top five")
 
 
 def compare(pairs):

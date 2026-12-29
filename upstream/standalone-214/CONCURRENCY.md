@@ -1,0 +1,81 @@
+# Muse IQ4R V4 concurrent inference on gfx1201
+
+Use the refreshed IQ4R DFlash2 Vision file. The model includes the drafter.
+Keep the pinned 2.14.0 / ABI 54 tree, INT8 KV, exact wire, 15 proposals,
+short-from 3 and the private auto architecture. The earlier speed binaries
+are controls. They can change answers with batching. Never mix their libraries
+with this build. A reproducibility pool has one fixed TP count and card order.
+
+## Rebuild in an empty directory
+
+Use the [kit build instructions](README.md), substituting the following for
+the preparation step. Repeat for each topology with separate output directories.
+
+```sh
+python3 "$kit/prepare_concurrency.py" "$checkout" "$OUT" --tp 2
+```
+
+Use a fresh core and rebuild **all four** IQR HIP compilation units, the rows
+catalogue, the grouped vocabulary plugin and auto.so. The numerical overlay
+belongs only to this standalone Muse build. Do not make it the general
+Radeon kernel library or reuse its scheduler for unrelated architectures.
+Keep the original performance home and the previous service config for rollback.
+Rebuilt binaries may have different hashes. Preserve the measured pins and
+repeat qualification before selecting a new build.
+
+1. The [invariance overlay](INVARIANCE.md) keeps decode and prefill separate.
+   It constrains verify width, reduction order and the packed head.
+2. The admission patch lets fresh, complete text prompts share a prefill
+   when they stay above 64 rows and below the checkpoint interval. It keeps
+   the first prompt alone if it is a restore, a chunk, media or an embedding.
+   It reserves room for the scheduler's next share. Without the short-row
+   guard a short prompt could switch reduction paths just because a peer
+   arrived. A token-only test missed this case.
+3. TP2 also supports a fused exact peer reduction, residual, RMS normalization
+   and group-128 Hadamard quantization. Require 6656 hidden channels, BF16
+   and up to 64 rows. Keep both BF16 round trips and the group-256 path.
+   The optional declaration leaves the ordinary chain available. Check
+   dispatch with profile-ops in a separate diagnostic run. The timer adds
+   synchronization and must stay off for throughput. Look for
+   ar_rmsnorm_post_had_quant_i8g with group=128 and world_size=2.
+
+## Release checks
+
+Build the Muse graph test and r4d_selftest with the pinned SDK. On the two
+assigned gfx1201 cards with peer access, run both cases. A skip is inconclusive.
+
+```sh
+r4d_selftest "$home/kernels/libr4d.so" --case ar_rmsnorm_post_had_quant_iqr128
+r4d_selftest "$home/kernels/libr4d.so" --case ar_rmsnorm_post_had_quant_iq8r
+```
+
+Use the authenticated loopback and pinned tokenizer described in the kit.
+For each GPU count, start a fresh server per panel and mode. The text config
+is the matching profile.json config with the concurrency binary pins.
+Set num-speculative-tokens to 0 for off and keep 15 for auto.
+Save stderr and stdout of each server in server.log and its client JSONL
+in results in a private directory named PREFIX + PANEL + MODE, for
+example twofanoff. Use the same model and inputs for every mode.
+
+| Panel | Client invocation after python3 |
+|---|---|
+| s | client.py muse 1,512,128,21 1,512,128,22 2,512,128,21 4,512,128,21 8,512,128,21 16,512,128,21 32,512,128,21 32,512,128,22 |
+| e | boundary.py |
+| continuations, heldout, wide, fan | client.py muse PANEL |
+
+Run `python3 verify_capture.py CAPTURE_PARENT PREFIX`. This requires both
+within-mode and cross-mode greedy agreement and physical C32 on both wide
+panels. Compare all reported top-five IDs and scores at every probed step.
+Streaming checks compare complete output digests, even for unique requests.
+The old stream_gate.py comparison permits historical control drift. Use
+`stream_gate.py --paired TARGET DRAFT` for a release comparison.
+
+Use [natural task checks](tasks/README.md) independently. Only use synthetic
+test cases. Save prompt and output hashes, timing, active count and error counts.
+For the long test, use an empty private directory and
+`python3 long_agents.py DIRECTORY` on TP2 with 262144 context, 24 slots,
+4096 batched tokens, prefix-cache-mib 6144, 40 tip-only checkpoint slots,
+KV streaming on and media off. It submits 16 distinct synthetic histories.
+A cold run can take tens of minutes. Keep this separate from live clients
+and the two-alias deployment. The harness checks generated and prompt lengths.
+It is a capacity test and does not measure long-context recall.

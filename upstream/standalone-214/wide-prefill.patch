@@ -1,0 +1,26 @@
+--- a/src/core/sched/scheduler.cpp
++++ b/src/core/sched/scheduler.cpp
+@@ -3564,8 +3564,21 @@
+         while (at < waiting_.size() &&
+                (int64_t)(running_.size() + took_.size()) < admit_cap &&
+                (int64_t)plan_.e.size() < admit_cap && budget > 0) {
+-            /* A step planned for one prefill holds that one (span_now_ above). */
+-            if (!plan_.e.empty()) break;
++            // Coalesce only complete, fresh wide text prompts. Short rows use
++            // a different IQR fold. Never let a peer push them past 64 rows.
++            // Keep running chunks, restores, media and spans isolated.
++            if (!plan_.e.empty()) {
++                const auto& next = *reqs_[(size_t)waiting_[at]];
++                const auto& first = plan_.e.front();
++                const int64_t length = next.seq_len();
++                if (took_.empty() || (cfg_.prefill_span > 1 && span_now_) ||
++                    first.ctx_len || first.n_tokens <= 64 || first.req->media ||
++                    first.req->embed || first.n_tokens != (int64_t)first.req->prompt.size() ||
++                    next.req->state == ReqState::Preempted || next.req->media || next.req->embed ||
++                    length <= 64 || length >= geo_.checkpoint_interval ||
++                    !geo_.window_ckpt || budget < length + (share_step ? share_tok : 0))
++                    break;
++            }
+             int32_t slot = waiting_[at];
+             SchedReq& s = *reqs_[(size_t)slot];
+             /* Generation reserves one position after the prompt. An embedding consumes just

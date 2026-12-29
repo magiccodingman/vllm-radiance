@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import math
 from pathlib import Path
 
 from continuations import compare, panel, within
@@ -14,16 +13,6 @@ def check(path, heldout):
     rows = panel(map(json.loads, buf.splitlines()))
     if rows[0]["i"] != (8 if heldout else 0):
         raise ValueError("wrong panel")
-    for r in rows:
-        for top in r["top"]:
-            if (
-                len({t for t, p in top}) != 5
-                or not all(
-                    type(t) is int and t >= 0 and math.isfinite(p) for t, p in top
-                )
-                or any(a[1] < b[1] for a, b in zip(top, top[1:]))
-            ):
-                raise ValueError("invalid top five")
     return rows, hashlib.sha256(buf).hexdigest()
 
 
