@@ -172,6 +172,12 @@
       "failures": [],
       "passed": true
     },
+    "segments": {
+      "passed": true,
+      "matched_pairs": 32,
+      "target": "65ebe8bc9a252fcee093f87f416bbc5e85502bd90e17dbb3dd5a2f1ab0f6c5d6",
+      "draft": "65ebe8bc9a252fcee093f87f416bbc5e85502bd90e17dbb3dd5a2f1ab0f6c5d6"
+    },
     "stream": {
       "target": {
         "waves": [
@@ -189,9 +195,9 @@
           {
             "spec": "1,512,128,22",
             "input": "cdfe59ba35218a91103e89bb93134a320281f0d46cb90ffae4cc3abc72278663",
-            "tps": 30.75,
+            "tps": 30.76,
             "median_decode": 32.41,
-            "median_ttft_s": 0.244,
+            "median_ttft_s": 0.243,
             "proposed_accepted": [
               0.0,
               0.0
@@ -200,8 +206,8 @@
           {
             "spec": "2,512,128,21",
             "input": "c186caf445dddd65a6b8feadbb8b141e4228424fec49e360eebdf62358e58b55",
-            "tps": 58.05,
-            "median_decode": 31.45,
+            "tps": 58.06,
+            "median_decode": 31.46,
             "median_ttft_s": 0.368,
             "proposed_accepted": [
               0.0,
@@ -211,9 +217,9 @@
           {
             "spec": "4,512,128,21",
             "input": "2180658c43921955f49105ddd71d57dfcb590e27e5bcb4829bbdbd9811665bcf",
-            "tps": 105.98,
-            "median_decode": 31.97,
-            "median_ttft_s": 0.859,
+            "tps": 106.05,
+            "median_decode": 31.98,
+            "median_ttft_s": 0.856,
             "proposed_accepted": [
               0.0,
               0.0
@@ -222,9 +228,9 @@
           {
             "spec": "8,512,128,21",
             "input": "4b8b2ac9a54564775b3cab7ea16cf8e7ff4056ec237d22e080041a176747a8d4",
-            "tps": 178.32,
-            "median_decode": 30.92,
-            "median_ttft_s": 1.634,
+            "tps": 178.41,
+            "median_decode": 30.9,
+            "median_ttft_s": 1.629,
             "proposed_accepted": [
               0.0,
               0.0
@@ -233,9 +239,9 @@
           {
             "spec": "16,512,128,21",
             "input": "681cfe0d6933a676a350f8190fd7b6301e779747d195057b746105a298575f88",
-            "tps": 269.38,
-            "median_decode": 24.46,
-            "median_ttft_s": 2.32,
+            "tps": 268.35,
+            "median_decode": 24.39,
+            "median_ttft_s": 2.332,
             "proposed_accepted": [
               0.0,
               0.0
@@ -244,9 +250,9 @@
           {
             "spec": "32,512,128,21",
             "input": "2e7ce4cae318f24335abf33473b67032a1de65fe4108427dfd9871cbb4524600",
-            "tps": 337.42,
-            "median_decode": 16.43,
-            "median_ttft_s": 4.405,
+            "tps": 336.85,
+            "median_decode": 16.42,
+            "median_ttft_s": 4.424,
             "proposed_accepted": [
               0.0,
               0.0
@@ -255,9 +261,9 @@
           {
             "spec": "32,512,128,22",
             "input": "d6da6570257aba6ee10aa260fb7c2d4aff26399a79b720127d7f943ceb4e0c84",
-            "tps": 336.69,
-            "median_decode": 16.4,
-            "median_ttft_s": 4.42,
+            "tps": 338.05,
+            "median_decode": 16.43,
+            "median_ttft_s": 4.383,
             "proposed_accepted": [
               0.0,
               0.0
@@ -272,8 +278,8 @@
           {
             "spec": "1,512,128,21",
             "input": "2ca3134ac2f05eb2b30f243eb018e2b5f3fee7bbcbbd1cf2cd7d25ceb57ef729",
-            "tps": 66.21,
-            "median_decode": 75.26,
+            "tps": 66.15,
+            "median_decode": 75.17,
             "median_ttft_s": 0.245,
             "proposed_accepted": [
               645.0,
@@ -283,9 +289,9 @@
           {
             "spec": "1,512,128,22",
             "input": "cdfe59ba35218a91103e89bb93134a320281f0d46cb90ffae4cc3abc72278663",
-            "tps": 67.76,
-            "median_decode": 77.22,
-            "median_ttft_s": 0.244,
+            "tps": 67.64,
+            "median_decode": 77.13,
+            "median_ttft_s": 0.245,
             "proposed_accepted": [
               630.0,
               86.0
@@ -294,9 +300,9 @@
           {
             "spec": "2,512,128,21",
             "input": "c186caf445dddd65a6b8feadbb8b141e4228424fec49e360eebdf62358e58b55",
-            "tps": 104.8,
-            "median_decode": 90.61,
-            "median_ttft_s": 0.371,
+            "tps": 104.86,
+            "median_decode": 90.69,
+            "median_ttft_s": 0.369,
             "proposed_accepted": [
               945.0,
               203.0
@@ -305,9 +311,9 @@
           {
             "spec": "4,512,128,21",
             "input": "2180658c43921955f49105ddd71d57dfcb590e27e5bcb4829bbdbd9811665bcf",
-            "tps": 169.98,
-            "median_decode": 84.87,
-            "median_ttft_s": 0.858,
+            "tps": 169.26,
+            "median_decode": 84.39,
+            "median_ttft_s": 0.861,
             "proposed_accepted": [
               1047.0,
               389.0
@@ -316,9 +322,9 @@
           {
             "spec": "8,512,128,21",
             "input": "4b8b2ac9a54564775b3cab7ea16cf8e7ff4056ec237d22e080041a176747a8d4",
-            "tps": 244.55,
-            "median_decode": 59.33,
-            "median_ttft_s": 1.629,
+            "tps": 244.09,
+            "median_decode": 59.36,
+            "median_ttft_s": 1.635,
             "proposed_accepted": [
               1138.0,
               692.0
@@ -327,9 +333,9 @@
           {
             "spec": "16,512,128,21",
             "input": "681cfe0d6933a676a350f8190fd7b6301e779747d195057b746105a298575f88",
-            "tps": 302.43,
-            "median_decode": 31.23,
-            "median_ttft_s": 2.34,
+            "tps": 303.09,
+            "median_decode": 32.23,
+            "median_ttft_s": 2.324,
             "proposed_accepted": [
               2051.0,
               1381.0
@@ -338,9 +344,9 @@
           {
             "spec": "32,512,128,21",
             "input": "2e7ce4cae318f24335abf33473b67032a1de65fe4108427dfd9871cbb4524600",
-            "tps": 343.4,
-            "median_decode": 17.54,
-            "median_ttft_s": 4.462,
+            "tps": 343.34,
+            "median_decode": 17.52,
+            "median_ttft_s": 4.455,
             "proposed_accepted": [
               2235.0,
               1890.0
@@ -349,9 +355,9 @@
           {
             "spec": "32,512,128,22",
             "input": "d6da6570257aba6ee10aa260fb7c2d4aff26399a79b720127d7f943ceb4e0c84",
-            "tps": 344.71,
-            "median_decode": 17.19,
-            "median_ttft_s": 4.473,
+            "tps": 343.6,
+            "median_decode": 17.14,
+            "median_ttft_s": 4.492,
             "proposed_accepted": [
               2225.0,
               1893.0
@@ -369,17 +375,17 @@
     "vision": [
       {
         "label": "cold",
-        "seconds": 2.382,
+        "seconds": 2.431,
         "text": "Shipment reference: NX7392\nBanner color: Red"
       },
       {
         "label": "warm-new",
-        "seconds": 1.599,
+        "seconds": 1.596,
         "text": "Shipment reference: VB8271\nBanner color: Blue"
       },
       {
         "label": "mixed",
-        "seconds": 2.11,
+        "seconds": 2.105,
         "text": "Shipment reference: GR3554\nBanner color: Green"
       }
     ]
@@ -557,15 +563,21 @@
       "failures": [],
       "passed": true
     },
+    "segments": {
+      "passed": true,
+      "matched_pairs": 32,
+      "target": "823b2ed1963f09f169cdbc26c2b33a459319cf84e62395720c7876ffc5c03191",
+      "draft": "823b2ed1963f09f169cdbc26c2b33a459319cf84e62395720c7876ffc5c03191"
+    },
     "stream": {
       "target": {
         "waves": [
           {
             "spec": "1,512,128,21",
             "input": "2ca3134ac2f05eb2b30f243eb018e2b5f3fee7bbcbbd1cf2cd7d25ceb57ef729",
-            "tps": 52.48,
-            "median_decode": 55.49,
-            "median_ttft_s": 0.15,
+            "tps": 52.42,
+            "median_decode": 55.4,
+            "median_ttft_s": 0.149,
             "proposed_accepted": [
               0.0,
               0.0
@@ -574,9 +586,9 @@
           {
             "spec": "1,512,128,22",
             "input": "cdfe59ba35218a91103e89bb93134a320281f0d46cb90ffae4cc3abc72278663",
-            "tps": 52.45,
-            "median_decode": 55.46,
-            "median_ttft_s": 0.15,
+            "tps": 52.44,
+            "median_decode": 55.42,
+            "median_ttft_s": 0.149,
             "proposed_accepted": [
               0.0,
               0.0
@@ -585,9 +597,9 @@
           {
             "spec": "2,512,128,21",
             "input": "c186caf445dddd65a6b8feadbb8b141e4228424fec49e360eebdf62358e58b55",
-            "tps": 98.49,
-            "median_decode": 53.56,
-            "median_ttft_s": 0.225,
+            "tps": 98.6,
+            "median_decode": 53.59,
+            "median_ttft_s": 0.224,
             "proposed_accepted": [
               0.0,
               0.0
@@ -596,8 +608,8 @@
           {
             "spec": "4,512,128,21",
             "input": "2180658c43921955f49105ddd71d57dfcb590e27e5bcb4829bbdbd9811665bcf",
-            "tps": 178.92,
-            "median_decode": 54.41,
+            "tps": 179.22,
+            "median_decode": 54.51,
             "median_ttft_s": 0.527,
             "proposed_accepted": [
               0.0,
@@ -607,9 +619,9 @@
           {
             "spec": "8,512,128,21",
             "input": "4b8b2ac9a54564775b3cab7ea16cf8e7ff4056ec237d22e080041a176747a8d4",
-            "tps": 300.52,
-            "median_decode": 52.18,
-            "median_ttft_s": 0.973,
+            "tps": 301.48,
+            "median_decode": 52.39,
+            "median_ttft_s": 0.972,
             "proposed_accepted": [
               0.0,
               0.0
@@ -618,9 +630,9 @@
           {
             "spec": "16,512,128,21",
             "input": "681cfe0d6933a676a350f8190fd7b6301e779747d195057b746105a298575f88",
-            "tps": 452.8,
-            "median_decode": 41.27,
-            "median_ttft_s": 1.39,
+            "tps": 454.46,
+            "median_decode": 41.45,
+            "median_ttft_s": 1.386,
             "proposed_accepted": [
               0.0,
               0.0
@@ -629,9 +641,9 @@
           {
             "spec": "32,512,128,21",
             "input": "2e7ce4cae318f24335abf33473b67032a1de65fe4108427dfd9871cbb4524600",
-            "tps": 579.45,
-            "median_decode": 28.69,
-            "median_ttft_s": 2.639,
+            "tps": 581.8,
+            "median_decode": 28.8,
+            "median_ttft_s": 2.628,
             "proposed_accepted": [
               0.0,
               0.0
@@ -640,9 +652,9 @@
           {
             "spec": "32,512,128,22",
             "input": "d6da6570257aba6ee10aa260fb7c2d4aff26399a79b720127d7f943ceb4e0c84",
-            "tps": 580.12,
-            "median_decode": 28.69,
-            "median_ttft_s": 2.631,
+            "tps": 580.27,
+            "median_decode": 28.75,
+            "median_ttft_s": 2.638,
             "proposed_accepted": [
               0.0,
               0.0
@@ -657,8 +669,8 @@
           {
             "spec": "1,512,128,21",
             "input": "2ca3134ac2f05eb2b30f243eb018e2b5f3fee7bbcbbd1cf2cd7d25ceb57ef729",
-            "tps": 131.76,
-            "median_decode": 154.55,
+            "tps": 132.21,
+            "median_decode": 155.2,
             "median_ttft_s": 0.149,
             "proposed_accepted": [
               510.0,
@@ -668,20 +680,20 @@
           {
             "spec": "1,512,128,22",
             "input": "cdfe59ba35218a91103e89bb93134a320281f0d46cb90ffae4cc3abc72278663",
-            "tps": 119.65,
-            "median_decode": 137.97,
+            "tps": 119.89,
+            "median_decode": 138.36,
             "median_ttft_s": 0.149,
             "proposed_accepted": [
-              570.0,
-              86.0
+              555.0,
+              85.0
             ]
           },
           {
             "spec": "2,512,128,21",
             "input": "c186caf445dddd65a6b8feadbb8b141e4228424fec49e360eebdf62358e58b55",
-            "tps": 209.03,
-            "median_decode": 207.49,
-            "median_ttft_s": 0.227,
+            "tps": 210.01,
+            "median_decode": 208.28,
+            "median_ttft_s": 0.226,
             "proposed_accepted": [
               705.0,
               207.0
@@ -690,8 +702,8 @@
           {
             "spec": "4,512,128,21",
             "input": "2180658c43921955f49105ddd71d57dfcb590e27e5bcb4829bbdbd9811665bcf",
-            "tps": 314.09,
-            "median_decode": 146.55,
+            "tps": 314.82,
+            "median_decode": 146.81,
             "median_ttft_s": 0.532,
             "proposed_accepted": [
               932.0,
@@ -701,8 +713,8 @@
           {
             "spec": "8,512,128,21",
             "input": "4b8b2ac9a54564775b3cab7ea16cf8e7ff4056ec237d22e080041a176747a8d4",
-            "tps": 426.54,
-            "median_decode": 109.18,
+            "tps": 427.18,
+            "median_decode": 109.45,
             "median_ttft_s": 0.975,
             "proposed_accepted": [
               1077.0,
@@ -712,9 +724,9 @@
           {
             "spec": "16,512,128,21",
             "input": "681cfe0d6933a676a350f8190fd7b6301e779747d195057b746105a298575f88",
-            "tps": 518.63,
-            "median_decode": 56.67,
-            "median_ttft_s": 1.395,
+            "tps": 520.4,
+            "median_decode": 56.88,
+            "median_ttft_s": 1.392,
             "proposed_accepted": [
               2010.0,
               1395.0
@@ -723,9 +735,9 @@
           {
             "spec": "32,512,128,21",
             "input": "2e7ce4cae318f24335abf33473b67032a1de65fe4108427dfd9871cbb4524600",
-            "tps": 590.8,
-            "median_decode": 29.88,
-            "median_ttft_s": 2.652,
+            "tps": 591.67,
+            "median_decode": 29.96,
+            "median_ttft_s": 2.653,
             "proposed_accepted": [
               2216.0,
               1881.0
@@ -734,9 +746,9 @@
           {
             "spec": "32,512,128,22",
             "input": "d6da6570257aba6ee10aa260fb7c2d4aff26399a79b720127d7f943ceb4e0c84",
-            "tps": 592.07,
-            "median_decode": 30.12,
-            "median_ttft_s": 2.664,
+            "tps": 593.51,
+            "median_decode": 30.22,
+            "median_ttft_s": 2.661,
             "proposed_accepted": [
               2195.0,
               1889.0
@@ -754,17 +766,17 @@
     "vision": [
       {
         "label": "cold",
-        "seconds": 2.155,
+        "seconds": 2.197,
         "text": "Shipment reference: NX7392\nBanner color: Red"
       },
       {
         "label": "warm-new",
-        "seconds": 1.396,
+        "seconds": 1.4,
         "text": "Shipment reference: VB8271\nBanner color: Blue"
       },
       {
         "label": "mixed",
-        "seconds": 1.742,
+        "seconds": 1.757,
         "text": "Shipment reference: GR3554\nBanner color: Green"
       }
     ]

@@ -11,6 +11,7 @@ def stage(repo, out, tp):
     prepare.prepare(repo, out)
     prepare.patch(out, "invariance.patch")
     prepare.patch(out, "wide-prefill.patch")
+    prepare.patch(out, "anchored-attention.patch")
     if tp == 2:
         prepare.patch(out / "src", "junction.patch")
         prepare.patch(out / "src", "junction-tests.patch")

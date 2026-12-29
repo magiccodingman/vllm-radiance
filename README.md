@@ -46,7 +46,7 @@ Native LFM3 FP8 text is experimental: exact greedy batch parity fails. See
 The **IQ4R V4 DFlash2 Vision** file uses the [concurrent numerical build](upstream/standalone-214/CONCURRENCY.md)
 on qualified R9700 profiles. Keep GPU count fixed for greedy replay. At each
 GPU count, target and draft matched all 151 continuation probes, 96 streamed
-requests and the short-input boundary checks.
+requests, 64 short and 32 long boundary checks.
 
 Aggregate output tokens/s including prompt time. C is submitted concurrency.
 Short uses a shared 171-token prompt and 256 forced outputs. Mixed uses
@@ -54,15 +54,20 @@ distinct 512-token histories and 128 forced outputs.
 
 | R9700 | Workload | C1 | C4 | C8 | C16 | C32 |
 |---|---|---:|---:|---:|---:|---:|
-| One | Short | 161 | 341 | 462 | 606 | 663 |
-| One | Mixed | 67 | 170 | 245 | 302 | 344 |
-| Two, TP2 | Short | 307 | 593 | 784 | 1,051 | 1,162 |
-| Two, TP2 | Mixed | 126 | 314 | 427 | 519 | 592 |
+| One | Short | 161 | 341 | 460 | 605 | 662 |
+| One | Mixed | 67 | 169 | 244 | 303 | 343 |
+| Two, TP2 | Short | 309 | 596 | 790 | 1,058 | 1,169 |
+| Two, TP2 | Mixed | 126 | 315 | 427 | 520 | 593 |
 
 Mixed C1 and C32 average two prompts or waves. On two GPUs the corrected
-reference averaged 500 TPS at mixed C32. Two-turn tool tasks reached 274 TPS
-and short C# tasks reached 988 TPS at C32, with natural stops. These are
+reference averaged 500 TPS at mixed C32. Two-turn tool tasks reached 275 TPS
+and short C# tasks reached 993 TPS at C32, with natural stops. These are
 separate workloads. The historical speed profile changed answers with batching.
+
+In a separate TP2 text test at **256K per request**, 16 cached agents
+sustained 385 aggregate TPS in shared decode (23.6 median per agent).
+Loading all 16 histories from scratch and emitting 384 tokens each took
+31 minutes. Budget for cold prefill before planning sustained workloads.
 
 All throughput rows use greedy decoding, adaptive DFlash2, INT8 KV and media
 disabled. Pass `--set mm-max-patches=0` to the

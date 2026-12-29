@@ -80,6 +80,7 @@ def resolve(root, report, model, assets, route, overrides, image):
                 or set(replacement) != {"hip/bin/radiance", "live/grouped.so",
                                         "live/auto.so", "hip/radiance_home/kernels/libr4d.so"}
                 or run["passed"] is not True or run["paired"] != 96
+                or run.get("segment_pairs") != 32
                 or run["continuations"] != 151 or run["vision_ok"] is not True
                 or [x["concurrency"] for x in run["observations"]] != [1, 4, 8, 16, 32]
                 or any(x["active"] != x["concurrency"] for x in run["observations"])):
@@ -87,10 +88,10 @@ def resolve(root, report, model, assets, route, overrides, image):
         pins = {**pins, **replacement}
         report.update(evidence=str(evidence.relative_to(root)),
                       observations=run["observations"] if text else [])
-        report["selected"].extend(["fixed-topology-numerics", "wide-prefill"])
+        report["selected"].extend(["fixed-topology-numerics", "wide-prefill", "anchored-gqa16"])
         if tp == 2:
             report["selected"].append("iqr128-tp2-junction")
-        report["admission"] += " Use the matched concurrency build. Keep TP fixed for replay."
+        report["admission"] += " Use the matched concurrency build. Keep TP and context cap fixed for replay."
     elif refreshed:
         evidence = kit / "iqr-v4.json"
         screen = json.loads(evidence.read_text())[report["model"]]

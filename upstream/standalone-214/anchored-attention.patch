@@ -1,0 +1,91 @@
+--- a/src/libr4d/r4d_attn_decode_h256_gqa6.hip
++++ b/src/libr4d/r4d_attn_decode_h256_gqa6.hip
+@@ -93,6 +93,14 @@
+ // drafter from the text without. `nef` is the launch's tile count after the window's floor, `win`
+ // whether this is a windowed row (kept as the launch's: its floor is row 0's). Same segments as
+ // before for a plain decode, a window, a non-causal row and a tree.
++__host__ __device__ static inline int muse_tiles_per_segment(int max_ctx, int tile) {
++    // Same segment boundaries at every verify width. Size to the declared
++    // context so even the longest legal query fits the 64-way vector merge.
++    const int span = tile * 64;
++    const int needed = (max_ctx - 1) / span + 1;
++    return needed > 4096 / tile ? needed : 4096 / tile;
++}
++
+ __device__ __forceinline__ int r4d_row_segments(const R4DArgs& a, int seq, int tok, int ctx, int tile,
+                                                 int tps, int nef, int win) {
+     const int cz = a.causal_seq ? (int)((const unsigned char*)a.causal_seq)[seq] : a.causal;
+@@ -220,7 +228,12 @@
+     const int wlo0 = WIN ? r4d_attn_wlo(ctx, qlen, 0, a.window) : 0;
+     const int tb   = WIN ? wlo0 / TILE : 0;
+     const int neff = ntl - tb;
+-    const int tps  = (neff + splits - 1) / splits;
++    const int tps  =
++#if defined(R4D_ATTN_GQA) && R4D_ATTN_GQA == 16 && defined(R4D_ATTN_H128) && R4D_ATTN_H128
++        muse_tiles_per_segment(a.max_ctx, TILE);
++#else
++        (neff + splits - 1) / splits;
++#endif
+     const int t_lo = tb + sp * tps;
+     if (t_lo >= ntl) return;
+     const int t_hi = min(t_lo + tps, ntl);
+@@ -1001,7 +1014,12 @@
+     }
+     const int nef = r4d_attn_tiles(ctx, tile)
+                   - (WIN ? r4d_attn_wlo(ctx, r4d_q_len(a.cu_q, seq, a.q_len), 0, a.window) / tile : 0);
+-    const int tp_ = (nef + splits - 1) / splits;
++    const int tp_ =
++#if defined(R4D_ATTN_GQA) && R4D_ATTN_GQA == 16 && defined(R4D_ATTN_H128) && R4D_ATTN_H128
++        muse_tiles_per_segment(a.max_ctx, tile);
++#else
++        (nef + splits - 1) / splits;
++#endif
+     const int u   = r4d_row_segments(a, seq, tok, ctx, tile, tp_, nef, WIN);
+     const size_t nrow = (size_t)r4d_q_total(a) * a.q_heads * splits;
+     const size_t base = (size_t)job * splits;
+@@ -1205,7 +1223,12 @@
+     // otherwise the merge would read partials no segment wrote.
+     const int nef = r4d_attn_tiles(ctx, tile)
+                   - (WIN ? r4d_attn_wlo(ctx, r4d_q_len(a.cu_q, seq, a.q_len), 0, a.window) / tile : 0);
+-    const int tp_ = (nef + splits - 1) / splits;
++    const int tp_ =
++#if defined(R4D_ATTN_GQA) && R4D_ATTN_GQA == 16 && defined(R4D_ATTN_H128) && R4D_ATTN_H128
++        muse_tiles_per_segment(a.max_ctx, tile);
++#else
++        (nef + splits - 1) / splits;
++#endif
+     const int u   = r4d_row_segments(a, seq, tok, ctx, tile, tp_, nef, WIN);
+     const size_t nrow = (size_t)r4d_q_total(a) * a.q_heads * splits;
+     const size_t base = (size_t)job * splits;
+@@ -1392,6 +1415,10 @@
+ }
+
+ static inline int r4d_decode_splits(const R4DArgs* a, int tile) {
++#if defined(R4D_ATTN_GQA) && R4D_ATTN_GQA == 16 && defined(R4D_ATTN_H128) && R4D_ATTN_H128
++    const int segment = tile * muse_tiles_per_segment(a->max_ctx, tile);
++    return 1 + (r4d_decode_depth(a) - 1) / segment;
++#endif
+     if (a->splits > 0) return a->splits;
+     const int tiles = (a->max_ctx + tile - 1) / tile;
+     const int units = std::max(1, a->kv_heads * a->num_seqs);
+--- a/src/libr4d/r4d_attn_paged_h128_gqa16.hip
++++ b/src/libr4d/r4d_attn_paged_h128_gqa16.hip
+@@ -1,3 +1,18 @@
++// The combine template is shared across GQA ratios. Keep this geometry private.
++#define r4d_attn_decode_body muse_fixed_r4d_attn_decode_body
++#define r4d_attn_decode_kernel muse_fixed_r4d_attn_decode_kernel
++#define r4d_attn_splitkv_combine muse_fixed_r4d_attn_splitkv_combine
++#define r4d_attn_splitkv_combine_gq_kernel muse_fixed_r4d_attn_splitkv_combine_gq_kernel
++#define r4d_attn_splitkv_combine_kernel muse_fixed_r4d_attn_splitkv_combine_kernel
++#define r4d_attn_splitkv_combine_vec_gq_kernel muse_fixed_r4d_attn_splitkv_combine_vec_gq_kernel
++#define r4d_attn_splitkv_combine_vec_kernel muse_fixed_r4d_attn_splitkv_combine_vec_kernel
++#define r4dchain_attn_decode muse_fixed_r4dchain_attn_decode
++#define r4dchain_attn_splitkv_combine muse_fixed_r4dchain_attn_splitkv_combine
++#define r4dchain_attn_splitkv_combine_gq muse_fixed_r4dchain_attn_splitkv_combine_gq
++#define r4dchain_attn_splitkv_combine_vec muse_fixed_r4dchain_attn_splitkv_combine_vec
++#define r4dchain_attn_splitkv_combine_vec_gq muse_fixed_r4dchain_attn_splitkv_combine_vec_gq
++#define splitkv_combine_body muse_fixed_splitkv_combine_body
++#define splitkv_combine_vec_body muse_fixed_splitkv_combine_vec_body
+ // R4D attention at sixteen queries per KV head, head_dim 128: Nemotron-H's attention layers (32
+ // query heads over 2 KV heads) at one and two ranks. Geometry only; r4d_attn_paged_gqa8.hip is the
+ // body. The ratio changes two bounds, both stated in the row table:

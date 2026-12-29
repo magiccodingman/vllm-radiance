@@ -6,6 +6,7 @@ from pathlib import Path
 
 import boundary
 import gate
+import segment_gate
 import stream_gate
 import wide_gate
 from continuations import compare
@@ -18,7 +19,7 @@ def verify(root, prefix):
     def both(panel):
         return [capture(panel, mode) / "results" for mode in ("off", "auto")]
 
-    for panel in ("s", "e", "continuations", "heldout", "wide", "fan"):
+    for panel in ("s", "e", "segments", "continuations", "heldout", "wide", "fan"):
         a, b = both(panel)
         if a.samefile(b):
             raise ValueError("identical captures")
@@ -49,6 +50,8 @@ def verify(root, prefix):
         )
     failed = boundary.compare(both("e"))
     result["boundary"] = dict(failures=failed, passed=not failed)
+    failed = boundary.compare(both("segments"), segment_gate.LENGTHS)
+    result["segments"] = dict(failures=failed, passed=not failed)
     result["stream"] = stream_gate.paired(
         *(map(json.loads, p.read_text().splitlines()) for p in both("s"))
     )

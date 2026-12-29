@@ -278,5 +278,6 @@ the text setting. For one GPU on a dual host specify one `--pci` address.
 See the [exact release measurements](../benchmarks/results/20261229-muse-iqr-v4/README.md).
 The resolver shows first-run short text observations only in text mode.
 See [matched numerical and performance results](../benchmarks/results/20261229-iq4r-concurrency/README.md).
-Replay checks apply only to refreshed IQ4R at fixed topology. Keep TP fixed for
+Anchored full attention keeps KV boundaries stable across draft widths.
+Replay checks apply only to refreshed IQ4R. Keep the same build, TP and context cap for
 reproducibility. Other models and sampled decoding are outside this check.

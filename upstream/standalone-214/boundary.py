@@ -9,10 +9,10 @@ from pathlib import Path
 from continuations import validate_scores
 
 LENGTHS = (9, 16, 31, 32, 47, 63, 64, 65, 66, 127, 128, 129, 171, 193, 257, 385)
-ORDER = list(range(len(LENGTHS)))
 
 
-async def run():
+async def run(lengths=LENGTHS):
+    order_ids = list(range(len(lengths)))
     import httpx
     from tokenizers import Tokenizer
 
@@ -25,7 +25,7 @@ async def run():
             f"Item {i}: start a detailed review. " + " Costs and timelines." * n,
             add_special_tokens=False,
         ).ids[:n]
-        for i, n in enumerate(LENGTHS)
+        for i, n in enumerate(lengths)
     ]
     async with httpx.AsyncClient(
         base_url="http://127.0.0.1:19883",
@@ -69,22 +69,23 @@ async def run():
                 prompt=hashlib.sha256(json.dumps(prompts[i]).encode()).hexdigest(),
             )
 
-        for order in [[i] for i in ORDER] + [
-            ORDER,
-            ORDER[::-1],
-            ORDER[::2] + ORDER[1::2],
+        for order in [[i] for i in order_ids] + [
+            order_ids,
+            order_ids[::-1],
+            order_ids[::2] + order_ids[1::2],
         ]:
             print(
                 json.dumps(await asyncio.gather(*(call(i) for i in order))), flush=True
             )
 
 
-def compare(paths):
+def compare(paths, lengths=LENGTHS):
+    order_ids = list(range(len(lengths)))
     seen = {}
     failures = []
     for path in paths:
         waves = list(map(json.loads, path.read_text().splitlines()))
-        orders = [[i] for i in ORDER] + [ORDER, ORDER[::-1], ORDER[::2] + ORDER[1::2]]
+        orders = [[i] for i in order_ids] + [order_ids, order_ids[::-1], order_ids[::2] + order_ids[1::2]]
         for n, (wave, order) in enumerate(zip(waves, orders, strict=True)):
             if [r["i"] for r in wave] != order:
                 raise ValueError("request order")
@@ -97,7 +98,7 @@ def compare(paths):
                     raise ValueError("incomplete boundary capture")
                 i = row["i"]
                 ref = seen.setdefault(i, row)
-                if row["length"] != LENGTHS[i] or row["prompt"] != ref["prompt"]:
+                if row["length"] != lengths[i] or row["prompt"] != ref["prompt"]:
                     raise ValueError("unmatched history")
                 if ref != row:
                     failures.append([str(path), n, i, row["ids"] == ref["ids"]])

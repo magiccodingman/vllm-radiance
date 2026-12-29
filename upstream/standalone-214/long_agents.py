@@ -310,4 +310,5 @@ async def main():
             await wave(client, branch(inputs[:c]), 3840, "sustained")
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())
