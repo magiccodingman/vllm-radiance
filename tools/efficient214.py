@@ -16,6 +16,7 @@ def resolve(root, report, model, assets, route, overrides, image):
         None,
         "auto",
         "returning",
+        "cold",
     ):
         raise ValueError(
             "2.14 profile requires the original Efficient DF and its auto plugin"
@@ -118,6 +119,15 @@ def resolve(root, report, model, assets, route, overrides, image):
         report["admission"] += (
             " Use local NVMe for disk placement. Reserve pinned RAM for image bursts."
         )
+    # Select the paired core and configuration together, never just the smaller chunks.
+    if report["model"] == "muse-int4-iq4r-v4" and tp == 2:
+        if route == "cold":
+            report["route"] = "cold"
+        elif route in (None, "auto") and (text or not overrides or overrides == {"vision-tower-placement": "disk"}):
+            if report["hardware"].get("MemAvailable", 0) >= 32 * 2**30:
+                route = "returning"
+            else:
+                report["admission"] += " Returning profile needs 32 GiB available RAM. Using the standard core."
     if route == "returning":
         if report["model"] != "muse-int4-iq4r-v4" or tp != 2:
             raise ValueError("returning requires Muse IQ4R V4 TP2")

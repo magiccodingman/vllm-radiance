@@ -61,11 +61,14 @@ For the full capacity test only, use `32 255 1` with zero stagger. This
 selects 32 distinct 261,120-token prompts, each followed by its initial
 32-token response and a 591-token tool update before the 156-token turn.
 
-## Select the separate TP2 profile
+## Default TP2 profile
 
-For sustained tool use on two R9700s with the refreshed IQ4R V4 model, use
-`--route returning`. The historical default remains available for large
-one-shot prompts. No change to TP1, other quantizations, Qwen4, or vLLM.
+On the refreshed IQ4R V4 with two R9700s, the resolver selects returning
+by default (including `--route auto`) for text or disk vision with 32 GiB
+available host RAM. Explicit `--route returning` requires that envelope.
+Select `--route cold` and the concurrency core for large one-shot prompts.
+The standard core also applies for RAM or VRAM vision placement and for
+hosts with less or unknown available memory. The wrong core fails verification. No change to TP1, other quantizations, Qwen4, or vLLM.
 Preserve the prior binary and configuration as a pair.
 
 1. Follow [the numerical build](CONCURRENCY.md), adding `--returning` to

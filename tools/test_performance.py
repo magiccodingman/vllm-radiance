@@ -356,7 +356,19 @@ class VisionProfiles(unittest.TestCase):
                 p.resolve(name, host, route="returning")
         with self.assertRaises(ValueError):
             p.resolve(model, hw, route="returning", overrides={"vision-tower-placement":"vram"})
-        self.assertEqual(p.resolve(model, hw)["settings"]["max-num-batched-tokens"], 4096)
+        for route in (None, "auto"):
+            for overrides in (None, {"mm-max-patches": 0}, {"vision-tower-placement": "disk"}):
+                plan = p.resolve(model, hw, route=route, overrides=overrides)
+                self.assertEqual(plan, p.resolve(model, hw, route="returning", overrides=overrides))
+                self.assertEqual(plan["settings"]["kv-streaming"], "off")
+        self.assertEqual(p.resolve(model, dict(hw, MemAvailable=32<<30))["route"], "returning")
+        for plan in (p.resolve(model, hw, route="cold"),
+                     p.resolve(model, dict(hw, MemAvailable=(32<<30)-1)),
+                     p.resolve(model, hw, overrides={"vision-tower-placement":"ram"})):
+            self.assertEqual(plan["settings"]["max-num-batched-tokens"], 4096)
+            self.assertTrue(plan["evidence"].endswith("concurrency.json"))
+        with self.assertRaises(ValueError):
+            p.resolve(model, hardware(1), route="cold")
 
     def test_vision_and_fleet(self):
         from muse_vision import HOLD, VISION, render

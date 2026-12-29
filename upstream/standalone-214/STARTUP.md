@@ -19,10 +19,12 @@ python3 tools/performance.py --model "$VISION_RAD" --assets "$ASSETS" --experime
 Mount the file on **local NVMe** as /models/muse.rad. Disk placement reads
 from that file wherever you put it. A network mount could delay all ranks.
 The bundle provides the server settings and process environment. Preserve the
-loopback bind and provide RAD_TRIAL_KEY privately. Use the measured vision
-envelope of four slots, 262144 maximum model length, 4096 maximum patches
-and INT8 KV. Check headroom under your actual workloads. Text profiles stay
-unchanged. The resolver does not start a service or modify existing configs.
+loopback bind and provide RAD_TRIAL_KEY privately. For refreshed IQ4R V4 TP2 on disk with at least 32 GiB
+available RAM, build the [returning core](WARM.md) on top of the concurrency
+kit. This default allows 32 requests with a 12 GiB host prefix cache.
+Use a 40 GiB container. For the standard vision profile (`--route cold`
+on this model and topology), use four slots, 262144 maximum model length, 4096 maximum patches
+and INT8 KV. Check headroom under your actual workloads. The returning settings also apply in text mode. The resolver does not start a service or modify existing configs.
 
 ## Starting with a separate configuration
 
