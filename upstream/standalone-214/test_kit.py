@@ -159,3 +159,20 @@ class StrictGate(unittest.TestCase):
                 log.write_text(text)
                 with self.assertRaisesRegex(ValueError, error):
                     wide_gate.read(Path(d), True, True)
+
+    def test_streaming_repeats(self):
+        import copy
+        import stream_gate as g
+
+        waves = [dict(spec=f"{c},512,128,{r}", input="c"*64, tps=c*128, wall=1,
+                      draft=[1,1], rows=[dict(digest="a"*64, decode=5, first=0.1)
+                                        for _ in range(c)]) for c,r in g.SPECS]
+        changed = copy.deepcopy(waves)
+        changed[-1]["rows"][0]["digest"] = "b"*64
+        self.assertFalse(g.compare(waves, changed)["passed"])
+        self.assertTrue(g.compare(changed, waves)["passed"])
+        with self.assertRaises(ValueError):
+            g.compare(waves, changed[:-1])
+        changed[-1]["input"] = "d"*64
+        with self.assertRaisesRegex(ValueError, "prompt hashes"):
+            g.compare(waves, changed)

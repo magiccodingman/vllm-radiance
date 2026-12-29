@@ -1,4 +1,4 @@
-"""Strict single-rank continuation gate. Keeps comparison mode for negative controls."""
+"""Strict fixed-topology continuation gate. Keeps comparison mode for negative controls."""
 
 import argparse
 import hashlib
