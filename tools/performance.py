@@ -209,6 +209,8 @@ def resolve(model, hw, devices=None, overrides=None, engine=None, route=None, as
         cards = [by_id[x] for x in devices]
     name, identity = identify(model)
     tp = len(cards)
+    if route in ("returning", "cold") and (name != "muse-int4-iq4r-v4" or tp != 2):
+        raise ValueError(f"{route} requires the refreshed IQ4R V4 and two GPUs")
     rec = REG["models"].get(name, {})
     if name in VISION:
         if engine not in (None, "standalone214"):
@@ -429,7 +431,7 @@ def main():
     ap.add_argument("--template", type=Path)
     ap.add_argument("--scratch", type=Path)
     ap.add_argument("--models", type=Path)
-    ap.add_argument("--route", choices=["shared","original","combined","native3","short8","short2","long","auto"])
+    ap.add_argument("--route", choices=["shared","original","combined","native3","short8","short2","long","auto","returning","cold"])
     ap.add_argument("--assets", type=Path)
     ap.add_argument("--experimental", action="store_true")
     args = ap.parse_args()

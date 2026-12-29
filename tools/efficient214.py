@@ -15,6 +15,8 @@ def resolve(root, report, model, assets, route, overrides, image):
     if (not vision and report["model"] != "muse-int4-efficient") or route not in (
         None,
         "auto",
+        "returning",
+        "cold",
     ):
         raise ValueError(
             "2.14 profile requires the original Efficient DF and its auto plugin"
@@ -117,6 +119,36 @@ def resolve(root, report, model, assets, route, overrides, image):
         report["admission"] += (
             " Use local NVMe for disk placement. Reserve pinned RAM for image bursts."
         )
+    # Select the paired core and configuration together, never just the smaller chunks.
+    if report["model"] == "muse-int4-iq4r-v4" and tp == 2:
+        if route == "cold":
+            report["route"] = "cold"
+        elif route in (None, "auto") and (text or not overrides or overrides == {"vision-tower-placement": "disk"}):
+            if report["hardware"].get("MemAvailable", 0) >= 32 * 2**30:
+                route = "returning"
+            else:
+                report["admission"] += " Returning profile needs 32 GiB available RAM. Using the standard core."
+    if route == "returning":
+        if report["model"] != "muse-int4-iq4r-v4" or tp != 2:
+            raise ValueError("returning requires Muse IQ4R V4 TP2")
+        if report["hardware"].get("MemAvailable", 0) < 32 * 2**30:
+            raise ValueError("returning requires 32 GiB available host memory before startup")
+        if overrides and not text and overrides != {"vision-tower-placement": "disk"}:
+            raise ValueError("returning supports text or disk vision only")
+        warm = json.loads((kit / "returning.json").read_text())
+        if (warm["base"] != replacement or warm["model"] != REFRESH[report["model"]]
+                or warm["passed"] is not True
+                or warm["patch"] != hashlib.sha256((kit / "returning.patch").read_bytes()).hexdigest()):
+            raise ValueError("unqualified returning-agent bundle")
+        pins = {**pins, "hip/bin/radiance": warm["core"]}
+        settings.update({"max-num-batched-tokens": 1024, "max-num-seqs": 32,
+                         "max-model-len": 262144, "prefix-cache-mib": 12288,
+                         "checkpoint-slots": 40, "checkpoint-policy": "tip-only",
+                         "kv-streaming": "off", "prefix-resume": "exact"})
+        report.update(route=route, evidence="upstream/standalone-214/returning.json",
+                      observations=[])
+        report["selected"].extend(["wide-tail", "restore-interleave"])
+        report["admission"] += " Use a 40 GiB or larger container and check its available memory independently."
     if report["identity"] != "sha256":
         report["missing"].append("original model file")
     # ROCr numeric ordinals can hide the second GPU inside an isolated

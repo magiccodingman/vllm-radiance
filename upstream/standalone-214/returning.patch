@@ -1,0 +1,47 @@
+--- a/src/core/sched/scheduler.cpp
++++ b/src/core/sched/scheduler.cpp
+@@ -1862,6 +1862,13 @@
+             want = far - n_computed;
+         else if (n_computed + want > next && n_computed + want < n_target)
+             want = (n_computed + want) / I * I - n_computed;
++        // Keep the qualified 4096-row prompt's IQR reduction band. A
++        // short new remainder above a finer boundary must still run wide.
++        if (geo_.window_ckpt && !geo_.window_periodic &&
++            geo_.grid == 1024 &&
++            geo_.quantum == 16 && want == geo_.grid && remaining > want &&
++            remaining - want <= 64 && (n_target - 1) % 4096 >= 64)
++            want -= 128;
+         const int64_t tail = tail_checkpoint(n_target);
+         if (tail > n_computed && n_computed + want >= tail) {
+             want = tail - n_computed;
+@@ -2118,6 +2125,14 @@
+          * and what it added. A window snapshot keeps nearest's margin (next comment): the grid
+          * point under the end less a block. From the first interval on, as nearest's linear-state
+          * rule (a window's lower floor, kWindowSnapshotMin, is nearest's only). */
++        // Never publish a finer snapshot that could put the next
++        // appended turn in the narrow band solely because it resumed.
++        if (geo_.window_ckpt && !geo_.window_periodic &&
++            geo_.grid == 1024 &&
++            geo_.quantum == 16 && (target - 1) % 4096 >= 64) {
++            const int64_t t = geo_.grid_floor(target - 65);
++            return t >= I ? t : -1;
++        }
+         const int64_t margin = geo_.window_ckpt ? std::max<int64_t>(Q, 16) : 1;
+         const int64_t t = geo_.grid_floor(target - margin);
+         if (geo_.window_ckpt) return t >= I ? t : -1;
+@@ -3930,7 +3945,14 @@
+                 continue;
+             continues = true;
+         }
+-        if (any_pf) interleave_left_ = any_decoding && (continues || !enc_want_.empty()) ? interleave_steps() : 0;
++        // With isolated prefill and a queue of restored turns, every step can
++        // be a final chunk. Give ongoing decodes one step between restores.
++        const bool queued_tail = geo_.grid == 1024 && geo_.window_ckpt && geo_.exact &&
++            !geo_.window_periodic && any_decoding && !waiting_.empty() && plan_.e.size() == 1 &&
++            plan_.e.front().is_prefill && plan_.e.front().produces_token &&
++            plan_.e.front().ctx_len > 0;
++        if (queued_tail) interleave_left_ = 1;
++        else if (any_pf) interleave_left_ = any_decoding && (continues || !enc_want_.empty()) ? interleave_steps() : 0;
+         else if (interleave_left_ > 0) --interleave_left_;
+         if (held_prefill_ > 0) ++m_.steps_held;
+     }

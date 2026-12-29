@@ -163,7 +163,7 @@ def follow(ids, i):
     return ids + tail[: 261632 - len(ids) - len(end)] + end
 
 
-async def wave(client, inputs, n, label):
+async def wave(client, inputs, n, label, *, stagger=0.0):
     c = len(inputs)
     path = out / f"{c}-{label}"
     payloads = [
@@ -184,6 +184,9 @@ async def wave(client, inputs, n, label):
     ]
 
     async def one(i):
+        if stagger:
+            await asyncio.sleep(i * stagger)
+        issued = clock() if stagger else t
         stamps = []
         ids = []
         usage = {}
@@ -207,14 +210,15 @@ async def wave(client, inputs, n, label):
                 for ch in data["choices"]:
                     batch = ch.get("token_ids", [])
                     ids.extend(batch)
-                    stamps.extend([clock() - t] * len(batch))
+                    stamps.extend([clock() - issued] * len(batch))
                     if ch.get("finish_reason"):
                         finish = ch["finish_reason"]
         row = dict(
             topic=topics[i][0],
             usage=usage,
             finish=finish,
-            seconds=clock() - t,
+            seconds=clock() - issued,
+            issued_after=issued - t,
             arrivals=stamps,
             input_sha=hashlib.sha256(payloads[i]).hexdigest(),
             tokens=ids,
@@ -235,6 +239,7 @@ async def wave(client, inputs, n, label):
                             {
                                 s.split("{")[0]: float(s.split()[-1])
                                 for s in r.text.splitlines()
+                                if 'model_name=' not in s or 'model_name="muse15"' in s
                                 if s.startswith(
                                     (
                                         "vllm:num_requests_",

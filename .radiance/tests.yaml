@@ -228,7 +228,7 @@ tests:
   class: contract
   hardware: cpu
   areas: [qwen4]
-  command: python -m unittest discover -s upstream/standalone-214 -p test_kit.py
+  command: python -m unittest discover -s upstream/standalone-214
   automatic: true
   ci: true
   description: Check standalone 2.14 candidate profile boundaries, signed Q/V fixtures and mixed adapter isolation.

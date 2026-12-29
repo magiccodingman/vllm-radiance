@@ -268,7 +268,15 @@ python3 tools/performance.py --model "$RAD" --assets "$ASSETS" --experimental --
 python3 tools/performance.py --model "$RAD" --assets "$ASSETS" --experimental --format bundle --set mm-max-patches=0
 ```
 
-The first bundle enables media with four slots and reads the tower from
+For refreshed IQ4R V4 on two R9700s with 32 GiB available RAM, both
+commands select the [returning core](../upstream/standalone-214/WARM.md)
+by default. Supply the matching binary from returning.json. Use a 40 GiB
+container, 32 shared slots, 262144 tokens per request and a 12 GiB RAM
+prefix cache. The first bundle reads the tower from local NVMe and the
+second disables vision. Use `--route cold` with the concurrency binary
+for one-shot prompts. A pin mismatch stops bundle generation.
+
+With the standard core the first bundle enables four slots and reads the tower from
 local NVMe on demand. Keep its environment to retain the tower for five
 minutes. The second uses 32 text slots, a 131072 context cap and no tower.
 Context limits are per request, subject to the shared KV budget. The same
@@ -276,7 +284,7 @@ file contains its own drafter. Do not combine a placement override with
 the text setting. For one GPU on a dual host specify one `--pci` address.
 
 See the [exact release measurements](../benchmarks/results/20261229-muse-iqr-v4/README.md).
-The resolver shows first-run short text observations only in text mode.
+Only standard text bundles show the short text observations.
 See [matched numerical and performance results](../benchmarks/results/20261229-iq4r-concurrency/README.md).
 Anchored full attention keeps KV boundaries stable across draft widths.
 Replay checks apply only to refreshed IQ4R. Keep the same build, TP and context cap for

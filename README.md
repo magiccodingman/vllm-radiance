@@ -2,7 +2,7 @@
 
 [Start here](docs/getting-started.md) · Compose runs vLLM. Muse and Nanbeige RAD2 use standalone Radiance.
 
-[Profiles](performance/README.md) · [Tune another GPU](docs/performance/OPTIMIZATION_PLAYBOOK.md) · [Validate](docs/maintenance/VALIDATION_WORKFLOW.md) · [2.14 benchmarks](upstream/standalone-214/GPU.md) · [2.13 control](upstream/standalone-213/README.md)
+[Profiles](performance/README.md) · [Tune another GPU](docs/performance/OPTIMIZATION_PLAYBOOK.md) · [Validate](docs/maintenance/VALIDATION_WORKFLOW.md) · [2.14 benchmarks](upstream/standalone-214/GPU.md)
 
 [Documentation index](docs/README.md) · [Numerical diagnostics](docs/diagnostics/README.md)
 
@@ -16,7 +16,7 @@ MXFP4. Each performance profile names the hardware, model and runtime it
 was tested with. [Check the numerical evidence](docs/numerical-assurance/IE027_RC1.md)
 before switching precision, topology or speculative mode.
 
-[BetterBench C1](#betterbench-c1) · [Concurrency](#concurrent-requests) · [256K agents](#256k-per-agent-on-two-gpus) · [Quick start](#quick-start)
+[BetterBench C1](#betterbench-c1) · [Concurrency](#concurrent-requests) · [Returning agents](#returning-agents-on-two-gpus) · [256K agents](#256k-per-agent-on-two-gpus) · [Quick start](#quick-start)
 
 ## Muse Glimmer 1.5 30B INT4 QAD IQR V4
 
@@ -27,38 +27,34 @@ GPU count, target and draft matched all 151 continuation probes, 96 streamed
 requests, 64 short and 32 long boundary checks.
 
 TP2 also passed 32 sliding-window checks that compare the top five scores.
-An earlier kernel kept greedy text unchanged while those scores drifted.
-We rejected it. The [paired tests](benchmarks/results/20261229-muse-c1/qualification.json)
+The [paired tests](benchmarks/results/20261229-muse-c1/qualification.json)
 compare repeated, reordered and concurrent requests within one build and
 topology. Changing builds can change answers. These checks cover greedy
 decoding and do not establish sampled equivalence.
 
 ### BetterBench C1
 
-**230.5 TPS** weighted decode on two R9700s, up from **212.9** with the
-previous corrected kernel on the same file. One R9700 scored **124.9**.
+**230.5 TPS** weighted decode on two R9700s and **124.9** on one.
 These are greedy text runs with adaptive DFlash2 and INT8 KV. BetterBench
 weights eight category medians across 80 scored requests. Generated tokens
 include reasoning. The score measures decode speed, not answer quality.
 [Per-category results, failures and numerical checks](benchmarks/results/20261229-muse-c1/README.md).
 
-| BetterBench C1 · decode TPS | One R9700 | Two · previous corrected | Two · updated |
-|---|---:|---:|---:|
-| **Weighted** | **124.9** | **212.9** | **230.5** |
-| Chat | 149.0 | 269.7 | 272.3 |
-| Code | 114.1 | 202.3 | 200.3 |
-| File editing | 158.9 | 258.0 | 309.6 |
-| JSON | 144.9 | 244.2 | 256.9 |
-| Math | 140.4 | 228.8 | 248.6 |
-| Prose | 83.8 | 150.3 | 141.9 |
-| Reasoning | 99.7 | 160.4 | 210.6 |
-| Summarization | 175.7 | 306.7 | 315.9 |
+| BetterBench C1 · decode TPS | One R9700 | Two R9700s |
+|---|---:|---:|
+| **Weighted** | **124.9** | **230.5** |
+| Chat | 149.0 | 272.3 |
+| Code | 114.1 | 200.3 |
+| File editing | 158.9 | 309.6 |
+| JSON | 144.9 | 256.9 |
+| Math | 140.4 | 248.6 |
+| Prose | 83.8 | 141.9 |
+| Reasoning | 99.7 | 210.6 |
+| Summarization | 175.7 | 315.9 |
 
-The updated TP2 kernel splits the sliding window into 64-token groups
-relative to each query. The weighted gain was **8.2%**. Total timed decode
-fell from 174.4 to 166.8 seconds. File editing and reasoning improved most,
-while prose slowed. A separate prototype run reached 230.8 TPS and matched
-all 96 final output hashes, including warmups.
+BetterBench and the short concurrency table use the throughput profile
+(`--route cold` on TP2). The TP2 kernel splits the sliding window into
+64-token groups relative to each query.
 
 ### Concurrent requests
 
@@ -73,17 +69,40 @@ distinct 512-token histories and 128 forced outputs.
 | Two, TP2 | Short | 278 | 599 | 803 | 1,062 | 1,158 |
 | Two, TP2 | Mixed | 134 | 320 | 429 | 523 | 589 |
 
-Mixed C1 and C32 average two prompts or waves. On two GPUs the corrected
-reference before admission and fusion averaged 500 TPS at mixed C32.
-Compared with the previous corrected profile, short C1 fell from 309 to
-278 TPS while mixed C1 rose from 126 to 134. Two-turn tool tasks reached
+Mixed C1 and C32 average two prompts or waves. Two-turn tool tasks reached
 274 TPS and short C# tasks reached 989 TPS at C32 with natural stops.
 All [57 tool tasks and 57 compiled C# exercises](benchmarks/results/20261229-muse-c1/natural.jsonl)
 passed. These small synthetic tasks have separate timing.
 
+### Returning agents on two GPUs
+
+**63.4 turns/min across 32 conversations at 8K–252K** with both models
+loaded. Each agent appended a tool result and generated 156 tokens per
+turn. Wall throughput includes queuing, cache restore, prefill and decode.
+
+| TP2 workload | Turns | Wall TPS | Turns/min | p95 first token | p95 longest stream pause |
+|---|---:|---:|---:|---:|---:|
+| 32 short histories | 96 | 232.1 | 89.3 | 17.42 s | 0.36 s |
+| 12 staggered near 24K | 24 | 200.3 | 77.1 | 5.61 s | 0.38 s |
+| 24 clients sharing 8 slots | 48 | 213.6 | 82.2 | 15.07 s | 0.34 s |
+| 32 mixed histories | 64 | 164.7 | 63.4 | 22.62 s | 0.88 s |
+
+All **232 greedy returns** matched the control token for token. The
+[returning profile](upstream/standalone-214/WARM.md) pairs guarded
+1,024-token prefill chunks with decode steps between queued restores.
+It defaults to a 12 GiB host prefix cache on IQ4R V4 TP2 with at least
+32 GiB available RAM and disk vision or text only. Use the matching
+core and allow 40 GiB for the container. Cold-heavy jobs can select
+`--route cold`. [Workloads and limits](benchmarks/results/20261229-muse-warm/README.md).
+
+**C32 is a shared request limit.** At 32 × 261,120 initial tokens with
+both models loaded, 31 returns missed the cache. Only 3.1% of prompt
+tokens were reused. The wave took 69 minutes at 1.21 aggregate TPS.
+Keep fewer full histories active when interactive latency matters.
+
 ### 256K per agent on two GPUs
 
-The prior corrected TP2 build used position-anchored full attention and
+This single-model test used position-anchored full attention and
 reused 258,048 tokens per agent. Each branch generated 3,840 tokens.
 Wall TPS includes waiting for the last request to finish. Shared TPS
 counts only the interval when all agents were decoding.
@@ -101,26 +120,14 @@ Peak sampled VRAM was 29.62 GiB per card with zero preemptions. Cold
 ingest plus 384 outputs each took 31 minutes for all 16 histories.
 A separate **1M-token** capacity probe reused 1,044,480 tokens on repeat
 and reached first token in 5.87 seconds. Extending from 512K took 690 s.
-These earlier text tests used one resident model. They establish capacity
+These text tests used one resident model. They establish capacity
 under those conditions, not recall or a two-model fleet guarantee.
 
 The Muse text benchmarks use greedy decoding, adaptive DFlash2 and INT8 KV
 with media disabled. Pass `--set mm-max-patches=0` to the
 [profile resolver](performance/README.md#refreshed-muse-iqr-v4).
 See [controls, failures and results](benchmarks/results/20261229-iq4r-concurrency/README.md)
-and [earlier measurements across all tiers](benchmarks/results/20261229-muse-iqr-v4/README.md).
-
-### Historical Muse INT4 QAD control (formerly Efficient)
-
-On two R9700s with DFlash2 and INT8 KV, short C32 averaged **1,081 aggregate TPS**
-vs 1,048 on 2.13. Mixed C32 measured **526** vs 522. BetterBench weighted decode
-including reasoning reached **226 TPS** vs 220. An immediate 261,120-token repeat
-reused 258,048 tokens and started in 1.81 seconds, after a 114.75-second cold start.
-These tests use different workloads. Greedy output changed between versions.
-See [results and limits](upstream/standalone-214/GPU.md) and the
-[opt-in resolver](performance/README.md#standalone-214-on-one-or-two-r9700s).
-Existing defaults and the ABI 53 rollback remain available.
-
+and [measurements across all tiers](benchmarks/results/20261229-muse-iqr-v4/README.md).
 
 ## Runtime defaults and optional research
 
@@ -281,9 +288,8 @@ four concurrent sequences, FP8 KV and non-speculative decoding. It selects
 Triton attention for this model's GQA=8 geometry and AITER Triton W4A16 for
 the eligible routed experts. The packed weights remain MXFP4 and expert
 activations use BF16. Set `RADIANCE_QUARK_MXFP4_MOE=0` to use the stock
-checkpoint dispatch. In the historical matched TP2 tests, the native path increased
-single-stream decode from 9.76 to 66.72 tok/s. On the four-request 8K wave,
-stock had lower median time to first token, 2.65 s versus 8.63 s. The
+checkpoint dispatch. Matched TP2 tests measured **66.72 tok/s** single-stream
+decode and 8.63 s median first token on the four-request 8K wave. The
 activation-precision change can change generated text. Use stock dispatch
 when long-prompt TTFT or stock output behavior takes priority. Final candidate
 TP2 gates and the separate single-card evidence are in the
@@ -349,7 +355,7 @@ docker compose up -d
 ## Measured capacity on two 32 GiB R9700s
 
 [Capacity, CPU KV offload and performance tables](https://github.com/magiccodingman/vllm-radiance/blob/main/docs/performance/R9700_TABLES.md)
-cover FP8 and Quark MXFP4, context limits, concurrency, and earlier Muse BetterBench results.
+cover FP8 and Quark MXFP4, context limits, concurrency, and Muse BetterBench results.
 Choose a tested configuration for your model and reserve VRAM headroom.
 
 ## Vision placement and packaging
@@ -426,7 +432,7 @@ and an earlier mismatched combination caused sustained TP hangs.
 - [DFlash2 optimization and correctness investigation](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/docs/DFLASH2_OPTIMIZATION.md)
 - [XGrammar speculative-decoding backport](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/docs/XGRAMMAR_SPECULATIVE_BACKPORT.md)
 - [Qwen open nested-object tool-call fix](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/docs/QWEN_OPEN_OBJECT_TOOL_FIX.md)
-- [BetterBench methodology and earlier mode comparison](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/docs/LIBR4D_BETTERBENCH.md)
+- [BetterBench methodology](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/docs/LIBR4D_BETTERBENCH.md)
 - [Benchmark laboratory usage](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/benchmarks/README.md)
 - [Complete runtime knob reference](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/DOCKERHUB.md)
 
