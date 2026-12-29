@@ -40,7 +40,27 @@ the normal correctness and benchmark gates. See
 Native LFM3 FP8 text is experimental: exact greedy batch parity fails. See
 [LFM3 source, configuration and qualification](docs/LFM3.md).
 
-## Muse Efficient • standalone 2.14 candidate
+## Muse Glimmer 1.5 30B INT4 QAD IQR V4
+
+[Download the IQR V4 family](https://huggingface.co/magiccodingman/Muse-Glimmer-1.5-30B-INT4-QAD-IQR-V4).
+The **IQ4R V4 DFlash2 Vision** file reached the following aggregate output
+tokens/s in two runs of the standalone 2.14 speed profile. C is simultaneous
+requests. Rates include prompt processing.
+
+| R9700 | C1 | C4 | C8 | C16 | C32 |
+|---|---:|---:|---:|---:|---:|
+| One | 175–178 | 332–336 | 425–440 | 558–569 | 611–617 |
+| Two, TP2 | 318–321 | 596–599 | 781–785 | 976–982 | 1,064–1,067 |
+
+With different 512-token prompts and 128 generated tokens, C32 reached
+296–301 TPS on one GPU and 510–515 on two. The table’s shared-prefix runs use 171 input tokens, 256 forced outputs,
+greedy decoding, adaptive DFlash2 and INT8 KV. Media was disabled for throughput.
+For the text configuration pass `--set mm-max-patches=0` to the
+[profile resolver](performance/README.md#refreshed-muse-iqr-v4).
+[Measurements, vision probes and limitations](benchmarks/results/20261229-muse-iqr-v4/README.md)
+cover both GPU counts. Use the exact file when comparing results.
+
+### Historical Muse INT4 QAD control (formerly Efficient)
 
 On two R9700s with DFlash2 and INT8 KV, short C32 averaged **1,081 aggregate TPS**
 vs 1,048 on 2.13. Mixed C32 measured **526** vs 522. BetterBench weighted decode
@@ -276,13 +296,13 @@ Choose a tested configuration for your model and reserve VRAM headroom.
 
 ## Measured performance
 
-The standalone Muse Efficient numerical build matched greedy target and DFlash2
+On the earlier Muse file, the standalone numerical build matched greedy target and DFlash2
 on 151/151 paired continuations at each GPU count. At C32 it delivered 494 aggregate
 TPS on two R9700s versus 526 for the speed profile (512 input, 128 output).
 Keep GPU count fixed for repeatability.
 [Scope and tradeoffs](https://github.com/magiccodingman/vllm-radiance/blob/main/upstream/standalone-214/INVARIANCE.md).
 
-For supported Muse Efficient vision files, the standalone 2.14 profile defaults
+For supported Muse vision files, the standalone 2.14 profile defaults
 to local NVMe with a five-minute RAM hold. The Docker image includes the
 [standalone build kit and startup generator](https://github.com/magiccodingman/vllm-radiance/blob/main/upstream/standalone-214/STARTUP.md)
 under `/opt/radiance-kit`. The default server remains vLLM.
