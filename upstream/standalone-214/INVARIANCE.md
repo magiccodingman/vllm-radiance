@@ -1,4 +1,4 @@
-# IQR single-GPU numerical campaign
+# IQR numerical campaign on one and two R9700s
 
 Baseline [continuation probes](CONTINUATIONS.md) on the original Efficient
 TP1 text DF artifact and R9700. Apply the [investigation playbook](../../docs/numerical-assurance/INVESTIGATION_PLAYBOOK.md).
@@ -12,8 +12,8 @@ The earlier serial option is a control only.
 * Require genuine concurrent work. Identify score drift separately and test
   cache and chunk boundaries. Report performance and avoid adopting a slower
   mode silently. Keep previous measurements and experimental controls.
-* Use GPU 0 only. TP2 requires a separate campaign. Do not change the live
-  service or the historical pin.
+* Qualify each topology separately. Keep the live service and historical pin unchanged.
+  The TP2 follow-up used a separate owner authorization.
 
 ## Isolated build and regression commands
 
@@ -133,10 +133,77 @@ of libr4d.so and grouped.so respectively. The peak plan records
 [request count, first draft depth]. Drift tuples are [thread, trial, C].
 The archived b1 uses stock kernels.
 
-**Stop at TP1.** On new authorization repeat the same gates on TP2 with the
-TP2 variants, verify the asymmetric trellis partition and rank reductions,
-and compare TP2 against its own target control before comparing to TP1.
-Use fresh warm/cold captures and test the streaming drain. Do not assume
-TP1/TP2 identity. Trial 535, multimodal paths, stochastic decoding, other
-IQR layouts, arbitrary prompt chunking and long contexts remain outside
-this evidence. No production override or service restart.
+## TP2 follow-up
+
+[Dual-GPU receipts](../../benchmarks/results/20261229-iqr-tp2/). Same isolated
+numerical binaries, no further kernel changes. Substitute tp2-target and
+muse-int4-efficient-tp2-auto in the procedure above. Use two R9700s with
+the same device order and exact TP wire. The two configs differ only in
+num-speculative-tokens (0 or 15). Do not use a pair of independent servers.
+
+The recording test passed 1,230 assertions including all 52 layers,
+the 10,240/9,728 split of the FFN, shared head and negative control. The live
+server reported the two weight shards at 7.36/7.11 GiB and half the vocabulary
+on each rank. The recording test checks partition geometry. Hardware checks
+exercise the resulting computation through the API.
+
+Captures du03/04 are discovery draft/target, du05/06 held out, du07/08
+wide, du09/10 fan. Run IDs in runs.json identify the exact inputs and
+outputs by digest. Use du11 for the streaming candidate and the archived
+2.14 b2 for the stock control. Check the two result files with
+`python3 "$kit/stream_gate.py" b2/results du11/results`. This gate compares
+repeated thread digests within each arm, requires matched inputs and fails
+on any candidate drift. A different output from stock alone cannot determine
+correctness when stock changes its own output across concurrency levels.
+
+### Why GPU count matters
+
+Check for batch invariance at fixed tensor parallelism. Separately compare
+the same target-only histories across TP1 and TP2 using continuations.py.
+For streaming compare each thread digest at the same wave, trial and
+concurrency across GPU counts. See cross_topology.json. The two topologies
+do not give identical outputs. Even the stock builds differed. Exact wire
+preserves the values transmitted. It does not undo rounding when the output
+and down projections produce rank-local partials before reduction. The
+Muse plugin declares those reductions only for world size above one and
+can fuse them with normalization. This is a plausible cause, not an isolated
+first divergent operator. Pin TP degree for reproducibility. Requiring the
+same outputs across rank counts would need a separate arithmetic contract.
+
+This evidence covers the Efficient text artifact under greedy generation
+only. Trial 535, vision, unrelated IQR formats, 256K contexts and stochastic
+sampling have not been qualified by this campaign. No service restart.
+
+### TP2 results, 2026-12-29 UTC
+
+All four panels reproduced the TP1 table's **within-topology** pass counts
+on TP2. 151/151 target versus draft pairs and 59/59 repeat contrasts in
+each mode matched through all reported scores. 11,760 paired token positions.
+The C32 planner witnessed 32 requests with one proposal each. The new
+streaming gate found 0/32 changed digests, down from 9/32 on stock.
+Both C32 waves drained cleanly. All 54 local PR groups passed.
+
+| Concurrent | Stock TP2 TPS | Numerical TP2 TPS |
+|---:|---:|---:|
+| 1 | 121.09 / 269.48 | 111.81 / 113.85 |
+| 2 | 175.51 | 162.95 |
+| 4 | 280.01 | 259.95 |
+| 8 | 422.42 | 370.62 |
+| 16 | 502.28 | 433.97 |
+| 32 | 528.49 / 524.14 | 494.07 / 493.15 |
+
+Same units and input hashes as the TP1 streaming screen. C32 aggregate
+fell 6.2%, median per-request decode fell from about 30 to 23 TPS and
+median time to first token improved from 3.34 to 2.58 seconds. The second
+C1 prompt needed 615 draft tokens (88 accepted) versus 225 (105 accepted)
+on stock. Output trajectories can change. Do not attribute the entire
+difference to kernel speed or project the outlier onto other prompts.
+
+Across GPU counts only 16/56 target-only continuations agreed (4/28
+discovery and 12/28 held out), with zero complete top-five matches.
+Streamed cross-topology digests agreed in 38/96 cases versus 26/96 stock.
+Keep the numerical build explicit. Do not mix TP1 and TP2 in one
+reproducibility pool. The next independent question is whether rank-local
+rounding can be reconciled without giving up TP2 throughput. A useful
+first check would compare the first sharded output projection before
+and after reduction on matched inputs.
