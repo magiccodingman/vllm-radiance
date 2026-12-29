@@ -441,6 +441,13 @@ RUN printf '%s\n' \
 
 ARG RADIANCE_VERSION=1.2.0-rc1.vllm0.35.0
 ENV RADIANCE_VERSION=${RADIANCE_VERSION}
+# Portable, opt-in ABI 54 source kit, isolated from the vLLM entrypoint.
+COPY upstream/standalone-214/ /opt/radiance-kit/upstream/standalone-214/
+COPY upstream/qad-iqr/compose.py upstream/qad-iqr/grids.py upstream/qad-iqr/projection.inc upstream/qad-iqr/museqad.hip upstream/qad-iqr/test_partition.cpp upstream/qad-iqr/trellis_partition.h /opt/radiance-kit/upstream/qad-iqr/
+COPY upstream/muse-meta/pins.json upstream/muse-meta/build_head.py upstream/muse-meta/efficient_head.hip /opt/radiance-kit/upstream/muse-meta/
+COPY upstream/muse-meta/spec/auto/muse_policy.h upstream/muse-meta/spec/auto/test_policy.cpp /opt/radiance-kit/upstream/muse-meta/spec/auto/
+COPY tools/muse_vision.py tools/performance.py tools/efficient214.py /opt/radiance-kit/tools/
+COPY performance/registry.yaml /opt/radiance-kit/performance/
 COPY VERSION /opt/radiance_version
 # Dormant worker-extension RPCs for explicit localhost-only qualification.
 # Not imported or enabled during normal serving.

@@ -295,3 +295,39 @@ class Standalone214(unittest.TestCase):
             (Path(d)/"live/auto.so").write_bytes(b"other build")
             with self.assertRaisesRegex(ValueError, "asset mismatch"):
                 p.resolve("muse-int4-efficient", hardware(), assets=Path(d), engine="standalone214")
+
+
+class VisionProfiles(unittest.TestCase):
+    def test_vision_and_fleet(self):
+        from muse_vision import HOLD, VISION, render
+        for tp in (1, 2):
+            with patch.dict("os.environ", {}, clear=True):
+                for name in VISION:
+                    plan = p.resolve(name, hardware(tp))
+                    s = plan["settings"]
+                    self.assertEqual(plan["engine"], "standalone214")
+                    self.assertEqual(s["vision-tower-placement"], "disk")
+                    self.assertEqual(s["mm-max-patches"], 4096)
+                    self.assertEqual(plan["environment"][HOLD], "300000")
+                    self.assertFalse(plan["observations"])
+                    self.assertFalse(plan["launch"])
+                    self.assertNotIn("mounts", plan)
+                    for placement in ("ram", "vram"):
+                        result = p.resolve(name, hardware(tp), overrides={"vision-tower-placement": placement})
+                        self.assertEqual(result["settings"]["vision-tower-placement"], placement)
+                        self.assertNotIn(HOLD, result["environment"])
+                base = p.resolve("muse-int4-efficient", hardware(tp), engine="standalone214")
+                self.assertNotIn(HOLD, base["environment"])
+                self.assertNotIn("vision-tower-placement", base["settings"])
+                self.assertEqual(base["settings"]["mm-max-patches"], 0)
+            with patch.dict("os.environ", {HOLD: "30000"}):
+                fleet, env = render(tp, True, "disk")
+                self.assertEqual(env[HOLD], "30000")
+                for m in fleet["models"].values():
+                    self.assertEqual(m["vision-tower-placement"], "disk")
+                    self.assertEqual(m["tp"], tp)
+            with patch.dict("os.environ", {HOLD: "-1"}):
+                with self.assertRaises(ValueError):
+                    render(tp, False, "disk")
+        with self.assertRaises(ValueError):
+            p.resolve(name, hardware(), overrides={"vision-tower-placement": "ssd"})

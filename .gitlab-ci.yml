@@ -35,6 +35,7 @@ validate_control_plane:
     - apt-get update && apt-get install -y --no-install-recommends git
     - python -m pip install --no-cache-dir "PyYAML==6.0.3" "Jinja2==3.1.6" "jsonschema==4.26.0" "numpy==2.5.3"
   script:
+    - python -c 'import os, pathlib, sys; n = pathlib.Path("README.md").stat().st_size; limit = int(os.environ["DOCKERHUB_README_MAX_BYTES"]); print(f"Docker Hub README {n}/{limit} bytes"); sys.exit(n > limit)'
     - python tools/radiance.py test pr
     - python upstream/vllm-qwen4-engram/release/test_package.py
 
