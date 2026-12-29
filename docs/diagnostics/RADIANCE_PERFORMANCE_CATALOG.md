@@ -3274,3 +3274,12 @@ Same tree and [run matrix](../../upstream/nanbeige43/PERFORMANCE.md#alternatives
 ### R-P98 · Nanbeige adapter cost control
 
 Evidence tree `e77c92206acde9a3d4bad6ca7d7e3f128e80c7f7`. Follow the [step-51 replay and serving checks](../../upstream/nanbeige43/LORA.md) for the TP1 IQ8R target-only control. Off to on moved C1 from 70.18 to 67.63 TPS and C32 from 713.25 to 673.08. Use the paired route to isolate adapter overhead. Do not combine this cost estimate with the separate DFlash2 schedule above.
+
+## 2026-12-29 • standalone 2.14 • Muse Efficient
+
+[ABI 54 candidate and matched controls](../../upstream/standalone-214/GPU.md)
+on R9700. TP2 short C32 averaged 1,048 → 1,081 TPS. Mixed C32 moved 522 → 526.
+Two independent candidate workers reached 592 on that mixed panel. TP2 immediate
+261,120-token replay TTFT fell 112.66 → 1.81 s, while cold TTFT rose 112.70 → 114.75 s.
+Keep adaptive shared-head scheduling. The isolated gate bypass did not recover old
+scores. Retain the ABI 53 rollback and review changed greedy trajectories before promotion.

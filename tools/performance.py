@@ -38,7 +38,7 @@ def inventory(root=Path("/sys"), mem=Path("/proc/meminfo")):
             continue
         size = int(read(d / "mem_info_vram_total") or 0)
         used = read(d / "mem_info_vram_used")
-        cards.append(dict(pci=d.name, render=node.name, arch=arch, bytes=size,
+        cards.append(dict(pci=d.name, render=node.name, unique_id=read(d/"unique_id"), arch=arch, bytes=size,
                           free_bytes=size-int(used) if used else None,
                           link=read(d/"current_link_speed"), lanes=read(d/"current_link_width"),
                           upstream=d.parent.name))
@@ -215,6 +215,10 @@ def resolve(model, hw, devices=None, overrides=None, engine=None, route=None, as
         if overrides:
             raise ValueError("no profile for overrides")
         return report
+    if engine == "standalone214":
+        import efficient214
+        return efficient214.resolve(ROOT, report, model, assets, route, overrides,
+                                    REG["engines"]["standalone"])
     family = REG["families"][rec["family"]]
     caps = set(family["capabilities"] + rec.get("capabilities", []))
     runtime = profile["engine"]
@@ -313,6 +317,9 @@ def resolve(model, hw, devices=None, overrides=None, engine=None, route=None, as
 def native(report):
     if report.get("missing"):
         raise ValueError("unverified assets: "+", ".join(report["missing"]))
+    if report.get("engine") == "standalone214" and report.get("mounts"):
+        return dict(server=report["server"], memory=report["memory"],
+                    models={"muse15":report["settings"]})
     if report["status"] not in ("experimental", "unmeasured") or report.get("engine") != "standalone":
         raise ValueError("no standalone render for this profile")
     if report["family"] == "flash":
@@ -403,7 +410,7 @@ def main():
     ap.add_argument("--model", help="registered ID, .rad file or HF directory")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--pci", action="append", help="select a physical card, repeat for TP2")
-    ap.add_argument("--engine", choices=REG["engines"])
+    ap.add_argument("--engine", choices=[*REG["engines"], "standalone214"])
     ap.add_argument("--set", action="append", default=[], metavar="KEY=INTEGER")
     ap.add_argument("--format", default="plan", choices=["plan","yaml","compose","bundle"])
     ap.add_argument("--template", type=Path)
