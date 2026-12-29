@@ -107,7 +107,7 @@ upstreams:
     unknown'
   policy: Preserve source hashes and original authorship; experimental evidence tooling, not a production dependency.
 - id: stilldeadcode-radiance
-  repository: https://codeberg.org/StillDeadcode/radiance.git
+  repository: https://git.stilldeadco.de/radiance/radiance-ro.git
   relationship:
   - build-dependency
   - selective-adaptation
@@ -117,7 +117,7 @@ upstreams:
   - attention
   - gdn
   current_pin: 451b136874084650992668bed9e8662deb58de88
-  last_audited_ref: fdf733d9307ee462d1ac270973b7b7c18fde8609; upstream/standalone-213/README.md
+  last_audited_ref: 9de96b5faed138c869a36611e8f269d229454c4c; upstream/standalone-214/README.md
   policy: Track maintained kernels; do not import the standalone engine or silently change vLLM-facing contracts.
 - id: ggz14-codeberg-radiance-vllm-mxfp4
   repository: https://codeberg.org/ggz14/radiance-vllm-mxfp4
