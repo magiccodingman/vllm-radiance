@@ -2,7 +2,7 @@
 
 [Start here](docs/getting-started.md) · Compose runs vLLM. Muse and Nanbeige RAD2 use standalone Radiance.
 
-[Profiles](performance/README.md) · [Tune another GPU](docs/performance/OPTIMIZATION_PLAYBOOK.md) · [Validate](docs/maintenance/VALIDATION_WORKFLOW.md) · [2.13 candidate](upstream/standalone-213/README.md)
+[Profiles](performance/README.md) · [Tune another GPU](docs/performance/OPTIMIZATION_PLAYBOOK.md) · [Validate](docs/maintenance/VALIDATION_WORKFLOW.md) · [2.14 candidate](upstream/standalone-214/GPU.md) · [2.13 control](upstream/standalone-213/README.md)
 
 [Documentation index](docs/README.md) · [Numerical diagnostics](docs/diagnostics/README.md)
 
@@ -39,6 +39,18 @@ the normal correctness and benchmark gates. See
 
 Native LFM3 FP8 text is experimental: exact greedy batch parity fails. See
 [LFM3 source, configuration and qualification](docs/LFM3.md).
+
+## Muse Efficient • standalone 2.14 candidate
+
+On two R9700s with DFlash2 and INT8 KV, short C32 averaged **1,081 aggregate TPS**
+vs 1,048 on 2.13. Mixed C32 measured **526** vs 522. BetterBench weighted decode
+including reasoning reached **226 TPS** vs 220. An immediate 261,120-token repeat
+reused 258,048 tokens and started in 1.81 seconds, after a 114.75-second cold start.
+These tests use different workloads. Greedy output changed between versions.
+See [results and limits](upstream/standalone-214/GPU.md) and the
+[opt-in resolver](performance/README.md#standalone-214-on-one-or-two-r9700s).
+Existing defaults and the ABI 53 rollback remain available.
+
 
 ## Runtime defaults and optional research
 

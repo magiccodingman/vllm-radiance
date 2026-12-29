@@ -60,10 +60,10 @@ def history(i, m, rep):
 
 async def main():
     async with httpx.AsyncClient(
-        base_url="http://127.0.0.1:19873",
+        base_url="http://127.0.0.1:19883",
         headers={"Authorization": "Bearer " + os.environ["RAD_TRIAL_KEY"]},
         trust_env=False,
-        timeout=240,
+        timeout=650,
     ) as h:
 
         async def post(route, **kw):
@@ -94,6 +94,34 @@ async def main():
             )
             emit(load=load, name=name, ms=1000 * (clock() - t))
 
+        if sys.argv[2:] == ["fixed"]:
+            for length in (192, 2304):
+
+                async def forced(i):
+                    prompt = history(i, length, 70)
+                    r = await post(
+                        "completions",
+                        model=base,
+                        prompt=prompt,
+                        max_tokens=1,
+                        temperature=0,
+                        return_token_ids=True,
+                        logprobs=5,
+                    )
+                    choice = r.json()["choices"][0]
+                    return dict(
+                        input=digest(prompt),
+                        ids=choice["token_ids"],
+                        scores=choice["logprobs"]["content"][0]["top_logprobs"],
+                    )
+
+                for order in ([0], [0], [0, 1, 2, 3], [3, 2, 1, 0], [0, 5, 6, 7]):
+                    emit(
+                        length=length,
+                        order=order,
+                        probes=await asyncio.gather(*(forced(i) for i in order)),
+                    )
+            return
         if profile.endswith("slots"):
             names = ["cr020-003"] if nb else ["plus", "minus"]
             for rep in range(2):
@@ -118,6 +146,15 @@ async def main():
             await change(names[0], True)
         model = base + (":" + names[0] if profile.endswith("slots") else "")
         clients = [h]
+        if os.getenv("PAIR") == "1":
+            clients.append(
+                httpx.AsyncClient(
+                    base_url="http://127.0.0.1:19884",
+                    headers={"Authorization": "Bearer " + os.environ["RAD_TRIAL_KEY"]},
+                    trust_env=False,
+                    timeout=650,
+                )
+            )
 
         async def counts():
             m = "\n".join([(await h.get("/metrics")).text for h in clients])
@@ -130,7 +167,7 @@ async def main():
                 for name in ("tokens", "accepted")
             ]
 
-        async def one(x, n, start, h):
+        async def one(x, n, start, h, alias=model):
             a = []
             ids = []
             usage = None
@@ -138,7 +175,7 @@ async def main():
                 "POST",
                 "/v1/completions",
                 json={
-                    "model": model,
+                    "model": alias,
                     "prompt": x,
                     "max_tokens": n,
                     "temperature": 0,
@@ -172,13 +209,44 @@ async def main():
                 cache=usage["prompt_tokens_details"]["cached_tokens"],
             )
 
-        await one(history(0, 256, 0), 32, clock(), h)
+        for target in clients:
+            await one(history(0, 256, 0), 32, clock(), target)
+        if sys.argv[2:] == ["fleet"]:
+            assert "-fleet-" in profile
+            for tag, aliases in (
+                ("base", [base]),
+                ("switch", ["trial535"]),
+                ("warm", ["trial535"]),
+                ("paired", [base, "trial535"] * 2),
+                ("reverse", ["trial535", base] * 2),
+                ("restore", [base]),
+            ):
+                # Same per-alias prompts irrespective of submission order.
+                xs = [history(i // 2, 512, 51) for i in range(len(aliases))]
+                start = clock()
+                rows = await asyncio.gather(
+                    *(one(x, 128, start, h, name) for x, name in zip(xs, aliases))
+                )
+                wall = clock() - start
+                for row in rows:
+                    row.pop("ids", None)
+                emit(
+                    label=tag,
+                    aliases=aliases,
+                    input=digest(xs),
+                    wall=wall,
+                    aggregate_tps=len(xs) * 128 / wall,
+                    rows=rows,
+                )
+            return
         for spec in sys.argv[2:]:
             c, m, n, rep = map(int, spec.split(","))
             xs = [history(i, m, rep) for i in range(c)]
             before = await counts()
             start = clock()
-            rows = await asyncio.gather(*(one(x, n, start, h) for x in xs))
+            rows = await asyncio.gather(
+                *(one(x, n, start, clients[i % len(clients)]) for i, x in enumerate(xs))
+            )
             wall = clock() - start
             delta = [a - b for a, b in zip(await counts(), before)]
             for row in rows:
@@ -191,6 +259,9 @@ async def main():
                 draft=delta,
                 rows=rows,
             )
+
+        for target in clients[1:]:
+            await target.aclose()
 
 
 asyncio.run(main())

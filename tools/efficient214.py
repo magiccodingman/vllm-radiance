@@ -1,0 +1,125 @@
+"""Read-only, exact-artifact resolver for the separate ABI 54 stack."""
+
+import hashlib
+import json
+from pathlib import Path
+
+import yaml
+
+
+def resolve(root, report, model, assets, route, overrides, image):
+    if report["model"] != "muse-int4-efficient" or route not in (None, "auto"):
+        raise ValueError(
+            "2.14 profile requires the original Efficient DF and its auto plugin"
+        )
+    if overrides:
+        raise ValueError("2.14 plan has no measured overrides")
+    kit = root / "upstream/standalone-214"
+    tp = report["tp"]
+    receipt = kit / "profile.json"
+    basis = json.loads(receipt.read_text())
+    case = basis["tp"][str(tp)]
+    pins = basis["files"]
+    config = case["config"]
+    cfg = yaml.safe_load(config)
+    settings = cfg["models"]["muse15"]
+    if (
+        not all(row["active"] == row["concurrency"] for row in case["observations"])
+        or [row["concurrency"] for row in case["observations"]] != [1, 4, 8, 16, 32]
+        or basis["abi"] != 54
+        or basis["image"] != image
+        or report["revision"] != "sha256:" + basis["model_sha256"]
+        or settings["tp"] != tp
+        or settings["tp-wire"] != "exact"
+        or settings["kv-cache-dtype"] != "i8"
+        or settings["mm-max-patches"] != 0
+        or settings["num-speculative-tokens"] != 15
+        or settings["draft-short-from"] != 3
+        or not case["restored"]
+        or not case["completed"]
+        or hashlib.sha256(config.encode()).hexdigest() != case["config_sha256"]
+        or pins["live/auto.so"] != case["plugin"]
+        or pins["hip/bin/radiance"] != case["build"]
+    ):
+        raise ValueError("mismatched ABI 54 receipt")
+    report.update(
+        engine="standalone214",
+        image=image,
+        abi=54,
+        route="auto",
+        family="muse",
+        status="experimental",
+        settings=settings,
+        evidence=str(receipt.relative_to(root)),
+        observations=case["observations"],
+        memory=cfg["memory"],
+        selected=["shared-head", "adaptive-depth"],
+        admission="Experimental. Check PCI selection, free VRAM and lease before use.",
+        missing=[],
+        environment={
+            "RADIANCE_HOME": "/opt/radiance/share/radiance",
+            "HSA_FORCE_FINE_GRAIN_PCIE": "1",
+            "HSA_ENABLE_IPC_MODE_LEGACY": "0",
+        },
+    )
+    if report["identity"] != "sha256":
+        report["missing"].append("original model file")
+    # ROCr numeric ordinals can hide the second GPU inside an isolated
+    # single-render-node container. Pin the hardware identity instead.
+    cards = report["hardware"]["cards"]
+    report["device"] = [{"pci": c["pci"], "render": c.get("render")} for c in cards]
+    ids = [c.get("unique_id") or "" for c in cards]
+    if len(set(ids)) != tp or not all(
+        len(x) == 16 and set(x) <= set("0123456789abcdef") and int(x, 16) for x in ids
+    ):
+        report["missing"].append("unique physical GPU IDs")
+    else:
+        report["environment"]["ROCR_VISIBLE_DEVICES"] = ",".join(
+            "GPU-" + x for x in ids
+        )
+    verified = {}
+    home = "/opt/radiance/share/radiance"
+    dests = {
+        "hip/bin/radiance": "/opt/radiance/bin/radiance",
+        "live/auto.so": home + "/architectures/museglimmer.so",
+        "live/grouped.so": home + "/kernels/museqad.so",
+        "muse-false.jinja": "/recipes/muse-false.jinja",
+        "libomp.so": "/usr/lib/x86_64-linux-gnu/libomp.so",
+    }
+    for key in ["kernels.rkb", "kernels_moe.rkb"] + [
+        "kernels/" + n + ".so"
+        for n in ("libavx", "libgeneric", "libref", "libr4d", "spechub")
+    ]:
+        dests["hip/radiance_home/" + key] = home + "/" + key
+    for arch in ("llama_fp8", "museglimmer"):
+        dests["hip/radiance_home/architectures/" + arch + ".so"] = None
+    for name, dest in dests.items():
+        path = Path(assets) / name if assets else None
+        if path is None or not path.is_file():
+            report["missing"].append(name)
+        elif hashlib.sha256(path.read_bytes()).hexdigest() != pins[name]:
+            raise ValueError("2.14 asset mismatch: " + name)
+        elif not name.startswith("hip/radiance_home/"):
+            verified[dest] = str(path.resolve())
+    if not report["missing"]:
+        # Shadow the image's entire older ABI tree before overlaying private plugins.
+        tree = Path(assets) / "hip/radiance_home"
+        for path in tree.rglob("*"):
+            name = path.relative_to(assets).as_posix()
+            if path.is_symlink() or (
+                ".so" in path.name
+                and name not in dests
+                and not (
+                    name == "hip/radiance_home/kernels/museqad.so"
+                    and path.is_file()
+                    and path.stat().st_size == 0
+                )
+            ):
+                raise ValueError("unexpected ABI 54 asset: " + name)
+        report["mounts"] = {
+            home: str(tree.resolve()),
+            **verified,
+            "/models/muse.rad": str(Path(model).resolve()),
+        }
+    report["server"] = cfg["server"]
+    return report

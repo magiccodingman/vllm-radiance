@@ -61,3 +61,28 @@ class Upgrade(unittest.TestCase):
         for text in ("", "xx"):
             with self.assertRaises(ValueError):
                 prepare.replace(text, "x", "new")
+
+
+class Diagnostics(unittest.TestCase):
+    def test_vector_layer_range(self):
+        import variants
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"test.gguf"
+            variants.vector(path)
+            blob = path.read_bytes()
+            self.assertEqual(struct.unpack_from("<Q", blob, 8)[0], 51)
+            self.assertIn(b"direction.51", blob)
+            self.assertNotIn(b"direction.52", blob)
+
+    def test_mixed_isolation(self):
+        import review
+        rows = []
+        for rep in range(2):
+            for name in ("", "test"):
+                rows.append(dict(rep=rep, name=name, scores=[name]*3))
+            for order in (["", "test"], ["test", ""]):
+                rows.append(dict(order=order, mixed=order.copy()))
+        self.assertEqual(review.adapters(rows)["mixed_exact"], 8)
+        rows[-1]["mixed"].reverse()
+        with self.assertRaisesRegex(ValueError, "mixed score mismatch"):
+            review.adapters(rows)

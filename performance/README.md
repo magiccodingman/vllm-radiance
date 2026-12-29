@@ -1,6 +1,6 @@
 # Radiance performance profiles
 
-[Standalone 2.13 upgrade and CPU checks](../upstream/standalone-213/README.md) keep these 2.11 receipts as controls.
+[Standalone 2.14 measurements and caveats](../upstream/standalone-214/GPU.md) cover the opt-in ABI 54 resolver. The previous [Standalone 2.13 upgrade and CPU checks](../upstream/standalone-213/README.md) keep these 2.11 receipts as controls.
 
 **Porting or tuning?** The resolver targets R9700 (gfx1201). On another GPU start with the [performance playbook](../docs/performance/OPTIMIZATION_PLAYBOOK.md) and [validation workflow](../docs/maintenance/VALIDATION_WORKFLOW.md). For Nanbeige IQ8R concurrent text with DFlash2, the opt-in [throughput variant](../docs/../upstream/nanbeige43/PERFORMANCE.md) has separate measurements from the registry default and the LoRA recipe.
 
@@ -212,3 +212,37 @@ Use `--model nanbeige43-bf16`, `nanbeige43-fp8` or `nanbeige43-iq8r` with one ex
 For one R9700 with IQ8R and no adapters, the explicit [throughput profile](../upstream/nanbeige43/PERFORMANCE.md) raises the prefill budget to 8192 and admission to 64. Use the verifier for this opt-in configuration.
 
 For [step-51 LoRA hot loading](../upstream/nanbeige43/LORA.md), select the dedicated `lora` variant through the verifier. It uses one rank-8 slot and turns speculation off. The registry continues to point to the DFlash2 research profiles for plain inference.
+
+
+## Standalone 2.14 on one or two R9700s
+
+Request the separate engine explicitly. The named model gives a plan only.
+The registry's earlier engine and routes remain available unchanged. For a bundle
+use the actual original Efficient text DF file, not the vision, Trial 535 or FP8
+draft derivatives. Other formats need their own measurements.
+
+```bash
+python3 tools/radiance.py profile --engine standalone214 --model muse-int4-efficient
+python3 tools/radiance.py profile --engine standalone214 --model "$MODEL" \
+    --assets "$KIT" --experimental --format bundle
+```
+
+With both cards detected this selects TP2. To request TP1 on a particular GPU
+add --pci with the full PCI address. The plan uses hardware UUIDs for ROCr.
+The ["auto" route](../upstream/standalone-214/profile.json) keeps the shared head
+and controls verification width privately even though native draft-depth is fixed.
+No command starts a service or reserves hardware.
+
+Use the [build procedure](../upstream/standalone-214/README.md). Arrange the
+measured inputs under KIT as hip/bin/radiance, hip/radiance_home (including both
+architecture DSOs, both kernel databases and the runtime kernel libraries),
+live/auto.so, live/grouped.so, muse-false.jinja and libomp.so. The resolver
+checks hashes before rendering. A different compiler or rebuild can produce
+different hashes. Record a new qualification instead of editing the pins in place.
+Keep the entire ABI 54 home isolated from the older runtime image. Mount the home
+first, then the two private plugins over it. For read-only parents, precreate the
+empty kernels/museqad.so mount target. Set RAD_TRIAL_KEY privately at runtime,
+use the rendered device and environment fields, and supply the rendered config
+to the mounted executable. Keep loopback authentication and validate the
+resulting model list and completions before routing traffic. The registry image
+identifies the runtime shell only. Running it without the overlays does not run 2.14.

@@ -259,3 +259,39 @@ class Profiles(unittest.TestCase):
             runner.return_value.stdout = json.dumps(run)
             with self.assertRaises(ValueError):
                 campaign("muse-iq8r",2,100,Path("mock"))
+
+
+class Standalone214(unittest.TestCase):
+    def test_kit_selection(self):
+        for tp in (1, 2):
+            hw = hardware(tp)
+            cfg = p.resolve("muse-int4-efficient", hw, engine="standalone214")
+            self.assertEqual(cfg["abi"], 54)
+            self.assertEqual(cfg["settings"]["tp"], tp)
+            self.assertEqual(cfg["settings"]["draft-depth"], "fixed")
+            self.assertIn("unique physical GPU IDs", cfg["missing"])
+            self.assertNotIn("mounts", cfg)
+            with self.assertRaises(ValueError):
+                p.native(cfg)
+            for i, card in enumerate(hw["cards"]):
+                card.update(unique_id=f"{i+1:016x}")
+            cfg = p.resolve("muse-int4-efficient", hw, engine="standalone214")
+            self.assertEqual(len(cfg["environment"]["ROCR_VISIBLE_DEVICES"].split(",")), tp)
+            self.assertFalse(cfg["launch"])
+            self.assertIn("original model file", cfg["missing"])
+            with self.assertRaises(ValueError):
+                p.resolve("muse-int4-efficient-fp8", hw, engine="standalone214")
+            with self.assertRaises(ValueError):
+                p.resolve("muse-int4-efficient", hw, engine="standalone214", route="original")
+            with self.assertRaises(ValueError):
+                p.resolve("muse-int4-efficient", hw, engine="standalone214",
+                          overrides={"max-num-seqs": 5})
+            self.assertEqual(p.resolve("muse-int4-efficient", hw)["engine"], "standalone")
+
+    def test_kit_reject_wrong_binary(self):
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as d:
+            (Path(d)/"live").mkdir()
+            (Path(d)/"live/auto.so").write_bytes(b"other build")
+            with self.assertRaisesRegex(ValueError, "asset mismatch"):
+                p.resolve("muse-int4-efficient", hardware(), assets=Path(d), engine="standalone214")
