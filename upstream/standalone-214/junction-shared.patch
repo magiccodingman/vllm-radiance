@@ -1,0 +1,71 @@
+--- a/shared.cpp
++++ b/shared.cpp
+@@ -89,7 +89,7 @@
+
+     int declare(RadBuilder* b, const Geom& g, double post_eps, rad_buf x_, rad_buf res_,
+                 rad_weight w_, rad_weight wp_, const ActQ& into, int64_t max_rows,
+-                bool full_res = false, bool allow_sp = false) {
++                bool full_res = false, bool allow_sp = false, int64_t group = 256) {
+         x = x_; res = res_; w = w_; wp = wp_; q8 = into.q8; s8 = into.s8;
+         if (!x || !res || !w || !wp || !q8 || !s8 || max_rows < 1) return RAD_OK;
+         const int64_t band = std::min<int64_t>(g.max_tok, max_rows);
+@@ -97,12 +97,13 @@
+         const RadParam p[] = {
+             RAD_RANGE("M", 1, band), RAD_INT("n", g.n_embd),
+             RAD_F64("eps", g.eps), RAD_F64("post_eps", post_eps),
+-            RAD_INT("group", 256), RAD_INT("world_size", g.world),
++            RAD_INT("group", group), RAD_INT("world_size", g.world),
+             RAD_STR("dtype", g.dtype), RAD_F64("wadd", 1.0),
+             RAD_INT("wire", 0),
+         };
+         const rad_weight ws[2] = { w, wp };
+-        op = rad_decl_op(b, "ar_rmsnorm_post_had_quant_i8g", p, (int)(sizeof p / sizeof p[0]),
++        const auto declare_op = group == 128 ? rad_decl_op_optional : rad_decl_op;
++        op = declare_op(b, "ar_rmsnorm_post_had_quant_i8g", p, (int)(sizeof p / sizeof p[0]),
+                          ws, 2);
+         if (!op) return RAD_OK;
+         const rad_buf rd[2] = { x, res };
+@@ -988,11 +989,16 @@
+      * junctions (the last layer feeds the plain-gain final norm, wadd=0). MuseJunction passes
+      * out_bf16 = RAD_NONE, so j_am requires a rotated gate_up and j_ma requires all four of the
+      * next layer's attention input projections (q, gate, k, v) to be rotated. Disabled during calib. */
+-    if (m.iq8r && m.rotated_i8 && m.rot_group == 256 && m.a_h.q8_fed &&
++    // Experimental IQR specialization. Probe the complete verify band before replacing
++    // the unfused chain. Unmodified libraries lack a group-128 row and fall back.
++    const bool iqr128 = m.iqr_v4 && m.rot_group == 128 && g.world == 2 &&
++                        g.n_embd == 6656 && g.act_dtype == RAD_BF16;
++    if (((m.iq8r && m.rot_group == 256) || iqr128) && m.rotated_i8 && m.a_h.q8_fed &&
+         (g.world == 2 || g.world == 4) && g.wire_exact && !m.calib.on && !m.b_proj_on &&
+         g.n_embd % 256 == 0 && g.n_embd <= 28672 &&
+         rad_op_declared(b, "ar_rmsnorm_post_had_quant_i8g")) {
+-        const int64_t max_rows = g.world == 4 ? std::min<int64_t>(g.max_tok, 32) : g.max_tok;
++        const int64_t max_rows = iqr128 ? std::min<int64_t>(g.max_tok, 64) :
++                                 g.world == 4 ? std::min<int64_t>(g.max_tok, 32) : g.max_tok;
+         const bool allow_sp = (g.world == 4);
+         bool ok = true, any = false;
+         for (size_t li = 0; li < m.layers.size(); ++li) {
+@@ -1004,7 +1010,7 @@
+                  * j_ma), gather full residual (sp=2). */
+                 RAD_ARCH_TRY(lay.j_am.declare(b, g, m.post_eps, m.b_h, m.b_x, lay.w_fnorm,
+                                               lay.w_post, m.a_h, max_rows,
+-                                              last_layer || !next_ma, allow_sp));
++                                              last_layer || !next_ma, allow_sp, m.rot_group));
+                 if (!lay.j_am.op) ok = false;
+                 else any = true;
+             }
+@@ -1015,12 +1021,14 @@
+                 const bool next_am = (m.layers[li + 1].rot & kRotGU) != 0;
+                 RAD_ARCH_TRY(lay.j_ma.declare(b, g, m.post_eps, m.b_h, m.b_x,
+                                               m.layers[li + 1].w_norm, lay.w_fpost, m.a_h, max_rows,
+-                                              tapped || !next_am, allow_sp));
++                                              tapped || !next_am, allow_sp, m.rot_group));
+                 if (!lay.j_ma.op) ok = false;
+                 else any = true;
+             }
+         }
+         m.fuse_junc = ok && any;
++        if (iqr128) rad_note(b, m.fuse_junc ? "IQR128 TP2 sandwich resolved for up to 64 rows"
++                                           : "IQR128 TP2 sandwich unavailable, using unfused ops");
+     }
+
+     /* ---- the head. The final norm is a plain RMSNorm (wadd 0) that also carries the logits'

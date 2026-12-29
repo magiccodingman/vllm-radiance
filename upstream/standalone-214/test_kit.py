@@ -176,3 +176,54 @@ class StrictGate(unittest.TestCase):
         changed[-1]["input"] = "d"*64
         with self.assertRaisesRegex(ValueError, "prompt hashes"):
             g.compare(waves, changed)
+
+        target = [dict(w, draft=[0, 0]) for w in waves]
+        self.assertTrue(g.paired(target, waves)["passed"])
+        # A unique thread can disagree across arms while passing the replay gate.
+        lonely = copy.deepcopy(waves)
+        lonely[-1]["rows"][31]["digest"] = "f"*64
+        self.assertTrue(g.compare(target, lonely)["passed"])
+        result = g.paired(target, lonely)
+        self.assertFalse(result["passed"])
+        self.assertEqual(result["compared"], 96)
+        self.assertEqual(result["mismatches"], [dict(spec="32,512,128,22", thread=31)])
+        with self.assertRaisesRegex(ValueError, "target-only"):
+            g.paired(waves, waves)
+        with self.assertRaisesRegex(ValueError, "no speculative"):
+            g.paired(target, target)
+
+    def test_wide_scores(self):
+        import continuations as c
+
+        for fan in (True, False):
+            schedule = c.fan_waves() if fan else c.wide_waves()
+            steps = 96 if fan else 24
+            waves = [dict(order=order, results=[
+                dict(i=i, length=n + (17 * (i % 4) if fan else 0),
+                     ids=[0]*steps,
+                     top=[[[j, -j] for j in range(5)] for _ in range(steps)])
+                for i in order]) for n, order in schedule]
+            c.panel(waves, wide=not fan, fan=fan)
+            waves[-1]["results"][-1]["top"][-1][-1][1] = float("-inf")
+            with self.assertRaisesRegex(ValueError, "invalid top"):
+                c.panel(waves, wide=not fan, fan=fan)
+
+    def test_boundary_rejects_score_only_drift(self):
+        import boundary as b
+        rows = [dict(i=i, length=n, prompt=str(i), ids=[0]*16,
+                     top=[[[j,-j] for j in range(5)] for _ in range(16)])
+                for i,n in enumerate(b.LENGTHS)]
+        waves = [[r] for r in rows] + [rows, rows[::-1], rows[::2] + rows[1::2]]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "results"
+            lines = [json.dumps(w) for w in waves]
+            path.write_text("\n".join(lines))
+            self.assertFalse(b.compare([path]))
+            tail = json.loads(lines[-1])
+            tail[0]["top"][1][-1][1] -= .125
+            lines[-1] = json.dumps(tail)
+            path.write_text("\n".join(lines))
+            self.assertEqual(b.compare([path]), [[str(path), 18, 0, True]])
+            path.write_text("\n".join(lines[:-1]))
+            with self.assertRaises(ValueError):
+                b.compare([path])

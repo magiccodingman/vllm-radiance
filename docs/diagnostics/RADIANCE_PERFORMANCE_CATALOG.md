@@ -3283,3 +3283,14 @@ Two independent candidate workers reached 592 on that mixed panel. TP2 immediate
 261,120-token replay TTFT fell 112.66 → 1.81 s, while cold TTFT rose 112.70 → 114.75 s.
 Keep adaptive shared-head scheduling. The isolated gate bypass did not recover old
 scores. Retain the ABI 53 rollback and review changed greedy trajectories before promotion.
+
+## R-P86 · Refreshed Muse IQ4R V4 concurrent prefill and TP2 fusion
+
+Use [the Muse-only numerical build](../../upstream/standalone-214/CONCURRENCY.md)
+for the refreshed flagship on R9700. Keep the original 2.14 speed build as
+a negative control. The combined build reached 589–592 aggregate output
+TPS at C32 on distinct 512-in/128-out requests, versus 499–500 for the
+corrected reference. The 171-in shared-prompt result is a different workload.
+An unrestricted prefill batch changed scores even where every emitted token
+matched. Keep the short-prompt test. The new TP2 fusion has no TP1 equivalent.
+[Matched results and rejected candidates](../../benchmarks/results/20261229-iq4r-concurrency/README.md).
