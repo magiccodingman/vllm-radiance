@@ -1,0 +1,41 @@
+{
+  "BF16": {
+    "calibration_source": "BF16",
+    "shape": [
+      128,
+      1024
+    ],
+    "input_sha256": "ccbbc684c2a9dc2c37b1ba8a6abfa9d3cebd26599723ef8a2612fe7e841b0c4d",
+    "receipt_sha256": "ce5c6f1da4894bf3e09118762458eca7aaecf9d14bdc79c94ba5a9f74e92322d"
+  },
+  "NVFP4": {
+    "calibration_source": "NVFP4",
+    "shape": [
+      128,
+      1024
+    ],
+    "input_sha256": "ccbbc684c2a9dc2c37b1ba8a6abfa9d3cebd26599723ef8a2612fe7e841b0c4d",
+    "receipt_sha256": "6d95f447ec880dc2780d0948ce9ec2aa75cfcedc773319f9d686be0ade8b3198"
+  },
+  "commands": {
+    "guard": "c453343c8c39abbd7328a2430dd063fe69a0d97490feb6290d0dd485ce2cfae6",
+    "encode": "fff895f805b8f0e437c2d4fabef63411e6a1b3e711802b8953681738f608f612",
+    "launch": "fd646bcec51aebd40f1e5ccdb15323a9183f54fa0cd042a4823fd79f06b1fce2",
+    "sequence": "9307576a8b9a4c09c5351cd46aa85dbe0622be900253773babff48218d4c45ea",
+    "nv-probes": "501bac67c141ebe8ef4cf33c319a581b8895de3d9fabfcb87fe1ba69db255dc0",
+    "nv-next": "d3176e7234b250eeea6d410b12804d9c9775f9cd99ae6c48fc857d2c1fd9cf3e",
+    "pack": "6e598cd77560758c68ea4fa66dd3de714d3e060f7ceaa47dc38c1d782b01cea2",
+    "pack-nv": "f53d07232dc73245aeec7c6020f4d91a86e6a5c440399948e2057b45fc092a0f",
+    "compose_set.py": "1ccb6ecce22c2d6a152b0f6d3dea089d7750debbe1dab1afd82f25d04ac85972",
+    "grade": "f35d07098bf97efa900e0693592bc2218fd9dd803451a2f32f5e11e30582d7a8",
+    "serve": "cfb89350985c560094155deb469f85524316604498229cb4774159c2029f2312",
+    "suite": "842b32cd7e8339da17fec21c8a7b4450374322fd723a3dd3b8575750c90f9b79",
+    "split.so": "f1f59f82edfb1f9d893947049427348f59397be5281ebe4013503061842bdae3",
+    "rad_convert.bin": "019ba3f10263bdf6ee56ec68589ad220be6da83e62a595e6444657b945b0d1d1"
+  },
+  "sampling": {
+    "heldout": "d97eaada7a8a1a8a90b38e314f2119549cd7f230614435a580de9347785445e8",
+    "development": "5bf1ad0b91c4cb8a211e4fa37d36a77a4a1049836a30b51340bde56a04bf2b49"
+  },
+  "image": "sha256:4ffffc0fc6415aedb17a276ee1eb28c2e49bb73b7756714040c02ae59ef571b2"
+}

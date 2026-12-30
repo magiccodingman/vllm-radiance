@@ -51,7 +51,7 @@ class Rad:
             self.items[self.string(r[0])] = r
         self.meta = {}
         for i in range(h[10]):
-            k, t, x, val = unpack_from("<QIIQ", b, h[9] + i * 24)
+            k, t, _x, val = unpack_from("<QIIQ", b, h[9] + i * 24)
             self.meta[self.string(k)] = (t, self.string(val) if t == 2 else val)
 
     def enc(self, r):
@@ -100,7 +100,19 @@ def align(size):
     return (size + 4095) & ~4095
 
 
-def compose(low, high, vocab, chosen, dest, draft=None):
+def donor_set(low, high, carrier, keys, chosen, overrides):
+    if chosen & overrides.keys() or not overrides.keys() <= keys - set(VOCAB):
+        raise ValueError("ambiguous or unsupported projection override")
+    for key, donor in overrides.items():
+        if key not in donor.items or donor.items[key][4:14] != low.items[key][4:14]:
+            raise ValueError(f"incompatible donor shape for {key}")
+    return {low, high, carrier, *overrides.values()}
+
+
+def compose(
+    low, high, vocab, chosen, dest, draft=None, *, overrides=None, expected_sha=None
+):
+    overrides = {} if overrides is None else overrides
     carrier = draft or low
     meta = json.loads((vocab / "manifest.json").read_text())
     h = list(carrier.h)
@@ -115,8 +127,9 @@ def compose(low, high, vocab, chosen, dest, draft=None):
     keys.update(VOCAB)
     assert len(keys) == 575 and chosen <= keys - set(VOCAB)
     tokenizer = vocab_fingerprint(low)
-    for donor in {low, high, carrier}:
-        if donor is low or donor is high:
+    donors = donor_set(low, high, carrier, keys, chosen, overrides)
+    for donor in donors:
+        if donor is low or donor is high or donor in overrides.values():
             assert keys - set(VOCAB) <= set(donor.items)
         assert all(donor.meta[k] == v for k, v in low.meta.items())
         assert donor.path.stat().st_size == donor.h[1]
@@ -153,9 +166,7 @@ def compose(low, high, vocab, chosen, dest, draft=None):
     tmp = dest.with_suffix(".partial")
     assert not dest.exists() and not dest.with_suffix(".json").exists()
     with ExitStack() as stack:
-        handles = {
-            x: stack.enter_context(x.path.open("rb")) for x in {low, high, carrier}
-        }
+        handles = {x: stack.enter_context(x.path.open("rb")) for x in donors}
         out = stack.enter_context(tmp.open("xb"))
         out.seek(h[21])
         for key in sorted(
@@ -166,7 +177,9 @@ def compose(low, high, vocab, chosen, dest, draft=None):
             ),
         ):
             donor = (
-                carrier if key.startswith("dflash.") else high if key in chosen else low
+                carrier
+                if key.startswith("dflash.")
+                else overrides.get(key, high if key in chosen else low)
             )
             if key in VOCAB:
                 r = [
@@ -266,9 +279,14 @@ def compose(low, high, vocab, chosen, dest, draft=None):
     with tmp.open("rb") as f:
         for key, r in obj.items.items():
             assert transfer(f, r[16], r[17]) == identity[key][1]
-    receipt = dict(
-        bytes=total, sha256=digest(tmp), weights=identity, upgraded=sorted(chosen)
-    )
+    receipt = {
+        "bytes": total,
+        "sha256": digest(tmp),
+        "weights": identity,
+        "upgraded": sorted(chosen | overrides.keys()),
+    }
+    if expected_sha is not None and receipt["sha256"] != expected_sha:
+        raise ValueError("composed artifact differs from frozen result; kept partial")
     tmp.rename(dest)
     dest.with_suffix(".json").write_text(json.dumps(receipt, indent=2))
     print(dest, total, receipt["sha256"])

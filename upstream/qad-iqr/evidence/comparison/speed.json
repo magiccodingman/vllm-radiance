@@ -1,0 +1,729 @@
+{
+ "BF16-IQ3R-1-0-speed": {
+  "peak_GiB": [
+   12.707
+  ],
+  "static": [
+   "10.90 GiB",
+   "10.90 GiB"
+  ],
+  "kv": [
+   "345.76 MiB",
+   "345.76 MiB",
+   "345.96 MiB"
+  ],
+  "1": {
+   "tps": [
+    42.622,
+    42.583
+   ],
+   "ttft_ms": 81.8,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    135.061,
+    134.925
+   ],
+   "ttft_ms": 102.7,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 8,
+   "repeat": 4
+  }
+ },
+ "BF16-IQ3R-1-15-speed": {
+  "peak_GiB": [
+   14.452
+  ],
+  "static": [
+   "12.26 GiB",
+   "12.26 GiB"
+  ],
+  "kv": [
+   "468.91 MiB",
+   "468.91 MiB",
+   "468.90 MiB"
+  ],
+  "1": {
+   "tps": [
+    145.732,
+    145.336
+   ],
+   "ttft_ms": 73.0,
+   "drafted": 720,
+   "accepted": 211,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    190.621,
+    191.428
+   ],
+   "ttft_ms": 159.2,
+   "drafted": 2852,
+   "accepted": 678,
+   "match": 2,
+   "repeat": 4
+  }
+ },
+ "BF16-IQ4R-1-0-speed": {
+  "peak_GiB": [
+   14.829
+  ],
+  "static": [
+   "13.01 GiB",
+   "13.01 GiB"
+  ],
+  "kv": [
+   "345.76 MiB",
+   "345.76 MiB",
+   "345.96 MiB"
+  ],
+  "1": {
+   "tps": [
+    37.579,
+    37.538
+   ],
+   "ttft_ms": 88.4,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    129.78,
+    129.533
+   ],
+   "ttft_ms": 105.3,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 8,
+   "repeat": 3
+  }
+ },
+ "BF16-IQ4R-1-15-speed": {
+  "peak_GiB": [
+   16.571
+  ],
+  "static": [
+   "14.37 GiB",
+   "14.37 GiB"
+  ],
+  "kv": [
+   "468.91 MiB",
+   "468.91 MiB",
+   "468.90 MiB"
+  ],
+  "1": {
+   "tps": [
+    135.774,
+    135.768
+   ],
+   "ttft_ms": 73.8,
+   "drafted": 750,
+   "accepted": 220,
+   "match": 0,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    247.211,
+    251.813
+   ],
+   "ttft_ms": 182.2,
+   "drafted": 1978,
+   "accepted": 819,
+   "match": 6,
+   "repeat": 3
+  }
+ },
+ "BF16-IQ4R-2-0-speed": {
+  "peak_GiB": [
+   7.987,
+   7.966
+  ],
+  "static": [
+   "6.64 GiB",
+   "6.64 GiB"
+  ],
+  "kv": [
+   "172.89 MiB",
+   "172.89 MiB",
+   "172.98 MiB"
+  ],
+  "1": {
+   "tps": [
+    66.683,
+    66.663
+   ],
+   "ttft_ms": 51.9,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    224.501,
+    223.593
+   ],
+   "ttft_ms": 67.8,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 8,
+   "repeat": 4
+  }
+ },
+ "BF16-IQ4R-2-15-speed": {
+  "peak_GiB": [
+   9.192,
+   9.173
+  ],
+  "static": [
+   "7.52 GiB",
+   "7.52 GiB"
+  ],
+  "kv": [
+   "234.46 MiB",
+   "234.46 MiB",
+   "234.97 MiB"
+  ],
+  "1": {
+   "tps": [
+    242.366,
+    242.079
+   ],
+   "ttft_ms": 44.6,
+   "drafted": 690,
+   "accepted": 207,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    404.559,
+    400.932
+   ],
+   "ttft_ms": 114.1,
+   "drafted": 2009,
+   "accepted": 821,
+   "match": 3,
+   "repeat": 2
+  }
+ },
+ "Full-IQ4R-1-15-speed": {
+  "peak_GiB": [
+   16.512
+  ],
+  "static": [
+   "14.31 GiB",
+   "14.31 GiB"
+  ],
+  "kv": [
+   "468.91 MiB",
+   "468.91 MiB",
+   "468.90 MiB"
+  ],
+  "1": {
+   "tps": [
+    71.802,
+    71.666
+   ],
+   "ttft_ms": 123.3,
+   "drafted": 750,
+   "accepted": 221,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    157.542,
+    157.522
+   ],
+   "ttft_ms": 198.0,
+   "drafted": 2136,
+   "accepted": 739,
+   "match": 3,
+   "repeat": 4
+  }
+ },
+ "Full-IQ4R-2-15-speed": {
+  "peak_GiB": [
+   9.161,
+   9.142
+  ],
+  "static": [
+   "7.49 GiB",
+   "7.49 GiB"
+  ],
+  "kv": [
+   "234.46 MiB",
+   "234.46 MiB",
+   "234.97 MiB"
+  ],
+  "1": {
+   "tps": [
+    126.954,
+    127.269
+   ],
+   "ttft_ms": 69.6,
+   "drafted": 750,
+   "accepted": 221,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    255.025,
+    254.982
+   ],
+   "ttft_ms": 110.7,
+   "drafted": 2208,
+   "accepted": 730,
+   "match": 4,
+   "repeat": 4
+  }
+ },
+ "INT4-IQ3R-1-0-speed": {
+  "peak_GiB": [
+   12.708
+  ],
+  "static": [
+   "10.90 GiB",
+   "10.90 GiB"
+  ],
+  "kv": [
+   "345.76 MiB",
+   "345.76 MiB",
+   "345.96 MiB"
+  ],
+  "1": {
+   "tps": [
+    42.579,
+    42.534
+   ],
+   "ttft_ms": 81.5,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    134.764,
+    134.524
+   ],
+   "ttft_ms": 103.6,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 8,
+   "repeat": 3
+  }
+ },
+ "INT4-IQ3R-1-15-speed": {
+  "peak_GiB": [
+   14.451
+  ],
+  "static": [
+   "12.26 GiB",
+   "12.26 GiB"
+  ],
+  "kv": [
+   "468.91 MiB",
+   "468.91 MiB",
+   "468.90 MiB"
+  ],
+  "1": {
+   "tps": [
+    129.73,
+    129.761
+   ],
+   "ttft_ms": 72.4,
+   "drafted": 810,
+   "accepted": 207,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    276.558,
+    277.173
+   ],
+   "ttft_ms": 79.6,
+   "drafted": 1954,
+   "accepted": 818,
+   "match": 7,
+   "repeat": 4
+  }
+ },
+ "INT4-IQ4R-1-0-speed": {
+  "peak_GiB": [
+   14.819
+  ],
+  "static": [
+   "13.01 GiB",
+   "13.01 GiB"
+  ],
+  "kv": [
+   "345.76 MiB",
+   "345.76 MiB",
+   "345.96 MiB"
+  ],
+  "1": {
+   "tps": [
+    37.478,
+    37.428
+   ],
+   "ttft_ms": 89.3,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    126.522,
+    126.323
+   ],
+   "ttft_ms": 187.2,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 8,
+   "repeat": 4
+  }
+ },
+ "INT4-IQ4R-1-15-speed": {
+  "peak_GiB": [
+   16.572
+  ],
+  "static": [
+   "14.37 GiB",
+   "14.37 GiB"
+  ],
+  "kv": [
+   "468.91 MiB",
+   "468.91 MiB",
+   "468.90 MiB"
+  ],
+  "1": {
+   "tps": [
+    146.949,
+    146.789
+   ],
+   "ttft_ms": 74.9,
+   "drafted": 690,
+   "accepted": 207,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    255.242,
+    255.125
+   ],
+   "ttft_ms": 195.9,
+   "drafted": 2040,
+   "accepted": 850,
+   "match": 6,
+   "repeat": 4
+  }
+ },
+ "INT4-IQ4R-2-0-speed": {
+  "peak_GiB": [
+   7.978,
+   7.956
+  ],
+  "static": [
+   "6.64 GiB",
+   "6.64 GiB"
+  ],
+  "kv": [
+   "172.89 MiB",
+   "172.89 MiB",
+   "172.98 MiB"
+  ],
+  "1": {
+   "tps": [
+    66.638,
+    66.6
+   ],
+   "ttft_ms": 52.1,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    226.248,
+    226.009
+   ],
+   "ttft_ms": 67.5,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 8,
+   "repeat": 3
+  }
+ },
+ "INT4-IQ4R-2-15-speed": {
+  "peak_GiB": [
+   9.192,
+   9.173
+  ],
+  "static": [
+   "7.52 GiB",
+   "7.52 GiB"
+  ],
+  "kv": [
+   "234.46 MiB",
+   "234.46 MiB",
+   "234.97 MiB"
+  ],
+  "1": {
+   "tps": [
+    243.723,
+    243.046
+   ],
+   "ttft_ms": 45.0,
+   "drafted": 690,
+   "accepted": 206,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    380.507,
+    427.101
+   ],
+   "ttft_ms": 115.7,
+   "drafted": 2137,
+   "accepted": 838,
+   "match": 5,
+   "repeat": 3
+  }
+ },
+ "NVFP4-IQ3R-1-0-speed": {
+  "peak_GiB": [
+   12.647
+  ],
+  "static": [
+   "10.84 GiB",
+   "10.84 GiB"
+  ],
+  "kv": [
+   "345.76 MiB",
+   "345.76 MiB",
+   "345.96 MiB"
+  ],
+  "1": {
+   "tps": [
+    40.856,
+    39.132
+   ],
+   "ttft_ms": 84.7,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    127.507,
+    127.08
+   ],
+   "ttft_ms": 136.4,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 8,
+   "repeat": 2
+  }
+ },
+ "NVFP4-IQ3R-1-15-speed": {
+  "peak_GiB": [
+   14.389
+  ],
+  "static": [
+   "12.20 GiB",
+   "12.20 GiB"
+  ],
+  "kv": [
+   "468.91 MiB",
+   "468.91 MiB",
+   "468.90 MiB"
+  ],
+  "1": {
+   "tps": [
+    79.366,
+    79.193
+   ],
+   "ttft_ms": 121.4,
+   "drafted": 690,
+   "accepted": 221,
+   "match": 0,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    133.439,
+    134.032
+   ],
+   "ttft_ms": 190.6,
+   "drafted": 2497,
+   "accepted": 736,
+   "match": 5,
+   "repeat": 4
+  }
+ },
+ "NVFP4-IQ4R-1-0-speed": {
+  "peak_GiB": [
+   14.76
+  ],
+  "static": [
+   "12.95 GiB",
+   "12.95 GiB"
+  ],
+  "kv": [
+   "345.76 MiB",
+   "345.76 MiB",
+   "345.96 MiB"
+  ],
+  "1": {
+   "tps": [
+    36.313,
+    36.279
+   ],
+   "ttft_ms": 91.9,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    123.915,
+    121.278
+   ],
+   "ttft_ms": 150.0,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 8,
+   "repeat": 2
+  }
+ },
+ "NVFP4-IQ4R-1-15-speed": {
+  "peak_GiB": [
+   16.512
+  ],
+  "static": [
+   "14.31 GiB",
+   "14.31 GiB"
+  ],
+  "kv": [
+   "468.91 MiB",
+   "468.91 MiB",
+   "468.90 MiB"
+  ],
+  "1": {
+   "tps": [
+    71.738,
+    71.85
+   ],
+   "ttft_ms": 122.8,
+   "drafted": 750,
+   "accepted": 221,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    157.823,
+    158.021
+   ],
+   "ttft_ms": 197.5,
+   "drafted": 2136,
+   "accepted": 739,
+   "match": 3,
+   "repeat": 4
+  }
+ },
+ "NVFP4-IQ4R-2-0-speed": {
+  "peak_GiB": [
+   7.946,
+   7.925
+  ],
+  "static": [
+   "6.61 GiB",
+   "6.61 GiB"
+  ],
+  "kv": [
+   "172.89 MiB",
+   "172.89 MiB",
+   "172.98 MiB"
+  ],
+  "1": {
+   "tps": [
+    64.667,
+    64.577
+   ],
+   "ttft_ms": 53.4,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    217.615,
+    217.353
+   ],
+   "ttft_ms": 78.0,
+   "drafted": 0,
+   "accepted": 0,
+   "match": 8,
+   "repeat": 4
+  }
+ },
+ "NVFP4-IQ4R-2-15-speed": {
+  "peak_GiB": [
+   9.161,
+   9.142
+  ],
+  "static": [
+   "7.49 GiB",
+   "7.49 GiB"
+  ],
+  "kv": [
+   "234.46 MiB",
+   "234.46 MiB",
+   "234.97 MiB"
+  ],
+  "1": {
+   "tps": [
+    126.708,
+    126.651
+   ],
+   "ttft_ms": 69.6,
+   "drafted": 750,
+   "accepted": 221,
+   "match": 2,
+   "repeat": 1
+  },
+  "4": {
+   "tps": [
+    254.486,
+    254.259
+   ],
+   "ttft_ms": 110.7,
+   "drafted": 2208,
+   "accepted": 730,
+   "match": 4,
+   "repeat": 4
+  }
+ }
+}

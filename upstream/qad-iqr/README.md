@@ -1,5 +1,8 @@
 # QAD source grids and dense IQR on RDNA4
 
+See [the 2.14 matched source comparison](SOURCE_COMPARISON.md) for the newer
+BF16 and NVFP4 donor kit, INT4 controls and separate standalone results.
+
 This is a research overlay for **standalone Radiance 2.11.0**, pinned at
 `127f164786e107d2c93c7021d9711db1c06a4a43`. Its output needs both private
 plugins. Nothing installs into the release image. The downstream vLLM
