@@ -122,7 +122,8 @@ def locked(opts, cache, roots):
     for glob in opts.defer:
         args.extend(["--defer", glob])
     identity = {
-        "format": 1,
+        "format": 2,
+        "paths": [str(root) for root in roots],
         "source": files.tree(source),
         "calibration": files.tree(calibration),
         "runtime": files.tree(runtime),
@@ -152,6 +153,10 @@ def locked(opts, cache, roots):
         ):
             raise ValueError(f"invalid donor: {path}")
         donors[name] = path
+    if opts.index_only:
+        publish(index, files.index)
+        print(folder, len(donors), "verified donors", flush=True)
+        return []
     outputs = []
     for recipe in opts.recipes:
         text = recipe.read_text()
@@ -262,9 +267,18 @@ def parse(argv=None):
     p.add_argument("--setting", action="append", default=[])
     p.add_argument("--defer", action="append", default=[])
     p.add_argument("--rehash", action="store_true")
-    p.add_argument("--reuse-only", action="store_true")
-    p.add_argument("recipes", type=Path, nargs="+")
-    return p.parse_args(argv)
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--reuse-only", action="store_true")
+    mode.add_argument(
+        "--index-only",
+        action="store_true",
+        help="prime hashes and verify donors without launching the converter",
+    )
+    p.add_argument("recipes", type=Path, nargs="*")
+    opts = p.parse_intermixed_args(argv)
+    if opts.index_only == bool(opts.recipes):
+        p.error("provide either recipes or --index-only")
+    return opts
 
 
 if __name__ == "__main__":

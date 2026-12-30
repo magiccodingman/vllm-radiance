@@ -98,6 +98,30 @@ index 7cc0382..90aaeb4 100644
  std::string calib_stem(const char* name);
 
  /* The stem `name`'s Hessian is read from in `dir`: the weight's own (the name less `.weight`,
+diff --git a/libquant/lq_tcq_gpu.hip b/libquant/lq_tcq_gpu.hip
+index 0343699..64b5e8f 100644
+--- a/libquant/lq_tcq_gpu.hip
++++ b/libquant/lq_tcq_gpu.hip
+@@ -21,6 +21,7 @@
+ #include <algorithm>
+ #include <atomic>
+ #include <cmath>
++#include <cstdlib>
+ #include <cstdio>
+ #include <cstring>
+ #include <mutex>
+@@ -702,7 +703,10 @@ int gptq_tcq_gpu(const Grid& g, float* w, int32_t* codes, Scales& scales, int64_
+     const int64_t runs = (N + T - 1) / T;
+     std::vector<std::pair<int64_t, int64_t>> part;
+     std::vector<int> on;
+-    if (dv.size() > 1 && runs >= 32) {
++    const char* split = std::getenv("RAD_IQR_SPLIT");
++    const int threshold = split && !std::strcmp(split, "16") ? 16 :
++                          split && !std::strcmp(split, "96") ? 96 : 32;
++    if (dv.size() > 1 && runs >= threshold) {
+         for (size_t d = 0; d < dv.size(); ++d) {
+             const int64_t a = runs * (int64_t)d / (int64_t)dv.size() * T;
+             const int64_t b = std::min(N, runs * (int64_t)(d + 1) / (int64_t)dv.size() * T);
 diff --git a/tools/rad_convert.cpp b/tools/rad_convert.cpp
 index 8ed0fc1..a54ada2 100644
 --- a/tools/rad_convert.cpp

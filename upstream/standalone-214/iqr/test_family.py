@@ -162,3 +162,17 @@ class FamilyTests(unittest.TestCase):
         self.assertNotEqual(control, artifact(b"28", data=b"124"))
         with self.assertRaises(ValueError):
             artifact(b"XX")
+
+    def test_cpu_index_and_relocated_source(self):
+        self.opts.index_only = True
+        self.opts.recipes = []
+        self.assertEqual(family.build(self.opts), [])
+        self.assertTrue((self.opts.cache / "local-files.json").exists())
+        self.assertFalse(self.calls)
+        self.opts.index_only = False
+        self.opts.recipes = [self.a]
+        family.build(self.opts)
+        self.opts.source = self.opts.source.rename(self.root / "renamed")
+        family.build(self.opts)
+        self.assertEqual(len(self.calls), 2)
+        self.assertNotIn("--reuse", self.calls[-1])
