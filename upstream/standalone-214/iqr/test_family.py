@@ -115,3 +115,50 @@ class FamilyTests(unittest.TestCase):
         (self.opts.calibration / "sym").symlink_to("data")
         with self.assertRaises(ValueError):
             files.tree(self.opts.calibration)
+
+    def test_changed_execution_policy(self):
+        self.opts.recipes = [self.a]
+        with patch.dict(os.environ, RAD_IQR_LANES="4"):
+            family.build(self.opts)
+        with patch.dict(os.environ, RAD_IQR_LANES="6"):
+            family.build(self.opts)
+        self.assertEqual(len(self.calls), 2)
+        self.assertNotIn("--reuse", self.calls[-1])
+
+    def test_receipt_tamper(self):
+        a, _ = family.build(self.opts)
+        receipt = a.with_suffix(".receipt")
+        receipt.write_text(receipt.read_text().replace("u4", "u3"))
+        with self.assertRaisesRegex(ValueError, "damaged receipt"):
+            family.build(self.opts)
+
+    def test_compare_all_but_compile_date(self):
+        import struct
+
+        from .compare import normalized_sha
+
+        model = self.root / "model"
+
+        def artifact(day, src=b"source", data=b"123"):
+            strings = b"\0rad-convert Dec " + day + b" 2026 from " + src + b"\0"
+            header = struct.pack(
+                "<8s8Q",
+                b"RAD1\x02\0\0\0",
+                248 + len(strings) + len(data),
+                0,
+                0,
+                0,
+                0,
+                1,
+                248,
+                len(strings),
+            )
+            model.write_bytes(header.ljust(248, b"\0") + strings + data)
+            return normalized_sha(model)
+
+        control = artifact(b"28")
+        self.assertEqual(control, artifact(b"30"))
+        self.assertNotEqual(control, artifact(b"28", src=b"Source"))
+        self.assertNotEqual(control, artifact(b"28", data=b"124"))
+        with self.assertRaises(ValueError):
+            artifact(b"XX")

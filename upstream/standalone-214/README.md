@@ -1,4 +1,5 @@
 # Standalone Radiance 2.14.0 (ABI 54)
+See [IQR recipe reuse and dual-card conversion](iqr/README.md).
 See [NVMe vision startup and overrides](STARTUP.md).
 See [hardware findings, limitations and rollback](GPU.md).
 See [the original numerical overlay](INVARIANCE.md).
