@@ -57,5 +57,7 @@ export RAD_IQR_LANES=6 RAD_IQR_SHARED_GRAM=1 RAD_IQR_STATS=1
 export RAD_IQR_SPLIT=96
 measure tuned4 "$TUNED" 4
 python3 "$kit/compare.py" stock4.rad tuned4.rad
+# The three-bit run was faster at the native threshold.
+unset RAD_IQR_SPLIT
 measure tuned3 "$TUNED" 3 --reuse tuned4.rad
 python3 "$kit/compare.py" stock3.rad tuned3.rad

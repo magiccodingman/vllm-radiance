@@ -1,4 +1,5 @@
 # IQR conversion experiments on two R9700s
+See [measurements and tradeoffs](RESULTS.md) before selecting settings.
 
 This opt-in kit targets the standalone Radiance 2.14.0 converter at
 [9de96b5](https://git.stilldeadco.de/radiance/radiance-ro/src/tag/v2.14.0).
