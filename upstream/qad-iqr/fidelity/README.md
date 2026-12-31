@@ -375,3 +375,49 @@ control, query and K48 candidate did not reproduce their previous scores.
 The block map saved 1.71% versus its simultaneous control while its p99
 worsened. K48 lost 1.39% here despite improving in the original test.
 Do not claim a robust gain from these development results.
+
+### Three-bit encoder pilots
+
+Freeze layer 7, 32 and 46 query, attention gate, feed-forward gate/up
+and feed-forward down sites. Use identical trained grids, code width,
+calibration token identities and evaluation histories. Compare original
+gain 1.08 with 1.02 and 1.14, damping .01 with .003, and original sequence
+boundaries with a mixture of 512, 1,024 and 2,048. Each group of four
+original sequences contributes two half-sequences, one untouched sequence
+and a concatenated pair. This isolates a boundary change at a fixed token
+budget. Concatenated records may be unrelated. [Moment hashes](evidence/encoding/multi.json)
+cover only the selected sites.
+
+The initial encoder invocation found no feed-forward down moments in
+the earlier attention-only directory and began rounding without calibration.
+That run was stopped and excluded. Use the complete lab calibration
+directory and verify all sites before opening output. Never evaluate
+a run with missing Hessians. The new original recipe reproduces the
+archived three-bit descriptors, but [the payloads differ](evidence/encoding/encoding-identity.json).
+Compare to both controls and decode each separately.
+
+~~~sh
+python multiscale.py
+# Converter image with patched rad-convert, split.so and one visible device.
+# Mount INT4-unpacked under /controls, previous recipe directory under
+# /comparison/recipes, new artifacts under /models and the lab at /lab.
+export RAD_IQR_SPLIT=32 RAD_IQR_LANES=3 RAD_IQR_SHARED_GRAM=1 RAD_LQ_LAPACK=1
+sh encode_probe.sh original low high
+sh encode_probe.sh multi damp
+# Matching research image
+python pilot_identity.py
+python pilot_error.py original low high multi damp
+python test_pilots.py
+~~~
+
+The residual-branch experiment uses 32 of the original calibration
+sequences. Estimate a channel multiplier for centered post-attention and
+post-MLP norms. Use the smaller change agreed by two disjoint halves,
+clipped to three percent. Test least squares and matching activation power
+separately. Fold each change through the existing centered BF16 weight.
+The source file is privately mapped and never modified.
+
+~~~sh
+python norm_balance.py
+python scan.py screen control query k48 norm_fit_all norm_power_all norm_fit_attn norm_fit_ffn norm_power_attn norm_power_ffn --fast --diagnostic balanced
+~~~

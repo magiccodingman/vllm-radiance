@@ -85,7 +85,11 @@ def run(which, names, fast=False, diagnostic=None):
     candidates = {"control": base}
     swaps = {"control": {}}
     for name in names:
-        if name.startswith("codes_"):
+        if name.startswith("norm_"):
+            from norm_balance import modified
+
+            candidates[name], swaps[name] = modified(base, name)
+        elif name.startswith("codes_"):
             c = copy(base)
             c.data = np.memmap(c.path, dtype="u1", mode="c")
             path = Path("refit") / (name[6:] + ".npz")

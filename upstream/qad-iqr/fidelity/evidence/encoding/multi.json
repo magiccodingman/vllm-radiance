@@ -1,0 +1,35 @@
+{
+  "input": "ccbbc684c2a9dc2c37b1ba8a6abfa9d3cebd26599723ef8a2612fe7e841b0c4d",
+  "source": "INT4",
+  "shapes": [
+    [
+      64,
+      512
+    ],
+    [
+      32,
+      1024
+    ],
+    [
+      32,
+      2048
+    ]
+  ],
+  "layers": {
+    "7": {
+      "self_attn.q_proj": "49c37b4d61bb98c63401a902958d8b9286ff7258a9fc6c9dc01694d6ef523929",
+      "mlp.gate_proj": "646837f24aed478f2759312fa50a2c9e803be29067036e57f0b242fce3e4ebff",
+      "mlp.down_proj": "7ae95430d99619b9f27d179df4cd255568d62e28e36b08da0b366cb372575f29"
+    },
+    "32": {
+      "self_attn.q_proj": "e99807c79bab957cf21c65d4a95d5c0b4111bdbc94d1fb99cd8ea1438399c71d",
+      "mlp.gate_proj": "8d839fff77456d47be7bdba50edb18971a901305e51e82c8f3f6d53f53e81907",
+      "mlp.down_proj": "7c2b1bdecd822d6827634679e4d870d48befadbe90bca5b7df553f68f26ceff1"
+    },
+    "46": {
+      "self_attn.q_proj": "a942908d8c3f2b9c8e9fd3ebd7378c6d5bb1d4cd28b32a416e8b06ec42bc8abd",
+      "mlp.gate_proj": "62cafe0161f250e0494efaaf0a0d68db1eb281093f2afe4725119883126e150d",
+      "mlp.down_proj": "c380eef799fa57295952e54a2c15a41ca004b454e77af9c0451783c5f71eae3d"
+    }
+  }
+}

@@ -217,7 +217,10 @@ def overlay(candidate, name):
         r = d.items[key]
         identity.update(key.encode())
         identity.update(d.enc(r))
-        identity.update(memoryview(d.b)[r[16] : r[16] + r[17]])
+        payload = memoryview(sources[filename].data)[r[16] : r[16] + r[17]]
+        if len(payload) != r[17] or not payload:
+            raise ValueError(f"truncated weight {key}")
+        identity.update(payload)
     result.sha = "virtual-" + identity.hexdigest()
     result.path = Path("virtual-" + name + ".rad")
     return result
