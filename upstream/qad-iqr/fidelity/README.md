@@ -144,3 +144,15 @@ The [K48 package receipt](evidence/heldout/k48-bundle.json) records the exact
 text SHA recovered from the combined file and saved compressed text header.
 Use only in the isolated research workspace. Package validation does not
 qualify the model for serving.
+
+### K48 regression result
+
+[Historical replay](evidence/heldout/k48-reg.json) and
+[paired comparison](evidence/heldout/k48-paired.json) cover 65,536 positions.
+Mean own-teacher KL fell 0.749% from 0.02667023 to 0.02647049. 37/60
+documents improved, with a descriptive 95% document interval of 0.048% to
+1.419%. P99 fell from 0.37513 to 0.37136. Top-1 agreement rose from 95.148%
+to 95.183%, while high-margin flips rose from 264 to 266. Math and JSON KL
+rose 4.31% and 2.23%. The agent reduction was only 0.11%. Treat K48 as a
+research comparator. A much stronger effect on the short development panels
+did not carry to this distribution.
