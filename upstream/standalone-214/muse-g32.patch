@@ -1,0 +1,446 @@
+--- a/shared.cpp
++++ b/shared.cpp
+@@ -369,7 +369,11 @@
+     m.kv_win = rad_decl_kv_group(b, nm.f("kv_sliding"), &sd);
+     RadKVGroupDecl gd{};
+     gd.kind      = RAD_KV_FULL;
+-    gd.dtype     = kvdt;
++    // KV override is local to the target's full layers. Keep the draft independent.
++    const char* mode = std::getenv("RAD_MUSE_GLOBAL_KV");
++    if (mode && (std::strcmp(mode, "g32") || g.head_dim != 128 || g.gqa() != 16 ||
++                 (kvdt != RAD_BF16 && kvdt != RAD_I8))) return RAD_E_UNSUPPORTED;
++    gd.dtype = mode ? (uint32_t)RAD_MUSE_G32 : kvdt;
+     gd.n_head_kv = g.n_head_kv;
+     gd.head_dim  = g.head_dim;
+     m.kv_full = rad_decl_kv_group(b, nm.f("kv_full"), &gd);
+@@ -776,7 +780,7 @@
+                 RAD_INT("rotary_dim", lay.rope ? n_rot : 0),
+                 RAD_F64("q_mult", (double)m.qk_mult), RAD_INT("v_norm", 0),
+                 RAD_STR("dtype", g.dtype), RAD_INT("block_size", RAD_KV_BLOCK),
+-                RAD_STR("kv_dtype", g.kv_dtype),
++                RAD_STR("kv_dtype", glob ? rad_dtype_name(gd.dtype) : g.kv_dtype),
+             };
+             const Geom& qg = lay.rope ? gr : g;
+             lay.op_qkv_store = decl_rotary(b, qg, "qkv_norm_rope_kv_store", qp,
+@@ -817,7 +821,7 @@
+                                         RAD_INT("block_size", RAD_KV_BLOCK),
+                                         RAD_INT("max_seqs", g.max_seqs),
+                                         RAD_INT("max_ctx", g.max_ctx),
+-                                        RAD_STR("q_dtype", g.dtype), RAD_STR("kv_dtype", g.kv_dtype)),
++                                        RAD_STR("q_dtype", g.dtype), RAD_STR("kv_dtype", glob ? rad_dtype_name(gd.dtype) : g.kv_dtype)),
+                              RAD_NOWEIGHTS),
+                          {m.b_q}, {m.b_attn});
+
+@@ -826,7 +830,7 @@
+                                RAD_PARAMS(RAD_RANGE("M", 1, g.max_tok), RAD_INT("head_dim", g.head_dim),
+                                           RAD_INT("n_head_kv", g.n_head_kv),
+                                           RAD_INT("block_size", rad_kv_block_size(b, kg)),
+-                                          RAD_STR("kv_dtype", g.kv_dtype)),
++                                          RAD_STR("kv_dtype", glob ? rad_dtype_name(gd.dtype) : g.kv_dtype)),
+                                RAD_NOWEIGHTS),
+                            {m.b_k, m.b_v}, {});
+
+--- a/src/abi/rad_types.h
++++ b/src/abi/rad_types.h
+@@ -140,6 +140,7 @@
+      * are those bytes. */
+     RAD_I4R     = 38,
+     RAD_I6R     = 39,
++    RAD_MUSE_G32 = 40, /* Experimental fractional asymmetric K/V, byte layout. */
+
+     RAD_DT_PLUGIN_BASE = 256
+ };
+@@ -186,6 +187,7 @@
+     { RAD_U16,     "u16",      16 },
+     { RAD_I4R,     "i4r",       8 },
+     { RAD_I6R,     "i6r",       8 },
++    { RAD_MUSE_G32, "muse_g32", 8 },
+ };
+ enum { RAD_DT_TABLE_N = (int)(sizeof(rad_dt_table) / sizeof(rad_dt_table[0])) };
+
+--- a/src/abi/rad_builder.h
++++ b/src/abi/rad_builder.h
+@@ -99,6 +99,7 @@
+  * then V, and under the int8 cache the two f16 scales after them; under the rotated int4 and int6
+  * caches their head_dim + 4 and 1.5 head_dim + 4 bytes. */
+ static inline int64_t rad_kv_row_elems(uint32_t dtype, int64_t head_dim) {
++    if (dtype == RAD_MUSE_G32) return head_dim == 128 ? 160 : 0;
+     if (dtype == RAD_I4R) return head_dim + 4;
+     if (dtype == RAD_I6R) return head_dim * 3 / 2 + 4;
+     return 2 * head_dim + (dtype == RAD_I8 ? 4 : 0);
+--- a/src/kernelcommon/rad_gpu_shapes.h
++++ b/src/kernelcommon/rad_gpu_shapes.h
+@@ -186,6 +186,7 @@
+  * caches' code planes and scales (abi/rad_kv_i4r.h). 0 for a rotated cache at a head_dim it
+  * cannot take, which a hook declines. */
+ static inline int64_t kv_cache_row(uint32_t kv, int64_t hd) {
++    if (kv == (uint32_t)RAD_MUSE_G32) return hd == 128 ? 160 : 0;
+     if (kv == (uint32_t)RAD_I8) return 2 * hd + 4;
+     if (kv == (uint32_t)RAD_I4R || kv == (uint32_t)RAD_I6R)
+         return rad_kv_i4r_hd_ok(hd) ? rad_kvr_row_bytes(hd, kv == (uint32_t)RAD_I4R ? 4 : 6) : 0;
+--- a/src/arch/museglimmer/museglimmer.cpp
++++ b/src/arch/museglimmer/museglimmer.cpp
+@@ -369,7 +369,11 @@
+     m.kv_win = rad_decl_kv_group(b, nm.f("kv_sliding"), &sd);
+     RadKVGroupDecl gd{};
+     gd.kind      = RAD_KV_FULL;
+-    gd.dtype     = kvdt;
++    // KV override is local to the target's full layers. Keep the draft independent.
++    const char* mode = std::getenv("RAD_MUSE_GLOBAL_KV");
++    if (mode && (std::strcmp(mode, "g32") || g.head_dim != 128 || g.gqa() != 16 ||
++                 (kvdt != RAD_BF16 && kvdt != RAD_I8))) return RAD_E_UNSUPPORTED;
++    gd.dtype = mode ? (uint32_t)RAD_MUSE_G32 : kvdt;
+     gd.n_head_kv = g.n_head_kv;
+     gd.head_dim  = g.head_dim;
+     m.kv_full = rad_decl_kv_group(b, nm.f("kv_full"), &gd);
+@@ -776,7 +780,7 @@
+                 RAD_INT("rotary_dim", lay.rope ? n_rot : 0),
+                 RAD_F64("q_mult", (double)m.qk_mult), RAD_INT("v_norm", 0),
+                 RAD_STR("dtype", g.dtype), RAD_INT("block_size", RAD_KV_BLOCK),
+-                RAD_STR("kv_dtype", g.kv_dtype),
++                RAD_STR("kv_dtype", glob ? rad_dtype_name(gd.dtype) : g.kv_dtype),
+             };
+             const Geom& qg = lay.rope ? gr : g;
+             lay.op_qkv_store = decl_rotary(b, qg, "qkv_norm_rope_kv_store", qp,
+@@ -817,7 +821,7 @@
+                                         RAD_INT("block_size", RAD_KV_BLOCK),
+                                         RAD_INT("max_seqs", g.max_seqs),
+                                         RAD_INT("max_ctx", g.max_ctx),
+-                                        RAD_STR("q_dtype", g.dtype), RAD_STR("kv_dtype", g.kv_dtype)),
++                                        RAD_STR("q_dtype", g.dtype), RAD_STR("kv_dtype", glob ? rad_dtype_name(gd.dtype) : g.kv_dtype)),
+                              RAD_NOWEIGHTS),
+                          {m.b_q}, {m.b_attn});
+
+@@ -826,7 +830,7 @@
+                                RAD_PARAMS(RAD_RANGE("M", 1, g.max_tok), RAD_INT("head_dim", g.head_dim),
+                                           RAD_INT("n_head_kv", g.n_head_kv),
+                                           RAD_INT("block_size", rad_kv_block_size(b, kg)),
+-                                          RAD_STR("kv_dtype", g.kv_dtype)),
++                                          RAD_STR("kv_dtype", glob ? rad_dtype_name(gd.dtype) : g.kv_dtype)),
+                                RAD_NOWEIGHTS),
+                            {m.b_k, m.b_v}, {});
+
+--- a/src/libgeneric/gen_qkv_norm_rope.hip
++++ b/src/libgeneric/gen_qkv_norm_rope.hip
+@@ -58,7 +58,21 @@
+                                        const uint16_t* __restrict__ src, float inv,
+                                        size_t soff = 0, float* red = nullptr) {
+     const uint32_t t = threadIdx.x;
+-    if (KV == 3) {
++    if constexpr (KV == 4) {
++        // Muse fractional Q4, one wave per group on gfx1201.
++        float x = bf2f(src[t]);
++        float hi = gen_wave_max32(x), lo = -gen_wave_max32(-x);
++        float span = hi > lo ? hi - lo : fabsf(hi);
++        const __fp16 scale = (__fp16)fmaxf(span / 15.f, 0x1p-24f);
++        const __fp16 offset = (__fp16)(lo / (float)scale);
++        int q = (int)fminf(15.f, fmaxf(0.f, rintf(x / (float)scale - (float)offset)));
++        int next = __shfl_xor(q, 1, 32);
++        if (!(t & 1)) ((uint8_t*)kv)[off + t/2] = (uint8_t)(q | (next << 4));
++        if (!(t & 31)) {
++            auto* pair = (__fp16*)((uint8_t*)kv + soff + 4*(t/32));
++            pair[0] = scale; pair[1] = offset;
++        }
++    } else if (KV == 3) {
+         (void)inv;
+         const float f = bf2f(src[t]);
+         float am = gen_wave_max32(fabsf(f));
+@@ -105,7 +119,7 @@
+     if (m >= m_rows) return;
+     const float div = rscale != 0.0f ? rscale : 1.0f;
+     const float p0 = (pos && m < n_pos) ? (float)pos[m] / div : 0.0f;
+-    constexpr size_t ROW = KV == 3 ? 2 * HD + 4 : 2 * HD;
++    constexpr size_t ROW = KV == 4 ? 160 : KV == 3 ? 2 * HD + 4 : 2 * HD;
+     size_t base = 0;
+     bool put = false;
+     if (KV && m < n_slot) {
+@@ -135,7 +149,7 @@
+         if (KV && put) {
+             __syncthreads();
+             const size_t r0 = base + (size_t)h * head_step;
+-            kv_put<HD, KV>(kvc, r0 + HD, sb, v_inv, r0 + 2 * HD + 2, l1);
++            kv_put<HD, KV>(kvc, r0 + (KV == 4 ? 64 : HD), sb, v_inv, r0 + (KV == 4 ? 144 : 2 * HD + 2), l1);
+         }
+         return;
+     }
+@@ -168,8 +182,8 @@
+     if (KV && !isq && put) {
+         __syncthreads();
+         const size_t r0 = base + (size_t)h * head_step;
+-        kv_put<HD, KV>(kvc, r0, sb, k_inv, r0 + 2 * HD, l1);
+-        if (VK) kv_put<HD, KV>(kvc, r0 + HD, vb, v_inv, r0 + 2 * HD + 2, l2);
++        kv_put<HD, KV>(kvc, r0, sb, k_inv, r0 + (KV == 4 ? 128 : 2 * HD), l1);
++        if (VK) kv_put<HD, KV>(kvc, r0 + (KV == 4 ? 64 : HD), vb, v_inv, r0 + (KV == 4 ? 144 : 2 * HD + 2), l2);
+     }
+ }
+
+@@ -278,7 +292,7 @@
+         if (sm->dtype != RAD_I32 || !gen_contig(sm) || !gen_contig(kv)) return GEN_NO(RAD_E_STRIDE);
+         bs = gen_geti_or(a, "block_size", 0);
+         if (bs <= 0 || kv->rank != 4 || kv->shape[1] != nkv || kv->shape[2] != bs ||
+-            kv->shape[3] != (kv->dtype == RAD_I8 ? 2 * hd + 4 : 2 * hd))
++            kv->shape[3] != (kv->dtype == RAD_MUSE_G32 ? 160 : kv->dtype == RAD_I8 ? 2 * hd + 4 : 2 * hd))
+             return GEN_NO(RAD_E_SHAPE);
+         nblk  = kv->shape[0];
+         nslot = gen_numel(sm);
+@@ -293,6 +307,8 @@
+             kvw = 2;
+         } else if (kv->dtype == RAD_I8) {
+             kvw = 3;
++        } else if (kv->dtype == RAD_MUSE_G32 && hd == 128) {
++            kvw = 4;
+         } else {
+             return GEN_NO(RAD_E_DTYPE);
+         }
+@@ -312,7 +328,10 @@
+ #define GEN_QNR(HD)                                                                                     \
+     do { if (wf32) { if (vk) GEN_QNR_KV(HD, true, true);  else GEN_QNR_KV(HD, true, false); }           \
+          else      { if (vk) GEN_QNR_KV(HD, false, true); else GEN_QNR_KV(HD, false, false); } } while (0)
+-    if (hd == 128)      GEN_QNR(128);
++    if (kvw == 4) {
++        if (wf32) { if (vk) GEN_QNR_T(128,true,true,4); else GEN_QNR_T(128,true,false,4); }
++        else { if (vk) GEN_QNR_T(128,false,true,4); else GEN_QNR_T(128,false,false,4); }
++    } else if (hd == 128) GEN_QNR(128);
+     else if (hd == 256) GEN_QNR(256);
+     else                GEN_QNR(512);
+ #undef GEN_QNR
+--- a/src/libgeneric/gen_rows.cpp
++++ b/src/libgeneric/gen_rows.cpp
+@@ -377,7 +377,7 @@
+ };
+ static const RadConstraint cQkvNormRopeKvI8[] = {
+     C_GE("head_dim", 128), C_LE("head_dim", 512), C_DIV("head_dim", 128), C_IN("dtype", "bf16"),
+-    C_GE("block_size", 1), C_IN("kv_dtype", "i8"),
++    C_GE("block_size", 1), C_IN("kv_dtype", "i8 muse_g32"),
+ };
+ static const RadConstraint cResizeBil[] = { C_IN("dtype", "bf16 f32"), C_DIV("n", 8) };
+ static const RadConstraint cRopeRow[]   = { C_GE("head_dim", 1),
+--- a/src/libr4d/r4d_rows.cpp
++++ b/src/libr4d/r4d_rows.cpp
+@@ -1229,7 +1229,7 @@
+  * waves, so a verify of LiLiCorr's 7 drafts runs the decode kernel a plain decode runs. */
+ static const RadConstraint cAttnPrefillH128G16I8[] = {
+     C_EQ("window", 0), C_EQ("head_dim", 128), C_EQ("gqa", 16), C_EQ("block_size", 16),
+-    C_EQ("causal", 1), C_IN("q_dtype", "bf16"), C_IN("kv_dtype", "i8"),
++    C_EQ("causal", 1), C_IN("q_dtype", "bf16"), C_IN("kv_dtype", "i8 muse_g32"),
+ };
+ static const RadConstraint cAttnPrefillH128G16Bf16[] = {
+     C_EQ("window", 0), C_EQ("head_dim", 128), C_EQ("gqa", 16), C_EQ("block_size", 16),
+@@ -1237,11 +1237,11 @@
+ };
+ static const RadConstraint cAttnDecodeH128G16I8[] = {
+     C_EQ("window", 0), C_EQ("head_dim", 128), C_EQ("gqa", 16), C_EQ("block_size", 16),
+-    C_GE("causal", 0), C_LE("q_len", 16), C_IN("q_dtype", "bf16"), C_IN("kv_dtype", "i8"),
++    C_GE("causal", 0), C_LE("q_len", 16), C_IN("q_dtype", "bf16"), C_IN("kv_dtype", "i8 muse_g32"),
+ };
+ static const RadConstraint cAttnDecodeGqH128G16I8[] = {
+     C_EQ("window", 0), C_EQ("head_dim", 128), C_EQ("gqa", 16), C_EQ("block_size", 16),
+-    C_GE("causal", 0), C_LE("q_len", 8), C_IN("q_dtype", "bf16"), C_IN("kv_dtype", "i8"),
++    C_GE("causal", 0), C_LE("q_len", 8), C_IN("q_dtype", "bf16"), C_IN("kv_dtype", "i8 muse_g32"),
+     C_EQ("group", 128), C_IN("act", "sigmoid"),
+ };
+ static const RadConstraint cAttnDecodeH128G16Bf16[] = {
+--- a/src/libr4d/r4d_attn_decode_h256_gqa6.hip
++++ b/src/libr4d/r4d_attn_decode_h256_gqa6.hip
+@@ -162,7 +162,8 @@
+     constexpr int R6    = (I4R && (OPT & O_R6)) ? 1 : 0;   // i6r: the high-pair planes
+     // A token's row in a page, and where in it V's codes, V's scales and K's scales start (and,
+     // i6r, K's and V's high-pair planes).
+-    constexpr int ROWB  = I8 ? 2 * HEAD_DIM + 4 : I4R ? HEAD_DIM * (R6 ? 6 : 4) / 4 + 4
++    constexpr bool G32 = HEAD_DIM == 128 && I8 && (OPT & O_R6);
++    constexpr int ROWB  = G32 ? 160 : I8 ? 2 * HEAD_DIM + 4 : I4R ? HEAD_DIM * (R6 ? 6 : 4) / 4 + 4
+                         : K6 ? HEAD_DIM * 22 / 16 : V4 ? HEAD_DIM * 25 / 16 : 2 * HEAD_DIM;
+     constexpr int VOFF  = I8 ? HEAD_DIM : I4R ? HEAD_DIM / 2 : K6 ? HEAD_DIM * 3 / 4 : HEAD_DIM;
+     constexpr int KSOFF = I8 ? 2 * HEAD_DIM : I4R ? HEAD_DIM * (R6 ? 6 : 4) / 4 : HEAD_DIM * 5 / 4;
+@@ -390,7 +391,11 @@
+                     const int bk = BTS ? blks[(kk - k0) / BS] : bt[kk / BS];
+                     const uint8_t* base = (const uint8_t*)a.kv + (size_t)bk * a.kv_block_stride
+                                         + (size_t)kvc * a.kv_head_stride + (size_t)(kk % BS) * ROWB;
+-                    if constexpr (I8) {
++                    if constexpr (G32) {
++                        v4c[r][2*j] = *(const uint32_t*)(base + 64 + o*4);
++                        v4c[r][2*j+1] = 0;
++                        sc[j] = *(const uint32_t*)(base + 144 + (o>>2)*4);
++                    } else if constexpr (I8) {
+                         const uint2 cw = *(const uint2*)(base + VOFF + o * 8);
+                         v4c[r][2 * j]     = cw.x;
+                         v4c[r][2 * j + 1] = cw.y;
+@@ -458,6 +463,18 @@
+                 const h2 bias = { (_Float16)VB, (_Float16)VB };
+                 uint16_t* dst = &sV16[(o * 8) * VSTR + 2 * kp
+                                       + (VSK ? 16 * (o & 3) + 8 * ((o >> 2) & 1) + 128 * (o >> 2) : 0)];
++                if constexpr (G32) {
++                    const h2 pair0 = __builtin_bit_cast(h2, v4s[r][0]);
++                    const h2 pair1 = __builtin_bit_cast(h2, v4s[r][1]);
++                    const h2 scale = {pair0[0], pair1[0]}, offset = {pair0[1], pair1[1]};
++                    #pragma unroll
++                    for (int b = 0; b < 8; ++b) {
++                        const h2 code = {(_Float16)((v4c[r][0] >> (4*b)) & 15u),
++                                         (_Float16)((v4c[r][2] >> (4*b)) & 15u)};
++                        *(uint32_t*)(dst + b*VSTR) = __builtin_bit_cast(uint32_t, (code + offset)*scale);
++                    }
++                    continue;
++                }
+                 #pragma unroll
+                 for (int b = 0; b < 4; ++b) {
+                     const uint32_t sel = (uint32_t)b | 0x0c00u | ((uint32_t)(4 + b) << 16) | 0x0c000000u;
+@@ -665,7 +682,7 @@
+                      * (KVP ? 2 : 1);
+             }
+             // i8 and i4r: the key's one K scale, read once an m-tile.
+-            const uint32_t ksb = (I8 || I4R) ? (uint32_t)*(const uint16_t*)(grow + KSOFF) : 0u;
++            const uint32_t ksb = (!G32 && (I8 || I4R)) ? (uint32_t)*(const uint16_t*)(grow + KSOFF) : 0u;
+             // A fragment's raw K: 8 elements of 1 byte (fp8) or 2 (bf16).
+             typedef typename std::conditional<KVP != 0, r4d_u32x4, uint2>::type kraw_t;
+             kraw_t kraw[KRAW ? NKS : 1];
+@@ -702,6 +719,19 @@
+                         }
+                         kb[j] = D::mk(make_uint2(D::from_bf16w(l0.x), D::from_bf16w(l0.y)),
+                                       make_uint2(D::from_bf16w(h0.x), D::from_bf16w(h0.y)));
++                    } else if constexpr (G32) {
++                        uint32_t w4[4];
++                        const uint32_t word = *(const uint32_t*)(grow + 8*t + 4*h);
++                        const uint32_t attrs = *(const uint32_t*)(grow + 128 + 4*(t/2));
++                        typedef _Float16 muse_pair __attribute__((ext_vector_type(2)));
++                        const auto meta = __builtin_bit_cast(muse_pair, attrs);
++                        #pragma unroll
++                        for (int b = 0; b < 4; ++b) {
++                            const uint32_t x = word >> (8*b);
++                            const muse_pair codes = {(_Float16)(x & 15), (_Float16)((x>>4)&15)};
++                            w4[b] = __builtin_bit_cast(uint32_t, (codes + meta[1]) * meta[0]);
++                        }
++                        kb[j] = D::mk(make_uint2(w4[0], w4[1]), make_uint2(w4[2], w4[3]));
+                     } else if constexpr (I8) {
+                         // i8: this lane's eight dims (16t + 8h ..) as bytes, times the key's scale.
+                         uint32_t w4[4];
+--- a/src/libr4d/r4d_attn_prefill_h256_gqa6.hip
++++ b/src/libr4d/r4d_attn_prefill_h256_gqa6.hip
+@@ -172,7 +172,8 @@
+     constexpr int R6    = (I4R && (OPT & O_R6)) ? 1 : 0;   // i6r: the high-pair planes
+     // A token's row in a page, and where in it V's codes, V's scales and K's scales start (and,
+     // i6r, K's and V's high-pair planes).
+-    constexpr int ROWB  = I8 ? 2 * HEAD_DIM + 4 : I4R ? HEAD_DIM * (R6 ? 6 : 4) / 4 + 4
++    constexpr bool G32 = HEAD_DIM == 128 && I8 && (OPT & O_R6);
++    constexpr int ROWB  = G32 ? 160 : I8 ? 2 * HEAD_DIM + 4 : I4R ? HEAD_DIM * (R6 ? 6 : 4) / 4 + 4
+                         : K6 ? HEAD_DIM * 22 / 16 : V4 ? HEAD_DIM * 25 / 16 : 2 * HEAD_DIM;
+     constexpr int VOFF  = I8 ? HEAD_DIM : I4R ? HEAD_DIM / 2 : K6 ? HEAD_DIM * 3 / 4 : HEAD_DIM;
+     constexpr int KSOFF = I8 ? 2 * HEAD_DIM : I4R ? HEAD_DIM * (R6 ? 6 : 4) / 4 : HEAD_DIM * 5 / 4;
+@@ -390,7 +391,11 @@
+                     }
+                     const uint8_t* base = (const uint8_t*)a.kv + (size_t)bk_c * a.kv_block_stride
+                                         + (size_t)kvh * a.kv_head_stride + (size_t)(kk % BS) * ROWB;
+-                    if constexpr (I8) {
++                    if constexpr (G32) {
++                        v4c[r][2*j] = *(const uint32_t*)(base + 64 + o*4);
++                        v4c[r][2*j+1] = 0;
++                        sc[j] = *(const uint32_t*)(base + 144 + (o>>2)*4);
++                    } else if constexpr (I8) {
+                         const uint2 cw = *(const uint2*)(base + VOFF + o * 8);
+                         v4c[r][2 * j]     = cw.x;
+                         v4c[r][2 * j + 1] = cw.y;
+@@ -455,6 +460,18 @@
+                 const h2 bias = { (_Float16)VB, (_Float16)VB };
+                 uint16_t* dst = &sV16[(o * 8) * VSTR + 2 * kp];
+                 uint8_t* dst8 = &sV8[(o * 8) * VSTR8 + 2 * kp];
++                if constexpr (G32) {
++                    const h2 pair0 = __builtin_bit_cast(h2, v4s[r][0]);
++                    const h2 pair1 = __builtin_bit_cast(h2, v4s[r][1]);
++                    const h2 scale = {pair0[0], pair1[0]}, offset = {pair0[1], pair1[1]};
++                    #pragma unroll
++                    for (int b = 0; b < 8; ++b) {
++                        const h2 code = {(_Float16)((v4c[r][0] >> (4*b)) & 15u),
++                                         (_Float16)((v4c[r][2] >> (4*b)) & 15u)};
++                        *(uint32_t*)(dst + b*VSTR) = __builtin_bit_cast(uint32_t, (code + offset)*scale);
++                    }
++                    continue;
++                }
+                 #pragma unroll
+                 for (int b = 0; b < 4; ++b) {
+                     // Byte b of the first key's word low, of the second key's word in the high half:
+@@ -534,6 +551,11 @@
+                         kreg[p] = (r4d_u32x4){*(const uint32_t*)(rp + ch * 4), 0u, 0u, 0u};
+                     }
+                     ksc8[p] = *(const uint16_t*)(rp + KSOFF);
++                } else if constexpr (G32) {
++                    const uint8_t* rp = (const uint8_t*)a.kv + o;
++                    const uint32_t* cw = (const uint32_t*)(rp + ch*KEL/2);
++                    kreg[p] = (r4d_u32x4){cw[0], KWIDE ? cw[1] : 0u, 0u, 0u};
++                    ksc8[p] = *(const uint32_t*)(rp + 128 + 4*(ch*KEL/32));
+                 } else if constexpr (I8) {
+                     // i8: the chunk's codes (sixteen, or eight without the wide fetch) and the
+                     // key's scale.
+@@ -651,7 +673,16 @@
+                     if constexpr (I4R)
+                         rq_x8_to_f16x4w_mr<R6 ? 6 : 4>(q ? r.y : r.x, r.z, q,
+                                                        ksc8[p] | (ksc8[p] << 16), w4);
+-                    else if constexpr (I8)
++                    else if constexpr (G32) {
++                        typedef _Float16 muse_pair __attribute__((ext_vector_type(2)));
++                        const auto meta = __builtin_bit_cast(muse_pair, ksc8[p]);
++                        #pragma unroll
++                        for (int b = 0; b < 4; ++b) {
++                            const uint32_t x = (q ? r.y : r.x) >> (8*b);
++                            const muse_pair codes = {(_Float16)(x & 15), (_Float16)((x>>4)&15)};
++                            w4[b] = __builtin_bit_cast(uint32_t, (codes + meta[1]) * meta[0]);
++                        }
++                    } else if constexpr (I8)
+                         i8x8_to_f16x4w(q ? make_uint2(r.z, r.w) : make_uint2(r.x, r.y),
+                                        ksc8[p] | (ksc8[p] << 16), w4);
+                     else if constexpr (K6) k6x8_to_f16x4w(q ? r.y : r.x, r.z, q, r.w | (r.w << 16), w4);
+--- a/src/libr4d/r4d_attn_paged_gqa8.hip
++++ b/src/libr4d/r4d_attn_paged_gqa8.hip
+@@ -702,23 +702,35 @@
+ /* ---- the int8 cache at head_dim 128: a token's row is 2 * 128 + 4 = 260 bytes. Prefill (K staged
+  * eight dims a thread, having no wide fetch at this width), and the decode that also serves a
+  * drafter's non-causal block. */
++// The i8 entry also serves fractional Q4 on Muse. Reuse the i8 staging
++// schedule with the otherwise unused I8 + R6 combination (no rotation).
++static inline bool muse_g32(const RadArgs* a) {
++#if R4D_ATTN_GQA == 16
++    const auto* kv = r4d_opt(a, AP_KV);
++    return kv && kv->dtype == RAD_MUSE_G32;
++#else
++    return false;
++#endif
++}
+ extern "C" int64_t GQ_SYM(r4d_rad_attn_prefill_h128_gqa, _i8_scratch)(const RadArgs* a) {
+-    return g8_prefill_h128_scratch(a, 2 * 128 + 4);
++    return g8_prefill_h128_scratch(a, (muse_g32(a) ? 160 : 260));
+ }
+ extern "C" int GQ_SYM(r4d_rad_attn_prefill_h128_gqa, _i8)(const RadArgs* a, RadStream s) {
+     R4DArgs r;
+-    const int rc = fill_paged_row(a, &r, 128, 2 * 128 + 4);
++    const int rc = fill_paged_row(a, &r, 128, (muse_g32(a) ? 160 : 260));
+     if (rc != RAD_OK) return rc;
+     r.splits = r4d_prefill_splits(a, &r, G8_P_BQ, G8_P_TILE);
++    if (muse_g32(a)) return g8_prefill_launch<128, G8_P_OPT_128 | O_KVI8 | O_R6, 0>(&r, (hipStream_t)s);
+     return g8_prefill_launch<128, G8_P_OPT_128 | O_KVI8, 0>(&r, (hipStream_t)s);
+ }
+ extern "C" int64_t GQ_SYM(r4d_rad_attn_decode_h128_gqa, _i8_scratch)(const RadArgs* a) {
+-    return g8_decode_scratch(a, 128, 2 * 128 + 4);
++    return g8_decode_scratch(a, 128, (muse_g32(a) ? 160 : 260));
+ }
+ extern "C" int GQ_SYM(r4d_rad_attn_decode_h128_gqa, _i8)(const RadArgs* a, RadStream stream) {
+     R4DArgs r;
+-    const int rc = g8_decode_common(a, &r, 128, 2 * 128 + 4);
+-    if (rc != RAD_OK) return rc;
++    const int rc = g8_decode_common(a, &r, 128, (muse_g32(a) ? 160 : 260));
++    if (rc != RAD_OK) return rc;
++    if (muse_g32(a)) return g8_decode_launch<128, 0, O_KVI8 | O_R6>(&r, stream);
+     return g8_decode_launch<128, 0, O_KVI8>(&r, stream);
+ }
+ #if R4D_ATTN_GQA == 16
+@@ -733,11 +745,12 @@
+ }
+ extern "C" int GQ_SYM(r4d_rad_attn_decode_ghq_h128_gqa, _i8)(const RadArgs* a, RadStream stream) {
+     R4DArgs r;
+-    const int rc = g8_decode_common(a, &r, 128, 2 * 128 + 4);
++    const int rc = g8_decode_common(a, &r, 128, (muse_g32(a) ? 160 : 260));
+     if (rc != RAD_OK) return rc;
+     R4DGateQuant gq{};
+     const int gc = g8_gate_quant_args(a, r, &gq, true);
+     if (gc != RAD_OK) return gc;
++    if (muse_g32(a)) return g8_decode_launch<128, 0, O_KVI8 | O_R6>(&r, stream, &gq);
+     return g8_decode_launch<128, 0, O_KVI8>(&r, stream, &gq);
+ }
+ #endif
