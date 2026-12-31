@@ -1,6 +1,8 @@
-# Muse fractional KV experiment
+# Muse fractional KV
 
-This opt-in build tests Meta's [fractional Q4 cache specification](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4/blob/main/qat_quantization_spec.json) on the IQ4R V4 + DFlash2 + Vision release, R9700 TP2. It leaves serving defaults unchanged. Keep a separate home, modules and executable. Never combine the new dtype with an older engine or reuse old cache files.
+Start with the [TP2 defaults and limits](LOCKIN.md). The original test procedure follows.
+
+This opt-in build tests Meta's [fractional Q4 cache specification](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4/blob/main/qat_quantization_spec.json) on the IQ4R V4 + DFlash2 + Vision release, R9700 TP2. It leaves the base runtime unchanged outside the selected profile. Keep a separate home, modules and executable. Never combine the new dtype with an older engine or reuse old cache files.
 
 Apply to the pinned 2.14.0 source with `python prepare_concurrency.py REPO OUT --tp 2 --returning --muse-g32` from the parent directory. Build the returning profile, including shared.cpp and both libgeneric and libr4d, in that tree. Set `RAD_MUSE_GLOBAL_KV=g32` only for the isolated process. The existing KV dtype selects the sliding layers. Leave the variable unset for controls. Use exact TP, KV streaming off, and the 13 global/39 sliding layer architecture. No mixed-model fleet, active KV streaming or other hardware is qualified here.
 

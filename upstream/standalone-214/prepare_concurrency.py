@@ -6,7 +6,11 @@ from pathlib import Path
 import prepare
 
 
-def stage(repo, out, tp, *, returning=False, muse_g32=False):
+def stage(repo, out, tp, *, returning=False, muse_g32=None, active_host=False):
+    if muse_g32 is None:
+        muse_g32 = returning
+    if active_host and not muse_g32:
+        raise ValueError("active host KV requires the Muse G32 returning build")
     if muse_g32 and not returning:
         raise ValueError("Muse G32 requires the TP2 returning build")
     if returning and tp != 2:
@@ -26,6 +30,8 @@ def stage(repo, out, tp, *, returning=False, muse_g32=False):
             prepare.patch(out, "returning.patch")
             if muse_g32:
                 prepare.patch(out, "muse-g32.patch")
+                if active_host:
+                    prepare.patch(out / "src", "g32/active-host.patch")
 
 
 if __name__ == "__main__":
@@ -40,8 +46,14 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--muse-g32",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Compile global G32 support by default for returning builds",
+    )
+    parser.add_argument(
+        "--active-host",
         action="store_true",
-        help="Include experimental fractional global KV for Muse",
+        help="Build experimental non-fleet Muse mapped KV",
     )
     args = parser.parse_args()
     stage(
@@ -50,4 +62,5 @@ if __name__ == "__main__":
         args.tp,
         returning=args.returning,
         muse_g32=args.muse_g32,
+        active_host=args.active_host,
     )

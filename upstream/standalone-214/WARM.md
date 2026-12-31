@@ -63,18 +63,17 @@ selects 32 distinct 261,120-token prompts, each followed by its initial
 
 ## Default TP2 profile
 
-On the refreshed IQ4R V4 with two R9700s, the resolver selects returning
+On the refreshed IQ4R V4 with two R9700s, the resolver selects the [G32 returning bundle](g32/LOCKIN.md)
 by default (including `--route auto`) for text or disk vision with 32 GiB
 available host RAM. Explicit `--route returning` requires that envelope.
 Select `--route cold` and the concurrency core for large one-shot prompts.
 The standard core also applies for RAM or VRAM vision placement and for
-hosts with less or unknown available memory. The wrong core fails verification. No change to TP1, other quantizations, Qwen4, or vLLM.
+hosts with less or unknown available memory. The wrong core fails verification. The G32 asset set also supports the screened IQR variants. TP1, Qwen4 and vLLM are unchanged.
 Preserve the prior binary and configuration as a pair.
 
 1. Follow [the numerical build](CONCURRENCY.md), adding `--returning` to
    prepare_concurrency.py with `--tp 2`. This applies returning.patch to the
-   private scheduler. Use a separate output and asset directory. Only the
-   core executable changes from the qualified TP2 kit. The launcher checks
+   private scheduler. Use a separate output and asset directory. For the original INT8-only core also pass `--no-muse-g32`. Default returning builds require the [matched G32 plugins](g32/assets.json). The launcher checks
    [the additional pins](returning.json). Rebuilt binaries with different
    hashes require independent qualification before updating pins.
 2. Check free host RAM and the container limit independently. The measured

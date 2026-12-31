@@ -1,0 +1,136 @@
+--- a/core/device/device.h
++++ b/core/device/device.h
+@@ -658,6 +658,7 @@
+      * [off, off+bytes); decommit() unbacks every backed granule wholly inside it. Doing nothing is
+      * success. */
+     int  commit(int64_t off, int64_t bytes);
++    int  host_tail(int64_t off, int64_t bytes);
+     int  decommit(int64_t off, int64_t bytes);
+
+     /* Whether every byte of [off, off+bytes) is backed; check before handing a range to a
+--- a/core/device/dispatch.cpp
++++ b/core/device/dispatch.cpp
+@@ -450,6 +450,20 @@
+     return dev_settle_maps();
+ }
+
++// Initial placement only. Map entire granules so normal teardown owns every extent.
++int VMem::host_tail(int64_t off, int64_t bytes) {
++    const int64_t g = granularity();
++    if (!base_ || g <= 0 || !dev()->vmem_commit_host) return RAD_E_UNSUPPORTED;
++    if (off < 0 || bytes <= 0 || off > size_ || bytes > size_ - off ||
++        off % g || bytes % g || committed_bytes(off, bytes)) return RAD_E_INVAL;
++    for (int64_t at = off; at < off + bytes; at += g) {
++        const int rc = dev()->vmem_commit_host(static_cast<char*>(base_) + at, g);
++        if (rc < 0) return rc;
++        add_extent(at, g);
++    }
++    return RAD_OK;
++}
++
+ int VMem::commit(int64_t off, int64_t bytes) {
+     if (!base_ || bytes <= 0) return bytes <= 0 ? RAD_OK : RAD_E_INVAL;
+     const int64_t g = granularity();
+--- a/core/engine_kv.cpp
++++ b/core/engine_kv.cpp
+@@ -67,6 +67,13 @@
+      * checkpoint store. */
+     KVStreamHostUse stream_host;
+     for (auto& r : ranks_) kvstream_host_add(&stream_host, r->kv);
++    if (const int64_t ext = Pool::muse_extension(); ext > 0) {
++        if (stream_host.sum.host_bytes || cfg_.kv_reserve || ranks_.size() != 2)
++            return RAD_E_UNSUPPORTED;
++        stream_host.max_rank_bytes = ext + 13 * VMem::granularity();
++        stream_host.sum.host_bytes = 2 * stream_host.max_rank_bytes;
++        stream_host.sum.groups = 1;
++    }
+     if (stream_host.sum.host_bytes > 0) {
+         const int64_t MiB = (int64_t)1 << 20;
+         int64_t still = cfg_.prefix_cache_mib * MiB;
+--- a/core/mem/kv.cpp
++++ b/core/mem/kv.cpp
+@@ -745,6 +745,31 @@
+      * conv slots) is sized per sequence and has no idle fraction to release. */
+     if (pool_ && pool_->elastic() && !flex()) {
+         const int64_t used = pool_->used();
++        // Only the high IDs of the global pool can land on the host. Keep low
++        // IDs, all windows, draft and staging on the card. No rounding across layers.
++        if (const int64_t ext = Pool::muse_extension(); ext > 0) {
++            const KVGroupPlan* full = nullptr;
++            for (const auto& p : plans_) if (p.kind == RAD_KV_FULL) {
++                if (full || p.dtype != RAD_MUSE_G32 || p.name != "kv_full" ||
++                    p.n_layers != 13 || p.bytes_per_block != 33280 || p.zero)
++                    return RAD_E_UNSUPPORTED;
++                full = &p;
++            }
++            if (!full) return RAD_E_UNSUPPORTED;
++            const int64_t g = VMem::granularity();
++            const int64_t need = used - (pool_->bytes() - ext);
++            if (need > 0) {
++                const int64_t per = ((need + 13*g - 1) / (13*g)) * g;
++                for (int64_t l = 0; l < 13; ++l) {
++                    const int64_t start = full->pool_offset + l * full->layer_stride();
++                    const int64_t end = (start + full->layer_stride()) / g * g;
++                    if (end - per < start) return RAD_E_NOMEM;
++                    RAD_TRY(pool_->host_tail(end - per, per));
++                }
++                RAD_INFO("active Muse G32: %lld host bytes across 13 global layer tails, direct reads",
++                         (long long)(per * 13));
++            }
++        }
+         const int rc = pool_->commit(0, used);
+         if (rc < 0) {
+             RAD_ERR("KV pool: the carve reserved %s of address space and the card would not back "
+--- a/core/mem/pools.h
++++ b/core/mem/pools.h
+@@ -100,6 +100,10 @@
+     /* Back [off, off+bytes) so a kernel may touch it. Rounds outward to the commit granule and is
+      * idempotent: a pool growing to n may commit [0, n) each time and pays only for the new part. */
+     int  commit(int64_t off, int64_t bytes);
++    int host_tail(int64_t off, int64_t bytes) {
++        return elastic_ ? vm_.host_tail(off, bytes) : RAD_E_UNSUPPORTED;
++    }
++    static int64_t muse_extension();
+
+     /* Release the pages. Rounds inward, so a granule with any byte still in use stays backed. */
+     int  decommit(int64_t off, int64_t bytes);
+--- a/core/mem/pools.cpp
++++ b/core/mem/pools.cpp
+@@ -143,6 +143,21 @@
+     return RAD_OK;
+ }
+
++// Experimental TP2 only. Per-rank virtual extension in MiB. The host gate
++// separately charges up to one granule of rounding per full layer.
++int64_t Pool::muse_extension() {
++    const char* v = std::getenv("RAD_MUSE_ACTIVE_HOST_MIB");
++    if (!v) return 0;
++    if (!*v) return -1;
++    int64_t n = 0;
++    for (; *v; ++v) {
++        if (*v < '0' || *v > '9') return -1;
++        n = n * 10 + (*v - '0');
++        if (n > 2048) return -1;
++    }
++    return n * 1048576;
++}
++
+ int Pool::commit(int64_t off, int64_t bytes) {
+     if (!elastic_) {
+         /* A fixed pool is backed everywhere inside its range and nowhere outside it. */
+@@ -224,8 +239,14 @@
+      * expert plane can promote into, so the split follows actual demand. There is no fixed-pool
+      * option: it would hold every block whether used or not while experts stream over the link.
+      * Without virtual memory management init_elastic() allocates the range whole. */
+-    if ((s = kv_.init_elastic("vram_kv", std::max(kv, cfg.kv_reserve), RAD_MEM_DEVICE, device)) < 0)
++    const int64_t ext = Pool::muse_extension();
++    if (ext < 0 || (ext && (cfg.kv_reserve || cfg.tp != 2 || VMem::granularity() <= 0))) {
++        RAD_ERR("active Muse host KV requires non-flex TP2, VMM and 1..2048 MiB per rank");
++        return RAD_E_INVAL;
++    }
++    if ((s = kv_.init_elastic("vram_kv", std::max(kv, cfg.kv_reserve) + ext, RAD_MEM_DEVICE, device)) < 0)
+         st = s;
++    if (ext && st >= 0 && !kv_.elastic()) return RAD_E_UNSUPPORTED;
+     /* Mapped, not merely pinned. The host pool holds the mover's staging buffers and O_DIRECT
+      * landing zone, and the zero-copy execution site (spec §5.1), where kernels read weights over
+      * the link and so need a kernel-addressable base: with hipHostMallocDefault,

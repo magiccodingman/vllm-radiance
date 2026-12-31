@@ -32,28 +32,40 @@ compare repeated, reordered and concurrent requests within one build and
 topology. Changing builds can change answers. These checks cover greedy
 decoding and do not establish sampled equivalence.
 
+### Hybrid KV on two R9700s
+
+The [returning profile](upstream/standalone-214/g32/LOCKIN.md) selects four-bit
+global KV with dynamic per-group scales on 13 layers and INT8 on the 39 sliding
+layers for verified Muse TP2 bundles. **38.46% less global cache** than all
+INT8 saves 650 MiB per 262,144-token history across the two cards.
+The underlying model and DFlash2 weights stay unchanged.
+
+The hybrid and INT8 agreed on 4,780 of 4,820 held-out next-token choices
+and all 12 new document grades. Greedy output can change across precision
+settings. See the [known failures, calibration and independent validation](upstream/standalone-214/g32/FOLLOWUP.md).
+Keep the bundle environment. Use the INT8 control for exact historical comparisons.
+
 ### BetterBench C1
 
-**230.5 TPS** weighted decode on two R9700s and **124.9** on one.
-These are greedy text runs with adaptive DFlash2 and INT8 KV. BetterBench
+**231.1 TPS** weighted decode on two R9700s and **124.9** on one.
+These are greedy text runs with adaptive DFlash2. TP1 uses INT8 KV and TP2 uses G32/I8. BetterBench
 weights eight category medians across 80 scored requests. Generated tokens
 include reasoning. The score measures decode speed, not answer quality.
 [Per-category results, failures and numerical checks](benchmarks/results/20261229-muse-c1/README.md).
 
 | BetterBench C1 · decode TPS | One R9700 | Two R9700s |
 |---|---:|---:|
-| **Weighted** | **124.9** | **230.5** |
-| Chat | 149.0 | 272.3 |
-| Code | 114.1 | 200.3 |
-| File editing | 158.9 | 309.6 |
-| JSON | 144.9 | 256.9 |
-| Math | 140.4 | 248.6 |
-| Prose | 83.8 | 141.9 |
-| Reasoning | 99.7 | 210.6 |
-| Summarization | 175.7 | 315.9 |
+| **Weighted** | **124.9** | **231.1** |
+| Chat | 149.0 | 257.7 |
+| Code | 114.1 | 209.4 |
+| File editing | 158.9 | 287.6 |
+| JSON | 144.9 | 268.7 |
+| Math | 140.4 | 255.6 |
+| Prose | 83.8 | 166.4 |
+| Reasoning | 99.7 | 194.3 |
+| Summarization | 175.7 | 312.8 |
 
-BetterBench and the short concurrency table use the throughput profile
-(`--route cold` on TP2). The TP2 kernel splits the sliding window into
+The [TP2 BetterBench run](upstream/standalone-214/g32/MEASUREMENTS.md) uses 4,096-token chunks. The short concurrency table uses the INT8 throughput profile (`--route cold` on TP2). The TP2 kernel splits the sliding window into
 64-token groups relative to each query.
 
 ### Concurrent requests
@@ -83,7 +95,7 @@ turn. Wall throughput includes queuing, cache restore, prefill and decode.
 | TP2 workload | Turns | Wall TPS | Turns/min | p95 first token | p95 longest stream pause |
 |---|---:|---:|---:|---:|---:|
 | 32 short histories | 96 | 232.1 | 89.3 | 17.42 s | 0.36 s |
-| 12 staggered near 24K | 24 | 200.3 | 77.1 | 5.61 s | 0.38 s |
+| 12 staggered near 24K | 24 | 209.4 | 77.1 | 5.61 s | 0.38 s |
 | 24 clients sharing 8 slots | 48 | 213.6 | 82.2 | 15.07 s | 0.34 s |
 | 32 mixed histories | 64 | 164.7 | 63.4 | 22.62 s | 0.88 s |
 
@@ -95,10 +107,12 @@ It defaults to a 12 GiB host prefix cache on IQ4R V4 TP2 with at least
 core and allow 40 GiB for the container. Cold-heavy jobs can select
 `--route cold`. [Workloads and limits](benchmarks/results/20261229-muse-warm/README.md).
 
-**C32 is a shared request limit.** At 32 × 261,120 initial tokens with
-both models loaded, 31 returns missed the cache. Only 3.1% of prompt
-tokens were reused. The wave took 69 minutes at 1.21 aggregate TPS.
-Keep fewer full histories active when interactive latency matters.
+**C32 is a shared request limit.** A separate [G32 fleet test](upstream/standalone-214/g32/LOCKIN.md)
+branched one long project into 32 conversations of about 260K tokens each.
+All 32 ran concurrently, with 99.71% prefix reuse, **141.5 aggregate wall TPS**
+and 10.24 s median time to first token over 156-token responses. Independent
+histories can exceed the host cache and require substantially more prefill.
+Do not extrapolate the shared-project timing to 32 unrelated histories.
 
 ### 256K per agent on two GPUs
 
@@ -123,7 +137,7 @@ and reached first token in 5.87 seconds. Extending from 512K took 690 s.
 These text tests used one resident model. They establish capacity
 under those conditions, not recall or a two-model fleet guarantee.
 
-The Muse text benchmarks use greedy decoding, adaptive DFlash2 and INT8 KV
+Unless specifically marked G32, these text benchmarks use greedy decoding, adaptive DFlash2 and INT8 KV
 with media disabled. Pass `--set mm-max-patches=0` to the
 [profile resolver](performance/README.md#refreshed-muse-iqr-v4).
 See [controls, failures and results](benchmarks/results/20261229-iq4r-concurrency/README.md)

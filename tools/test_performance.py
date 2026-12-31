@@ -341,10 +341,10 @@ class VisionProfiles(unittest.TestCase):
         self.assertEqual(plan["settings"]["kv-cache-dtype"], "i8")
         self.assertEqual(plan["settings"]["kv-streaming"], "off")
         self.assertEqual(plan["environment"]["RAD_MUSE_GLOBAL_KV"], "g32")
-        self.assertNotIn("RAD_MUSE_GLOBAL_KV", p.resolve(model, hw)["environment"])
+        self.assertEqual(p.resolve(model, hw)["environment"]["RAD_MUSE_GLOBAL_KV"], "g32")
         with self.assertRaises(ValueError):
             p.native(plan)  # preview has no verified model or plugins
-        for name, host in ((model, hardware(1)), ("muse-int4-iq3r-v4", hw),
+        for name, host in ((model, hardware(1)), ("muse-int4-efficient-vision", hw),
                            (model, dict(hw, MemAvailable=31<<30))):
             with self.assertRaises(ValueError):
                 p.resolve(name, host, route="g32")
@@ -354,6 +354,22 @@ class VisionProfiles(unittest.TestCase):
             core.write_bytes(b"wrong")
             with self.assertRaisesRegex(ValueError, "asset mismatch"):
                 p.resolve(model, hw, assets=tmp, route="g32")
+
+    def test_g32_variants_and_controls(self):
+        hw = dict(hardware(), MemAvailable=39<<30)
+        for name in [*p.REFRESH, "muse-int4-efficient-trial535-vision"]:
+            with self.subTest(name=name):
+                for opt in (None, "auto", "g32", "int8", "bf16"):
+                    plan = p.resolve(name, hw, route=opt)
+                    self.assertEqual(plan["route"], opt if opt in ("int8", "bf16") else "g32")
+                    self.assertEqual(plan["settings"]["kv-cache-dtype"], "bf16" if opt == "bf16" else "i8")
+                    self.assertEqual("RAD_MUSE_GLOBAL_KV" in plan["environment"], opt not in ("bf16", "int8"))
+                    self.assertEqual(plan["settings"]["vision-tower-placement"], "disk")
+                    self.assertEqual(plan["observations"], [])
+                    with self.assertRaises(ValueError):
+                        p.native(plan)
+                with self.assertRaises(ValueError):
+                    p.resolve(name, hardware(1), route="g32")
 
     def test_g32_complete_bundle(self):
         from tempfile import TemporaryDirectory
@@ -376,6 +392,15 @@ class VisionProfiles(unittest.TestCase):
                 self.assertFalse(auto["missing"])
                 self.assertEqual(auto["route"], "g32")
                 self.assertEqual(auto["environment"]["RAD_MUSE_GLOBAL_KV"], "g32")
+                for name in json.loads((kit/"g32/variants.json").read_text()):
+                    with self.subTest(name=name), patch.object(p, "identify", return_value=(name, "sha256")):
+                        selected = p.resolve(name, hw, assets=tmp)
+                        self.assertFalse(selected["missing"])
+                        self.assertEqual(selected["route"], "g32")
+                        for control in ("int8", "bf16"):
+                            user = p.resolve(name, hw, assets=tmp, route=control)
+                            self.assertNotIn("RAD_MUSE_GLOBAL_KV", user["environment"])
+                            self.assertEqual(user["settings"]["kv-cache-dtype"], "i8" if control=="int8" else "bf16")
                 fallback = p.resolve(model, hw, route="returning", assets=tmp)
                 self.assertNotIn("RAD_MUSE_GLOBAL_KV", fallback["environment"])
                 pins["live/auto.so"] = "stale"
@@ -408,9 +433,9 @@ class VisionProfiles(unittest.TestCase):
         for route in (None, "auto"):
             for overrides in (None, {"mm-max-patches": 0}, {"vision-tower-placement": "disk"}):
                 plan = p.resolve(model, hw, route=route, overrides=overrides)
-                self.assertEqual(plan, p.resolve(model, hw, route="returning", overrides=overrides))
+                self.assertEqual(plan, p.resolve(model, hw, route="g32", overrides=overrides))
                 self.assertEqual(plan["settings"]["kv-streaming"], "off")
-        self.assertEqual(p.resolve(model, dict(hw, MemAvailable=32<<30))["route"], "returning")
+        self.assertEqual(p.resolve(model, dict(hw, MemAvailable=32<<30))["route"], "g32")
         for plan in (p.resolve(model, hw, route="cold"),
                      p.resolve(model, dict(hw, MemAvailable=(32<<30)-1)),
                      p.resolve(model, hw, overrides={"vision-tower-placement":"ram"})):

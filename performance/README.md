@@ -277,9 +277,7 @@ prefix cache. The first bundle reads the tower from local NVMe and the
 second disables vision. Use `--route cold` with the concurrency binary
 for one-shot prompts. A pin mismatch stops bundle generation.
 
-The experimental resolver selects the G32 cache when the dedicated
-G32 core and its matching assets are supplied for this exact IQ4R V4 TP2
-returning profile. The original bundle remains INT8. Use `--route g32` to
+The resolver previews G32 by default on eligible TP2 hardware for the [screened files](../upstream/standalone-214/g32/LOCKIN.md). Rendering requires the matching G32 assets and an exact model digest. Use `--route int8` or `--route bf16` for controls on this build. The original bundle remains INT8. Use `--route g32` to
 require the dedicated build or `--route returning` to force INT8 on either
 returning build. Use a clean process environment and `--format bundle`.
 The YAML field i8 describes the sliding cache. Only the G32 bundle also

@@ -1,5 +1,7 @@
 # Muse global INT4 cache on dual R9700
 
+
+> Historical baseline. See [the final TP2 selection](LOCKIN.md) for current defaults.
 See the [subsequent validation](FOLLOWUP.md) for the corrected answer-only metric and the separate opt-in TP2 bundle.
 
 31 December 2026. Radiance 2.14.0, downstream 8657e840. Use the [launch guide](README.md) and [per-case measurements](results.json). Model file SHA-256 `0a5bdb87b6f94a9201601771944881784944a1f34eb1fbec763eb66fad3a4e45` throughout.
