@@ -270,11 +270,20 @@ python3 tools/performance.py --model "$RAD" --assets "$ASSETS" --experimental --
 
 For refreshed IQ4R V4 on two R9700s with 32 GiB available RAM, both
 commands select the [returning core](../upstream/standalone-214/WARM.md)
-by default. Supply the matching binary from returning.json. Use a 40 GiB
+by default. Supply the matching binary from returning.json or the dedicated
+[G32 bundle](../upstream/standalone-214/g32/README.md). Use a 40 GiB
 container, 32 shared slots, 262144 tokens per request and a 12 GiB RAM
 prefix cache. The first bundle reads the tower from local NVMe and the
 second disables vision. Use `--route cold` with the concurrency binary
 for one-shot prompts. A pin mismatch stops bundle generation.
+
+The resolver previews G32 by default on eligible TP2 hardware for the [screened files](../upstream/standalone-214/g32/LOCKIN.md). Rendering requires the matching G32 assets and an exact model digest. Use `--route int8` or `--route bf16` for controls on this build. The original bundle remains INT8. Use `--route g32` to
+require the dedicated build or `--route returning` to force INT8 on either
+returning build. Use a clean process environment and `--format bundle`.
+The YAML field i8 describes the sliding cache. Only the G32 bundle also
+sets `RAD_MUSE_GLOBAL_KV=g32`. At startup verify 32.50 KiB global
+and 158.44 KiB sliding pages per rank. Active KV streaming remains off.
+Never use this single-model resolver as a fleet-wide model identity check.
 
 With the standard core the first bundle enables four slots and reads the tower from
 local NVMe on demand. Keep its environment to retain the tower for five

@@ -1,5 +1,9 @@
 # Muse global INT4 cache on dual R9700
 
+
+> Historical baseline. See [the final TP2 selection](LOCKIN.md) for current defaults.
+See the [subsequent validation](FOLLOWUP.md) for the corrected answer-only metric and the separate opt-in TP2 bundle.
+
 31 December 2026. Radiance 2.14.0, downstream 8657e840. Use the [launch guide](README.md) and [per-case measurements](results.json). Model file SHA-256 `0a5bdb87b6f94a9201601771944881784944a1f34eb1fbec763eb66fad3a4e45` throughout.
 
 **Keep INT8 as the default.** G32/I8 is a credible opt-in when limited by global KV capacity. Full-attention payload drops 38.46% (52.81 to 32.50 GiB calculated for 32 independent 262,144-token histories). This arithmetic excludes every other allocation. At startup with 8 slots of 262,144, 4096 prefill, 12 GiB host prefix, no speculative or image processing, total per-rank allocation was 20.64 GiB BF16, 14.05 INT8, 11.70 G32/BF16 and 11.51 G32/I8. No active streaming or multi-model fleet qualification.

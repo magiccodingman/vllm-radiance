@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from muse_vision import VISION
+from muse_vision import REFRESH, VISION
 
 ROOT = Path(__file__).resolve().parents[1]
 REG = yaml.safe_load((ROOT / "performance/registry.yaml").read_text())
@@ -209,6 +209,9 @@ def resolve(model, hw, devices=None, overrides=None, engine=None, route=None, as
         cards = [by_id[x] for x in devices]
     name, identity = identify(model)
     tp = len(cards)
+    if route in ("g32", "int8", "bf16") and (tp != 2 or
+            (name not in REFRESH and name != "muse-int4-efficient-trial535-vision")):
+        raise ValueError("KV precision selection requires a verified Muse TP2 model")
     if route in ("returning", "cold") and (name != "muse-int4-iq4r-v4" or tp != 2):
         raise ValueError(f"{route} requires the refreshed IQ4R V4 and two GPUs")
     rec = REG["models"].get(name, {})
@@ -431,7 +434,7 @@ def main():
     ap.add_argument("--template", type=Path)
     ap.add_argument("--scratch", type=Path)
     ap.add_argument("--models", type=Path)
-    ap.add_argument("--route", choices=["shared","original","combined","native3","short8","short2","long","auto","returning","cold"])
+    ap.add_argument("--route", choices=["shared","original","combined","native3","short8","short2","long","auto","returning","cold","g32","int8","bf16"])
     ap.add_argument("--assets", type=Path)
     ap.add_argument("--experimental", action="store_true")
     args = ap.parse_args()
@@ -461,6 +464,8 @@ def main():
                                   **{k:plan[k] for k in ("device", "environment") if k in plan},
                                   volumes=[f"{src}:{dst}:ro" for dst,src in plan["mounts"].items()]), indent=2))
         elif args.format == "yaml":
+            if plan.get("route") == "g32":
+                raise ValueError("G32 requires --format bundle for its environment")
             print(yaml.safe_dump(native(plan), sort_keys=False), end="")
         else:
             if not args.template:

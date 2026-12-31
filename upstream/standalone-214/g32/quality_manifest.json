@@ -1,0 +1,26 @@
+{
+  "tokenizer_sha256": "c9dbee66967b58f31a7c27f723c3760da3526ccd0427578e8905b0abb0031c4d",
+  "splits": {
+    "calibration": {
+      "file": "calibration.jsonl",
+      "sha256": "5e9b3bdbcab1cdf3c194305d0f0cf17016c9420b7593e8c8cd919de8e4669195",
+      "documents": 15,
+      "tokens": 3945,
+      "answer_rows": 450
+    },
+    "development": {
+      "file": "development.jsonl",
+      "sha256": "11f6f4ba6b8c8f7d1c70f6aaa00b85ddd30d01770ed7056e3bb6bf4da0f4cceb",
+      "documents": 36,
+      "tokens": 9941,
+      "answer_rows": 1001
+    },
+    "validation": {
+      "file": "heldout.jsonl",
+      "sha256": "900ba559bae334904b627a8c0231c3f3a2c180d3e64d20424f85520a7c30600e",
+      "documents": 85,
+      "tokens": 25596,
+      "answer_rows": 4820
+    }
+  }
+}

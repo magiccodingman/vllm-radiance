@@ -8,14 +8,38 @@ import yaml
 from muse_vision import REFRESH, VISION, configure
 
 
+def _asset_sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def resolve(root, report, model, assets, route, overrides, image):
+    use_auto = route in (None, "auto")
     refreshed = report["model"] in REFRESH
-    text = refreshed and overrides == {"mm-max-patches": 0}
+    flagship = "muse-int4-iq4r-v4"
+    family = refreshed or report["model"] == "muse-int4-efficient-trial535-vision"
+    kit = root / "upstream/standalone-214"
+    codec = json.loads((kit / "g32/assets.json").read_text())
+    core = Path(assets) / "hip/bin/radiance" if assets else None
+    dedicated = (core is not None and core.is_file()
+                 and _asset_sha(core) == codec["files"]["hip/bin/radiance"])
+    hybrid = family and report["tp"] == 2 and (route in ("g32", "int8", "bf16")
+             or (use_auto and (dedicated or not assets) and
+                 report["hardware"].get("MemAvailable", 0) >= 32 * 2**30 and
+                 (not overrides or overrides in ({"vision-tower-placement": "disk"}, {"mm-max-patches": 0}))))
+    if hybrid and report["model"] != flagship:
+        receipt = json.loads((kit / "g32/variants.json").read_text())[report["model"]]
+        if (receipt["model"] != VISION[report["model"]] or receipt["matched"] != 13
+                or receipt["tokens"] != 1248 or receipt["target"] != receipt["draft"]):
+            raise ValueError("unverified G32 variant")
+    text = (refreshed or hybrid) and overrides == {"mm-max-patches": 0}
     vision = report["model"] in VISION
     if (not vision and report["model"] != "muse-int4-efficient") or route not in (
         None,
         "auto",
         "returning",
+        "g32",
+        "int8",
+        "bf16",
         "cold",
     ):
         raise ValueError(
@@ -23,7 +47,6 @@ def resolve(root, report, model, assets, route, overrides, image):
         )
     if overrides and not vision:
         raise ValueError("2.14 plan has no measured overrides")
-    kit = root / "upstream/standalone-214"
     tp = report["tp"]
     receipt = kit / "profile.json"
     basis = json.loads(receipt.read_text())
@@ -72,12 +95,12 @@ def resolve(root, report, model, assets, route, overrides, image):
             "HSA_ENABLE_IPC_MODE_LEGACY": "0",
         },
     )
-    if report["model"] == "muse-int4-iq4r-v4":
+    if report["model"] == flagship or hybrid:
         evidence = kit / "concurrency.json"
         screen = json.loads(evidence.read_text())
         run = screen["tp"][str(tp)]
         replacement = run["files"]
-        if (screen["sha256"] != REFRESH[report["model"]]
+        if (screen["sha256"] != REFRESH[flagship]
                 or run["config_sha256"] != case["config_sha256"]
                 or set(replacement) != {"hip/bin/radiance", "live/grouped.so",
                                         "live/auto.so", "hip/radiance_home/kernels/libr4d.so"}
@@ -128,15 +151,17 @@ def resolve(root, report, model, assets, route, overrides, image):
                 route = "returning"
             else:
                 report["admission"] += " Returning profile needs 32 GiB available RAM. Using the standard core."
-    if route == "returning":
-        if report["model"] != "muse-int4-iq4r-v4" or tp != 2:
+    if hybrid and use_auto:
+        route = "g32"
+    if route in ("returning", "g32", "int8", "bf16"):
+        if (report["model"] != flagship and not hybrid) or tp != 2:
             raise ValueError("returning requires Muse IQ4R V4 TP2")
         if report["hardware"].get("MemAvailable", 0) < 32 * 2**30:
             raise ValueError("returning requires 32 GiB available host memory before startup")
         if overrides and not text and overrides != {"vision-tower-placement": "disk"}:
             raise ValueError("returning supports text or disk vision only")
         warm = json.loads((kit / "returning.json").read_text())
-        if (warm["base"] != replacement or warm["model"] != REFRESH[report["model"]]
+        if (warm["base"] != replacement or warm["model"] != REFRESH[flagship]
                 or warm["passed"] is not True
                 or warm["patch"] != hashlib.sha256((kit / "returning.patch").read_bytes()).hexdigest()):
             raise ValueError("unqualified returning-agent bundle")
@@ -149,6 +174,25 @@ def resolve(root, report, model, assets, route, overrides, image):
                       observations=[])
         report["selected"].extend(["wide-tail", "restore-interleave"])
         report["admission"] += " Use a 40 GiB or larger container and check its available memory independently."
+        if dedicated or hybrid:
+            if (codec["model"] != warm["model"]
+                    or codec["patch"] != hashlib.sha256((kit / "muse-g32.patch").read_bytes()).hexdigest()
+                    or set(codec["files"]) != {"hip/bin/radiance", "live/auto.so",
+                        "hip/radiance_home/architectures/museglimmer.so",
+                        "hip/radiance_home/kernels/libgeneric.so",
+                        "hip/radiance_home/kernels/libr4d.so"}):
+                raise ValueError("invalid G32 receipt")
+            pins = {**pins, **codec["files"]}
+            if report["model"] != flagship:
+                report["admission"] += " Variant has a short TP2 parity screen only. No long-context fidelity claim."
+            if route == "bf16":
+                settings["kv-cache-dtype"] = "bf16"
+                report["admission"] += " BF16 control only. Reduce concurrency if memory is limited."
+            if route == "g32":
+                report.update(route="g32", evidence="upstream/standalone-214/g32/assets.json")
+                report["selected"].append("global-g32-local-i8")
+                report["environment"]["RAD_MUSE_GLOBAL_KV"] = "g32"
+                report["admission"] += " Use the bundle environment. Check global 32.50 KiB and local 158.44 KiB pages."
     if report["identity"] != "sha256":
         report["missing"].append("original model file")
     # ROCr numeric ordinals can hide the second GPU inside an isolated
@@ -184,7 +228,7 @@ def resolve(root, report, model, assets, route, overrides, image):
         path = Path(assets) / name if assets else None
         if path is None or not path.is_file():
             report["missing"].append(name)
-        elif hashlib.sha256(path.read_bytes()).hexdigest() != pins[name]:
+        elif _asset_sha(path) != pins[name]:
             raise ValueError("2.14 asset mismatch: " + name)
         elif not name.startswith("hip/radiance_home/"):
             verified[dest] = str(path.resolve())
