@@ -48,7 +48,19 @@ def refitted(base, name):
 
 @torch.inference_mode()
 def run(which, names, fast=False, diagnostic=None):
-    if diagnostic is not None:
+    historic = which == "heldout"
+    if historic:
+        if (
+            not diagnostic
+            or not re.fullmatch(r"[a-z][a-z0-9_]+", diagnostic)
+            or names[0] != "control"
+            or len(names) != 2
+            or names[1] not in ("priced_block", "k48", "ctx3")
+        ):
+            raise ValueError("use an isolated paired baseline and one candidate")
+        dest = Path("evaluation/diagnostics") / diagnostic
+        dest.mkdir(parents=True, exist_ok=False)
+    elif diagnostic is not None:
         if (
             not re.fullmatch(r"[a-z][a-z0-9_]+", diagnostic)
             or names[:2] != ["control", "query"]
@@ -60,18 +72,23 @@ def run(which, names, fast=False, diagnostic=None):
     if fast:
         from fast_decode import read
 
-        if (
-            names[0] != "control"
-            or not Path(f"evaluation/{which}-control.json").exists()
+        if names[0] != "control" or (
+            not historic and not Path(f"evaluation/{which}-control.json").exists()
         ):
             raise ValueError(
                 "accelerated screening requires an existing control and control first"
             )
     bound()
     docs, labels, raw = panel(which)
-    ref = torch.load(
-        f"scratch/INT4-{which}-1024.hidden", map_location="cpu", weights_only=True
-    )
+    reference = Path(f"scratch/INT4-{which}-1024.hidden")
+    if historic:
+        reference = Path("/prior/scratch/INT4-heldout-1024.hidden")
+        with reference.open("rb") as f:
+            assert (
+                hashlib.file_digest(f, "sha256").hexdigest()
+                == "f257b898905786db8dea29e293771e866a17b2553c4483b2e003a8f3ba07d23b"
+            )
+    ref = torch.load(reference, map_location="cpu", weights_only=True)
     assert ref["docs"] == docs and ref["ids"] == raw
     assert ref["source"] == json.loads(Path("manifests/INT4.json").read_text())["sha"]
     src = Source("INT4")
@@ -96,6 +113,30 @@ def run(which, names, fast=False, diagnostic=None):
                 assert c.obj.enc(c.obj.items[key]) == base.obj.enc(row)
             candidates[name] = c
             swaps[name] = dict.fromkeys(plan["used"], name)
+        elif name == "blockctx":
+            # Keep the block allocator's changes, substitute only the unchanged
+            # three-bit sites for which we have a matched mixed-context donor.
+            if "ctx3" not in candidates:
+                raise ValueError("specify ctx3 before blockctx on development panels")
+            block = candidates.get("priced_block") or overlay(base, "priced_block")
+            ctx = candidates["ctx3"]
+            selected = selection("priced_block")
+            keys = swaps["ctx3"].keys() - selected.keys()
+            if not keys:
+                raise ValueError("empty context intersection")
+            combined = copy(block)
+            combined.reader_for = lambda k, a=ctx, b=block, ks=keys: (
+                a if k in ks else b.reader_for(k)
+            )
+            combined.read = lambda k, c=combined: c.reader_for(k).read(k)
+            combined.sha = (
+                "virtual-"
+                + hashlib.sha256(
+                    json.dumps([block.sha, ctx.sha, sorted(keys)]).encode()
+                ).hexdigest()
+            )
+            candidates[name] = combined
+            swaps[name] = {**selected, **dict.fromkeys(keys, "ctx3")}
         elif name.startswith("norm_"):
             from norm_balance import modified
 
@@ -127,6 +168,8 @@ def run(which, names, fast=False, diagnostic=None):
     groups = batches(docs, raw, "cuda")
     emb = base.vocab("token_embd.weight").cuda()
     first = [model.embed_tokens.embed_norm(emb[x]) for x, _ in groups]
+    if historic:
+        first = [x.cpu() for x in first]
     states = {name: list(first) for name in names}
     del emb, first
     for i, layer in enumerate(model.layers):
@@ -159,10 +202,14 @@ def run(which, names, fast=False, diagnostic=None):
                 ):
                     params[part["tensor"].split(f"layers.{i}.")[1]] = val
             layer.load_state_dict(params, strict=True, assign=True)
+            if historic and window is None:
+                torch.cuda.empty_cache()
             for j, x in enumerate(xs):
                 xs[j] = forward_layer(
-                    layer, x, cfg.layer_rope_theta[i], window, rope, 1024
+                    layer, x.cuda(), cfg.layer_rope_theta[i], window, rope, 1024
                 )
+                if historic:
+                    xs[j] = xs[j].cpu()
         layer.to_empty(device="meta")
         torch.cuda.synchronize()
         print(
@@ -189,7 +236,7 @@ def run(which, names, fast=False, diagnostic=None):
                     for s, (_, starts) in zip(xs, groups, strict=True)
                     for x, start in zip(s, starts, strict=True)
                 ]
-            )
+            ).cuda()
         )
         assert rows.shape == ref["normalized"].shape and torch.isfinite(rows).all()
         losses = []
@@ -216,7 +263,21 @@ def run(which, names, fast=False, diagnostic=None):
             ).hexdigest(),
         }
         prefix = f"evaluation/{which}-{name}"
-        if diagnostic is not None:
+        if historic:
+            from regression import compare
+
+            historical = np.load("/comparison/evaluation/INT4-IQ3R-1_to_2.npy")
+            assert np.array_equal(historical[:, 2:4], z.numpy()[:, 2:4])
+            if name == "control":
+                control = z.numpy()
+                report["historical_exact"] = np.array_equal(historical, control)
+            else:
+                result = compare(control, z.numpy(), docs)
+                (dest / "paired.json").write_text(json.dumps(result, indent=2))
+                print(result, flush=True)
+            report["diagnostic_only"] = True
+            prefix = str(dest / (which + "-" + name))
+        elif diagnostic is not None:
             old_path = Path(prefix + ".json")
             if old_path.exists():
                 old = json.loads(old_path.read_text())
@@ -259,12 +320,14 @@ def run(which, names, fast=False, diagnostic=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("panel", choices=["development", "screen", "confirm", "fresh"])
+    parser.add_argument(
+        "panel", choices=["development", "screen", "confirm", "fresh", "heldout"]
+    )
     parser.add_argument("variants", nargs="+")
     parser.add_argument("--fast", action="store_true")
     parser.add_argument(
         "--diagnostic",
-        help="save a separate development-only paired replay, reporting historical drift",
+        help="save a separate paired diagnostic replay, reporting historical drift",
     )
     args = parser.parse_args()
     if len(set(args.variants)) != len(args.variants) or any(

@@ -466,3 +466,36 @@ sh encode_context.sh
 sha256sum /models/context3.rad > manifests/context3.sha256
 python context_plan.py assemble
 ~~~
+
+### Block allocation and interaction check
+
+The [frozen comparison](evidence/heldout/priced_block-regression.json)
+covers 65,536 positions in 60 documents. Against decoded INT4 QAD, KL
+fell from 0.02667023 to 0.02322152 at 12,428,255,232 text bytes.
+50 documents improved. The document bootstrap gives a 10.19–15.37%
+interval for the relative reduction within this pair. It excludes
+between-launch variability. Against BF16, KL fell from 0.11080591 to
+0.10718927. That second comparison includes the source checkpoint gap.
+
+We also run both models in the same process. Keeping both complete sets
+of hidden states on device exceeded the 46% allocator cap at the first
+full attention layer. Stage inactive states in host memory between layers
+and preserve attention batch shape, token order, and teacher identity.
+The diagnostic writes separately and reports exact historical control
+reproduction. Do not pool this with historical results as new documents.
+
+~~~sh
+python scan.py heldout control priced_block --fast --diagnostic historical_block2
+python package.py /models/priced_block.rad /old/IQ3R-plus-DF2-Vision.rad /models/priced_block-DF2-Vision.rad
+for panel in screen confirm; do
+  python scan.py "$panel" control query priced_block ctx3 blockctx --fast --diagnostic "ctx$panel"
+done
+~~~
+
+The text SHA-256 is `3307f48b941c0ff41cd1f16ea423e3f408c52e5b1486d575dfcacc998a9bc9c0`.
+The 18,104,958,976-byte bundle SHA-256 is
+`3f5b3d8816b95a0a9de8159a41d94d4a6cec71d630cbd8c4305870f8e19c3c6e`.
+Packaging verified recovery of the text digest and preservation of the
+original drafter and vision components. The combined development trial
+gives allocator changes precedence. Of 104 mixed-context sites, 89 remain
+eligible. All other weights come from the block allocation control.
