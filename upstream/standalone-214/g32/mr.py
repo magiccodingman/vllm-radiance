@@ -12,7 +12,8 @@ tok = Tokenizer.from_file(
     os.environ["RAD_TOKENIZER_ROOT"]
     + "/Muse-Glimmer-1.5-30B-INT4-a40eef96/tokenizer.json"
 )
-x = list(map(json.loads, open("data/mrcr.jsonl")))
+with open("data/mrcr.jsonl") as fp:
+    x = list(map(json.loads, fp))
 tag = sys.argv[1]
 out = Path("data/" + tag + "-mr.jsonl")
 done = {r["key"] for r in map(json.loads, out.open())} if out.exists() else set()
@@ -22,11 +23,16 @@ with httpx.Client(
     headers={"Authorization": "Bearer " + os.environ["RAD_TRIAL_KEY"]},
 ) as c:
     for k in map(int, sys.argv[2:]):
-        for n in (4, 8):
+        for n in (8,) if k == 500 else (4, 8):
             candidates = [r for r in x if r["n_needles"] == n]
-            row = min(candidates, key=lambda r: abs(r["n_chars"] - k * 1024 * 3.6))
+            if k in (245, 500):
+                row = json.loads(
+                    Path(f"{n}-{245760 if k == 245 else 500000}.row").read_text()
+                )
+            else:
+                row = min(candidates, key=lambda r: abs(r["n_chars"] - k * 1024 * 3.6))
             key = f"{n}.{row['idx']}"
-            if key in done:
+            if key in done or os.getenv("ONLY_CASE", key) != key:
                 continue
             msgs = json.loads(row["prompt"])
             ids = sum(
@@ -34,15 +40,15 @@ with httpx.Client(
                 for m in msgs
             )
             print(key, ids, flush=True)
-            if ids > 258000:
+            if ids > (520000 if k == 500 else 258000):
                 continue
-            body = dict(
-                model="muse15",
-                messages=msgs,
-                temperature=0,
-                reasoning_effort="low",
-                max_tokens=2048,
-            )
+            body = {
+                "model": "muse15",
+                "messages": msgs,
+                "temperature": 0,
+                "reasoning_effort": "low",
+                "max_tokens": 2048,
+            }
             t = time.time()
             r = c.post("http://127.0.0.1:19883/v1/chat/completions", json=body)
             if not r.is_success:
@@ -54,17 +60,30 @@ with httpx.Client(
             ratio = difflib.SequenceMatcher(
                 None, ans.removeprefix(pre), row["answer"].removeprefix(pre)
             ).ratio()
-            res = dict(
-                key=key,
-                requested=k,
-                seconds=time.time() - t,
-                usage=j["usage"],
-                timings=j.get("timings"),
-                prefix=ans.startswith(pre),
-                ratio=ratio,
-                score=ratio if ans.startswith(pre) else 0,
-                finish=msg["finish_reason"],
-            )
+            res = {
+                "key": key,
+                "requested": k,
+                "seconds": time.time() - t,
+                "usage": j["usage"],
+                "timings": j.get("timings"),
+                "prefix": ans.startswith(pre),
+                "ratio": ratio,
+                "same_whitespace_normalized": ans.split() == row["answer"].split(),
+                "same_alphanumeric": "".join(filter(str.isalnum, ans))
+                == "".join(filter(str.isalnum, row["answer"])),
+                "same_numbers": "".join(filter(str.isdigit, ans))
+                == "".join(filter(str.isdigit, row["answer"])),
+                "same_words": ans.lower().split() == row["answer"].lower().split(),
+                "edits": [
+                    [op, b - a, e - d, ans[a:b].strip() == row["answer"][d:e].strip()]
+                    for op, a, b, d, e in difflib.SequenceMatcher(
+                        None, ans, row["answer"], autojunk=False
+                    ).get_opcodes()
+                    if op != "equal"
+                ],
+                "score": ratio if ans.startswith(pre) else 0,
+                "finish": msg["finish_reason"],
+            }
             print(key, res["score"], res["seconds"], res["usage"], flush=True)
             with out.open("a") as fp:
                 print(json.dumps(res), file=fp)

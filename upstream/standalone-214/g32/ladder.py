@@ -161,25 +161,30 @@ def run(args):
                 t = time.monotonic()
                 r = cl.post(
                     "http://127.0.0.1:19883/v1/completions",
-                    json=dict(model="muse15", prompt=p, max_tokens=40, temperature=0),
+                    json={
+                        "model": "muse15",
+                        "prompt": p,
+                        "max_tokens": 40,
+                        "temperature": 0,
+                    },
                 )
                 if not r.is_success:
                     raise RuntimeError(r.status_code, r.text[:240])
                 j = r.json()
                 txt = j["choices"][0]["text"].strip()
                 norm = " ".join(re.findall(r"\d+|YES|NO|UNKNOWN", txt.upper()))
-                d = dict(
-                    seed=args.seed,
-                    length=k,
-                    task=kind,
-                    answer=txt,
-                    gold=gold,
-                    exact=txt == gold,
-                    values=norm == gold,
-                    wall=time.monotonic() - t,
-                    promptHash=hashlib.sha256(json.dumps(p).encode()).hexdigest(),
-                    timings=j["timings"],
-                )
+                d = {
+                    "seed": args.seed,
+                    "length": k,
+                    "task": kind,
+                    "answer": txt,
+                    "gold": gold,
+                    "exact": txt == gold,
+                    "values": norm == gold,
+                    "wall": time.monotonic() - t,
+                    "promptHash": hashlib.sha256(json.dumps(p).encode()).hexdigest(),
+                    "timings": j["timings"],
+                }
                 assert j["usage"]["prompt_tokens"] == len(p)
                 with path.open("a") as f:
                     print(json.dumps(d), file=f)

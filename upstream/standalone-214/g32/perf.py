@@ -32,20 +32,20 @@ async def main(tag):
             )
             res = await c.post(
                 "http://127.0.0.1:19883/v1/completions",
-                json=dict(
-                    model="muse15",
-                    prompt=p,
-                    max_tokens=n,
-                    temperature=0,
-                    ignore_eos=True,
-                    return_token_ids=True,
-                ),
+                json={
+                    "model": "muse15",
+                    "prompt": p,
+                    "max_tokens": n,
+                    "temperature": 0,
+                    "ignore_eos": True,
+                    "return_token_ids": True,
+                },
             )
             res.raise_for_status()
             data = res.json()
             ids = data["choices"][0]["token_ids"]
             assert len(ids) == n
-            return dict(ids=ids, stats=data["timings"])
+            return {"ids": ids, "stats": data["timings"]}
 
         await submit(1, 48, "warm")
         with Path(f"data/{tag}-perf.jsonl").open("x") as f:
@@ -58,7 +58,9 @@ async def main(tag):
                     wall = time.monotonic() - start
                     print(n, trial, round(n * 192 / wall, 1), flush=True)
                     print(
-                        json.dumps(dict(c=n, trial=trial, results=results, wall=wall)),
+                        json.dumps(
+                            {"c": n, "trial": trial, "results": results, "wall": wall}
+                        ),
                         file=f,
                         flush=True,
                     )

@@ -33,7 +33,7 @@ def load(root):
     return identity, rows
 
 
-recordings = dict((tag, load(Path("data/" + tag + ".kl"))) for tag in sys.argv[1:])
+recordings = {tag: load(Path("data/" + tag + ".kl")) for tag in sys.argv[1:]}
 identity = next(iter(recordings.values()))[0]
 assert all(idn == identity for idn, _ in recordings.values())
 rows = []
@@ -47,15 +47,17 @@ for i in range(0, identity[2], 8):
         for j, x in enumerate(d):
             doc = next(d for d in reversed(identity[0]) if i + j >= d["row0"])
             rows.append(
-                dict(
-                    ref=a,
-                    test=b,
-                    source=doc["source"],
-                    position=doc["score_from"] + i + j - doc["row0"],
-                    kl=float(x),
-                    match=bool(p[j].argmax() == q[j].argmax()),
-                )
+                {
+                    "ref": a,
+                    "test": b,
+                    "source": doc["source"],
+                    "position": doc["score_from"] + i + j - doc["row0"],
+                    "kl": float(x),
+                    "match": bool(p[j].argmax() == q[j].argmax()),
+                }
             )
 print(
-    json.dumps(dict(docs=identity[0], vocab=identity[1], hash=identity[3], rows=rows))
+    json.dumps(
+        {"docs": identity[0], "vocab": identity[1], "hash": identity[3], "rows": rows}
+    )
 )

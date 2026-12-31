@@ -156,3 +156,5 @@ load in the server log. Restore mode skips priming and fails on a changed
 input, a different or missing hit boundary, or changed output IDs. Time
 staging, load, and the return separately. Keep capacity and eviction tests
 live. Only host-backed chains with usable checkpoints can be restored.
+
+For the separate opt-in fractional 4-bit global KV build, see the [Muse G32 experiment](g32/README.md). Production selection is unchanged.

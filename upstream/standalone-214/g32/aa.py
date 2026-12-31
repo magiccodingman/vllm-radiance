@@ -10,12 +10,15 @@ z = zipfile.ZipFile("aa.zip")
 tag = sys.argv[1]
 out = Path("data/" + tag + "-aa.jsonl")
 seen = {json.loads(r)["qid"] for r in out.open()} if out.exists() else set()
-with httpx.Client(
-    timeout=900,
-    trust_env=False,
-    headers={"Authorization": "Bearer " + os.environ["RAD_TRIAL_KEY"]},
-) as cl:
-    for r in csv.DictReader(open("aa.csv")):
+with (
+    httpx.Client(
+        timeout=900,
+        trust_env=False,
+        headers={"Authorization": "Bearer " + os.environ["RAD_TRIAL_KEY"]},
+    ) as cl,
+    open("aa.csv", newline="") as stream,
+):
+    for r in csv.DictReader(stream):
         i = int(r["question_id"])
         if i in seen or i not in (
             44,
@@ -47,13 +50,13 @@ with httpx.Client(
         t = time.monotonic()
         resp = cl.post(
             "http://127.0.0.1:19883/v1/chat/completions",
-            json=dict(
-                model="muse15",
-                messages=[dict(role="user", content=p)],
-                temperature=0,
-                reasoning_effort="low",
-                max_tokens=1536,
-            ),
+            json={
+                "model": "muse15",
+                "messages": [{"role": "user", "content": p}],
+                "temperature": 0,
+                "reasoning_effort": "low",
+                "max_tokens": 1536,
+            },
         )
         resp.raise_for_status()
         j = resp.json()
@@ -63,14 +66,14 @@ with httpx.Client(
         with out.open("a") as f:
             print(
                 json.dumps(
-                    dict(
-                        qid=i,
-                        answer=a,
-                        finish=c["finish_reason"],
-                        wall=time.monotonic() - t,
-                        timings=j["timings"],
-                        promptHash=hashlib.sha256(p.encode()).hexdigest(),
-                    )
+                    {
+                        "qid": i,
+                        "answer": a,
+                        "finish": c["finish_reason"],
+                        "wall": time.monotonic() - t,
+                        "timings": j["timings"],
+                        "promptHash": hashlib.sha256(p.encode()).hexdigest(),
+                    }
                 ),
                 file=f,
             )

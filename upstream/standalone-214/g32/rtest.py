@@ -25,7 +25,12 @@ with httpx.Client(
                 t = time.monotonic()
                 response = cl.post(
                     "http://127.0.0.1:19883/v1/completions",
-                    json=dict(model="muse15", prompt=p, temperature=0, max_tokens=100),
+                    json={
+                        "model": "muse15",
+                        "prompt": p,
+                        "temperature": 0,
+                        "max_tokens": 100,
+                    },
                 )
                 response.raise_for_status()
                 j = response.json()
@@ -33,16 +38,16 @@ with httpx.Client(
                 recall = sum(x.lower() in txt.lower() for x in r["outputs"]) / len(
                     r["outputs"]
                 )
-                record = dict(
-                    case=case,
-                    prompt=len(p),
-                    promptHash=hashlib.sha256(json.dumps(p).encode()).hexdigest(),
-                    gold=r["outputs"],
-                    answer=txt,
-                    recall=recall,
-                    timings=j["timings"],
-                    wall=time.monotonic() - t,
-                )
+                record = {
+                    "case": case,
+                    "prompt": len(p),
+                    "promptHash": hashlib.sha256(json.dumps(p).encode()).hexdigest(),
+                    "gold": r["outputs"],
+                    "answer": txt,
+                    "recall": recall,
+                    "timings": j["timings"],
+                    "wall": time.monotonic() - t,
+                }
                 print(case, len(p), recall, round(record["wall"], 1), flush=True)
                 with out.open("a") as f:
                     print(json.dumps(record), file=f)

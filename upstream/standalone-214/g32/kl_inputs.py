@@ -18,4 +18,4 @@ for n, k in [(4, 32), (8, 64), (4, 128), (8, 214)]:
         + "<|start|>assistant to=user<|message|>"
         + r["answer"]
     )
-    print(json.dumps(dict(prompt=p, score_tail=192, source=f"{n}.{r['idx']}")))
+    print(json.dumps({"prompt": p, "score_tail": 192, "source": f"{n}.{r['idx']}"}))

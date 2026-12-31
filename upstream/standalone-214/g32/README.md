@@ -17,3 +17,11 @@ Use a private loopback service at port 19883 with model name muse15, a fresh RAD
 - kl_inputs.py emits JSONL for --kld-corpus. Record separate --kld-record data/TAG.kl directories without sparse mode. Run compare_kl.py TAG1 TAG2 ... to verify tokens and report directional KL in nats. Both tails are FP16 with the original FP32 top entries restored and normalized. The teacher-forced histories are distinct from the free-running MRCR chat cases.
 - codec_check.py cpp emits a HIP test from live/src. Build with hipcc --offload-arch=gfx1201 -O3 -std=c++20. Run codec_check.py to generate check.in. Run the binary with check.in on stdin and check.bin on stdout, then rerun the Python check.
 - perf.py TAG runs two sweeps of fixed output bursts. Calculate aggregate throughput from complete wall time and distinguish this from per-request model decode.
+
+## Handoff for a second experiment
+
+Use the build flag and runtime variable together. In the isolated model YAML keep `tp: 2`, `tp-wire: exact`, `kv-streaming: 'off'` and start with `num-speculative-tokens: 0`. Use `kv-cache-dtype: i8` for G32/I8 or `kv-cache-dtype: bf16` for G32/BF16. For a test with batch size 4096, set `max-num-batched-tokens: 4096`. Check the startup log **before** accepting a score. With 16 tokens per page, each rank must report 32.50 KiB for kv_full. A 52.81 or 104.00 KiB full page means the override is absent. Check kv_sliding independently for 158.44 KiB (I8) or 312 KiB (BF16). Do not set a generic int4 or i4r config key. Unset the variable and restart for an unchanged control.
+
+Single-model preliminary evidence on the IQ4R V4 target includes 80/80 correct values on G32/I8 and I8/I8, 79/80 on G32/BF16, and 80/80 on BF16/BF16. All four had the same additional formatting deviation. The one missed value on G32/BF16 repeated twice at the 1M length on the exact question and recovered with three alternate prompts. See trace_probe.py. These are correlated synthetic cases. No production promotion is implied.
+
+Additional MRCR bins 245 and 500 use fixed shard indices (4.91, 8.90 and 8.263). Only run the latter with a sufficiently large context and 2,048 tokens reserved for output. evidence.py DIRECTORY reads the raw JSONL files and kl.json, checks common prompt identities where available and produces the metric tables without copying the source conversations.
