@@ -61,3 +61,10 @@ Muse instances in the process and does not authenticate model identity.
 - functional.py TAG uses the immutable held-out file. It submits the same 40 arithmetic and JSON cases in two waves. The automatic money check requires the last signed numeric value to match. Review misses for equivalent formatting and contradictory answers. The strict JSON check requires a bare object matching the target fields, types and values. Do not count these prompts twice as independent evidence.
 - validate_aa.py TAG runs the disjoint document questions on a fresh service and skips completed items. It repairs filenames with misdecoded ZIP metadata but requires an exact normalized match and byte-identical duplicates.
 - stream_smoke.sh is an AI Deploy lab recipe using private env, start and configuration inputs. stream_smoke.py checks receipts and content after an NVMe restart. Never reuse a snapshot after any model, binary, plugin, writer, template or cache-policy change. Namespace private files by these inputs. The rejection gate tests an incompatible dtype, not all such changes.
+
+Run `python generation_summary.py CAPTURE_ROOT` on a private copy of
+`heldout.jsonl` and `extra/live{int8,gi2,gb}-gen.jsonl`. The supplemental
+alias column checks for a different top-level key (`tool` in place of
+`name`) with the same exact argument requirements. It never overrides
+an original failure. See [the follow-up](FOLLOWUP.md) before interpreting
+these counts. `functional.py TAG --explicit` is a separate post-hoc test.

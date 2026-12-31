@@ -12,7 +12,7 @@ from pathlib import Path
 import httpx
 
 
-async def main(tag):
+async def main(tag, explicit=False):
     path = Path("quality/heldout.jsonl")
     expected = json.loads(Path("quality/quality_manifest.json").read_text())["splits"][
         "validation"
@@ -29,8 +29,12 @@ async def main(tag):
             .removeprefix("<|start|>user<|message|>")
             .split("<|eot|><|start|>assistant to=user<|message|>")
         )
+        if explicit:
+            if not src.startswith("tools."):
+                continue
+            q += ' Use exactly the top-level keys "name" (function name) and "arguments" (object).'
         prompts.append((src, q, a))
-    assert len(prompts) == 40
+    assert len(prompts) == (20 if explicit else 40)
     async with httpx.AsyncClient(
         base_url="http://127.0.0.1:19883",
         headers={"Authorization": "Bearer " + os.environ["RAD_TRIAL_KEY"]},
@@ -85,9 +89,11 @@ async def main(tag):
             }
 
         with open("extra/" + tag + "-gen.jsonl", "x") as f:  # noqa: ASYNC230 - local, between waves
-            for n in (8, 32):
+            for n in (20,) if explicit else (8, 32):
                 start = time.monotonic()
-                batch = prompts[:8] if n == 8 else prompts[8:]
+                batch = (
+                    prompts if explicit else (prompts[:8] if n == 8 else prompts[8:])
+                )
                 results = await asyncio.gather(*(one(x) for x in batch))
                 elapsed = time.monotonic() - start
                 for row in results:
@@ -96,4 +102,4 @@ async def main(tag):
 
 
 if __name__ == "__main__":
-    asyncio.run(main(sys.argv[1]))
+    asyncio.run(main(sys.argv[1], sys.argv[2:] == ["--explicit"]))

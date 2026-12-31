@@ -15,3 +15,5 @@ Validation interpretation. Item 2 asks for three legal cases but the reference l
 After the numerical validation, the math-family NLL gap motivated a diagnostic generation check on the same 20 arithmetic and 20 JSON prompts. The weights, writer, validation inputs and cache settings remain frozen. The test counts independently generated answers, not extra independent prompts.
 
 Serving diagnostics use matched 32-way short returning sessions with identical client histories in the two arms. Replay earlier control replies even if the hybrid chose other words. Measure wall time, TTFT, exact token counts and cache hits separately. Cross-precision token equality is descriptive, not a correctness invariant. Within-precision target versus speculative equality is tested separately.
+
+Post-hoc JSON diagnostic. The unspecified envelope varied between name and tool. Repeat the 20 tool prompts in a single wave in INT8 and G32/I8 with explicit field names, using functional.py TAG --explicit. This changes concurrency as well as wording. Score separately, never count as additional validation or tune the cache on the results.

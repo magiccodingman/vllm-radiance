@@ -52,3 +52,63 @@ BF16 denotes the reference cache on the same IQ4R model.
   other cards or all 32 sessions at full length. The cache switch affects
   every eligible Muse instance in a process. Keep the normal bundle and a
   fresh environment for rollback. Never reuse a mixed-policy snapshot.
+
+## Independent AA-LCR sample
+
+The previous 41 items remain diagnostic. On 12 fresh questions from four
+disjoint sets (79,577 to 112,639 input tokens), BF16 scored 9, INT8 scored
+8, G32/BF16 scored 8 and G32/I8 scored 8. All generated answers stopped
+normally and all four arms saw equal prompt hashes and input lengths.
+We sorted responses by digest without route labels for the manual review.
+Accept equivalent names, rankings and abbreviations. Reject extra entities.
+
+- 2 asks for three cases but lists two. BF16 gave both, the rest added the
+  reversed parties. All four scored 8/11 without the ambiguous item.
+- 40 and 81 missed the keyed dates in every mode. This evaluates dataset
+  agreement only.
+- 98 requested both title and responsible organization. G32/BF16 found
+  the title but added BCAP alongside CAP, so it failed the exact set rule.
+  Relaxing that rule adds one to G32/BF16 only.
+- INT8 and G32/I8 agreed on all 12 grades. This is a small correlated
+  sample, not a formal equivalence test or official benchmark result.
+
+## DFlash2 generation and serving checks
+
+Use the established exact TP2 returning config, 262,144 limit, 1,024 prefill,
+32 slots, 12 GiB of host prefixes, width 15 and no active streaming.
+Use clean single-model processes between modes. For the paired synthetic
+workload run the following from the [returning harness](../WARM.md).
+
+```bash
+# INT8 process
+python warm_agents.py extra/liveint8 32 6 2
+# G32/I8 process after restarting
+python warm_agents.py extra/livegi2 32 6 2 extra/liveint8
+```
+
+Use warm_scores.validate_pair to verify identical input hashes, counts and
+raw captures. Retain first_forks from the cross-precision comparison. The CLI
+requires identical outputs for same-precision regressions and correctly exits
+nonzero on cross-precision differences. Do not disable the parity gate.
+Use warm_scores.summarize on each arm for cold and returning metrics.
+
+At C32 the 148,656 cold input tokens yielded 21.91 vs 21.79 aggregate
+wall tok/s (INT8 vs G32/I8, 32 outputs each). In two returning waves of
+156 outputs per request the pair reused 75.40% of 382,976 prompt tokens
+and delivered 241.00 vs 240.62 tok/s. Median TTFT was 6.63 vs 6.69 s.
+The p95 of the worst per-request token gap rose from 351 to 521 ms in
+this one comparison. Monitor this separately from average throughput.
+Four of 32 cold and 58 of 64 returning sequences changed at some token.
+The follow-ups use the control's preceding answers, so input hashes still
+match. This test checks throughput, not semantic correctness.
+
+The live follow-up reused 40 validation prompts rather than claiming 40 more
+independent trials. All three settings passed the final dollar amount on
+20/20. Exact JSON matched on 0/20 INT8, 7/20 G32/I8 and 10/20 G32/BF16.
+Every remaining object used tool in place of name, preserving the exact
+function, SKU, integer minimum and ordered locations. The original prompt
+did not specify the wrapper key. No actual API was invoked.
+
+With explicit name and arguments keys, INT8 and G32/I8 each returned 20/20
+exact objects. This post-hoc diagnostic changed the batch size to 20 as well.
+It is not a clean estimate of prompt effects.
