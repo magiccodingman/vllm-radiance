@@ -36,6 +36,7 @@ def generate(data, base, resolve, align):
     rows = data["prices"]
     out = {}
     for label, weight, allowed in [
+        ("static", 1.0, None),
         ("block", 0.0, None),
         ("stable", 1.0, None),
         ("strict", 2.0, None),
@@ -44,6 +45,8 @@ def generate(data, base, resolve, align):
     ]:
         items = []
         for key, (name, values) in rows.items():
+            if label == "static" and ".attn_output." in key:
+                continue
             if allowed and not key.split(".")[2].startswith(allowed):
                 continue
             if len(values) != 8:
@@ -66,7 +69,7 @@ if __name__ == "__main__":
     from pricing.prices import BASE, BASE_SHA, align, donor, validate
 
     data = json.loads(Path("evaluation/layer-prices.json").read_text())
-    if data["base"] != BASE_SHA or len(data["prices"]) != 312:
+    if data["base"] != BASE_SHA or len(data["prices"]) != 364:
         raise ValueError("incomplete price sheet")
     maps = generate(data, donor(BASE), donor, align)
     with Path("evaluation/exchanges.json").open("x") as f:

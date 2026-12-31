@@ -1,5 +1,6 @@
 """Measure the effect of each eligible swap on the complete decoder block."""
 
+import argparse
 import hashlib
 import json
 from copy import copy
@@ -19,13 +20,17 @@ from hidden import forward_layer
 
 from candidate import Candidate
 from device_bound import bound
-from fast_decode import read
-from pricing.prices import BASE, BASE_SHA, HIGH, KV, LOW, OLD, donor, width
+from pricing.prices import BASE, BASE_SHA, HIGH, KV, LOW, OLD, WIDE, donor, width
 from refit.fit import SITES
 
 
-def bind(params, key, cand, i):
-    v = read(cand, key)
+def bind(params, key, cand, i, fast):
+    if fast:
+        from fast_decode import read
+
+        v = read(cand, key)
+    else:
+        v = cand.read(key).cuda()
     parts = cand.plan[key]["pieces"]
     for part, w in zip(parts, v.split([p["shape"][0] for p in parts]), strict=True):
         assert list(w.shape) == part["shape"]
@@ -33,7 +38,7 @@ def bind(params, key, cand, i):
 
 
 @torch.inference_mode()
-def measure():
+def measure(fast=False):
     bound()
     path = Path("evaluation/layer-prices.json")
     assert not path.exists()
@@ -41,7 +46,7 @@ def measure():
     base = Candidate("INT4", OLD / BASE)
     assert base.sha == BASE_SHA
     donors = {}
-    for name in (LOW, HIGH, KV):
+    for name in (LOW, HIGH, KV, WIDE):
         c = copy(base)
         c.obj = donor(name)
         c.data = np.memmap(c.obj.path, dtype="u1", mode="c")
@@ -79,7 +84,7 @@ def measure():
         params = {}
         for k in base.plan:
             if k.startswith(f"blk.{i}."):
-                bind(params, k, base, i)
+                bind(params, k, base, i, fast)
 
         def compute(p, layer=layer, x=x, args=args, target=target):
             layer.load_state_dict(p, strict=True, assign=True)
@@ -90,16 +95,25 @@ def measure():
             ).mean(-1)
 
         original = compute(params)
-        for site in SITES:
+        for site in (*SITES, "attn_output"):
             key = f"blk.{i}.{site}.weight"
             bits = width(base.obj, key)
-            name = KV if site in ("attn_k", "attn_v") else (HIGH if bits == 3 else LOW)
+            name = (
+                WIDE
+                if site == "attn_output"
+                else KV
+                if site in ("attn_k", "attn_v")
+                else (HIGH if bits == 3 else LOW)
+            )
             new = width(donor(name), key)
             if new == bits:
                 continue
-            assert (bits, new) == {HIGH: (3, 4), LOW: (4, 3), KV: (4, 5)}[name]
+            if name == WIDE:
+                assert bits == 5 and new in (6, 7)
+            else:
+                assert (bits, new) == {HIGH: (3, 4), LOW: (4, 3), KV: (4, 5)}[name]
             trial = params.copy()
-            bind(trial, key, donors[name], i)
+            bind(trial, key, donors[name], i, fast)
             gain = original - compute(trial)
             assert torch.isfinite(gain).all()
             report["prices"][key] = [name, gain.tolist()]
@@ -112,4 +126,6 @@ def measure():
 
 
 if __name__ == "__main__":
-    measure()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--fast", action="store_true")
+    measure(parser.parse_args().fast)

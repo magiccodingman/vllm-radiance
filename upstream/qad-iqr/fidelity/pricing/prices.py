@@ -20,13 +20,14 @@ BASE = "IQ3R-plus.rad"
 LOW = "Muse-Glimmer-1.5-30B-INT4-QAD-IQ3R-S-V4.rad"
 HIGH = "INT4-screen4.rad"
 KV = "IQ4R-plus.rad"
+WIDE = "mixed.rad"
 BASE_SHA = "652844024fe13109ec76fd57267b2ae4b854da09a0eef53542cfa7078c06a289"
 BASE_BYTES = 12428255232
 
 
 @lru_cache(None)
 def donor(name):
-    if name not in (BASE, LOW, HIGH, KV):
+    if name not in (BASE, LOW, HIGH, KV, WIDE):
         raise ValueError(name)
     return Rad(OLD / name)
 
@@ -42,7 +43,7 @@ def validate(patch):
     delta = 0
     for key, name in patch.items():
         if not re.fullmatch(
-            r"blk\.\d+\.(attn_gate|attn_q|ffn_down|ffn_gate_up|attn_k|attn_v)\.weight",
+            r"blk\.\d+\.(attn_gate|attn_q|ffn_down|ffn_gate_up|attn_k|attn_v|attn_output)\.weight",
             key,
         ):
             raise ValueError(key)
@@ -51,7 +52,10 @@ def validate(patch):
         if old[4:15] != new[4:15] or new[14] < 4:
             raise ValueError(key)
         before, after = width(b, key), width(d, key)
-        if (before, after) != {LOW: (4, 3), HIGH: (3, 4), KV: (4, 5)}[name]:
+        if name == WIDE:
+            if key.split(".")[2] != "attn_output" or before != 5 or after not in (6, 7):
+                raise ValueError(key)
+        elif (before, after) != {LOW: (4, 3), HIGH: (3, 4), KV: (4, 5)}[name]:
             raise ValueError((key, before, after))
         if (name == KV) != (key.split(".")[2] in ("attn_k", "attn_v")):
             raise ValueError(key)

@@ -263,4 +263,19 @@ at zero. Check the solver against exhaustive enumeration on small cases.
 Two variants subtract one or two standard errors as a heuristic noise
 penalty. This penalty does not supply confidence guarantees. All variants
 still require model-level comparisons. The K and V options have five-bit
-donors. The dynamic attention output has no trial here.
+donors. The static-only control excludes dynamic output swaps. Other maps can use
+the existing mixed donor for six- or seven-bit dynamic attention outputs.
+
+### Replay caveat
+
+The first six-way accelerated scan reached its 24 GiB host cgroup limit.
+Use a bounded copy of each packed plane before GPU transfer to avoid
+faulting file-backed private pages into anonymous memory. The subsequent
+control replay finished the layers but did not reproduce the original
+score array. The two-way check measured 0.026883 rather than 0.027359
+mean screen KL. All 312 static matrices matched the original reader
+bitwise on a separate complete check. An original-reader query replay
+also failed an exact score check on confirm. No accelerated result is
+accepted from these runs. Keep the initial rankings provisional and use
+the original decoder for block pricing. The larger matched control
+replay is required before interpreting small improvements.
