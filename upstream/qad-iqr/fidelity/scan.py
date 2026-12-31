@@ -47,7 +47,16 @@ def refitted(base, name):
 
 
 @torch.inference_mode()
-def run(which, names, fast=False):
+def run(which, names, fast=False, diagnostic=None):
+    if diagnostic is not None:
+        if (
+            not re.fullmatch(r"[a-z][a-z0-9_]+", diagnostic)
+            or names[:2] != ["control", "query"]
+            or which not in ("screen", "confirm")
+        ):
+            raise ValueError("diagnostics require both controls on development data")
+        dest = Path("evaluation/diagnostics") / diagnostic
+        dest.mkdir(parents=True, exist_ok=False)
     if fast:
         from fast_decode import read
 
@@ -192,6 +201,21 @@ def run(which, names, fast=False):
             ).hexdigest(),
         }
         prefix = f"evaluation/{which}-{name}"
+        if diagnostic is not None:
+            old_path = Path(prefix + ".json")
+            if old_path.exists():
+                old = json.loads(old_path.read_text())
+                if any(old[k] != report[k] for k in ("token_sha", "identity", "base")):
+                    raise ValueError("incompatible historical record")
+                original = np.load(prefix + ".npy")
+                if not np.array_equal(original[:, 2:4], z.numpy()[:, 2:4]):
+                    raise ValueError("teacher drift")
+                report["historical_exact"] = np.array_equal(original, z.numpy())
+                print(name, "historical_exact", report["historical_exact"], flush=True)
+            elif name in ("control", "query"):
+                raise ValueError("missing control")
+            report["diagnostic_only"] = True
+            prefix = str(dest / (which + "-" + name))
         if Path(prefix + ".json").exists():
             old = json.loads(Path(prefix + ".json").read_text())
             if (
@@ -223,9 +247,13 @@ if __name__ == "__main__":
     parser.add_argument("panel", choices=["development", "screen", "confirm", "fresh"])
     parser.add_argument("variants", nargs="+")
     parser.add_argument("--fast", action="store_true")
+    parser.add_argument(
+        "--diagnostic",
+        help="save a separate development-only paired replay, reporting historical drift",
+    )
     args = parser.parse_args()
     if len(set(args.variants)) != len(args.variants) or any(
         not re.fullmatch(r"[a-z][a-z0-9.+_-]*", v) for v in args.variants
     ):
         parser.error("supply distinct candidate names")
-    run(args.panel, args.variants, args.fast)
+    run(args.panel, args.variants, args.fast, args.diagnostic)

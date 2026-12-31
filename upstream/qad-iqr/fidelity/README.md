@@ -342,3 +342,36 @@ python replay_gpu.py INT4 heldout /old/IQ3R-plus.rad
 python compare_gpu.py control-reg heldout /prior/scratch/BF16-heldout-1024.hidden /prior/scratch/INT4-heldout-1024.hidden scratch/IQ3R-plus-gpu-heldout-1024.hidden
 sha256sum -c evidence/heldout/control-reg.sha256
 ```
+
+### Isolating the attention variation
+
+Six fresh model processes reached the same layer-zero attention input
+digests. Four produced one output and two produced another. See
+[SDPA observations](evidence/repeat/sdpa.txt). On the saved Q/K/V tensors,
+[three isolated processes](evidence/repeat/isolated.jsonl) matched exactly
+in default, math and deterministic modes. In a later
+[series](evidence/repeat/math.jsonl), all six processes differed from
+the saved output at 590 of 8,388,608 elements (max absolute 0.03125).
+The explicit FP32 score, softmax and value product reproduced each of
+those six processes after BF16 conversion. Both tested BLAS preferences
+yielded the same alternate answer. Preferences do not identify the actual
+kernel. The observation isolates divergence inside attention at fixed
+inputs. The specific operation and cause remain open.
+
+~~~sh
+python attention_probe.py capture
+for i in 1 2 3; do python attention_probe.py "$i"; done
+for i in 1 2 3 4 5 6; do python attention_probe.py "sample$i"; done
+for i in 1 2 3 4 5 6; do python attention_math.py; done
+python scan.py confirm control query k48 priced_attention priced_block --diagnostic pairedconfirm --fast
+~~~
+
+The initial screen reproduced both controls. The block-price allocation
+scored .026656 against .027359, and attention alone scored .026645.
+The ordinary confirm attempt stopped at control drift (.016837 against
+.016915). Keep the separate [paired diagnostic](evidence/pricing/pairedconfirm)
+outside the historical series. It preserved all teacher columns, but the
+control, query and K48 candidate did not reproduce their previous scores.
+The block map saved 1.71% versus its simultaneous control while its p99
+worsened. K48 lost 1.39% here despite improving in the original test.
+Do not claim a robust gain from these development results.

@@ -45,6 +45,19 @@ def run(tag):
         print("emb", digest(emb[:256]), "rope", digest(rope.inv_freq))
     del emb
     print("groups", [tuple(x.shape) for x in current], flush=True)
+    if tag == "tracecpu_sdpa" or "sample" in tag:
+
+        def capture(module, inputs, out):
+            if "sample" in tag:
+                print(
+                    "projection", digest(inputs[0])[:16], digest(out)[:16], flush=True
+                )
+            path = Path("scratch/layer0-output.pt")
+            if not path.exists():
+                with path.open("xb") as f:
+                    torch.save((inputs[0], module.weight.detach(), out), f)
+
+        model.layers[0].self_attn.o_proj.register_forward_hook(capture)
     with Path("evaluation", tag + ".jsonl").open("x") as log:
         for i, layer in enumerate(model.layers):
             args = (
