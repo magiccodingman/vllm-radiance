@@ -82,3 +82,32 @@ and offset bytes of both vocabulary matrices. The scale pilot compared the
 first 256 layer-zero K multipliers against a CPU FP64 calculation with maximum
 absolute difference 1.01e-7. Run refit/verify_pilot.py after producing
 refit/iq3-pilot.npz with the static command plus --layers 0 1.
+
+## Independent development check
+
+| Change | Screen mean KL reduction | Confirm mean KL reduction | Confirm p99 | Confirm flips with teacher margin > 1 |
+| --- | ---: | ---: | ---: | ---: |
+| Unchanged | — | — | 0.2830 | 22 |
+| k48 | 3.42% | 4.69% | 0.2761 | 19 |
+| query | 2.51% | 2.40% | 0.2793 | 19 |
+| joint8+gate4 | 6.01% | −4.46% | 0.3085 | 22 |
+
+The [second panel](evidence/confirm/confirm-paired.json) favored k48 in
+11/16 documents, with a descriptive reduction interval of 0.55–9.33%.
+Agent and multi-turn means rose on this panel. The apparent winner on
+screen regressed on confirm. Avoid treating the improvements as additive.
+The assembled k48 text file has SHA-256
+`d4f985afbb1988a1123455c358e67ba43ac07ab202e8eedda5cf12bc36eed202`.
+All 575 encoded weight spans matched the selected donors and descriptors.
+The larger historical panel is a regression comparison. Keep fresh sealed
+through candidate selection.
+
+```sh
+python scan.py screen keys16 keys32 keys48 joint4 joint8 joint8+gate4 kv96
+python source/hidden.py INT4 confirm 1024
+python scan.py confirm control query k48 keys48 joint4 joint8 joint8+gate4
+python paired.py confirm query k48 keys48 joint4 joint8 joint8+gate4
+python pricing/prices.py k48 --build /models/k48.rad
+python source/replay_gpu.py INT4 heldout /models/k48.rad
+python source/compare_gpu.py k48-reg heldout /prior/scratch/BF16-heldout-1024.hidden /prior/scratch/INT4-heldout-1024.hidden scratch/k48-gpu-heldout-1024.hidden
+```
