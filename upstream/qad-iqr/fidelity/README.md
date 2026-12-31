@@ -212,3 +212,31 @@ FP32 endpoints, without calibration or serialized metadata. This comparison
 cannot isolate trellis from calibration or compare final artifact budgets.
 The diagnostic excludes the vocabulary, activation execution, and propagation
 across layers. No BF16 recipe was tuned or rebuilt.
+
+## Residual-aware cyclic trellis pilot
+
+```sh
+python trellis_probe.py refit/probe.npz 0 11 25 38 51
+python trellis_probe.py refit/exact.npz --exact 0 11 25 38 51
+python scan.py screen codes_exact
+```
+
+At four bits the 16-bit state spans four symbols. Changing one symbol
+alters four consecutive outputs in its column, wrapping inside the
+128-row run. Check the original reconstruction against native BF16.
+Price alternatives against full calibration second moments, using
+the diagonal in the rotated basis for the quadratic term of one
+coordinate. The [first attempt](evidence/decoder/trellis-simultaneous.txt)
+failed at all ten sites. Non-overlap along a column still allows many
+simultaneous edits in the same output row, so cross terms and rounding
+can invalidate the sum of predicted gains. Rejected matrices revert to the
+original bytes. In that log, kept counts refer to edits in the last trial
+before this revert.
+
+The [second attempt](evidence/decoder/trellis-individual.txt) re-scores
+one change through the BF16 boundary using its 128-column error block
+and full-row residual gradient. It disallows changes affecting the same
+row, then verifies the complete matrix through the original reader.
+All ten local squared errors fell, by 0.048% to 0.144%. The small gains
+alone do not justify wide recoding. The raw experiments leave the output
+projection's dynamic layout untouched.
