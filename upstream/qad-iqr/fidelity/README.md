@@ -299,3 +299,30 @@ were 0.20 and 0.49 respectively. These are small, overlapping intervention
 sets, and confirm cases were selected after screening. This is insufficient
 to rank new models from reconstruction scores. Use the solver to generate
 candidates, and always evaluate paired full-model outputs before selection.
+
+### Cross-process investigation
+
+The original reader subsequently reproduced both screen control and query
+records exactly on GPU 0. Changes to FFN-only, attention-only, and global
+allocations did not improve on K48. BF16-aware K/V edits reduced local
+error but increased screen mean KL to 0.028073. The double gradient step
+improved the screen and regressed on confirm. Its accompanying query
+control failed, so do not select that update.
+
+[Process receipts](evidence/repeat/layer0.json) cover two full repeated
+screen forwards on one GPU. Each repeated its own 260 block calls exactly,
+but the first outputs differed between processes. Three original-reader
+runs on the first layer reproduced identical inputs and the first seven
+hook outputs. The next output changed in one process. The hooks follow
+execution order and include two invocations of the shared Q/K norm.
+Read this as a boundary from attention inputs through the output projection.
+The earlier trace recorded module registration order separately, which
+does not match invocation order. The current script records names as called.
+
+```sh
+python repeat.py twin0
+python repeat.py twin1
+python repeat.py tracecpu0
+python repeat.py tracecpu1
+python repeat.py tracecpu2
+```
