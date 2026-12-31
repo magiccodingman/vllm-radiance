@@ -111,3 +111,13 @@ python pricing/prices.py k48 --build /models/k48.rad
 python source/replay_gpu.py INT4 heldout /models/k48.rad
 python source/compare_gpu.py k48-reg heldout /prior/scratch/BF16-heldout-1024.hidden /prior/scratch/INT4-heldout-1024.hidden scratch/k48-gpu-heldout-1024.hidden
 ```
+
+## Row scale screening
+
+All seven [fits](evidence/screen/refits-paired.json) increased mean screen
+KL relative to the identical packed IQ3R control. Static full strength on
+all matrices moved the median from 0.000722 to 0.000703 but increased p99
+from 0.454 to 0.494. Even a quarter-strength asymmetric adjustment regressed
+on the mean. This rejects these specific updates. A smaller local squared
+projection error alone is insufficient for selecting deployed scales.
+Leave the original scale bytes intact for allocation comparisons.
