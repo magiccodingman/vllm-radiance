@@ -326,3 +326,19 @@ python repeat.py tracecpu0
 python repeat.py tracecpu1
 python repeat.py tracecpu2
 ```
+
+### Independent historical replay
+
+Replaying the original IQ3R-plus with the original reader in a fresh process
+on the K48 grading device reproduced all 436,207,616 BF16 normalized
+elements from the saved 65,536-position replay. The three new score matrices
+were byte-identical to the saved historical results. See the
+[comparison](evidence/heldout/control-reg.json) and [array checksums](evidence/heldout/control-reg.sha256).
+This validates the ability to reproduce the baseline and does not establish
+that every fresh launch uses identical attention arithmetic.
+
+```sh
+python replay_gpu.py INT4 heldout /old/IQ3R-plus.rad
+python compare_gpu.py control-reg heldout /prior/scratch/BF16-heldout-1024.hidden /prior/scratch/INT4-heldout-1024.hidden scratch/IQ3R-plus-gpu-heldout-1024.hidden
+sha256sum -c evidence/heldout/control-reg.sha256
+```
