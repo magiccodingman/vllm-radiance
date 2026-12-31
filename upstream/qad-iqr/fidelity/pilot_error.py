@@ -7,6 +7,7 @@ and calibration changes need not be reflected in a runtime descriptor.
 import hashlib
 import json
 import sys
+from copy import copy
 from pathlib import Path
 
 import numpy as np
@@ -24,7 +25,7 @@ from score import panel
 from candidate import Candidate
 from device_bound import bound
 from multiscale import LAYERS
-from pricing.prices import LOW, OLD
+from pricing.prices import BASE, BASE_SHA, LOW, OLD
 
 SITES = ("attn_q", "attn_gate", "ffn_down", "ffn_gate_up")
 
@@ -49,11 +50,23 @@ def run(tags):
     bound()
     assert tags[0] == "original" and len(set(tags)) == len(tags) > 1
     donors = {t: pilot(t) for t in tags}
-    donors["archived"] = Candidate("INT4", OLD / LOW, True)
+    lower = Candidate("INT4", OLD / LOW, True)
+    base = Candidate("INT4", OLD / BASE)
+    assert base.sha == BASE_SHA
+    selected = {}
+    archived = copy(lower)
+    archived.read = lambda key: selected[key].read(key)
+    donors["archived"] = archived
     for i in LAYERS:
         for site in SITES:
             key = f"blk.{i}.{site}.weight"
-            a, b = donors["original"].obj, donors["archived"].obj
+            a = donors["original"].obj
+            selected[key] = (
+                base
+                if base.obj.enc(base.obj.items[key]) == a.enc(a.items[key])
+                else lower
+            )
+            b = selected[key].obj
             assert a.enc(a.items[key]) == b.enc(b.items[key])
     src = Source("INT4")
     docs, _, ids = panel("screen")
@@ -74,9 +87,10 @@ def run(tags):
     ]
     del emb
     report = {
-        "sha256": {t: c.sha for t, c in donors.items()},
+        "sha256": {t: c.sha for t, c in donors.items() if t != "archived"},
         "screen": hashlib.sha256(np.array(ids, dtype="<i4").tobytes()).hexdigest(),
         "sites": {},
+        "archived_origins": {key: c.sha for key, c in selected.items()},
     }
     for i, layer in enumerate(model.layers):
         load(layer, src, f"model.language_model.layers.{i}.")

@@ -85,7 +85,18 @@ def run(which, names, fast=False, diagnostic=None):
     candidates = {"control": base}
     swaps = {"control": {}}
     for name in names:
-        if name.startswith("norm_"):
+        if name == "ctx3":
+            file = Path("/models/ctx3.rad")
+            c = Candidate("INT4", file)
+            data = json.loads(file.with_suffix(".json").read_text())
+            plan = json.loads(Path("manifests/context3.json").read_text())
+            assert plan["base"] == base.sha and data["changed"] == plan["used"]
+            assert file.stat().st_size == base.path.stat().st_size
+            for key, row in base.obj.items.items():
+                assert c.obj.enc(c.obj.items[key]) == base.obj.enc(row)
+            candidates[name] = c
+            swaps[name] = dict.fromkeys(plan["used"], name)
+        elif name.startswith("norm_"):
             from norm_balance import modified
 
             candidates[name], swaps[name] = modified(base, name)

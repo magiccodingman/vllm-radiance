@@ -1,7 +1,9 @@
 """Hold token identities fixed. Vary context boundaries for three encoding probes."""
 
+import argparse
 import hashlib
 import json
+import shutil
 import struct
 from pathlib import Path
 
@@ -31,7 +33,10 @@ def batches(ids):
 
 
 @torch.inference_mode()
-def main():
+def main(full=False):
+    layers = range(52) if full else LAYERS
+    if full:
+        assert shutil.disk_usage("calibration").free > 180 * 2**30
     bound()
     data = (ROOT / "calibration/inputs/expected.i32").read_bytes()
     token_sha = hashlib.sha256(data).hexdigest()
@@ -69,7 +74,7 @@ def main():
         positions[n] = (pos, rope(emb[:1], pos))
         groups.append(model.embed_tokens.embed_norm(emb[tokens]))
     del emb
-    dst = Path("calibration/INT4-multi")
+    dst = Path("calibration/INT4-multi-full" if full else "calibration/INT4-multi")
     dst.mkdir(exist_ok=False)
     report = {
         "input": token_sha,
@@ -95,7 +100,7 @@ def main():
             return hook
 
         hooks = []
-        if i in LAYERS:
+        if i in layers:
             hooks = [
                 layer.get_submodule(k).register_forward_pre_hook(capture(k))
                 for k in SITES
@@ -141,10 +146,12 @@ def main():
             report["layers"][i] = rec
             del g
         print(i, torch.cuda.max_memory_allocated(), flush=True)
-        if i == max(LAYERS):
+        if i == max(layers):
             break
     (dst / "complete.json").write_text(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--full", action="store_true")
+    main(parser.parse_args().full)

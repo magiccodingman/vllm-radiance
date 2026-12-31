@@ -421,3 +421,48 @@ The source file is privately mapped and never modified.
 python norm_balance.py
 python scan.py screen control query k48 norm_fit_all norm_power_all norm_fit_attn norm_fit_ffn norm_power_attn norm_power_ffn --fast --diagnostic balanced
 ~~~
+
+### Selecting a calibration trial
+
+[Independent projection errors](evidence/encoding/probe_original_low_high_multi_damp.json)
+are squared errors relative to teacher output energy, expressed as ratios
+to the original recipe rebuilt with the same converter. Each matrix has
+equal weight. The archived control uses IQ3R when its encoding matches and
+the earlier IQ3R-S donor for remaining three-bit sites. A first check that
+assumed IQ3R-S would cover every site stopped because its layer-seven
+attention gate has a different width.
+
+| Change | Mean error ratio | Improved sites |
+| --- | ---: | ---: |
+| Gain 1.02 | 1.01026 | 0/12 |
+| Gain 1.14 | 1.00892 | 0/12 |
+| Damping .003 | 1.01077 | 1/12 |
+| Mixed lengths | 0.98591 | 12/12 |
+| Archived three-bit weights | 0.99992 | 6/12 |
+
+Mixed lengths beat the archived control at every measured site too, by
+1.40% on average. [Converter weight errors](evidence/encoding/local-error.json)
+alone showed little difference. These results justify one full three-bit
+replacement trial. They do not predict percentage changes in KL.
+The separate [norm screen](evidence/encoding/balanced) had a weak gain on
+feed-forward power matching with higher p99 and a worse median. Other
+normalization trials were flat or worse, so retain original BF16 norms.
+
+Use the original three-bit recipe pinned by the pilot manifest. The
+[104 replacements](evidence/encoding/context3.json) preserve all descriptor
+bytes, the other 471 weight payloads and the original file length. The
+dual converter receives read-only mounts at /src, /cal, /recipes for
+the reconstructed INT4 source, new multi-full moments and recipes. Use
+the same patched converter with six lanes, split 32 and shared Gram
+factorization. Keep CPU assembly separate.
+
+~~~sh
+cp /comparison/recipes/donor3.recipe recipes/context3.recipe
+python context_plan.py plan
+python multiscale.py --full
+# Dual-device converter container
+sh encode_context.sh
+# Confirm no outstanding journal, missing calibrations or fallback
+sha256sum /models/context3.rad > manifests/context3.sha256
+python context_plan.py assemble
+~~~
