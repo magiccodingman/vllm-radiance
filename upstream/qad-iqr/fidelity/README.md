@@ -499,3 +499,18 @@ Packaging verified recovery of the text digest and preservation of the
 original drafter and vision components. The combined development trial
 gives allocator changes precedence. Of 104 mixed-context sites, 89 remain
 eligible. All other weights come from the block allocation control.
+
+### Coordinate descent
+
+Run `sh cd_probe.sh` inside the converter with the one-device mounts,
+then `python cd_error.py` in the scoring environment. On the layer-seven
+query the [one-pass trial](evidence/encoding/cd7.json) changed 30,075
+bytes in the code plane only. With original calibration input moment G,
+the ratio of residual to teacher energy (both evaluated as the trace of
+W G Wᵀ) improved by 0.0297% relative. This probe took 85 seconds from
+converter invocation through the file checksum. It does not justify
+applying coordinate descent to every site. The mixed-length donor is
+0.47% worse on this original training moment despite better independent
+screen activations. Keep these local tests separate from likelihood.
+The [full mixed-context receipt](evidence/encoding/multi-full.json) pins
+the resulting per-layer calibration moments.
