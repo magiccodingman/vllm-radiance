@@ -9,11 +9,46 @@ from pathlib import Path
 import numpy as np
 
 from allocate import select
-from compose import relocate
-from grids import decode, e4m3, encoding
+from comparison import allocation, load, recipes, replay_selection
+from compose import donor_set, relocate
+from grids import VOCAB, decode, e4m3, encoding
 
 
 class Contracts(unittest.TestCase):
+    def test_comparison_donors(self):
+        class Stub:
+            def __init__(self, size):
+                self.items = {"blk.0": [0] * 4 + [size] * 10}
+
+        base, extra = Stub(8), Stub(8)
+        keys = {"blk.0", *VOCAB}
+
+        def opened(mapping, chosen=frozenset()):
+            return donor_set(base, base, base, keys, chosen, mapping)
+
+        self.assertEqual(opened({"blk.0": extra}), {base, extra})
+        for key in (*VOCAB, "unknown"):
+            with self.assertRaises(ValueError):
+                opened({key: extra})
+        with self.assertRaises(ValueError):
+            opened({"blk.0": extra}, {"blk.0"})
+        with self.assertRaises(ValueError):
+            opened({"blk.0": Stub(7)})
+
+    def test_frozen_recipes(self):
+        pinned = dict(recipes())
+        self.assertEqual(len(pinned), 7)
+        for tag in load("allocation"):
+            base, chosen = allocation(tag)
+            self.assertTrue({base, *chosen.values()} <= pinned.keys())
+            self.assertEqual(len(chosen), 364)
+            self.assertEqual(replay_selection(tag), load("quality")[tag]["bytes"])
+        results = load("quality")
+        self.assertEqual(len({v["token_sha"] for v in results.values()}), 1)
+        for row in results.values():
+            for value in row["metrics"].values():
+                self.assertEqual(value["n"], 65536)
+
     @unittest.skipUnless(shutil.which("g++"), "run the C++ fixture on a build host")
     def test_partition(self):
         with tempfile.TemporaryDirectory() as d:
@@ -32,7 +67,7 @@ class Contracts(unittest.TestCase):
             for cut in (9984, 10240):
                 for part in (0, width):
 
-                    def prev(x, start):
+                    def prev(x, start, rows=rows):
                         return x - 1 if (x - start) % rows else x + rows - 1
 
                     self.assertEqual(
@@ -90,22 +125,23 @@ class Contracts(unittest.TestCase):
 
     def test_wave_validation(self):
         import json
-        from compare import load, schedule, distances
+
+        from compare import distances, load, schedule
 
         self.assertEqual(distances([[0, 1], [1, 2]], [[0, 1], [1, 3]]), [None, 1])
         with tempfile.TemporaryDirectory() as path:
             out = Path(path) / "result"
             out.mkdir()
             waves = [
-                dict(
-                    size=s,
-                    context=c,
-                    count=n,
-                    reverse=bool(rev),
-                    elapsed=1,
-                    counters=dict(draft_tokens=1, draft_accepted=1),
-                    ids=[[42] * n for _ in range(s)],
-                )
+                {
+                    "size": s,
+                    "context": c,
+                    "count": n,
+                    "reverse": bool(rev),
+                    "elapsed": 1,
+                    "counters": {"draft_tokens": 1, "draft_accepted": 1},
+                    "ids": [[42] * n for _ in range(s)],
+                }
                 for s, c, n, *rev in schedule
             ]
 
