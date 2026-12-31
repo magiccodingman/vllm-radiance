@@ -1,5 +1,7 @@
 # Muse TP2 cache selection • 31 December 2026
 
+See [dynamic fleet KV](FLEET.md) for the separate experimental build and hardware gates.
+
 On two R9700s use the verified 2.14 returning build with dynamic fractional
 INT4 on 13 global layers and INT8 on 39 sliding layers. The writer calculates
 scales and fractional offsets from each group of 32 channels at runtime.

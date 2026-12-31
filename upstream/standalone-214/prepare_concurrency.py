@@ -6,9 +6,22 @@ from pathlib import Path
 import prepare
 
 
-def stage(repo, out, tp, *, returning=False, muse_g32=None, active_host=False):
+def stage(
+    repo,
+    out,
+    tp,
+    *,
+    returning=False,
+    muse_g32=None,
+    active_host=False,
+    fleet_host=False,
+):
     if muse_g32 is None:
         muse_g32 = returning
+    if fleet_host:
+        if active_host:
+            raise ValueError("choose fixed or fleet host KV, not both")
+        active_host = True
     if active_host and not muse_g32:
         raise ValueError("active host KV requires the Muse G32 returning build")
     if muse_g32 and not returning:
@@ -32,6 +45,8 @@ def stage(repo, out, tp, *, returning=False, muse_g32=None, active_host=False):
                 prepare.patch(out, "muse-g32.patch")
                 if active_host:
                     prepare.patch(out / "src", "g32/active-host.patch")
+                    if fleet_host:
+                        prepare.patch(out / "src", "g32/fleet-host.patch")
 
 
 if __name__ == "__main__":
@@ -55,6 +70,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Build experimental non-fleet Muse mapped KV",
     )
+    parser.add_argument(
+        "--fleet-host",
+        action="store_true",
+        help="Build the separate Muse TP2 dynamic host KV qualification binary",
+    )
     args = parser.parse_args()
     stage(
         args.repo.resolve(),
@@ -63,4 +83,5 @@ if __name__ == "__main__":
         returning=args.returning,
         muse_g32=args.muse_g32,
         active_host=args.active_host,
+        fleet_host=args.fleet_host,
     )
