@@ -240,3 +240,27 @@ row, then verifies the complete matrix through the original reader.
 All ten local squared errors fell, by 0.048% to 0.144%. The small gains
 alone do not justify wide recoding. The raw experiments leave the output
 projection's dynamic layout untouched.
+
+## Measuring allocation costs inside a decoder block
+
+For each of the 52 layers, run the teacher on eight calibration sequences
+and propagate its state to the next layer. Hold the input fixed, compare
+the entire decoded IQ3R block with the teacher, then exchange one compatible
+projection and re-evaluate its output. Record the change in relative squared
+error per sequence. Layer prices reflect the complete block at that point.
+They cannot measure interactions across blocks.
+
+```sh
+python layer_prices.py
+PYTHONPATH=.:source python pricing/allocate.py
+python -m unittest pricing.test_allocate
+```
+
+The solver groups equal signed byte costs. At a fixed count the best
+additive choice from one group is its highest-ranked prefix. A dynamic
+program compares prefixes while tracking exact net aligned bytes, ending
+at zero. Check the solver against exhaustive enumeration on small cases.
+Two variants subtract one or two standard errors as a heuristic noise
+penalty. This penalty does not supply confidence guarantees. All variants
+still require model-level comparisons. The K and V options have five-bit
+donors. The dynamic attention output has no trial here.

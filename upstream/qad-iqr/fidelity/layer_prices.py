@@ -1,0 +1,115 @@
+"""Measure the effect of each eligible swap on the complete decoder block."""
+
+import hashlib
+import json
+from copy import copy
+from pathlib import Path
+
+import numpy as np
+import torch
+from floor import (
+    ROOT,
+    MuseGlimmerTextConfig,
+    MuseGlimmerTextModel,
+    MuseGlimmerTextRotaryEmbedding,
+    Source,
+    load,
+)
+from hidden import forward_layer
+
+from candidate import Candidate
+from device_bound import bound
+from fast_decode import read
+from pricing.prices import BASE, BASE_SHA, HIGH, KV, LOW, OLD, donor, width
+from refit.fit import SITES
+
+
+def bind(params, key, cand, i):
+    v = read(cand, key)
+    parts = cand.plan[key]["pieces"]
+    for part, w in zip(parts, v.split([p["shape"][0] for p in parts]), strict=True):
+        assert list(w.shape) == part["shape"]
+        params[part["tensor"].split(f"layers.{i}.")[1]] = w
+
+
+@torch.inference_mode()
+def measure():
+    bound()
+    path = Path("evaluation/layer-prices.json")
+    assert not path.exists()
+    src = Source("INT4")
+    base = Candidate("INT4", OLD / BASE)
+    assert base.sha == BASE_SHA
+    donors = {}
+    for name in (LOW, HIGH, KV):
+        c = copy(base)
+        c.obj = donor(name)
+        c.data = np.memmap(c.obj.path, dtype="u1", mode="c")
+        donors[name] = c
+    raw = (ROOT / "calibration/inputs/expected.i32").read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    assert (
+        digest
+        == json.loads((ROOT / "manifests/corpus.json").read_text())["calib"]["ids"]
+    )
+    rows = np.arange(7, 128, 16)
+    ids = torch.tensor(
+        np.frombuffer(raw, dtype="<i4").reshape(128, 1024)[rows], device="cuda"
+    ).long()
+    cfg = MuseGlimmerTextConfig.from_pretrained(src.path, local_files_only=True)
+    cfg._attn_implementation = "sdpa"
+    with torch.device("meta"):
+        model = MuseGlimmerTextModel(cfg).eval()
+    rope = MuseGlimmerTextRotaryEmbedding(cfg, device="cuda")
+    x = model.embed_tokens.embed_norm(base.vocab("token_embd.weight").cuda()[ids])
+    report = {
+        "base": base.sha,
+        "rows": rows.tolist(),
+        "calibration": digest,
+        "prices": {},
+    }
+    for i, layer in enumerate(model.layers):
+        window = (
+            cfg.sliding_window if cfg.layer_types[i] == "sliding_attention" else None
+        )
+        args = (cfg.layer_rope_theta[i], window, rope, 1024)
+        load(layer, src, f"model.language_model.layers.{i}.")
+        target = forward_layer(layer, x, *args)
+        layer.to_empty(device="meta")
+        params = {}
+        for k in base.plan:
+            if k.startswith(f"blk.{i}."):
+                bind(params, k, base, i)
+
+        def compute(p, layer=layer, x=x, args=args, target=target):
+            layer.load_state_dict(p, strict=True, assign=True)
+            y = forward_layer(layer, x, *args)
+            return (
+                (y.float() - target.float()).square().sum(-1)
+                / target.float().square().sum(-1).clamp_min(1e-12)
+            ).mean(-1)
+
+        original = compute(params)
+        for site in SITES:
+            key = f"blk.{i}.{site}.weight"
+            bits = width(base.obj, key)
+            name = KV if site in ("attn_k", "attn_v") else (HIGH if bits == 3 else LOW)
+            new = width(donor(name), key)
+            if new == bits:
+                continue
+            assert (bits, new) == {HIGH: (3, 4), LOW: (4, 3), KV: (4, 5)}[name]
+            trial = params.copy()
+            bind(trial, key, donors[name], i)
+            gain = original - compute(trial)
+            assert torch.isfinite(gain).all()
+            report["prices"][key] = [name, gain.tolist()]
+            del trial
+        layer.to_empty(device="meta")
+        x = target
+        print(i, len(report["prices"]), torch.cuda.max_memory_allocated(), flush=True)
+    with path.open("x") as f:
+        json.dump(report, f, indent=2, allow_nan=False)
+
+
+if __name__ == "__main__":
+    measure()

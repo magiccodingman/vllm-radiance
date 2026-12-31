@@ -59,7 +59,7 @@ def read(cand, key):
         raise ValueError(key)
     code, s, table, _, col = arrays
     args = [
-        torch.from_numpy(v).cuda()
+        torch.from_numpy(v.copy()).cuda()
         for v in (code, s.view("<f4"), table.view("i1"), col.view("<f4"))
     ]
     out = torch.empty((r, c), device="cuda", dtype=torch.bfloat16)

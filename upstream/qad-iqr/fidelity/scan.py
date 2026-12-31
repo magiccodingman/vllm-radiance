@@ -119,6 +119,8 @@ def run(which, names, fast=False):
                 stamp = (key, swaps[name].get(key))
                 if stamp not in weights:
                     cand = candidates[name]
+                    if fast and hasattr(cand, "reader_for"):
+                        cand = cand.reader_for(key)
                     # Donor overlays override read() and must retain their own packing.
                     weights[stamp] = (
                         read(cand, key)
@@ -192,11 +194,23 @@ def run(which, names, fast=False):
         prefix = f"evaluation/{which}-{name}"
         if Path(prefix + ".json").exists():
             old = json.loads(Path(prefix + ".json").read_text())
-            assert (
-                old["token_sha"] == report["token_sha"]
-                and old["identity"] == report["identity"]
-                and np.array_equal(np.load(prefix + ".npy"), z.numpy())
-            )
+            if (
+                old["token_sha"] != report["token_sha"]
+                or old["identity"] != report["identity"]
+            ):
+                raise ValueError(f"identity drift on {name}")
+            original = np.load(prefix + ".npy")
+            if not np.array_equal(original, z.numpy()):
+                delta = np.abs(original - z.numpy())
+                raise ValueError(
+                    (
+                        name,
+                        "score drift",
+                        metrics,
+                        (delta != 0).sum(axis=0),
+                        delta.max(axis=0),
+                    )
+                )
             print("reproduced", name, flush=True)
             continue
         np.save(prefix + ".npy", z.numpy())

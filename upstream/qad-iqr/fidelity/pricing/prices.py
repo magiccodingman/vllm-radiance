@@ -175,6 +175,9 @@ def proposals():
 
 def selection(name):
     patches = proposals()
+    if name.startswith("priced_"):
+        ledger = json.loads(Path("evaluation/exchanges.json").read_text())
+        return validate(ledger[name.removeprefix("priced_")])
     parts = name.split("+")
     patch = {}
     for label in parts:
@@ -203,6 +206,7 @@ def overlay(candidate, name):
         return (sources[patch[key]] if key in patch else candidate).read(key)
 
     result.read = read
+    result.reader_for = lambda key: sources[patch[key]] if key in patch else candidate
     identity = hashlib.sha256(BASE_SHA.encode())
     for key, filename in sorted(patch.items()):
         d = donor(filename)
