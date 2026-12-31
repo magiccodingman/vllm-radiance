@@ -279,3 +279,23 @@ also failed an exact score check on confirm. No accelerated result is
 accepted from these runs. Keep the initial rankings provisional and use
 the original decoder for block pricing. The larger matched control
 replay is required before interpreting small improvements.
+
+### Block prices and limitations
+
+The [layer measurements](evidence/pricing/layer-prices.json) cover 364
+individual substitutions. [Exact byte exchanges](evidence/pricing/exchanges.json)
+are additive predictions. The stable and static-only maps are identical.
+No exchange selected the expensive dynamic output upgrade. Avoid duplicate
+runs of the identical maps.
+
+```sh
+PYTHONPATH=.:source python pricing/check_proxy.py
+python scan.py screen control query priced_mlp priced_attention priced_block priced_stable priced_strict
+```
+
+The [exploratory comparison](evidence/pricing/proxy.json) predicted the
+direction for only 8/13 screen and 4/6 confirm trials. Spearman correlations
+were 0.20 and 0.49 respectively. These are small, overlapping intervention
+sets, and confirm cases were selected after screening. This is insufficient
+to rank new models from reconstruction scores. Use the solver to generate
+candidates, and always evaluate paired full-model outputs before selection.
