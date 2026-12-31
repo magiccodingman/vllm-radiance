@@ -187,3 +187,28 @@ its adjoint. Evaluate the actual rounded weights independently. The two halves
 of the eight calibration samples had gradient cosine 0.0337 and sign agreement
 50.03%. The reversed half step is a negative control. Keep the training
 objective separate from full-vocabulary FP64 evaluation.
+
+## Source attribution at three bits
+
+Mount the frozen BF16 IQ3R text directory at /prev and its calibration
+workspace at /low. Run `python source_probe.py`. The
+[paired probe](evidence/decoder/source-probe.json) uses the same 131,072
+calibration token IDs, source-specific second moments, and matching static
+three-bit descriptors at 12 sites. Each site samples 512 evenly spaced
+output rows. Pairs in the JSON give relative squared weight error and
+relative squared output error under the calibration Gram. Each table
+entry averages the latter across sites with equal site weight.
+
+| Reconstruction | INT4 QAD | BF16 |
+| --- | ---: | ---: |
+| Min/max affine, 128 columns | 0.011751 | 0.011506 |
+| Same rule in FWHT128 basis | 0.010634 | 0.011014 |
+| Existing calibrated trellis with FWHT128 | 0.000918 | 0.000910 |
+
+Both sources benefit from the full encoder. These local measurements
+show no substantial INT4 advantage under the complete encoder. They do
+not explain the earlier end-to-end gap. The scalar references use ideal
+FP32 endpoints, without calibration or serialized metadata. This comparison
+cannot isolate trellis from calibration or compare final artifact budgets.
+The diagnostic excludes the vocabulary, activation execution, and propagation
+across layers. No BF16 recipe was tuned or rebuilt.
