@@ -108,8 +108,8 @@ python source/hidden.py INT4 confirm 1024
 python scan.py confirm control query k48 keys48 joint4 joint8 joint8+gate4
 python paired.py confirm query k48 keys48 joint4 joint8 joint8+gate4
 python pricing/prices.py k48 --build /models/k48.rad
-python source/replay_gpu.py INT4 heldout /models/k48.rad
-python source/compare_gpu.py k48-reg heldout /prior/scratch/BF16-heldout-1024.hidden /prior/scratch/INT4-heldout-1024.hidden scratch/k48-gpu-heldout-1024.hidden
+python replay_gpu.py INT4 heldout /models/k48.rad
+python compare_gpu.py k48-reg heldout /prior/scratch/BF16-heldout-1024.hidden /prior/scratch/INT4-heldout-1024.hidden scratch/k48-gpu-heldout-1024.hidden
 ```
 
 ## Row scale screening
@@ -121,3 +121,26 @@ from 0.454 to 0.494. Even a quarter-strength asymmetric adjustment regressed
 on the mean. This rejects these specific updates. A smaller local squared
 projection error alone is insufficient for selecting deployed scales.
 Leave the original scale bytes intact for allocation comparisons.
+
+## Full replay and bundle checks
+
+Keep the two teacher paths in the order shown above. Copy
+[evidence/heldout/gpu-refs.sha256](evidence/heldout/gpu-refs.sha256) into manifests.
+Use the historical comparison directory for the original INT4-IQ3R prefix,
+including its JSON receipt and three row matrices. Regressions require
+identical token IDs, teacher margins, teacher label log probabilities and
+BF16-to-INT4 scores. Resample the 60 complete documents with replacement,
+retaining all positions from each sampled document. For unequal lengths,
+use the ratio of summed losses. The tail diagnostic fixes the 655 worst
+original positions rather than choosing new positions per trial.
+
+```sh
+python regression.py /comparison/evaluation/INT4-IQ3R evaluation/k48-reg
+python -m unittest test_regression
+python package.py /models/k48.rad /old/IQ3R-plus-DF2-Vision.rad /models/k48-DF2-Vision.rad
+```
+
+The [K48 package receipt](evidence/heldout/k48-bundle.json) records the exact
+text SHA recovered from the combined file and saved compressed text header.
+Use only in the isolated research workspace. Package validation does not
+qualify the model for serving.
