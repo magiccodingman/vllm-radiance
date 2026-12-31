@@ -1,4 +1,5 @@
 # IQR conversion experiments on two R9700s
+See the [Qwen4 routed expert source screen](qwen4/README.md) for BF16 and NVFP4 calibration results.
 See [measurements and tradeoffs](RESULTS.md) before selecting settings.
 
 This opt-in kit targets the standalone Radiance 2.14.0 converter at
