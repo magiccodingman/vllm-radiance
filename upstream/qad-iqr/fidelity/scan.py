@@ -1,0 +1,178 @@
+"""Layer-streamed paired scoring with byte-neutral donor substitutions."""
+
+import argparse
+import hashlib
+import json
+import re
+import time
+from copy import copy
+from pathlib import Path
+
+import numpy as np
+import torch
+from floor import (
+    MuseGlimmerTextConfig,
+    MuseGlimmerTextModel,
+    MuseGlimmerTextRotaryEmbedding,
+    Source,
+    project,
+)
+from hidden import batches, forward_layer
+from score import dist, panel, summary
+
+from candidate import Candidate
+from device_bound import bound
+from pricing.prices import BASE_SHA, overlay, selection
+from refit.fit import install
+
+
+def refitted(base, name):
+    recipe, group, strength = name.split("-")
+    path = Path("refit") / (recipe + ".npz")
+    with np.load(path, allow_pickle=False) as data:
+        assert len(data.files) == 313
+        patch = {
+            key: data[key]
+            for key in data.files
+            if key.startswith("__")
+            or group == "all"
+            or key.split(".")[2].startswith(group)
+        }
+    assert len(patch) > 1
+    c = copy(base)
+    c.data = np.memmap(c.path, dtype="u1", mode="c")
+    install(c, patch, float(strength))
+    c.sha = hashlib.sha256(path.read_bytes() + name.encode()).hexdigest()
+    return c, {key: name for key in patch if not key.startswith("__")}
+
+
+@torch.inference_mode()
+def run(which, names):
+    bound()
+    docs, labels, raw = panel(which)
+    ref = torch.load(
+        f"scratch/INT4-{which}-1024.hidden", map_location="cpu", weights_only=True
+    )
+    assert ref["docs"] == docs and ref["ids"] == raw
+    assert ref["source"] == json.loads(Path("manifests/INT4.json").read_text())["sha"]
+    src = Source("INT4")
+    cfg = MuseGlimmerTextConfig.from_pretrained(src.path, local_files_only=True)
+    cfg._attn_implementation = "sdpa"
+    with torch.device("meta"):
+        model = MuseGlimmerTextModel(cfg).eval()
+    rope = MuseGlimmerTextRotaryEmbedding(cfg, device="cuda")
+    base = Candidate("INT4", Path("/old/IQ3R-plus.rad"))
+    assert base.sha == BASE_SHA
+    candidates = {"control": base}
+    swaps = {"control": {}}
+    for name in names:
+        if "-" in name:
+            candidates[name], swaps[name] = refitted(base, name)
+        elif name != "control":
+            swaps[name] = selection(name)
+            candidates[name] = overlay(base, name)
+    groups = batches(docs, raw, "cuda")
+    emb = base.vocab("token_embd.weight").cuda()
+    first = [model.embed_tokens.embed_norm(emb[x]) for x, _ in groups]
+    states = {name: list(first) for name in names}
+    del emb, first
+    for i, layer in enumerate(model.layers):
+        start = time.monotonic()
+        window = (
+            cfg.sliding_window if cfg.layer_types[i] == "sliding_attention" else None
+        )
+        weights = {}
+        for name, xs in states.items():
+            params = {}
+            for key, plan in base.plan.items():
+                if not key.startswith(f"blk.{i}."):
+                    continue
+                stamp = (key, swaps[name].get(key))
+                if stamp not in weights:
+                    weights[stamp] = candidates[name].read(key).cuda()
+                parts = plan["pieces"]
+                for part, val in zip(
+                    parts,
+                    weights[stamp].split([p["shape"][0] for p in parts]),
+                    strict=True,
+                ):
+                    params[part["tensor"].split(f"layers.{i}.")[1]] = val
+            layer.load_state_dict(params, strict=True, assign=True)
+            for j, x in enumerate(xs):
+                xs[j] = forward_layer(
+                    layer, x, cfg.layer_rope_theta[i], window, rope, 1024
+                )
+        layer.to_empty(device="meta")
+        torch.cuda.synchronize()
+        print(
+            which,
+            i,
+            round(time.monotonic() - start, 2),
+            torch.cuda.max_memory_allocated(),
+            flush=True,
+        )
+    model.norm.load_state_dict(
+        {"weight": base.read("output_norm.weight").cuda()}, assign=True
+    )
+    head = base.vocab("output.weight")
+    for j in range(0, len(head), 4096):
+        assert torch.equal(
+            head[j : j + 4096], src.get("lm_head.weight", "cpu", slice(j, j + 4096))
+        )
+    head = head.cuda()
+    for name, xs in states.items():
+        rows = model.norm(
+            torch.cat(
+                [
+                    x[start:]
+                    for s, (_, starts) in zip(xs, groups, strict=True)
+                    for x, start in zip(s, starts, strict=True)
+                ]
+            )
+        )
+        assert rows.shape == ref["normalized"].shape and torch.isfinite(rows).all()
+        losses = []
+        for h, q, y in zip(
+            ref["normalized"].split(192),
+            rows.split(192),
+            labels.split(192),
+            strict=True,
+        ):
+            p = project(src, h.cuda(), "weights", head)
+            r = project(src, q, "weights", head)
+            losses.append(dist(p, r, y.cuda()).cpu())
+        z = torch.cat(losses)
+        metrics = summary(z)
+        report = {
+            "panel": which,
+            "base": BASE_SHA,
+            "name": name,
+            "identity": candidates[name].sha,
+            "metrics": metrics,
+            "token_sha": hashlib.sha256(
+                np.asarray(raw, dtype="<i4").tobytes()
+            ).hexdigest(),
+        }
+        prefix = f"evaluation/{which}-{name}"
+        if Path(prefix + ".json").exists():
+            old = json.loads(Path(prefix + ".json").read_text())
+            assert old["identity"] == report["identity"] and np.array_equal(
+                np.load(prefix + ".npy"), z.numpy()
+            )
+            print("reproduced", name, flush=True)
+            continue
+        np.save(prefix + ".npy", z.numpy())
+        Path(prefix + ".json").write_text(json.dumps(report, indent=2))
+        print(name, metrics, flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("panel", choices=["development", "screen", "confirm", "fresh"])
+    parser.add_argument("variants", nargs="+")
+    args = parser.parse_args()
+    if len(set(args.variants)) != len(args.variants) or any(
+        not re.fullmatch(r"[a-z][a-z0-9.+_-]*", v) for v in args.variants
+    ):
+        parser.error("supply distinct candidate names")
+    run(args.panel, args.variants)
