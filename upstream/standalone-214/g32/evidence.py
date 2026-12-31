@@ -101,7 +101,9 @@ for tag in tags:
             t = [x["stats"] for x in r["results"]]
             tokens = sum(map(len, seq))
             assert tokens == 192 * r["c"]
-            prev = target.setdefault(key, seq)
+            if mode == "target":
+                target[key] = seq
+            prev = target[key]
             changes = [
                 next(
                     (k for k, (x, y) in enumerate(zip(i, j, strict=True)) if x != y),
@@ -118,4 +120,91 @@ for tag in tags:
                 "accepted": sum(x.get("draft_n_accepted", 0) for x in t),
                 "first_change": changes,
             }
+
+    for r in records(tag, "follow"):
+        same(r["case"], r["promptHash"])
+        if r["variant"] == "new":
+            arm["aa"][r["qid"]] = {
+                k: r[k] for k in ["finish", "wall", "timings", "promptHash"]
+            }
+        else:
+            if r["variant"] in ["cold", "warm", "repeat"]:
+                assert r["promptHash"] == arm["aa"][44]["promptHash"]
+                assert r["usage"]["prompt_tokens"] == 83168
+            arm.setdefault("repeats", {})[r["variant"]] = {
+                k: r[k] for k in ["meta", "timings", "promptHash", "answer", "finish"]
+            }
+    # Bind manual grades to the original prompt and answer. Changed runs need new grading.
+    import hashlib
+
+    grades = json.loads(Path(__file__).with_name("adjudication.json").read_text())[tag]
+    for r in records(tag, "aa") + records(tag, "follow"):
+        if r.get("variant", "new") != "new":
+            continue
+        grade = grades[str(r["qid"])]
+        digest = hashlib.sha256((r["promptHash"] + r["answer"]).encode()).hexdigest()
+        arm["aa"][r["qid"]]["pass"] = (
+            grade["pass_value"] if grade["digest"] == digest else None
+        )
+    for qid, x in arm["aa"].items():
+        x["input"] = x["timings"]["cache_n"] + x["timings"]["prompt_n"]
+        same("length-" + str(qid), x["input"])
+    bb = root / (tag + "df-bb")
+    if bb.exists():
+        b = json.loads(bb.read_text())
+        stats = {}
+        weights = b["config"]["weights"]
+        for name, samples in b["single_stream"].items():
+            assert all(r["ok"] for r in samples)
+            stats[name] = {
+                col: median(r[col] for r in samples)
+                for col in ["ttft_ms", "decode_tps", "completion_tokens"]
+            }
+            stats[name]["n"] = len(samples)
+        arm["bb"] = {
+            "medians": stats,
+            "weights": weights,
+            "weighted": sum(
+                stats[name]["decode_tps"] * w for name, w in weights.items()
+            )
+            / sum(weights.values()),
+        }
+    arm["vision"] = [
+        {
+            key: r[key]
+            for key in ("label", "text", "usage", "finish", "vram", "seconds")
+            if key in r
+        }
+        for r in records(tag + "vis", "vision")
+    ]
+    arm["probes"] = records(tag, "probe")
+for mode in ("target", "df"):
+    old = records("orig" + mode, "perf")
+    new = records("int8" + mode, "perf")
+    if old and new:
+        checks = []
+        for a, b in zip(old, new, strict=True):
+            assert (a["c"], a["trial"]) == (b["c"], b["trial"])
+            checks.append(
+                {
+                    "c": a["c"],
+                    "trial": a["trial"],
+                    "old_wall": a["wall"],
+                    "new_wall": b["wall"],
+                    "first_change": [
+                        next(
+                            (
+                                k
+                                for k, (v, w) in enumerate(
+                                    zip(x["ids"], y["ids"], strict=True)
+                                )
+                                if v != w
+                            ),
+                            None,
+                        )
+                        for x, y in zip(a["results"], b["results"], strict=True)
+                    ],
+                }
+            )
+        out["regression_" + mode] = checks
 print(json.dumps(out, indent=2))
