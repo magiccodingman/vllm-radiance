@@ -156,3 +156,34 @@ to 95.183%, while high-margin flips rose from 264 to 266. Math and JSON KL
 rose 4.31% and 2.23%. The agent reduction was only 0.11%. Treat K48 as a
 research comparator. A much stronger effect on the short development panels
 did not carry to this distribution.
+
+## Offline readback and training experiments
+
+Use one R9700, PyTorch ROCm and the existing Triton package in the
+comparison environment. Run from the lab with the same read-only baseline.
+
+```sh
+python fast_decode.py
+python gradfit.py /old/IQ3R-plus.rad refit/grad.npz
+python scan.py screen grad-all-0.5 grad-all-1 grad-all-2 grad-attn-1
+python scan.py --fast screen control static-all-1 grad-all--0.5 grad-all-0.125 grad-ffn-0.25 grad-attn-0.25
+```
+
+The optional accelerator recognizes seven static trellis descriptors by exact
+hash. Every other layout and overridden donor reader retains the original
+decoder. A program reconstructs a 128-column block, wraps history within
+the encoded run, applies the FP32 row and column scales before seven butterfly
+stages and rounds once to BF16. [One paired observation](evidence/decoder/paired.txt)
+per layout checked 853,671,936 output words bitwise. Columns are site, words,
+host decode plus transfer in seconds, then warm device decode including packed
+transfer in seconds. Compilation and initial allocation can affect the two
+routes differently. This measurement does not predict total conversion or
+inference speed. Accelerated scans require a previously recorded control,
+replayed first. Scoring rechecks both the token hash and full row array.
+
+The gradient experiment optimizes multiplicative projection gains as a proxy
+for static row scales. It replays each original layer exactly before trusting
+its adjoint. Evaluate the actual rounded weights independently. The two halves
+of the eight calibration samples had gradient cosine 0.0337 and sign agreement
+50.03%. The reversed half step is a negative control. Keep the training
+objective separate from full-vocabulary FP64 evaluation.

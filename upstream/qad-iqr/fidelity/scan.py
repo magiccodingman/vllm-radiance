@@ -27,7 +27,7 @@ from refit.fit import install
 
 
 def refitted(base, name):
-    recipe, group, strength = name.split("-")
+    recipe, group, strength = name.split("-", 2)
     path = Path("refit") / (recipe + ".npz")
     with np.load(path, allow_pickle=False) as data:
         assert len(data.files) == 313
@@ -47,7 +47,17 @@ def refitted(base, name):
 
 
 @torch.inference_mode()
-def run(which, names):
+def run(which, names, fast=False):
+    if fast:
+        from fast_decode import read
+
+        if (
+            names[0] != "control"
+            or not Path(f"evaluation/{which}-control.json").exists()
+        ):
+            raise ValueError(
+                "accelerated screening requires an existing control and control first"
+            )
     bound()
     docs, labels, raw = panel(which)
     ref = torch.load(
@@ -66,7 +76,26 @@ def run(which, names):
     candidates = {"control": base}
     swaps = {"control": {}}
     for name in names:
-        if "-" in name:
+        if name.startswith("codes_"):
+            c = copy(base)
+            c.data = np.memmap(c.path, dtype="u1", mode="c")
+            path = Path("refit") / (name[6:] + ".npz")
+            swaps[name] = {}
+            with np.load(path, allow_pickle=False) as patch:
+                assert str(patch["__sha256__"]) == BASE_SHA
+                for key in patch.files:
+                    if key == "__sha256__":
+                        continue
+                    assert re.fullmatch(r"blk\.[0-9]+\.attn_[kv]\.weight", key)
+                    dst = c.arrays(key)[0]
+                    value = patch[key]
+                    assert dst.shape == value.shape and dst.dtype == value.dtype
+                    dst[:] = value
+                    swaps[name][key] = name
+            assert swaps[name]
+            c.sha = hashlib.sha256(path.read_bytes()).hexdigest()
+            candidates[name] = c
+        elif "-" in name:
             candidates[name], swaps[name] = refitted(base, name)
         elif name != "control":
             swaps[name] = selection(name)
@@ -89,7 +118,13 @@ def run(which, names):
                     continue
                 stamp = (key, swaps[name].get(key))
                 if stamp not in weights:
-                    weights[stamp] = candidates[name].read(key).cuda()
+                    cand = candidates[name]
+                    # Donor overlays override read() and must retain their own packing.
+                    weights[stamp] = (
+                        read(cand, key)
+                        if fast and "read" not in vars(cand)
+                        else cand.read(key).cuda()
+                    )
                 parts = plan["pieces"]
                 for part, val in zip(
                     parts,
@@ -149,6 +184,7 @@ def run(which, names):
             "name": name,
             "identity": candidates[name].sha,
             "metrics": metrics,
+            "fast": fast,
             "token_sha": hashlib.sha256(
                 np.asarray(raw, dtype="<i4").tobytes()
             ).hexdigest(),
@@ -156,8 +192,10 @@ def run(which, names):
         prefix = f"evaluation/{which}-{name}"
         if Path(prefix + ".json").exists():
             old = json.loads(Path(prefix + ".json").read_text())
-            assert old["identity"] == report["identity"] and np.array_equal(
-                np.load(prefix + ".npy"), z.numpy()
+            assert (
+                old["token_sha"] == report["token_sha"]
+                and old["identity"] == report["identity"]
+                and np.array_equal(np.load(prefix + ".npy"), z.numpy())
             )
             print("reproduced", name, flush=True)
             continue
@@ -170,9 +208,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("panel", choices=["development", "screen", "confirm", "fresh"])
     parser.add_argument("variants", nargs="+")
+    parser.add_argument("--fast", action="store_true")
     args = parser.parse_args()
     if len(set(args.variants)) != len(args.variants) or any(
         not re.fullmatch(r"[a-z][a-z0-9.+_-]*", v) for v in args.variants
     ):
         parser.error("supply distinct candidate names")
-    run(args.panel, args.variants)
+    run(args.panel, args.variants, args.fast)
