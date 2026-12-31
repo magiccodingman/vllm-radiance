@@ -35,3 +35,29 @@ See [the December TP2 measurements](MEASUREMENTS.md) for the decision, test boun
 - For each short route run `perf.py TAGtarget` and `perf.py TAGdf` on separate launches. The pre-change INT8 control uses TAG=orig. Save BetterBench JSON to data/TAGdf-bb (a file). Use the eight weights in the results, 10 passes, 2 warm-ups, greedy, no concurrency or prefill subtest. Use `ladder.py TAGreplay 0 256` with draft enabled for the long replay. Concatenate the suffix to the actual tag.
 - For the vision smoke test install Pillow and DejaVu Sans. Verify render nodes 128 and 129 correspond to the tested GPUs before using the optional VRAM samples. Run `python vision.py > data/TAGvis-vision.jsonl` after restarting with disk vision and a 4096 patch limit. Values are snapshots after responses, unsuitable for peak planning.
 - Run `python evidence.py data > results.json` from a clean capture directory with all files present. The summarizer also accepts partial captures for diagnosis. Verify counts against the report before comparing. A null first_change means all token IDs matched. Target versus draft uses the same arm. Regression compares the installed and candidate INT8 engines.
+
+## Follow-up research
+
+The [frozen protocol](PROTOCOL.md), [numerical harness](quality.md) and
+[panel results](panel.json) separate calibration, development, held-out
+validation and historical diagnostics. Keep the all-position metric. In
+the historical study 134 of 768 scored positions preceded the requested
+answer. Compare the 634 remaining positions separately. These are
+predictions under forced history, not independent task passes.
+
+For the experimental capacity bundle use the [profile guide](../../../performance/README.md).
+Verify the asset digests in assets.json in addition to the unchanged
+returning-profile dependencies. Stage the measured generic and R4D
+libraries under hip/radiance_home/kernels and the measured Muse plugin
+in both live/auto.so and hip/radiance_home/architectures/museglimmer.so.
+The grouped head lives at live/grouped.so. Keep the stock INT8 tree.
+Do not set the G32 environment flag system-wide. It affects all eligible
+Muse instances in the process and does not authenticate model identity.
+
+### Research-only tools
+
+- writer_trial.py generates an alternate gen_qkv_norm_rope.hip under extra/TRIAL from the staged live/src. Recompile just that translation unit with the original compiler flags and relink libgeneric against its original objects in an isolated home. Change neither attention reader nor local KV. Do not serve these variants. The checkpoint identity does not distinguish same-size alternative scale policies. Use fresh KLD-only processes with prefix caching disabled.
+- packed_screen.py TAG uses the existing lab environment and an empty extra output path. Use target-only, 65,536 limit, four slots, 4096 prefill, 2048 MiB prefix, and 192 greedy tokens. Compare all six digests. An earlier experimental unpacker folded stray high bits into keys. It failed the digest check. The corrected one did not improve speed. Neither patch is shipped.
+- functional.py TAG uses the immutable held-out file. It submits the same 40 arithmetic and JSON cases in two waves. The automatic money check requires the last signed numeric value to match. Review misses for equivalent formatting and contradictory answers. The strict JSON check requires a bare object matching the target fields, types and values. Do not count these prompts twice as independent evidence.
+- validate_aa.py TAG runs the disjoint document questions on a fresh service and skips completed items. It repairs filenames with misdecoded ZIP metadata but requires an exact normalized match and byte-identical duplicates.
+- stream_smoke.sh is an AI Deploy lab recipe using private env, start and configuration inputs. stream_smoke.py checks receipts and content after an NVMe restart. Never reuse a snapshot after any model, binary, plugin, writer, template or cache-policy change. Namespace private files by these inputs. The rejection gate tests an incompatible dtype, not all such changes.

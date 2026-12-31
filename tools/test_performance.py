@@ -333,6 +333,55 @@ class VisionProfiles(unittest.TestCase):
                 self.assertNotIn("anchored-gqa16", plan["selected"])
                 self.assertNotIn("row-relative-gqa16-window", plan["selected"])
 
+    def test_g32_profile(self):
+        from tempfile import TemporaryDirectory
+        model = "muse-int4-iq4r-v4"
+        hw = dict(hardware(), MemAvailable=39<<30)
+        plan = p.resolve(model, hw, route="g32")
+        self.assertEqual(plan["settings"]["kv-cache-dtype"], "i8")
+        self.assertEqual(plan["settings"]["kv-streaming"], "off")
+        self.assertEqual(plan["environment"]["RAD_MUSE_GLOBAL_KV"], "g32")
+        self.assertNotIn("RAD_MUSE_GLOBAL_KV", p.resolve(model, hw)["environment"])
+        with self.assertRaises(ValueError):
+            p.native(plan)  # preview has no verified model or plugins
+        for name, host in ((model, hardware(1)), ("muse-int4-iq3r-v4", hw),
+                           (model, dict(hw, MemAvailable=31<<30))):
+            with self.assertRaises(ValueError):
+                p.resolve(name, host, route="g32")
+        with TemporaryDirectory() as tmp:
+            core = Path(tmp)/"hip/bin/radiance"
+            core.parent.mkdir(parents=True)
+            core.write_bytes(b"wrong")
+            with self.assertRaisesRegex(ValueError, "asset mismatch"):
+                p.resolve(model, hw, assets=tmp, route="g32")
+
+    def test_g32_complete_bundle(self):
+        from tempfile import TemporaryDirectory
+        import efficient214
+        model = "muse-int4-iq4r-v4"
+        hw = dict(hardware(), MemAvailable=39<<30)
+        for i, card in enumerate(hw["cards"], 1):
+            card["unique_id"] = f"{i:016x}"
+        kit = Path(__file__).resolve().parents[1]/"upstream/standalone-214"
+        pins = json.loads((kit/"profile.json").read_text())["files"]
+        pins.update(json.loads((kit/"returning.json").read_text())["base"])
+        pins.update(json.loads((kit/"g32/assets.json").read_text())["files"])
+        with TemporaryDirectory() as tmp, patch.object(p, "identify", return_value=(model, "sha256")):
+            for rel in pins:
+                asset = Path(tmp)/rel
+                asset.parent.mkdir(parents=True, exist_ok=True)
+                asset.touch()
+            with patch.object(efficient214, "_asset_sha", lambda path: pins[path.relative_to(tmp).as_posix()]):
+                auto = p.resolve(model, hw, assets=tmp)
+                self.assertFalse(auto["missing"])
+                self.assertEqual(auto["route"], "g32")
+                self.assertEqual(auto["environment"]["RAD_MUSE_GLOBAL_KV"], "g32")
+                fallback = p.resolve(model, hw, route="returning", assets=tmp)
+                self.assertNotIn("RAD_MUSE_GLOBAL_KV", fallback["environment"])
+                pins["live/auto.so"] = "stale"
+                with self.assertRaisesRegex(ValueError, "asset mismatch"):
+                    p.resolve(model, hw, assets=tmp)
+
     def test_returning_agents(self):
         model = "muse-int4-iq4r-v4"
         hw = dict(hardware(), MemAvailable=39<<30)

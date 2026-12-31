@@ -8,7 +8,12 @@ import yaml
 from muse_vision import REFRESH, VISION, configure
 
 
+def _asset_sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def resolve(root, report, model, assets, route, overrides, image):
+    use_auto = route in (None, "auto")
     refreshed = report["model"] in REFRESH
     text = refreshed and overrides == {"mm-max-patches": 0}
     vision = report["model"] in VISION
@@ -16,6 +21,7 @@ def resolve(root, report, model, assets, route, overrides, image):
         None,
         "auto",
         "returning",
+        "g32",
         "cold",
     ):
         raise ValueError(
@@ -128,7 +134,7 @@ def resolve(root, report, model, assets, route, overrides, image):
                 route = "returning"
             else:
                 report["admission"] += " Returning profile needs 32 GiB available RAM. Using the standard core."
-    if route == "returning":
+    if route in ("returning", "g32"):
         if report["model"] != "muse-int4-iq4r-v4" or tp != 2:
             raise ValueError("returning requires Muse IQ4R V4 TP2")
         if report["hardware"].get("MemAvailable", 0) < 32 * 2**30:
@@ -149,6 +155,25 @@ def resolve(root, report, model, assets, route, overrides, image):
                       observations=[])
         report["selected"].extend(["wide-tail", "restore-interleave"])
         report["admission"] += " Use a 40 GiB or larger container and check its available memory independently."
+        # Match the dedicated build first. The loop below still checks every asset.
+        codec = json.loads((kit / "g32/assets.json").read_text())
+        core = Path(assets) / "hip/bin/radiance" if assets else None
+        dedicated = (core is not None and core.is_file()
+                     and _asset_sha(core) == codec["files"]["hip/bin/radiance"])
+        if dedicated or route == "g32":
+            if (codec["model"] != warm["model"]
+                    or codec["patch"] != hashlib.sha256((kit / "muse-g32.patch").read_bytes()).hexdigest()
+                    or set(codec["files"]) != {"hip/bin/radiance", "live/auto.so",
+                        "hip/radiance_home/architectures/museglimmer.so",
+                        "hip/radiance_home/kernels/libgeneric.so",
+                        "hip/radiance_home/kernels/libr4d.so"}):
+                raise ValueError("invalid G32 receipt")
+            pins = {**pins, **codec["files"]}
+            if use_auto or route == "g32":
+                report.update(route="g32", evidence="upstream/standalone-214/g32/assets.json")
+                report["selected"].append("global-g32-local-i8")
+                report["environment"]["RAD_MUSE_GLOBAL_KV"] = "g32"
+                report["admission"] += " Use the bundle environment. Check global 32.50 KiB and local 158.44 KiB pages."
     if report["identity"] != "sha256":
         report["missing"].append("original model file")
     # ROCr numeric ordinals can hide the second GPU inside an isolated
@@ -184,7 +209,7 @@ def resolve(root, report, model, assets, route, overrides, image):
         path = Path(assets) / name if assets else None
         if path is None or not path.is_file():
             report["missing"].append(name)
-        elif hashlib.sha256(path.read_bytes()).hexdigest() != pins[name]:
+        elif _asset_sha(path) != pins[name]:
             raise ValueError("2.14 asset mismatch: " + name)
         elif not name.startswith("hip/radiance_home/"):
             verified[dest] = str(path.resolve())

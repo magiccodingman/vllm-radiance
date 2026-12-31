@@ -4,10 +4,10 @@ import argparse
 import hashlib
 import itertools
 import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
-
 from quality_inputs import TOKENIZER, Tokenizer, split
 
 
@@ -106,11 +106,13 @@ class Cache:
         return x
 
 
-def compare(caches, targets):
+def compare(caches, targets, workers):
     pairs = list(itertools.permutations(caches, 2))
     kl = {p: np.empty(len(targets)) for p in pairs}
     top = {a: np.empty(len(targets), dtype=int) for a in caches}
-    for start in range(0, len(targets), 8):
+
+    # Each job owns disjoint output rows. Keep the reduction order identical.
+    def block(start):
         sl = slice(start, start + 8)
         logits = {a: c.read(sl, targets) for a, c in caches.items()}
         for a, p in logits.items():
@@ -124,10 +126,18 @@ def compare(caches, targets):
                 if not np.isfinite(d).all() or d.min() < -1e-10:
                     raise ValueError(f"Invalid directional KL {a} -> {b}")
                 kl[a, b][sl] = d
+
+    starts = range(0, len(targets), 8)
+    if workers == 1:
+        for start in starts:
+            block(start)
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            list(pool.map(block, starts))
     return top, kl
 
 
-def score(path, roots):
+def score(path, roots, workers=1):
     meta, tokens, answer, sources, targets = corpus(path)
     caches = {p.name: Cache(p, meta, tokens) for p in roots}
     first = next(iter(caches.values()))
@@ -137,7 +147,7 @@ def score(path, roots):
         raise ValueError(
             "Require unique cache names and matched model, format, vocab and top count"
         )
-    top, kl = compare(caches, targets)
+    top, kl = compare(caches, targets, workers)
 
     def summary(mask):
         arms = {}
@@ -191,6 +201,7 @@ if __name__ == "__main__":
     )
     ap.add_argument("corpus", type=Path)
     ap.add_argument("caches", type=Path, nargs="+")
+    ap.add_argument("--workers", type=int, choices=range(1, 5), default=1)
     args = ap.parse_args()
     if len(args.caches) < 2:
         ap.error("Supply at least two recordings")
@@ -201,4 +212,8 @@ if __name__ == "__main__":
             for part in frozen["splits"].values()
         ):
             ap.error("Corpus or tokenizer differs from the manifest")
-    print(json.dumps(score(args.corpus, args.caches), indent=2, allow_nan=False))
+    print(
+        json.dumps(
+            score(args.corpus, args.caches, args.workers), indent=2, allow_nan=False
+        )
+    )

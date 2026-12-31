@@ -2,11 +2,22 @@
 
 import csv
 import sys
+import unicodedata
 import zipfile
 
 from ladder import Path, hashlib, httpx, json, os, time
 
 z = zipfile.ZipFile("aa.zip")
+
+
+def canonical(name):
+    try:
+        name = name.encode("cp437").decode("utf-8")
+    except UnicodeError:
+        pass
+    return unicodedata.normalize("NFC", name)
+
+
 tag = sys.argv[1]
 out = Path("data/" + tag + "-aa.jsonl")
 seen = {json.loads(r)["qid"] for r in out.open()} if out.exists() else set()
@@ -37,7 +48,9 @@ with (
             continue
         p = "Use only the documents below. Answer the final question briefly.\n"
         for name in r["data_source_filenames"].split(";"):
-            matches = [k for k in z.namelist() if k.endswith("/" + name)]
+            matches = [
+                k for k in z.namelist() if canonical(k).endswith("/" + canonical(name))
+            ]
             assert matches and len({z.read(k) for k in matches}) == 1, matches
             p += name + "\n" + z.read(matches[0]).decode() + "\n\n"
         p += r["question"] + "\nGive only the short answer."
