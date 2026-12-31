@@ -46,3 +46,9 @@ concurrency. Acceptance divides accepted draft tokens by proposed draft
 tokens. Hybrid lookup and neural proposals may share counters. A one-token
 fixed-prefix API check controls history but cannot establish that the engine
 actually ran a multi-token verifier.
+
+[Decoder receipts](../evidence/native/cuts.jsonl) cover baseline, K48 and
+the block-price model. For each artifact all 2,215,116,800 selected FP32
+words from 104 matrices were byte-identical to slices of the unsplit
+libquant result. The checks exercise the 10,240 / 9,728 split. The old
+9,984 boundary fails the layout check as expected.
