@@ -514,3 +514,10 @@ applying coordinate descent to every site. The mixed-length donor is
 screen activations. Keep these local tests separate from likelihood.
 The [full mixed-context receipt](evidence/encoding/multi-full.json) pins
 the resulting per-layer calibration moments.
+
+The [same-process replay](evidence/heldout/paired/paired.json) on these
+same 60 documents measured 0.02668143 → 0.02338410, a 12.36% reduction
+(9.51–14.89% paired document interval), with 49 documents improved.
+High-margin disagreements fell from 270 to 223 and p99 from 0.38125 to
+0.32732. The control differed from the archive, consistent with the attention
+variability above. Retain both measurements. They are correlated.
