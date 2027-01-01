@@ -58,6 +58,8 @@ def run(which, names, fast=False, diagnostic=None, tier=None, policy="block"):
         "relative",
         "guarded",
         "refined",
+        "gradient",
+        "robust",
         "microq",
         "microgate",
         "microother",
