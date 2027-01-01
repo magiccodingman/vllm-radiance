@@ -23,6 +23,7 @@ from score import dist, panel, summary
 from candidate import Candidate
 from device_bound import bound
 from pricing.prices import BASE_SHA, overlay, selection
+from pricing.tiers import PINS
 from refit.fit import install
 
 
@@ -47,9 +48,19 @@ def refitted(base, name):
 
 
 @torch.inference_mode()
-def run(which, names, fast=False, diagnostic=None):
+def run(which, names, fast=False, diagnostic=None, tier=None):
     historic = which == "heldout"
-    if historic:
+    if tier:
+        if (
+            tier not in PINS
+            or names != ["control", "trial"]
+            or diagnostic
+            or which not in ("screen", "confirm", "heldout", "fresh")
+        ):
+            raise ValueError("use paired tier inputs")
+        dest = Path("evaluation/transfer") / tier / which
+        dest.mkdir(parents=True, exist_ok=False)
+    elif historic:
         if (
             not diagnostic
             or not re.fullmatch(r"[a-z][a-z0-9_]+", diagnostic)
@@ -73,7 +84,9 @@ def run(which, names, fast=False, diagnostic=None):
         from fast_decode import read
 
         if names[0] != "control" or (
-            not historic and not Path(f"evaluation/{which}-control.json").exists()
+            not tier
+            and not historic
+            and not Path(f"evaluation/{which}-control.json").exists()
         ):
             raise ValueError(
                 "accelerated screening requires an existing control and control first"
@@ -97,12 +110,36 @@ def run(which, names, fast=False, diagnostic=None):
     with torch.device("meta"):
         model = MuseGlimmerTextModel(cfg).eval()
     rope = MuseGlimmerTextRotaryEmbedding(cfg, device="cuda")
-    base = Candidate("INT4", Path("/old/IQ3R-plus.rad"))
-    assert base.sha == BASE_SHA
+    base = Candidate("INT4", Path("/old") / f"{tier or 'IQ3R'}-plus.rad")
+    assert base.sha == (PINS[tier] if tier else BASE_SHA)
     candidates = {"control": base}
     swaps = {"control": {}}
     for name in names:
-        if name == "ctx3":
+        if name == "blockfile" and not tier:
+            path = Path("/models/priced_block.rad")
+            c = Candidate("INT4", path)
+            assert (
+                c.sha
+                == "3307f48b941c0ff41cd1f16ea423e3f408c52e5b1486d575dfcacc998a9bc9c0"
+            )
+            assert path.stat().st_size == base.path.stat().st_size
+            candidates[name] = c
+            # Read all matrices independently for this frozen comparison.
+            swaps[name] = dict.fromkeys(c.plan, name)
+        elif name == "trial" and tier:
+            path = Path("/models") / f"{tier}-block.rad"
+            c = Candidate("INT4", path)
+            assert path.stat().st_size == base.path.stat().st_size
+            data = json.loads(path.with_suffix(".json").read_text())
+            old = json.loads(base.path.with_suffix(".json").read_text())
+            altered = {
+                k for k, v in data["weights"].items() if old["weights"][k][1] != v[1]
+            }
+            if not altered or altered != set(data["changed"]):
+                raise ValueError("transfer payload drift")
+            candidates[name] = c
+            swaps[name] = dict.fromkeys(altered, name)
+        elif name == "ctx3":
             file = Path("/models/ctx3.rad")
             c = Candidate("INT4", file)
             data = json.loads(file.with_suffix(".json").read_text())
@@ -253,7 +290,7 @@ def run(which, names, fast=False, diagnostic=None):
         metrics = summary(z)
         report = {
             "panel": which,
-            "base": BASE_SHA,
+            "base": base.sha,
             "name": name,
             "identity": candidates[name].sha,
             "metrics": metrics,
@@ -266,7 +303,11 @@ def run(which, names, fast=False, diagnostic=None):
         if historic:
             from regression import compare
 
-            historical = np.load("/comparison/evaluation/INT4-IQ3R-1_to_2.npy")
+            historical = np.load(
+                f"/v5/evaluation/{tier}-plus-heldout-0_to_1.npy"
+                if tier
+                else "/comparison/evaluation/INT4-IQ3R-1_to_2.npy"
+            )
             assert np.array_equal(historical[:, 2:4], z.numpy()[:, 2:4])
             if name == "control":
                 control = z.numpy()
@@ -276,6 +317,8 @@ def run(which, names, fast=False, diagnostic=None):
                 (dest / "paired.json").write_text(json.dumps(result, indent=2))
                 print(result, flush=True)
             report["diagnostic_only"] = True
+            prefix = str(dest / (which + "-" + name))
+        elif tier:
             prefix = str(dest / (which + "-" + name))
         elif diagnostic is not None:
             old_path = Path(prefix + ".json")
@@ -329,9 +372,10 @@ if __name__ == "__main__":
         "--diagnostic",
         help="save a separate paired diagnostic replay, reporting historical drift",
     )
+    parser.add_argument("--tier", choices=PINS)
     args = parser.parse_args()
     if len(set(args.variants)) != len(args.variants) or any(
         not re.fullmatch(r"[a-z][a-z0-9.+_-]*", v) for v in args.variants
     ):
         parser.error("supply distinct candidate names")
-    run(args.panel, args.variants, args.fast, args.diagnostic)
+    run(args.panel, args.variants, args.fast, args.diagnostic, args.tier)

@@ -20,6 +20,7 @@ from hidden import forward_layer
 
 from candidate import Candidate
 from device_bound import bound
+from pricing import tiers
 from pricing.prices import BASE, BASE_SHA, HIGH, KV, LOW, OLD, WIDE, donor, width
 from refit.fit import SITES
 
@@ -38,17 +39,21 @@ def bind(params, key, cand, i, fast):
 
 
 @torch.inference_mode()
-def measure(fast=False):
+def measure(fast=False, tier=None):
     bound()
-    path = Path("evaluation/layer-prices.json")
+    path = Path(
+        f"evaluation/{tier}-prices.json" if tier else "evaluation/layer-prices.json"
+    )
     assert not path.exists()
     src = Source("INT4")
-    base = Candidate("INT4", OLD / BASE)
-    assert base.sha == BASE_SHA
+    base = Candidate("INT4", OLD / (f"{tier}-plus.rad" if tier else BASE))
+    assert base.sha == (tiers.PINS[tier] if tier else BASE_SHA)
+    pool = tiers.donors() if tier else {n: donor(n) for n in (LOW, HIGH, KV, WIDE)}
+    choices = tiers.choices(tier, base.obj, pool) if tier else {}
     donors = {}
-    for name in (LOW, HIGH, KV, WIDE):
+    for name in pool:
         c = copy(base)
-        c.obj = donor(name)
+        c.obj = pool[name]
         c.data = np.memmap(c.obj.path, dtype="u1", mode="c")
         donors[name] = c
     raw = (ROOT / "calibration/inputs/expected.i32").read_bytes()
@@ -97,21 +102,26 @@ def measure(fast=False):
         original = compute(params)
         for site in (*SITES, "attn_output"):
             key = f"blk.{i}.{site}.weight"
-            bits = width(base.obj, key)
-            name = (
-                WIDE
-                if site == "attn_output"
-                else KV
-                if site in ("attn_k", "attn_v")
-                else (HIGH if bits == 3 else LOW)
-            )
-            new = width(donor(name), key)
-            if new == bits:
-                continue
-            if name == WIDE:
-                assert bits == 5 and new in (6, 7)
+            if tier:
+                if key not in choices:
+                    continue
+                name = choices[key]
             else:
-                assert (bits, new) == {HIGH: (3, 4), LOW: (4, 3), KV: (4, 5)}[name]
+                bits = width(base.obj, key)
+                name = (
+                    WIDE
+                    if site == "attn_output"
+                    else KV
+                    if site in ("attn_k", "attn_v")
+                    else (HIGH if bits == 3 else LOW)
+                )
+                new = width(donor(name), key)
+                if new == bits:
+                    continue
+                if name == WIDE:
+                    assert bits == 5 and new in (6, 7)
+                else:
+                    assert (bits, new) == {HIGH: (3, 4), LOW: (4, 3), KV: (4, 5)}[name]
             trial = params.copy()
             bind(trial, key, donors[name], i, fast)
             gain = original - compute(trial)
@@ -128,4 +138,6 @@ def measure(fast=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--fast", action="store_true")
-    measure(parser.parse_args().fast)
+    parser.add_argument("--tier", choices=tiers.PINS)
+    args = parser.parse_args()
+    measure(args.fast, args.tier)

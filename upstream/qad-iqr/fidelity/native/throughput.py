@@ -52,14 +52,22 @@ def wave(dest, tag, prompts, tokens):
         gate.wait()
         return server.generate(prompt, tokens)
 
-    before = server.stats()
+    # Retain all server counters outside the timed window. Some builds
+    # expose additional speculation and prefix metrics beyond stats().
+    def snapshot(moment):
+        with server.request("/metrics") as response:
+            metrics = response.read().decode()
+        (dest / f"{tag}.{moment}.metrics").write_text(metrics)
+        return server.counters(metrics)
+
+    before = snapshot("before")
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(prompts)) as ex:
         jobs = [ex.submit(worker, p) for p in prompts]
         start = time.monotonic()
         gate.wait()
         rows = [job.result() for job in jobs]
         elapsed = time.monotonic() - start
-    counters = {k: v - before[k] for k, v in server.stats().items()}
+    counters = {k: v - before[k] for k, v in snapshot("after").items()}
     for row in rows:
         # Client-level global metrics overlap under concurrency.
         del row["acceptance"], row["counters"]

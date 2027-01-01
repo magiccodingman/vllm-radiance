@@ -48,7 +48,7 @@ case $mode in
  apps) sed -i 's/max-model-len: 4096/max-model-len: 32768/;s/max-num-seqs: 4/max-num-seqs: 1/' "$w/profile.yaml";;
  vision) sed -i "/mm-max-patches/d" "$w/profile.yaml";;
  timing) sed -i 's/max-num-seqs: 4/max-num-seqs: 32/' "$w/profile.yaml";;
- history) ;;
+ history) sed -i "s/prefix-cache-mib: 0/prefix-cache-mib: 512/" "$w/profile.yaml";;
  speed) ;;
  *) exit 2;;
 esac

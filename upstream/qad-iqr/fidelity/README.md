@@ -521,3 +521,34 @@ same 60 documents measured 0.02668143 → 0.02338410, a 12.36% reduction
 High-margin disagreements fell from 270 to 223 and p99 from 0.38125 to
 0.32732. The control differed from the archive, consistent with the attention
 variability above. Retain both measurements. They are correlated.
+
+### Frozen IQ3R choice
+
+The full dual encoder ran 17m57s from entry to return. Assembly verified
+575 tensors, including all 104 three-bit replacements. The resulting text
+SHA-256 is `7f1f56befb967a1818593a5a33d1e67d4e5a84b3441f3c1cb9b789d7fd386dbe`.
+The cut test passed. [Paired development records](evidence/encoding/interaction)
+compare 8,192 positions per panel in one process per column.
+
+| Model | Screen KL | Confirmation KL |
+| --- | ---: | ---: |
+| Control | 0.027359 | 0.017393 |
+| Query | 0.026673 | 0.016297 |
+| Block price | 0.026656 | 0.016857 |
+| Mixed-context calibration | 0.028297 | 0.019031 |
+| Block price with mixed contexts | 0.029101 | 0.020473 |
+
+Reject both mixed-context variants. Their local error improvement failed to
+transfer to full-model fidelity on both panels. Freeze the block-price
+artifact before fresh evaluation. Check tail risk explicitly. On the
+[paired historical records](evidence/heldout/paired/distribution.json), the
+relative reduction stayed between 11.95% and 12.94% leaving out any one
+document, but agent p99 rose from 0.566 to 0.599 and the two biggest
+increases came from this slice. The original separate-process comparison
+also saw worse agent p99. Do not optimize on these individual examples.
+
+~~~sh
+python scan.py fresh control blockfile
+python distribution.py fresh evaluation blockfile
+python distribution.py heldout evaluation/diagnostics/historical_block2 priced_block
+~~~

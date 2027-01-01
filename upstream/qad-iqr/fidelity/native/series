@@ -1,0 +1,47 @@
+#!/bin/bash
+# One matched group. New prefixes preserve failed sessions on retry.
+set -euo pipefail
+cd "${MUSE_LAB:?}"
+prefix=$1
+base=$2
+trial=$3
+group=$4
+[[ $prefix =~ ^[a-z0-9_-]+$ && -s $base && -s $trial && "$base" != "$trial" ]]
+export PYTHONPATH=$PWD/source:$PWD
+run(){
+    local tag=$prefix-$1-$2-$3-$4-$5 model=$base
+    if [[ $1 = trial ]];then model=$trial;fi
+    date -u
+    echo "$tag $model"
+    test ! -e PAUSE
+    bash review/native/run "$tag" "$model" "$3" "$2" "$4" "$5"
+    test -s "reports/$tag/server.log"
+    if [[ $4 == apps ]]; then
+        python3 -B appgrade.py "reports/$tag"
+        python3 -B review/native/tasks.py grade "reports/$tag"
+    fi
+    sleep 7
+}
+case "$group" in
+ timing)
+    for rep in 1 2 3; do
+        for tp in 1 2; do
+            for width in 0 15; do
+                order=(base trial)
+                if (( (rep+tp+width)%2 )); then order=(trial base);fi
+                for variant in "${order[@]}"; do
+                    run "$variant" "$tp" "$width" timing "$rep"
+                done
+            done
+        done
+    done;;
+ history|apps)
+    for tp in 1 2;do
+        for variant in base trial;do
+            for width in 0 15;do run "$variant" "$tp" "$width" "$group" 1;done
+        done
+    done;;
+ vision)
+    for tp in 1 2; do run trial "$tp" 15 vision 1;done;;
+ *) exit 2;;
+esac
