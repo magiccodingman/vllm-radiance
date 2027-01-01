@@ -1,0 +1,79 @@
+#!/bin/bash
+set -euo pipefail
+cd "${MUSE_LAB:?set MUSE_LAB to the lab root}"
+X=${PWD%/*}; L=$X/muse-lowbit-v4
+id0=${MUSE_DEVICE_0:?supply verified primary unique ID}
+id=${MUSE_DEVICE_1:?supply verified secondary unique ID}
+[[ $id0 =~ ^[0-9a-f]{16}$ && $id =~ ^[0-9a-f]{16}$ && $id != "$id0" ]]
+exec 9>"$L/scratch/gpu-0000-06-00-0-research.lock"
+flock -n 9 || exit 75
+if test -e "$PWD/PAUSE";then echo "GPU 1 reserved elsewhere" >&2; exit 76;fi
+pci=0000:06:00.0
+node=$(realpath /dev/dri/by-path/pci-$pci-render)
+test "$node" = /dev/dri/renderD129
+test "$(cat /sys/bus/pci/devices/$pci/unique_id)" = "$id"
+test "$(cat /sys/bus/pci/devices/$pci/mem_info_vram_used)" -lt 1073741824
+sudo -n amd-smi process -g 1 |grep -q 'No running processes detected'
+test "$(awk '/MemAvailable:/{print $2}' /proc/meminfo)" -gt 25000000
+exec 8>"$L/scratch/gpu-0000-03-00-0-research.lock"
+flock -n 8 || exit 75
+test "$(cat /sys/bus/pci/devices/0000:03:00.0/unique_id)" = "$id0"
+sudo -n amd-smi process -g 0 |grep -q 'No running processes detected'
+test "$(awk '/MemAvailable:/{print $2}' /proc/meminfo)" -gt 30000000
+
+tp=$4
+mode=$5
+[[ $tp = 1 || $tp = 2 ]]
+test "$(cat /sys/bus/pci/devices/0000:03:00.0/mem_info_vram_used)" -lt 1073741824
+test "$(realpath /dev/dri/by-path/pci-0000:03:00.0-render)" = /dev/dri/renderD128
+devs=(--device="$node" -e ROCR_VISIBLE_DEVICES=GPU-$id)
+if [[ $tp = 2 ]];then devs=(--device=/dev/dri/renderD128 --device="$node" -e ROCR_VISIBLE_DEVICES=GPU-$id0,GPU-$id);fi
+d(){ sudo -n docker "$@"; }
+[[ $1 =~ ^[a-z0-9_-]+$ && ( $3 == 0 || $3 == 15 ) ]]
+w="$PWD/reports/$1"
+mkdir "$w"
+model=$2
+width=$3
+test -s "$model"
+home=/opt/radiance/share/radiance
+sed -e 's|/models/mix-efficient-df.rad|/model.rad|' -e "s/tokens: 15$/tokens: $width/" recipes/template.yaml >"$w/profile.yaml"
+sed -i 's/kv-cache-dtype: bf16/kv-cache-dtype: i8/;s/max-num-batched-tokens: 1024/max-num-batched-tokens: 4096/' "$w/profile.yaml"
+if test "$width" = 15;then
+ echo '    draft-short-from: 3' >>"$w/profile.yaml"
+ echo '    draft-verify: token' >>"$w/profile.yaml"
+fi
+echo "    mm-max-patches: 0" >>"$w/profile.yaml"
+if [[ $tp = 2 ]];then sed -i 's/^cards:.*/cards: [0, 1]/;s/tp: 1/tp: 2/' "$w/profile.yaml";fi
+case $mode in
+ apps) sed -i 's/max-model-len: 4096/max-model-len: 32768/;s/max-num-seqs: 4/max-num-seqs: 1/' "$w/profile.yaml";;
+ vision) sed -i "/mm-max-patches/d" "$w/profile.yaml";;
+ timing) sed -i 's/max-num-seqs: 4/max-num-seqs: 32/' "$w/profile.yaml";;
+ history) sed -i "s/prefix-cache-mib: 0/prefix-cache-mib: 512/" "$w/profile.yaml";;
+ speed) ;;
+ *) exit 2;;
+esac
+name=muse-fid-serve-$1
+image=sha256:b56da29bb34220667a785a6f0c576ab4ba8d5a371dfea884c1f62b3f79502c51
+d run -d --name "$name" -p 127.0.0.1::17439 --memory=26g --memory-swap=26g --cpus=8 --device=/dev/kfd "${devs[@]}" -e RADIANCE_HOME="$home" -e HSA_FORCE_FINE_GRAIN_PCIE=1 -e HSA_ENABLE_IPC_MODE_LEGACY=0 -v "$X/muse-iqr-v5/assets/hip/radiance_home:$home:ro" -v "$X/muse-iqr-v5/assets/hip/bin/radiance:/opt/radiance/bin/radiance:ro" -v "$X/muse-iqr-v5/assets/live/auto.so:$home/architectures/museglimmer.so:ro" -v "$X/muse-iqr-v5/assets/live/grouped.so:$home/kernels/museqad.so:ro" -v "$X/muse-iqr-v5/assets/libomp.so:/usr/lib/x86_64-linux-gnu/libomp.so:ro" -v "$model:/model.rad:ro" -v "$PWD/recipes:/recipes:ro" -v "$w/profile.yaml:/profile.yaml:ro" "$image" --config /profile.yaml >"$w/cid"
+cid=$(cat "$w/cid")
+cleanup(){ d stop -t 12 "$cid" >/dev/null; d logs "$cid" >"$w/server.log" 2>&1; d rm "$cid" >/dev/null; }
+trap cleanup EXIT
+port=$(d port "$cid" 17439/tcp|cut -d: -f2)
+case "$mode" in
+ apps|timing|history) client_cmd=(review/native/throughput.py "$port" "$w" "$mode" "${6:-0}");;
+ *) client_cmd=("$mode.py" "$port" "$w");;
+esac
+export PYTHONPATH="$PWD/source:$PWD"
+timeout 480 python3 -u "${client_cmd[@]}" >"$w/speed.log" 2>&1 &
+client=$!
+pid=$(d inspect -f '{{.State.Pid}}' "$cid")
+while kill -0 "$client" 2>/dev/null; do
+ if test -r "/proc/$pid/status"; then
+   awk '/^VmRSS:|^VmHWM:/ {printf "%s %s ", $1,$2} END {print ""}' "/proc/$pid/status" >> "$w/host-kib"
+ fi
+ paste /sys/bus/pci/devices/{0000:03:00.0,0000:06:00.0}/mem_info_vram_used >>"$w/vram"
+ if [ "$(d inspect -f '{{.State.Running}}' "$cid")" != true ];then kill "$client" 2>/dev/null || true;exit 73;fi
+ sleep 1
+done
+wait "$client"
+cat "$w/speed.log"

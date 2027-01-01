@@ -161,22 +161,17 @@ Use [the Qwen4 Compose example](docker-compose.qwen4.example.yml) in its own
 project. It starts at TP2 with FP8 KV, zero general CPU weight offload, a
 32,768-token context, two sequences, and one MTP draft token. Choose the
 Engram mode explicitly. Direct io_uring uses the scoped Docker seccomp profile.
-The example defaults to shared-memory RCCL. The qualification notes compare
-that transport with peer IPC for coding and mixed-context workloads.
-The qualification notes give the measured limits for longer contexts and
-mixed workloads, including the current restriction on concurrent host KV.
-The unpacked Triton GDN candidate uses three draft tokens and explicit
-graph and recurrence overrides. Its live tool and JSON gates and
-216-request soak are indexed in the qualification notes.
+The qualification notes compare default shared-memory RCCL with peer IPC,
+cover long and mixed contexts and concurrent host KV limits, and link tool,
+JSON and 216-request soak results for unpacked Triton GDN with three draft
+tokens and explicit graph and recurrence overrides.
 
 The [opt-in Qwen4 DFlash2 profile](docs/maintenance/QWEN4_DECODE_PERFORMANCE.md)
 uses a separate image and a pinned three-token drafter. On dual R9700s
 with FP8 KV and disk-backed Engram, it raised matched BetterBench decode
 from 82 to 147 tok/s and single-stream C# decode at 65K from 88–89 to
 171–176 tok/s. The packaged image passed restart and two concurrent
-130,048-token requests without host KV offload. The profile links to
-setup steps, correctness checks, benchmark receipts, and tested limits.
-Native MTP remains the Qwen4 default.
+130,048-token requests without host KV offload. Native MTP remains the Qwen4 default.
 
 Portable defaults remain non-speculative (`RADIANCE_FAST_DRAFT=0`, no speculative config).
 The native GDN extreme-decay correction is included; rebuild state computed under the old scan.
@@ -450,26 +445,18 @@ and an earlier mismatched combination caused sustained TP hangs.
 - [Benchmark laboratory usage](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/benchmarks/README.md)
 - [Complete runtime knob reference](https://gitlab.sayou.io/lance-wright/vllm-radiance/-/blob/main/DOCKERHUB.md)
 
-The source repository is the canonical location for detailed qualification evidence. This landing page is
-intentionally concise so the same content can be published as the Docker Hub repository overview.
-
 ## Upstream and attribution
 
-The [standalone Radiance project](https://git.stilldeadco.de/radiance/radiance-ro)
-supplies the pinned 2.14 base. Our vLLM image separately uses selected
-attention and GDN scan kernels adapted to its retained Python ABI. Two
-RDNA4 efforts underpin this fork:
+[Standalone Radiance](https://git.stilldeadco.de/radiance/radiance-ro)
+is pinned to 2.14. Our vLLM image adapts attention and GDN scan kernels
+to its Python ABI.
 
 - [StillDeadcode/vllm-radiance](https://codeberg.org/StillDeadcode/vllm-radiance) and
-  [StillDeadcode/libr4d](https://codeberg.org/StillDeadcode/libr4d) provide the core Radiance runtime and
-  hand-written gfx1201 kernels.
-- [ggz14/radiance-vllm-mxfp4](https://codeberg.org/ggz14/radiance-vllm-mxfp4), authored by Brian, is the
-  source of the native Quark MXFP4/W4A8 work and the RX3/RX4 optimization series adapted here. Its original
-  authorship is preserved in the Git history.
-
-The continuation pins the exact audited ggz14 upstream commit in its qualification report. Changes are
-ported selectively because this fork carries a different vLLM/libr4d base and additional DFlash and
-correctness patches; attractive results from incompatible or failed experiments are not silently copied.
+  [StillDeadcode/libr4d](https://codeberg.org/StillDeadcode/libr4d) supply the runtime and hand-written gfx1201 kernels.
+- Brian’s [ggz14/radiance-vllm-mxfp4](https://codeberg.org/ggz14/radiance-vllm-mxfp4)
+  supplies native Quark MXFP4/W4A8 and RX3/RX4 optimizations. The qualification
+  report pins the audited commit. Git preserves authorship. We port selectively
+  for this fork’s vLLM/libr4d base and DFlash and correctness patches.
 
 ### Experimental verify-head selection
 
