@@ -1,0 +1,24 @@
+{
+  "panel": "confirm",
+  "base": "652844024fe13109ec76fd57267b2ae4b854da09a0eef53542cfa7078c06a289",
+  "name": "query",
+  "identity": "virtual-a88c2444d4feda95bf02a06c7f0ec635cec7fb993adbd4007d9634c7bd418f9b",
+  "metrics": {
+    "n": 8192,
+    "mean": 0.016297333998381743,
+    "p50": 0.0005915016401224331,
+    "p95": 0.04748427172791405,
+    "p99": 0.28642719802065425,
+    "max": 2.8402458690825,
+    "top1": 0.9654541015625,
+    "flips_margin_gt_1": 21,
+    "ppl": [
+      2.261369682834719,
+      2.269926476717891
+    ]
+  },
+  "fast": true,
+  "token_sha": "3b3d916d6612eb983a0b1805cbd1773378c9e560b3d6c1ee1109222e11a053c6",
+  "historical_exact": false,
+  "diagnostic_only": true
+}

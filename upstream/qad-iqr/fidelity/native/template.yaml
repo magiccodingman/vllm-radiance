@@ -1,0 +1,20 @@
+server:
+  host: 0.0.0.0
+  port: 17439
+cards: [0]
+memory:
+  gpu-headroom-mib: 1536
+  host-floor-mib: 12288
+models:
+  muse:
+    model: /models/mix-efficient-df.rad
+    tp: 1
+    tp-wire: exact
+    override-chat-template: /recipes/muse-false.jinja
+    max-model-len: 4096
+    max-num-seqs: 4
+    max-num-batched-tokens: 1024
+    num-speculative-tokens: 15
+    kv-cache-dtype: bf16
+    weights-disk-tier: false
+    prefix-cache-mib: 0

@@ -1,0 +1,158 @@
+{
+  "iq3-base-1-0-timing-1": [
+    "M <= 32 (op #889) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           2.16 GiB   12% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2566, libgeneric 278, libr4d 2548, museqad 2 op bands",
+    "I                                            kv cache           2.16 GiB   12% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-base-1-0-timing-2": [
+    "M <= 32 (op #889) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           2.16 GiB   12% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2566, libgeneric 278, libr4d 2548, museqad 2 op bands",
+    "I                                            kv cache           2.16 GiB   12% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-base-1-0-timing-3": [
+    "M <= 32 (op #889) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           2.16 GiB   12% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2566, libgeneric 278, libr4d 2548, museqad 2 op bands",
+    "I                                            kv cache           2.16 GiB   12% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-base-1-15-timing-1": [
+    "M <= 512 (op #890) -> muse_qad_head (museqad, prio 100)",
+    "M <= 480 (op #1125) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           2.84 GiB   18% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2894, libgeneric 378, libr4d 2878, museqad 4 op bands",
+    "I                                            kv cache           2.84 GiB   18% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-base-1-15-timing-2": [
+    "M <= 512 (op #890) -> muse_qad_head (museqad, prio 100)",
+    "M <= 480 (op #1125) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           2.84 GiB   18% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2894, libgeneric 378, libr4d 2878, museqad 4 op bands",
+    "I                                            kv cache           2.84 GiB   18% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-base-1-15-timing-3": [
+    "M <= 512 (op #890) -> muse_qad_head (museqad, prio 100)",
+    "M <= 480 (op #1125) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           2.84 GiB   18% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2894, libgeneric 378, libr4d 2878, museqad 4 op bands",
+    "I                                            kv cache           2.84 GiB   18% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-base-2-0-timing-1": [
+    "M <= 32 (op #994) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           1.08 GiB   5% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2567, libgeneric 279, libr4d 2865, libref (host) 317, museqad 2 op bands",
+    "I                                            kv cache           1.08 GiB   5% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-base-2-0-timing-2": [
+    "M <= 32 (op #994) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           1.08 GiB   5% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2567, libgeneric 279, libr4d 2865, libref (host) 317, museqad 2 op bands",
+    "I                                            kv cache           1.08 GiB   5% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-base-2-0-timing-3": [
+    "M <= 32 (op #994) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           1.08 GiB   5% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2567, libgeneric 279, libr4d 2865, libref (host) 317, museqad 2 op bands",
+    "I                                            kv cache           1.08 GiB   5% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-base-2-15-timing-1": [
+    "M <= 512 (op #995) -> muse_qad_head (museqad, prio 100)",
+    "M <= 480 (op #1233) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           1.42 GiB   6% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2896, libgeneric 380, libr4d 3227, libref (host) 325, museqad 4 op bands",
+    "I                                            kv cache           1.42 GiB   6% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-base-2-15-timing-2": [
+    "M <= 512 (op #995) -> muse_qad_head (museqad, prio 100)",
+    "M <= 480 (op #1233) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           1.42 GiB   6% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2896, libgeneric 380, libr4d 3227, libref (host) 325, museqad 4 op bands",
+    "I                                            kv cache           1.42 GiB   6% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-base-2-15-timing-3": [
+    "M <= 512 (op #995) -> muse_qad_head (museqad, prio 100)",
+    "M <= 480 (op #1233) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           1.42 GiB   6% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2896, libgeneric 380, libr4d 3227, libref (host) 325, museqad 4 op bands",
+    "I                                            kv cache           1.42 GiB   6% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-trial-1-0-timing-1": [
+    "M <= 32 (op #889) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           2.16 GiB   12% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2566, libgeneric 278, libr4d 2548, museqad 2 op bands",
+    "I                                            kv cache           2.16 GiB   12% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-trial-1-0-timing-2": [
+    "M <= 32 (op #889) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           2.16 GiB   12% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2566, libgeneric 278, libr4d 2548, museqad 2 op bands",
+    "I                                            kv cache           2.16 GiB   12% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-trial-1-0-timing-3": [
+    "M <= 32 (op #889) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           2.16 GiB   12% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2566, libgeneric 278, libr4d 2548, museqad 2 op bands",
+    "I                                            kv cache           2.16 GiB   12% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-trial-1-15-timing-1": [
+    "M <= 512 (op #890) -> muse_qad_head (museqad, prio 100)",
+    "M <= 480 (op #1125) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           2.84 GiB   18% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2894, libgeneric 378, libr4d 2878, museqad 4 op bands",
+    "I                                            kv cache           2.84 GiB   18% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-trial-1-15-timing-2": [
+    "M <= 512 (op #890) -> muse_qad_head (museqad, prio 100)",
+    "M <= 480 (op #1125) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           2.84 GiB   18% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2894, libgeneric 378, libr4d 2878, museqad 4 op bands",
+    "I                                            kv cache           2.84 GiB   18% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-trial-1-15-timing-3": [
+    "M <= 512 (op #890) -> muse_qad_head (museqad, prio 100)",
+    "M <= 480 (op #1125) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           2.84 GiB   18% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2894, libgeneric 378, libr4d 2878, museqad 4 op bands",
+    "I                                            kv cache           2.84 GiB   18% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-trial-2-0-timing-1": [
+    "M <= 32 (op #994) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           1.08 GiB   5% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2567, libgeneric 279, libr4d 2865, libref (host) 317, museqad 2 op bands",
+    "I                                            kv cache           1.08 GiB   5% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-trial-2-0-timing-2": [
+    "M <= 32 (op #994) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           1.08 GiB   5% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2567, libgeneric 279, libr4d 2865, libref (host) 317, museqad 2 op bands",
+    "I                                            kv cache           1.08 GiB   5% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-trial-2-0-timing-3": [
+    "M <= 32 (op #994) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           1.08 GiB   5% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2567, libgeneric 279, libr4d 2865, libref (host) 317, museqad 2 op bands",
+    "I                                            kv cache           1.08 GiB   5% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-trial-2-15-timing-1": [
+    "M <= 512 (op #995) -> muse_qad_head (museqad, prio 100)",
+    "M <= 480 (op #1233) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           1.42 GiB   6% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2896, libgeneric 380, libr4d 3227, libref (host) 325, museqad 4 op bands",
+    "I                                            kv cache           1.42 GiB   6% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-trial-2-15-timing-2": [
+    "M <= 512 (op #995) -> muse_qad_head (museqad, prio 100)",
+    "M <= 480 (op #1233) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           1.42 GiB   6% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2896, libgeneric 380, libr4d 3227, libref (host) 325, museqad 4 op bands",
+    "I                                            kv cache           1.42 GiB   6% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ],
+  "iq3-trial-2-15-timing-3": [
+    "M <= 512 (op #995) -> muse_qad_head (museqad, prio 100)",
+    "M <= 480 (op #1233) -> muse_qad_head (museqad, prio 100)",
+    "kv cache           1.42 GiB   6% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and",
+    "I   kernel selection                   libavx (host) 2896, libgeneric 380, libr4d 3227, libref (host) 325, museqad 4 op bands",
+    "I                                            kv cache           1.42 GiB   6% of it -- backs 32 sequences all at 4096 tokens at once, which is the worst case and"
+  ]
+}

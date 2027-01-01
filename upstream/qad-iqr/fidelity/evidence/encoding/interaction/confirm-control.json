@@ -1,0 +1,24 @@
+{
+  "panel": "confirm",
+  "base": "652844024fe13109ec76fd57267b2ae4b854da09a0eef53542cfa7078c06a289",
+  "name": "control",
+  "identity": "652844024fe13109ec76fd57267b2ae4b854da09a0eef53542cfa7078c06a289",
+  "metrics": {
+    "n": 8192,
+    "mean": 0.017392626873268115,
+    "p50": 0.0005909867903446405,
+    "p95": 0.046663659139082644,
+    "p99": 0.29137314440279594,
+    "max": 4.608137289202124,
+    "top1": 0.9654541015625,
+    "flips_margin_gt_1": 20,
+    "ppl": [
+      2.261369682834719,
+      2.274347406046856
+    ]
+  },
+  "fast": true,
+  "token_sha": "3b3d916d6612eb983a0b1805cbd1773378c9e560b3d6c1ee1109222e11a053c6",
+  "historical_exact": false,
+  "diagnostic_only": true
+}
