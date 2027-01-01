@@ -552,3 +552,19 @@ python scan.py fresh control blockfile
 python distribution.py fresh evaluation blockfile
 python distribution.py heldout evaluation/diagnostics/historical_block2 priced_block
 ~~~
+
+### Fresh evidence for the locked candidate
+
+The [fresh score](evidence/fresh/distribution.json) compared the
+[original](evidence/fresh/fresh-control.json) against the
+[assembled file](evidence/fresh/fresh-blockfile.json), with independent
+native libquant decoding of every body matrix. On 24,576 positions the
+mean fell from 0.0227890 to 0.0224662 (1.42%). 32/48 documents improved.
+The stratified 95% interval for relative reduction is −4.09 to +6.47%.
+The historical 12% improvement does not generalize at the same magnitude.
+
+P99 went from 0.39680 to 0.39963. Top-1 agreement fell from 96.49% to
+96.34% and high-margin disagreements rose from 71 to 85. Agent mean
+improved 9.8%, tools and math each lost about 4.5%, and the long slice
+was essentially flat. Keep the exact file as an experiment pending
+native validation. Do not use fresh results to tune individual layers.
