@@ -33,6 +33,9 @@ def profile(root, available, digest=identity):
     models = config["models"]
     if len(models) != 2 or config["scheduler"]["max-in-flight"] != 32:
         raise ValueError("require a shared C32 fleet")
+    limits = {entry.get("max-model-len") for entry in models.values()}
+    if limits not in ({262144}, {524288}):
+        raise ValueError("require matching 256K or 512K model limits")
     seen = set()
     for entry in models.values():
         sha = digest(Path(entry["model"]))
@@ -56,7 +59,6 @@ def profile(root, available, digest=identity):
             "num-speculative-tokens": 15,
             "draft-short-from": 3,
             "max-num-seqs": 32,
-            "max-model-len": 262144,
             "max-num-batched-tokens": 1024 if primary else 4096,
             "checkpoint-policy": "tip-only",
             "checkpoint-slots": 40 if primary else 8,
