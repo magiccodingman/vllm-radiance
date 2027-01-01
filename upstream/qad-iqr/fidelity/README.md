@@ -635,3 +635,29 @@ text digest matched. TP2 partition checks covered 104 projections and
 2,215,116,800 decoded words. In 35 TP2 tasks, target-only improved
 32 to 34 (merge and limit recovered, JSON still failed). Adaptive tied
 at 33 with both missing merge and JSON. These are single task sweeps.
+
+### Smaller finalists
+
+| Tier | Historical KL, control / trial | Fresh KL, control / trial | Fresh high-margin flips | TP2 adaptive tasks |
+|---|---:|---:|---:|---:|
+| IQ2R-L | .069912 / .057626 | .042661 / .040936 | 116 / 101 | 34 / 33 |
+| IQ3R-S | .040824 / .039194 | .031273 / .027269 | 100 / 91 | 33 / 32 |
+
+The paired historical reductions were 17.57% and 3.99% respectively.
+Fresh document bootstrap intervals were -0.18 to +8.12% for IQ2R-L
+and +8.19 to +17.21% for IQ3R-S. IQ3R-S improved 40/48 fresh documents
+but historical maximum KL rose from 4.35 to 10.13 and fresh perplexity
+rose from 2.2320 to 2.2377. The IQ2R-L trial missed limit in addition
+to merge. IQ3R-S added a JSON miss to merge and limit.
+
+The initial native shard test rejected two-bit descriptors. The two
+observed descriptor digests now select the native 32 KiB table only in
+the offline partition checker. Fast GPU decoding is unchanged. Both
+files passed 104 projection checks each, then recovered the exact
+text hash from their vision and DFlash2 bundles. See files, shards and
+smaller in the [receipts](evidence/transfer.json). Reproduce each
+screen via native/run with TP2, width 15, timing and apps, round 1.
+One adaptive pair per tier is exploratory. Shared C16 aggregate TPS
+fell from 734 to 655 for IQ2R-L and 736 to 706 for IQ3R-S. Independent
+C4 rose from 277 to 298 and 299 to 313. No TP1 or target-only speed
+claim for these two transfers. Retain all published defaults.

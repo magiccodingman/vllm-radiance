@@ -111,3 +111,24 @@ muse_qad_head in all 24 IQ3R timing starts. TP1 reserved 2.16 GiB of KV
 for target-only and 2.84 GiB for adaptive. TP2 reserved 1.08 and 1.42 GiB
 per rank respectively. These logs describe selected operation bands,
 not instruction-level GPU traces.
+
+## IQ3R-L transfer check
+
+[Two TP2 pairs](../evidence/native/l3timing.json) reverse model order in
+the second round. Apply the same timing protocol with prefix l3 and
+summarize with `summarize(Path("reports"), "l3", 2, (2,))` from
+native/summarize.py. These are exploratory median aggregate tokens/s.
+
+| Workload | Target published / trial | Adaptive published / trial |
+|---|---:|---:|
+| Shared C1 | 67.1 / 67.4 | 187.8 / 188.9 |
+| Shared C4 | 210.7 / 211.0 | 486.6 / 494.9 |
+| Shared C16 | 666.0 / 669.7 | 609.6 / 678.5 |
+| Shared C32 | 889.1 / 911.9 | 762.1 / 778.4 |
+| Independent C4 | 190.3 / 189.2 | 294.9 / 256.9 |
+| Independent C32 | 575.4 / 574.2 | 505.7 / 473.7 |
+| Long C1 | 49.8 / 49.9 | 105.6 / 105.4 |
+
+Independent adaptive C4 lost 12.8% by median paired ratio, while shared
+C16 gained 11.3%. Keep the published bundle. No TP1 or general parity
+qualification is implied for IQ3R-L.
