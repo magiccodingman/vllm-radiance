@@ -144,6 +144,10 @@ def main():
         raise RuntimeError("startup failed")
     if sys.argv[3] == "timing":
         measure(dest, int(sys.argv[4]))
+    elif sys.argv[3] == "four":
+        wave(dest, "warm", PROMPTS, 32)
+        for rep in range(1, 7):
+            wave(dest, f"independent{rep}", inputs("independent", 4, rep), 128)
     elif sys.argv[3] == "history":
         history(dest)
     elif sys.argv[3] == "apps":

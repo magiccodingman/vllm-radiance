@@ -11,6 +11,13 @@ import numpy as np
 from candidate import Candidate
 from fast_decode import FORMATS
 
+# Native TP readback only. Never enable the Triton fast path for two bits.
+SHARD_FORMATS = {
+    **FORMATS,
+    "ba5b93cdf37c9609b46c1fe84cb9f313eecfc3b7ec2cc10b7e8034341d0b0e07": (2, 512),
+    "24218ddc4b762067d7946ef8f28b301f4827f9c85e02c3b3eff720c33d6da822": (2, 256),
+}
+
 
 def span(lo, hi):
     if not (0 <= lo < hi <= 19968 and lo % 512 == 0 and hi % 512 == 0):
@@ -32,9 +39,10 @@ def decode(c, desc, r, k, arrays, first, n):
 def compare(c, key, lo, hi):
     r, k = c.plan[key]["shape"]
     desc = c.obj.enc(c.obj.items[key])
-    bits, run = FORMATS[hashlib.sha256(desc).hexdigest()]
+    bits, run = SHARD_FORMATS[hashlib.sha256(desc).hexdigest()]
     p, rs, lut, mad, cs = arr = c.arrays(key)
-    assert [a.size for a in arr] == [r * k * bits // 8, r * 4, 65536, 8, k // 32]
+    lut_bytes = 32768 if bits == 2 else 65536
+    assert [a.size for a in arr] == [r * k * bits // 8, r * 4, lut_bytes, 8, k // 32]
     packed = p.reshape(r, k * bits // 8)
     m = span(lo, hi)
     if "gate_up" in key:

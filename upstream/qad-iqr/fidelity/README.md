@@ -3,9 +3,8 @@
 **Research status.** These opt-in tools leave the runtime and published model
 unchanged. The block allocation reduced paired historical mean KL by 12.36%.
 On [fresh data](evidence/fresh/distribution.json) the gain was 1.42% and
-high-margin disagreements increased from 71 to 85. The checkpoint includes
-two of three planned timing rounds. Application, history and vision checks
-remain outstanding. Keep the published IQ3R as the serving reference.
+high-margin disagreements increased from 71 to 85. All three [timing rounds, application, history and vision checks](native/RESULTS.md)
+are complete. The trial lost three TP2 target tasks. Keep the published IQ3R as the serving reference.
 
 Develop on IQ3R at 12,428,255,232 text bytes. The [previous source comparison](../SOURCE_COMPARISON.md)
 reports 0.026670 mean forward KL against the decoded INT4 teacher on 65,536 positions.
@@ -573,5 +572,92 @@ The historical 12% improvement does not generalize at the same magnitude.
 P99 went from 0.39680 to 0.39963. Top-1 agreement fell from 96.49% to
 96.34% and high-margin disagreements rose from 71 to 85. Agent mean
 improved 9.8%, tools and math each lost about 4.5%, and the long slice
-was essentially flat. Keep the exact file as an experiment pending
+was essentially flat. Keep the exact file as an experiment following
 native validation. Do not use fresh results to tune individual layers.
+
+## Applying the allocation to another tier
+
+Use the same donor library, QAD teacher and disjoint panels. Each tier
+starts from its own pinned file. Recompute the effect of exchanging a
+matrix at that starting precision. Reusing the IQ3R layer list would
+change both the budget and the optimization problem. The solver in
+[pricing/tiers.py](pricing/tiers.py) considers one eligible donor per
+site and demands exactly equal file sizes. Its optimum applies only
+to those options and the additive block objective.
+
+From the isolated lab root with the historical source, review directory
+and mounts described above, run once per new tier in clean output paths.
+
+~~~sh
+export PYTHONPATH=review:source
+tier=IQ3R-L
+python review/layer_prices.py --tier "$tier" --fast
+python -m pricing.tiers "$tier"
+for panel in screen confirm; do
+  python review/scan.py "$panel" control trial --tier "$tier" --fast
+done
+# Only after freezing a finalist
+python review/scan.py heldout control trial --tier "$tier" --fast
+python review/scan.py fresh control trial --tier "$tier" --fast
+python review/package.py "/models/$tier-block.rad" "/old/$tier-plus-DF2-Vision.rad" "/models/$tier-block-DF2-Vision.rad"
+PYTHONPATH=review:source python review/native/shards.py "/models/$tier-block.rad"
+~~~
+
+Use the [native runner](native/README.md) for the actual packed artifacts.
+The fast layer-streamed comparison is a paired reconstruction diagnostic.
+Keep original historical grades separate. A reduction on one development
+panel cannot establish a serving improvement.
+
+[Transfer receipts](evidence/transfer.json) contain aligned artifact sizes,
+donor maps, tensor payload totals, token and model hashes, panel summaries,
+IQ3R-L task outcomes and the IQ3R C4 follow-up. The retained
+[calibration prices](evidence/pricing/transfer/) allow replay of the byte
+solver without another GPU calibration. Serialize assembly jobs that
+share a CPU container name. The initial parallel IQ3R-S assembly collided
+with IQ2R-L before starting. The completed IQ3R-S prices were reused.
+
+| Tier | Exchanges | Screen mean KL reduction | Confirm reduction |
+|---|---:|---:|---:|
+| IQ2R | 41 | -3.58% | -2.97% |
+| IQ2R-L | 107 | 6.70% | 5.13% |
+| IQ3R-S | 130 | 4.27% | 2.65% |
+| IQ3R-L | 149 | 2.77% | 6.94% |
+| IQ4R | 157 | -9.58% | 5.66% |
+
+IQ2R lost twice and IQ4R changed direction. Retain the originals.
+The IQ3R-L paired historical replay improved in 53/60 documents,
+0.016462 to 0.015007 mean KL, 0.2354 to 0.2090 p99 and 141 to 108
+high-margin disagreements. Its fresh mean fell 5.10%, but the 95%
+document interval spans -2.03% to +11.31%. Fresh p99 rose from
+0.278 to 0.317, and disagreements from 59 to 61. The original
+IQ3R-L assistant and vision payloads survived packaging. The extracted
+text digest matched. TP2 partition checks covered 104 projections and
+2,215,116,800 decoded words. In 35 TP2 tasks, target-only improved
+32 to 34 (merge and limit recovered, JSON still failed). Adaptive tied
+at 33 with both missing merge and JSON. These are single task sweeps.
+
+### Smaller finalists
+
+| Tier | Historical KL, control / trial | Fresh KL, control / trial | Fresh high-margin flips | TP2 adaptive tasks |
+|---|---:|---:|---:|---:|
+| IQ2R-L | .069912 / .057626 | .042661 / .040936 | 116 / 101 | 34 / 33 |
+| IQ3R-S | .040824 / .039194 | .031273 / .027269 | 100 / 91 | 33 / 32 |
+
+The paired historical reductions were 17.57% and 3.99% respectively.
+Fresh document bootstrap intervals were -0.18 to +8.12% for IQ2R-L
+and +8.19 to +17.21% for IQ3R-S. IQ3R-S improved 40/48 fresh documents
+but historical maximum KL rose from 4.35 to 10.13 and fresh perplexity
+rose from 2.2320 to 2.2377. The IQ2R-L trial missed limit in addition
+to merge. IQ3R-S added a JSON miss to merge and limit.
+
+The initial native shard test rejected two-bit descriptors. The two
+observed descriptor digests now select the native 32 KiB table only in
+the offline partition checker. Fast GPU decoding is unchanged. Both
+files passed 104 projection checks each, then recovered the exact
+text hash from their vision and DFlash2 bundles. See files, shards and
+smaller in the [receipts](evidence/transfer.json). Reproduce each
+screen via native/run with TP2, width 15, timing and apps, round 1.
+One adaptive pair per tier is exploratory. Shared C16 aggregate TPS
+fell from 734 to 655 for IQ2R-L and 736 to 706 for IQ3R-S. Independent
+C4 rose from 277 to 298 and 299 to 313. No TP1 or target-only speed
+claim for these two transfers. Retain all published defaults.

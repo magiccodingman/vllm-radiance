@@ -29,7 +29,7 @@ test "$(realpath /dev/dri/by-path/pci-0000:03:00.0-render)" = /dev/dri/renderD12
 devs=(--device="$node" -e ROCR_VISIBLE_DEVICES=GPU-$id)
 if [[ $tp = 2 ]];then devs=(--device=/dev/dri/renderD128 --device="$node" -e ROCR_VISIBLE_DEVICES=GPU-$id0,GPU-$id);fi
 d(){ sudo -n docker "$@"; }
-[[ $1 =~ ^[a-z0-9_-]+$ && ( $3 == 0 || $3 == 15 ) ]]
+[[ $1 =~ ^[a-z0-9_-]+$ && ( $3 == 0 || $3 == 15 || ( ( $3 == 3 || $3 == 7 ) && $5 == four ) ) ]]
 w="$PWD/reports/$1"
 mkdir "$w"
 model=$2
@@ -38,8 +38,8 @@ test -s "$model"
 home=/opt/radiance/share/radiance
 sed -e 's|/models/mix-efficient-df.rad|/model.rad|' -e "s/tokens: 15$/tokens: $width/" recipes/template.yaml >"$w/profile.yaml"
 sed -i 's/kv-cache-dtype: bf16/kv-cache-dtype: i8/;s/max-num-batched-tokens: 1024/max-num-batched-tokens: 4096/' "$w/profile.yaml"
-if test "$width" = 15;then
- echo '    draft-short-from: 3' >>"$w/profile.yaml"
+if test "$width" != 0;then
+ if test "$width" = 15; then echo '    draft-short-from: 3' >>"$w/profile.yaml"; fi
  echo '    draft-verify: token' >>"$w/profile.yaml"
 fi
 echo "    mm-max-patches: 0" >>"$w/profile.yaml"
@@ -47,7 +47,7 @@ if [[ $tp = 2 ]];then sed -i 's/^cards:.*/cards: [0, 1]/;s/tp: 1/tp: 2/' "$w/pro
 case $mode in
  apps) sed -i 's/max-model-len: 4096/max-model-len: 32768/;s/max-num-seqs: 4/max-num-seqs: 1/' "$w/profile.yaml";;
  vision) sed -i "/mm-max-patches/d" "$w/profile.yaml";;
- timing) sed -i 's/max-num-seqs: 4/max-num-seqs: 32/' "$w/profile.yaml";;
+ timing|four) sed -i 's/max-num-seqs: 4/max-num-seqs: 32/' "$w/profile.yaml";;
  history) sed -i "s/prefix-cache-mib: 0/prefix-cache-mib: 512/" "$w/profile.yaml";;
  speed) ;;
  *) exit 2;;
@@ -60,7 +60,7 @@ cleanup(){ d stop -t 12 "$cid" >/dev/null; d logs "$cid" >"$w/server.log" 2>&1; 
 trap cleanup EXIT
 port=$(d port "$cid" 17439/tcp|cut -d: -f2)
 case "$mode" in
- apps|timing|history) client_cmd=(review/native/throughput.py "$port" "$w" "$mode" "${6:-0}");;
+ apps|timing|history|four) client_cmd=(review/native/throughput.py "$port" "$w" "$mode" "${6:-0}");;
  *) client_cmd=("$mode.py" "$port" "$w");;
 esac
 export PYTHONPATH="$PWD/source:$PWD"

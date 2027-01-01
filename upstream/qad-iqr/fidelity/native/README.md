@@ -62,3 +62,5 @@ Run `python review/native/summarize.py PREFIX 3` after all timing runs.
 Use `python review/native/behavior_report.py PREFIX MODE` for each other
 mode. The reporters require complete input groups. A matching output
 digest tests the observed response only.
+
+[Standalone measurement results](RESULTS.md) include the three paired timing rounds and history checks.
