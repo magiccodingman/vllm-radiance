@@ -1,6 +1,6 @@
 # Muse G32 • dual-model TP2 hardware results, 1 January 2027
 
-Use 256K as the general limit, 512K for projects that actually need
+Use 512K as the server ceiling and 256K as the general client budget. Use 512K for roles that need
 long-range references and 1M selectively. Queue up to 32 requests. For a
 large shared project, aim for at most 16 busy agents if latency matters.
 These are routing recommendations, not scheduler changes.
@@ -25,7 +25,7 @@ Keep GPU guards and verify the full service manifest independently.
   A bound sidecar loads 36 replacements but disk tower reads fail on the
   first edited image (HTTP 500). Use the full export with no overlay.
   Base, edited and restored base image probes recovered their reference codes.
-- Both models preloaded and flexible. Shared max-in-flight 32, 262144
+- Both models preloaded and flexible. Shared max-in-flight 32, 524288
   tokens per request, 1024 / 4096 token chunks for base / edited, adaptive
   DFlash2 width 15, short threshold 3, exact TP wire, disk vision with 4096
   patches, 40 / 8 tip-only checkpoints, 30720 / 1024 MiB inactive host KV.
@@ -157,3 +157,9 @@ histories with 157 new IDs and 156 generated. Every return recovered
 487.7 / 437.4 TPS with first-token medians 1.41 / 2.74 / 5.43 / 10.89 s.
 Peak active counts were 16 / 32 / 64 / 126. This is a separate workload,
 not a controlled attribution of the earlier misses to chunk size alone.
+
+The native profile accepts matching 256K limits on both aliases for
+existing deployments. For 512K set max-model-len to 524288 on each
+alias. Keep the normal client budget at 262144 and opt selected roles
+into the larger window. The 512K cached measurements share a prefix.
+They do not establish capacity for 32 independent full histories.

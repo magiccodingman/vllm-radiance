@@ -58,6 +58,11 @@ class NativeProfile(unittest.TestCase):
                 return fp.profile(root, ram, files.__getitem__)
 
             self.assertEqual(resolve()["RAD_MUSE_FLEET_HOST_MIB"], "512")
+            a["max-model-len"] = 524288
+            with self.assertRaises(ValueError):
+                resolve()
+            b["max-model-len"] = 524288
+            self.assertEqual(resolve()["RAD_MUSE_FLEET_HOST_MIB"], "512")
             with self.assertRaises(ValueError):
                 resolve(54 * fp.GIB - 1)
             for key, value in (
