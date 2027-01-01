@@ -20,7 +20,7 @@ from hidden import forward_layer
 
 from candidate import Candidate
 from device_bound import bound
-from pricing import tiers
+from pricing import propagate, tiers
 from pricing.prices import BASE, BASE_SHA, HIGH, KV, LOW, OLD, WIDE, donor, width
 from refit.fit import SITES
 
@@ -39,11 +39,18 @@ def bind(params, key, cand, i, fast):
 
 
 @torch.inference_mode()
-def measure(fast=False, tier=None):
+def measure(fast=False, tier=None, downstream=False):
     bound()
     path = Path(
         f"evaluation/{tier}-prices.json" if tier else "evaluation/layer-prices.json"
     )
+    pending = {}
+    if downstream:
+        if not tier:
+            raise ValueError("require pinned tier")
+        path = Path(f"evaluation/{tier}-propagation.json")
+        manifest = json.loads(Path(f"/models/{tier}-block.json").read_text())
+        selected = set(manifest["changed"])
     assert not path.exists()
     src = Source("INT4")
     base = Candidate("INT4", OLD / (f"{tier}-plus.rad" if tier else BASE))
@@ -85,21 +92,27 @@ def measure(fast=False, tier=None):
         args = (cfg.layer_rope_theta[i], window, rope, 1024)
         load(layer, src, f"model.language_model.layers.{i}.")
         target = forward_layer(layer, x, *args)
+        outputs = {}
+        if downstream:
+            propagate.advance(pending, layer, args, target, i, forward_layer, report)
+            touched = []
         layer.to_empty(device="meta")
         params = {}
         for k in base.plan:
             if k.startswith(f"blk.{i}."):
                 bind(params, k, base, i, fast)
 
-        def compute(p, layer=layer, x=x, args=args, target=target):
+        def compute(
+            p, label, outputs=outputs, layer=layer, x=x, args=args, target=target
+        ):
             layer.load_state_dict(p, strict=True, assign=True)
             y = forward_layer(layer, x, *args)
-            return (
-                (y.float() - target.float()).square().sum(-1)
-                / target.float().square().sum(-1).clamp_min(1e-12)
-            ).mean(-1)
+            if downstream:
+                outputs[label] = y
+            return propagate.relative(y, target)
 
-        original = compute(params)
+        original = compute(params, "control")
+        joint = params.copy()
         for site in (*SITES, "attn_output"):
             key = f"blk.{i}.{site}.weight"
             if tier:
@@ -124,13 +137,33 @@ def measure(fast=False, tier=None):
                     assert (bits, new) == {HIGH: (3, 4), LOW: (4, 3), KV: (4, 5)}[name]
             trial = params.copy()
             bind(trial, key, donors[name], i, fast)
-            gain = original - compute(trial)
+            gain = original - compute(trial, key)
+            if downstream and key in selected:
+                if manifest["weights"][key][0] != name:
+                    raise ValueError("donor mismatch")
+                touched.append(key)
+                joint.update({k: v for k, v in trial.items() if v is not params[k]})
             assert torch.isfinite(gain).all()
             report["prices"][key] = [name, gain.tolist()]
             del trial
         layer.to_empty(device="meta")
+        if downstream:
+            if touched:
+                compute(joint, "joint")
+                layer.to_empty(device="meta")
+            else:
+                outputs["joint"] = outputs["control"]
+            propagate.record(report, i, 0, outputs, target, touched)
+            if i < 51:
+                pending[i] = (outputs, touched)
+        del joint, params
         x = target
         print(i, len(report["prices"]), torch.cuda.max_memory_allocated(), flush=True)
+    if downstream:
+        assert not pending and selected == {
+            k for block in report["blocks"].values() for k in block[0]["keys"]
+        }
+        report["joint_sha256"] = manifest["sha256"]
     with path.open("x") as f:
         json.dump(report, f, indent=2, allow_nan=False)
 
@@ -139,5 +172,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--fast", action="store_true")
     parser.add_argument("--tier", choices=tiers.PINS)
+    parser.add_argument("--downstream", action="store_true")
     args = parser.parse_args()
-    measure(args.fast, args.tier)
+    measure(args.fast, args.tier, args.downstream)

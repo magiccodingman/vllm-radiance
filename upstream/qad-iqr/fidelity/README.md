@@ -661,3 +661,5 @@ One adaptive pair per tier is exploratory. Shared C16 aggregate TPS
 fell from 734 to 655 for IQ2R-L and 736 to 706 for IQ3R-S. Independent
 C4 rose from 277 to 298 and 299 to 313. No TP1 or target-only speed
 claim for these two transfers. Retain all published defaults.
+
+See [second-generation allocation results](ALLOCATION.md) for the follow-up on IQ2R and IQ4R.

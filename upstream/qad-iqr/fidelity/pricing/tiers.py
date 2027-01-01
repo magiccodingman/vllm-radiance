@@ -65,7 +65,22 @@ def donors():
     return {n: Rad(OLD / n) for n in (TWO, BASE, LOW, HIGH, KV, WIDE)}
 
 
-def select(tier):
+def select(tier, policy="block"):
+    if policy not in (
+        "block",
+        "protectq",
+        "floor",
+        "tail",
+        "delayed",
+        "joint",
+        "relative",
+        "guarded",
+        "refined",
+        "microq",
+        "microgate",
+        "microother",
+    ):
+        raise ValueError(policy)
     from grids import digest
 
     path = OLD / f"{tier}-plus.rad"
@@ -77,22 +92,82 @@ def select(tier):
     expected = choices(tier, base, pool)
     if expected != {k: v[0] for k, v in data["prices"].items()}:
         raise ValueError("coverage")
+    if policy in ("delayed", "joint", "relative", "guarded"):
+        data = json.loads(Path(f"evaluation/{tier}-propagation.json").read_text())
+        if data["base"] != PINS[tier] or set(data["blocks"]) != set(
+            map(str, range(52))
+        ):
+            raise ValueError("invalid propagation inputs")
+    if policy == "refined":
+        from pricing.refine import screen
+
+        scores = screen(tier, data["base"], expected)
     items = []
     for key, (name, values) in data["prices"].items():
         if len(values) != 8:
             raise ValueError(key)
+        before = width(base, key)
+        after = width(pool[name], key)
+        if policy == "protectq" and ".attn_q." in key and after < before:
+            continue
+        if (
+            policy == "floor"
+            and after < before
+            and after < (4 if tier == "IQ4R" else 3)
+        ):
+            continue
+        score = fmean(values)
+        if policy == "tail":
+            score = (score + fmean(sorted(values)[:2])) / 2
+        if policy in ("delayed", "joint", "relative", "guarded"):
+            index = int(key.split(".")[1])
+            block = data["blocks"][str(index)][str(min(2, 51 - index))]
+            score = fmean(block["solo"][key])
+            if policy in ("relative", "guarded"):
+                if policy == "guarded" and index < 6 and after < before:
+                    continue
+                score = fmean(
+                    g / max(e, 1e-12)
+                    for g, e in zip(block["solo"][key], block["control"], strict=True)
+                )
+            if policy == "joint" and key in block["keys"]:
+                # Penalize observed interference without assuming joint bonuses survive.
+                score += min(0, fmean(block["interaction"])) / len(block["keys"])
+        if policy == "refined":
+            if key not in scores:
+                continue
+            score = scores[key]
         items.append(
             (
                 key,
                 align(pool[name].items[key][17]) - align(base.items[key][17]),
-                fmean(values),
+                score,
             )
         )
+    if policy.startswith("micro"):
+        site = {"microq": "attn_q", "microgate": "attn_gate", "microother": "ffn_down"}[
+            policy
+        ]
+        if tier == "IQ4R" and policy == "microother":
+            site = "attn_gate"
+        upgrades = (
+            {site}
+            if tier == "IQ2R"
+            else ({"attn_output"} if policy == "microother" else {"attn_k", "attn_v"})
+        )
+        items = [
+            item for item in items if item[1] > 0 and item[0].split(".")[2] in upgrades
+        ] + sorted(
+            [item for item in items if item[1] < 0 and item[0].split(".")[2] == site],
+            key=lambda item: item[2],
+            reverse=True,
+        )[:2]
     gain, keys = best(items)
     if not keys or gain <= 0:
-        raise ValueError("no useful allocation")
+        print("retain original", tier, policy)
+        return
     print(tier, len(keys), gain, flush=True)
-    dest = Path(f"/models/{tier}-block.rad")
+    dest = Path(f"/models/{tier}-{policy}.rad")
     make(path, dest, {k: pool[expected[k]] for k in keys})
     if dest.stat().st_size != path.stat().st_size:
         raise ValueError("budget")
@@ -107,4 +182,4 @@ def select(tier):
 if __name__ == "__main__":
     import sys
 
-    select(sys.argv[1])
+    select(*sys.argv[1:])

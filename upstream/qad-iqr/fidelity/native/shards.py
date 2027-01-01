@@ -14,6 +14,7 @@ from fast_decode import FORMATS
 # Native TP readback only. Never enable the Triton fast path for two bits.
 SHARD_FORMATS = {
     **FORMATS,
+    "71d5ee6ae64a1307cf886b405feea34398d934ee483dc11aa737935b9db2630a": (5, 256),
     "ba5b93cdf37c9609b46c1fe84cb9f313eecfc3b7ec2cc10b7e8034341d0b0e07": (2, 512),
     "24218ddc4b762067d7946ef8f28b301f4827f9c85e02c3b3eff720c33d6da822": (2, 256),
 }
