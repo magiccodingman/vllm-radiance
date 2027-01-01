@@ -1,0 +1,64 @@
+# IQ3R block allocation on standalone Radiance
+
+Keep the original IQ3R as the default. The challenger lowered historical
+KL, but the fresh gain is uncertain and changing the request batch can
+change its generated text. All measurements below use the patched 2.14
+standalone engine on R9700, ABI 54, i8 KV, exact TP wire and shared head.
+These measurements do not qualify vLLM.
+
+## Three timed pairs
+
+[Paired measurements](../evidence/native/timing.json) use 128 generated
+tokens per request including the first. Each cell shows median control
+and challenger aggregate tokens/s over three rounds, including prefill.
+Timing alternates the order of the two files. Both were warmed. Round
+three followed a work pause. Prompts within each pair have matching
+hashes and token counts. Independent prompts vary by round. Long C1
+uses a 2,741-token prompt in round one. A shared prompt prefix need not
+give a cache hit. The engine checkpoints every 2,048 tokens.
+
+| Workload | TP1 target | TP1 adaptive | TP2 target | TP2 adaptive |
+|---|---:|---:|---:|---:|
+| Shared C1 | 41.1 / 41.2 | 223.1 / 223.6 | 71.8 / 71.9 | 365.6 / 364.8 |
+| Shared C4 | 124.2 / 124.3 | 451.6 / 472.5 | 216.6 / 217.2 | 697.5 / 702.5 |
+| Shared C16 | 411.1 / 411.8 | 428.3 / 464.0 | 681.4 / 683.2 | 702.5 / 751.7 |
+| Shared C32 | 538.9 / 542.4 | 496.6 / 499.0 | 901.6 / 901.2 | 792.2 / 849.5 |
+| Independent C4 | 111.8 / 112.4 | 208.1 / 183.9 | 193.2 / 193.5 | 322.7 / 299.8 |
+| Independent C32 | 351.7 / 354.7 | 325.1 / 325.9 | 564.7 / 574.4 | 517.1 / 526.2 |
+| Long C1 | 30.8 / 31.0 | 67.8 / 65.5 | 52.2 / 52.2 | 106.1 / 106.1 |
+
+All target-only median paired changes fall within 2.3%. For independent
+C4 the TP1 adaptive change was −12.8% by median paired ratio. TP2 had
+a positive 4.4% median paired change despite lower marginal median TPS.
+These summaries differ when the fastest prompt sets differ by model.
+For TP1 the accepted/proposed ratios on these three waves were 408/895,
+407/1197, 427/919 for control and 416/1060, 413/1054, 411/1036 for trial.
+Both TP1 and TP2 target-only outperformed adaptive at C32.
+
+Across all timed waves with adaptive enabled, including closing C1 but
+excluding warm-up, TP1 accepted 26,577/35,535 versus 27,274/35,968.
+TP2 accepted 26,371/35,457 versus 27,336/35,385. Hybrid lookup was active.
+The raw counters cannot attribute every acceptance to a specific route.
+The largest observed device peak increase across matched profiles was
+under 13 MiB comparing maxima over rounds. Device totals were sampled
+once per second. Process high-water marks exclude other host processes.
+See the receipts for TTFT, time per subsequent token, individual decode
+rates, KV budgets and engine counters. Prompt tokens per non-decode
+second includes mixed steps and is only a proxy for prefill throughput.
+
+## History and batching
+
+[History measurements](../evidence/native/history.json) use 512 MiB
+prefix cache, four slots, one long request, a repeat, a follow-up and
+64-token generation waves. Each repeat and follow-up restored 2,048
+attention tokens. Repeated long answers matched within every profile.
+All 16 single-token probes per model and TP matched across target
+and adaptive for visible output and returned logprob objects. Such
+probes cannot establish multi-token verification parity.
+
+TP2 control matched on all seven target versus adaptive waves. TP2
+challenger differed in solo, mixed, reversed and repeated mixed waves.
+Only one of four TP2 challenger adaptive answers repeated exactly in the
+second mixed wave. TP1 control also showed variability. No general
+greedy parity claim is warranted. The summary compares hashes of emitted
+text for waves, so distinct tokenizations of the same text are invisible.
