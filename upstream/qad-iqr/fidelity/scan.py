@@ -58,6 +58,9 @@ def run(which, names, fast=False, diagnostic=None, tier=None, policy="block"):
         "relative",
         "guarded",
         "refined",
+        "microq",
+        "microgate",
+        "microother",
         "block",
     }
     grouped = policy == "group"

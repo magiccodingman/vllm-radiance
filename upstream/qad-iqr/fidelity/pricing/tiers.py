@@ -76,6 +76,9 @@ def select(tier, policy="block"):
         "relative",
         "guarded",
         "refined",
+        "microq",
+        "microgate",
+        "microother",
     ):
         raise ValueError(policy)
     from grids import digest
@@ -141,6 +144,24 @@ def select(tier, policy="block"):
                 score,
             )
         )
+    if policy.startswith("micro"):
+        site = {"microq": "attn_q", "microgate": "attn_gate", "microother": "ffn_down"}[
+            policy
+        ]
+        if tier == "IQ4R" and policy == "microother":
+            site = "attn_gate"
+        upgrades = (
+            {site}
+            if tier == "IQ2R"
+            else ({"attn_output"} if policy == "microother" else {"attn_k", "attn_v"})
+        )
+        items = [
+            item for item in items if item[1] > 0 and item[0].split(".")[2] in upgrades
+        ] + sorted(
+            [item for item in items if item[1] < 0 and item[0].split(".")[2] == site],
+            key=lambda item: item[2],
+            reverse=True,
+        )[:2]
     gain, keys = best(items)
     if not keys or gain <= 0:
         print("retain original", tier, policy)
