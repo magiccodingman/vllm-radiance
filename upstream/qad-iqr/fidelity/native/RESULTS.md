@@ -62,3 +62,31 @@ Only one of four TP2 challenger adaptive answers repeated exactly in the
 second mixed wave. TP1 control also showed variability. No general
 greedy parity claim is warranted. The summary compares hashes of emitted
 text for waves, so distinct tokenizations of the same text are invisible.
+
+## Application checks
+
+[Application receipts](../evidence/native/apps.json) include both the
+original 11 tasks and 24 additional checks. Each model received identical
+token IDs with temperature zero. Code was compiled and tested in isolated
+.NET containers. Counts are repeated measurements on the same 35 tasks.
+
+| Profile | Published | Block allocation | Challenger failures |
+|---|---:|---:|---|
+| TP1 target | 34 | 34 | merge |
+| TP1 adaptive | 33 | 33 | merge, limit (CS0103) |
+| TP2 target | 35 | 32 | merge, limit, json |
+| TP2 adaptive | 35 | 33 | merge, limit |
+
+The published TP1 outputs missed merge and the adaptive run also missed
+json. The merge contract keeps disjoint integer intervals separate even
+when consecutive. Some answers instead joined them. On TP2 the trial
+failed the bounded-length maximum-sum task in both modes. For example
+the target answer inserted the current prefix before computing the
+candidate, allowing an empty subarray on all-negative inputs. Keep the
+original grading rules. The two coding failures persist across TP2
+serving modes, so disabling speculation alone does not address them.
+
+All additional 24 tasks passed on all eight runs. The [color probes](../evidence/native/vision.json)
+also passed on both challenger layouts (six responses). They cover simple
+image input only. The evidence supports keeping the published model until
+a candidate shows more reliable gains on independent tasks.
