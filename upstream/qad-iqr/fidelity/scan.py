@@ -48,17 +48,42 @@ def refitted(base, name):
 
 
 @torch.inference_mode()
-def run(which, names, fast=False, diagnostic=None, tier=None):
+def run(which, names, fast=False, diagnostic=None, tier=None, policy="block"):
+    policies = {
+        "protectq",
+        "floor",
+        "tail",
+        "delayed",
+        "joint",
+        "relative",
+        "guarded",
+        "refined",
+        "block",
+    }
+    grouped = policy == "group"
+    if grouped and not (
+        tier
+        and which in ("screen", "confirm")
+        and names[0] == "control"
+        and 2 <= len(names) <= 5
+        and set(names[1:]) <= policies
+    ):
+        raise ValueError("invalid development group")
+    if not grouped and (policy not in policies or (not tier and policy != "block")):
+        raise ValueError(policy)
     historic = which == "heldout"
     if tier:
         if (
             tier not in PINS
-            or names != ["control", "trial"]
+            or (not grouped and names != ["control", "trial"])
             or diagnostic
             or which not in ("screen", "confirm", "heldout", "fresh")
         ):
             raise ValueError("use paired tier inputs")
-        dest = Path("evaluation/transfer") / tier / which
+        root = "transfer" if policy == "block" else f"transfer-{policy}"
+        if grouped:
+            root += "-" + "-".join(names[1:])
+        dest = Path("evaluation") / root / tier / which
         dest.mkdir(parents=True, exist_ok=False)
     elif historic:
         if (
@@ -126,8 +151,8 @@ def run(which, names, fast=False, diagnostic=None, tier=None):
             candidates[name] = c
             # Read all matrices independently for this frozen comparison.
             swaps[name] = dict.fromkeys(c.plan, name)
-        elif name == "trial" and tier:
-            path = Path("/models") / f"{tier}-block.rad"
+        elif tier and (name == "trial" or (grouped and name in policies)):
+            path = Path("/models") / f"{tier}-{name if grouped else policy}.rad"
             c = Candidate("INT4", path)
             assert path.stat().st_size == base.path.stat().st_size
             data = json.loads(path.with_suffix(".json").read_text())
@@ -373,9 +398,10 @@ if __name__ == "__main__":
         help="save a separate paired diagnostic replay, reporting historical drift",
     )
     parser.add_argument("--tier", choices=PINS)
+    parser.add_argument("--policy", default="block")
     args = parser.parse_args()
     if len(set(args.variants)) != len(args.variants) or any(
         not re.fullmatch(r"[a-z][a-z0-9.+_-]*", v) for v in args.variants
     ):
         parser.error("supply distinct candidate names")
-    run(args.panel, args.variants, args.fast, args.diagnostic, args.tier)
+    run(args.panel, args.variants, args.fast, args.diagnostic, args.tier, args.policy)
