@@ -1,5 +1,7 @@
 # Muse TP2 cache selection • 31 December 2026
 
+See [dynamic fleet KV](FLEET.md) for the separate experimental build and hardware gates.
+
 On two R9700s use the verified 2.14 returning build with dynamic fractional
 INT4 on 13 global layers and INT8 on 39 sliding layers. The writer calculates
 scales and fractional offsets from each group of 32 channels at runtime.
@@ -113,3 +115,9 @@ The guarded build linked successfully and passed a fresh two-rank launch
 and 16-token smoke check with both mappings confirmed. This last check
 only covers startup and generation. The paired timings above remain the
 pre-guard measurements.
+
+## Follow-up for flexible TP2 fleets
+
+[Dynamic active host KV](TP2.md) passed the hardware gate for a specific
+two-model configuration. This supersedes earlier advice to leave active
+host KV off for that pair. The fixed extension and sparse streaming stay off.

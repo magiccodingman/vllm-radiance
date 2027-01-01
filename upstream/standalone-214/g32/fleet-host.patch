@@ -1,0 +1,811 @@
+--- a/core/device/device.h
++++ b/core/device/device.h
+@@ -19,6 +19,7 @@
+ #include <string>
+ #include <utility>
+ #include <vector>
++#include <set>
+
+ /* An event that orders work on one card only. Its record makes the stream's writes visible to
+  * that card and nothing else: another stream of the same card may wait on it and the host may
+@@ -658,6 +659,12 @@
+      * [off, off+bytes); decommit() unbacks every backed granule wholly inside it. Doing nothing is
+      * success. */
+     int  commit(int64_t off, int64_t bytes);
++    // Only the fleet KV pool uses these. Host pages stay mapped during
++    // parking and do not count as device credits or page-out payload.
++    bool fleet_host(int64_t at) const { return host_.count(at) != 0; }
++    int64_t fleet_bytes() const { return (int64_t)host_.size() * granularity(); }
++    int fleet_fill(int64_t off, int64_t bytes, int64_t limit);
++    int fleet_move(int64_t at, bool to_host, RadStream stream);
+     int  host_tail(int64_t off, int64_t bytes);
+     int  decommit(int64_t off, int64_t bytes);
+
+@@ -708,6 +715,7 @@
+     int64_t committed_ = 0;
+     /* Backed extents (offset, bytes): sorted, disjoint and never adjacent, since a touching
+      * commit merges. Length tracks live regions, not calls. */
++    std::set<int64_t> host_;
+     std::vector<std::pair<int64_t, int64_t>> ext_;
+     int     device_ = 0;
+     HostCopy copy_;                                       /* parked: the extents' contents */
+--- a/core/device/dispatch.cpp
++++ b/core/device/dispatch.cpp
+@@ -362,6 +362,7 @@
+     base_ = o.base_;
+     size_ = o.size_;
+     committed_ = o.committed_;
++    host_.swap(o.host_);
+     ext_ = std::move(o.ext_);
+     device_ = o.device_;
+     copy_ = std::move(o.copy_);
+@@ -386,6 +387,10 @@
+     rekey(this, nullptr);
+     copy_.release();
+     parked_.clear();
++    for (const auto off : host_)
++        if (dev()->vmem_decommit((char*)base_ + off, granularity()) < 0)
++            fatal("fleet KV: cannot release host backing");
++    host_.clear();
+     if (!base_) { size_ = 0; committed_ = 0; ext_.clear(); return; }
+     /* Decommit before release: releasing a range with pages still mapped leaks them, and some
+      * drivers refuse the free. An extent is a run of whole mappings (one a granule), so it goes in
+@@ -451,6 +456,56 @@
+ }
+
+ // Initial placement only. Map entire granules so normal teardown owns every extent.
++// Fresh, not-yet-published stripes only. Existing GPU and host pages may
++// contain the tail of a neighbouring stripe and must never be overwritten.
++int VMem::fleet_fill(int64_t off, int64_t bytes, int64_t limit) {
++    const auto g = granularity();
++    if (!base_ || !dev()->vmem_commit_host || g <= 0 || off < 0 ||
++        bytes <= 0 || off > size_ || bytes > size_ - off) return RAD_E_INVAL;
++    for (auto at = off / g * g; at < off + bytes; at += g) {
++        if (is_committed(at, g) || fleet_host(at)) continue;
++        if (fleet_bytes() + g > limit) return RAD_E_FULL;
++        RAD_TRY(dev()->vmem_commit_host((char*)base_ + at, g));
++        host_.insert(at);
++    }
++    return RAD_OK;
++}
++
++// Caller holds the cross-model card pause, has drained all streams and
++// obtained the destination budget. The original address remains valid
++// until the copy completes. A failed HSA swap may lose a handle during
++// rollback. Never publish or keep serving through that ambiguous state.
++int VMem::fleet_move(int64_t at, bool to_host, RadStream stream) {
++    const auto g = granularity();
++    const auto* d = dev();
++    if (!d->vmem_swap || !d->vmem_commit_host) return RAD_E_UNSUPPORTED;
++    if (!stream || !base_ || g <= 0 || at < 0 || at % g || at > size_ - g ||
++        (to_host ? !is_committed(at, g) : !fleet_host(at))) return RAD_E_INVAL;
++    char* src = (char*)base_ + at;
++    void* tmp = d->vmem_reserve(g, g);
++    if (!tmp) return RAD_E_NOMEM;
++    int rc = to_host ? d->vmem_commit_host(tmp, g) : d->vmem_commit(tmp, g);
++    if (rc >= 0) {
++        if (!to_host && d->vmem_protect) rc = d->vmem_protect(tmp, g);
++        if (rc >= 0) rc = dev_settle_maps();
++        if (rc >= 0) {
++            rc = rad_memcpy_async(tmp, src, g, stream);
++            if (rad_stream_sync(stream) < 0)
++                fatal("fleet KV: copy fence failed, mappings still owned");
++        }
++        if (rc >= 0 && d->vmem_swap(src, tmp, g) < 0)
++            fatal("fleet KV: mapping swap failed, cannot prove address ownership");
++        if (dev_settle_maps() < 0) fatal("fleet KV: remap fence failed");
++        if (rc >= 0) {
++            if (to_host) { drop_extent(at, g); host_.insert(at); }
++            else { host_.erase(at); add_extent(at, g); }
++        }
++        if (d->vmem_decommit(tmp, g) < 0) fatal("fleet KV: temporary backing leaked");
++    }
++    d->vmem_release(tmp, g);
++    return rc;
++}
++
+ int VMem::host_tail(int64_t off, int64_t bytes) {
+     const int64_t g = granularity();
+     if (!base_ || g <= 0 || !dev()->vmem_commit_host) return RAD_E_UNSUPPORTED;
+@@ -486,7 +541,7 @@
+     std::vector<int64_t> want;
+     want.reserve((size_t)((hi - lo) / g));
+     for (int64_t o = lo; o < hi; o += g)
+-        if (!is_committed(o, g)) want.push_back(o);
++        if (!fleet_host(o) && !is_committed(o, g)) want.push_back(o);
+     if (want.empty()) return RAD_OK;
+
+     /* On a failure part way, what already mapped stays mapped and recorded: a partial grow is
+@@ -557,6 +612,10 @@
+     if (lo >= hi) return RAD_OK;
+
+     /* Gathered first; each contiguous run of granules (a mapping each) goes in one unmap. */
++    for (auto it = host_.lower_bound(lo); it != host_.end() && *it < hi;) {
++        RAD_TRY(dev()->vmem_decommit((char*)base_ + *it, g));
++        it = host_.erase(it);
++    }
+     std::vector<int64_t> drop;
+     for (int64_t o = lo; o < hi; o += g)
+         if (is_committed(o, g)) drop.push_back(o);
+--- a/core/engine.cpp
++++ b/core/engine.cpp
+@@ -678,7 +678,17 @@
+     int64_t spare = room();
+     /* What the floor lets go however empty the cache is. Past that, evicting or preempting costs
+      * conversations and frees nothing the fleet can have. */
+-    const int64_t goal = std::min(want, std::max<int64_t>(floor_loan - cur, 0));
++    int64_t goal = std::min(want, std::max<int64_t>(floor_loan - cur, 0));
++    int64_t moved = 0;
++    if (k0.fleet_limit() && spare < goal) {
++        // The normal loan returns free stripes. Try moving occupied ones
++        // before dropping prefixes or preempting running requests.
++        // Unmapping the free suffix rounds inward on every layer.
++        // Budget for the retained boundary pages without shrinking
++        // the free loan that the broker already expects.
++        moved = muse_transfer(true, (goal - spare) * tb + 13 * VMem::granularity());
++        goal = std::max<int64_t>(goal - moved / tb, spare);
++    }
+     if (spare < goal && cfg_.prefix_cache) {
+         (void)sched_.evict_prefix_until([&] { return room_locked() >= goal; });
+         spare = room();
+@@ -707,7 +717,7 @@
+     }
+     int64_t after = 0;
+     for (const auto& r : ranks_) after = std::max(after, r->pools.kv().committed());
+-    flex_got_ = xgot + std::max<int64_t>(before - after, 0);
++    flex_got_ = xgot + moved + std::max<int64_t>(before - after, 0);
+     RAD_INFO("flex: asked for %s, the cache could give %lld of %lld tokens, gave back %s",
+              humanb(flex_want_).c_str(), (long long)take, (long long)want, humanb(flex_got_).c_str());
+     flex_done_ = true;
+@@ -919,12 +929,78 @@
+ }
+
+ /* What the fleet could still grow the cache by, for admission, every tenth of a second. */
++int64_t Engine::muse_host_room() const {
++    int64_t room = ranks_[0]->kv.fleet_limit();
++    if (!room) return 0;
++    for (const auto& r : ranks_)
++        room = std::min(room, r->kv.fleet_limit() - r->kv.fleet_host_bytes());
++    if (room <= 0) return 0;
++    std::string why;
++    return std::max<int64_t>(0, std::min(room, lockable_bytes(0, host_margin_bytes(), &why) / 2));
++}
++
++// Only on the step thread between batches. No new loan is published by a
++// placement change. Partial migrations are legal: each page still has one
++// valid mapping at its original address. Credit only the lesser rank.
++int64_t Engine::muse_transfer(bool to_host, int64_t bytes) {
++    const auto g = VMem::granularity();
++    if (!broker_ || tp_step_lock_held() || g <= 0 || bytes <= 0) return 0;
++    const auto cards = rank_devices();
++    bytes = std::min<int64_t>(((bytes+g-1)/g)*g, (to_host ? 256ll : 32ll) << 20);
++    if (!to_host) {
++        if (!broker_->flex_grow(cards, bytes)) return 0;
++        const int rc = drain_streams();
++        if (rc < 0) {
++            broker_->flex_done();
++            memory_fence_status_.store(rc, std::memory_order_release);
++            return 0;
++        }
++    }
++    struct Landing { VramBroker* b; ~Landing() { if (b) b->flex_done(); } };
++    Landing landed{to_host ? nullptr : broker_};
++    int64_t both = bytes;
++    sched_.locked([&] {
++        TpCardPause pause(cards);
++        if (to_host) bytes = std::min(bytes, muse_host_room());
++        for (auto& r : ranks_) {
++            int64_t n = bytes;
++            if (to_host) n = std::min(n, r->pools.kv().committed() - flex_floor_bytes_);
++            if (n < g || rad_dev_set(r->device) < 0) { both = 0; break; }
++            const int64_t moved = r->kv.fleet_migrate(ranks_[0]->kv, to_host, n);
++            both = std::min(both, std::max<int64_t>(moved, 0));
++            if (moved > 0)
++                RAD_INFO("Muse fleet KV: rank %d %s %lld bytes, host now %lld",
++                         r->index, to_host ? "demoted" : "promoted", (long long)moved,
++                         (long long)r->kv.fleet_host_bytes());
++        }
++        if (rad_dev_set(ranks_[0]->device) < 0) fatal("fleet KV: rank restore failed");
++        return 0;
++    });
++    if (to_host) muse_retry_ns_ = rad_mono_ns() + 1000000000ull;
++    return both;
++}
++
+ void Engine::flex_room_tick(uint64_t now_ns) {
+     if (!broker_ || ranks_.empty() || !ranks_[0]->kv.flex()) return;
+     if (now_ns - flex_room_ns_ < 100000000ull) return;
+     flex_room_ns_ = now_ns;
+     const int64_t tb = std::max<int64_t>(ranks_[0]->kv.flex_token_bytes(), 1);
+-    ranks_[0]->kv.set_flex_room(broker_->flex_room(rank_devices()) / tb);
++    auto& k = ranks_[0]->kv;
++    int64_t room = broker_->flex_room(rank_devices());
++    if (k.fleet_limit()) {
++        int64_t mapped = 0;
++        for (auto& r : ranks_) mapped = std::max(mapped, r->kv.fleet_host_bytes());
++        if (mapped && now_ns >= muse_retry_ns_ && room >= (128ll << 20) &&
++            !flex_pending_.load(std::memory_order_acquire)) {
++            const auto moved = muse_transfer(false, mapped);
++            muse_retry_ns_ = now_ns + (moved > 0 ? 100000000ull : 1000000000ull);
++            room = broker_->flex_room(rank_devices());
++        }
++        // A single admission must fit one backing tier, including the final
++        // partially used granule of each layer. Recheck before mapping.
++        room = std::max<int64_t>(0, std::max(room, muse_host_room()) - 13 * VMem::granularity());
++    }
++    k.set_flex_room(room / tb);
+ }
+
+ int64_t Engine::release_host_spare() {
+--- a/core/engine.h
++++ b/core/engine.h
+@@ -878,6 +878,10 @@
+     int64_t                       flex_got_ = 0;
+     bool                          flex_done_ = false;
+     int                           flex_status_ = RAD_OK;
++    uint64_t                      muse_retry_ns_ = 0;
++    int                           reclaim_fleet_kv(int64_t tokens, bool* waiting_for_fleet);
++    int64_t                       muse_host_room() const;
++    int64_t                       muse_transfer(bool to_host, int64_t bytes);
+     uint64_t                      flex_room_ns_ = 0;
+     void                          flex_service();
+     void                          flex_room_tick(uint64_t now_ns);
+--- a/core/engine_bringup.cpp
++++ b/core/engine_bringup.cpp
+@@ -4159,38 +4159,7 @@
+      * refusal is RAD_E_FULL, and the request waits as on a full cache. */
+     if (!lending_ && broker_ && ranks_[0]->kv.flex())
+         ranks_[0]->kv.set_fleet_reclaim([this](int64_t tokens, bool* waiting_for_fleet) -> int {
+-            KVManager& k0 = ranks_[0]->kv;
+-            const int64_t cur = k0.loan_tokens();
+-            if (tokens >= cur) return RAD_OK;
+-            /* At least a quarter GiB at a time, so a growing conversation asks rarely; when the
+-             * fleet cannot spare that, only what the request needs. */
+-            const int64_t tb = std::max<int64_t>(k0.flex_token_bytes(), 1);
+-            int64_t to = std::max<int64_t>(0, std::min(tokens, cur - ((int64_t)256 << 20) / tb));
+-            const std::vector<int> cards = rank_devices();
+-            if (tp_step_lock_held()) return RAD_E_FULL;
+-            if (!broker_->flex_grow(cards, (cur - to) * tb)) {
+-                to = tokens;
+-                if (!broker_->flex_grow(cards, (cur - to) * tb)) {
+-                    if (waiting_for_fleet) *waiting_for_fleet = true;
+-                    return RAD_E_FULL;
+-                }
+-            }
+-            struct Landed { VramBroker* b; ~Landed() { b->flex_done(); } } landed{ broker_ };
+-            TpCardPause pause(cards);
+-            for (auto& r : ranks_) {
+-                int status = rad_dev_set(r->device);
+-                if (status >= 0) status = r->kv.flex_back(cur, to);
+-                if (status < 0) {
+-                    for (auto& q : ranks_)
+-                        if (rad_dev_set(q->device) < 0 || q->kv.flex_unback_above(cur) < 0)
+-                            fatal("flex growth rollback failed; retained mappings cannot be reused");
+-                    (void)rad_dev_set(ranks_[0]->device);
+-                    return status;
+-                }
+-            }
+-            for (auto& r : ranks_) (void)r->kv.set_loan(to);
+-            (void)rad_dev_set(ranks_[0]->device);
+-            return RAD_OK;
++            return reclaim_fleet_kv(tokens, waiting_for_fleet);
+         });
+
+     /* What the core allocated, to compare with the card's usage; the difference is the driver's
+@@ -4443,4 +4412,52 @@
+ }
+
+
++int Engine::reclaim_fleet_kv(int64_t tokens, bool* waiting_for_fleet) {
++    KVManager& k0 = ranks_[0]->kv;
++    const int64_t cur = k0.loan_tokens();
++    if (tokens >= cur) return RAD_OK;
++    /* At least a quarter GiB at a time, so a growing conversation asks rarely; when the
++     * fleet cannot spare that, only what the request needs. */
++    const int64_t tb = std::max<int64_t>(k0.flex_token_bytes(), 1);
++    int64_t to = std::max<int64_t>(0, std::min(tokens, cur - ((int64_t)256 << 20) / tb));
++    const std::vector<int> cards = rank_devices();
++    if (tp_step_lock_held()) return RAD_E_FULL;
++    const int64_t pad = k0.fleet_limit() ? 13 * VMem::granularity() : 0;
++    bool gpu = broker_->flex_grow(cards, (cur - to) * tb + pad);
++    if (!gpu) {
++        to = tokens;
++        gpu = broker_->flex_grow(cards, (cur - to) * tb + pad);
++    }
++    struct Landed { VramBroker* b; ~Landed() { if (b) b->flex_done(); } };
++    Landed landed{ gpu ? broker_ : nullptr };
++    TpCardPause pause(cards);
++    if (!gpu && (!k0.fleet_limit() || muse_host_room() < (cur - to) * tb + pad)) {
++        if (waiting_for_fleet) *waiting_for_fleet = true;
++        return RAD_E_FULL;
++    }
++    for (auto& r : ranks_) {
++        int status = rad_dev_set(r->device);
++        if (status >= 0) status = gpu ? r->kv.flex_back(cur, to) : r->kv.fleet_back(cur, to);
++        if (status < 0) {
++            for (auto& q : ranks_)
++                if (rad_dev_set(q->device) < 0 || q->kv.flex_unback_above(cur) < 0)
++                    fatal("flex growth rollback failed; retained mappings cannot be reused");
++            (void)rad_dev_set(ranks_[0]->device);
++            if (!gpu && (status == RAD_E_NOMEM || status == RAD_E_FULL)) {
++                if (waiting_for_fleet) *waiting_for_fleet = true;
++                return RAD_E_FULL;
++            }
++            return status;
++        }
++    }
++    if (!gpu) {
++        muse_retry_ns_ = rad_mono_ns() + 1000000000ull;
++        RAD_INFO("Muse fleet KV: host growth, %lld bytes on rank zero",
++                 (long long)k0.fleet_host_bytes());
++    }
++    for (auto& r : ranks_) (void)r->kv.set_loan(to);
++    (void)rad_dev_set(ranks_[0]->device);
++    return RAD_OK;
++}
++
+ }  /* namespace rad */
+--- a/core/engine_kv.cpp
++++ b/core/engine_kv.cpp
+@@ -74,6 +74,13 @@
+         stream_host.sum.host_bytes = 2 * stream_host.max_rank_bytes;
+         stream_host.sum.groups = 1;
+     }
++    if (const auto cap = Pool::muse_extension("RAD_MUSE_FLEET_HOST_MIB"); cap > 0) {
++        if (stream_host.sum.host_bytes || !broker_ || cfg_.kv_reserve <= 0 ||
++            ranks_.size() != 2 || cap < 13 * VMem::granularity()) return RAD_E_UNSUPPORTED;
++        stream_host.max_rank_bytes = cap;
++        stream_host.sum.host_bytes = 2 * cap;
++        stream_host.sum.groups = 1;
++    }
+     if (stream_host.sum.host_bytes > 0) {
+         const int64_t MiB = (int64_t)1 << 20;
+         int64_t still = cfg_.prefix_cache_mib * MiB;
+--- a/core/mem/kv.cpp
++++ b/core/mem/kv.cpp
+@@ -487,6 +487,7 @@
+     cached_.clear(); cache_only_.clear();
+     live_.clear(); free_usable_.clear(); bucket_blocks_.clear(); held_hist_.clear();
+     chunk_blocks_.clear(); short_peak_.clear();
++    fleet_limit_ = 0;
+     pool_ = nullptr;
+     pool_base_ = nullptr;
+     stage_ = nullptr;
+@@ -800,6 +801,20 @@
+
+     /* Flex: lend the top of the FULL groups to nobody, so the carve holds exactly `flex_backed_`,
+      * and back only what is live. The loan is the token count the backed bytes do not cover. */
++    if (const auto cap = Pool::muse_extension("RAD_MUSE_FLEET_HOST_MIB"); cap != 0) {
++        if (cap < VMem::granularity() || !flex() || !pool_ || !pool_->elastic())
++            return RAD_E_UNSUPPORTED;
++        int count = 0;
++        for (const auto& p : plans_) if (lendable(p.index)) {
++            if (p.dtype != RAD_MUSE_G32 || p.name != "kv_full" || p.zero ||
++                p.n_layers != 13 || p.block_size != 16 || p.bytes_per_block != 33280)
++                return RAD_E_UNSUPPORTED;
++            ++count;
++        }
++        if (count != 1) return RAD_E_UNSUPPORTED;
++        fleet_limit_ = cap;
++        RAD_INFO("Muse fleet KV: %lld MiB host ceiling, GPU first", (long long)(cap >> 20));
++    }
+     if (flex()) {
+         int64_t carved = -1;
+         for (size_t i = 0; i < plans_.size(); ++i)
+@@ -1156,7 +1171,7 @@
+     loan_ = tokens;
+ }
+
+-int KVManager::flex_span(int64_t lo_loan, int64_t hi_loan, bool back) {
++int KVManager::flex_span(int64_t lo_loan, int64_t hi_loan, bool back, bool host) {
+     if (!pool_ || !pool_->elastic()) return RAD_OK;
+     MapBatch maps;
+     for (size_t i = 0; i < plans_.size(); ++i) {
+@@ -1170,7 +1185,8 @@
+         const int64_t layers = p.n_layers > 0 ? p.n_layers : 1;
+         for (int64_t l = 0; l < layers; ++l) {
+             const int64_t off = p.pool_offset + l * stride + lo * lb;
+-            const int rc = back ? pool_->commit(off, (hi - lo) * lb)
++            const int rc = host ? pool_->fleet_vm().fleet_fill(off, (hi - lo) * lb, fleet_limit_)
++                                : back ? pool_->commit(off, (hi - lo) * lb)
+                                 : pool_->decommit(off, (hi - lo) * lb);
+             if (rc < 0) return rc;
+         }
+@@ -1178,6 +1194,70 @@
+     return maps.end();
+ }
+
++int64_t KVManager::fleet_host_bytes() const {
++    return fleet_limit_ ? pool_->fleet_vm().fleet_bytes() : 0;
++}
++
++int KVManager::fleet_back(int64_t from, int64_t to) {
++    if (!fleet_limit_ || to < 0 || to >= from) return RAD_E_INVAL;
++    RAD_TRY(flex_span(to, from, true, true));
++    return dev_settle_maps();
++}
++
++// Rank zero owns scheduling. Score by live reader count (a prefix-only
++// reference is cold). Keep block IDs stable, including shared partial pages.
++// Only move whole granules inside the global group's borrowed stripes.
++int64_t KVManager::fleet_migrate(const KVManager& leader, bool to_host, int64_t budget) {
++    const auto g = VMem::granularity();
++    if (!fleet_limit_ || !leader.fleet_limit_ || g <= 0) return RAD_E_UNSUPPORTED;
++    auto& vm = pool_->fleet_vm();
++    budget = std::min(budget, to_host ? fleet_limit_ - vm.fleet_bytes() : vm.fleet_bytes());
++    if (budget < g) return 0;
++    std::vector<std::pair<int64_t,int64_t>> order;
++    for (const auto& p : plans_) if (lendable(p.index)) {
++        const size_t i = (size_t)p.index;
++        if (i >= leader.plans_.size() || leader.plans_[i].n_blocks != p.n_blocks ||
++            leader.live_[i] != live_[i]) return RAD_E_STATE;
++        const int64_t lb = p.layer_bytes_per_block();
++        const int64_t floor = p.n_blocks - lent_blocks(i, flex_floor_loan_);
++        for (int l = 0; l < p.n_layers; ++l) {
++            const int64_t base = p.pool_offset + l * p.layer_stride();
++            const int64_t end = base + live_[i] * lb;
++            for (int64_t at = ((base + floor*lb + g-1)/g)*g; at < end; at += g) {
++                if (vm.fleet_host(at) == to_host || (to_host && at + g > base + p.layer_stride())) continue;
++                const int64_t lo = (at-base)/lb;
++                const int64_t hi = std::min<int64_t>(live_[i], (at+g-base+lb-1)/lb);
++                // Empty granules are the free stripe loan. Moving them
++                // first makes the broker count the same room twice.
++                int64_t heat = 0, refs = 0;
++                for (auto j = lo; j < hi; ++j) {
++                    refs += leader.refcount_[i][j];
++                    heat += leader.refcount_[i][j] - leader.cached_[i][j];
++                }
++                if (!refs || (!to_host && heat == 0)) continue;
++                order.emplace_back(to_host ? heat : -heat, at);
++            }
++        }
++    }
++    if (order.empty()) return 0;
++    std::sort(order.begin(), order.end());
++    RadStream stream{};
++    RAD_TRY(rad_stream_create(&stream, 0));
++    int64_t moved = 0;
++    for (auto page : order) {
++        if (budget - moved < g) break;
++        int rc = vm.fleet_move(page.second, to_host, stream);
++        if (rc < 0) {
++            RAD_WARN("Muse KV: stopped after %lld bytes, mapping status %d", (long long)moved, rc);
++            if (!moved) moved = rc;
++            break;
++        }
++        moved += g;
++    }
++    rad_stream_destroy(stream);
++    return moved;
++}
++
+ int KVManager::flex_back(int64_t from_loan, int64_t to_loan) {
+     return to_loan < from_loan ? flex_span(to_loan, from_loan, true) : RAD_OK;
+ }
+--- a/core/mem/kv.h
++++ b/core/mem/kv.h
+@@ -572,6 +572,11 @@
+      * layout. Not with the expert loan: a cache that lends to a slab never runs as flex. */
+     void    set_flex(int64_t backed_bytes) { flex_backed_ = backed_bytes; }
+     bool    flex() const { return flex_backed_ > 0; }
++    int64_t fleet_limit() const { return fleet_limit_; }
++    int64_t fleet_host_bytes() const;
++    int     fleet_back(int64_t from, int64_t to);
++    // Rank zero owns refcounts. Other ranks may have different alignment.
++    int64_t fleet_migrate(const KVManager& leader, bool to_host, int64_t budget);
+     int     flex_back(int64_t from_loan, int64_t to_loan);
+     /* Unbacks every FULL stripe above the live mark of `loan`, including any backed ahead. */
+     int     flex_unback_above(int64_t loan);
+@@ -869,10 +874,11 @@
+     Pool*    pool_ = nullptr;
+     int64_t  loan_ = 0;                     /* tokens lent from the top of every lendable group */
+     int64_t  flex_backed_ = 0;              /* set_flex: the bytes the carve backs at start */
++    int64_t fleet_limit_ = 0;
+     int64_t  flex_floor_loan_ = 0;          /* the loan the carve started at */
+     int64_t  flex_room_ = 0;                /* set_flex_room */
+     /* Backs (or unbacks) every lendable group's stripes between the live marks of two loans. */
+-    int      flex_span(int64_t lo_loan, int64_t hi_loan, bool back);
++    int      flex_span(int64_t lo_loan, int64_t hi_loan, bool back, bool host = false);
+     uint64_t seq_frees_ = 0;
+     std::function<int(int64_t, bool*)> reclaim_;
+     std::vector<int64_t>  live_;            /* per group: blocks the cache may hand out */
+--- a/core/mem/pools.cpp
++++ b/core/mem/pools.cpp
+@@ -145,8 +145,8 @@
+
+ // Experimental TP2 only. Per-rank virtual extension in MiB. The host gate
+ // separately charges up to one granule of rounding per full layer.
+-int64_t Pool::muse_extension() {
+-    const char* v = std::getenv("RAD_MUSE_ACTIVE_HOST_MIB");
++int64_t Pool::muse_extension(const char* key) {
++    const char* v = std::getenv(key);
+     if (!v) return 0;
+     if (!*v) return -1;
+     int64_t n = 0;
+@@ -240,13 +240,19 @@
+      * option: it would hold every block whether used or not while experts stream over the link.
+      * Without virtual memory management init_elastic() allocates the range whole. */
+     const int64_t ext = Pool::muse_extension();
++    const int64_t fleet = Pool::muse_extension("RAD_MUSE_FLEET_HOST_MIB");
++    if (fleet < 0 || (fleet && (ext || !cfg.kv_reserve || cfg.tp != 2 ||
++        !VMem::supported() || !active_backend()->vmem_swap || !active_backend()->vmem_commit_host))) {
++        RAD_ERR("fleet host KV needs flexible TP2, host VMM, 1..2048 MiB and no fixed extension");
++        return RAD_E_INVAL;
++    }
+     if (ext < 0 || (ext && (cfg.kv_reserve || cfg.tp != 2 || VMem::granularity() <= 0))) {
+         RAD_ERR("active Muse host KV requires non-flex TP2, VMM and 1..2048 MiB per rank");
+         return RAD_E_INVAL;
+     }
+     if ((s = kv_.init_elastic("vram_kv", std::max(kv, cfg.kv_reserve) + ext, RAD_MEM_DEVICE, device)) < 0)
+         st = s;
+-    if (ext && st >= 0 && !kv_.elastic()) return RAD_E_UNSUPPORTED;
++    if ((ext || fleet) && st >= 0 && !kv_.elastic()) return RAD_E_UNSUPPORTED;
+     /* Mapped, not merely pinned. The host pool holds the mover's staging buffers and O_DIRECT
+      * landing zone, and the zero-copy execution site (spec §5.1), where kernels read weights over
+      * the link and so need a kernel-addressable base: with hipHostMallocDefault,
+--- a/core/mem/pools.h
++++ b/core/mem/pools.h
+@@ -103,7 +103,8 @@
+     int host_tail(int64_t off, int64_t bytes) {
+         return elastic_ ? vm_.host_tail(off, bytes) : RAD_E_UNSUPPORTED;
+     }
+-    static int64_t muse_extension();
++    static int64_t muse_extension(const char* key = "RAD_MUSE_ACTIVE_HOST_MIB");
++    VMem& fleet_vm() { return vm_; }
+
+     /* Release the pages. Rounds inward, so a granule with any byte still in use stays backed. */
+     int  decommit(int64_t off, int64_t bytes);
+--- a/tests/device_test.cpp
++++ b/tests/device_test.cpp
+@@ -3438,3 +3438,40 @@
+ }
+
+ RAD_TEST_MAIN_HOST_KARGS()
++
++TEST(muse_fleet_roundtrip_each_device) {
++    if (!need_vmem_host()) return;
++    const auto g = rad::VMem::granularity();
++    const int cards = rad_dev_count();
++    REQUIRE(cards > 0);
++    for (int card = 0; card < cards; ++card) {
++        REQUIRE_EQ(rad_dev_set(card), RAD_OK);
++        Stream st;
++        REQUIRE(st.s);
++        rad::VMem region;
++        REQUIRE_EQ(region.reserve(3*g), RAD_OK);
++        REQUIRE_EQ(region.commit(0, 3*g), RAD_OK);
++        auto* address = static_cast<uint8_t*>(region.base());
++        std::vector<uint8_t> payload(3*g), actual(3*g);
++        for (int pass = 0; pass < 4; ++pass) {
++            fill(payload.data(), 3*g, 103 + 2*pass);
++            REQUIRE_EQ(rad_memcpy_async(address, payload.data(), 3*g, st.s), RAD_OK);
++            REQUIRE_EQ(rad_stream_sync(st.s), RAD_OK);
++            REQUIRE_EQ(region.fleet_move(g, true, st.s), RAD_OK);
++            REQUIRE_EQ(rad_memcpy_async(actual.data(), address, 3*g, st.s), RAD_OK);
++            REQUIRE_EQ(rad_stream_sync(st.s), RAD_OK);
++            REQUIRE(actual == payload);
++            // A device copy writes new data across both mapping boundaries.
++            fill(payload.data(), 3*g, 501 + 2*pass);
++            REQUIRE_EQ(rad_memcpy_async(address, payload.data(), 3*g, st.s), RAD_OK);
++            REQUIRE_EQ(rad_stream_sync(st.s), RAD_OK);
++            REQUIRE_EQ(region.fleet_move(g, false, st.s), RAD_OK);
++            REQUIRE_EQ(rad_memcpy_async(actual.data(), address, 3*g, st.s), RAD_OK);
++            REQUIRE_EQ(rad_stream_sync(st.s), RAD_OK);
++            REQUIRE(actual == payload);
++        }
++        std::fprintf(stderr, "Muse fleet roundtrip: %s card %d, 4 cycles passed\n",
++                     rad::device_backend_name(), card);
++    }
++    REQUIRE_EQ(rad_dev_set(0), RAD_OK);
++}
+--- a/tests/engine_memory_guard_test.cpp
++++ b/tests/engine_memory_guard_test.cpp
+@@ -16,6 +16,50 @@
+
+ namespace rad {
+ struct EngineMemoryTestAccess {
++    static int muse_setup(Engine& e) {
++        for (auto& r : e.ranks_) {
++            Config cfg;
++            cfg.tp = 2;
++            cfg.vram_weights_mib = 1;
++            cfg.vram_kv_mib = 32;
++            cfg.host_pool_mib = 0;
++            cfg.gpu_headroom_mib = 1;
++            cfg.kv_reserve = 208ll << 20;
++            cfg.max_ctx = 65536;
++            cfg.max_seqs = 4;
++            auto& a = rad_malloc_allocator();
++            RAD_TRY(r->pools.configure(cfg, 0, &a, &a));
++            std::vector<KVGroupInfo> groups(2);
++            auto& p = groups[1];
++            p.name = "kv_full";
++            p.decl.kind = RAD_KV_FULL;
++            p.decl.dtype = RAD_MUSE_G32;
++            p.decl.n_head_kv = 1;
++            p.decl.head_dim = 128;
++            p.block_size = 16;
++            p.layers = {0,1,2,3,4,5,6,7,8,9,10,11,12};
++            RAD_TRY(r->kv.plan_groups(groups, cfg));
++            r->kv.set_flex(32ll << 20);
++            RAD_TRY(r->kv.carve(r->pools.kv()));
++        }
++        e.flex_floor_bytes_ = e.ranks_[0]->pools.kv().committed();
++        return RAD_OK;
++    }
++    static KVManager& muse_kv(Engine& e, size_t i) { return e.ranks_[i]->kv; }
++    static int expand(Engine& e, int64_t to, bool* waiting) {
++        return e.reclaim_fleet_kv(to, waiting);
++    }
++    static void tick(Engine& e, uint64_t now) { e.flex_room_tick(now); }
++    static int64_t pressure(Engine& e) {
++        e.flex_pending_.store(true);
++        e.flex_done_ = false;
++        e.flex_kv_ = true;
++        e.flex_preempt_ = false;
++        e.flex_want_ = 8ll << 20;
++        e.flex_service();
++        e.flex_pending_.store(false);
++        return e.flex_got_;
++    }
+     static int init(Engine& e, int n = 2) {
+         for (int i = 0; i < n; ++i) {
+             auto r = std::make_unique<Engine::Rank>();
+@@ -359,6 +403,55 @@
+     }
+     void flex_done() override { ++settled; }
+ };
++TEST(muse_fleet_broker_denial_promotion_and_pressure) {
++    if (!rad::device_is_host() || !rad::VMem::supported()) return;
++    const char* key = "RAD_MUSE_FLEET_HOST_MIB";
++    struct Env {
++        const char* k;
++        bool had;
++        std::string old;
++        ~Env() { if (had) setenv(k, old.c_str(), 1); else unsetenv(k); }
++    } guard{key, getenv(key)!=nullptr, getenv(key) ? getenv(key) : ""};
++    setenv(key, "64", 1);
++    Broker broker;
++    Engine e(rad::Config{});
++    REQUIRE_EQ(Access::init(e), RAD_OK);
++    Access::broker(e, &broker);
++    REQUIRE_EQ(Access::muse_setup(e), RAD_OK);
++    auto& lead = Access::muse_kv(e, 0);
++    auto& peer = Access::muse_kv(e, 1);
++    broker.allow = false;
++    bool waiting = false;
++    const auto from = lead.loan_tokens();
++    REQUIRE_EQ(Access::expand(e, 0, &waiting), RAD_E_FULL);
++    CHECK(waiting);
++    CHECK_EQ(lead.loan_tokens(), from);
++    CHECK_EQ(peer.loan_tokens(), from);
++    waiting = false;
++    REQUIRE_EQ(Access::expand(e, from-16384, &waiting), RAD_OK);
++    CHECK(!waiting);
++    CHECK_EQ(lead.loan_tokens(), peer.loan_tokens());
++    REQUIRE(lead.fleet_host_bytes() > 0);
++    CHECK_EQ(lead.fleet_host_bytes(), peer.fleet_host_bytes());
++    CHECK_EQ(broker.settled, 0);
++    REQUIRE_EQ(lead.add_sequence(1), RAD_OK);
++    REQUIRE_EQ(lead.ensure(1, 31900), RAD_OK);
++    const auto first = lead.fleet_host_bytes();
++    broker.allow = true;
++    broker.room = 64ll << 20;
++    Access::tick(e, rad::rad_mono_ns()+2000000000ull);
++    CHECK_EQ(lead.fleet_host_bytes(), first);
++    broker.room = 512ll << 20;
++    Access::tick(e, rad::rad_mono_ns()+4000000000ull);
++    CHECK_EQ(lead.fleet_host_bytes(), 0);
++    CHECK_EQ(peer.fleet_host_bytes(), 0);
++    CHECK_EQ(broker.settled, 1);
++    CHECK(Access::pressure(e) >= (8ll << 20));
++    CHECK(lead.fleet_host_bytes() > 0);
++    CHECK_EQ(peer.fleet_host_bytes(), lead.fleet_host_bytes());
++    CHECK(lead.has_sequence(1));
++    CHECK_EQ(lead.loan_tokens(), peer.loan_tokens());
++}
+ struct Mappings final : rad::ExpertMemoryOps {
+     Engine& engine;
+     int fail_rank = -1;
+--- a/tests/mem_test.cpp
++++ b/tests/mem_test.cpp
+@@ -12703,3 +12703,99 @@
+     te.close();
+     rad_stream_destroy(compute);
+ }
++
++// The host device's real mremap backend lets CI check the byte and address
++// contract without touching a GPU. Run these cases in a CPU-only build.
++TEST(muse_fleet_mapping_park_move_and_limits) {
++    if (!device_is_host() || !VMem::supported()) return;
++    const auto g = VMem::granularity();
++    VMem vm;
++    REQUIRE_EQ(vm.reserve(4*g), RAD_OK);
++    RadStream st{};
++    REQUIRE_EQ(rad_stream_create(&st, 0), RAD_OK);
++    REQUIRE_EQ(vm.commit(0, 2*g), RAD_OK);
++    REQUIRE_EQ(vm.fleet_fill(2*g-1, g+1, g), RAD_OK);
++    CHECK_EQ(vm.fleet_fill(3*g, 1, g), RAD_E_FULL);
++    CHECK_EQ(vm.committed(), 2*g);
++    CHECK_EQ(vm.fleet_bytes(), g);
++    REQUIRE_EQ(vm.commit(0, 3*g), RAD_OK);
++    CHECK_EQ(vm.committed(), 2*g);
++    auto* data = (unsigned char*)vm.base();
++    std::vector<unsigned char> expected(3*g);
++    for (int64_t i = 0; i < 3*g; ++i) data[i] = expected[i] = (unsigned char)((i*37) ^ (i>>17));
++    CHECK_EQ(vm.fleet_move(1, true, st), RAD_E_INVAL);
++    CHECK_EQ(vm.fleet_move(0, false, st), RAD_E_INVAL);
++    REQUIRE_EQ(vm.fleet_move(g, true, st), RAD_OK);
++    CHECK_EQ(vm.committed(), g);
++    CHECK_EQ(vm.fleet_bytes(), 2*g);
++    CHECK_EQ(vm.page_out(st), g);
++    CHECK_EQ(vm.committed(), 0);
++    CHECK_EQ(vm.fleet_bytes(), 2*g);
++    REQUIRE_EQ(vm.page_in(st), RAD_OK);
++    REQUIRE_EQ(vm.fleet_move(g, false, st), RAD_OK);
++    REQUIRE_EQ(vm.fleet_move(2*g, false, st), RAD_OK);
++    CHECK_EQ(vm.fleet_bytes(), 0);
++    CHECK_EQ(vm.committed(), 3*g);
++    REQUIRE_EQ(vm.fleet_move(0, true, st), RAD_OK);
++    VMem moved(std::move(vm));
++    CHECK(moved.base() == data);
++    CHECK_EQ(memcmp(data, expected.data(), expected.size()), 0);
++    REQUIRE_EQ(moved.decommit(1, 3*g-1), RAD_OK);
++    CHECK_EQ(moved.fleet_bytes(), g);
++    CHECK_EQ(moved.committed(), 0);
++    REQUIRE_EQ(moved.decommit(0, g), RAD_OK);
++    CHECK_EQ(moved.fleet_bytes(), 0);
++    rad_stream_destroy(st);
++}
++
++TEST(muse_fleet_real_group_reclaim_and_rollback) {
++    if (!device_is_host() || !VMem::supported()) return;
++    const char* key = "RAD_MUSE_FLEET_HOST_MIB";
++    struct Env {
++        const char* k;
++        bool had;
++        std::string old;
++        ~Env() { if (had) setenv(k, old.c_str(), 1); else unsetenv(k); }
++    } guard{key, getenv(key)!=nullptr, getenv(key) ? getenv(key) : ""};
++    for (auto s : {"", "-1", "2049", "3GiB"}) {
++        setenv(key, s, 1);
++        CHECK_EQ(Pool::muse_extension(key), -1);
++    }
++    setenv(key, "64", 1);
++    const int64_t m = 1ll << 20;
++    Fixture f;
++    f.cfg.max_ctx = 65536;
++    f.cfg.max_seqs = 4;
++    f.cfg.vram_kv_mib = 32;
++    f.cfg.kv_reserve = 208*m;
++    CHECK_EQ(configure_pools(f.pools, f.cfg), RAD_E_INVAL);
++    f.cfg.tp = 2;
++    REQUIRE_EQ(configure_pools(f.pools, f.cfg), RAD_OK);
++    auto full = paged_group("kv_full", RAD_KV_FULL, 1, 16, {0,1,2,3,4,5,6,7,8,9,10,11,12});
++    full.decl.head_dim = 128;
++    full.decl.dtype = RAD_MUSE_G32;
++    auto& kv = f.kv;
++    REQUIRE_EQ(kv.plan_groups({null_group(), full}, f.cfg), RAD_OK);
++    kv.set_flex(32*m);
++    REQUIRE_EQ(kv.carve(f.pools.kv()), RAD_OK);
++    const auto from = kv.loan_tokens();
++    REQUIRE(from > 32768);
++    const auto before = f.pools.kv().committed();
++    CHECK_EQ(kv.fleet_back(from, 0), RAD_E_FULL);
++    REQUIRE_EQ(kv.flex_unback_above(from), RAD_OK);
++    CHECK_EQ(kv.fleet_host_bytes(), 0);
++    CHECK_EQ(f.pools.kv().committed(), before);
++    const auto to = from - 16384;
++    REQUIRE_EQ(kv.fleet_back(from, to), RAD_OK);
++    REQUIRE_EQ(kv.set_loan(to), RAD_OK);
++    CHECK(kv.fleet_host_bytes() > 0);
++    CHECK_EQ(kv.fleet_migrate(kv, false, 64*m), 0);
++    // A vacant GPU stripe must stay available to the normal loan.
++    CHECK_EQ(kv.fleet_migrate(kv, true, 64*m), 0);
++    REQUIRE_EQ(kv.add_sequence(42), RAD_OK);
++    REQUIRE_EQ(kv.ensure(42, 30000), RAD_OK);
++    CHECK(kv.fleet_migrate(kv, false, 64*m) > 0);
++    CHECK(kv.fleet_migrate(kv, true, 64*m) > 0);
++    CHECK_EQ(kv.loan_tokens(), to);
++    CHECK(kv.fleet_host_bytes() <= 64*m);
++}

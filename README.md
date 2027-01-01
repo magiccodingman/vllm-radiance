@@ -114,6 +114,8 @@ and 10.24 s median time to first token over 156-token responses. Independent
 histories can exceed the host cache and require substantially more prefill.
 Do not extrapolate the shared-project timing to 32 unrelated histories.
 
+[Flexible host KV on two R9700s](upstream/standalone-214/g32/TP2.md) kept 31 of 32 independent returning histories cached under deliberate GPU pressure, delivering **188.3 aggregate TPS**. With one shared 512K project, 16 agents reached **144.9 TPS**. Both measures include first-token latency.
+
 ### 256K per agent on two GPUs
 
 This single-model test used position-anchored full attention and
