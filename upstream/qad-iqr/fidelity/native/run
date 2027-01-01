@@ -29,7 +29,7 @@ test "$(realpath /dev/dri/by-path/pci-0000:03:00.0-render)" = /dev/dri/renderD12
 devs=(--device="$node" -e ROCR_VISIBLE_DEVICES=GPU-$id)
 if [[ $tp = 2 ]];then devs=(--device=/dev/dri/renderD128 --device="$node" -e ROCR_VISIBLE_DEVICES=GPU-$id0,GPU-$id);fi
 d(){ sudo -n docker "$@"; }
-[[ $1 =~ ^[a-z0-9_-]+$ && ( $3 == 0 || $3 == 15 || ( $3 == 7 && $5 == four ) ) ]]
+[[ $1 =~ ^[a-z0-9_-]+$ && ( $3 == 0 || $3 == 15 || ( ( $3 == 3 || $3 == 7 ) && $5 == four ) ) ]]
 w="$PWD/reports/$1"
 mkdir "$w"
 model=$2

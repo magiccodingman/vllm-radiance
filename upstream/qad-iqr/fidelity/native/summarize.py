@@ -127,9 +127,9 @@ def measure(path, n):
     }
 
 
-def summarize(root, prefix, reps):
+def summarize(root, prefix, reps, layouts=(1, 2)):
     result = {}
-    for tp in (1, 2):
+    for tp in layouts:
         for width in (0, 15):
             trials = []
             for rep in range(1, reps + 1):

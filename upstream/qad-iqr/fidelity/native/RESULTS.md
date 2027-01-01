@@ -90,3 +90,24 @@ All additional 24 tasks passed on all eight runs. The [color probes](../evidence
 also passed on both challenger layouts (six responses). They cover simple
 image input only. The evidence supports keeping the published model until
 a candidate shows more reliable gains on independent tasks.
+
+## Independent C4 follow-up
+
+Six further matched sets of four independent prompts on TP1 used one
+warmed server per file, 128 tokens per request and adaptive width 15
+with short drafting from 3. The challenger was slower on five of six
+sets. Accepted proposals totaled 2,503 of 5,732 for the control and
+2,497 of 6,147 for the challenger. Different generated continuations
+can change acceptance. This does not isolate the draft model as a cause.
+
+Fixed widths 7 and 3 both failed during declaration on the published
+file at rad_block_dflash2.h:1947 on the pinned build. No challenger
+run or timing followed either failure. The adaptive short setting does
+not imply support for an arbitrary fixed width. See the
+[paired inputs and counters](../evidence/transfer.json) under waves.
+
+[Engine declarations](../evidence/native/dispatch.json) show the packed
+muse_qad_head in all 24 IQ3R timing starts. TP1 reserved 2.16 GiB of KV
+for target-only and 2.84 GiB for adaptive. TP2 reserved 1.08 and 1.42 GiB
+per rank respectively. These logs describe selected operation bands,
+not instruction-level GPU traces.
