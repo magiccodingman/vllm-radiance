@@ -298,3 +298,11 @@ See [matched numerical and performance results](../benchmarks/results/20261229-i
 Anchored full attention keeps KV boundaries stable across draft widths.
 Replay checks apply only to refreshed IQ4R. Keep the same build, TP and context cap for
 reproducibility. Other models and sampled decoding are outside this check.
+
+### Muse dual-model fleet on two R9700s
+
+The verified IQ4R V4 and refreshed Trial 535 Vision pair has a separate
+[native fleet profile](../upstream/standalone-214/g32/TP2.md). Run
+`python3 upstream/standalone-214/g32/fleet_profile.py /path/to/native`
+before launch to verify the pinned files and preview its environment.
+The ordinary one-model bundle does not enable this fleet-only extension.

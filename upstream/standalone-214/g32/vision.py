@@ -5,6 +5,7 @@ import base64
 import io
 import json
 import os
+import sys
 import time
 from pathlib import Path
 
@@ -106,6 +107,14 @@ async def main():
             image("muse15", "mixed", "GR3554", "green"),
             post("peer", chat("Name two fruits.")),
         )
+
+        if sys.argv[1:] == ["fleet"]:
+            await image("trial535", "switch", "AZ9012", "blue")
+            await asyncio.gather(
+                post("alt", chat("Name two birds."), "trial535"),
+                post("base", chat("Name two trees.")),
+            )
+            await image("muse15", "restore", "ZZ1255", "red")
 
 
 if __name__ == "__main__":

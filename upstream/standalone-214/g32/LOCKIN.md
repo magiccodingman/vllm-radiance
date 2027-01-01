@@ -115,3 +115,9 @@ The guarded build linked successfully and passed a fresh two-rank launch
 and 16-token smoke check with both mappings confirmed. This last check
 only covers startup and generation. The paired timings above remain the
 pre-guard measurements.
+
+## Follow-up for flexible TP2 fleets
+
+[Dynamic active host KV](TP2.md) passed the hardware gate for a specific
+two-model configuration. This supersedes earlier advice to leave active
+host KV off for that pair. The fixed extension and sparse streaming stay off.

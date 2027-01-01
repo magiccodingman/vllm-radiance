@@ -1,6 +1,6 @@
 # Muse fractional KV
 
-Start with the [TP2 defaults and limits](LOCKIN.md). The original test procedure follows.
+Start with the [dual-model fleet results](TP2.md) and the [TP2 defaults and limits](LOCKIN.md). The original test procedure follows.
 
 This opt-in build tests Meta's [fractional Q4 cache specification](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4/blob/main/qat_quantization_spec.json) on the IQ4R V4 + DFlash2 + Vision release, R9700 TP2. It leaves the base runtime unchanged outside the selected profile. Keep a separate home, modules and executable. Never combine the new dtype with an older engine or reuse old cache files.
 

@@ -129,7 +129,7 @@
          if (is_committed(o, g)) drop.push_back(o);
 --- a/core/engine.cpp
 +++ b/core/engine.cpp
-@@ -678,7 +678,14 @@
+@@ -678,7 +678,17 @@
      int64_t spare = room();
      /* What the floor lets go however empty the cache is. Past that, evicting or preempting costs
       * conversations and frees nothing the fleet can have. */
@@ -139,13 +139,16 @@
 +    if (k0.fleet_limit() && spare < goal) {
 +        // The normal loan returns free stripes. Try moving occupied ones
 +        // before dropping prefixes or preempting running requests.
-+        moved = muse_transfer(true, (goal - spare) * tb);
-+        goal = std::max<int64_t>(goal - moved / tb, 0);
++        // Unmapping the free suffix rounds inward on every layer.
++        // Budget for the retained boundary pages without shrinking
++        // the free loan that the broker already expects.
++        moved = muse_transfer(true, (goal - spare) * tb + 13 * VMem::granularity());
++        goal = std::max<int64_t>(goal - moved / tb, spare);
 +    }
      if (spare < goal && cfg_.prefix_cache) {
          (void)sched_.evict_prefix_until([&] { return room_locked() >= goal; });
          spare = room();
-@@ -707,7 +714,7 @@
+@@ -707,7 +717,7 @@
      }
      int64_t after = 0;
      for (const auto& r : ranks_) after = std::max(after, r->pools.kv().committed());
@@ -154,7 +157,7 @@
      RAD_INFO("flex: asked for %s, the cache could give %lld of %lld tokens, gave back %s",
               humanb(flex_want_).c_str(), (long long)take, (long long)want, humanb(flex_got_).c_str());
      flex_done_ = true;
-@@ -919,12 +926,78 @@
+@@ -919,12 +929,78 @@
  }
 
  /* What the fleet could still grow the cache by, for admission, every tenth of a second. */
@@ -408,7 +411,7 @@
                                  : pool_->decommit(off, (hi - lo) * lb);
              if (rc < 0) return rc;
          }
-@@ -1178,6 +1194,66 @@
+@@ -1178,6 +1194,70 @@
      return maps.end();
  }
 
@@ -445,10 +448,14 @@
 +                if (vm.fleet_host(at) == to_host || (to_host && at + g > base + p.layer_stride())) continue;
 +                const int64_t lo = (at-base)/lb;
 +                const int64_t hi = std::min<int64_t>(live_[i], (at+g-base+lb-1)/lb);
-+                int64_t heat = 0;
-+                for (auto j = lo; j < hi; ++j)
++                // Empty granules are the free stripe loan. Moving them
++                // first makes the broker count the same room twice.
++                int64_t heat = 0, refs = 0;
++                for (auto j = lo; j < hi; ++j) {
++                    refs += leader.refcount_[i][j];
 +                    heat += leader.refcount_[i][j] - leader.cached_[i][j];
-+                if (!to_host && heat == 0) continue;
++                }
++                if (!refs || (!to_host && heat == 0)) continue;
 +                order.emplace_back(to_host ? heat : -heat, at);
 +            }
 +        }
@@ -702,7 +709,7 @@
      int fail_rank = -1;
 --- a/tests/mem_test.cpp
 +++ b/tests/mem_test.cpp
-@@ -12703,3 +12703,97 @@
+@@ -12703,3 +12703,99 @@
      te.close();
      rad_stream_destroy(compute);
  }
@@ -793,6 +800,8 @@
 +    REQUIRE_EQ(kv.set_loan(to), RAD_OK);
 +    CHECK(kv.fleet_host_bytes() > 0);
 +    CHECK_EQ(kv.fleet_migrate(kv, false, 64*m), 0);
++    // A vacant GPU stripe must stay available to the normal loan.
++    CHECK_EQ(kv.fleet_migrate(kv, true, 64*m), 0);
 +    REQUIRE_EQ(kv.add_sequence(42), RAD_OK);
 +    REQUIRE_EQ(kv.ensure(42, 30000), RAD_OK);
 +    CHECK(kv.fleet_migrate(kv, false, 64*m) > 0);
