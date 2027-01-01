@@ -7,10 +7,11 @@ from statistics import fmean
 from compose import Rad, align
 
 from pricing.allocate import best
-from pricing.prices import BASE, HIGH, KV, LOW, OLD, WIDE, width
+from pricing.prices import BASE, BASE_SHA, HIGH, KV, LOW, OLD, WIDE, width
 from repack import make
 
 PINS = {
+    "IQ3R": BASE_SHA,
     "IQ2R-L": "da5f1099fe796a7ea652bc35c221a5ef8b5922dbfe721056c9de0a6893bdc71f",
     "IQ2R": "134a844096ef47d7a9748fc70fe068398c538e5c11a267393d45d1bb2bf93d88",
     "IQ3R-L": "229fba81dccbf236ce530991210d1e664fa8e26bb9a55b0a875cd65ced74e4f9",
@@ -76,6 +77,8 @@ def select(tier, policy="block"):
         "relative",
         "guarded",
         "refined",
+        "gradient",
+        "robust",
         "microq",
         "microgate",
         "microother",
@@ -85,7 +88,8 @@ def select(tier, policy="block"):
 
     path = OLD / f"{tier}-plus.rad"
     base = Rad(path)
-    data = json.loads(Path(f"evaluation/{tier}-prices.json").read_text())
+    price_file = "layer" if tier == "IQ3R" else tier
+    data = json.loads(Path(f"evaluation/{price_file}-prices.json").read_text())
     if digest(path) != data["base"] or data["base"] != PINS[tier]:
         raise ValueError("base")
     pool = donors()
@@ -102,6 +106,14 @@ def select(tier, policy="block"):
         from pricing.refine import screen
 
         scores = screen(tier, data["base"], expected)
+    if policy in ("gradient", "robust"):
+        estimates = json.loads(Path(f"evaluation/{tier}-sensitivity.json").read_text())
+        if (
+            estimates["base"] != PINS[tier]
+            or estimates["calibration"] != data["calibration"]
+            or set(estimates["prices"]) != set(expected)
+        ):
+            raise ValueError("sensitivity provenance")
     items = []
     for key, (name, values) in data["prices"].items():
         if len(values) != 8:
@@ -137,6 +149,15 @@ def select(tier, policy="block"):
             if key not in scores:
                 continue
             score = scores[key]
+        if policy in ("gradient", "robust"):
+            donor_name, gains, squares = estimates["prices"][key]
+            if donor_name != name or len(gains) != 16 or len(squares) != 16:
+                raise ValueError(key)
+            from statistics import stdev
+
+            score = fmean(gains)
+            if policy == "robust":
+                score -= stdev(gains) / 4
         items.append(
             (
                 key,

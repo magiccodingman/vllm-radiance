@@ -663,3 +663,5 @@ C4 rose from 277 to 298 and 299 to 313. No TP1 or target-only speed
 claim for these two transfers. Retain all published defaults.
 
 See [second-generation allocation results](ALLOCATION.md) for the follow-up on IQ2R and IQ4R.
+
+[Final output-sensitive allocation and fallback study](OUTPUT_SENSITIVITY.md) covers all six tiers.
