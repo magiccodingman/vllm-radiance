@@ -37,15 +37,30 @@ def decide(incumbent, evidence):
                     failures.append(panel + "/" + key)
             if panel in ("fresh", "heldout"):
                 lower = row["lower_gain"]
-                if not math.isfinite(lower) or lower <= 0:
+                if (
+                    type(lower) not in (int, float)
+                    or not math.isfinite(lower)
+                    or lower <= 0
+                ):
                     failures.append(panel + "/uncertain")
         for mode in ("target", "adaptive"):
-            if evidence[mode]["lost_tasks"] != [] or evidence[mode]["tasks"] < 35:
+            if mode not in evidence:
+                failures.append(mode + "/unmeasured")
+                continue
+            if (
+                type(evidence[mode]["tasks"]) is not int
+                or evidence[mode]["lost_tasks"] != []
+                or evidence[mode]["tasks"] < 35
+            ):
                 failures.append(mode + "/tasks")
             for workload in ("shared1", "unique4", "shared16", "unique32", "long1"):
                 ratios = evidence[mode]["speed_ratios"][workload]
-                if len(ratios) < 3 or not all(
-                    math.isfinite(v) and v > 0 for v in ratios
+                if len(ratios) < 3:
+                    failures.append(mode + "/insufficient_repeats")
+                    break
+                if not all(
+                    type(v) in (float, int) and math.isfinite(v) and v > 0
+                    for v in ratios
                 ):
                     raise ValueError(workload)
 
