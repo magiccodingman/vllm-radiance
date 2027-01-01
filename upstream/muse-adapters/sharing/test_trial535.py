@@ -63,3 +63,24 @@ class Registry(unittest.TestCase):
             for base, wrong in [(a, y), (b, x)]:
                 with self.assertRaisesRegex(ValueError, "wrong sidecar"):
                     verify(base, wrong, registry)
+
+    def test_registry_covers_the_qualified_controls(self):
+        import json
+
+        from trial535 import REGISTRY
+
+        manifest = json.loads(REGISTRY.read_text())
+        bases = manifest["bases"]
+        controls = json.loads(
+            (REGISTRY.parents[2] / "standalone-214" / "iqr-v4.json").read_text()
+        )
+        expected = {item["sha256"] for item in controls.values()}
+        expected.add("3f5b3d8816b95a0a9de8159a41d94d4a6cec71d630cbd8c4305870f8e19c3c6e")
+        self.assertEqual({row["sha256"] for row in bases.values()}, expected)
+        self.assertEqual(len(bases), len(expected))
+        pins = {manifest["payload_sha256"]} | {
+            row["sidecar_sha256"] for row in bases.values()
+        }
+        self.assertEqual(len(pins), len(expected) + 1)
+        for pin in pins:
+            self.assertRegex(pin, r"^[a-f0-9]{64}$")

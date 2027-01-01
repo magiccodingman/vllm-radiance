@@ -59,3 +59,49 @@ all 36 matrices, and five-bit attention with four-bit FFN down. The rest
 of each text backbone is byte-identical. Reproductions with changed
 digests are new experimental candidates. Do not edit the published
 registry merely to bypass a digest mismatch.
+
+## Recorded run
+
+The alternate donor file SHA-256 was
+`e0de674e64927f214a7e88b1e8e4290cda0949c7c035b857671b834d73b46365`.
+The converter included small unselected helper tensors. Only the specified
+down projections were used. The three text model hashes are in
+`evidence/development-*.json`. The three complete sidecar hashes before
+rebinding were:
+
+| Candidate | Bytes | SHA-256 |
+|---|---:|---|
+| Historical allocation | 1,548,812,288 | `fe59088ec3565653d34d5f448465302a4a56ba5917def52d925564695ab12894` |
+| Four-bit down | 1,515,585,536 | `ecc370147e8debb5e9205382dbe7a044a3fdae74ddd120bf25bb54b07538d11d` |
+| Five-bit down | 1,814,626,304 | `552c1137e898189f497d2629187ad290023192b065aaff63f5ceff72bad58176` |
+
+The multi-tier payload is the last file. Run the binder even on the
+original priced-block base so that the provenance field records the
+distribution payload digest. The bound copy has its own digest.
+To reproduce the IQ4R-plus text run, use the `make` function in
+`qad-iqr/fidelity/repack.py` with the original IQ4R-plus text carrier
+and all 36 names mapped to the five-bit sidecar as a `compose.Rad`.
+The materialized vision and draft controls use the same operation with
+a complete carrier. Weight-only replay ignores the two extra components.
+
+## Evaluation protocol
+
+Use a private scratch tree for this modified teacher so the standard
+teacher can never be mistaken for Trial 535. Start from the Muse fidelity
+panel and the `qad-iqr/source/weights.py` INT4 source. Override `read`
+for exactly the 108 native tensors in the pinned safetensors file, using
+the same row slices for packed codes, FP16 scales and fractional offsets.
+Verify matching source keys and dimensions. Keep embedding and head
+payloads unchanged. The adapter is already a full replacement.
+
+Run `source/hidden.py` on this source using BF16 SDPA, 1,024-token
+chunks, with inter-layer activations staged in CPU RAM for the long
+panel. Seal the normalized states with the native adapter digest. Run
+`fidelity/replay_gpu.py` for each edited carrier. Candidate states can be
+reused through layer 23 only for byte-identical initial tensors, descriptors,
+input history and architecture on the same panel. A cold run needs no
+such reuse. Project both final states with the exact original head via
+`fidelity/compare_gpu.py`. Validate historical scores from the committed
+summaries with `python3 research/check_results.py` in the parent directory.
+The summaries allow independent arithmetic checks without transferring
+weights, cached activations or evaluation texts.
