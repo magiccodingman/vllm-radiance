@@ -41,6 +41,65 @@ def memory(root, tp):
     }
 
 
+def engine(path):
+    def snapshot(moment):
+        text = path.with_suffix(f".{moment}.metrics").read_text()
+        fields = {}
+        for name, value in re.findall(
+            r"^radiance:(\w+)(?:\{.*?\})?\s+([0-9.eE+-]+)$", text, re.MULTILINE
+        ):
+            if name.startswith(
+                (
+                    "engine_steps_",
+                    "engine_step_seconds",
+                    "lookup_",
+                    "suffix_",
+                    "kv_cache_max_",
+                    "draft_accepted_total",
+                    "draft_hybrid_",
+                    "attn_cached_",
+                    "prefill_tokens_total",
+                    "decode_tokens_total",
+                )
+            ) and (name.endswith("_total") or name.startswith("kv_cache_max_")):
+                if name in fields:
+                    raise ValueError(name)
+                fields[name] = float(value)
+        first = re.findall(
+            r'^radiance:draft_position_reached_total\{[^}]*position="0"[^}]*\}\s+([0-9.eE+-]+)$',
+            text,
+            re.MULTILINE,
+        )
+        if len(first) > 1:
+            raise ValueError("multiple first-position counters")
+        fields["verify_rows"] = float(first[0]) if first else 0
+        return fields
+
+    a, b = snapshot("before"), snapshot("after")
+    d = {k: v if k.startswith("kv_cache_max_") else v - a[k] for k, v in b.items()}
+    steps = d["engine_steps_decode_total"] + d["engine_steps_mixed_total"]
+    prefill = d["engine_step_seconds_total"] - d["engine_step_seconds_decode_total"]
+    return {
+        "kv_tokens": d["kv_cache_max_tokens"],
+        "kv_bytes": d["kv_cache_max_bytes"],
+        "hybrid_lookup": d.get("draft_hybrid_lookup_total"),
+        "hybrid_head": d.get("draft_hybrid_head_total"),
+        "verified_rows": d["verify_rows"],
+        "accepted_per_verified_row": d["draft_accepted_total"] / d["verify_rows"]
+        if d["verify_rows"]
+        else None,
+        "lookup_proposals": d["lookup_proposals_total"],
+        "suffix_accepted": d["suffix_accepted_total"],
+        "decode_and_mixed_steps": steps,
+        "accepted_per_decode_or_mixed_step": d["draft_accepted_total"] / steps
+        if steps
+        else None,
+        "prefill_per_non_decode_second": d["prefill_tokens_total"] / prefill
+        if prefill > 0
+        else None,
+    }
+
+
 def measure(path, n):
     data = path.read_bytes()
     r = json.loads(data)
@@ -56,6 +115,7 @@ def measure(path, n):
         raise ValueError(path)
     return {
         "sha256": sha(data),
+        "engine": engine(path),
         "input": sha(json.dumps([x["prompt_sha"] for x in rows]).encode()),
         "prompt": r["prompt_tokens"],
         "tps": r["aggregate"],

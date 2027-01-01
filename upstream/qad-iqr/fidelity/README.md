@@ -1,5 +1,12 @@
 # Muse Glimmer 1.5 INT4 QAD fidelity experiments
 
+**Research status.** These opt-in tools leave the runtime and published model
+unchanged. The block allocation reduced paired historical mean KL by 12.36%.
+On [fresh data](evidence/fresh/distribution.json) the gain was 1.42% and
+high-margin disagreements increased from 71 to 85. The checkpoint includes
+two of three planned timing rounds. Application, history and vision checks
+remain outstanding. Keep the published IQ3R as the serving reference.
+
 Develop on IQ3R at 12,428,255,232 text bytes. The [previous source comparison](../SOURCE_COMPARISON.md)
 reports 0.026670 mean forward KL against the decoded INT4 teacher on 65,536 positions.
 The target SHA-256 is 652844024fe13109ec76fd57267b2ae4b854da09a0eef53542cfa7078c06a289.

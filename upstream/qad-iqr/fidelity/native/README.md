@@ -52,3 +52,13 @@ the block-price model. For each artifact all 2,215,116,800 selected FP32
 words from 104 matrices were byte-identical to slices of the unsplit
 libquant result. The checks exercise the 10,240 / 9,728 split. The old
 9,984 boundary fails the layout check as expected.
+
+Use `bash review/native/series PREFIX BASE_BUNDLE TRIAL_BUNDLE timing`
+for three paired rounds with alternating order. Use separate invocations
+with history, apps and vision in place of timing. Timing uses zero extra
+prefix tier memory. History explicitly sets the tier to 512 MiB. Archive
+all report directories and avoid reusing an existing prefix for retries.
+Run `python review/native/summarize.py PREFIX 3` after all timing runs.
+Use `python review/native/behavior_report.py PREFIX MODE` for each other
+mode. The reporters require complete input groups. A matching output
+digest tests the observed response only.
